@@ -423,12 +423,15 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
   // for boundary detection.
   type Region = Cursor.Mark
 
-  protected update def begin()(using held: Cursor.Held): Cursor.Mark =
+  // A mark is branded with the hold which made it (`Cursor.Mark in held.type`), and is read
+  // only where that hold is in scope; `errorAt` takes any mark, since it reads only its
+  // position.
+  protected update def begin()(using held: Cursor.Held): Cursor.Mark in held.type =
     syncTo()
     val current = cursor
     current.mark(using held)
 
-  protected update def slice(start: Cursor.Mark)(using held: Cursor.Held): String =
+  protected update def slice(using held: Cursor.Held)(start: Cursor.Mark in held.type): String =
     syncTo()
     val current = cursor
     val end = current.mark(using held)
@@ -437,7 +440,10 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
       val arr = Universal.cast[scala.Array[Byte]](storage)
       new String(arr, off, len, java.nio.charset.StandardCharsets.ISO_8859_1)
 
-  protected update def appendRegionToBuffer(start: Cursor.Mark)(using held: Cursor.Held): Unit =
+  protected update def appendRegionToBuffer(using held: Cursor.Held)
+    ( start: Cursor.Mark in held.type )
+  :   Unit =
+
     syncTo()
 
     // Two phases: measure the region first (cursor work, block-scoped), then grow the
@@ -964,7 +970,6 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
       // `reconcileLineation`). The `val` array fields alias the same storage, so the
       // key-cache writes inside the slice lambda land in the parser's caches.
       val parserPos = pos
-      val held      = summon[Cursor.Held]
       val kc        = keyCache
       val kcLow     = keyCacheLow
       val kcHigh    = keyCacheHigh
@@ -973,7 +978,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
         locally:
           val current = cursor
           current.unsafeAdvanceBy(parserPos - current.unsafePos(using Unsafe))(using Unsafe)
-          val end = current.mark(using held)
+          val end = current.mark
 
           current.slice(region, end): (storage, off, len) =>
             val arr = Universal.cast[scala.Array[Byte]](storage)
@@ -1016,7 +1021,10 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
 
     out
 
-  private update def tail(start: Region)(using Tactic[Parse.Error], Cursor.Held): String =
+  private update def tail(using tactic: Tactic[Parse.Error], held: Cursor.Held)
+    ( start: Cursor.Mark in held.type )
+  :   String =
+
     resetString()
     appendRegionToBuffer(start)
 
@@ -1024,7 +1032,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     // error spans must cover the whole string token from its opening quote —
     // one byte earlier. A synthesized mark is safe here: `errorAt` only reads
     // its absolute position.
-    val token: Region = Cursor.Mark.unsafeAt(start.absolute - 1)(using Unsafe)
+    val token: Cursor.Mark = Cursor.Mark.unsafeAt(start.absolute - 1)(using Unsafe)
     var continue = true
 
     while continue do
@@ -3428,7 +3436,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
 
   // Reposition at a previously-taken mark. Only valid inside the `holding`
   // block that produced the mark (which pins the buffer region).
-  private update def rewind(start: Cursor.Mark)(using held: Cursor.Held): Unit =
+  private update def rewind(using held: Cursor.Held)(start: Cursor.Mark in held.type): Unit =
     syncTo()
 
     // Block-scoped like `begin`; the parser snapshot is refreshed afterwards.

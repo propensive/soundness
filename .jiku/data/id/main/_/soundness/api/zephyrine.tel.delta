@@ -39,7 +39,7 @@ jiku 2 language
 
 @ 0 4 0 1372c0b88850a2ca122d116f822d1d78
 
-@ 0 19 0 04a9d9e4e73d51a51b88c7172aa99270
+@ 0 22 0 05bdf20a198fd93e1f91b64f81029680
 +   entry #consume   mencocokkan string literal elemen demi elemen, menjalankan `otherwise` pada ketidakcocokan pertama
 +       Sebuah makro: `cursor.consume(fail())("--")` berekspansi menjadi satu `next()` dan satu
 +       perbandingan per karakter literal, yang harus berupa konstanta. Setiap karakter
@@ -48,13 +48,18 @@ jiku 2 language
 +       langkah menggunakan `next()`, sehingga ia tidak aman untuk byte-byte terakhir sebuah
 +       pesan pada stream live.
 +   entry #mark   posisi saat ini sebagai `Cursor.Mark`, diambil di dalam sebuah hold
-+       Membutuhkan `Cursor.Held`, yang hanya disediakan oleh `#hold` dan `.lookahead`. Ketika
-+       lineasi aktif, baris dan kolom dicatat di samping mark, dalam array paralel tanpa boxing,
-+       sehingga `#cue` dapat memulihkannya.
++       Membutuhkan `Cursor.Held`, yang hanya disediakan oleh `#hold` dan `.lookahead`. Mark diberi
++       cap dengan token itu, sebagai `Cursor.Mark in held.type`, dan `#cue`, `#grab`, `#slice`,
++       `#clone`, serta `#offset` hanya menerima mark dari hold yang diberikan kepadanya: mark yang
++       disimpan dari satu hold adalah galat tipe di hold lain. Ketika lineasi aktif, baris dan kolom
++       dicatat di samping mark, dalam array paralel tanpa boxing, sehingga `#cue` dapat
++       memulihkannya.
 +   entry #offset   baris dan kolom yang dicatat ketika sebuah mark diambil, dibaca di dalam sebuah hold
 +   entry #cue   mengembalikan kursor ke sebuah mark, memulihkan baris dan kolomnya
-+       Mark harus terletak di dalam hold saat ini, karena hanya wilayah yang di-hold yang
-+       dijamin masih berada di buffer.
++       Mark harus merupakan mark dari hold saat ini, sebagaimana dinyatakan tipenya, karena hanya
++       wilayah yang di-hold yang dijamin masih berada di buffer. Metode yang menerima mark mengambil
++       token sebelum mark itu:
++       `def rewind(using held: Cursor.Held)(mark: Cursor.Mark in held.type)`.
 +   entry #hold   menjalankan sebuah aksi dengan buffer disematkan dari posisi saat ini, sehingga mark dapat diambil
 +       Sejak awal hold terluar hingga hold itu berakhir, pemadatan tidak boleh membuang apa pun
 +       setelah awal hold, sehingga setiap mark yang diambil di dalamnya masih berada di buffer;
@@ -77,5 +82,9 @@ jiku 2 language
 +       setelah elemen terakhir, sehingga aman untuk byte-byte terakhir sebuah pesan pada stream
 +       live (mask lalu payload sebuah frame WebSocket, yang tiba satu byte per chunk). Jika
 +       stream berakhir lebih awal, menghasilkan `otherwise`.
+
+@ 0 2 0 06f69d704bd490ce1aae212cede11c00
++       Di JVM, ini adalah `java.lang.foreign.MemorySegment`. Di Scala.js dan Scala Native tidak ada
++       tipe seperti itu, dan tipe ini tidak memiliki nilai.
 
 @ 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5

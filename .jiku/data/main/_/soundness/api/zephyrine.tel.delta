@@ -15,8 +15,20 @@ jiku 2 release
 +       own methods cannot pass the token to each as a parameter; whoever calls this vouches
 +       that a hold is open on the cursor the token is used with.
 
+@ 0 3 0 1f81cf343964c5db0ec6295dfd2a0cf1
++       Needs a `Cursor.Held`, which only `#hold` and `.lookahead` provide. The mark is branded
++       with that token, as a `Cursor.Mark in held.type`, and `#cue`, `#grab`, `#slice`,
++       `#clone` and `#offset` take only a mark of the hold they are given: a mark kept from
++       one hold is a type error in another. When lineation is active the line and column are
++       recorded beside the mark, in unboxed parallel arrays, so `#cue` can restore them.
+
 @ 0 1 0 1d36d5a7424e88651f7b2f489289b32e
 +   entry #offset   the line and column recorded when a mark was taken, read inside a hold
+
+@ 0 2 0 07c1b378520e0dbb011e63486808c189
++       The mark must be one of the current hold, which its type says, since only a held
++       region is guaranteed to still be buffered. A method which is passed a mark takes the
++       token before it: `def rewind(using held: Cursor.Held)(mark: Cursor.Mark in held.type)`.
 
 @ 0 1 0 124f44b3b280b7a50204685de503c26f
 +       the call. Needs a `Cursor.Held`, as `#grab` does.

@@ -68,7 +68,8 @@ object Sse:
     scala.caps.unsafe.unsafeAssumeSeparate:
       val cursor = Cursor(input)
 
-      def frame(start: Cursor.Mark)(using Cursor.Held): Optional[Text] = cursor.hold:
+      // The mark is one of the hold which the caller has open, whose token it passes.
+      def frame(using held: Cursor.Held)(start: Cursor.Mark in held.type): Optional[Text] =
         if !cursor.finished && cursor.seek(Universal.cast[cursor.addressable.Operand](Lf.toByte)) then
           val end = cursor.mark
           cursor.next()

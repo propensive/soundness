@@ -3397,13 +3397,18 @@ object Xml extends Tag.Container
       charOffsets:                       Boolean = false )
     ( using schema: XmlSchema, scope0: Scope, namespacing: Namespacing )
   extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
-    type Region = Cursor.Mark
+    type Region = Cursor.Mark in held.type
 
     // The parser-local snapshot (`Cursor.Snapshot`) starts in step with the cursor.
     cursor0 = Universal.cast[AnyRef](cursor1)
     syncFrom()
 
-    private var heldToken: Cursor.Held | Null = null
+    // The token of the hold which a parse keeps open from its first byte to its last
+    // (`parseXml`, `directSession`), kept where every method can reach it without its being
+    // passed to each. It is a stable value, so that a mark can be branded with it
+    // (`Cursor.Mark in held.type`): a mark of this parser is read only by this parser.
+    // Whoever calls a method which marks vouches that one of those two holds is open.
+    protected given held: Cursor.Held = Cursor.unsafeHeld(using Unsafe)
 
     // The namespace bindings: the document's root scope is the given one, always with the
     // reserved `xml` prefix; `scope` is the scope of the element being read, set on opening
@@ -3610,14 +3615,14 @@ object Xml extends Tag.Container
       if pos + n > bufEnd then
         syncTo()
         if tracking then reconcileUtf8()
-        val mark = cursor.mark(using heldToken.nn)
+        val mark = cursor.mark
         var steps = 0
 
         while steps < n && cursor.more do
           cursor.advance()
           steps += 1
 
-        cursor.cue(mark)(using Cursor.unsafeHeld(using Unsafe))
+        cursor.cue(mark)
         syncFrom()
 
     // Skips whole words while `clear` finds no stop byte in them, leaving `pos` on the word
@@ -3631,50 +3636,50 @@ object Xml extends Tag.Container
     // `XmlParser`'s hot methods small enough for HotSpot's free-inline
     // budgets. The JIT can still inline at hot call sites via its own
     // heuristics.
-    protected update def begin(): Cursor.Mark =
+    protected update def begin(): Region =
       syncTo()
-      cursor.mark(using heldToken.nn)
+      cursor.mark
 
-    protected update def slice(start: Cursor.Mark)(using Tactic[Parse.Error]): BaseText =
+    protected update def slice(start: Region)(using Tactic[Parse.Error]): BaseText =
       syncTo()
-      val end = cursor.mark(using heldToken.nn)
+      val end = cursor.mark
       slice(start, end)
 
     // As `slice`, for a scan that saw every byte of the region and knows whether any was
     // non-ASCII: an ASCII region is copied without the decoder's own scan.
-    protected update def slice(start: Cursor.Mark, ascii: Boolean)(using Tactic[Parse.Error])
+    protected update def slice(start: Region, ascii: Boolean)(using Tactic[Parse.Error])
     :   BaseText =
 
       syncTo()
-      val end = cursor.mark(using heldToken.nn)
+      val end = cursor.mark
 
       if ascii
-      then cursor.slice(start, end)(using heldToken.nn): (storage, offset, length) =>
+      then cursor.slice(start, end): (storage, offset, length) =>
         Utf8.ascii(Universal.cast[scala.Array[Byte]](storage), offset, length)
       else slice(start, end)
 
     // The slice decoded: an all-ASCII one through the Latin-1 `String` constructor, any other
     // through the strict decoder, which rejects malformed UTF-8 as a parse error.
-    protected update def slice(start: Cursor.Mark, end: Cursor.Mark)(using Tactic[Parse.Error])
+    protected update def slice(start: Region, end: Region)(using Tactic[Parse.Error])
     :   BaseText =
 
-      cursor.slice(start, end)(using heldToken.nn): (storage, offset, length) =>
+      cursor.slice(start, end): (storage, offset, length) =>
         Utf8.decode(Universal.cast[scala.Array[Byte]](storage), offset, length)
         . or(fail(Issue.BadEncoding, start))
 
-    protected update def reset(start: Cursor.Mark): Unit =
+    protected update def reset(start: Region): Unit =
       syncTo()
-      cursor.cue(start)(using Cursor.unsafeHeld(using Unsafe))
+      cursor.cue(start)
       syncFrom()
 
-    protected update def appendSlice(start: Cursor.Mark, buf: jl.StringBuilder)
+    protected update def appendSlice(start: Region, buf: jl.StringBuilder)
       ( using Tactic[Parse.Error] )
     :   Unit =
 
       syncTo()
-      val end = cursor.mark(using heldToken.nn)
+      val end = cursor.mark
 
-      cursor.slice(start, end)(using heldToken.nn): (storage, offset, length) =>
+      cursor.slice(start, end): (storage, offset, length) =>
         if !Utf8.append(Universal.cast[scala.Array[Byte]](storage), offset, length, buf)
         then fail(Issue.BadEncoding, start)
 
@@ -3990,7 +3995,7 @@ object Xml extends Tag.Container
 
       if !hasEntity && !hasHole then
         if ascii
-        then cursor.slice(start, end)(using heldToken.nn): (storage, offset, length) =>
+        then cursor.slice(start, end): (storage, offset, length) =>
           Utf8.ascii(Universal.cast[scala.Array[Byte]](storage), offset, length)
         else slice(start, end)
       else
@@ -4161,7 +4166,7 @@ object Xml extends Tag.Container
       val start = begin()
       var bracketCount = 0
       var buf: jl.StringBuilder | Null = null
-      var segStart: Cursor.Mark = start
+      var segStart: Region = start
       var scanning = true
       var ascii = true
 
@@ -4470,11 +4475,7 @@ object Xml extends Tag.Container
 
     update def parseXml(keepHeader: Boolean)(using Tactic[Parse.Error]): Xml =
       cursor.hold:
-        heldToken = summon[Cursor.Held]
-
-        try
-          if tracking then parseXmlTracked0(keepHeader) else parseXml0(keepHeader)
-        finally heldToken = null
+        if tracking then parseXmlTracked0(keepHeader) else parseXml0(keepHeader)
 
     // Tracked variants of `readElement` / `readAttributes` / `readChildren`,
     // building a parallel `Array[Int]^{}` position index as they parse. The
@@ -4928,10 +4929,7 @@ object Xml extends Tag.Container
     // exactly as `parseXml` does for one tree-building parse: every rim
     // method uses `begin()`/`slice()`, which require the held token.
     private[xylophone] update def directSession[result](body: => result): result =
-      cursor.hold:
-        heldToken = summon[Cursor.Held]
-
-        try body finally heldToken = null
+      cursor.hold(body)
 
     // Positions the parser at the document's root value, mirroring
     // `parseXml0(keepHeader = false)`'s dispatch composed with `Xml#as`'s

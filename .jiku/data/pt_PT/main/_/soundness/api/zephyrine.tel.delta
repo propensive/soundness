@@ -13,5 +13,12 @@ jiku 2 language
 +       faz marcas, volta a elas e extrai o que elas delimitam não pode passar o token a cada um como
 +       parâmetro; quem chama isto atesta que há um hold aberto no cursor com o qual o token é usado.
 
+@ 0 5 0 1562f4fd0c4428e70058864562a2f781
++       Precisa de um `Cursor.Held`, que só `#hold` e `.lookahead` fornecem. A marca é carimbada com
++       esse token, como uma `Cursor.Mark in held.type`, e `#cue`, `#grab`, `#slice`, `#clone` e
++       `#offset` aceitam apenas uma marca do hold que recebem: uma marca guardada de um hold é um
++       erro de tipo noutro. Quando o lineation está ativo, a linha e a coluna são registadas ao
++       lado da marca, em arrays paralelos sem boxing, para que `#cue` possa restaurá-las.
+
 @ 0 1 0 171a3b2f6530646e1c7710a698c11473
 +   entry #offset   a linha e a coluna registadas quando uma marca foi feita, lidas dentro de um hold

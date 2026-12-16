@@ -41,7 +41,7 @@ jiku 2 language
 
 @ 0 4 0 1372c0b88850a2ca122d116f822d1d78
 
-@ 0 19 0 04a9d9e4e73d51a51b88c7172aa99270
+@ 0 22 0 05bdf20a198fd93e1f91b64f81029680
 +   entry #consume   compara una cadena literal elemento a elemento, ejecutando `otherwise` en la primera discrepancia
 +       Una macro: `cursor.consume(fail())("--")` se expande a un `next()` y una comparación por
 +       cada carácter del literal, que debe ser una constante. Cada carácter se compara *después*
@@ -49,13 +49,18 @@ jiku 2 language
 +       literal, y después queda sobre el último carácter del literal. Cada paso usa `next()`,
 +       así que no es segura para los últimos bytes de un mensaje en un flujo vivo.
 +   entry #mark   la posición actual como `Cursor.Mark`, tomada dentro de una retención
-+       Necesita un `Cursor.Held`, que solo proporcionan `#hold` y `.lookahead`. Cuando el
-+       registro de líneas está activo, la línea y la columna se registran junto al marcador, en
-+       arrays paralelos sin boxing, de modo que `#cue` puede restaurarlas.
++       Necesita un `Cursor.Held`, que solo proporcionan `#hold` y `.lookahead`. El marcador queda
++       marcado con ese token, como un `Cursor.Mark in held.type`, y `#cue`, `#grab`, `#slice`,
++       `#clone` y `#offset` solo aceptan un marcador de la retención que reciben: un marcador
++       guardado de una retención es un error de tipo en otra. Cuando el registro de líneas está
++       activo, la línea y la columna se registran junto al marcador, en arrays paralelos sin boxing,
++       de modo que `#cue` puede restaurarlas.
 +   entry #offset   la línea y la columna registradas cuando se tomó un marcador, leídas dentro de una retención
 +   entry #cue   devuelve el cursor a un marcador, restaurando su línea y su columna
-+       El marcador debe estar dentro de la retención actual, ya que solo se garantiza que siga
-+       en el búfer una región retenida.
++       El marcador debe ser uno de la retención actual, cosa que dice su tipo, ya que solo se
++       garantiza que siga en el búfer una región retenida. Un método al que se pasa un marcador
++       recibe el token antes que él:
++       `def rewind(using held: Cursor.Held)(mark: Cursor.Mark in held.type)`.
 +   entry #hold   ejecuta una acción con el búfer fijado desde la posición actual, de modo que pueden tomarse marcadores
 +       Desde el comienzo de la retención más exterior hasta que termina, la compactación no
 +       puede descartar nada posterior al comienzo de la retención, así que todo marcador tomado
@@ -78,5 +83,9 @@ jiku 2 language
 +       que es segura para los últimos bytes de un mensaje en un flujo vivo (la máscara y luego
 +       la carga útil de una trama WebSocket, que llegan un byte por fragmento). Si el flujo
 +       termina antes, produce `otherwise`.
+
+@ 0 2 0 06f69d704bd490ce1aae212cede11c00
++       En la JVM es `java.lang.foreign.MemorySegment`. En Scala.js y Scala Native no existe tal tipo,
++       y no tiene valores.
 
 @ 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5

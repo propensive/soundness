@@ -37,7 +37,7 @@ jiku 2 language
 
 @ 0 4 0 1372c0b88850a2ca122d116f822d1d78
 
-@ 0 19 0 04a9d9e4e73d51a51b88c7172aa99270
+@ 0 22 0 05bdf20a198fd93e1f91b64f81029680
 +   entry #consume   bir dize sabitini öğe öğe eşleştirir; ilk uyuşmazlıkta `otherwise` çalıştırır
 +       Bir makro: `cursor.consume(fail())("--")`, sabit olması gereken dizgedeki her karakter için
 +       tek bir `next()` ve karşılaştırmaya açılır. Her karakter bir `next()` *sonrasında*
@@ -45,13 +45,18 @@ jiku 2 language
 +       ve sonrasında sabitin son karakterinin üzerinde durur. Her adım `next()` kullandığından
 +       canlı bir akışta bir iletinin son baytları için güvenli değildir.
 +   entry #mark   bir tutma içinde alınan, `Cursor.Mark` olarak geçerli konum
-+       Yalnızca `#hold` ve `.lookahead`'in sağladığı bir `Cursor.Held` gerektirir. Satırlama
-+       etkinken satır ve sütun, kutulanmamış paralel dizilerde işaretin yanına kaydedilir;
-+       böylece `#cue` onları geri yükleyebilir.
++       Yalnızca `#hold` ve `.lookahead`'in sağladığı bir `Cursor.Held` gerektirir. İşaret bu
++       belirteçle damgalanır, türü `Cursor.Mark in held.type` olur; `#cue`, `#grab`, `#slice`,
++       `#clone` ve `#offset` yalnızca kendilerine verilen tutmanın işaretini kabul eder: bir
++       tutmadan saklanan işaret, başka bir tutmada tür hatasıdır. Satırlama etkinken satır ve
++       sütun, kutulanmamış paralel dizilerde işaretin yanına kaydedilir; böylece `#cue` onları geri
++       yükleyebilir.
 +   entry #offset   bir işaret alındığında kaydedilen, bir tutma içinde okunan satır ve sütun
 +   entry #cue   imleci bir işarete döndürür, satırını ve sütununu geri yükler
-+       İşaret geçerli tutmanın içinde bulunmalıdır, çünkü yalnızca tutulan bir bölgenin hâlâ
-+       arabellekte olması güvence altındadır.
++       İşaret geçerli tutmanın işareti olmalıdır, türü de bunu söyler, çünkü yalnızca tutulan bir
++       bölgenin hâlâ arabellekte olması güvence altındadır. Kendisine işaret verilen bir yöntem,
++       belirteci ondan önce alır:
++       `def rewind(using held: Cursor.Held)(mark: Cursor.Mark in held.type)`.
 +   entry #hold   arabelleği geçerli konumdan itibaren sabitleyerek bir eylem çalıştırır; böylece işaret alınabilir
 +       En dıştaki tutmanın başlangıcından bitişine dek kompaktlama tutmanın başlangıcından sonraki hiçbir şeyi
 +       atamaz; böylece içeride alınan her işaret hâlâ arabellektedir; iç içe tutmalar
@@ -72,5 +77,9 @@ jiku 2 language
 +       Her öğeyi tüketmeden önce mevcut hale getirir ve sonuncudan sonra asla yeniden doldurmaz; bu yüzden
 +       canlı bir akışta bir iletinin son baytları için güvenlidir (bir WebSocket çerçevesinin maskesi
 +       ve ardından yükü, her öbekte bir bayt gelerek). Akış erken biterse `otherwise` verir.
+
+@ 0 2 0 06f69d704bd490ce1aae212cede11c00
++       JVM'de `java.lang.foreign.MemorySegment`'tir. Scala.js ve Scala Native'de böyle bir tür
++       yoktur ve hiçbir değeri yoktur.
 
 @ 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5

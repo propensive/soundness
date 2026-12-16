@@ -40,7 +40,7 @@ jiku 2 language
 
 @ 0 4 0 1372c0b88850a2ca122d116f822d1d78
 
-@ 0 19 0 04a9d9e4e73d51a51b88c7172aa99270
+@ 0 22 0 05bdf20a198fd93e1f91b64f81029680
 +   entry #consume   confronta una stringa letterale elemento per elemento, eseguendo `otherwise` alla prima mancata corrispondenza
 +       Una macro: `cursor.consume(fail())("--")` si espande in un `next()` e un confronto per
 +       ogni carattere del letterale, che deve essere una costante. Ogni carattere è confrontato
@@ -49,13 +49,18 @@ jiku 2 language
 +       passo usa `next()`, quindi non è sicura per i byte finali di un messaggio su uno stream
 +       attivo.
 +   entry #mark   la posizione corrente come `Cursor.Mark`, presa all'interno di un hold
-+       Richiede un `Cursor.Held`, che solo `#hold` e `.lookahead` forniscono. Quando la
-+       lineazione è attiva, la riga e la colonna sono registrate accanto al mark, in array
-+       paralleli senza boxing, così che `#cue` possa ripristinarle.
++       Richiede un `Cursor.Held`, che solo `#hold` e `.lookahead` forniscono. Il mark è
++       contrassegnato con quel token, come `Cursor.Mark in held.type`, e `#cue`, `#grab`, `#slice`,
++       `#clone` e `#offset` accettano solo un mark dell'hold che ricevono: un mark conservato da un
++       hold è un errore di tipo in un altro. Quando la lineazione è attiva, la riga e la colonna
++       sono registrate accanto al mark, in array paralleli senza boxing, così che `#cue` possa
++       ripristinarle.
 +   entry #offset   la riga e la colonna registrate quando è stato preso un mark, lette all'interno di un hold
 +   entry #cue   riporta il cursore a un mark, ripristinandone la riga e la colonna
-+       Il mark deve trovarsi all'interno dell'hold corrente, poiché solo una regione trattenuta
-+       è garantita essere ancora nel buffer.
++       Il mark deve essere uno dell'hold corrente, cosa che il suo tipo dice, poiché solo una
++       regione trattenuta è garantita essere ancora nel buffer. Un metodo a cui viene passato un
++       mark riceve il token prima di esso:
++       `def rewind(using held: Cursor.Held)(mark: Cursor.Mark in held.type)`.
 +   entry #hold   esegue un'azione con il buffer fissato dalla posizione corrente, così che si possano prendere mark
 +       Dall'inizio dell'hold più esterno fino alla sua fine, la compattazione non può scartare
 +       nulla dopo l'inizio dell'hold, quindi ogni mark preso al suo interno è ancora nel buffer;
@@ -78,5 +83,9 @@ jiku 2 language
 +       l'ultimo, quindi è sicuro per i byte finali di un messaggio su uno stream attivo (la
 +       maschera e poi il payload di un frame WebSocket, che arrivano un byte per chunk). Se lo
 +       stream termina in anticipo, produce `otherwise`.
+
+@ 0 2 0 06f69d704bd490ce1aae212cede11c00
++       Sulla JVM è `java.lang.foreign.MemorySegment`. Su Scala.js e Scala Native non esiste un tipo
++       simile, e non ha valori.
 
 @ 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5

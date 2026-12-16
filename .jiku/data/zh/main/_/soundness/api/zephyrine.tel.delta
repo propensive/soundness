@@ -33,17 +33,19 @@ jiku 2 language
 
 @ 0 4 0 1372c0b88850a2ca122d116f822d1d78
 
-@ 0 19 0 04a9d9e4e73d51a51b88c7172aa99270
+@ 0 22 0 05bdf20a198fd93e1f91b64f81029680
 +   entry #consume   逐个元素匹配一个字面量字符串，在第一次不匹配时运行 `otherwise`
 +       一个宏：`cursor.consume(fail())("--")` 展开为字面量每个字符各一次 `next()` 和比较，该字面量必须是常量。
 +       每个字符都在一次 `next()` *之后*比较，因此调用时游标必须停在字面量之前的那个元素上，调用之后停在字面量的最后一个字符上。
 +       每一步都使用 `next()`，因此对于活动流上消息的最后几个字节，它是不安全的。
 +   entry #mark   当前位置，表示为 `Cursor.Mark`，在 hold 内部获取
 +       需要一个 `Cursor.Held`，只有 `#hold` 和 `.lookahead` 提供它。
++       标记带有该令牌的烙印，类型为 `Cursor.Mark in held.type`；`#cue`、`#grab`、`#slice`、`#clone` 和 `#offset` 只接受所给 hold 的标记，因此从一个 hold 中保留下来的标记在另一个 hold 中是类型错误。
 +       lineation 处于活动状态时，行和列记录在标记旁边的未装箱并行数组中，以便 `#cue` 恢复它们。
 +   entry #offset   获取标记时所记录的行和列，在 hold 内部读取
 +   entry #cue   把游标返回到一个标记，并恢复其行和列
-+       标记必须位于当前 hold 之内，因为只有被 hold 的区域才保证仍在缓冲区中。
++       标记必须属于当前 hold，这一点由它的类型说明，因为只有被 hold 的区域才保证仍在缓冲区中。
++       接收标记的方法要在标记之前接收令牌：`def rewind(using held: Cursor.Held)(mark: Cursor.Mark in held.type)`。
 +   entry #hold   在缓冲区从当前位置起被固定的情况下运行一个动作，从而可以获取标记
 +       从最外层 hold 开始直到它结束，压缩都不得丢弃 hold 起点之后的任何内容，因此在其内部获取的每个标记都仍在缓冲区中；嵌套的 hold 共享外层的固定。
 +       当最外层 hold 返回时，各 hold 被关闭，标记被释放。
@@ -62,5 +64,8 @@ jiku 2 language
 +   entry #take   接下来的 `length` 个元素，作为一个值，如果来源先结束，则为 `otherwise`
 +       它在消耗每个元素之前确保该元素已就绪，并且在最后一个元素之后从不重新填充，因此对于活动流上消息的最后几个字节是安全的（WebSocket 帧的掩码和随后的载荷，每个数据块到达一个字节）。
 +       如果流提前结束，则产出 `otherwise`。
+
+@ 0 2 0 06f69d704bd490ce1aae212cede11c00
++       在 JVM 上它是 `java.lang.foreign.MemorySegment`。在 Scala.js 和 Scala Native 上没有这样的类型，它没有值。
 
 @ 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5
