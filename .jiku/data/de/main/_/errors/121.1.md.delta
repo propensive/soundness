@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 19bbf86975ca832b0bbd2b915583ccb9
++ `failed to perform a remote operation because $reason`, gefolgt von einem Doppelpunkt und dem
++ eigenen Detail des Rigs, wenn es eines hat: warum ein Prozess nicht gestartet werden konnte oder was
++ er schrieb, bevor er fehlschlug.

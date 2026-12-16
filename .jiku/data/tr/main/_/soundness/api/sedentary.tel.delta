@@ -57,6 +57,30 @@ jiku 2 language
 +         superlunary'nin `References` değeri ve bağlamdaki aşamalama `Quotes` değeriyle oluşturulmuş,
 +         herhangi bir türden alıntılanmış bir ifadedir.
 
+@ 0 6 0 0895fd23eaedd5970a2edbfe28bc1edb
++         Hata `↯/s.10.1`: _unable to run benchmarks because `reason`_. Aşamalanmış JAR'ın aygıta
++         kopyalanması, ölçüm JVM'inin başlatılması ya da JAR'ın kaldırılması başarısız olduğunda veya
++         ölçüm JVM'i sıfırdan farklı bir durum koduyla çıktığında bir `BenchmarkDevice` tarafından
++         bildirilir. `Bench`, `Stress` ve `Profile` bunu superlunary'nin `Rig.Error` hatasına,
++         `Staging` ya da `Invocation` nedeniyle ve `detail` olarak bu hatanın iletisiyle dönüştürür;
++         böylece bir paket, neyin başarısız olduğunu söyleyen bir `Rig.Error` görür.
+
+@ 0 14 0 010b0449892b157c0f34b5abb3429cb0
++         `reason` bir `Bench.Error.Reason` değeridir ve numarası hata kodunu tamamlar: aşamalanmış
++         girdi dosyasına yazılamadığında `Input(detail)` (1); `java`, `ssh` ya da `scp`
++         başlatılamadığında, işletim sisteminin bildirdiği nedenle birlikte `Launch(command, detail)`
++         (2); ve komut sıfırdan farklı bir durum koduyla çıktığında, yazdıklarının sonuyla birlikte
++         `Exit(command, status, output)` (3). Ölçüm JVM'inin standart hata çıktısı `output` içinde
++         yer almaz: devralınır ve yazıldıkça görünür.
++   entry #heap   ölçüm JVM'inin `-Xmx` metni olarak sabit heap boyutu ya da `1g` için `Unset`
++   entry #cpus   ölçüm JVM'inin kaç işlemci kullanabileceği ya da tümü için `Unset`
++   entry #gc   ölçüm JVM'inin `-XX:+Use<gc>GC` biçimindeki çöp toplayıcısı ya da `Serial` için `Unset`
++   entry #Result   aşamalanmış bir çağrının sonuç türü: çıktının kendisi
++   entry #Form   aşamalanmış girdi ve çıktıların taşındığı biçim: `Text`
++   entry #Target   aşamalamanın ürettiği şey: dağıtılmış JAR'ın `Path on Linux` değeri
++   entry #Transport   eklenen değerlerin ölçüm JVM'i için nasıl kodlandığı: `Json`
++   entry #apply   bir kıyaslamayı adlandırır ve yapılandırır; bir gövdeye uygulanacak bir `Bench.Plan` döndürür
+
 @ 0 16 0 027cdb6e5755e3941d0c2b115ff9a78e
 +       - `target` ölçüm süresidir, herhangi bir süre olabilir (`1*Second`, `50*Milli(Second)`);
 +       - `operationSize` bir işlemin boyutudur; genellikle `4096*Byte` gibi bir niceliktir ve bir işlem hacmi
@@ -140,3 +164,9 @@ jiku 2 language
 +         hacmi; uygulanabilir olup olmadığı — hata yok, bellek tükenmesi yok, aşırı çöp toplama yok
 +         ve varsa SLO içinde; ve belleğin tükenip tükenmediği ya da aşırı çöp toplamaya girilip girilmediği;
 +         bu, düz bir taramanın yükselişini bitirir. Arama ardından bir sonraki `#current` değerini seçer ya da biter.
+
+@ 0 4 0 1ed27abdf09f2b9b0530b65750c95143
++       Aşamalanmış girdi JVM'e komut satırında değil, JVM çıktığında silinen geçici bir dosyada
++       ulaşır; bu nedenle bir gövde her boyutta bir değer ekleyebilir. Bir `NetworkDevice` bu dosyayı
++       `scp` ile ana makineye kopyalar ve sonrasında kaldırır. `taskset` karşılığı bulunmayan
++       macOS'ta bir `cpus` sınırı yalnızca öneri niteliğindedir.

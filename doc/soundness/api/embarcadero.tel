@@ -101,10 +101,9 @@ detail
     a program imports only what its own code uses; the openables (`Oci.Image.dataOpenable`,
     `Workload.openable`) sit in their companions and resolve with no import, while
     `imagePathOpenable` is a top-level given reached through `import soundness.*`. A
-    containerd call needs a `Monitor` (from `supervise`) and tactics for `Grpc.Error`,
-    `Http2.Error`, `Async.Error` and `Protobuf.Error`, and logs a `Containerd.Event` for each
-    change it makes, so a `Containerd.Event is Loggable` such as `logging.silentLogging` must be
-    in scope.
+    containerd call needs a `Monitor` (from `supervise`) and a tactic for `Containerd.Error`,
+    and logs a `Containerd.Event` for each change it makes, so a `Containerd.Event is Loggable`
+    such as `logging.silentLogging` must be in scope.
 
 refer embarcadero.Oci.Image
 refer embarcadero.Oci.Layer
@@ -698,10 +697,9 @@ entry .Containerd   a connected containerd client: one gRPC call per method, bou
       `#createNamespace` and `#deleteNamespace`; `#images`, `#image` and `#deleteImage`;
       and, for the tasks which run inside containers, `#createTask`, `#startTask`,
       `#killTask`, `#waitTask`, `#deleteTask`, `#task` and `#tasks`. Every call needs a
-      `Monitor` and tactics for `Grpc.Error` (a non-zero gRPC status from the daemon),
-      `Http2.Error`, `Async.Error` and `Protobuf.Error`, and each call which changes the
-      daemon logs a `Containerd.Event` at `info`, so a `Containerd.Event is Loggable` must be in
-      scope.
+      `Monitor` and a tactic for `Containerd.Error`, whose reason says what failed, and each
+      call which changes the daemon logs a `Containerd.Event` at `info`, so a
+      `Containerd.Event is Loggable` must be in scope.
 
       ```scala fuel
       typecheck
@@ -741,9 +739,9 @@ entry .Containerd   a connected containerd client: one gRPC call per method, bou
       `Containerd(endpoint, namespace)` takes an `Http2.Endpoint` over any `Connectable`
       and `Showable` endpoint type and the namespace name, opens a `Grpc.Channel` whose
       default metadata carries `containerd-namespace: <namespace>`, and returns the client.
-      It needs a `Monitor` and a `Probate` (from `supervise`, with a `probates` given) and
-      tactics for `Async.Error` and `Socket.Error`, the latter raised if the socket cannot be
-      connected. The result captures the monitor.
+      It needs a `Monitor` and a `Probate` (from `supervise`, with a `probates` given) and a
+      tactic for `Containerd.Error`, raised with the reason `Unreachable` if the socket cannot
+      be connected. The result captures the monitor.
   entry #channel   the `Grpc.Channel` every call is made on, carrying the namespace in its default metadata
   entry #version   the daemon's version and build revision, as a `VersionResponse`
       The `containerd.services.version.v1.Version` call, with an `Empty` request.
@@ -757,7 +755,7 @@ entry .Containerd   a connected containerd client: one gRPC call per method, bou
       runtime plugin (`io.containerd.runc.v2`). Logs `Containerd.Event.ContainerCreated`.
   entry #container   a single container by id, as a `Container`
       The containers service's `Get` call; a container the daemon does not have is a
-      `Grpc.Error`.
+      `Containerd.Error` with the reason `Rejected(Grpc.Status.NotFound, detail)`.
   entry #deleteContainer   removes a container by id
       The containers service's `Delete` call. Logs `Containerd.Event.ContainerDeleted`. A
       container with a live task cannot be deleted: delete the task first.
@@ -817,6 +815,22 @@ entry .Containerd   a connected containerd client: one gRPC call per method, bou
     refer embarcadero.Workload
     entry .of   the status for a code, or `Unset` for a number the enum does not know
     entry #code   the numeric value containerd sends on the wire
+
+  entry .Error   raised when a containerd call fails, with the layer which failed as its reason
+    detail
+        Error `↯/s.113.2`: _the containerd operation failed because `reason`_. The one error of
+        the client: `Containerd(…)`, every method of a `Containerd` and every operation on a
+        `Workload` raise it and no other. A call crosses several layers, each with an error of
+        its own, and the `.Reason` says which failed, carrying that layer's own reason:
+        `Rejected(status, detail)` (1), when the daemon answered with a gRPC status which is
+        not `Ok`, as for a container it does not have; `Transport(cause)` (2), an
+        `Http2.Error.Reason`, when the HTTP/2 connection failed; `Interrupted(cause)` (3), an
+        `Async.Error.Reason`, when the call was cancelled or timed out; `Malformed(cause)`
+        (4), a `Protobuf.Error.Reason`, when a message could not be decoded; and
+        `Unreachable(cause)` (5), a `Socket.Error.Reason`, when the daemon's socket could not
+        be connected.
+    entry #reason   which layer failed, and why
+    entry .Reason   why a containerd call failed: rejected, transport, interrupted, malformed or unreachable
 
   entry .Event   what the containerd client logs as it changes the daemon
     detail
@@ -1165,8 +1179,7 @@ entry .Workload   a task's process state, and the openable which scopes a contai
   refer embarcadero.Containerd.ProcessStatus
   entry .openable   the given behind `container.open[Workload](…)`: a `Workload.Openable` over the `Containerd^` in scope
       A given in the companion, so it resolves with no import. It needs a `Containerd^` given
-      and a `Monitor^`, and tactics for `Grpc.Error`, `Http2.Error`, `Async.Error` and
-      `Protobuf.Error`, all of which it captures.
+      and a `Monitor^`, and a tactic for `Containerd.Error`, all of which it captures.
   entry .Grant   the grants particular to workloads: `Launch` (the task is started) and `Signal` (it may be signaled)
     detail
         Two traits in aperture's open `Grant` hierarchy, selected by the modes `Launch` and
@@ -1201,8 +1214,8 @@ entry .Workload   a task's process state, and the openable which scopes a contai
         The class `Workload.openable` provides, named so that its result type is stated
         exactly. It opens a `Containerd.Container` (`Self`) as a `Workload` (`Form`), taking the
         `Containerd.Mount`s of the root filesystem as flags (`Operand`), and gives a `Workload.Handle`
-        (`Result`). It is built over a `Containerd^` and a `Monitor^` and the four tactics a
-        containerd call needs.
+        (`Result`). It is built over a `Containerd^` and a `Monitor^` and the tactic for
+        `Containerd.Error` which a containerd call needs.
     entry #Self   `Container`: what is opened
     entry #Form   `Workload`: the form it is opened as
     entry #Operand   `Mount`: the flags are the root filesystem's mounts

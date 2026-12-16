@@ -1,5 +1,19 @@
 jiku 2 language
 
+@ 0 11 0 1bbefe594adadbc60e9812096fd1d74b
++     Записи protobuf containerd (`Containerd.Container`, `Containerd.Mount`,
++     `Containerd.Timestamp` и запросы и ответы сервисов) вложены в `Containerd`, поэтому они не
++     конкурируют с именами других библиотек в зонтичном модуле `soundness`. Given-экземпляры,
++     нужные самой библиотеке (`providers.javaBaseProvider`, `alphabets.hexLowerCase`,
++     `formatting.compactJsonFormatting`, `codepages.utf8Codepage`), импортируются внутри неё,
++     поэтому программа импортирует только то, что использует её собственный код; openable-экземпляры
++     (`Oci.Image.dataOpenable`, `Workload.openable`) находятся в своих компаньонах и разрешаются
++     без импорта, а `imagePathOpenable` — это given верхнего уровня, доступный через
++     `import soundness.*`. Вызову containerd нужны `Monitor` (из `supervise`) и тактика для
++     `Containerd.Error`, и он записывает в журнал `Containerd.Event` для каждого вносимого им
++     изменения, поэтому в области видимости должен быть `Containerd.Event is Loggable`, например
++     `logging.silentLogging`.
+
 @ 0 10 0 153a61696264da5318f0332d957fc4be
 +         Ошибка `↯/s.113.1`: _the OCI image archive could not be read because `reason`_.
 +         Порождается методами `Image.Handle` и openable-экземплярами, с `.Reason`, который говорит,
@@ -30,3 +44,129 @@ jiku 2 language
 +         `Tactic[Truncation.Error]` в области видимости, которые он захватывает. Открытие *пути* в
 +         файловой системе — это `imagePathOpenable` в наборе исходников для JVM.
 +     entry .Config   документ конфигурации образа OCI: платформа, цепочка diff_id для rootfs, конфигурация выполнения и история
+
+@ 0 9 0 0df4ac7ef1f762c908ff53fdffe6427f
++       Каждый метод — это один унарный вызов gRPC по общему каналу, обменивающийся типизированными
++       записями сообщений компонента `containerd`: `#version`; `#containers`, `#container`,
++       `#createContainer` и `#deleteContainer` в сервисе контейнеров; `#namespaces`,
++       `#createNamespace` и `#deleteNamespace`; `#images`, `#image` и `#deleteImage`; а для задач,
++       выполняемых внутри контейнеров, — `#createTask`, `#startTask`, `#killTask`, `#waitTask`,
++       `#deleteTask`, `#task` и `#tasks`. Каждому вызову нужны `Monitor` и тактика для
++       `Containerd.Error`, причина которой говорит, что именно не удалось, и каждый вызов,
++       изменяющий демон, записывает в журнал `Containerd.Event` на уровне `info`, поэтому в области
++       видимости должен быть `Containerd.Event is Loggable`.
+
+@ 0 63 0 05b6bcef653c50c004fb982a465d3894
++   entry .apply   подключается к конечной точке containerd, привязывая каждый вызов к пространству имён
++       `Containerd(endpoint, namespace)` принимает `Http2.Endpoint` над любым типом конечной точки,
++       который является `Connectable` и `Showable`, и имя пространства имён, открывает
++       `Grpc.Channel`, чьи метаданные по умолчанию несут `containerd-namespace: <namespace>`, и
++       возвращает клиент. Ему нужны `Monitor` и `Probate` (из `supervise`, с given из `probates`) и
++       тактика для `Containerd.Error`, порождаемой с причиной `Unreachable`, если к сокету не
++       удаётся подключиться. Результат захватывает монитор.
++   entry #channel   `Grpc.Channel`, по которому выполняется каждый вызов, несущий пространство имён в своих метаданных по умолчанию
++   entry #version   версия и ревизия сборки демона, в виде `VersionResponse`
++       Вызов `containerd.services.version.v1.Version` с запросом `Empty`.
++   entry #containers   контейнеры в привязанном пространстве имён, при необходимости суженные фильтрами containerd
++       `client.containers()` или `client.containers(filters)`, вызов `List` сервиса контейнеров.
++       Фильтры — это выражения фильтров containerd, например `labels."tier"==db`; пустой список
++       возвращает всё.
++   entry #createContainer   регистрирует контейнер, возвращая его в том виде, в каком его сохранил демон
++       Вызов `Create` сервиса контейнеров. `spec` у `Container` несёт спецификацию среды
++       выполнения OCI как `AnyMessage`, передаваемый дословно, а его `runtime` называет плагин
++       среды выполнения (`io.containerd.runc.v2`). Записывает в журнал
++       `Containerd.Event.ContainerCreated`.
++   entry #container   один контейнер по id, в виде `Container`
++       Вызов `Get` сервиса контейнеров; контейнер, которого у демона нет, — это
++       `Containerd.Error` с причиной `Rejected(Grpc.Status.NotFound, detail)`.
++   entry #deleteContainer   удаляет контейнер по id
++       Вызов `Delete` сервиса контейнеров. Записывает в журнал `Containerd.Event.ContainerDeleted`.
++       Контейнер с работающей задачей удалить нельзя: сначала удалите задачу.
++   entry #namespaces   пространства имён демона, при необходимости отфильтрованные
++       `client.namespaces()` или `client.namespaces(filter)`, вызов `List` сервиса пространств
++       имён, который сам не ограничен привязанным пространством имён.
++   entry #createNamespace   создаёт пространство имён, возвращая его в сохранённом виде
++       Вызов `Create` сервиса пространств имён, с `Namespace` из имени и меток.
++   entry #deleteNamespace   удаляет пространство имён по имени
++       Вызов `Delete` сервиса пространств имён.
++   entry #images   образы в привязанном пространстве имён, при необходимости отфильтрованные, в виде `ImageRecord`
++       `client.images()` или `client.images(filters)`, вызов `List` сервиса образов. `ImageRecord`
++       — это метаданные демона (имя, метки и `ContentDescriptor` манифеста), а не содержимое
++       образа; образ загружается из `Oci.Image#archive` через `ctr images import`, поскольку
++       хранилище содержимого не входит в этот клиент.
++   entry #image   один образ по ссылке, в виде `ImageRecord`
++       Вызов `Get` сервиса образов, по ссылке вроде `docker.io/library/alpine:latest`.
++   entry #deleteImage   удаляет образ по ссылке, при необходимости дожидаясь сборки его содержимого
++       `client.deleteImage(name)` или `client.deleteImage(name, sync = true)`, вызов `Delete`
++       сервиса образов; `sync` заставляет вызов вернуться только после сборки мусора. Записывает в
++       журнал `Containerd.Event.ImageDeleted`.
++   entry #createTask   создаёт задачу для контейнера с монтированиями его корневой файловой системы, возвращая pid задачи
++       `client.createTask(containerId, rootfs, options)`, вызов `Create` сервиса задач. `rootfs` —
++       это `Mount` корневой файловой системы (обычно overlay распакованного снимка), а `options` —
++       `AnyMessage` с параметрами среды выполнения, по умолчанию пустой. Результат —
++       `CreateTaskResponse` из id контейнера и pid новой, ещё не запущенной задачи на хосте.
++       Записывает в журнал `Containerd.Event.TaskCreated`.
++   entry #startTask   запускает созданную задачу, возвращая её pid на хосте
++       `client.startTask(containerId)` или `client.startTask(containerId, execId)` для процесса
++       exec, вызов `Start` сервиса задач. Записывает в журнал `Containerd.Event.TaskStarted`.
++   entry #killTask   отправляет сигнал задаче или каждому процессу в её контейнере
++       `client.killTask(containerId, signal, execId, all)`, вызов `Kill` сервиса задач, с сигналом в
++       виде числа (`15` для `SIGTERM`, `9` для `SIGKILL`); `all` направляет его каждому процессу в
++       контейнере. Записывает в журнал `Containerd.Event.TaskKilled`.
++   entry #waitTask   ожидает завершения задачи, возвращая её статус и время выхода
++       `client.waitTask(containerId)` или `client.waitTask(containerId, execId)`, вызов `Wait`
++       сервиса задач, который блокируется до завершения процесса и возвращает `WaitResponse`.
++       Запущенную задачу нужно дождаться, прежде чем её можно будет удалить.
++   entry #deleteTask   удаляет задачу, возвращая её итоговый статус выхода
++       `client.deleteTask(containerId)` или `client.deleteTask(containerId, execId)`, вызов
++       `Delete` сервиса задач, возвращающий `DeleteTaskResponse`. Записывает в журнал
+
+@ 0 1 0 02cf3efbca736efc0620f912b9cc7295
++   entry .Error   порождается, когда вызов containerd завершается сбоем, с отказавшим слоем в качестве причины
+
+% 1 1 0 0ec92f2e972f14c51e134e81b6c560a8
+
+@ 0 13 0 1bd9ec05452584c10869da658cfd516f
++         Ошибка `↯/s.113.2`: _the containerd operation failed because `reason`_. Единственная
++         ошибка клиента: `Containerd(…)`, каждый метод `Containerd` и каждая операция над
++         `Workload` порождают её и никакую другую. Вызов проходит через несколько слоёв, у каждого
++         из которых своя ошибка, и `.Reason` говорит, какой из них отказал, неся собственную
++         причину этого слоя: `Rejected(status, detail)` (1), когда демон ответил статусом gRPC,
++         отличным от `Ok`, как для контейнера, которого у него нет; `Transport(cause)` (2), с
++         `Http2.Error.Reason`, когда отказало соединение HTTP/2; `Interrupted(cause)` (3), с
++         `Async.Error.Reason`, когда вызов был отменён или истекло время ожидания;
++         `Malformed(cause)` (4), с `Protobuf.Error.Reason`, когда сообщение не удалось
++         декодировать; и `Unreachable(cause)` (5), с `Socket.Error.Reason`, когда к сокету демона
++         не удалось подключиться.
++     entry #reason   какой слой отказал и почему
++     entry .Reason   почему вызов containerd завершился сбоем: отклонён, транспорт, прерван, некорректное сообщение или недоступен
+
+@ 0 4 0 15de98dea8a7ff6e137f9c9ad19f1797
++   entry .openable   given, стоящий за `container.open[Workload](…)`: `Workload.Openable` поверх `Containerd^` в области видимости
++       Given в компаньоне, поэтому разрешается без импорта. Ему нужны given `Containerd^` и
++       `Monitor^`, а также тактика для `Containerd.Error`, которые он все захватывает.
++   entry .Grant   права доступа, присущие рабочим нагрузкам: `Launch` (задача запущена) и `Signal` (ей можно посылать сигналы)
+
+@ 0 22 0 0bb7a1a416e60c661c8c65ca158d6d72
++         Класс, который предоставляет `Workload.openable`, названный так, чтобы его тип
++         результата был указан точно. Он открывает `Containerd.Container` (`Self`) как
++         `Workload` (`Form`), принимая в качестве флагов (`Operand`) `Containerd.Mount` корневой
++         файловой системы, и даёт `Workload.Handle` (`Result`). Он строится поверх `Containerd^`
++         и `Monitor^` и тактики для `Containerd.Error`, нужной вызову containerd.
++     entry #Self   `Container`: то, что открывается
++     entry #Form   `Workload`: форма, в которой он открывается
++     entry #Operand   `Mount`: флаги — это монтирования корневой файловой системы
++     entry #Result   `Workload.Handle`: то, что получает блок
++     entry #open   создаёт контейнер и его задачу, запускает её при `Launch`, выполняет блок и всё сворачивает
++         Последовательность такова: `createContainer`, `createTask` с флагами в качестве
++         `rootfs`, `startTask`, если режим включает `Launch`, блок, а затем — в `finally` —
++         `killTask(9, all = true)` и `waitTask`, если задача была запущена, `deleteTask` и
++         `deleteContainer`. Каждый шаг сворачивания обёрнут в `safely`, поэтому сбой в нём не
++         может замаскировать результат блока.
++   entry #containerId   контейнер, к которому относится задача
++   entry #id   exec-идентификатор внутри контейнера; пуст для главной задачи контейнера
++   entry #pid   pid задачи на хосте
++   entry #status   сырой код состояния containerd; его декодирует `#state`
++   entry #exitStatus   код завершения после остановки задачи
++   entry #exitedAt   когда задача завершилась, в виде `Timestamp`
++   entry #state   код `#status` в виде `ProcessStatus`; `Unknown` для кода, которого перечисление не знает

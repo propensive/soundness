@@ -1,5 +1,22 @@
 jiku 2 language
 
+@ 0 6 0 1900b8c5adcdbf72074ec56042852e4e
++         Erro `↯/s.10.1`: _unable to run benchmarks because `reason`_. Lançado por um
++         `BenchmarkDevice` quando falha a cópia do JAR em estágios para o dispositivo, o lançamento
++         da JVM de medição ou a remoção do JAR, ou quando a JVM de medição termina com um status
++         diferente de zero. `Bench`, `Stress` e `Profile` convertem-no no `Rig.Error` do superlunary,
++         com o motivo `Staging` ou `Invocation` e a mensagem deste erro como o seu `detail`, de modo
++         que uma suíte vê um `Rig.Error` que diz o que falhou.
+
+@ 0 7 0 096091f61f192e0d0c207d4794ee4181
++         O `reason` é um `Bench.Error.Reason`, cujo número completa o código de erro: `Input(detail)`
++         (1), quando a entrada em estágios não pôde ser escrita no seu ficheiro;
++         `Launch(command, detail)` (2), quando `java`, `ssh` ou `scp` não pôde ser iniciado, com o
++         motivo dado pelo sistema operativo; e `Exit(command, status, output)` (3), quando
++         terminou com um status diferente de zero, com o final do que escreveu. A saída de erro
++         padrão da JVM de medição não está em `output`: ela é herdada, e aparece à medida que é
++         escrita.
+
 @ 0 6 0 1723aa233ebcdd1b10f3e77034159a9f
 +   entry .Search   escolhe o número de workers de cada janela de uma busca de `Stress`, a partir das janelas anteriores
 +     detail
@@ -49,3 +66,9 @@ jiku 2 language
 +         ela foi viável — sem falha, sem esgotamento de memória, sem thrashing e dentro do SLO, se
 +         houver um; e se ficou sem memória ou entrou em thrashing, o que encerra a subida de uma
 +         varredura simples. A busca então escolhe o próximo `#current`, ou termina.
+
+@ 0 4 0 1cd9a1c606064dcc127e31049cc19d84
++       A entrada em estágios chega à JVM num ficheiro temporário, que é apagado quando a JVM termina,
++       e não na sua linha de comando, de modo que um corpo pode inserir um valor de qualquer tamanho.
++       Um `NetworkDevice` copia esse ficheiro para o host com `scp` e remove-o depois. Um limite de
++       `cpus` é apenas consultivo no macOS, que não tem equivalente a `taskset`.

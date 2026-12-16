@@ -1,5 +1,10 @@
 jiku 2 release
 
+@ 0 4 0 0a6693f4004360d40363564dce74fdd2
++     containerd call needs a `Monitor` (from `supervise`) and a tactic for `Containerd.Error`,
++     and logs a `Containerd.Event` for each change it makes, so a `Containerd.Event is Loggable`
++     such as `logging.silentLogging` must be in scope.
+
 @ 0 1 0 14a1c7ac630bd9e50a12ff61d89c10e9
 +         hash to the digest it is addressed by), `InvalidBlob(blob, detail)` (a document
 
@@ -15,3 +20,41 @@ jiku 2 release
 
 @ 0 1 0 0b2f234aafe7436214086336c325c8a3
 +         was linked against: xenophile's `Wit.Dialect.worlds(wit)(name)` gives a world whose
+
+@ 0 4 0 18f3502b291402020aee118c27751cff
++       `Monitor` and a tactic for `Containerd.Error`, whose reason says what failed, and each
++       call which changes the daemon logs a `Containerd.Event` at `info`, so a
++       `Containerd.Event is Loggable` must be in scope.
+
+@ 0 3 0 0a923a65a139219213baa18d3132d02e
++       It needs a `Monitor` and a `Probate` (from `supervise`, with a `probates` given) and a
++       tactic for `Containerd.Error`, raised with the reason `Unreachable` if the socket cannot
++       be connected. The result captures the monitor.
+
+@ 0 1 0 1d41cb433c7129f80c72a98c87f73adf
++       `Containerd.Error` with the reason `Rejected(Grpc.Status.NotFound, detail)`.
+
+@ 2 0 0 126de0eb11b37b2608ec6cd88081ed90
++   entry .Error   raised when a containerd call fails, with the layer which failed as its reason
++     detail
++         Error `↯/s.113.2`: _the containerd operation failed because `reason`_. The one error of
++         the client: `Containerd(…)`, every method of a `Containerd` and every operation on a
++         `Workload` raise it and no other. A call crosses several layers, each with an error of
++         its own, and the `.Reason` says which failed, carrying that layer's own reason:
++         `Rejected(status, detail)` (1), when the daemon answered with a gRPC status which is
++         not `Ok`, as for a container it does not have; `Transport(cause)` (2), an
++         `Http2.Error.Reason`, when the HTTP/2 connection failed; `Interrupted(cause)` (3), an
++         `Async.Error.Reason`, when the call was cancelled or timed out; `Malformed(cause)`
++         (4), a `Protobuf.Error.Reason`, when a message could not be decoded; and
++         `Unreachable(cause)` (5), a `Socket.Error.Reason`, when the daemon's socket could not
++         be connected.
++     entry #reason   which layer failed, and why
++     entry .Reason   why a containerd call failed: rejected, transport, interrupted, malformed or unreachable
++
+
+@ 0 2 0 019a29236ab1fc601877f98fa4140ec3
++       and a `Monitor^`, and a tactic for `Containerd.Error`, all of which it captures.
+
+@ 0 2 0 1059ba96255d755b1e5153daf86ddfb6
++         (`Result`). It is built over a `Containerd^` and a `Monitor^` and the tactic for
++         `Containerd.Error` which a containerd call needs.

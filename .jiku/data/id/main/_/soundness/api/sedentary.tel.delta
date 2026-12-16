@@ -60,6 +60,31 @@ jiku 2 language
 +         yang di-stage. Body-nya adalah ekspresi ber-quote bertipe apa pun, yang dibangun dengan
 +         `References` milik superlunary dan `Quotes` staging dalam konteks.
 
+@ 0 6 0 0895fd23eaedd5970a2edbfe28bc1edb
++         Galat `↯/s.10.1`: _unable to run benchmarks because `reason`_. Dimunculkan oleh
++         `BenchmarkDevice` ketika penyalinan JAR hasil stage ke perangkat, peluncuran JVM pengukuran,
++         atau penghapusan JAR gagal, atau ketika JVM pengukuran keluar dengan status bukan nol.
++         `Bench`, `Stress`, dan `Profile` mengonversinya menjadi `Rig.Error` milik superlunary,
++         dengan alasan `Staging` atau `Invocation` dan pesan galat ini sebagai `detail`-nya, sehingga
++         sebuah suite melihat `Rig.Error` yang menyebutkan apa yang gagal.
+
+@ 0 14 0 010b0449892b157c0f34b5abb3429cb0
++         `reason` adalah sebuah `Bench.Error.Reason`, yang nomornya melengkapi kode galat:
++         `Input(detail)` (1), ketika input hasil stage tidak dapat ditulis ke berkasnya;
++         `Launch(command, detail)` (2), ketika `java`, `ssh`, atau `scp` tidak dapat dijalankan,
++         dengan alasan dari sistem operasi; dan `Exit(command, status, output)` (3), ketika perintah
++         itu keluar dengan status bukan nol, dengan bagian akhir dari apa yang ditulisnya. Standard
++         error milik JVM pengukuran tidak ada dalam `output`: ia diwarisi, dan muncul seiring
++         ditulis.
++   entry #heap   ukuran heap tetap JVM pengukuran, sebagai teks `-Xmx`, atau `Unset` untuk `1g`
++   entry #cpus   berapa banyak prosesor yang boleh digunakan JVM pengukuran, atau `Unset` untuk semuanya
++   entry #gc   collector JVM pengukuran, seperti dalam `-XX:+Use<gc>GC`, atau `Unset` untuk `Serial`
++   entry #Result   tipe hasil sebuah invokasi hasil stage: output itu sendiri
++   entry #Form   bentuk yang dipakai input dan output hasil stage untuk berpindah: `Text`
++   entry #Target   apa yang dihasilkan staging: `Path on Linux` dari JAR yang di-deploy
++   entry #Transport   bagaimana nilai yang di-splice dikodekan untuk JVM pengukuran: `Json`
++   entry #apply   menamai dan mengonfigurasi sebuah benchmark, mengembalikan `Bench.Plan` untuk diterapkan pada body
+
 @ 0 16 0 027cdb6e5755e3941d0c2b115ff9a78e
 +       - `target` adalah waktu pengukuran, durasi apa pun (`1*Second`, `50*Milli(Second)`);
 +       - `operationSize` ukuran satu operasi, biasanya kuantitas seperti `4096*Byte`, yang
@@ -150,3 +175,9 @@ jiku 2 language
 +         dalam SLO jika ada; serta apakah ia kehabisan memori atau mengalami thrashing, yang
 +         mengakhiri pendakian sapuan biasa. Pencarian kemudian memilih `#current` berikutnya, atau
 +         selesai.
+
+@ 0 4 0 1ed27abdf09f2b9b0530b65750c95143
++       Input hasil stage mencapai JVM dalam sebuah berkas sementara, yang dihapus ketika JVM keluar,
++       dan bukan pada baris perintahnya, sehingga body boleh men-splice nilai berukuran berapa pun.
++       Sebuah `NetworkDevice` menyalin berkas itu ke host dengan `scp` dan menghapusnya setelahnya.
++       Batas `cpus` hanya bersifat anjuran pada macOS, yang tidak memiliki padanan `taskset`.

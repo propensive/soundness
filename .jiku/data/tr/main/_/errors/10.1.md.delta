@@ -1,0 +1,53 @@
+jiku 2 language
+
+@ 0 2 0 0786641a439b743e1144752a6866e9d3
++ Bir Sedentary kıyaslama aygıtı bir ölçümü dağıtamadığında, çalıştıramadığında ya da kaldıramadığında
++ bildirilir.
+
+@ 0 5 0 0a27d67c93cacb7b144f3c37025140ef
++ Bir `BenchmarkDevice` her ölçümü, yerel makinede ya da SSH üzerinden uzak bir ana makinede, kendine
++ ait bir JVM'de çalıştırır. Hata, hangi adımın başarısız olduğunu ve işletim sisteminin ya da
++ başarısız olan komutun bu konuda ne dediğini belirtir. İleti şudur:
++ `unable to run benchmarks because $reason`. `Bench`, `Stress` ve `Profile` bunu, bu iletiyi taşıyan
++ bir `Rig.Error` (`↯/s.121.1`) olarak bildirir.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## Varyantlar
+
+% 0 1 0 09c89f2c6508da0614288b33e64bb212
+
+@ 0 1 0 047ecaae08beca5c1727590b30ca36fe
++ Aşamalanmış girdi geçici dosyasına yazılamadı.
+
+@ 0 1 0 1eebd3e465cabcd5133add98bdfc44f1
++ **Örnek.** `↯/s.10.1.1 unable to run benchmarks because the staged input could not be written to a file: the entry is not a directory`
+
+@ 0 2 0 0bf8d88701b64fc81a0d821a9d817423
++ **Çözüm.** JVM'in geçici dizininin (`java.io.tmpdir`) var olduğunu, yazılabilir olduğunu ve içinde
++ yer bulunduğunu denetleyin.
+
+% 0 1 0 090645a8a8e071680df534930b74f6ec
+
+@ 0 1 0 13a527d8e8323ee41e070d74b9380678
++ `java`, `ssh` ya da `scp` başlatılamadı.
+
+@ 0 1 0 11c048326ed2d084010767b63a31f8ec
++ **Örnek.** `↯/s.10.1.2 unable to run benchmarks because java could not be started: Cannot run program "java": error=2, No such file or directory`
+
+@ 0 2 0 01409e2190752741011435babd3f3d42
++ **Çözüm.** Komutu, kıyaslamaları çalıştıran sürecin yoluna (path) ekleyin.
+
+% 0 1 0 14d198447078c25606803d87c9179cf3
+
+@ 0 3 0 00f5d6c8eab032f11c723a00f3d71633
++ Komut başladı ve sıfırdan farklı bir durum koduyla çıktı. İleti, komut bir şey yazdıysa,
++ yazdıklarının son kısmıyla biter. Ölçüm JVM'inin standart hata çıktısı orada yer almaz: yazıldıkça
++ basılır.
+
+@ 0 1 0 04f40d48235986320153ffab07998a47
++ **Örnek.** `↯/s.10.1.3 unable to run benchmarks because java exited with status 1`
+
+@ 0 4 0 0da7f4c34bd7a28b03b50118e3d62d1e
++ **Çözüm.** Ölçüm JVM'inin, hatadan önce gelen kendi çıktısını okuyun: aşamalanmış kodda bir istisna
++ ya da kod için fazla küçük bir heap. `ssh` ve `scp` için, ana makineye erişilebildiğini ve kimlik
++ doğrulamanın bir istem göstermeden yapıldığını denetleyin.

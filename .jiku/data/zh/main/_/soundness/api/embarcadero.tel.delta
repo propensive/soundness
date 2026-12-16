@@ -1,5 +1,10 @@
 jiku 2 language
 
+@ 0 11 0 1bbefe594adadbc60e9812096fd1d74b
++     containerd 的 protobuf 记录——`Containerd.Container`、`Containerd.Mount`、`Containerd.Timestamp` 以及各服务的请求和回复——嵌套在 `Containerd` 中，因此不会与其他库在 `soundness` 总括包中的名称冲突。
++     库自身需要的 given（`providers.javaBaseProvider`、`alphabets.hexLowerCase`、`formatting.compactJsonFormatting`、`codepages.utf8Codepage`）在库内部导入，因此程序只需导入自己代码用到的内容；可打开实现（`Oci.Image.dataOpenable`、`Workload.openable`）位于各自的伴生对象中，无需导入即可解析，而 `imagePathOpenable` 是通过 `import soundness.*` 获得的顶层 given。
++     containerd 调用需要一个 `Monitor`（来自 `supervise`）以及一个针对 `Containerd.Error` 的战术，并为它所做的每项变更记录一个 `Containerd.Event`，因此作用域中必须有一个 `Containerd.Event is Loggable`，例如 `logging.silentLogging`。
+
 @ 0 10 0 153a61696264da5318f0332d957fc4be
 +         错误 `↯/s.113.1`：_the OCI image archive could not be read because `reason`_。
 +         由 `Image.Handle` 的方法和各可打开实现抛出，附带一个说明出错原因的 `.Reason`。
@@ -17,3 +22,101 @@ jiku 2 language
 +         它提供一个 `Image.DataOpenable`，需要作用域中有 `Tactic[Oci.Error]`、`Tactic[Tar.Error]` 和 `Tactic[Truncation.Error]`，并捕获它们。
 +         打开文件系统*路径*则用 JVM 源码集中的 `imagePathOpenable`。
 +     entry .Config   OCI 镜像配置文档：平台、rootfs 的 diff_id 链、运行配置和历史
+
+@ 0 9 0 0df4ac7ef1f762c908ff53fdffe6427f
++       每个方法都是共享通道上的一次一元 gRPC 调用，交换 `containerd` 组件的类型化消息记录：`#version`；容器服务上的 `#containers`、`#container`、`#createContainer` 和 `#deleteContainer`；`#namespaces`、`#createNamespace` 和 `#deleteNamespace`；`#images`、`#image` 和 `#deleteImage`；以及针对在容器内运行的任务的 `#createTask`、`#startTask`、`#killTask`、`#waitTask`、`#deleteTask`、`#task` 和 `#tasks`。
++       每次调用都需要一个 `Monitor` 以及一个针对 `Containerd.Error` 的战术，该错误的原因说明是什么失败了，而每次改变守护进程的调用都会在 `info` 级别记录一个 `Containerd.Event`，因此作用域中必须有一个 `Containerd.Event is Loggable`。
+
+@ 0 69 0 116d1f3a2564b31f09b6190220c25f9c
++   entry .apply   连接到 containerd 端点，把每次调用绑定到一个命名空间
++       `Containerd(endpoint, namespace)` 接受一个基于任意 `Connectable` 且 `Showable` 的端点类型的 `Http2.Endpoint` 以及命名空间名称，打开一个默认元数据中带有 `containerd-namespace: <namespace>` 的 `Grpc.Channel`，并返回客户端。
++       它需要一个 `Monitor` 和一个 `Probate`（来自 `supervise`，并配有一个 `probates` given），以及一个针对 `Containerd.Error` 的战术，该错误在套接字无法连接时以原因 `Unreachable` 抛出。
++       结果会捕获该 monitor。
++   entry #channel   每次调用所使用的 `Grpc.Channel`，其默认元数据中携带命名空间
++   entry #version   守护进程的版本和构建修订，以 `VersionResponse` 给出
++       即 `containerd.services.version.v1.Version` 调用，请求为 `Empty`。
++   entry #containers   绑定命名空间中的容器，可按 containerd 过滤器收窄
++       `client.containers()` 或 `client.containers(filters)`，即容器服务的 `List` 调用。
++       过滤器是 containerd 过滤表达式，例如 `labels."tier"==db`；空列表返回全部。
++   entry #createContainer   注册一个容器，返回守护进程所存储的容器
++       容器服务的 `Create` 调用。
++       `Container` 的 `spec` 以 `AnyMessage` 携带 OCI 运行时规范，原样传递，其 `runtime` 指明运行时插件（`io.containerd.runc.v2`）。
++       记录 `Containerd.Event.ContainerCreated`。
++   entry #container   按 id 获取的单个容器，以 `Container` 给出
++       容器服务的 `Get` 调用；守护进程没有的容器会导致原因为 `Rejected(Grpc.Status.NotFound, detail)` 的 `Containerd.Error`。
++   entry #deleteContainer   按 id 删除容器
++       容器服务的 `Delete` 调用。
++       记录 `Containerd.Event.ContainerDeleted`。
++       带有存活任务的容器无法删除：应先删除任务。
++   entry #namespaces   守护进程上的命名空间，可选择过滤
++       `client.namespaces()` 或 `client.namespaces(filter)`，即命名空间服务的 `List` 调用，它本身不受所绑定命名空间的限制。
++   entry #createNamespace   创建一个命名空间，返回所存储的命名空间
++       命名空间服务的 `Create` 调用，参数是由名称和标签构成的 `Namespace`。
++   entry #deleteNamespace   按名称删除命名空间
++       命名空间服务的 `Delete` 调用。
++   entry #images   绑定命名空间中的镜像，可选择过滤，以 `ImageRecord` 给出
++       `client.images()` 或 `client.images(filters)`，即镜像服务的 `List` 调用。
++       `ImageRecord` 是守护进程的元数据——名称、标签以及清单的 `ContentDescriptor`——而不是镜像内容；镜像要用 `ctr images import` 从 `Oci.Image#archive` 加载，因为内容存储不属于此客户端。
++   entry #image   按引用获取的单个镜像，以 `ImageRecord` 给出
++       镜像服务的 `Get` 调用，参数是 `docker.io/library/alpine:latest` 之类的引用。
++   entry #deleteImage   按引用删除镜像，可选择等待其内容被回收
++       `client.deleteImage(name)` 或 `client.deleteImage(name, sync = true)`，即镜像服务的 `Delete` 调用；`sync` 使调用在垃圾回收完成后才返回。
++       记录 `Containerd.Event.ImageDeleted`。
++   entry #createTask   用根文件系统挂载为容器创建任务，返回任务的 pid
++       `client.createTask(containerId, rootfs, options)`，即任务服务的 `Create` 调用。
++       `rootfs` 是根文件系统的 `Mount`（通常是解包后快照的 overlay），`options` 是运行时选项的 `AnyMessage`，默认为空。
++       结果是一个 `CreateTaskResponse`，包含容器 id 和这个新建但尚未启动的任务在宿主上的 pid。
++       记录 `Containerd.Event.TaskCreated`。
++   entry #startTask   启动已创建的任务，返回其宿主 pid
++       `client.startTask(containerId)`，或针对 exec 进程的 `client.startTask(containerId, execId)`，即任务服务的 `Start` 调用。
++       记录 `Containerd.Event.TaskStarted`。
++   entry #killTask   向任务或其容器中的每个进程发送信号
++       `client.killTask(containerId, signal, execId, all)`，即任务服务的 `Kill` 调用，信号以数字给出（`15` 表示 `SIGTERM`，`9` 表示 `SIGKILL`）；`all` 以容器中的每个进程为目标。
++       记录 `Containerd.Event.TaskKilled`。
++   entry #waitTask   等待任务退出，返回其退出状态和时间
++       `client.waitTask(containerId)` 或 `client.waitTask(containerId, execId)`，即任务服务的 `Wait` 调用，它阻塞直到进程退出，并返回一个 `WaitResponse`。
++       已启动的任务必须先被等待，才能删除。
++   entry #deleteTask   删除任务，返回其最终退出状态
++       `client.deleteTask(containerId)` 或 `client.deleteTask(containerId, execId)`，即任务服务的 `Delete` 调用，返回一个 `DeleteTaskResponse`。
++       记录 `Containerd.Event.TaskDeleted`。
++   entry #task   单个任务的状态，以 `Workload` 给出
++       `client.task(containerId)` 或 `client.task(containerId, execId)`，即任务服务的 `Get` 调用；`Workload#state` 是 `ProcessStatus`。
++   entry #tasks   守护进程已知的所有任务，可选择过滤
++       `client.tasks()` 或 `client.tasks(filter)`，即任务服务的 `List` 调用。
+
+@ 0 1 0 02cf3efbca736efc0620f912b9cc7295
++   entry .Error   containerd 调用失败时抛出，以失败的那一层作为其原因
+
+% 1 1 0 0ec92f2e972f14c51e134e81b6c560a8
+
+@ 0 13 0 1bd9ec05452584c10869da658cfd516f
++         错误 `↯/s.113.2`：_the containerd operation failed because `reason`_。
++         客户端唯一的错误：`Containerd(…)`、`Containerd` 的每个方法以及对 `Workload` 的每项操作都只抛出它，不抛出别的错误。
++         一次调用要穿过若干层，每一层都有自己的错误，而 `.Reason` 说明是哪一层失败，并携带该层自身的原因：`Rejected(status, detail)`（1），守护进程以不是 `Ok` 的 gRPC 状态作答时，例如针对它没有的容器；`Transport(cause)`（2），一个 `Http2.Error.Reason`，HTTP/2 连接失败时；`Interrupted(cause)`（3），一个 `Async.Error.Reason`，调用被取消或超时时；`Malformed(cause)`（4），一个 `Protobuf.Error.Reason`，消息无法解码时；以及 `Unreachable(cause)`（5），一个 `Socket.Error.Reason`，守护进程的套接字无法连接时。
++     entry #reason   哪一层失败了，以及为什么
++     entry .Reason   containerd 调用失败的原因：被拒绝、传输、被中断、格式错误或不可达
+
+@ 0 4 0 15de98dea8a7ff6e137f9c9ad19f1797
++   entry .openable   `container.open[Workload](…)` 背后的 given：基于作用域内 `Containerd^` 的 `Workload.Openable`
++       它是伴生对象中的 given，因此无需导入即可解析。
++       它需要一个 `Containerd^` given 和一个 `Monitor^`，以及一个针对 `Containerd.Error` 的战术，并捕获它们全部。
++   entry .Grant   工作负载特有的授权：`Launch`（任务已启动）和 `Signal`（可以向它发送信号）
+
+@ 0 22 0 0bb7a1a416e60c661c8c65ca158d6d72
++         `Workload.openable` 所提供的类，为它命名是为了精确写出其结果类型。
++         它把一个 `Containerd.Container`（`Self`）打开为一个 `Workload`（`Form`），接受根文件系统的 `Containerd.Mount` 作为标志（`Operand`），并给出一个 `Workload.Handle`（`Result`）。
++         它基于一个 `Containerd^`、一个 `Monitor^` 以及 containerd 调用所需的针对 `Containerd.Error` 的战术构建。
++     entry #Self   `Container`：被打开的东西
++     entry #Form   `Workload`：它被打开成的形式
++     entry #Operand   `Mount`：标志是根文件系统的挂载
++     entry #Result   `Workload.Handle`：代码块所接收的东西
++     entry #open   创建容器及其任务，在 `Launch` 下启动任务，运行代码块，然后拆除一切
++         顺序是 `createContainer`、以标志作为 `rootfs` 的 `createTask`、模式包含 `Launch` 时的 `startTask`、代码块，然后在 `finally` 中：若任务已启动则执行 `killTask(9, all = true)` 和 `waitTask`，再执行 `deleteTask` 和 `deleteContainer`。
++         每个拆除步骤都包裹在 `safely` 中，因此那里的失败无法掩盖代码块的结果。
++   entry #containerId   任务所属的容器
++   entry #id   容器内的 exec id；容器的主任务为空
++   entry #pid   任务在宿主上的 pid
++   entry #status   原始的 containerd 状态代码；由 `#state` 解码
++   entry #exitStatus   任务停止后的退出状态
++   entry #exitedAt   任务退出的时间，以 `Timestamp` 表示
++   entry #state   以 `ProcessStatus` 表示的 `#status` 代码；对于该枚举不认识的代码为 `Unknown`

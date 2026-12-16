@@ -179,7 +179,9 @@ entry .Rig   an environment quoted code can be compiled for and run in, with `di
         Error `↯/s.121.1`: _failed to perform a remote operation because `reason`_. This is a failure
         of the marshaling and deployment around the staged code, not of the code itself; a
         staged block which does not compile raises `Compiler.Error` instead. The reason is one
-        of the cases of `Rig.Error.Reason`.
+        of the cases of `Rig.Error.Reason`. A rig which knows more gives it as `detail`, an
+        optional `Message` which follows the reason: why a process could not be started, or what
+        it wrote before it failed.
     entry #reason   why the remote operation failed
     entry .Reason   why a remote operation failed: serialization, deserialization, staging or invocation
         An enum, each with a number which completes the error code:
@@ -199,10 +201,10 @@ entry .Rig   an environment quoted code can be compiled for and run in, with `di
 entry .Jvm   the rig which runs dispatched code in a fresh JVM subprocess
     A `Rig` whose `Target` is a `LocalClasspath` and whose values cross as JSON text: the
     staged classes are compiled into a temporary directory, and each dispatch launches `java
-    -classpath … superlunary.Executor` with the encoded input as its argument and reads the
-    encoded result from its standard output. It gives full isolation at the cost of a JVM's
-    start-up time per call. A subprocess which fails raises `Rig.Error` with the reason
-    `Invocation`.
+    -classpath … superlunary.Executor` with the encoded input in a temporary file, which may
+    be of any size, and reads the encoded result from its standard output. It gives full
+    isolation at the cost of a JVM's start-up time per call. A subprocess which fails raises
+    `Rig.Error` with the reason `Invocation`.
 
     ```scala fuel
     typecheck
@@ -325,6 +327,8 @@ entry .Executor   the entry point a `Jvm` rig's subprocess runs: invokes the sta
       In `superlunary.jvm`; not for direct use. `main` loads the compiled class
       `Generated$Code$From$Quoted`, applies it to its first argument, and prints the result,
       with any other standard output suppressed so that only the result reaches the parent.
+      When the first argument is `--input-file` (`Executor.InputFile`), the input is the UTF-8
+      content of the file which the second names: a command line cannot carry a large input.
       This is `Executor` in the `soundness` umbrella; `apoplexy.Executor` is not exported, to
       avoid the collision.
   entry .run   applies the staged code to an encoded input, returning the encoded output

@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 6 0 02a8fa5d708fc27e0cfc694269994149
++ Superlunary 把调用编组发送到远程进程，并读回结果。
++ 序列化调用、反序列化结果或以其他方式传输时的任何失败都会产生此错误。
++ 消息为 `failed to perform a remote operation because $reason`；如果 rig 自己有细节，其后还会跟一个冒号和该细节：进程为何无法启动，或它在失败之前写出了什么。

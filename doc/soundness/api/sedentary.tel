@@ -293,15 +293,19 @@ entry .Bench   a benchmark harness: times a quoted operation in its own JVM, sin
         Every cell shares the plan's `operationSize`; `#sized` gives each its own.
   entry .Error   raised when a benchmark device cannot deploy, run or remove a measurement
     detail
-        Error `↯/s.10.1`: _unable to run benchmarks_. Raised by a `BenchmarkDevice` when copying the
-        staged JAR to the device, launching the measurement JVM, or removing the JAR fails, or
-        when the measurement JVM exits with a nonzero status. `Bench`, `Stress` and `Profile`
-        convert it to superlunary's `Rig.Error`, with the reason `Staging` or `Invocation`, so a
-        suite sees a `Rig.Error`.
+        Error `↯/s.10.1`: _unable to run benchmarks because `reason`_. Raised by a
+        `BenchmarkDevice` when copying the staged JAR to the device, launching the measurement
+        JVM, or removing the JAR fails, or when the measurement JVM exits with a nonzero status.
+        `Bench`, `Stress` and `Profile` convert it to superlunary's `Rig.Error`, with the reason
+        `Staging` or `Invocation` and this error's message as its `detail`, so a suite sees a
+        `Rig.Error` which says what failed.
 
-        `LocalhostDevice` passes the staged input to the measurement JVM as a command-line
-        argument, so a body which splices in a very large value (a corpus of a megabyte or
-        more) can exceed the operating system's argument-length limit and fail with this error.
+        The `reason` is a `Bench.Error.Reason`, whose number completes the error code:
+        `Input(detail)` (1), when the staged input could not be written to its file;
+        `Launch(command, detail)` (2), when `java`, `ssh` or `scp` could not be started, with
+        the operating system's reason; and `Exit(command, status, output)` (3), when it exited
+        with a nonzero status, with the end of what it wrote. The measurement JVM's standard
+        error is not in `output`: it is inherited, and appears as it is written.
   entry #heap   the measurement JVM's fixed heap size, as `-Xmx` text, or `Unset` for `1g`
   entry #cpus   how many processors the measurement JVM may use, or `Unset` for all of them
   entry #gc   the measurement JVM's collector, as in `-XX:+Use<gc>GC`, or `Unset` for `Serial`
@@ -615,10 +619,10 @@ entry .LocalhostDevice   the benchmark device which runs each measurement JVM on
       given BenchmarkDevice = LocalhostDevice
       ```
 
-      The staged input reaches the JVM as a command-line argument, so a body which splices in
-      a value of a megabyte or more may exceed the operating system's argument-length limit,
-      and fail with `Bench.Error`. A `cpus` limit is advisory on macOS, which has no
-      equivalent of `taskset`.
+      The staged input reaches the JVM in a temporary file, which is deleted when the JVM
+      exits, and not on its command line, so a body may splice in a value of any size. A
+      `NetworkDevice` copies that file to the host with `scp` and removes it afterwards. A
+      `cpus` limit is advisory on macOS, which has no equivalent of `taskset`.
   refer sedentary.BenchmarkDevice
   entry .deploy   does nothing: the staged JAR is already local
   entry .invoke   runs the staged JAR with `java` on the local machine and returns its standard output

@@ -35,6 +35,9 @@ project s soundness
     error 1 bench
       symbol Bench.Error
       source lib/sedentary/src/core/sedentary.Bench.scala
+      variant 1 input
+      variant 2 launch
+      variant 3 exit
 
   subdivision 11 symbolism
 
@@ -1028,6 +1031,14 @@ project s soundness
       variant 7 unsupported-digest
       variant 8 no-manifest
       variant 9 write-unsupported
+    error 2 containerd
+      symbol Containerd.Error
+      source lib/embarcadero/src/containerd/embarcadero.Containerd.scala
+      variant 1 rejected
+      variant 2 transport
+      variant 3 interrupted
+      variant 4 malformed
+      variant 5 unreachable
 
   subdivision 114 exegesis
     error 1 lsp

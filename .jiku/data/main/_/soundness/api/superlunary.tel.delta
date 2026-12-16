@@ -1,0 +1,16 @@
+jiku 2 release
+
+@ 0 1 0 04869321252d9dd8148d2e950e3743f5
++         of the cases of `Rig.Error.Reason`. A rig which knows more gives it as `detail`, an
++         optional `Message` which follows the reason: why a process could not be started, or what
++         it wrote before it failed.
+
+@ 0 4 0 14f174a4f61f13741a9a7b6df17fd183
++     -classpath … superlunary.Executor` with the encoded input in a temporary file, which may
++     be of any size, and reads the encoded result from its standard output. It gives full
++     isolation at the cost of a JVM's start-up time per call. A subprocess which fails raises
++     `Rig.Error` with the reason `Invocation`.
+
+@ 1 0 0 0d00d8578051bfb200fd836289062e18
++       When the first argument is `--input-file` (`Executor.InputFile`), the input is the UTF-8
++       content of the file which the second names: a command line cannot carry a large input.

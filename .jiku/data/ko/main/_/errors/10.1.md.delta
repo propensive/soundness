@@ -1,0 +1,50 @@
+jiku 2 language
+
+@ 0 2 0 0786641a439b743e1144752a6866e9d3
++ Sedentary 벤치마크 장치가 측정을 배포하거나, 실행하거나, 제거할 수 없을 때 발생합니다.
+
+@ 0 5 0 0a27d67c93cacb7b144f3c37025140ef
++ `BenchmarkDevice`는 각 측정을 로컬 머신이나 SSH로 접근하는 리모트 호스트에서, 그 측정만의 JVM으로
++ 실행합니다. 이 오류는 어느 단계가 실패했는지, 그리고 운영 체제나 실패한 명령이 그에 대해 무엇이라고
++ 했는지를 알려 줍니다. 메시지는 `unable to run benchmarks because $reason`입니다. `Bench`, `Stress`,
++ `Profile`은 이를 이 메시지를 담은 `Rig.Error`(`↯/s.121.1`)로 보고합니다.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## 변형
+
+% 0 1 0 09c89f2c6508da0614288b33e64bb212
+
+@ 0 1 0 047ecaae08beca5c1727590b30ca36fe
++ 스테이징된 입력을 그 임시 파일에 쓸 수 없었습니다.
+
+@ 0 1 0 1eebd3e465cabcd5133add98bdfc44f1
++ **예시.** `↯/s.10.1.1 unable to run benchmarks because the staged input could not be written to a file: the entry is not a directory`
+
+@ 0 2 0 0bf8d88701b64fc81a0d821a9d817423
++ **해결 방법.** JVM의 임시 디렉터리(`java.io.tmpdir`)가 존재하고, 쓸 수 있으며, 공간이 남아 있는지
++ 확인하십시오.
+
+% 0 1 0 090645a8a8e071680df534930b74f6ec
+
+@ 0 1 0 13a527d8e8323ee41e070d74b9380678
++ `java`, `ssh` 또는 `scp`를 시작할 수 없었습니다.
+
+@ 0 1 0 11c048326ed2d084010767b63a31f8ec
++ **예시.** `↯/s.10.1.2 unable to run benchmarks because java could not be started: Cannot run program "java": error=2, No such file or directory`
+
+@ 0 2 0 01409e2190752741011435babd3f3d42
++ **해결 방법.** 벤치마크를 실행하는 프로세스의 경로(path)에 그 명령을 넣으십시오.
+
+% 0 1 0 14d198447078c25606803d87c9179cf3
+
+@ 0 3 0 00f5d6c8eab032f11c723a00f3d71633
++ 명령이 시작되었으나 0이 아닌 상태로 종료했습니다. 명령이 무엇인가를 썼다면, 메시지는 그 마지막
++ 부분으로 끝납니다. 측정 JVM의 표준 오류는 거기에 들어 있지 않습니다. 그것은 쓰이는 대로 출력됩니다.
+
+@ 0 1 0 04f40d48235986320153ffab07998a47
++ **예시.** `↯/s.10.1.3 unable to run benchmarks because java exited with status 1`
+
+@ 0 4 0 0da7f4c34bd7a28b03b50118e3d62d1e
++ **해결 방법.** 오류에 앞서 나오는 측정 JVM 자체의 출력을 읽으십시오. 스테이징된 코드에서 발생한
++ 예외이거나, 그 코드에 비해 너무 작은 힙일 수 있습니다. `ssh`와 `scp`의 경우에는 호스트에 접근할 수
++ 있는지, 그리고 프롬프트 없이 인증되는지 확인하십시오.
