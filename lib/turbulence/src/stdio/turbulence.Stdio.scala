@@ -228,6 +228,9 @@ trait Stdio extends Findable:
 
   protected[turbulence] lazy val reader: ji.Reader = ji.InputStreamReader(in)
 
+  // Held for the length of one `readLine`, so that two readers each get whole lines.
+  private lazy val lines: Mutex = Mutex()
+
   // Whether a character is already readable without blocking. This consults
   // the same reader that character-level input streams from, so characters
   // buffered inside its decoder count — an `available()` check on the raw
@@ -237,6 +240,32 @@ trait Stdio extends Findable:
   // Read one character from the shared reader (`-1` at end of input) — the
   // companion to `ready()`, for character-at-a-time consumers (a terminal).
   def readChar(): Int = reader.read()
+
+  // Read one line from the shared reader, without the line break which ends it, or `Unset`
+  // at the end of input. It reads no further than that line break, so whatever follows is
+  // still there for the next read, of a line or of a character; a `BufferedReader` made for
+  // the purpose would take more than the line from `in`, and lose it. A carriage return
+  // before the line feed is not part of the line. Input which is closed during the read has
+  // ended: the line read so far is returned, as it is when the input ends without a line break.
+  def readLine(): Optional[Text] =
+    val line = java.lang.StringBuilder()
+
+    def next(): Int = try reader.read() catch case _: ji.IOException => -1
+
+    def recur(): Optional[Text] = next() match
+      case -1 =>
+        if line.length == 0 then Unset else line.substring(0).nn.tt
+
+      case '\n' =>
+        val length = line.length
+        if length > 0 && line.charAt(length - 1) == '\r' then line.setLength(length - 1)
+        line.substring(0).nn.tt
+
+      case char =>
+        line.append(char.toChar)
+        recur()
+
+    lines(recur())
 
   // `PrintStream.write` reads the array it is handed, which its signature cannot say.
   def write(bytes: Data): Unit = out.write(Array.unsafeJvm(bytes), 0, bytes.length)

@@ -233,15 +233,13 @@ object Tests extends Suite("daemon", m"Ethereal Tests"):
 
                 case Argument("cat") :: Nil =>
                   execute:
-                    val reader = ji.BufferedReader(ji.InputStreamReader(summon[Stdio].in))
-                    val line: Text = reader.readLine().nn.tt
+                    val line: Text = In.readLine().or(t"")
                     Out.print(line) yet Exit.Ok
 
                 case Argument("cooked") :: Nil =>
                   execute:
                     resident.cooked:
-                      val reader = ji.BufferedReader(ji.InputStreamReader(summon[Stdio].in))
-                      val line: Text = reader.readLine().nn.tt
+                      val line: Text = In.readLine().or(t"")
                       Out.print(t"[$line]")
 
                     Exit.Ok
@@ -251,8 +249,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests"):
                 case Argument("concealed") :: Nil =>
                   execute:
                     resident.concealed:
-                      val reader = ji.BufferedReader(ji.InputStreamReader(summon[Stdio].in))
-                      val line: Text = reader.readLine().nn.tt
+                      val line: Text = In.readLine().or(t"")
                       Out.print(t"[$line]")
 
                     Exit.Ok
@@ -268,8 +265,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests"):
                 case Argument("cooked-then-sleep") :: Nil =>
                   execute:
                     resident.cooked:
-                      val reader = ji.BufferedReader(ji.InputStreamReader(summon[Stdio].in))
-                      val line: Text = reader.readLine().nn.tt
+                      val line: Text = In.readLine().or(t"")
                       Out.println(t"[$line]")
 
                     snooze(30*Second) yet Exit.Ok

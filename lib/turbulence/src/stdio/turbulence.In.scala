@@ -32,6 +32,12 @@
                                                                                                   */
 package turbulence
 
+import anticipation.*
+import vacuous.*
+
 object In:
   def read(bytes: scala.Array[Byte])(using stdio: Stdio): Int = stdio.read(bytes)
   def close()(using stdio: Stdio): Unit = stdio.in.close()
+
+  // The next line of standard input, without its line break, or `Unset` at the end of input.
+  def readLine()(using stdio: Stdio): Optional[Text] = stdio.readLine()

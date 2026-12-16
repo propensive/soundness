@@ -92,15 +92,13 @@ def fixture(): Unit = cli:
 
     case Argument("cat") :: Nil =>
       execute:
-        val reader = ji.BufferedReader(ji.InputStreamReader(summon[Stdio].in))
-        val line: Text = reader.readLine().nn.tt
+        val line: Text = In.readLine().or(t"")
         Out.print(line) yet Exit.Ok
 
     case Argument("cooked") :: Nil =>
       execute:
         resident.cooked:
-          val reader = ji.BufferedReader(ji.InputStreamReader(summon[Stdio].in))
-          val line: Text = reader.readLine().nn.tt
+          val line: Text = In.readLine().or(t"")
           Out.print(t"[$line]")
 
         Exit.Ok
