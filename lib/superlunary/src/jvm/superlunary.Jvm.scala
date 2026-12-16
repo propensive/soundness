@@ -35,6 +35,7 @@ package superlunary
 import ambience.*
 import anthology.*
 import anticipation.*
+import aperture.*
 import contingency.*
 import eucalyptus.*
 import galilei.*
@@ -43,6 +44,8 @@ import hellenism.*
 import jacinta.*
 import prepositional.*
 import serpentine.*
+import turbulence.*
+import zephyrine.*
 
 import systems.javaBaseSystem
 
@@ -67,10 +70,28 @@ object Jvm extends Rig(using Classloader[Jvm.type]):
     import environments.javaBaseEnvironment
     import logging.silentLogging
 
+    import hieroglyph.codepages.utf8Codepage
+    import temporaryDirectories.javaBaseTemporaryDirectory
+
+    given backend: (FilesystemBackend on Local) = filesystemBackends.javaBaseFilesystem[Local]
+
+    // The input goes in a scratch file, which `Executor` reads, and not on the command line,
+    // whose length the operating system limits: a large input could not be launched at all.
     stage.remote: input =>
-      val cmd = sh"java -classpath ${stage.target()} superlunary.Executor $input"
-
       mitigate:
-        case error: Exec.Error => Rig.Error(Rig.Error.Reason.Invocation)(using error.diagnostics)
+        case error: Exec.Error =>
+          Rig.Error(Rig.Error.Reason.Invocation, error.message)(using error.diagnostics)
 
-      . protect(cmd.exec[Text]())
+        case error: Io.Error =>
+          Rig.Error(Rig.Error.Reason.Invocation, error.message)(using error.diagnostics)
+
+        case error: Truncation.Error =>
+          Rig.Error(Rig.Error.Reason.Invocation, error.message)(using error.diagnostics)
+
+      . protect:
+          temporaryDirectory[Path on Local].open[Scratch.File](Read & Write): file ?=>
+            file.write(Chain(input.in[Data]))
+            val classpath = stage.target()
+            val path = file.path
+            sh"java -classpath $classpath superlunary.Executor ${Executor.InputFile} $path"
+            . exec[Text]()

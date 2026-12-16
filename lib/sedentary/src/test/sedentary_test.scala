@@ -54,6 +54,9 @@ given BenchmarkDevice = LocalhostDevice
 enum Summation:
   case Loop, Formula
 
+enum Extent:
+  case Short, Long
+
 // A runner in LISTING mode: `skip` records rather than runs, so no measurement JVM is ever
 // staged, and nothing is reported.
 def listing(): Runner[Unit] =
@@ -350,6 +353,36 @@ object Tests extends Suite("bench", m"Sedentary Tests"):
     test(m"a cell's expected time counts warmup and measured batches"):
       List(Bench.expected(1_000_000L, 5, 5), Bench.expected(1_000_000L, 2, 1))
     . assert(_ == List(2_000_000L, 1_500_000L))
+
+    // No JAR is there, so `java` starts and then fails. What it says goes to its standard
+    // error, which is inherited, so the error has its status and no output.
+    test(m"a measurement JVM which fails is reported with its status"):
+      val absent = temporaryDirectory[Path on Local]/Uuid()(using capricious.Random.global).show
+      capture[Bench.Error](LocalhostDevice.invoke(absent, t"[]")).reason
+    . assert(_ == Bench.Error.Reason.Exit(t"java", 1, t""))
+
+    test(m"a failure to invoke staged code says why"):
+      val absent = temporaryDirectory[Path on Local]/Uuid()(using capricious.Random.global).show
+
+      capture[Rig.Error]:
+        mitigate:
+          case error: Bench.Error =>
+            Rig.Error(Rig.Error.Reason.Invocation, error.message)(using error.diagnostics)
+
+        . protect(LocalhostDevice.invoke(absent, t"[]"))
+
+      . message.text
+    . assert(_.ends(t"could not be invoked: unable to run benchmarks because java exited with status 1"))
+
+    // The long text is two megabytes, which is more than a command line can carry on any
+    // platform: it reaches the measurement JVM only because the staged input goes in a file.
+    bench(m"measure a spliced text")(target = 50*Milli(Second), iterations = 2, warmups = 1)
+    . over(Extent): extent =>
+        val text: Text = extent match
+          case Extent.Short => t"brevity is the soul of wit"
+          case Extent.Long  => t"brevity is the soul of wit, "*80_000
+
+        '{$text.s.length}
 
     // Two implementations on one axis: distinct staged trees, so each compiles once, and
     // the anchor produces a comparison column against `Formula`.
