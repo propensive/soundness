@@ -9,7 +9,7 @@ compile
 frame
   label A keyword with a value
   code
-      import strategies.throwUnsafely, codepages.utf8Codepage
+      import strategies.throwUnsafely
 
       case class Player(name: Text, patron: Optional[Text])
 
@@ -19,7 +19,7 @@ frame
   highlight t"name..\n"  no such keyword
     line 6
   code
-      import strategies.throwUnsafely, codepages.utf8Codepage
+      import strategies.throwUnsafely
 
       case class Player(name: Text, patron: Optional[Text])
 
@@ -29,7 +29,7 @@ frame
   label The keyword with nothing after it
   highlight patron\n  present, and empty
   code
-      import strategies.throwUnsafely, codepages.utf8Codepage
+      import strategies.throwUnsafely
 
       case class Player(name: Text, patron: Optional[Text])
 

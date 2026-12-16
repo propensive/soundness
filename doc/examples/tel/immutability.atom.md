@@ -9,14 +9,14 @@ compile
 frame
   label A file as a person wrote it
   code
-      import strategies.throwUnsafely, codepages.utf8Codepage
+      import strategies.throwUnsafely
 
       val account = t"# The account holder\nname Hamlet\n\nage 30\n".read[Tel]
 frame
   label A pointer, and an edit at it
   highlight UpdateAtom(holder..t"Horatio")  the first atom of that line
   code
-      import strategies.throwUnsafely, codepages.utf8Codepage
+      import strategies.throwUnsafely
       import Tel.Mutation.Op.UpdateAtom
 
       val account = t"# The account holder\nname Hamlet\n\nage 30\n".read[Tel]

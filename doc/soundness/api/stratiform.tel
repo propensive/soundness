@@ -44,7 +44,6 @@ detail
     ```scala
     import soundness.*
     import strategies.throwUnsafely
-    import codepages.utf8Codepage
 
     case class Person(name: Text, age: Int)
 
