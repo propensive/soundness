@@ -63,6 +63,13 @@ object Rig:
   // own generated class shadowed by the rig's, since a classloader asks its parent first.
   inline val Staged = "staged"
 
+  // Where under `out` a rig's staged code is compiled to. A method of its own, and not written
+  // in `dispatch`, which is inlined into every caller: there, the path's encoding is checked
+  // again at each call site, and does not pass capture checking in all of them.
+  // The name is written out: `/` checks a name as the code is compiled, and reads only a
+  // literal, which `Staged` becomes only once it is inlined.
+  def staged(out: Path on Local): String = (out / "staged").on[Local].encode.s
+
   // The rig's generated class, read from `Staged` through `parent`, which may serve its
   // resources from a directory, a jar or a packaged executable alike.
   def generated(parent: ClassLoader): Class[?] =
@@ -199,7 +206,7 @@ trait Rig(using classloader0: Classloader) extends Targetable, Formal, Transport
 
         val settings: staging.Compiler.Settings =
           staging.Compiler.Settings.make
-            ( Some((out / Rig.Staged).on[Local].encode.s), scalac.commandLineArguments.stdlib.map(_.s) )
+            ( Some(Rig.staged(out)), scalac.commandLineArguments.stdlib.map(_.s) )
 
         given compiler: staging.Compiler =
           staging.Compiler.make(classloader.java)(using settings)
