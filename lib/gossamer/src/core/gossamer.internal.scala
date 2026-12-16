@@ -77,8 +77,20 @@ object internal:
     val showedInsertions: List[Term of String] = insertionTerms.map: term =>
       term.absolve match
         case '{$value: tpe} =>
+          // The type is named as it was declared, and not as the singleton type of the value
+          // which was substituted. A `Boolean` has an instance, but one which needs to be told
+          // which words to use, so the failure for one is the want of those.
           val showable = Term.summon[(? >: tpe) is Showable].or:
-            halt(m"a value of ${Type[tpe].quoted.show} is not Showable")
+            val widened = Type[tpe].widen
+
+            if widened <:< Type[Boolean] then
+              val advice =
+                m"import one from affirmations, such as affirmations.trueFalseAffirmation"
+
+              halt
+                ( m"a Boolean is shown in the words of an Affirmation, and none is in scope; $advice",
+                  term.position )
+            else halt(m"a value of ${widened.repr.show} is not Showable", term.position)
 
           showable.absolve match
             case '{$showable: Showable} => '{$showable.text($value).s}

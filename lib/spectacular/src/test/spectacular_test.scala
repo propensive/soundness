@@ -712,6 +712,27 @@ object Tests extends Suite("show", m"Spectacular Tests"):
         t"${true} ${false}"
       . assert(_ == t"1 0")
 
+      test(m"Show a stable Boolean by the singleton type of its value"):
+        import affirmations.yesNoAffirmation
+        val married: Boolean = true
+        summon[married.type is Showable].text(married)
+      . assert(_ == t"yes")
+
+      test(m"A Boolean with no Affirmation in scope is told which import it lacks"):
+        demilitarize:
+          val married: Boolean = true
+          t"$married"
+        . map(_.message)
+      . assert(_ == List("a Boolean is shown in the words of an Affirmation, and none is in scope; import one from affirmations, such as affirmations.trueFalseAffirmation"))
+
+      test(m"A value which is not Showable is named by its type, not by its singleton"):
+        demilitarize:
+          class Dagger()
+          val dagger: Dagger = Dagger()
+          t"$dagger"
+        . map(_.message)
+      . assert(_ == List("a value of Dagger is not Showable"))
+
       // Inspection borrows the `Showable` rendering only as a last resort, and marks it as
       // borrowed: a human-facing form is not a debug form.
       test(m"Show a locally-declared showable"):

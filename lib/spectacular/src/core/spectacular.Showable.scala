@@ -69,7 +69,12 @@ object Showable:
   given byte: Byte is Showable = byte => byte.tt
   given message: Message is Showable = _.text
   given double: (decimalizer: DecimalConverter) => Double is Showable = decimalizer.decimalize(_)
-  given boolean: (affirmation: Affirmation) => Boolean is Showable = affirmation(_)
+
+  // Subtype-parametric so that a `Boolean` of a singleton type, such as a stable `val`'s, is
+  // shown too: its own type is asked for where the value is the receiver of an extension.
+  given boolean: [boolean <: Boolean] => (affirmation: Affirmation) => boolean is Showable =
+    affirmation(_)
+
   given option: [value: Showable] => Option[value] is Showable = _.fold("none".tt)(value.text(_))
   given memory: Memory is Showable = _.text
   given enumeration: [enumeration <: reflect.Enum] => enumeration is Showable = _.identifier
