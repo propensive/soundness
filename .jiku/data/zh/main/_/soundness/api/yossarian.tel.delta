@@ -137,8 +137,14 @@ jiku 2 language
 
 % 1 1 0 12237f4000f133ee01b1199cd4f87f4d
 
+@ 2 0 0 0f71597c1b0bc6cb112bae74ffdfb433
++       不供作为前缀直接使用：`Screen` 从这里导出到 `yossarian` 包，`Style` 导出到 `Pty` 的伴生对象，而样式扩展方法（`bold`、`foreground`、…）无需导入即可作用于任何 `Pty.Style`。
+
 @ 0 4 0 0f98014be0876d3919feca4ecfc7ed64
 +   entry .Style   以不透明 `Long` 表示的单元格外观；参见 `yossarian.Pty.Style`
+
+@ 2 0 0 150d0bf3d72a1b7d09e8df0718b33706
++         不透明类型 `Style = Long`。它在 `Pty` 下的页面有完整说明；它那些编码和解码各个位的成员则在此处。
 
 @ 0 3 0 008f6b950b7a7bdd02c262af0362158c
 +     entry .apply   默认样式：黑底白字，两种颜色都标记为默认值

@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 4 0 07b970bcf696d004123cb8b3f3674d5d
++       직접 사용하기 위한 것이 아닙니다. kaleidoscope의 `r"…"` 매크로가 `Motif`(`Motif.staged`
++       호출로), `Motif.Program`, 각 `Motif.Program.Op`, 각 `Motif.Node.Anchor`를 자신이
++       내보내는 추출자에 스플라이스하게 하는 `Quotable` given들과, 캡처 없는 리터럴이 쓰는
++       `Fsa`로 프로그램을 부분 집합 구성으로 컴파일하는 `matcher`를 담습니다.
+
+@ 0 9 0 0bbef3aec95992ac0c213666bfa7c981
++   entry .anchor   `Motif.Node.Anchor is Quotable`
++   entry .op   `Program.Op is Quotable`
++   entry .program   `Program is Quotable`: 연산들을 배열 리터럴로
++   entry .motif   `Motif is Quotable`: 패턴별로 캐시되는 `Motif.staged(pattern, captures, program)` 호출
++   entry .maxStates   생성된 오토마톤의 상한: 512개 상태, 넘으면 `.matcher`가 거절함
++   entry .matcher   프로그램에 대한 `Fsa` 표현식을 생성함, 또는 `Unset`
++       알파벳의 동치 클래스들 위의 조밀한 테이블로 가는 부분 집합 구성이며, ASCII에는 직접
++       인덱싱되는 클래스 맵을, 그 위로는 이진 탐색을 씁니다. 단어 경계나 줄 경계를 가진
++       프로그램, 또는 상태 수가 `.maxStates`를 넘는 프로그램에 대해서는 `Unset`입니다.

@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 4 0 07b970bcf696d004123cb8b3f3674d5d
++       Bukan untuk penggunaan langsung: given `Quotable` yang memungkinkan makro `r"…"` milik
++       kaleidoscope men-splice sebuah `Motif` (sebagai panggilan `Motif.staged`), sebuah
++       `Motif.Program`, setiap `Motif.Program.Op`, dan setiap `Motif.Node.Anchor` ke dalam
++       extractor yang dikeluarkannya, serta `matcher`, yang mengompilasi program melalui
++       konstruksi subset menjadi `Fsa` yang dipakai literal tanpa capture.
+
+@ 0 9 0 0bbef3aec95992ac0c213666bfa7c981
++   entry .anchor   `Motif.Node.Anchor is Quotable`
++   entry .op   `Program.Op is Quotable`
++   entry .program   `Program is Quotable`: op-op sebagai literal array
++   entry .motif   `Motif is Quotable`: panggilan `Motif.staged(pattern, captures, program)`, di-cache menurut pola
++   entry .maxStates   batas automaton yang dihasilkan: 512 state, yang jika dilampaui membuat `.matcher` menolak
++   entry .matcher   menghasilkan ekspresi `Fsa` untuk sebuah program, atau `Unset`
++       Konstruksi subset menjadi tabel padat atas kelas-kelas ekuivalensi alfabet, dengan map
++       kelas berindeks langsung untuk ASCII dan pencarian biner di atasnya; `Unset` untuk
++       program dengan batas kata atau baris, atau program yang jumlah state-nya melebihi
++       `.maxStates`.

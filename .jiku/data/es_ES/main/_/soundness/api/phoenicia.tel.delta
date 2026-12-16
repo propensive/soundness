@@ -366,6 +366,12 @@ jiku 2 language
 @ 0 1 0 1ce833d8cc1060490ccbe2b4af9b01be
 + entry .internal   los tipos opacos `Glyph`, `Face.Weight` y `Face.Stretch`, y la macro que hay detrás de `Font(…)`
 
+@ 2 0 0 0f71597c1b0bc6cb112bae74ffdfb433
++       No es para uso directo. `Glyph`, `Weight` y `Stretch` se declaran aquí como tipos opacos,
++       con sus objetos compañeros; `Glyph` se exporta al paquete `phoenicia`, y `Weight` y `Stretch`
++       a `Face`, donde están sus páginas. El objeto existe para que los tipos opacos y la macro
++       `Font` tengan un hogar estable.
+
 @ 0 5 0 175b707fd5ded07a18a35fcac2b68dc5
 +   entry .Glyph   un glifo de una fuente; véase `phoenicia.Glyph`
 
@@ -373,6 +379,9 @@ jiku 2 language
 +         El objeto compañero del tipo opaco `Glyph`, exportado con él al paquete `phoenicia`.
 +     entry .apply   `Glyph(font, id)`: envuelve un id de glifo como glifo de esa fuente
 +   entry .Weight   un peso en la escala 1–1000; véase `phoenicia.Face.Weight`
+
+@ 2 0 0 1c05809df1d8469e176592e907692c8b
++         El objeto compañero del tipo opaco `Weight`, exportado con él a `Face`.
 
 @ 0 21 0 165d589fb97d785d0cb6e5f1a72f3436
 +     entry .apply   un peso a partir de un entero, limitado a 1–1000
@@ -395,6 +404,9 @@ jiku 2 language
 +     entry .to   `lower to upper`: el rango inclusivo entre dos pesos
 +     entry .range   el rango de este peso solo
 +   entry .Stretch   una anchura como porcentaje; véase `phoenicia.Face.Stretch`
+
+@ 2 0 0 1d548706fc494f8c04027b956ff7bc7b
++         El objeto compañero del tipo opaco `Stretch`, exportado con él a `Face`.
 
 @ 0 28 0 1b45302e2c0e04700f3387ed54236ae4
 +     entry .apply   una anchura a partir de un porcentaje, limitada a 50–200

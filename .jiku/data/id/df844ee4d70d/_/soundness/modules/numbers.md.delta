@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 8 0 115f8ef010fa0fbe0168c1680e6890d2
++ column  Keluarga
++ column  Tipe
++ column  Berupa
++ column  Operator
++ row  `U*`  `U8`, `U16`, `U32`, `U64`  tak bertanda  aritmetika
++ row  `S*`  `S8`, `S16`, `S32`, `S64`  bertanda komplemen dua  aritmetika
++ row  `F*`  `F16`, `F32`, `F64`  floating-point  aritmetika
++ row  `B*`  `B8`, `B16`, `B32`, `B64`  pola bit mentah  geser, rotasi, dan mask

@@ -1,5 +1,9 @@
 jiku 2 language
 
+@ 0 2 0 1dcb1ef694adf89b1af439d925b65e5a
++ La stessa chiamata legge un record da un `Expanse`, come un `Offheap` di byte mappati in
++ memoria, a un offset `Long`. Da esso si leggono solo i byte del record stesso.
+
 % 0 1 0 1c0d01e4d461ac351b700b2e3df60d23
 
 % 0 4 0 026a229450e8d4580796b827f8caa280

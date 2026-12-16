@@ -343,6 +343,9 @@ jiku 2 language
 +       entry #timestamp   ref가 옮겨진 시각, epoch 이후 초 단위
 +       entry #message   작업이 기록한 대로의, 옮겨진 이유
 
+@ 2 0 0 17e35377a2a720a41a7273e1ac214aab
++   entry .Reset   `reset`의 모드들의 네임스페이스
+
 @ 0 8 0 19776e5192ed2fb112be2643cbbc8f92
 +     entry .Mode   `reset`이 HEAD 외에 옮기는 것: `Soft`, `Mixed`, `Hard`, `Merge` 또는 `Keep`
 +       detail
@@ -355,10 +358,10 @@ jiku 2 language
 @ 0 6 0 174edc037167e9b81e1bd08b29cd8d4c
 +   entry .Commit   저장된 그대로의 커밋: 해시, 트리, 부모, 작성자, 커미터, 서명, 메시지
 +     detail
-+         What `log()` lists and `commitAt(hash)` reads: the commit's own hash, the tree it
-+         snapshots, its parents (none for a root commit, two for a merge), who wrote it and who
-+         committed it (each a `Git.Signature`, with a timestamp), the armored signature block if
-+         it carries a `gpgsig` header, and its message without the trailing newline git appends.
++         `log()`가 나열하고 `commitAt(hash)`가 읽는 것입니다. 커밋 자신의 해시, 커밋이
++         스냅숏으로 담는 트리, 부모(루트 커밋은 없고 병합 커밋은 둘), 누가 작성하고 누가
++         커밋했는지(각각 타임스탬프가 있는 `Git.Signature`), `gpgsig` 헤더가 있다면 아머링된 서명
++         블록, 그리고 git이 덧붙이는 끝의 줄바꿈을 뺀 메시지로 이루어집니다.
 
 % 2 8 0 188c9bc83d15687d08540b3fc8150e7e
 

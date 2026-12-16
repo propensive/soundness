@@ -49,7 +49,7 @@ jiku 2 language
 
 % 0 11 0 1df40454098402dd09df678584fb368e
 
-@ 0 44 0 1a59081db55c78d0174e955436d07cd3
+@ 0 45 0 09c88719c95199fd08ff07caccf6190c
 +     entry .Lifecycle   a trait de transmissão para os métodos de ciclo de vida e de sincronização de documentos
 +         Uma das sete traits `@rpc` que, unidas em `Lsp`, compõem a superfície de transmissão;
 +         separada para que o `JsonRpc.serve` e o `JsonRpc.proxy` de obligatory gerem uma classe de
@@ -61,6 +61,7 @@ jiku 2 language
 +         o guarda-chuva `soundness`: é acedida com `import exegesis.*` e só é necessária para um
 +         servidor escrito à mão como um `Lsp` ou para um cliente que chama diretamente um método de
 +         transmissão.
++     entry .Language   a trait de transmissão para os recursos centrais da linguagem
 +         `textDocument/completion`, `textDocument/hover`, `textDocument/definition`,
 +         `textDocument/references`, `textDocument/documentSymbol`, `textDocument/formatting`,
 +         `textDocument/rename`, `textDocument/codeAction` e `textDocument/signatureHelp`. Veja

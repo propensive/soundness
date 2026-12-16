@@ -1,10 +1,23 @@
 jiku 2 language
 
-% 0 6 0 011cb9d96dde30840906980f62b02235
+@ 0 6 0 011cb9d96dde30840906980f62b02235
++ # 路线图条目的总账。doc/roadmap/ 中九个主题下的每个条目各有一条 `item` 记录。
++ # 已发布的页面说明每个主题的用途以及接下来要做什么；本文件
++ # 是每个条目的判定标准、测得的起点和状态的权威来源，
++ # 并保留已完成条目的记录，这些条目已不再列在页面中。
++ # 这些条目背后的推理和测量（截至 2026-10-21）见
++ # etc/roadmap/（`<theme>-notes.md` 和 `modularity-audit.md`）。最近一次审查：2026-12-06。
 
-% 0 3 0 0b95b05f612ee16c07a94a591942aea3
+@ 0 3 0 0b95b05f612ee16c07a94a591942aea3
++ # 字段：
++ #   id         条目的永久标识符（绝不重复使用）
++ #   track      条目所属的主题页面（不含 .md）
 
-% 0 4 0 0fa7c09da3f859ad1a3a9347480efca8
+@ 0 4 0 0fa7c09da3f859ad1a3a9347480efca8
++ #   needs      硬依赖，可在主题内或跨主题（可重复）
++ #   baseline   测得的起点，附测量日期
++ #   criterion  结束该条目的命令或可观察的事实
++ #   done       结束该条目的拉取请求及日期；仅当 status 为 done 时出现
 
 @ 0 1 0 059f41865fc4196e08c1a9a591a1f9db
 +   baseline  32 个文件使用排序或有序的标准库集合（2026-12-06；2026-10-21 为 31 个；2026-09-25 为 32 个；2026-08-01 为 16 个）
@@ -26,7 +39,9 @@ jiku 2 language
 +   baseline  [by-name-capture] 标签出现 62 次（2026-12-06；2026-10-21 为 61 个舱口；2026-10-07 约有 46 个纯 thunk 封印）
 +   criterion  rep/byname-capture 在固定版本下编译通过，且不再有 [by-name-capture] 标签
 
-% 0 2 0 0c040f229b992e561d771bfd59e1cad5
+@ 0 2 0 0c040f229b992e561d771bfd59e1cad5
++   status done
++   done  #2568 (2026-11-28)，它将构建迁移到 Scala 的主线；这项评估因迁移而失去意义，rep/STATUS.md 也没有增加 3.10 列
 
 @ 0 1 0 06ee319e3e4aeee80d45c8b54255e182
 +   criterion  doc/standards/capabilities.md 存在，定义了普查识别的每个标签，且 rep/DECISIONS.md 的配方各节链接到它

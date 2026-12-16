@@ -172,6 +172,14 @@ jiku 2 language
 +     `CreateFlag.Replace` dihormati. Berkas socket tetap ada sesudahnya, kecuali ada eksepsi
 +     yang lolos dari cakupan.
 
+@ 0 5 0 0a11fcc68e2b0a8e0775cbb524e86b12
++ entry .mapped   `path.mapped { view => … }`: seluruh berkas dipetakan ke memori, hanya-baca, sebagai `Offheap` selama sebuah blok
++     Tidak ada yang disalin: bilangan bulat dimuat langsung dari page cache di tempatnya, dan
++     proses-proses yang memetakan satu berkas berbagi satu salinannya. Pemetaan berkas dilepas
++     ketika blok berakhir, dan view-nya adalah kapabilitas yang terkurung di dalam blok itu.
++     Backend JVM dan Scala Native memetakan berkas; WASI memunculkan `Io.Error` dengan alasan
++     `Unsupported`.
+
 @ 0 4 0 00e9fb594f49f696182f1a9cda4f790c
 + entry .observe   `path.observe[record] { observer => … }`: versi sebuah nama yang kini diterbitkan, terpetakan, dan sarana untuk beralih ke yang lebih baru
 +     Tidak ada kunci yang diambil, sehingga observer tidak pernah menunda pemilik, begitu pula
@@ -181,3 +189,13 @@ jiku 2 language
 
 @ 0 1 0 17f48f2f57de485414f06b97d1cabc9a
 + entry .Observer   pegangan pembaca atas sebuah nama yang diterbitkan, untuk blok `observe`: versi saat ini, terpetakan, beserta sarana untuk beralih
+
+@ 0 8 0 0fdc963c7c576ba50d826667e2ba9be7
++       Kapabilitas bersama: ia tidak mengambil kunci, dan dapat dipakai dari beberapa thread. Ia
++       menjaga versi yang telah dipetakannya tetap ada sampai ia beralih, atau bloknya berakhir.
++   entry #edition   edisi dari versi yang dipetakan
++   entry #map   meminjamkan view `Offheap` atas versi yang dipetakan selama sebuah blok, yang tidak terganggu oleh `refresh` di sela-selanya
++   entry #refresh   memetakan versi yang kini dituju nama itu, bila bukan versi yang sudah dipetakan, dan menjawab apakah hal itu dilakukan
++   entry #open   membuka versi yang dipetakan sebagai `record`, melalui instans `zephyrine.Surveyable`-nya, selama sebuah blok
++       Tipe yang diberikan kepada observer adalah bentuk tempat versinya dibaca: observer atas
++       `Ratel of Playbill` membuka image sebuah `Playbill`, dan menolak yang lain.

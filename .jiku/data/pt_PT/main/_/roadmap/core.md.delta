@@ -1,0 +1,52 @@
+jiku 2 language
+
+@ 0 6 0 03d4bf348571d00316fedc24481823d5
++ Por isso, as bibliotecas padrão são mantidas atrás de uma única fronteira. Uma biblioteca fornece
++ as estruturas de dados, com APIs totais, faz da mutação de um array algo que o compilador
++ verifica e coloca essa superfície selecionada em âmbito em toda a parte, no lugar das predefinições
++ habituais. Todas as outras bibliotecas são escritas sobre ela. O tema está completo quando as
++ bibliotecas padrão estão fora de vista em todos os outros lugares: nas assinaturas, nos stack
++ traces e nos valores impressos.
+
+% 0 1 0 0cfe2a987659b6fa0dc9f9c105571aca
+
+@ 0 17 0 02555e6512d684f715d9704236b1f407
++ - **Todo o uso é coberto.** Uma biblioteca que precisa de uma estrutura que falta à plataforma não
++   tem nada para usar além de uma padrão, por isso a plataforma fornece todos os tipos de que as suas
++   bibliotecas precisam: listas encadeadas e preguiçosas, sequências indexadas, buffers que
++   crescem, mapas e conjuntos com hash, ordenados por inserção ou classificados, filas, e as
++   tabelas especializadas por baixo deles.
++ - **Nada se perde em velocidade.** Uma coleção própria da plataforma é pelo menos tão rápida
++   quanto a coleção padrão que substitui, em cada operação de que uma biblioteca depende, e um
++   benchmark contra essa coleção demonstra-o. Uma estrutura mais lenta não está concluída, e não
++   substitui nada até deixar de o ser.
++ - **O mais alto padrão de segurança, sobretudo em código concorrente.** Uma coleção imutável é um
++   valor puro, que qualquer número de threads pode ler. Uma mutável é mantida de forma exclusiva,
++   e o compilador verifica isso: ela é preenchida por um único proprietário, entregue inteira, ou
++   congelada, sem cópia, na sua forma imutável. Uma coleção na qual várias threads escrevem não é
++   uma coleção diferente. É a mesma coleção exclusiva, dentro de uma célula que a empresta a uma
++   thread de cada vez, e a verificação de capturas impede-a de sair do bloco ao qual foi
++   emprestada. Por isso, a plataforma não precisa de uma variante concorrente de cada estrutura, e
++   nenhuma biblioteca pode receber uma coleção mutável na qual outra thread ainda está a escrever.
+
+@ 0 2 0 03576452c966d21217c7a6f894fe108f
++ encaminhamento que permitia ao código antigo continuar a compilar durante a mudança foi esvaziada e
++ excluída.
+
+% 0 1 0 1745efb7ba92145d0854069f882ac186
+
+@ 0 7 0 0e14dd341c3f5b4902395042eae2c950
++ As estruturas que faltam vêm primeiro, porque cada nova biblioteca que precisa de uma delas
++ aumenta a dívida. A sequência indexada passa a ser um vetor relaxed-radix próprio da plataforma
++ (`core-7`). Ele tem uma forma mutável, mantida de forma exclusiva, que acrescenta e atualiza no
++ lugar e é congelada na sequência imutável em tempo constante; essa forma é o buffer que cresce, e
++ substitui os buffers padrão, que são os mais numerosos dos usos restantes. O mapa e o conjunto
++ classificados vêm a seguir (`core-1`), e depois a fila, a fila de duas pontas, o conjunto de bits
++ e as tabelas indexadas por identidade ou mantidas de forma fraca (`core-8`).
+
+@ 0 5 0 1d971ef7b09787aa181db43a66179fc5
++ O código concorrente vem em seguida (`core-9`). A célula que empresta um mapa ou conjunto mutável
++ a uma thread de cada vez passa a ser uma única célula para qualquer coleção exclusiva, e um canal
++ leva valores entre tarefas onde hoje uma fila bloqueante o faz. Com isso, as coleções concorrentes
++ das bibliotecas padrão já não têm nada a fazer, e uma tabela sem lock própria da plataforma só é
++ escrita onde um benchmark mostra que o lock é o limite.

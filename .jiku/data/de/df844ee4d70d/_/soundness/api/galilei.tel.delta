@@ -159,3 +159,23 @@ jiku 2 language
 +     `ServerSocketChannel` hält, geschlossen, wenn der Block endet; `CreateFlag.Parents` und
 +     `CreateFlag.Replace` werden beachtet. Die Socket-Datei bleibt danach bestehen, sofern
 +     keine Exception den Geltungsbereich verlassen hat.
+
+@ 0 5 0 0a11fcc68e2b0a8e0775cbb524e86b12
++ entry .mapped   `path.mapped { view => … }`: die ganze Datei, schreibgeschützt in den Speicher abgebildet, als `Offheap` für die Dauer eines Blocks
++     Nichts wird kopiert: Ganzzahlen werden an Ort und Stelle aus dem Page-Cache geladen, und
++     Prozesse, die eine Datei abbilden, teilen sich eine Kopie davon. Die Abbildung der Datei wird
++     aufgehoben, wenn der Block endet, und die Ansicht ist eine Capability, die auf ihn eingegrenzt
++     ist. Die Backends für JVM und Scala Native bilden Dateien ab; WASI löst `Io.Error` mit dem
++     Grund `Unsupported` aus.
+
+@ 0 8 0 0fdc963c7c576ba50d826667e2ba9be7
++       Eine geteilte Capability: Sie nimmt keine Sperre und kann von mehreren Threads verwendet
++       werden. Sie hält die Version, die sie abgebildet hat, am Leben, bis sie weitergeht oder ihr
++       Block endet.
++   entry #edition   die Edition der Version, die abgebildet ist
++   entry #map   verleiht für die Dauer eines Blocks eine `Offheap`-Ansicht der abgebildeten Version, die ein zwischenzeitliches `refresh` nicht stört
++   entry #refresh   bildet die Version ab, zu der der Name jetzt führt, falls es nicht die bereits abgebildete ist, und gibt an, ob es das tat
++   entry #open   öffnet die abgebildete Version als `record`, über ihre `zephyrine.Surveyable`-Instanz, für die Dauer eines Blocks
++       Der Typ, der dem Beobachter gegeben wurde, ist die Form, in der seine Version gelesen wird:
++       Ein Beobachter eines `Ratel of Playbill` öffnet ein Image eines `Playbill` und weist jedes
++       andere zurück.

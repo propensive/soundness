@@ -1,19 +1,32 @@
 jiku 2 language
 
-! `Terrain(data)` is a view of bytes which are already in memory, for reading a format which is
-! designed for a mapped file from `Data` instead. A path is `Viewable`, the typeclass of a value
-! which can lend a view of its bytes, so a format which is read in place is opened straight from
-! its file. [RaTEL](tel.md#ratel) is such a format, a TEL document laid out so that one record is
-! found without reading the rest, and `file.open[Ratel]()` maps the file for the length of its
-! block. A file which is read through `Viewable` is mapped under a shared lock, where `mapped`
-! takes none: any number of readers hold it together, and it is `Busy` while a `hold` of the
-! same file lasts, as a `hold` is while any reader does. The lock is taken on the JVM; on Scala
-! Native the file is mapped without one.
+@ 0 6 0 177ccd7b93552b090ede57ac806d21d7
++ `mapped` 映射整个文件以供读取，并在一个代码块的时长内借出它的 `Offheap` 视图。
++ `Offheap` 是一个 `Expanse`，具有 `size` 和执行复制的 `read`，其字节位于内存中。
++ 没有任何东西被复制：整数直接从映射的内存中就地加载，采用小端序，可位于任意偏移，而 `slice` 是同一块内存的更窄视图。
++ 映射同一文件的多个进程在操作系统的页缓存中共享它的单一副本，这使映射文件成为在程序之间共享大型索引的一种方式：
+
+@ 0 5 0 0950cd7bb46f56050da6672c019f4c70
++ 代码块结束时文件被取消映射。
++ 视图及其每个切片都是限制在代码块内的[能力]，因此无法写出从已不再映射的内存进行的加载。
++ 接收视图的方法把它声明为 `Offheap^`。
++ 同样的加载方法在 `Data` 上也可用，旁边还有大端序的 `u16be`、`i32be`、`u32be` 和 `u64be`，因此解析器可以用同样方式从任一者读取格式。
+
 @ 0 9 0 088a5ee5e300ec201bbdd2eed5f9530e
-+ `Terrain(data)` 是已在内存中的字节的视图，用于改从 `Data` 读取为映射文件设计的格式。
++ `Offheap(data)` 是已在内存中的字节的视图，用于改从 `Data` 读取为映射文件设计的格式。
 + 路径是 `Viewable` 的，这是能借出其字节视图的值的类型类，因此就地读取的格式可以直接从其文件打开。
 + [RaTEL](tel.md#ratel) 就是这样一种格式，它是一种经过布局、无需读取其余部分即可找到单条记录的 TEL 文档，`file.open[Ratel]()` 在其代码块的时长内映射该文件。
 
 @ 1 0 0 07d2aaf8d505a4f113435a16aa0477d3
 + 通过 `Viewable` 读取的文件在共享锁下映射，而 `mapped` 不加锁：任意数量的读取者可以同时持有它；在对同一文件的 `hold` 持续期间它是 `Busy` 的，正如只要有任何读取者持有它，`hold` 就是 `Busy` 的。
 + 这把锁在 JVM 上获取；在 Scala Native 上，文件不加锁地映射。
+
+@ 0 7 0 1e1eee3b2526d7d80f137e18e1a65ee7
++ `hold` 映射整个文件以便就地修改，并借出一个 `Holding`：一个既可以存储也可以加载的 `Offheap`。
++ `set8`、`set16`、`set32` 和 `set64` 在某个偏移处存储一个整数，`write` 存储一些 `Data`，`zero` 清除一个范围，`move` 在文件内复制一个范围，`expand` 使持有区变长，文件也随之变长。
++ 不存在的文件会被创建，大小为传给 `hold` 的大小。
++ 在代码块的时长内，文件上持有一把排他锁，因此对同一文件的第二次 `hold`，无论在本程序还是其他程序中，都会以 `Busy` 被拒绝：
+
+@ 0 3 0 192ae0bcf16cdd7e0ab03dde2a6231ae
++ `observe` 给出一个 `Observer`，它读取所有者发布的内容。
++ 它的 `map` 借出其所持版本的 `Offheap` 视图，它的 `refresh` 把它移到该名称现在所指向的版本，并说明是否有这样的版本：

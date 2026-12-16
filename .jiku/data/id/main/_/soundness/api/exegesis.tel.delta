@@ -182,6 +182,7 @@ jiku 2 language
 +     entry #session   membuka kanal ke sebuah server, meminjamkan koneksi kepada blok, dan menutupnya sesudahnya
 
 @ 0 44 0 1cd277d2484528701b7410d99573a1ba
++   entry .Protocol   trait-trait transmisi protokol, satu per kelas dispatcher JSON-RPC
 +     entry .Lifecycle   trait transmisi untuk metode siklus hidup dan sinkronisasi dokumen
 +         Salah satu dari tujuh trait `@rpc` yang, digabungkan dalam `Lsp`, membentuk permukaan
 +         transmisi; dipisahkan agar `JsonRpc.serve` dan `JsonRpc.proxy` milik obligatory
@@ -193,6 +194,7 @@ jiku 2 language
 +         `Lsp.listen` mengimplementasikannya. Tidak diekspor ke payung `soundness`: dijangkau dengan
 +         `import exegesis.*`, dan hanya dibutuhkan oleh server yang ditulis sebagai `Lsp` secara
 +         manual atau klien yang memanggil metode transmisi secara langsung.
++     entry .Language   trait transmisi untuk fitur-fitur bahasa inti
 +         `textDocument/completion`, `textDocument/hover`, `textDocument/definition`,
 +         `textDocument/references`, `textDocument/documentSymbol`, `textDocument/formatting`,
 +         `textDocument/rename`, `textDocument/codeAction` dan `textDocument/signatureHelp`. Lihat

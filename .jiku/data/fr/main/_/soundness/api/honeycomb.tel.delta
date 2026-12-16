@@ -33,7 +33,14 @@ jiku 2 language
 +         code, de sorte qu'un caractère non ASCII occupe une colonne ; les longueurs comptent des
 +         chars. La colonne signalée avec une erreur est celle du prochain caractère à lire.
 
+@ 3 0 0 00863b42e84cdf670ea9d9acc789ff13
++     entry .Capture   les valeurs du `capture` d'un `<input type="file">` : `Environment` ou `User`
+
 @ 0 1 0 0b72cedfc5ce16fe0b01d39d12821505
+
+@ 2 0 0 0c5d121255950b4001839fe2d7e85bd1
++           Affichées en minuscules. Aucun given d'attribut `capture` n'est déclaré dans le
++           vocabulaire WHATWG ; l'énumération n'est donc pour l'instant qu'un vocabulaire de noms.
 
 @ 0 3 0 00add16fb13d90b909b70665dc4b190a
 +       entry .showable   rend une valeur par son nom en minuscules

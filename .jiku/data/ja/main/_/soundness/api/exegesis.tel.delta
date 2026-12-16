@@ -192,11 +192,15 @@ jiku 2 language
 +     entry #session   サーバーへのチャンネルを開き、接続をブロックに貸し出し、その後それを閉じる
 
 @ 0 44 0 1cd277d2484528701b7410d99573a1ba
++   entry .Protocol   プロトコルのワイヤ上のトレイト。JSON-RPC のディスパッチャークラスごとに一つ
 +     entry .Lifecycle   ライフサイクルとドキュメントの同期のメソッドのためのワイヤ上のトレイト
 +         `Lsp` で一つにまとめられてワイヤ上の表面をなす七つの `@rpc` トレイトの一つである。obligatory の `JsonRpc.serve` と `JsonRpc.proxy` がトレイトごとに扱える大きさのクラスを生成するように、分割されている。
 +         `initialize`、`initialized`、`shutdown`、`exit`、`textDocument/didOpen`、`textDocument/didChange`、`textDocument/didSave`、`textDocument/didClose` を宣言し、それぞれがプロトコル自身のパラメーターの名前と型（`textDocument: Lsp.TextDocumentIdentifier` など）を受け取る。
 +         `Lsp.Connection#lifecycle` がその生成されたクライアントであり、`Lsp.listen` のセッションがこれを実装する。
 +         `soundness` のアンブレラにはエクスポートされない。`import exegesis.*` で到達し、`Lsp` として手で書かれたサーバーか、ワイヤ上のメソッドを直接呼ぶクライアントだけが必要とする。
++     entry .Language   中核となる言語機能のためのワイヤ上のトレイト
++         `textDocument/completion`、`textDocument/hover`、`textDocument/definition`、`textDocument/references`、`textDocument/documentSymbol`、`textDocument/formatting`、`textDocument/rename`、`textDocument/codeAction`、`textDocument/signatureHelp` である。
++         表面が分割されている理由は `Lifecycle` を参照。`Lsp.Connection#language` がそのクライアントである。
 +     entry .Navigation   ナビゲーション、折りたたみ、リンク、レンズ、色のためのワイヤ上のトレイト
 +         `textDocument/declaration`、`textDocument/typeDefinition`、`textDocument/implementation`、`textDocument/documentHighlight`、`textDocument/foldingRange`、`textDocument/selectionRange`、`textDocument/documentLink`、`textDocument/codeLens`、`textDocument/documentColor`、`textDocument/colorPresentation` である。
 +         `Lsp.Connection#navigation` がそのクライアントである。

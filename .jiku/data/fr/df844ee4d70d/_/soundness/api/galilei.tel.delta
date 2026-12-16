@@ -147,3 +147,15 @@ jiku 2 language
 +     une `Tactic[Io.Error]`. Le bloc reçoit une `Sock` qui détient le `ServerSocketChannel` lié,
 +     fermé à la fin du bloc ; `CreateFlag.Parents` et `CreateFlag.Replace` sont respectés. Le
 +     fichier socket demeure ensuite, sauf si une exception s'est échappée de la portée.
+
+@ 0 1 0 14bbe28449119b5d1e1ec0a37bdd222f
++ entry .mapped
++   info
++       `path.mapped { view => … }` : le fichier entier projeté en mémoire, en lecture seule,
++       comme `Offheap` pendant la durée d'un bloc
+
+@ 0 1 0 120d309fb6655af50e2cd72102937cdb
++   entry #map
++     info
++         prête une vue `Offheap` de la version projetée pendant la durée d'un bloc, qu'un
++         `refresh` survenant entre-temps ne dérange pas

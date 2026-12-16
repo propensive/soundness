@@ -75,7 +75,14 @@ jiku 2 language
 +       그것을 촉발한 토큰에서 시작하며 속성 위치를 지니지 않습니다.
 +   entry .Provenance   `Document[Html]`의 메타데이터: 파싱에 쓴 DOM과 위치 색인
 
+@ 3 0 0 00863b42e84cdf670ea9d9acc789ff13
++     entry .Capture   `<input type="file">`의 `capture`의 값: `Environment` 또는 `User`
+
 @ 0 1 0 0b72cedfc5ce16fe0b01d39d12821505
+
+@ 2 0 0 0c5d121255950b4001839fe2d7e85bd1
++           소문자로 표시됩니다. WHATWG 어휘에는 `capture` 속성 given이 선언되어 있지 않으므로,
++           이 열거형은 현재 이름의 어휘일 뿐입니다.
 
 @ 0 3 0 00add16fb13d90b909b70665dc4b190a
 +       entry .showable   값을 소문자 이름으로 렌더링함

@@ -194,8 +194,7 @@ jiku 2 language
 
 % 0 1 0 018d2cd9449b2e7f0309229bca1157c5
 
-@ 0 1 0 17cdd69271c2ab5f160498ff7c424333
-+         val edge = Edge(proto, descriptor, protoc)
+% 0 1 0 17cdd69271c2ab5f160498ff7c424333
 
 % 1 1 0 0f3eabc451a97fcc1c287adac9c062a8
 

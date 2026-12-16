@@ -29,7 +29,15 @@ jiku 2 language
 
 % 0 1 0 1aa71e46b4d2ffac00a607e37173d51c
 
-% 0 7 0 05de7e97d8461bda1055839cfd4e1d63
+@ 0 7 0 05de7e97d8461bda1055839cfd4e1d63
++   detail
++       `Lsp` désigne deux choses qui partagent un nom. En tant que **trait**, c'est la surface de
++       transmission complète du Language Server Protocol — l'union des sept traits de
++       `Lsp.Protocol` (`Lifecycle`, `Language`, `Navigation`, `Editing`, `Advanced`, `Workspace`
++       et `Resolve`), combinée au `JsonRpc` d'obligatory et fixant `#Origin` à `Lsp.Client` — que
++       la session de `Lsp.listen` implémente et que `Lsp.Dispatch` sert. Une implémentation
++       propre est possible (`dispatcher` l'achemine), mais l'API d'enregistrement est la façon
++       prévue de construire un serveur.
 
 @ 0 8 0 085ce2748848951d026d1a1adf9f0373
 +     detail
@@ -127,11 +135,7 @@ jiku 2 language
 +         d'écouteur et d'observateur dans la portée ; n'en construisez une explicitement que pour
 +         passer un écouteur ou un observateur comme valeur, et liez-la comme given local :
 
-@ 2 3 0 09c1a470351cf73305dd7bccccc89df3
-+         given Websocket.Masking = Websocket.Masking.Server
-+         val frames = Chain(Websocket.Masking.Client().outbound(Websocket.Frame.Text(true, t"hi".in[Data]).encode))
-+         val spring: Spring[Data] = new Spring[Data]:
-+           def apply()(using Tactic[Truncation.Error]): Stream[Data] over Credit = Stream(frames)
+% 2 3 0 09c1a470351cf73305dd7bccccc89df3
 
 % 5 1 0 0e778e39443e4e6b126c573f9de390ee
 
@@ -186,6 +190,9 @@ jiku 2 language
 +           ouvre le canal vers un serveur, prête une connexion au bloc, et la ferme ensuite
 
 @ 0 44 0 1cd277d2484528701b7410d99573a1ba
++   entry .Protocol
++     info
++         les traits de transmission du protocole, un par classe de répartiteur JSON-RPC
 +     entry .Lifecycle
 +       info
 +           le trait de transmission pour les méthodes du cycle de vie et de synchronisation des
@@ -201,6 +208,9 @@ jiku 2 language
 +           l'implémente. Non exporté vers le package parapluie `soundness` : on l'atteint avec
 +           `import exegesis.*`, et il n'est nécessaire qu'à un serveur écrit à la main comme un
 +           `Lsp` ou à un client qui appelle directement une méthode de transmission.
++     entry .Language
++       info
++           le trait de transmission pour les fonctionnalités de langage essentielles
 +       detail
 +           `textDocument/completion`, `textDocument/hover`, `textDocument/definition`,
 +           `textDocument/references`, `textDocument/documentSymbol`, `textDocument/formatting`,

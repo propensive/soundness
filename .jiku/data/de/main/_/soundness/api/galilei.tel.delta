@@ -12,6 +12,8 @@ jiku 2 language
 @ 0 8 0 0e152725f4e95fba1d0cf9335cb1af02
 +   entry .apply   `Drive(letter)`: das Laufwerk mit diesem Buchstaben
 +   entry .unapply   erkennt ein Laufwerk und extrahiert seinen Buchstaben
++   entry .C   das Laufwerk `C:\`, als `Drive('C')`
++       Das übliche Systemlaufwerk, sodass sich `Drive.C / "Windows"` wie ein Windows-Pfad liest.
 +   entry .D   das Laufwerk `D:\`, als `Drive('D')`
 +   entry .submissible   lässt ein `Drive` die Wurzel eines mit `/` gebauten `Path on Windows` sein
 +   entry #letter   der Buchstabe des Laufwerks
@@ -34,6 +36,9 @@ jiku 2 language
 +     entry #open   mappt die Datei für den Geltungsbereich und führt den Block mit einem `RamHandle` aus
 +   entry .openable   `path.open[Ram](…)` für jeden Plattformpfad, mit einer `Tactic[Io.Error]`
 +   entry .RamCreatable   die `Creatable`-Instanz hinter `path.create[Ram](Ram.Flag.Size(n), flags*)`
+
+@ 2 0 0 02b218ae7b6f526e108076f3b0e98821
++   entry .Flag   die Flags von `create[Ram]`: `Size(bytes)`, die Größe der gemappten Datei, die zwingend ist
 
 @ 0 6 0 0bb9632ae7ffbca01bddb3141bc0530e
 +     detail

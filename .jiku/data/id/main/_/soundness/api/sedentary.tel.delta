@@ -12,6 +12,73 @@ jiku 2 language
 +     - sebuah `Profile` mengukur **ke mana waktunya pergi**: operasi dijalankan di bawah rekaman
 +       JFR di dalam proses, dan metode-metode terpanasnya dilaporkan sebagai `Hotspots`.
 
+@ 0 13 0 02c2cf8234a6373f044556e3fa18656f
++           Apa yang dikembalikan `Plan#sized` untuk fungsi atas satu nilai. `#over`-nya mengukur
++           setiap nilai sumbu yang terdefinisi, dengan ukuran setiap sel ditentukan oleh `#size`;
++           sel yang fungsinya menjawab `Unset` kembali menggunakan `operationSize` milik plan.
++       entry #plan   plan yang pengaturannya diambil oleh setiap sel
++       entry #size   ukuran sel untuk sebuah nilai sumbu, atau `Unset` untuk ukuran milik plan
++       entry #over   satu pengukuran per nilai sumbu yang terdefinisi, masing-masing diberi ukuran oleh `#size`
++           Seperti `Bench.Plan#over` untuk satu sumbu. Body-nya adalah fungsi parsial dari nilai
++           sumbu ke body ber-quote: nilai yang tidak terdefinisi baginya menjadi celah dalam baris,
++           yang diperiksa tanpa men-stage apa pun. Jika plan memiliki `baseline` di antara
++           nilai-nilai sumbu, sel itu dilaporkan sebagai jangkar tempat sel-sel lain dibandingkan:
++           sel itu ditemukan melalui instans `Discernible` dari tipe nilai sumbu, dan `baseline`
++           yang tidak bertipe itu tidak dapat dikompilasi.
++     entry .Biaxial   plan yang sel-sel tabulasi silangnya masing-masing diberi `OperationSize` sendiri
+
+@ 0 29 0 0f042262493a02e2162cb780c52766eb
++           Apa yang dikembalikan `Plan#sized` untuk fungsi atas dua nilai. `#over`-nya mengukur
++           setiap kombinasi dua sumbu yang terdefinisi, dengan ukuran setiap sel ditentukan oleh
++           `#size`, dan `operationSize` milik plan di mana pun fungsinya menjawab `Unset`.
++       entry #plan   plan yang pengaturannya diambil oleh setiap sel
++       entry #size   ukuran sel untuk sepasang nilai sumbu, atau `Unset` untuk ukuran milik plan
++       entry #over   satu pengukuran per kombinasi dua sumbu yang terdefinisi, masing-masing diberi ukuran oleh `#size`
++           Seperti `Bench.Plan#over` untuk dua sumbu. Body-nya adalah fungsi parsial dari
++           sepasang nilai sumbu ke body ber-quote, sehingga kombinasi yang tidak masuk akal
++           dibiarkan sebagai celah. `baseline` dicari di antara nilai-nilai sumbu pertama, lalu
++           sumbu kedua, jika bertipe sama dengan nilai-nilai itu; `baseline` yang tidak bertipe
++           nilai sumbu mana pun tidak dapat dikompilasi.
++     entry #bench   `Bench` yang men-stage dan menjalankan pengukuran-pengukuran plan
++     entry #name   nama benchmark, sebagai `Message`
++     entry #tags   tag yang melabeli benchmark untuk pemilihan dan pengecualian, seperti `slow`
++     entry #target   waktu pengukuran target, sebagai hitungan nanodetik bertipe `Long`
++         `target` yang diberikan kepada `Bench#apply`, sebagai durasi generik. Ia dibagi di
++         antara batch-batch berwaktu, dan diskalakan oleh pengali durasi runner sebelum dipakai.
++     entry #operationSize   ukuran satu operasi, untuk laju throughput, atau `Unset`
++     entry #iterations   berapa banyak batch berwaktu yang dijalankan setiap sel: lima kecuali diatur
++     entry #warmups   berapa banyak batch kalibrasi penuh yang mendahului batch berwaktu: sebanyak `#iterations` kecuali diatur
++     entry #confidence   persentil interval kepercayaan yang dilaporkan: 95 kecuali diatur
++     entry #anchor   nilai sumbu yang selnya menjadi pembanding bagi sel-sel lain, atau `Unset`
++     entry #comparison   bagaimana sel-sel lain dibandingkan dengan jangkar: sebuah `Baseline` probably
++         Statistik mana yang dibandingkan (`Min`, `Mean`, atau `Max`), sebagai laju atau waktu,
++         dan apakah perbandingannya geometris atau aritmetis; `Baseline()` membandingkan laju
++         rata-rata geometris.
++     entry #apply   satu pengukuran dari sebuah body ber-quote
++         `plan('{ … })` men-stage body, menjalankannya pada perangkat milik plan, dan menyertakan
++         satu `Benchmark` dalam laporan, kecuali runner tidak memilihnya, dalam hal itu tidak ada
++         yang di-stage. Body-nya adalah ekspresi ber-quote bertipe apa pun, yang dibangun dengan
++         `References` milik superlunary dan `Quotes` staging dalam konteks.
+
+@ 0 16 0 027cdb6e5755e3941d0c2b115ff9a78e
++       - `target` adalah waktu pengukuran, durasi apa pun (`1*Second`, `50*Milli(Second)`);
++       - `operationSize` ukuran satu operasi, biasanya kuantitas seperti `4096*Byte`, yang
++         dikonversi oleh `OperationSize.conversion`, untuk angka throughput;
++       - `iterations` jumlah batch berwaktu (lima secara bawaan), dan `warmups` jumlah batch
++         kalibrasi (secara bawaan sebanyak `iterations`);
++       - `confidence` persentil interval kepercayaan: 80, 85, 90, 95 (bawaannya), 96, 97, 98,
++         atau 99;
++       - `baseline` nilai sumbu yang selnya menjadi jangkar perbandingan, untuk plan yang disebar
++         `over` sebuah sumbu, dan `comparison` cara perbandingan dilakukan, sebuah `Baseline`
++         probably. Plan diberi tipe menurut tipe baseline, `Bench.Plan[anchor]`, atau berupa
++         `Bench.Plan[Nothing]` bila tanpa baseline.
++   entry #stage   membangun kode yang diukur menjadi JAR dan men-deploy-nya ke perangkat
++       Membundel kode hasil stage dengan executor milik superlunary sebagai titik masuknya,
++       menamai JAR dengan UUID baru, lalu memanggil `deploy` milik perangkat. Kegagalan membangun
++       atau men-deploy dimunculkan sebagai `Rig.Error` dengan alasan `Staging`. `Bench`, `Stress`,
++       dan `Profile` semuanya men-stage dengan cara yang sama; sebuah suite tidak pernah
++       memanggil ini sendiri.
+
 @ 0 4 0 0ebbba9999d1091a0964d6a05c16ed62
 +       Satu jendela adalah satu pengukuran. Tiga pengaturan `#apply` mengubahnya menjadi pencarian
 +       atas jumlah worker, dengan jumlah untuk setiap jendela dipilih oleh `Stress.Search` dari

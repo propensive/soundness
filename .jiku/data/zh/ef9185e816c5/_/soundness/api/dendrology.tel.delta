@@ -1,10 +1,9 @@
 jiku 2 language
 
 @ 0 6 0 09ddb6fad09838ff1f191f21007b7f55
-+ entry .LaneDagStyles   the trait holding `LaneDagDiagram.Style` and `LaneDagDiagram.TextualStyle`
++ entry .LaneDagStyles   持有 `LaneDagDiagram.Style` 和 `LaneDagDiagram.TextualStyle` 的特质
 +   detail
-+       `object LaneDagDiagram extends LaneDagStyles`, so the two types declared here are reached
-+       through the companion, as `LaneDagDiagram.Style` and `LaneDagDiagram.TextualStyle`.
++       `object LaneDagDiagram extends LaneDagStyles`，因此这里声明的两个类型通过伴生对象访问，即 `LaneDagDiagram.Style` 和 `LaneDagDiagram.TextualStyle`。
 +
 +   entry #Style   渲染 `LaneDagDiagram` 或 `LayeredDagDiagram` 一行的类型类
 

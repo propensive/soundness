@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 1f0371573fa7c06d1b18a5dabd03fa30
++     e com `String`, e um `Typeable` para que `case text: Text` case com uma `String`. Todos
++     estão no âmbito implícito; nenhum precisa de import.

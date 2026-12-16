@@ -89,7 +89,8 @@ jiku 2 language
 @ 2 1 0 13a1375cd0328fbe1525b12456615af8
 + 完了条件：
 
-% 0 1 0 1ba62d2089bad9d41967ba24204a3f6c
+@ 0 1 0 1ba62d2089bad9d41967ba24204a3f6c
++     python3 etc/check-doc-coverage.py    # すべてのライブラリが網羅され、0 で終了する
 
 @ 0 1 0 1cc798e6e2c1e8c61aa3cdb9cfd3b3f5
 + ## doc-5: API ドキュメントが生成され公開される

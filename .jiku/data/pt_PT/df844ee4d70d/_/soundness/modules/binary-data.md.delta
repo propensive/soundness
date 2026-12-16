@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 126489b3e356624614208096cdae6796
++ A mesma chamada lê um registo de um `Expanse`, como um `Offheap` de bytes mapeados em memória,
++ num deslocamento `Long`. Só os bytes do próprio registo são lidos dele.

@@ -12,6 +12,76 @@ jiku 2 language
 +     - um `Profile` mede **para onde vai o tempo**: a operação executada sob uma gravação JFR
 +       no próprio processo, com seus métodos mais quentes relatados como `Hotspots`.
 
+@ 0 13 0 02c2cf8234a6373f044556e3fa18656f
++           O que `Plan#sized` retorna para uma função de um valor. Seu `#over` mede cada valor
++           definido de um eixo, dimensionando cada célula por `#size`; uma célula para a qual a
++           função responde `Unset` recorre ao próprio `operationSize` do plano.
++       entry #plan   o plano cujas configurações cada célula adota
++       entry #size   o tamanho da célula para um valor do eixo, ou `Unset` para o do próprio plano
++       entry #over   uma medição por valor definido de um eixo, cada uma dimensionada por `#size`
++           Como `Bench.Plan#over` para um eixo. O corpo é uma função parcial do valor do eixo
++           para um corpo citado: um valor para o qual ela não está definida é um buraco na
++           linha, sondado sem executar nada em estágios. Se o plano tiver um `baseline` entre os
++           valores do eixo, essa célula é relatada como a âncora com a qual as outras são
++           comparadas: ela é encontrada pela instância `Discernible` do tipo de valor do eixo, e
++           um `baseline` que não seja desse tipo não compila.
++     entry .Biaxial   um plano cujas células da tabela cruzada recebem, cada uma, seu próprio `OperationSize`
+
+@ 0 29 0 0f042262493a02e2162cb780c52766eb
++           O que `Plan#sized` retorna para uma função de dois valores. Seu `#over` mede cada
++           combinação definida de dois eixos, dimensionando cada célula por `#size`, com o
++           próprio `operationSize` do plano onde quer que a função responda `Unset`.
++       entry #plan   o plano cujas configurações cada célula adota
++       entry #size   o tamanho da célula para um par de valores dos eixos, ou `Unset` para o do próprio plano
++       entry #over   uma medição por combinação definida de dois eixos, cada uma dimensionada por `#size`
++           Como `Bench.Plan#over` para dois eixos. O corpo é uma função parcial de um par de
++           valores dos eixos para um corpo citado, de modo que uma combinação sem sentido fica
++           como um buraco. Um `baseline` é procurado entre os valores do primeiro eixo, e depois
++           entre os do segundo, se for do tipo deles; um que não seja do tipo de valor de nenhum
++           dos eixos não compila.
++     entry #bench   o `Bench` que executa em estágios e roda as medições do plano
++     entry #name   o nome do benchmark, como uma `Message`
++     entry #tags   as tags que rotulam o benchmark para seleção e exclusão, como `slow`
++     entry #target   o tempo de medição alvo, como uma contagem `Long` de nanossegundos
++         O `target` passado a `Bench#apply`, como a duração genérica. É dividido entre os lotes
++         cronometrados, e escalado pelo multiplicador de duração do executor antes de ser usado.
++     entry #operationSize   o tamanho de uma operação, para uma taxa de vazão, ou `Unset`
++     entry #iterations   quantos lotes cronometrados cada célula roda: cinco, se não for definido
++     entry #warmups   quantos lotes completos de calibração precedem os cronometrados: tantos quanto `#iterations`, se não for definido
++     entry #confidence   o percentil do intervalo de confiança relatado: 95, se não for definido
++     entry #anchor   o valor do eixo cuja célula serve de comparação para as outras, ou `Unset`
++     entry #comparison   como as outras células são comparadas com a âncora: um `Baseline` do probably
++         Qual estatística é comparada (`Min`, `Mean` ou `Max`), como taxa ou como tempo, e se a
++         comparação é geométrica ou aritmética; `Baseline()` compara taxas médias geométricas.
++     entry #apply   uma única medição de um corpo citado
++         `plan('{ … })` executa o corpo em estágios, roda-o no dispositivo do plano e inclui um
++         `Benchmark` no relatório, a menos que o executor não o tenha selecionado, caso em que
++         nada é executado em estágios. O corpo é uma expressão citada de qualquer tipo,
++         construída com as `References` do superlunary e as `Quotes` da execução em estágios no
++         contexto.
+
+@ 0 19 0 0f054be118667cd51130bf071527c4fe
++       - `name` é uma `Message`, `m"…"`, e `tags` rotulam o benchmark para seleção (`n"slow"`,
++         o que exige o `Nominative` do plano de tags importado por nome: `import
++         soundness.{nominative, taggingNominative}`);
++       - `target` é o tempo de medição, qualquer duração (`1*Second`, `50*Milli(Second)`);
++       - `operationSize`, o tamanho de uma operação, geralmente uma grandeza como `4096*Byte`,
++         convertida por `OperationSize.conversion`, para um número de vazão;
++       - `iterations`, o número de lotes cronometrados (cinco por padrão), e `warmups`, o
++         número de lotes de calibração (tantos quanto `iterations` por padrão);
++       - `confidence`, o percentil do intervalo de confiança: 80, 85, 90, 95 (o padrão), 96,
++         97, 98 ou 99;
++       - `baseline`, um valor do eixo cuja célula ancora uma comparação, para um plano
++         distribuído `over` um eixo, e `comparison`, como a comparação é feita, um `Baseline`
++         do probably. O plano é tipado pelo tipo do baseline, `Bench.Plan[anchor]`, ou é um
++         `Bench.Plan[Nothing]` sem ele.
++   entry #stage   compila o código sob medição num JAR e o implanta no dispositivo
++       Empacota o código em estágios com o executor do superlunary como ponto de entrada, nomeia
++       o JAR por um UUID novo e chama o `deploy` do dispositivo. Uma falha ao compilar ou
++       implantar é lançada como um `Rig.Error` com o motivo `Staging`. `Bench`, `Stress` e
++       `Profile` executam em estágios todos da mesma forma; uma suíte nunca chama isto ela
++       mesma.
+
 @ 0 4 0 0ebbba9999d1091a0964d6a05c16ed62
 +       Uma única janela é uma medição. Três configurações de `#apply` a transformam numa busca
 +       sobre o número de workers, com o número de cada janela escolhido por um `Stress.Search` a

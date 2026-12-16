@@ -1,4 +1,20 @@
 jiku 2 language
 
-!   refer gossamer.Builder
 % 0 1 0 0d85ae3e44a0d3c70868b5f3f707e2f9
+
+@ 0 4 0 01a610befe16ec2100675e33acad3309
++ entry .builder   `build` 블록 안의 컨텍스트 `Builder`, 값으로
++     `builder[TextBuilder]`(또는 `builder[Builder[Text]]`)는 `Text.build`나 `builder.build`
++     블록이 쓰고 있는 빌더를 가져오며, `clear()`나 `length` 읽기처럼 `append`가 다루지 않는
++     연산에 씁니다.
+
+@ 0 5 0 18cf26e23afec21c0f50b75c8f91626d
++ entry .build   `Text.build`는 `TextBuilder`를 블록에 한정하고, `Array.build`는 새 배열을 채움
++     세 확장이 이름을 공유합니다. `Text.build { … }`는 새 `TextBuilder`를 컨텍스트 빌더로 하여
++     블록을 실행하고(블록 안의 `append`, `appendln`, `builder`는 그 빌더를 가리킵니다), 손에
++     든 `Builder`로 `builder.build { … }`가 하듯이 만든 텍스트를 돌려줍니다. 그래서 여러
++     조각으로 조립하는 텍스트를 눈에 보이는 가변 값 없이 쓸 수 있습니다.
+
+@ 0 2 0 1296f67b897da56a1f185ae06b4a8b75
++ entry .text   동결된 `Array[Char]`를 `Text`로
++     `chars.text`는 `chars`의 역연산입니다.

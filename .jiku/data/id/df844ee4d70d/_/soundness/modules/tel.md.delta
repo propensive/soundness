@@ -1,5 +1,10 @@
 jiku 2 language
 
+@ 0 3 0 1f5dc21dcf9db9d8047409ba28111139
++ Sebuah image di memori, dan view `Offheap` yang sudah ada di tangan, seperti yang dipinjamkan oleh
++ sebuah [observer](filesystem.md#publishing-versions), dibuka dengan cara yang sama, sebagai
++ `image.open[Ratel]()` dan `view.open[Ratel]()`.
+
 @ 0 12 0 06c3b48d74737d8c1e10f7e01add72b7
 + column  Metode
 + column  Membaca

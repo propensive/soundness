@@ -26,7 +26,9 @@ jiku 2 language
 +   baseline  62 ocorrências da tag [by-name-capture] (2026-12-06; 61 válvulas de escape em 2026-10-21; ~46 selos de thunk puro em 2026-10-07)
 +   criterion  rep/byname-capture compila sob a release fixada e não resta nenhuma tag [by-name-capture]
 
-% 0 2 0 0c040f229b992e561d771bfd59e1cad5
+@ 0 2 0 0c040f229b992e561d771bfd59e1cad5
++   status done
++   done  #2568 (2026-11-28), que moveu o build para a linha principal do Scala; a avaliação foi superada pela mudança, e rep/STATUS.md não ganhou uma coluna 3.10
 
 @ 0 1 0 06ee319e3e4aeee80d45c8b54255e182
 +   criterion  doc/standards/capabilities.md existe, define cada tag que o censo reconhece, e as seções de receitas de rep/DECISIONS.md apontam para ele

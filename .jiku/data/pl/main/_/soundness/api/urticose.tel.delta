@@ -14,6 +14,17 @@ jiku 2 language
 +       przesyłowy, `Dns.resolve` przez resolver platformy, interpolator `dns"…"` oraz rozszerzenia
 +       `dnsName` i `reverseName`.
 
+@ 0 8 0 100b41e76decd9250ab1c872f5b8e803
++   entry .showable   przedstawia nazwę hosta jako jej etykiety połączone kropkami
++   entry .inspectable   przedstawienie diagnostyczne, takie samo jak postać wyświetlana
++       Etykiety rozdzielone kropkami identyfikują nazwę hosta na pierwszy rzut oka, więc inspekcja
++       nie wymaga ozdobników.
++   entry .decodable   odczytuje nazwę hosta z tekstu, zgłaszając `Hostname.Error`, jeśli jest niepoprawna
++       Wymaga `Tactic[Hostname.Error]`; given ją przechwytuje.
++   entry .encodable   koduje nazwę hosta jako tekst, taki sam jak postać wyświetlana
++   entry .quotable   zapisuje nazwę hosta jako term, dla makr, które ją budują
++   entry .Error   zgłaszany, gdy tekst nie jest poprawną nazwą hosta
+
 @ 0 6 0 0c71e0f37bca7f331d3db01e42d2e66b
 +       Rozszerzenia `byte0`, `byte1`, `byte2` i `byte3` odczytują oktety, `int` upakowaną liczbę
 +       całkowitą, `subnet(size)` tworzy `Ipv4.Subnet` o danej długości prefiksu (maskując bity
@@ -103,6 +114,36 @@ jiku 2 language
 +     kompilacji (`↯/s.100.2.9 … the prefix length 40 is not in the range 0-32`), a bity hosta
 +     poniżej prefiksu są maskowane. Nie przyjmuje podstawień.
 
+@ 0 26 0 0f9d1121d999c70a113c873c3ea14635
++     entry .Root   nazwa korzenia, bez etykiet, wyświetlana jako `.`
++     entry .local   nazwa `local`, domena mDNS
++     entry .apply   nazwa z etykiet branych dosłownie albo z `Hostname`
++         `Dns.Name(labels*)` zgłasza `Dns.Error` dla pustej etykiety (`EmptyLabel`), etykiety
++         dłuższej niż 63 oktety (`LongLabel`) lub nazwy dłuższej niż 255 (`LongName`);
++         `Dns.Name(hostname)` nie może się nie powieść, ponieważ etykiety nazwy hosta już
++         spełniają ograniczenia.
++     entry .quotable   zapisuje nazwę jako term, dla makr, które ją budują
++     entry .fold   sprowadza litery ASCII etykiety do małych, tak jak porównuje je DNS
++         Ujednolicane są tylko litery ASCII (RFC 4343); każdy inny znak porównuje się dokładnie.
++         To także porównanie, które DNS-SD stosuje do kluczy TXT.
++     entry .parse   odczytuje nazwę z postaci prezentacyjnej, zgłaszając `Dns.Error`
++         `.` lub pusty tekst to korzeń; w przeciwnym razie etykiety rozdzielone kropkami, z
++         sekwencjami `\.`, `\\` i `\DDD`; niepoprawna sekwencja to `BadEscape`, a ograniczenia
++         obowiązują.
++     entry .showable   przedstawia nazwę w postaci prezentacyjnej, ponownie escapując kropki i ukośniki wsteczne w etykietach
++         Korzeń jest przedstawiany jako `.`; każda inna nazwa – bez końcowej kropki.
++     entry .inspectable   przedstawienie diagnostyczne, takie samo jak postać wyświetlana
++     entry .encodable   koduje nazwę jako jej postać prezentacyjną
++     entry .decodable   odczytuje nazwę z postaci prezentacyjnej, zgłaszając `Dns.Error`
++         Wymaga `Tactic[Dns.Error]`; given ją przechwytuje.
++     entry #labels   etykiety, od lewej, z wielkością liter, z jaką je zapisano
++     entry #+   `name + suffix`: etykiety obu, ze zgłoszeniem `Dns.Error`, jeśli wynik przekracza 255 oktetów
++     entry #prefix   nazwa z jedną etykietą więcej z przodu, ze zgłoszeniem `Dns.Error`, jeśli jest za długa
++     entry #parent   nazwa bez pierwszej etykiety albo `Unset` dla korzenia
++     entry #endsWith   czy nazwa kończy się etykietami innej nazwy, z ujednoliceniem wielkości liter
++     entry #octets   długość w postaci przesyłanej, bez kompresji: każda etykieta plus jej bajt długości, plus terminator
++   entry .Type   typ rekordu według numeru, z dobrze znanymi typami jako wartościami
+
 @ 0 7 0 1a21996494667289143f8d03b05230c3
 +       Nie do bezpośredniego użytku: obiekt istnieje po to, by typy nieprzezroczyste `Ipv4`,
 +       `MacAddress`, `DnsLabel` i `Port` (w `Opaques`), klasy case `Ipv6`, `Ipv4.Subnet` i
@@ -166,6 +207,7 @@ jiku 2 language
 +         adresu bez ośmiu grup, `Ipv6TooManyNonzeroGroups` dla adresu z `::` z więcej niż
 +         siedmioma, `Ipv6MultipleDoubleColons`, `Ipv6GroupWrongLength` dla grupy mającej więcej
 +         niż cztery cyfry oraz `Ipv6GroupNotHex`.
++     entry .quotable   zapisuje adres jako term, dla makr, które go budują
 +     entry .showable   przedstawia adres w najkrótszej postaci, z `::` w miejscu najdłuższego ciągu zer
 +         Każda grupa to małe cyfry szesnastkowe bez zer wiodących; najdłuższy ciąg dwóch lub
 +         więcej grup zerowych zwija się do `::`, więc `::1`, `8::` i `::` to pętla zwrotna, adres

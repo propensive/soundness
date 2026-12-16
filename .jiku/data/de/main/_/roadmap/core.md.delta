@@ -1,0 +1,93 @@
+jiku 2 language
+
+@ 0 5 0 058c0e6cfdebdefd0b6803473981afd3
++ Die Standardbibliotheken werden deshalb hinter einer einzigen Grenze gehalten. Eine Bibliothek
++ stellt die Datenstrukturen bereit, mit totalen APIs, macht die Mutation eines Arrays zu etwas,
++ das der Compiler prüft, und bringt diese kuratierte Oberfläche überall in den Geltungsbereich,
++ anstelle der üblichen Vorgaben. Jede andere Bibliothek wird gegen sie geschrieben. Das Thema ist
++ abgeschlossen, wenn die Standardbibliotheken überall sonst außer Sicht sind: in Signaturen, in
++ Stacktraces und in dargestellten Werten.
+
+@ 0 1 0 045df122d10e74481bd1ec326d652aa2
++ ## Collections der Plattform selbst
+
+@ 0 6 0 03eb8a22875073670c81387e39761d42
++ Soundness verlässt sich auf keine Collection der Standardbibliotheken von Java oder Scala, außer
++ an einer Grenze. Eine Grenze ist eine Stelle, an der ein Wert an Code übergeben wird, der nicht
++ zu Soundness gehört, oder von ihm empfangen wird: eine API des JDK oder des Compilers, eine
++ Bibliothek eines Drittanbieters, ein Konkurrent in einem Benchmark. Eine Collection überquert sie
++ dort über eine einzige Brücke, die sich an ihrem Namen finden lässt, und nirgends sonst hält,
++ baut oder liefert eine Bibliothek eine Standard-Collection, weder in ihren Signaturen noch in
++ ihrem Arbeitsspeicher.
+
+@ 0 1 0 09cd0aada03c929e1541c3a0ffa87810
++ Daraus folgen drei Bedingungen, und jede ist eine Verpflichtung dieses Themas.
+
+@ 0 16 0 19aaacf261e5bd9417ee25052b4b1a05
++ - **Jede Verwendung ist abgedeckt.** Eine Bibliothek, die eine Struktur braucht, die der
++   Plattform fehlt, hat nichts als eine Standardstruktur zur Verfügung, also stellt die Plattform
++   jede Art bereit, die ihre Bibliotheken brauchen: verkettete und lazy Listen, indizierte
++   Sequenzen, wachsende Puffer, Maps und Sets, die gehasht, nach Einfügung geordnet oder sortiert
++   sind, Warteschlangen und die spezialisierten Tabellen darunter.
++ - **Nichts geht an Geschwindigkeit verloren.** Eine Collection der Plattform selbst ist
++   mindestens so schnell wie die Standard-Collection, die sie ersetzt, in jeder Operation, auf die
++   sich eine Bibliothek verlässt, und ein Benchmark gegen diese Collection zeigt es. Eine
++   Struktur, die langsamer ist, ist nicht fertig, und sie ersetzt nichts, bis sie es nicht mehr
++   ist.
++ - **Der höchste Sicherheitsstandard, vor allem in nebenläufigem Code.** Eine unveränderliche
++   Collection ist ein reiner Wert, den beliebig viele Threads lesen dürfen. Eine veränderliche
++   wird exklusiv gehalten, und der Compiler prüft das: Sie wird von einem Eigentümer gefüllt, als
++   Ganzes übergeben oder ohne Kopie in ihre unveränderliche Form eingefroren. Eine Collection, in
++   die mehrere Threads schreiben, ist keine andere Collection. Sie ist dieselbe exklusive, in
++   einer Zelle, die sie jeweils einem Thread verleiht, und das Capture-Checking hindert sie
++   daran, den Block zu verlassen, an den sie verliehen wurde. Die Plattform braucht daher keine
++   nebenläufige Variante jeder Struktur, und keiner Bibliothek kann eine veränderliche Collection
++   übergeben werden, in die ein anderer Thread noch schreibt.
+
+@ 0 2 0 12c4fc7e29f3518603445cd4a15607a5
++ Die Grenze existiert, und jede Bibliothek kompiliert gegen sie. Die Schicht weiterleitender
++ Methoden, mit der alter Code während des Umzugs weiter kompilierte, ist geleert und gelöscht.
+
+@ 0 7 0 1dd4d9f77239c60e16e4b46574c38297
++ Die verkettete Liste, die lazy Liste, die Map, das Set und die nach Einfügung geordnete Map sind
++ eigene Strukturen der Plattform, ebenso die veränderliche Map, das veränderliche Set und die
++ veränderliche geordnete Map, aus denen jeweils die letzten drei eingefroren werden. Eine in
++ einem Schritt erzeugte Map ist eine flache Tabelle, mit ungeboxten Formen für primitive
++ Schlüssel und Werte, und eine Map, deren Schlüssel im Voraus bekannt sind, wird über einen
++ perfekten Hash gelesen. Eine veränderliche Map oder ein veränderliches Set kann in einer Zelle,
++ die es unter einer Sperre verleiht, zwischen Threads geteilt werden. Die indizierte Sequenz ist
++ die letzte der Collections der Plattform, die darunter eine Standard-Collection ist.
+
+@ 0 5 0 17181bfaa265042e12f180b0715d9b8a
++ Innerhalb der Bibliotheken sind die Standard-Collections als Arbeitsspeicher noch verbreitet.
++ Etwa zweihundert Quelldateien importieren direkt eine Scala-Collection, etwa hundertfünfzig
++ verwenden einen wachsenden Puffer der Scala- oder Java-Bibliotheken, rund fünfzig nennen eine
++ Java-Collection und fast vierzig eine nebenläufige. Schleifen, die einen ganzzahligen Index
++ hochzählen, sind in den untersten Schichten noch verbreitet, wo Geschwindigkeit am meisten
++ zählt.
+
+@ 0 7 0 10a20a620f833e270f097001b60d0f2f
++ Die fehlenden Strukturen kommen zuerst, denn jede neue Bibliothek, die eine davon braucht,
++ vergrößert die Schuld. Die indizierte Sequenz wird zu einem eigenen Relaxed-Radix-Vektor der
++ Plattform (`core-7`). Er hat eine veränderliche, exklusiv gehaltene Form, die an Ort und Stelle
++ anhängt und aktualisiert und in konstanter Zeit in die unveränderliche Sequenz eingefroren wird;
++ diese Form ist der wachsende Puffer, und sie ersetzt die Standardpuffer, die den größten Teil
++ der verbleibenden Verwendungen ausmachen. Die sortierte Map und das sortierte Set folgen
++ (`core-1`), danach die Warteschlange, die doppelseitige Warteschlange, die Bitmenge und die
++ Tabellen, die nach Identität geschlüsselt oder schwach gehalten sind (`core-8`).
+
+@ 0 5 0 011e58c64f337a8208e9d7ba5cf83b13
++ Als Nächstes kommt nebenläufiger Code (`core-9`). Die Zelle, die eine veränderliche Map oder ein
++ veränderliches Set jeweils einem Thread verleiht, wird zu einer einzigen Zelle für jede
++ exklusive Collection, und ein Kanal trägt Werte zwischen Tasks, wo es heute eine blockierende
++ Warteschlange tut. Damit bleibt für die nebenläufigen Collections der Standardbibliotheken nichts
++ mehr zu tun, und eine sperrfreie Tabelle der Plattform selbst wird nur dort geschrieben, wo ein
++ Benchmark zeigt, dass die Sperre die Grenze ist.
+
+@ 0 5 0 147d4922b959d3130cca10d5c37eb678
++ Jeder Ersatz wird gemessen, sobald er erfolgt (`core-10`): Jede Collection hat einen Benchmark
++ gegen die Standard-Collection, die sie ersetzt, mit jedem Commit festgehalten, und keine ist
++ langsamer. Sind die Strukturen vorhanden und gemessen, werden die verbleibenden Verwendungen
++ entfernt (`core-3`), bis eine Standard-Collection nur noch an einer Grenze erscheint. Die
++ Antwort für die veränderlichen ist sichere, vom Compiler geprüfte Veränderlichkeit und nicht ein
++ Rückzug auf unveränderliche Strukturen um jeden Preis.

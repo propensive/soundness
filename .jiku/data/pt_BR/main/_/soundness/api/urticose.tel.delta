@@ -2,6 +2,17 @@ jiku 2 language
 
 % 0 1 0 00acea5360d884181e22d79f8394abae
 
+@ 0 8 0 100b41e76decd9250ab1c872f5b8e803
++   entry .showable   renderiza um hostname como seus rótulos unidos por pontos
++   entry .inspectable   uma renderização de depuração, igual à forma exibida
++       Rótulos separados por pontos identificam um hostname à primeira vista, então a inspeção
++       não precisa de decoração.
++   entry .decodable   lê um hostname a partir de texto, lançando `Hostname.Error` se ele não for válido
++       Precisa de uma `Tactic[Hostname.Error]`; o given a captura.
++   entry .encodable   codifica um hostname como texto, igual à forma exibida
++   entry .quotable   escreve um hostname como um termo, para macros que constroem um
++   entry .Error   lançado quando um texto não é um hostname válido
+
 @ 0 6 0 0c71e0f37bca7f331d3db01e42d2e66b
 +       As extensões `byte0`, `byte1`, `byte2` e `byte3` leem os octetos, `int` o inteiro
 +       compactado, `subnet(size)` cria a `Ipv4.Subnet` de um comprimento de prefixo (mascarando os
@@ -93,6 +104,35 @@ jiku 2 language
 +     máscara impossível é um erro de compilação (`↯/s.100.2.9 … the prefix length 40 is not in the range 0-32`),
 +     e os bits de host abaixo do prefixo são mascarados. Ele não aceita substituições.
 
+@ 0 26 0 0f9d1121d999c70a113c873c3ea14635
++     entry .Root   o nome raiz, sem rótulos, exibido como `.`
++     entry .local   o nome `local`, o domínio do mDNS
++     entry .apply   um nome a partir de rótulos tomados ao pé da letra, ou a partir de um `Hostname`
++         `Dns.Name(labels*)` lança `Dns.Error` para um rótulo vazio (`EmptyLabel`), um rótulo com
++         mais de 63 octetos (`LongLabel`) ou um nome com mais de 255 (`LongName`);
++         `Dns.Name(hostname)` não pode falhar, já que os rótulos de um hostname já satisfazem os
++         limites.
++     entry .quotable   escreve um nome como um termo, para macros que constroem um
++     entry .fold   converte as letras ASCII de um rótulo para minúsculas, como o DNS as compara
++         Só as letras ASCII são convertidas (RFC 4343); todos os outros caracteres são comparados
++         exatamente. É também a comparação que o DNS-SD aplica às chaves TXT.
++     entry .parse   lê um nome a partir da forma de apresentação, lançando `Dns.Error`
++         `.` ou texto vazio é a raiz; caso contrário, rótulos separados por pontos, com os escapes
++         `\.`, `\\` e `\DDD`; um escape malformado é `BadEscape`, e os limites se aplicam.
++     entry .showable   renderiza um nome na forma de apresentação, escapando de novo pontos e barras invertidas nos rótulos
++         A raiz é renderizada como `.`; qualquer outro nome, sem ponto final.
++     entry .inspectable   uma renderização de depuração, igual à forma exibida
++     entry .encodable   codifica um nome como sua forma de apresentação
++     entry .decodable   lê um nome a partir da forma de apresentação, lançando `Dns.Error`
++         Requer uma `Tactic[Dns.Error]`; o given a captura.
++     entry #labels   os rótulos, o mais à esquerda primeiro, com a caixa em que foram escritos
++     entry #+   `name + suffix`: os rótulos de ambos, lançando `Dns.Error` se o resultado exceder 255 octetos
++     entry #prefix   um nome com mais um rótulo na frente, lançando `Dns.Error` se ficar longo demais
++     entry #parent   o nome sem seu primeiro rótulo, ou `Unset` para a raiz
++     entry #endsWith   se um nome termina com os rótulos de outro, com a caixa normalizada
++     entry #octets   o comprimento na transmissão, sem compressão: cada rótulo mais seu byte de comprimento, mais o terminador
++   entry .Type   um tipo de registro por número, com os conhecidos como valores
+
 @ 0 7 0 1a21996494667289143f8d03b05230c3
 +       Não é para uso direto: o objeto existe para que os tipos opacos `Ipv4`, `MacAddress`,
 +       `DnsLabel` e `Port` (em `Opaques`), as case classes `Ipv6`, `Ipv4.Subnet` e `Ipv6.Subnet` e
@@ -157,6 +197,7 @@ jiku 2 language
 +         endereço completo sem oito grupos, `Ipv6TooManyNonzeroGroups` para um endereço com `::`
 +         com mais de sete, `Ipv6MultipleDoubleColons`, `Ipv6GroupWrongLength` para um grupo com
 +         mais de quatro dígitos, e `Ipv6GroupNotHex`.
++     entry .quotable   escreve um endereço como um termo, para macros que constroem um
 +     entry .showable   renderiza um endereço em sua forma mais curta, com `::` para a sequência mais longa de zeros
 +         Cada grupo é hexadecimal minúsculo sem zeros à esquerda; a sequência mais longa de dois ou
 +         mais grupos nulos é recolhida em `::`, de modo que `::1`, `8::` e `::` são o loopback, um

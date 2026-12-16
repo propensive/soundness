@@ -1,8 +1,5 @@
 jiku 2 language
 
-@ 0 1 0 1ac752278bd32b61170011d7fd666351
-+ entry .Offheap   ein `Expanse`, dessen Bytes im Speicher liegen und dort gelesen werden, wo sie liegen: eine abgebildete Datei oder Bytes auf dem Heap
-
 @ 0 19 0 11e9cadec8a5547a099cb621780b1799
 +       Ganzzahlen werden an jedem Offset geladen, Little-Endian und ohne Kopie, und ein `slice`
 +       ist eine schmalere Sicht auf denselben Speicher. Ein Offheap gehört zu einem
@@ -14,26 +11,21 @@ jiku 2 language
 +   entry #u32   die vorzeichenlose 32-Bit-Ganzzahl an einem Offset, als `Long`
 +   entry #u64   die 64-Bit-Ganzzahl an einem Offset, als `Long`
 +   entry #i32   die 32 Bit an einem Offset als vorzeichenbehafteter `Int`
++   entry #memory   der Speicher selbst, als der eigene Typ der Plattform dafür, oder `Unset`, wenn die Sicht ihn nicht liefern kann
++       Auf der JVM ist der Typ `java.lang.foreign.MemorySegment`, den eine abgebildete Datei
++       liefert; auf Scala.js und Scala Native gibt es keinen solchen Typ, und jede Sicht liefert
++       `Unset`. Er ist für Code gedacht, der Instruktionen der Plattform über dem Speicher
++       ausführen will, wie es eine [SIMD-Schleife](../modules/simd.md) tut. Er ist so lange
++       gültig wie die Sicht und nur lesbar, sofern die Sicht kein `Holding` ist.
 +   entry #slice   eine Sicht auf einen Teil des Speichers, die ihn und seine Lebensdauer teilt
 +   entry #same   ob die Bytes an einem Offset die von bestimmten `Data` sind, an Ort und Stelle verglichen
 +   entry #compare   die Ordnung bestimmter Bytes relativ zu bestimmten `Data`, an Ort und Stelle verglichen, wobei ein echtes Präfix zuerst einsortiert wird
-
-@ 0 5 0 1e11750bfe1c9bba0966577b4e4973af
-+ entry .unpack   liest einen Datensatz mit festem Layout aus `Data` oder aus einem `Expanse` an einem Offset
-+     `data.unpack[T](offset)` prüft einmal, dass der ganze Datensatz vorhanden ist, löst
-+     `Structural.Error` aus, wenn nicht, und lädt ihn dann. `data.unpack[T](offset, count)` liest
-+     einen wiederholten Abschnitt von `count` Datensätzen als Array. Auf einem `Expanse`, etwa
-+     einem `Offheap` aus abgebildetem Speicher, ist der Offset ein `Long`, und es werden nur die
-+     eigenen Bytes des Datensatzes gelesen.
 
 @ 0 1 0 167dfbbeabec2e8e013d8390bb3a5d78
 + entry .Segment   der plattformeigene Typ für Speicher, der nicht auf dem Heap liegen muss, den `Offheap#memory` liefert
 
 @ 0 1 0 1e5a451d5db60c600b8cd71a4380af13
 + entry .Holding   ein `Offheap`, das dort geändert werden kann, wo es liegt: an einem Offset beschrieben und erweitert
-
-@ 0 1 0 06b3ac7c0361c22316a1a93ef7fcbe54
-+ entry .Viewable   die Typklasse eines Wertes, dessen Bytes für die Dauer eines Blocks als `Offheap` verliehen werden können
 
 @ 0 8 0 0eb7dce539e8365c1a298515ac9c5c86
 +       Ein Pfad ist `Viewable`, wobei seine Datei für den Block abgebildet wird; ebenso ein
@@ -51,6 +43,10 @@ jiku 2 language
 +       Mediums braucht: Die Region wird an einen stabilen Namen gebunden, und das Lambda erhält
 +       sie mit ihrem markierten Intervall, `offset until limit`, begrenzt auf den Speicher,
 +       sodass die Invariante der Totalität durch die Konstruktion hergestellt wird.
++   entry .spanning   verleiht eine Region über einem ganzen Array eines primitiven Typs, das gelesen werden darf
++       Für einen Verbraucher, der ein Array hält und keinen Stream oder Cursor, wie es eine
++       SIMD-Schleife über `Data` oder ein Array von Zahlen tut. Vom Array wird nichts
++       behalten, sobald das Lambda zurückgekehrt ist.
 +   entry .apply   das Element an einer markierten Ordinalzahl: total, ohne Grenzprüfung
 +   entry .visit   führt ein Lambda auf jeder markierten Ordinalzahl eines Bereichs aus, der Reihe nach
 +   entry .visit8   führt ein Lambda auf jeweils acht aufeinanderfolgenden Ordinalzahlen aus, mit einem zweiten für den Rest
@@ -71,6 +67,7 @@ jiku 2 language
 
 @ 0 6 0 054688019592ce8719d45e42302b7f4c
 +   entry .over   verleiht eine Slate über exklusivem Speicher, deren Ausdehnung auf die wahre Ausdehnung des Speichers begrenzt wird
++   entry .spanning   verleiht eine Slate über einem ganzen exklusiven Array eines primitiven Typs
 +   entry .update   schreibt ein Element an einer markierten Ordinalzahl
 +   entry .visit   führt ein Lambda auf jeder markierten Ordinalzahl eines Bereichs aus, der Reihe nach
 +   entry .unsafeRaw   der rohe exklusive Speicher, hinter `Unsafe`

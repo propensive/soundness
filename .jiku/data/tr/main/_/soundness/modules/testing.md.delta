@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 8 0 0cd5556c4b882e940013b2284e0b6032
++ Bir derleyici eklentisiyle çalışır ve kabaca nasıl çalıştığını bilmek, sorun çıkardığında işe yarar.
++ Eklenti ayrıştırmadan sonra, tür denetiminden önce çalışır. Türlendirilmemiş kodda bir
++ `demilitarize` bloğu bulduğunda, aynı dosyanın aynı sınıf yolu üzerinde ama eklenti olmadan
++ *ayrı* bir derlemesini başlatır ve başarısız olmasını bekler. Bloğun içine düşen hatalar
++ yakalanır. Ana derlemede bunların yerini, karşılık gelen `Subcompiler.Diagnostic` değerlerini oluşturan kod
++ alır. Tür denetimi bundan sonra yalnızca bu oluşturmaları görür, hatalı kodu hiç görmez; böylece
++ bir `demilitarize` bloğunun dışındaki hiçbir şey yanlış olmadığı sürece derleme
++ başarılı olur.

@@ -23,6 +23,9 @@ jiku 2 language
 
 % 0 1 0 0badaa6554319c9201db1f449b345e0a
 
+@ 2 0 0 14358f25c866a0581ecde6dffb1983bc
++ entry .Simd   `simd` 확장 옆의 SIMD 어휘: 백엔드의 선택
+
 @ 0 8 0 1a049c44715cc1250d9feac7ebd21fc7
 +   entry .Backend   스코프의 루프를 실행하는 방법: Vector API로, Vector API 없이, 또는 있는 쪽으로
 +     detail

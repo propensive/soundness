@@ -2,11 +2,10 @@ jiku 2 language
 
 % 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
 
-% 0 1 0 0df839e50c6f66941cf87bfe8f61548e
-
-% 0 1 0 1bc86656c3d9a2bf114b2bb68c999dee
-
-% 0 1 0 0b24f6d2c3b87ddd0d6b8fe0f4779b90
+@ 0 3 0 073387bca8c896270817fd7374d8bf47
++ # Soundness のドキュメントが厳密な意味で使う語。散文の中で角括弧に入れた用語（
++ # `[tactic]`、または語形変化した形には `[tactics][tactic]`）は、ポイントするとその定義を表示し、
++ # その `link` が名指すページへ導く。いつ追加するかは doc/standards/style.md が述べている。
 
 % 0 1 0 09c4a17da68108ad06051afdc4612f5b
 

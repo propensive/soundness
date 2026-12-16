@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 4 0 07b970bcf696d004123cb8b3f3674d5d
++       Não é para uso direto: os givens `Quotable` que permitem à macro `r"…"` do kaleidoscope inserir
++       um `Motif` (como uma chamada a `Motif.staged`), um `Motif.Program`, cada `Motif.Program.Op` e
++       cada `Motif.Node.Anchor` no extrator que ela emite, e `matcher`, que compila um programa por
++       construção de subconjuntos para o `Fsa` que um literal sem capturas usa.
+
+@ 0 9 0 0bbef3aec95992ac0c213666bfa7c981
++   entry .anchor   `Motif.Node.Anchor is Quotable`
++   entry .op   `Program.Op is Quotable`
++   entry .program   `Program is Quotable`: as ops como um literal de array
++   entry .motif   `Motif is Quotable`: uma chamada a `Motif.staged(pattern, captures, program)`, em cache pelo padrão
++   entry .maxStates   o teto de um autômato gerado: 512 estados, acima do qual `.matcher` desiste
++   entry .matcher   gera uma expressão `Fsa` para um programa, ou `Unset`
++       Construção de subconjuntos para uma tabela densa sobre as classes de equivalência do
++       alfabeto, com um mapa de classes de indexação direta para ASCII e uma busca binária acima
++       disso; `Unset` para um programa com fronteira de palavra ou de linha, ou para um cujo número
++       de estados exceda `.maxStates`.

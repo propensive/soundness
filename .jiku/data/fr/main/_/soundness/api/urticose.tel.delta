@@ -16,6 +16,11 @@ jiku 2 language
 +       messages, leur codec binaire, `Dns.resolve` via le résolveur de la plateforme,
 +       l'interpolateur `dns"…"` et les extensions `dnsName` et `reverseName`.
 
+@ 0 1 0 15c112a5a9b0401400671b33c061aa61
++   entry .quotable
++     info
++         écrit un nom d'hôte sous forme de terme, pour les macros qui en construisent un
+
 @ 0 6 0 0c71e0f37bca7f331d3db01e42d2e66b
 +       Les extensions `byte0`, `byte1`, `byte2` et `byte3` lisent les octets, `int` l'entier
 +       compacté, `subnet(size)` crée l'`Ipv4.Subnet` d'une longueur de préfixe (en masquant les bits
@@ -40,11 +45,7 @@ jiku 2 language
 +         à la construction, de sorte qu'un sous-réseau écrit négligemment est corrigé plutôt que mal
 +         interprété : `subnet"255.123.143.0/12"` s'affiche `255.112.0.0/12`.
 
-@ 2 3 0 1cde45923767c6530b40a9bf1e01ac24
-+         given Websocket.Masking = Websocket.Masking.Server
-+         val frames = Chain(Websocket.Masking.Client().outbound(Websocket.Frame.Text(true, t"hi".in[Data]).encode))
-+         val spring: Spring[Data] = new Spring[Data]:
-+           def apply()(using Tactic[Truncation.Error]): Stream[Data] over Credit = Stream(frames)
+% 2 3 0 1cde45923767c6530b40a9bf1e01ac24
 
 % 0 1 0 09725e3a826bbd251ece7586c7275c6c
 
@@ -83,11 +84,7 @@ jiku 2 language
 +         décode depuis du texte avec `as[Ipv6.Subnet]`. Les bits d'hôte sous le préfixe sont masqués
 +         à la construction.
 
-@ 2 3 0 0110d027514665dd04f4e4ace4cb33e7
-+         given Websocket.Masking = Websocket.Masking.Server
-+         val frames = Chain(Websocket.Masking.Client().outbound(Websocket.Frame.Text(true, t"hi".in[Data]).encode))
-+         val spring: Spring[Data] = new Spring[Data]:
-+           def apply()(using Tactic[Truncation.Error]): Stream[Data] over Credit = Stream(frames)
+% 2 3 0 0110d027514665dd04f4e4ace4cb33e7
 
 % 0 1 0 01d272081fc032941a7ef053ef8b3a6a
 
@@ -120,6 +117,11 @@ jiku 2 language
 +       (`↯/s.100.2.9 … the prefix length 40 is not in the range 0-32`), et les bits d'hôte sous
 +       le préfixe sont masqués. Il ne prend aucune substitution.
 
+@ 0 1 0 02ef616b471a56d71be5bf4abf42f6f4
++     entry .quotable
++       info
++           écrit un nom sous forme de terme, pour les macros qui en construisent un
+
 @ 0 7 0 06b303b9b64c19bc18f853b355b308b0
 +   detail
 +       Pas destiné à un usage direct : l'objet existe pour que les types opaques `Ipv4`,
@@ -143,6 +145,11 @@ jiku 2 language
 @ 0 2 0 18181f7ff4f06ece1d9ed679d9d35f5a
 +     detail
 +         La case class `Ipv4.Subnet` et son compagnon, exportés vers le package `urticose`.
+
+@ 0 1 0 023d14918ef1f47c0a294f865448d7b0
++     entry .quotable
++       info
++           écrit une adresse sous forme de terme, pour les macros qui en construisent une
 
 @ 0 1 0 172e665784d90aa600aa2a026c9dc0f2
 +   entry .Ipv6.Subnet

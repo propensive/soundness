@@ -9,7 +9,11 @@ jiku 2 language
 +   entry .ViewOpenable   доступный только для чтения `Openable` за `Tel.telViewOpenable`: режим `Write` отвергается в момент открытия
 +     entry #open   разбирает источник и выполняет блок; прерывается с `Mutation.Error(WriteUnsupported)` для режима `Write`
 
-% 0 4 0 06bfb3df7c62ba2607ff2e46b4a75db1
+@ 0 4 0 06bfb3df7c62ba2607ff2e46b4a75db1
++ entry .TelRevision   трейт, содержащий `Tel.Revision`, журнал правок
++   detail
++       `object Tel extends TelRevision`, так что `Revision` доступен через компаньон, как
++       `Tel.Revision`.
 
 @ 0 1 0 1509c0b4edc0521e140773335e9e6a24
 +   entry #Revision   составной журнал правок, применяемых к документу по одной операции за раз

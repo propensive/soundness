@@ -86,6 +86,23 @@ jiku 2 language
 
 % 0 4 0 13b3372f7defb4910c6975cbdc53f661
 
+@ 0 1 0 0e440d83d33dd0130f58f93d81b3552e
++   entry .Runtime   le type marqueur d'une partie d'une demande décidée à l'exécution
++       Un trait scellé utilisé uniquement comme type : `Weights = Face.Runtime` indique que la
++       graisse a été calculée plutôt que choisie par son nom ; la vérification à la compilation
++       la laisse donc à la vérification à l'exécution.
++   entry .Shape   `Face.Shape[family, weights, slanting, enabled]` : un style dont toute la demande est dans son type
++       Le raffinement `Face { type Topic = family; type Weights = weights; type Slanting =
++       slanting; type Enabled = enabled }`, que renvoie chaque méthode fluide.
++   entry .apply   un style à partir de valeurs d'exécution : `Face(typeface, weight, slant, stretch, variations, features)`
++       Chaque paramètre après la famille a une valeur par défaut — normale, droite, normale,
++       aucune, aucune — et le résultat est `Face.Shape[family, Runtime, Runtime, Runtime]` ;
++       ainsi une police créée à partir de lui n'est vérifiée qu'à l'exécution.
++   entry .showable   affiche un style comme sa famille, sa graisse et son inclinaison : `Inter 700 italic`
++       L'inclinaison est omise pour un style droit : `Inter 400`.
++   entry .inspectable   inspecte un style sous la forme `Face("Inter", Face.Weight(700), Face.Slant.Italic)`
++   entry .Feature   une fonctionnalité de mise en page OpenType désignée par son tag de quatre caractères, qui est aussi son type
+
 @ 0 19 0 1bc491411a6afd23171bea8237c77e09
 +     detail
 +         `Face.Feature.OldstyleNumerals` est une `Feature of "onum"` : le tag est le `Topic`
@@ -300,14 +317,14 @@ jiku 2 language
 +         `Font.of[medium]` est un `Of[medium]` ; `Font.of[medium](face)` est son `apply`. Les
 +         deux clauses sont séparées afin que le support puisse être nommé sans la famille.
 +     entry #apply   associe un style à la fourniture dans la portée pour sa famille, dans le support nommé
-+   entry .of   l'association à l'exécution vers laquelle s'expansent les formes inline : la vérification de couverture, puis la police
++   entry .paired   l'association à l'exécution vers laquelle s'expansent les formes inline : la vérification de couverture, puis la police
 +       `Font.paired[family, medium](face)` vérifie `provision.coverage.complaint(face)`, lève
 +       une `Font.Error` avec la raison s'il y en a une, et crée sinon la `Font in medium`. Les
 +       formes inline `.apply` et `.of` lui ajoutent en amont la vérification à la compilation ;
 +       du code qui n'a besoin d'aucune vérification statique, ou dont le style a une demande
 +       absente de son type, peut l'appeler directement.
-+   entry .Of   affiche une police comme son style : `Inter 700 italic`
-+   entry .paired   inspecte une police sous la forme `Font(Face("Inter", Face.Weight(700), Face.Slant.Italic))`
++   entry .showable   affiche une police comme son style : `Inter 700 italic`
++   entry .inspectable   inspecte une police sous la forme `Font(Face("Inter", Face.Weight(700), Face.Slant.Italic))`
 +   entry #face   le style
 +   entry #provision   la fourniture qui rend la famille disponible dans le support
 +   entry #typeface   la famille du style
@@ -317,6 +334,10 @@ jiku 2 language
 
 @ 0 6 0 01c9010c8c82752804cdb5de733d26ef
 +   detail
++       Pas pour un usage direct. `Glyph`, `Weight` et `Stretch` sont déclarés ici comme types
++       opaques, avec leurs compagnons ; `Glyph` est exporté vers le paquetage `phoenicia`, et
++       `Weight` et `Stretch` vers `Face`, où se trouvent leurs pages. L'objet existe afin que les
++       types opaques et la macro `Font` aient un foyer stable.
 +   entry .Glyph   un glyphe d'une police ; voir `phoenicia.Glyph`
 
 @ 0 4 0 01de910c713e600a03b69e8b660b2c52
@@ -327,6 +348,7 @@ jiku 2 language
 
 @ 0 22 0 116a5a6b279e4c2e05fe913be1090e77
 +     detail
++         Le compagnon du type opaque `Weight`, exporté avec lui vers `Face`.
 +     entry .apply   une graisse à partir d'un entier, ramené dans l'intervalle 1–1000
 +     entry .Thin   graisse 100
 +     entry .ExtraLight   graisse 200
@@ -350,6 +372,7 @@ jiku 2 language
 
 @ 0 29 0 1cc58b33922778ba0b696cde2a448e5d
 +     detail
++         Le compagnon du type opaque `Stretch`, exporté avec lui vers `Face`.
 +     entry .apply   une chasse à partir d'un pourcentage, ramené dans l'intervalle 50–200
 +     entry .UltraCondensed   50 %
 +     entry .ExtraCondensed   62,5 %

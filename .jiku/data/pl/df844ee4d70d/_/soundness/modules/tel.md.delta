@@ -1,5 +1,10 @@
 jiku 2 language
 
+@ 0 3 0 1f5dc21dcf9db9d8047409ba28111139
++ Obraz w pamięci i widok `Offheap`, który już się ma, taki jak ten, który pożycza
++ [obserwator](filesystem.md#publishing-versions), otwiera się w ten sam sposób, jako
++ `image.open[Ratel]()` i `view.open[Ratel]()`.
+
 @ 0 12 0 06c3b48d74737d8c1e10f7e01add72b7
 + column  Metoda
 + column  Odczytuje

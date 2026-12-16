@@ -335,6 +335,9 @@ jiku 2 language
 +       entry #timestamp   ref'in ne zaman taşındığı, epoch'tan bu yana saniye cinsinden
 +       entry #message   neden taşındığı, işlemin kaydettiği biçimiyle
 
+@ 2 0 0 17e35377a2a720a41a7273e1ac214aab
++   entry .Reset   `reset` kiplerinin ad alanı
+
 @ 0 8 0 19776e5192ed2fb112be2643cbbc8f92
 +     entry .Mode   `reset`'in HEAD dışında neyi taşıdığı: `Soft`, `Mixed`, `Hard`, `Merge` ya da `Keep`
 +       detail
@@ -347,10 +350,11 @@ jiku 2 language
 @ 0 6 0 174edc037167e9b81e1bd08b29cd8d4c
 +   entry .Commit   saklandığı biçimiyle bir commit: karması, ağacı, üst commit'leri, yazarı, commit edeni, imzası ve iletisi
 +     detail
-+         What `log()` lists and `commitAt(hash)` reads: the commit's own hash, the tree it
-+         snapshots, its parents (none for a root commit, two for a merge), who wrote it and who
-+         committed it (each a `Git.Signature`, with a timestamp), the armored signature block if
-+         it carries a `gpgsig` header, and its message without the trailing newline git appends.
++         `log()`'un listelediği ve `commitAt(hash)`'in okuduğu şey: commit'in kendi karması, anlık
++         görüntüsünü aldığı ağaç, üst commit'leri (kök commit için hiç, birleştirme için iki), onu
++         kimin yazdığı ve kimin commit ettiği (her biri zaman damgalı bir `Git.Signature`), bir
++         `gpgsig` başlığı taşıyorsa ASCII zırhlı imza bloğu ve git'in eklediği sondaki satır sonu
++         olmadan iletisi.
 
 % 2 8 0 188c9bc83d15687d08540b3fc8150e7e
 

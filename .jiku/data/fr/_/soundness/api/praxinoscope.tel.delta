@@ -327,7 +327,7 @@ jiku 2 language
 
 @ 0 8 0 1dbcfca89277767e094bda3c70a7bbe4
 +     detail
-+         Error `↯/s.33.1`: _the regular expression could not be compiled because `reason` at
++         Erreur `↯/s.33.1` : _the regular expression could not be compiled because `reason` at
 +         `index`_, avec le numéro de la raison comme sous-numéro. Levée par `Motif.parse` au moyen
 +         d'une `Tactic[Motif.Error]` au décalage du caractère fautif ; par `Program.compile`
 +         lorsqu'un programme dépasse `Program.maxOps` ; par `Subsumption` (et donc

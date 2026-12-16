@@ -43,7 +43,13 @@ jiku 2 language
 +       解析器推断出的元素从促成它的词法单元处开始，且不携带属性位置。
 +   entry .Provenance   `Document[Html]` 的元数据：解析它所依照的 DOM，以及它的位置索引
 
+@ 3 0 0 00863b42e84cdf670ea9d9acc789ff13
++     entry .Capture   `<input type="file">` 的 `capture` 的取值：`Environment` 或 `User`
+
 @ 0 1 0 0b72cedfc5ce16fe0b01d39d12821505
+
+@ 2 0 0 0c5d121255950b4001839fe2d7e85bd1
++           以小写显示。WHATWG 词汇中没有声明任何 `capture` 属性 given，因此该枚举目前只是一组名称的词汇。
 
 @ 0 3 0 00add16fb13d90b909b70665dc4b190a
 +       entry .showable   把值渲染为它的小写名称

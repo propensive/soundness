@@ -33,9 +33,9 @@ jiku 2 language
 
 @ 0 5 0 0a333c6d5fbf02bc0711cd000e0a3a93
 +         class Landing extends Archetype, Hero(t"Build pages from parts"),
-+             Archetype.StandardMetadata(t"Pages composed from archetypes"), Author(t"William Shakespeare"),
-+             Keywords(t"scala", t"html"), Favicon(t"/icon.png"),
-+             Canonical(t"https://example.com/"), Archetype.ThemeColor(t"#336699"):
++           Archetype.StandardMetadata(t"Pages composed from archetypes"), Archetype.Author(t"William Shakespeare"),
++           Archetype.Keywords(t"scala", t"html"), Archetype.Favicon(t"/icon.png"),
++           Archetype.Canonical(t"https://example.com/"), Archetype.ThemeColor(t"#336699"):
 +           override def pageTitle: Text = t"Example"
 
 % 1 1 0 00e7d5c5ab6a366c07e55a3abfffbbd2

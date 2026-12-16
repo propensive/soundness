@@ -78,7 +78,14 @@ jiku 2 language
 +       inizia al token che lo ha provocato e non porta posizioni di attributi.
 +   entry .Provenance   i metadati di un `Document[Html]`: il DOM secondo cui è stato analizzato, e il suo indice delle posizioni
 
+@ 3 0 0 00863b42e84cdf670ea9d9acc789ff13
++     entry .Capture   i valori del `capture` di un `<input type="file">`: `Environment` o `User`
+
 @ 0 1 0 0b72cedfc5ce16fe0b01d39d12821505
+
+@ 2 0 0 0c5d121255950b4001839fe2d7e85bd1
++           Mostrati in minuscolo. Nel vocabolario WHATWG non è dichiarato alcun given per l'attributo
++           `capture`, quindi l'enum è per ora solo un vocabolario di nomi.
 
 @ 0 3 0 00add16fb13d90b909b70665dc4b190a
 +       entry .showable   rende un valore come il suo nome in minuscolo

@@ -1,0 +1,56 @@
+jiku 2 language
+
+@ 0 1 0 1b9ba37c66e5719313430a47e684ef95
++ entry .Builder   덧붙인 조각들로 텍스트 값을 만드는 가변 누적기
+
+% 1 1 0 05dce116e571da3511551280e957ef81
+
+@ 0 6 0 1006f8d79270137a1472f5cec844721d
++       `Builder[textual]`는 `TextBuilder`, 그리고 Gossamer의 `AsciiBuilder`, `WritingBuilder`와
++       다른 텍스트 타입의 빌더들 뒤에 있는 추상 클래스이며, 각 빌더는 그 타입의
++       `Textual#builder`에서 얻습니다. 조각은 `#append`(그 타입의 값, 또는 `Char` 하나)로
++       추가하고, 결과는 `#apply`로 읽습니다. Gossamer의 `build`는 패키지 수준의 `append`와
++       `appendln`이 컨텍스트 값인 빌더에 쓰는 블록을 실행합니다.
+
+% 2 1 0 0752fc5cd7b9e8a71177750ce7f2bf43
+
+% 3 1 0 1233d457701f96330d826826c55c5c83
+
+% 0 1 0 147d8f5b19fc1997075583f29db9f00f
+
+% 0 1 0 1fa3cf35d41f00d40cbff25891bf0b2c
+
+% 0 1 0 0b424e3649da9c8718a714afa8303543
+
+% 0 1 0 0546b71de2ac6c011374116ba8e2e581
+
+% 1 1 0 12bc111e575a4e210cc6fe31ce10b249
+
+@ 0 2 0 1705c730f54a173a17c6809faa84144d
++       빌더는 가변 상태이며 스레드 사이에 공유해도 안전하지 않습니다. 텍스트라면 빌더를 블록에
++       한정하는 `Text.build`를 쓰는 편이 좋습니다.
+
+% 0 1 0 00eb8fa8891b69001ec94a254d3aecd9
+
+% 0 1 0 0bcb8cc5e3ac9c4705e0b1ba694b1b1d
+
+% 0 1 0 032bbcdd97c5b6fe1973fc45e8b24f21
+
+@ 0 5 0 0ac8d9560b3a6c21018dac5a691019c1
++   entry #append   텍스트 타입의 값이나 `Char` 하나를 추가하고, 빌더를 반환함
++   entry #apply   누적된 값
++   entry #clear   지금까지 추가한 모든 것을 버리고, 빌더를 반환함
++   entry #nil   아무것도 추가되지 않았는지 여부
++   entry #length   지금까지 추가한 요소의 수
+
+@ 0 1 0 00eef8e649f60e140618cb5a066eced1
++ entry .TextBuilder   `StringBuilder` 위에 만든 `Text`용 `Builder`
+
+% 1 1 0 1aa9f86c0b80c4190c659dc91878ea4d
+
+@ 0 5 0 11f40bf655cd88561068909eb533ec9e
++       `TextBuilder(size)`는 처음에 `size`개 문자를 위한 공간을 마련하고, `TextBuilder()`는
++       16개를 위한 공간을 마련합니다. Gossamer의 `Textual.text.builder`가 이를 반환하며,
++       `Text.build`는 이를 블록에 한정합니다.
++   entry #put   문자 하나를 덧붙임
++   entry #length   지금까지 덧붙인 문자의 수

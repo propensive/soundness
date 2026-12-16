@@ -1,5 +1,77 @@
 jiku 2 language
 
+@ 0 6 0 0f690672c90e2e350e0e72f8b5dbd793
++     _Larceny_는 컴파일 실패를 테스트할 수 있게 만듭니다. `demilitarize`로 감싼 코드는 따로
++     컴파일되며, 그 안에 해당하는 오류와 경고는 빌드를 실패시키는 대신 `List[Subcompiler.Diagnostic]`로
++     프로그램에 전달됩니다. 그러면 테스트는 잘못된 리터럴, 통화가 맞지 않는 덧셈, 선언되지 않은
++     관계가 정말로 컴파일되지 않음을 단언할 수 있습니다. 불변 조건이 타입 안에 있는 곳에서는
++     불가능성 자체가 기능이며, 이것이 그 기능을 테스트하는 방법입니다.
+
+% 1 1 0 069eb2e239cbafe504b32f588e0cc286
+
+@ 0 7 0 049b286f48b6301a1a2332d14a5cc8b8
++     이 라이브러리는 컴파일러 플러그인이며, 플러그인 없이는 `demilitarize`가 아무 일도 하지
++     않습니다. 소스가 이를 사용하는 모든 컴파일에서 플러그인의 jar를
++     `-Xplugin:<path to the larceny plugin jar>`로 컴파일러에 넘겨 플러그인을 활성화해야
++     합니다(jar의 `plugin.properties`가 `larceny.LarcenyPlugin`을 지정함). `-Xplugin` jar는
++     정확히 하나의 플러그인만 선언해야 하므로, 플러그인은 Soundness 번들이 아니라 독립된
++     아티팩트로 배포됩니다. 또한 `demilitarize`와 `Subcompiler.Diagnostic`은 평범한 심볼이므로 플러그인은
++     컴파일 클래스패스에도 있어야 합니다. Soundness 자체의 테스트 모듈은 둘 다 추가합니다.
+
+@ 0 10 0 1442b17ae31edbb006fef5640bd210f8
++     플러그인은 파싱 뒤, 타입 검사 전에 실행됩니다. `demilitarize` 블록을 담은 각 컴파일 단위에
++     대해, 같은 소스를 하위 컴파일에서 다시 컴파일하는데, 같은 클래스패스와 같은 언어 설정,
++     프렐류드(`-Yimports`, `-Yno-predef`), `-Ycc-new`, `-Z` 기능, `-preview`, 경고 플래그
++     (`-deprecation`, `-feature`, `-unchecked`, `-Wall`, `-Wunused`, `-Wconf`)와 다른
++     플러그인들을 쓰되 자기 자신은 빼고 컴파일합니다. 각 블록 안에 지점이 놓인 진단은 캡처되어,
++     주 컴파일에서 그에 해당하는 `Subcompiler.Diagnostic` 값을 만드는 코드로 대체됩니다. 그러면 타입
++     검사는 그 생성 코드만 보게 되므로, `demilitarize` 블록 바깥에 잘못된 것이 없는 한 빌드는
++     성공합니다. `-Werror`는 의도적으로 전파되지 않으므로, 경고는 경고로 캡처됩니다.
+
+@ 0 3 0 03a3795ef7632c5a0f30462ea7047b29
++     이 라이브러리는 JVM 전용 단일 소스 집합 `larceny.plugin`으로, Scala 컴파일러에 의존하며
++     Soundness의 어떤 것에도 의존하지 않습니다. `Subcompiler`와 `demilitarize`는 `soundness`
++     우산 패키지로 내보내집니다.
+
+% 0 1 0 0b55163e95ae438f1a3ca4f2defdd772
+
+@ 0 5 0 17a9f7939260c2f6148a16a987551332
++ entry .demilitarize   블록을 따로 컴파일하고 그 컴파일 오류와 경고를 값으로 반환함
++     `demilitarize(code)`는 타입 검사 전에 larceny 플러그인에 의해, 지점이 `code` 안에 있는
++     모든 진단의 `List[Subcompiler.Diagnostic]`로, 컴파일러가 보고한 순서대로 다시 작성됩니다. 깨끗하게
++     컴파일되는 코드는 빈 리스트를 줍니다. 블록 자체는 주 컴파일에서 결코 타입 검사되지
++     않으므로, 파싱되기만 하면 무엇이든 담을 수 있습니다.
+
+% 1 1 0 02e1f56fd1a86b38093ae380033b91fe
+
+@ 0 8 0 1bc49df4610e92ea11b60a03bd0693f3
++       직접 사용하기 위한 것이 아닙니다. `parser` 뒤, `typer` 전에 실행되는 `errorcap`이라는
++       이름의 단계로, 컴파일 단위 안의 모든 `demilitarize` 블록의 영역을 모으고, 단위의 소스에
++       대해 `Subcompiler`를 실행하며, 각 블록을 캡처된 `Subcompiler.Diagnostic`들을 만드는 코드로 다시
++       작성합니다.
++   entry .isLarceny   `-Xplugin` 경로(jar 또는 디렉터리)가 larceny 플러그인 자신인지 여부
++       경로의 `plugin.properties`에서 읽습니다. 플러그인은 이를 통해 자신의 하위 컴파일에서
++       자신을 제외하며, 그렇지 않으면 재귀하게 됩니다.
++   entry #phaseName   단계의 이름, `errorcap`
+
+@ 0 1 0 0bfa71df05ad5a2310231cf67eabd928
++ entry .Subcompiler   소스를 컴파일하는 하위 컴파일과, 그것이 모으는 진단
+
+@ 0 6 0 1a80a7afc5d3669c1c8dec2ee0dfee69
++       `demilitarize`가 캡처된 진단마다 반환하는 값인 `Diagnostic`을 담습니다. 나머지는 직접
++       사용하기 위한 것이 아닙니다. `.compile`은 새 컴파일러로 소스를 컴파일하면서 모든 진단을
++       `Diagnostic`으로 모읍니다. 영역이 주어지면 오류를 담은 각 영역을 비우고 새 오류가
++       나타나지 않을 때까지 다시 컴파일하므로, 한 블록의 오류가 다른 블록의 진단을 가릴 수
++       없습니다.
++   entry .Diagnostic   `demilitarize`가 캡처한 진단 하나: 그 사유, 메시지, 위치, 심각도
+
+@ 0 5 0 1335c3571d860e8a16b37dead7ab1a9b
++         `demilitarize` 블록 안에서 나온 컴파일러 오류, 경고, 정보 메시지 하나를 기술하는 case
++         클래스입니다. `#reason`은 컴파일러 자신의 메시지 식별자를 `Diagnostic.Reason`으로
++         나타낸 것으로, 단언하기에 가장 견고한 대상입니다. `#message`는 그 전체 텍스트이고,
++         `#focus`는 진단이 걸쳐 있는 소스 텍스트이며, `#importance`는 그것이 오류인지, 경고인지,
++         정보인지 말해 줍니다.
+
 % 0 1 0 0af85d2d4584af9d12bb8605bb68e43c
 
 % 0 1 0 1df5341098744f941cc2cd12aa621758
@@ -12,19 +84,56 @@ jiku 2 language
 
 % 0 1 0 0b31cb065de33655079d76ac040fa7ca
 
-@ 0 1 0 1d85224b68dbaa9d1b87563fc194c2e5
+% 0 1 0 1d85224b68dbaa9d1b87563fc194c2e5
+
+% 0 1 0 0a8178f38f3d06500a346c08ea923a92
 
 % 0 1 0 09cc706465767f5f1312e7322a4f54e6
 
+@ 1 0 0 09cc706465767f5f1312e7322a4f54e6
++           . map(_.message)
++         . assert(_.exists(_.contains("obsolete")))
+
 @ 0 2 0 0fcf16dfc9a65c71105cae710c8d4aa4
 
+% 0 1 0 02125690b11d560710feb200e65921bd
+
 @ 0 4 0 149c0338e57a343d006ed3ea44947ac4
++         위치는 인라인 확장이나 매크로 확장 안에서 발생한 진단이라도 사용자의 소스에서
++         가져옵니다. 플러그인은 컴파일 단위에서 호출 지점 안에 있는 가장 좁은 위치를 택하므로,
++         예를 들어 `#focus`는 리터럴 전체가 아니라 보간자 안의 잘못된 스플라이스가
++         됩니다.
+
+% 0 1 0 0eaeb4ac1b9c72b6134a6a2f95fac138
 
 % 0 1 0 12360c9c0148fa4705eae95e515d286a
 
 @ 0 5 0 00bf6d95de0322c60d6cd60d115356f7
++     entry .apply   사유 서수, 메시지, 포커스, 시작, 오프셋, 심각도 수준으로 만든 `Diagnostic`
++         플러그인이 생성하는 형태입니다. `Subcompiler.Diagnostic.Reason`이 아는 것보다 새로운
++         서수는 `NoExplanation`이 되고, 알려진 범위 밖의 수준은 `Error`가 되므로, 더 새로운
++         컴파일러의 진단도 조용히 버려지지 않고 캡처됩니다.
++     entry .Importance   캡처된 진단의 심각도: `Info`, `Warning` 또는 `Error`
+
+% 1 1 0 17eff7b8b3fdf2ac05c732461d528496
 
 @ 0 5 0 1c6c4755dc7fe9aa067760b23cd61a7f
++           케이스가 Scala 컴파일러의 진단 수준을 반영하고 `anthology.Compiler.Importance`의
++           케이스와 같은 이름을 가진 열거형입니다. 플러그인은 Soundness의 어떤 것에도 의존하지
++           않으므로 여기에 다시 정의되어 있습니다.
++       entry .apply   컴파일러 진단 수준에 해당하는 중요도, 알 수 없는 수준은 `Error`로 취급함
++     entry .Reason   진단의 종류에 대한 컴파일러의 식별자, `TypeMismatch` 등
+
+% 1 1 0 1c27fbcdc2eabe4d114b01cfb4954f03
+
+@ 0 7 0 0c0beb7a519f87471011d7f9375e1e94
++           Scala 3 컴파일러의 `ErrorMessageID`마다 하나씩, 같은 순서로 케이스를 둔 열거형으로,
++           캡처된 진단을 메시지의 문구가 아니라 종류로 매칭할 수 있게 합니다: `TypeMismatch`,
++           `NotAMember`, `MissingImplicitArgument`, `AmbiguousOverload`,
++           `PatternMatchExhaustivity`, `MatchCaseUnreachable` 등입니다. `NoExplanation`은 특정
++           식별자가 없는 진단의 사유로, 매크로가 `halt`로 발생시키는 모든 오류와 모든
++           `compiletime.error`가 여기에 포함됩니다. 소스에서 _old_로 표시된 케이스는 자리를
++           지키기 위해 남겨 둔, 폐기된 식별자입니다.
 
 % 0 1 0 16e5dd92da138cdb1a8049c3ab21a689
 
@@ -34,14 +143,45 @@ jiku 2 language
 
 % 0 1 0 16c0b404a7d26af80d6112a507e67420
 
-@ 0 1 0 01d017e488acbbfa02c41926c5d8e1ce
+% 0 1 0 01d017e488acbbfa02c41926c5d8e1ce
 
-@ 0 1 0 00f83b3ee8ab10c30d052c843663da9f
+% 0 1 0 0b831f2572662b9907064a1383282edf
 
-@ 0 1 0 0b7c49e9444af5eb02c175e8c733f49e
+% 0 1 0 00f83b3ee8ab10c30d052c843663da9f
+
+% 0 1 0 1d3078fc3612740011c697739689b491
+
+% 0 1 0 0b7c49e9444af5eb02c175e8c733f49e
+
+% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
 
 @ 0 14 0 10aef4cb595515c01e2c72abedecb228
++     entry .Id   `Diagnostic`을 그 `Diagnostic.Reason`으로 매칭하는 추출자
++         `case Subcompiler.Diagnostic.Id(reason) =>`는 오류의 사유를 바인딩하며, 항상
++         매칭됩니다. 예전에는 `CompileError.Id`였고, 그 전에는 별도의 타입
++         `CompileErrorId`였습니다.
++     entry #reason   진단의 종류에 대한 컴파일러의 식별자, `Diagnostic.Reason`으로
++     entry #message   컴파일러가 쓴 그대로의 진단 전체 텍스트
++     entry #focus   진단의 위치가 걸쳐 있는 소스 텍스트
++     entry #start   소스 파일에서 진단의 범위가 시작하는 오프셋
++     entry #offset   진단의 범위 시작부터 진단 지점까지의 거리
++     entry #importance   진단이 오류인지, 경고인지, 정보인지
++     entry #point   소스 파일에서 진단 지점의 오프셋: `#start` 더하기 `#offset`
++     entry #warning   진단이 경고인지 여부
++     entry #error   진단이 오류인지 여부
++   entry .compile   소스를 컴파일하고 그 진단을 `Diagnostic`들로 반환함
+
+% 1 1 0 094352418e46a75e15b429e2ff02aa88
 
 @ 0 1 0 108af211bab083e21f28b75f16de80cc
++   entry .CustomReporter   진단을 `Diagnostic`으로 기록하는 컴파일러 리포터
+
+% 1 1 0 0bddf6abf41a77811e020f9a2f5d3901
 
 % 1 1 0 02a2f799681a6c9808fd96975d2255e2
+
+@ 0 4 0 1f5b28c0d608cc2e1a656c6c1c415412
++         각 진단을 컴파일 단위 자체의 소스 안에서 사용자의 호출 지점에 속하는 가장 좁은 위치에
++         놓습니다.
++     entry #errors   지금까지 기록된 진단들
++     entry #doReport   진단 하나를 `Diagnostic`으로 기록함

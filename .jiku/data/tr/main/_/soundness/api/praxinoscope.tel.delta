@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 4 0 07b970bcf696d004123cb8b3f3674d5d
++       Doğrudan kullanım için değildir: kaleidoscope'un `r"…"` makrosunun bir `Motif`'i
++       (bir `Motif.staged` çağrısı olarak), bir `Motif.Program`'ı, her `Motif.Program.Op`'u ve her
++       `Motif.Node.Anchor`'ı ürettiği çıkarıcıya eklemesini sağlayan `Quotable` given'ları ve bir programı
++       alt küme yapısıyla, yakalama içermeyen bir sabitin kullandığı `Fsa`'ya derleyen `matcher`.
+
+@ 0 9 0 0bbef3aec95992ac0c213666bfa7c981
++   entry .anchor   `Motif.Node.Anchor is Quotable`
++   entry .op   `Program.Op is Quotable`
++   entry .program   `Program is Quotable`: bir dizi sabiti olarak op'lar
++   entry .motif   `Motif is Quotable`: örüntüye göre önbelleğe alınan bir `Motif.staged(pattern, captures, program)` çağrısı
++   entry .maxStates   üretilen bir otomatın üst sınırı: 512 durum; bunun üzerinde `.matcher` geri çekilir
++   entry .matcher   bir program için bir `Fsa` ifadesi ya da `Unset` üretir
++       Alfabenin denklik sınıfları üzerinde yoğun bir tabloya alt küme yapısı; ASCII için doğrudan
++       indekslenen bir sınıf eşlemesi, üstü için ikili arama; kelime ya da satır sınırı içeren bir
++       program veya durum sayısı `.maxStates` değerini aşan bir program için `Unset`.

@@ -1,5 +1,15 @@
 jiku 2 language
 
+@ 0 8 0 001c97eeca09852f088ab17e8ba82ff4
++     column  타입
++     column  값
++     row  `U8`, `U16`, `U32`, `U64`  부호 없는 정수
++     row  `S8`, `S16`, `S32`, `S64`  2의 보수 부호 있는 정수
++     row  `F16`, `F32`, `F64`  IEEE 부동소수점 수
++     row  `B8`, `B16`, `B32`, `B64`  원시 비트 패턴, 시프트, 회전, 마스크는 있지만 산술은 전혀 없음
++     row  `Decimal`  임의 정밀도 십진수
++     row  `Q64`, `Q32`  `Long` 또는 `Int` 하나에 담긴 정확한 유리수
+
 @ 0 9 0 190c58db49b8546101908211b33031ca
 +       `Long`, `S64`, `U64`에는 변환이 정확하지 않으므로 확대 변환이 없습니다. 이 타입의 값은
 +       명시적으로 변환합니다. `F64`의 확장 메서드는 `double`, `**`(확대되는 모든 피연산자를
@@ -9,6 +19,62 @@ jiku 2 language
 +       `ulp`, `bits`와 `rawBits`(`NaN`을 정규화한 IEEE 패턴과 정규화하지 않은 IEEE 패턴),
 +       그리고 검사 `finite`, `infinite`, `nan`입니다. 삼각 함수와 로그 함수 `sin`, `cos`,
 +       `exp`, `ln` 등은 `F64`에 대한 평범한 함수입니다.
+
+@ 0 1 0 1edbfcae6901c9e01d01f37e305e33c1
++ entry .F16   비트로 보관되며 IEEE 754가 정한 대로 반올림하는 산술을 갖춘 16비트 IEEE 부동소수점 수
+
+% 1 1 0 0dd0530ca13860ae157b0df04e0c3191
+
+@ 0 7 0 153f6bca9dc20cc5030bde2113218efe
++       `F16`은 IEEE 754 binary16 수로, `F32`의 반정밀도 짝입니다. 부호 하나, 지수 5비트,
++       가수 10비트로 이루어지므로 십진수로 약 세 자리이며, 65504까지 나타냅니다. 이에 해당하는
++       기본 타입이 없으므로, 비트를 담는 `Short` 위의 불투명 타입입니다. 산술은 그 값에 해당하는
++       float에서 수행한 뒤 결과를 다시 binary16 수로 만들며, 이렇게 하면 IEEE 754가 요구하는
++       대로 정확한 결과에 가장 가까운 수가 나옵니다. float는 binary16 수보다 비트가 충분히
++       많아서, 두 번 반올림하는 것이 한 번 반올림하는 것과 같기 때문입니다.
+
+@ 0 6 0 0894d68d2a68687005532bccf442f9bc
++       가장 가까운 binary16 수로 반올림하는 `F16(1.5f)`나 `F16(1.5)`로 만들거나, 비트에서
++       `F16(bits: B16)`로, 또는 부호, 지수, 가수에서 만들며, `float`와 `double`은 기본 타입
++       값을 정확히 되돌려 줍니다. 그 `+`, `-`, `*`, `/`, 전위 `-`는 컴패니언의 인스턴스를
++       통해 해석되며, `Widening`을 통해 `Byte`, `U8`, `S8` 피연산자를 받습니다. 8비트
++       정수만이 모두 정확히 binary16 수이기 때문입니다.
+
+% 2 1 0 0c4ab2cbe69d425609cc778a237e3cda
+
+% 3 1 0 17578f6cc5b6d6e41fbe5500558719d8
+
+% 0 1 0 16517b79dc55bfd818c0b249b0eb4477
+
+% 0 1 0 129448cb1cf4029609859490bac57ddf
+
+% 0 1 0 0f584da8f473bd5113ea229b554ce4d1
+
+% 0 1 0 04eff1f6d9c09a6b0cdc37cc6ddafb93
+
+% 1 1 0 0157821938b9ac611b2c1d60b7d38513
+
+@ 0 4 0 1e8b05625a408c591ed7d7ec46592373
++       `<`, `<=`, `>`, `>=`는 두 `F16`을 그것이 나타내는 수로서 순서 짓습니다. `==`는 비트를
++       비교하는데, `F16`은 비트로 보관되기 때문입니다. 따라서 0은 음의 0과 같지 않고, NaN은
++       비트가 같은 NaN과 같습니다. 변환이 어떤 NaN을 내놓는지는 프로세서가 정합니다.
+
+@ 0 4 0 1639d8035047109f06e04febedc17045
++       `F16`의 확장 메서드는 `F32`의 것과 같습니다. `float`, `double`, `**`, `abs`, `sqrt`,
++       `cbrt`, `ceiling`, `floor`, `exponent`(`Int`로), `increment`, `decrement`,
++       `successor`, `predecessor`, `round`, `scalb`, `signum`, `ulp`, `bits`, `rawBits`,
++       `finite`, `infinite`, `nan`입니다. `bits`와 `rawBits`는 `B16`입니다.
+
+@ 0 3 0 137904cdad390c8018a996149c359dbc
++       JVM과 Scala Native에서 float로의 변환과 float에서의 변환은 `java.lang.Float`의 것을
++       쓰며, 프로세서에 해당 명령어가 있으면 단일 명령어가 됩니다. 둘 다 없는 Scala.js에서는
++       비트 위에서 수행합니다.
+
+@ 0 2 0 188036e4a85795670dd2d145d395ab23
++       그 컴패니언의 멤버는 `internal.F16`에 선언되어 있고, 타입도 그곳에서 익스포트되며,
++       문서도 그곳에 있습니다.
+
+% 2 1 0 134946ba6e16a5f508434b2566e00914
 
 @ 0 5 0 02f94410f46a42340c9bde89c373476b
 +       직접 사용하지 않습니다. 이 객체는 `Decimal`의 표현(동결된 `Array[Int]^{}`: 부호,
@@ -258,6 +324,68 @@ jiku 2 language
 + entry .rawBits   `NaN` 페이로드를 보존한 `Float` 또는 `Double`의 IEEE 패턴
 +     확장으로 제공되는 `floatToRawIntBits`와 `doubleToRawLongBits`입니다. `bits`는 모든
 +     `NaN`을 하나의 패턴으로 정규화합니다. `F32`와 `F64`에도 있습니다.
+
+@ 0 60 0 18b076fe9ade0c1e090fdee9c6f296e8
++     entry .addableWidening   `Widening`이 있는 모든 `right`에 대한 `F32 + right`
++     entry .subtractableWidening   `Widening`이 있는 모든 `right`에 대한 `F32 - right`
++     entry .multiplicableWidening   `Widening`이 있는 모든 `right`에 대한 `F32 * right`
++     entry .divisibleWidening   `Widening`이 있는 모든 `right`에 대한 `F32 / right`
++     entry .canEqual   `F32`는 `F32`, 부호 있는 정수 타입, `Float`, `Long`, `Int`, `Short`, `Byte`와 `==`로 비교할 수 있음
++     entry .orderable   `<`, `<=`, `>`, `>=`, `min`, `max`를 위한 두 `F32`의 IEEE 비교
++     entry .apply   `F32(float)`, `F32(bits: B32)`, 또는 `F32(sign, exponent: B16, mantissa: B32)`
++     entry .FloatConversion   `Widening[Float]`: `Float`는 이미 `F32`임
++     entry .floatConversion   `F32`가 필요한 자리에 `Float`가 놓이고 그 피연산자가 될 수 있게 하는 given
++     entry .ShortConversion   `Widening[Short]`
++     entry .shortConversion   `Short`를 `F32`로 정확히 변환하는 given
++     entry .ByteConversion   `Widening[Byte]`
++     entry .byteConversion   `Byte`를 `F32`로 변환하는 given
++     entry .U16Conversion   부호 없는 값에 따른 `Widening[U16]`
++     entry .u16Conversion   `U16`을 `F32`로 변환하는 given
++     entry .U8Conversion   부호 없는 값에 따른 `Widening[U8]`
++     entry .u8Conversion   `U8`을 `F32`로 변환하는 given
++     entry .S16Conversion   `Widening[S16]`
++     entry .s16Conversion   `S16`을 `F32`로 변환하는 given
++     entry .S8Conversion   `Widening[S8]`
++     entry .s8Conversion   `S8`을 `F32`로 변환하는 given
++   entry .F16   비트로 보관되는 16비트 IEEE 부동소수점 수, `hypotenuse.F16` 참고
++     detail
++         불투명 타입 `F16`의 컴패니언으로, 그 타입과 함께 `hypotenuse` 패키지로 내보내집니다.
++     entry .Min   가장 작은 음의 유한 값인 -65504
++     entry .Max   가장 큰 유한 값인 65504
++     entry .widen   `F16`에 정확히 해당하는 float
++     entry .narrow   float나 double에 가장 가까운 `F16`, 똑같이 가까운 둘 중에서는 짝수인 것
++     entry .after   어떤 `F16`보다 큰 바로 다음 `F16`
++     entry .before   어떤 `F16`보다 작은 바로 다음 `F16`
++     entry .unit   어떤 `F16`에서 크기가 더 큰 다음 `F16`까지의 거리
++     entry .Addition   `F16 + F16` 인스턴스, 싱글턴 객체
++     entry .Subtraction   `F16 - F16` 인스턴스, 싱글턴 객체
++     entry .Multiplication   `F16 * F16` 인스턴스, 싱글턴 객체
++     entry .Division   `F16 / F16` 인스턴스, 싱글턴 객체
++     entry .Negation   `F16`에 대한 전위 `-` 인스턴스, 부호 비트를 뒤집음
++     entry .addable   싱글턴 타입으로 지정한 `Addition` 객체인 `F16 + F16`
++     entry .subtractable   싱글턴 타입으로 지정한 `Subtraction` 객체인 `F16 - F16`
++     entry .multiplicable   싱글턴 타입으로 지정한 `Multiplication` 객체인 `F16 * F16`
++     entry .divisible   싱글턴 타입으로 지정한 `Division` 객체인 `F16 / F16`
++     entry .negatable   싱글턴 타입으로 지정한 `Negation` 객체인, `F16`에 대한 전위 `-`
++     entry .Widening   `F16`으로의 변환으로, 그 피연산자와 `F16`의 산술도 함께 지님
++       entry #Addition   `F16 + right`, 오른쪽 피연산자를 먼저 변환함
++       entry #Subtraction   `F16 - right`
++       entry #Multiplication   `F16 * right`
++       entry #Division   `F16 / right`
++     entry .addableWidening   `Widening`이 있는 모든 `right`에 대한 `F16 + right`
++     entry .subtractableWidening   `Widening`이 있는 모든 `right`에 대한 `F16 - right`
++     entry .multiplicableWidening   `Widening`이 있는 모든 `right`에 대한 `F16 * right`
++     entry .divisibleWidening   `Widening`이 있는 모든 `right`에 대한 `F16 / right`
++     entry .canEqual   `F16`은 `F16`과 `==`로 비교할 수 있으며, 비트로 비교함
++     entry .orderable   `<`, `<=`, `>`, `>=`, `min`, `max`를 위한 두 `F16`의 IEEE 비교
++     entry .apply   `F16(float)`, `F16(double)`, `F16(bits: B16)`, 또는 `F16(sign, exponent: B8, mantissa: B16)`
++     entry .ByteConversion   `Widening[Byte]`
++     entry .byteConversion   `Byte`를 `F16`으로 정확히 변환하는 given
++     entry .U8Conversion   부호 없는 값에 따른 `Widening[U8]`
++     entry .u8Conversion   `U8`을 `F16`으로 변환하는 given
++     entry .S8Conversion   `Widening[S8]`
++     entry .s8Conversion   `S8`을 `F16`으로 변환하는 given
++   entry .B64   64비트 패턴: 시프트, 회전, 마스크, 비트 주소 지정은 있지만 산술은 없음, `hypotenuse.B64` 참고
 
 @ 0 3 0 02525b8080706e560d72c4aad7028423
 +   entry #base   범위의 중심

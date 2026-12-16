@@ -1,5 +1,9 @@
 jiku 2 language
 
+@ 0 2 0 1dcb1ef694adf89b1af439d925b65e5a
++ La misma llamada lee un registro de un `Expanse`, como un `Offheap` de bytes proyectados en
++ memoria, en un desplazamiento `Long`. De él solo se leen los bytes del propio registro.
+
 % 0 1 0 1c0d01e4d461ac351b700b2e3df60d23
 
 % 0 4 0 026a229450e8d4580796b827f8caa280

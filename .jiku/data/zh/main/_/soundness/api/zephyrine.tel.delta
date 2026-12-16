@@ -31,6 +31,11 @@ jiku 2 language
 +   entry .Loader   加载器 thunk 类型：`() => Optional[data]`，每次调用一个数据块，末尾为 `Unset`
 +   entry .Filler   直接写入游标缓冲区、绕过数据块协议的重新填充策略
 
+@ 2 0 0 07dea33af408330a10bd8db2c835ba4b
++   entry #skip   消耗 `lend` 刚刚展示的若干元素，并保持行和列正确
++       绝不多于 `lend` 所展示的，也绝不重新填充，因此它可以消耗活动流上一条消息的最后一个元素。
++       它是取走对借出区域的扫描已处理部分的安全方式。
+
 @ 0 4 0 1372c0b88850a2ca122d116f822d1d78
 
 @ 0 22 0 05bdf20a198fd93e1f91b64f81029680
@@ -109,7 +114,7 @@ jiku 2 language
 @ 0 2 0 06f69d704bd490ce1aae212cede11c00
 +       在 JVM 上它是 `java.lang.foreign.MemorySegment`。在 Scala.js 和 Scala Native 上没有这样的类型，它没有值。
 
-@ 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5
+% 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5
 
 @ 0 1 0 1e41e63f1f5da1b2110f380520d96945
 +   entry .Source   可重新物化的流来源：每次拉取都在相同内容之上创建一个新的、独占的端点
@@ -134,6 +139,9 @@ jiku 2 language
 % 0 1 0 1b1d71d63ed431761c1ef04ec38c40f7
 
 % 1 1 0 0c7bb8203f27cdb71d7e34b3713428af
+
+@ 2 0 0 0c7bb8203f27cdb71d7e34b3713428af
++     entry .apply   `Stream.Source(expression)`：每次拉取都会对表达式求值以获得新流的来源
 
 @ 0 2 0 0901233f44361c160bcf551b7f99bd9e
 +     entry #apply   覆盖该内容的新流，如果被截断则抛出 `Truncation.Error`

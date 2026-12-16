@@ -1,11 +1,19 @@
 jiku 2 language
 
+@ 0 6 0 005118516223a713083934f4e4619d25
++     在需要 `Text` 的地方，`String` 会隐式转换（`Text.conversion`），而 `tt` 和 `s` 用于显式转换。
++     其伴生对象提供与 `Text` 及 `String` 的 `+`、与 `Int` 的 `*`、作为 `Zeroic` 的空文本、集合类型类（`Traversable by Char`、`Reshapable`、`Inclusive`、`Reversible`）、与自身及与 `String` 的相等性，以及使 `case text: Text` 能匹配 `String` 的 `Typeable`。
++     这些都在隐式作用域中；无需任何导入。
+
 @ 2 0 0 12a1df3a7eee71681fd3e5fc1aa661dd
-+ entry .Builder   a mutable accumulator which builds a textual value from appended pieces
++ entry .Builder   一个可变的累加器，由追加的片段构建出文本值
 
 @ 0 1 0 1b9ba37c66e5719313430a47e684ef95
 
-% 2 2 0 1233d457701f96330d826826c55c5c83
+@ 0 6 0 1161a3c4efaade530f1af83de383b353
++       `Builder[textual]` 是 `TextBuilder` 背后的抽象类，也是 Gossamer 的 `Ascii.Builder`、`Writing.Builder` 以及其他文本类型的构建器背后的抽象类，每个构建器都从其 `Textual#builder` 获得。
++       片段用 `#append` 添加（该类型的一个值，或单个 `Char`），结果用 `#apply` 读取。
++       Gossamer 的 `build` 运行一个代码块，其中包级别的 `append` 和 `appendln` 写入作为上下文值的构建器。
 
 @ 5 0 0 1c28ca006309df2414a8aa824f520bda
 +       val builder = TextBuilder()
@@ -16,18 +24,39 @@ jiku 2 language
 @ 0 4 0 0984b09bf3af63fb1038370eb986b64b
 
 @ 3 0 0 1685ef40cb6c19a30346e0097cf8032b
-+       A builder is mutable state and is not safe to share between threads; for text, prefer
-+       `Text.build`, which scopes one to a block.
++       构建器是可变状态，在线程之间共享并不安全；对于文本，应优先使用 `Text.build`，它将一个构建器限定在代码块的作用域内。
 
 @ 0 2 0 1705c730f54a173a17c6809faa84144d
 
-% 0 1 0 0bcb8cc5e3ac9c4705e0b1ba694b1b1d
-
-% 0 1 0 032bbcdd97c5b6fe1973fc45e8b24f21
-
 @ 2 0 0 1b744b3cf878ed82168ac518b4de1e50
-+ entry .TextBuilder   the `Builder` for `Text`, over a `StringBuilder`
++ entry .TextBuilder   用于 `Text` 的 `Builder`，基于 `StringBuilder`
 
 @ 0 1 0 00eef8e649f60e140618cb5a066eced1
 
-% 0 5 0 11f40bf655cd88561068909eb533ec9e
+@ 0 5 0 11f40bf655cd88561068909eb533ec9e
++       `TextBuilder(size)` 起初为 `size` 个字符预留空间，`TextBuilder()` 则预留 16 个。
++       Gossamer 的 `Textual.text.builder` 返回一个这样的构建器，`Text.build` 则将一个构建器限定在代码块的作用域内。
++   entry #put   追加一个字符
++   entry #length   到目前为止追加的字符数
+
+@ 0 20 0 1a8698e11db2d603002190f1b9dbbab6
++         不透明类型 `Text <: Matchable & caps.Pure`，运行时是 `String`。
++         其伴生对象包含使它成为一等文本类型的实例。
++     entry .apply   从 `String`、字符数组或 ASCII 字节数组构造 `Text`
++         字节按 US-ASCII 解码；其他字符集请使用解码器。
++     entry .s   作为 `String` 的 `Text`：`text.s`
++     entry .zeroic   作为 `Text` 零值的空文本
++     entry .concatenable   `text+text`，连接两个 `Text`
++     entry .addableString   `text+string`，将 `String` 追加到 `Text`
++     entry .multiplicable   `text*n`，将 `Text` 重复 `n` 次；负数次数得到空文本
++     entry .fromString   使 `@main` 方法可以从命令行接收 `Text` 参数
++     entry .traversable   将 `Text` 作为其 `Char` 遍历
++     entry .reshapable   从 `Char` 的遍历重建 `Text`
++     entry .inclusive   `Text` 是否包含某个 `Char`
++     entry .convertible   将任意 `Char` 的遍历收集为 `Text`
++     entry .reversible   反转 `Text`，保持代理对完整
++     entry .conversion   在需要 `Text` 的任何地方将 `String` 转换为 `Text`
++     entry .canEqual   在严格相等下允许两个 `Text` 之间使用 `==`
++     entry .canEqual2   在严格相等下允许 `String` 与 `Text` 之间使用 `==`
++     entry .canEqual3   在严格相等下允许 `Text` 与 `String` 之间使用 `==`
++     entry .typeable   使模式 `case text: Text` 能匹配任何 `String`

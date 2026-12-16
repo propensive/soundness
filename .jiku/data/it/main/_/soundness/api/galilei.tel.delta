@@ -11,6 +11,8 @@ jiku 2 language
 @ 0 8 0 0e152725f4e95fba1d0cf9335cb1af02
 +   entry .apply   `Drive(letter)`: l'unità con quella lettera
 +   entry .unapply   riconosce un'unità, estraendone la lettera
++   entry .C   l'unità `C:\`, come `Drive('C')`
++       La consueta unità di sistema, così che `Drive.C / "Windows"` si legga come un percorso Windows.
 +   entry .D   l'unità `D:\`, come `Drive('D')`
 +   entry .submissible   permette a un `Drive` di essere la radice di un `Path on Windows` costruito con `/`
 +   entry #letter   la lettera dell'unità
@@ -32,6 +34,9 @@ jiku 2 language
 +     entry #open   mappa il file per l'ambito ed esegue il blocco con un `RamHandle`
 +   entry .openable   `path.open[Ram](…)` per qualsiasi percorso di piattaforma, con bisogno di una `Tactic[Io.Error]`
 +   entry .RamCreatable   l'istanza `Creatable` dietro `path.create[Ram](Ram.Flag.Size(n), flags*)`
+
+@ 2 0 0 02b218ae7b6f526e108076f3b0e98821
++   entry .Flag   le flag di `create[Ram]`: `Size(bytes)`, la dimensione del file mappato, che è obbligatoria
 
 @ 0 6 0 0bb9632ae7ffbca01bddb3141bc0530e
 +     detail

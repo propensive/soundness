@@ -1,6 +1,26 @@
 jiku 2 language
 
+@ 0 6 0 1efc41a8c3983440109dec2ff04770a4
++ column  Bestätigung
++ column  Sperrt
++ column  Weil
++ row  `linearSize`  `size` und `last` einer `List`  jedes die ganze Liste durchläuft
++ row  `linearAccess`  das Lesen einer `List` an einer Ordinalzahl jenseits der ersten  es vom Kopf bis zur Position läuft
++ row  `unboundedSize`  `size` und `last` einer `Chain`  jedes die ganze Chain erzwingt, die unendlich sein kann
+
+@ 1 0 0 08b5daf624fa93fc1eb4896340ede1cc
++ row  `linearEdit`  `define` und `omit` auf einer `Map` sowie `:+` auf einem `Set` oder einer `List`  jedes die ganze Collection kopiert, um einen Eintrag zu ändern
+
 @ 0 1 0 1f1eba51bd229b101528ca808b37ae9a
+
+@ 0 4 0 1151d1856c15035118016c69783240ad
++ `linearEdit` ist für eine einzelne Änderung gedacht. Eine Collection, die durch viele davon
++ entsteht, kostet das Quadrat ihrer Größe, daher wird sie stattdessen an Ort und Stelle gefüllt
++ und eingefroren: `Map.build` und `Set.build` verleihen einem Block einen Builder, und `Map.thaw`
++ und `Set.thaw` liefern eine bearbeitbare Kopie einer bereits bestehenden Collection, die
++ `Map.freeze` und `Set.freeze` wieder unveränderlich machen.
+
+% 0 1 0 14fe36589b39a1280651d091e583b095
 
 @ 0 6 0 143e457c5e73438c06d6a23058012ac8
 + Die Schlüssel müssen Literale sein: Texte, Zahlen oder Zeichen, jeder nur einmal angegeben. Die

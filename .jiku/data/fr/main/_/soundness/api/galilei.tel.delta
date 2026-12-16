@@ -13,6 +13,8 @@ jiku 2 language
 @ 0 8 0 0e152725f4e95fba1d0cf9335cb1af02
 +   entry .apply   `Drive(letter)` : le lecteur portant cette lettre
 +   entry .unapply   filtre un lecteur, en extrayant sa lettre
++   entry .C   le lecteur `C:\`, sous la forme `Drive('C')`
++       Le lecteur système habituel, si bien que `Drive.C / "Windows"` se lit comme un chemin Windows.
 +   entry .D   le lecteur `D:\`, sous la forme `Drive('D')`
 +   entry .submissible   permet à un `Drive` d'être la racine d'un `Path on Windows` construit avec `/`
 +   entry #letter   la lettre du lecteur
@@ -31,6 +33,9 @@ jiku 2 language
 +     entry #open   projette le fichier pour la portée et exécute le bloc avec un `RamHandle`
 +   entry .openable   `path.open[Ram](…)` pour tout chemin de plateforme, qui requiert une `Tactic[Io.Error]`
 +   entry .RamCreatable   l'instance `Creatable` derrière `path.create[Ram](Ram.Flag.Size(n), flags*)`
+
+@ 2 0 0 02b218ae7b6f526e108076f3b0e98821
++   entry .Flag   les indicateurs de `create[Ram]` : `Size(bytes)`, la taille du fichier projeté, qui est obligatoire
 
 @ 0 6 0 0bb9632ae7ffbca01bddb3141bc0530e
 +     detail

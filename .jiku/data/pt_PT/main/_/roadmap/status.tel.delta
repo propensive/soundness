@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 2 0 0a09743dee2308de1680905f78314f7c
++   baseline  19 ficheiros usam coleções classificadas da stdlib (2026-12-15, quando o critério passou TrieMap para core-9; com ele, 22 em 2026-12-15, 32 em 2026-12-06, 31 em 2026-10-21, 32 em 2026-09-25, 16 em 2026-08-01)
++   criterion  git grep -lE 'TreeMap|TreeSet|SortedMap|SortedSet' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
+
+@ 0 6 0 1a248117281eaa0816bff6e3ef7f7769
++   needs core-7
++   needs core-8
++   needs core-9
++   needs core-10
++   baseline  193 ficheiros importam scala.collection, e 51 nomeiam uma coleção de java.util (2026-12-15, quando as coleções de Java entraram no critério; só de scala.collection, 232 e 116 mutáveis em 2026-12-06; 239 e 115 em 2026-10-21; 228 e 106 em 2026-09-25; 219 e 170 em 2026-08-01)
++   criterion  fora de lib/proscenium, nenhum ficheiro importa scala.collection nem nomeia uma coleção de java.util, exceto numa fronteira: python3 etc/check-escape-count.py --totals relata collectionImport como a contagem de ficheiros de fronteira, cada um marcado com a API externa a que serve

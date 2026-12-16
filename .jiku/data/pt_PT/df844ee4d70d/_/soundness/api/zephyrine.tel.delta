@@ -1,7 +1,45 @@
 jiku 2 language
 
+@ 0 1 0 18e9101e819e8bae01ffbfbe4ad4bc90
++ entry .Offheap   um `Expanse` cujos bytes estão na memória e são lidos onde estão: um ficheiro mapeado, ou bytes no heap
+
+@ 0 3 0 162b70669e3bfbd31f3c90b25c0c1892
++       `slice` é uma visão mais estreita da mesma memória. Um offheap pertence a um âmbito -- um
++       ficheiro é mapeado durante um bloco -- por isso é emprestado como um `Offheap^` rastreado, e
++       nada carrega de memória que já não está mapeada. `Offheap(data)` é um sobre bytes que já
+
+@ 0 13 0 1a81183dc481cc391d5dff23f3a8ea54
++   entry #u8   o byte sem sinal num deslocamento, como um `Int`
++   entry #u16   o inteiro de 16 bits sem sinal num deslocamento, como um `Int`
++   entry #u32   o inteiro de 32 bits sem sinal num deslocamento, como um `Long`
++   entry #u64   o inteiro de 64 bits num deslocamento, como um `Long`
++   entry #i32   os 32 bits num deslocamento como um `Int` com sinal
++   entry #memory   a própria memória, no tipo que a plataforma tem para ela, ou `Unset` se a visão não puder fornecê-la
++       Na JVM o tipo é `java.lang.foreign.MemorySegment`, que um ficheiro mapeado fornece;
++       no Scala.js e no Scala Native não existe esse tipo, e toda visão fornece `Unset`. Serve
++       para código que tem instruções próprias da plataforma a executar sobre a memória, como
++       um [ciclo SIMD](../modules/simd.md) tem. É válida enquanto a visão o for, e é só de
++       leitura, a menos que a visão seja um `Holding`.
++   entry #slice   uma visão de parte da memória, partilhando-a e partilhando o seu tempo de vida
++   entry #same   se os bytes num deslocamento são os de algum `Data`, comparados no lugar
+
+@ 0 5 0 0c439c16f1ddef0e10e2a7bc4a2cc4c4
++ entry .unpack   lê um registo de layout fixo de `Data`, ou de um `Expanse`, num deslocamento
++     `data.unpack[T](offset)` verifica uma vez que o registo inteiro está presente, lançando
++     `Structural.Error` se não estiver, e então carrega-o. `data.unpack[T](offset, count)` lê uma
++     secção repetida de `count` registos como um array. Num `Expanse`, como um `Offheap` de
++     memória mapeada, o deslocamento é um `Long`, e apenas os bytes do próprio registo são lidos.
+
+@ 0 1 0 09ab124eb18ce94b1b6335a2ba9380e9
++ entry .Segment   o tipo da própria plataforma para memória que não precisa de estar no heap, que `Offheap#memory` dá
+
 @ 0 1 0 05918fc6729d8c80103271f4a3a99ac2
 +       Ao lado de um ficheiro, os dois são ficheiros, apagados quando o bloco termina; para
+
+@ 0 3 0 0d148b56d7c6ca91024bbbd68f2401c7
++   entry .over   empresta um slate sobre armazenamento exclusivo, com a sua extensão limitada à extensão real do armazenamento
++   entry .spanning   empresta um slate sobre todo um array exclusivo de um tipo primitivo
++   entry .update   escreve um elemento num ordinal com marca
 
 @ 0 1 0 1742dbba045e17c81ec57d3323a15f08
 +   entry #offer   lado do produtor: gira e depois estaciona até um slot se libertar, salvo se o consumidor tiver fechado, caso em que o item é descartado

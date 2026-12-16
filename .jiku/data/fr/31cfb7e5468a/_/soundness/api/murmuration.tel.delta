@@ -1,4 +1,10 @@
 jiku 2 language
 
-!           elements => Bag(List.from(Reshapable.build(elements, scala.collection.immutable.List.newBuilder[Text])))
+@ 0 4 0 12ff31ddc5c5824e0f7f9b1fee8460f0
++       `reshape` prend un itérateur *capturant* (`Iterator[Operand]^`), parce que les itérateurs
++       que produisent les opérations capturent la lambda de l'appelant. Toutes les instances sauf
++       `.chain` le vident immédiatement, de sorte que rien ne s'échappe ; la chaîne est
++       l'exception délibérée et conserve la paresse de la source. Une instance stricte à vous
++       le vide dans un builder, comme celui que donne `List.build` :
+
 % 0 1 0 091df203ff49052a04255ef4c4a436b9

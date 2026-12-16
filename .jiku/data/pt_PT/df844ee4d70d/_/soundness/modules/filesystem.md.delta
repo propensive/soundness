@@ -1,5 +1,12 @@
 jiku 2 language
 
+@ 0 2 0 1b9146c471ceebed1dabab32e4160e56
++ `mapped` mapeia um ficheiro inteiro para leitura e empresta uma visão `Offheap` dele durante um
++ bloco. Um `Offheap` é um `Expanse`, com o seu `size` e o seu `read` que copia, cujos bytes estão
+
+@ 0 1 0 12e323526f7a5a031d1062fbe21275c5
++ mapeada. Um método que recebe uma visão declara-a como `Offheap^`. As mesmas cargas estão
+
 @ 0 9 0 0266be7480e734861a14ce437ddfeb0f
 + formato projetado para um ficheiro mapeado. Um caminho é `Viewable`, a classe de tipos de um valor
 + que pode emprestar uma visão dos seus bytes, de modo que um formato lido no lugar é aberto
@@ -10,3 +17,8 @@ jiku 2 language
 + conjunto, e ele fica `Busy` enquanto durar um `hold` do mesmo ficheiro, assim como um `hold` fica
 + enquanto qualquer leitor o mantiver. O lock é tomado na JVM; no Scala Native o ficheiro é mapeado
 + sem lock.
+
+@ 0 3 0 02e052187fde760c145e765dbe4610d1
++ `observe` dá um `Observer`, que lê o que o proprietário publica. O seu `map` empresta uma visão
++ `Offheap` da versão que ele mantém, e o seu `refresh` move-o para a versão a que o nome agora
++ leva, e diz se havia uma:

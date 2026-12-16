@@ -116,3 +116,18 @@ jiku 2 language
 +     用于 `Sock` 形式的 `Creatable` given，位于 `galilei.jvm` 中，需要一个后端和一个 `Tactic[Io.Error]`。
 +     代码块接收一个持有已绑定 `ServerSocketChannel` 的 `Sock`，在代码块结束时关闭；遵从 `CreateFlag.Parents` 和 `CreateFlag.Replace`。
 +     之后套接字文件会保留，除非有异常逃逸出作用域。
+
+@ 0 5 0 0a11fcc68e2b0a8e0775cbb524e86b12
++ entry .mapped   `path.mapped { view => … }`：整个文件以只读方式映射到内存中，在代码块执行期间作为 `Offheap` 使用
++     不复制任何内容：整数直接从页缓存中就地加载，映射同一文件的各个进程共享它的一份副本。
++     代码块结束时文件被取消映射，该视图是受限于代码块的能力。
++     JVM 和 Scala Native 后端会映射文件；WASI 抛出原因为 `Unsupported` 的 `Io.Error`。
+
+@ 0 8 0 0fdc963c7c576ba50d826667e2ba9be7
++       一种共享的能力：它不加锁，可以在多个线程中使用。
++       它使其已映射的版本保持存在，直到它转到新版本或其代码块结束。
++   entry #edition   已映射版本的版次
++   entry #map   在代码块执行期间借出已映射版本的 `Offheap` 视图，期间的 `refresh` 不会干扰它
++   entry #refresh   如果名称现在指向的版本不是已映射的版本，就映射它，并返回是否这样做了
++   entry #open   在代码块执行期间，通过 `record` 的 `zephyrine.Surveyable` 实例，把已映射的版本作为 `record` 打开
++       给予观察者的类型就是读取其版本所用的形式：`Ratel of Playbill` 的观察者打开 `Playbill` 的镜像，并拒绝任何其他镜像。

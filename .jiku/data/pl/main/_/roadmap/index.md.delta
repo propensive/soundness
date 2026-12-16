@@ -1,0 +1,47 @@
+jiku 2 language
+
+@ 0 26 0 172c9d5f08d92ddf1e7d1561250f7724
++ ## Co jest śledzone
++
++ Pozostała praca to lista pozycji. Każda ma trwały identyfikator, nigdy nieużywany ponownie, oraz
++ horyzont. *Bliski* to praca w toku. *Średni* obejmuje to, co umożliwia praca bliska. *Daleki* zbliża
++ się do stanu końcowego nurtu. Horyzont to kolejność, a nie data.
++
++ Każda pozycja ma kryterium, które można uruchomić lub zaobserwować, zmierzony punkt wyjścia i
++ stan. Są one zapisane w
++ [`status.tel`](https://github.com/propensive/soundness/blob/main/doc/roadmap/status.tel), wraz z
++ pozycjami już ukończonymi. Poniższe tabele wymieniają tylko to, co otwarte.
++
++ Totalne fundamenty:
++
++ ```tabular
++ column  Pozycja
++ column  Cel
++ column  Horyzont
++ row  `core-7`  własna sekwencja indeksowana platformy, z postacią mutowalną zamrażaną bez kopiowania  bliski
++ row  `core-1`  własne posortowane kolekcje platformy  bliski
++ row  `core-8`  kolejki, zbiory bitów oraz tablice kluczowane tożsamością lub trzymane słabo  bliski → średni
++ row  `core-9`  jedna komórka współdzieli dowolną mutowalną kolekcję między wątkami i nie używa się żadnej współbieżnej kolekcji z bibliotek standardowych  bliski → średni
++ row  `core-10`  żadna kolekcja nie jest wolniejsza od standardowej, którą zastępuje  bliski → średni
++ row  `core-3`  żadna biblioteka nie używa kolekcji Scali ani Javy, z wyjątkiem granicy  bliski → średni
++ row  `core-4`  indeks kolekcji nie może wyjść poza zakres  średni
++ row  `core-5`  nic o kształcie Javy nie pojawia się w śladzie stosu, wartości ani nazwie typu  średni → daleki
++ row  `core-6`  audyt dowodzi, że żadna eksportowana operacja nie jest częściowa  daleki
+
+@ 0 16 0 033d26f780f83b3d0a1775bf515d6198
++ ```tabular
++ column  Warunek
++ column  Pozycje
++ row  Żadna biblioteka nie używa kolekcji z bibliotek standardowych Scali ani Javy, z wyjątkiem granicy, a żadna z własnych kolekcji platformy nie jest wolniejsza od tej, którą zastępuje  `core-3`, `core-10`
++ row  W żadnej bibliotece nie pozostaje furtka omijająca sprawdzanie przechwytywania lub separacji  `safety-4`
++ row  Tabela platform jest egzekwowana przez kompilację, każde wyłączenie w niej ma uzasadnienie, a aplikacja na Androida jest budowana i podpisywana przy każdym wydaniu  `plat-2`, `plat-3`
++ row  Spis nazw do ponownego rozważenia jest pusty  `api-5`
++ row  Każdy błąd ma kod i stronę  `doc-1`
++ row  Dokumentacja API jest publikowana dla każdej biblioteki  `doc-5`
++ row  Fury buduje Soundness, a wynik jest identyczny z dzisiejszą kompilacją  `tool-4`
++ row  Serwer języka przechodzi skryptową sesję edycji  `tool-3`
++ row  Każdej zmianie niekompatybilnej w dziesięciu kolejnych wydaniach towarzyszyły instrukcje migracji, które agent może zastosować  `dist-2`
++ row  Każde wydanie jest publikowane jako poświadczone archiwa Lira  `dist-7`
++ row  TOML jest obsługiwany  `brd-2`
++ row  Agent, czytając wyłącznie dokumentację, prowadzi nowy projekt od zera do przetestowanej i wdrożonej aplikacji webowej dla JVM i przeglądarki, używając wyłącznie narzędzi ekosystemu  `doc-8`
++ ```

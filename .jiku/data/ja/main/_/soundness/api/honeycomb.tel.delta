@@ -46,7 +46,14 @@ jiku 2 language
 +       パーサーが推論した要素は、それを促したトークンの位置から始まり、属性の位置を持たない。
 +   entry .Provenance   `Document[Html]` のメタデータ：パースに使った DOM と、その位置のインデックス
 
+@ 3 0 0 00863b42e84cdf670ea9d9acc789ff13
++     entry .Capture   `<input type="file">` の `capture` の値：`Environment` または `User`
+
 @ 0 1 0 0b72cedfc5ce16fe0b01d39d12821505
+
+@ 2 0 0 0c5d121255950b4001839fe2d7e85bd1
++           小文字で表示される。WHATWG の語彙には `capture` 属性の given が宣言されていないので、
++           この列挙型は今のところ名前の語彙にすぎない。
 
 @ 0 3 0 00add16fb13d90b909b70665dc4b190a
 +       entry .showable   値を小文字の名前として描画する

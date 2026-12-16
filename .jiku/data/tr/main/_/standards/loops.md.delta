@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 1ddf000a7c27d59d03272fc10cf22f89
++ Dondurulmuş bir diziye (`Array[e]^{}`) hiçbir zaman yazılmaz; bir düzenleme bir kopyadır ve kopyanın
++ biçimi düzenlemeyi adlandırır. `:+`, `+:` ve `lead` ile yapılan tek yuvalık düzenlemeler,
++ tek kopyanın kabul edildiği yerde içe aktarılan `dysasymptotics.linearEdit` ile kapılanır; bir döngüde
++ kullanılacak olan son satırdır:

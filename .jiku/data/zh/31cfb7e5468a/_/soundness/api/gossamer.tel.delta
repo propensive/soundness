@@ -1,4 +1,16 @@
 jiku 2 language
 
-!   refer gossamer.Builder
 % 0 1 0 0d85ae3e44a0d3c70868b5f3f707e2f9
+
+@ 0 4 0 01a610befe16ec2100675e33acad3309
++ entry .builder   `build` 块内作为值的上下文 `Builder`
++     `builder[TextBuilder]`（或 `builder[Builder[Text]]`）取得 `Text.build` 或 `builder.build` 块正在写入的构建器，用于 `append` 未涵盖的操作，例如 `clear()` 或读取 `length`。
+
+@ 0 5 0 18cf26e23afec21c0f50b75c8f91626d
++ entry .build   `Text.build` 将 `TextBuilder` 限定在代码块内；`Array.build` 填充一个新数组
++     三个扩展方法同名。
++     `Text.build { … }` 以一个新的 `TextBuilder` 作为上下文构建器运行代码块——其中的 `append`、`appendln` 和 `builder` 都指向该构建器——并返回构建出的文本，正如 `builder.build { … }` 对手头的 `Builder` 所做的那样，因此由许多片段拼成的文本无需可见的可变值即可写出：
+
+@ 0 2 0 1296f67b897da56a1f185ae06b4a8b75
++ entry .text   作为 `Text` 的冻结 `Array[Char]`
++     `chars.text` 是 `chars` 的逆操作。

@@ -51,7 +51,14 @@ jiku 2 language
 +       posições de atributos.
 +   entry .Provenance   os metadados de um `Document[Html]`: o DOM segundo o qual foi analisado, e seu índice de posições
 
+@ 3 0 0 00863b42e84cdf670ea9d9acc789ff13
++     entry .Capture   os valores do `capture` de um `<input type="file">`: `Environment` ou `User`
+
 @ 0 1 0 0b72cedfc5ce16fe0b01d39d12821505
+
+@ 2 0 0 0c5d121255950b4001839fe2d7e85bd1
++           Exibidos em minúsculas. Nenhum given para o atributo `capture` é declarado no vocabulário
++           WHATWG, então o enum é, por enquanto, apenas um vocabulário de nomes.
 
 @ 0 3 0 00add16fb13d90b909b70665dc4b190a
 +       entry .showable   renderiza um valor como o seu nome em minúsculas

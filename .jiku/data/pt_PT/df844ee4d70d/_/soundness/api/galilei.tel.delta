@@ -2,3 +2,6 @@ jiku 2 language
 
 @ 0 1 0 10421c0840921ab80047614db2189b6c
 +   entry #read   `handle.read[T]`: o conteúdo descodificado como `T`, sobre um handle que concede `Read`
+
+@ 0 1 0 05e78616314a2240075a5a627d049fdf
++ entry .mapped   `path.mapped { view => … }`: o ficheiro inteiro mapeado na memória, somente leitura, como um `Offheap` durante um bloco

@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 13 0 0f4a634b177cb2df084b0c90c95c12e4
++       不供直接使用：让 kaleidoscope 的 `r"…"` 宏把 `Motif`（作为 `Motif.staged` 调用）、`Motif.Program`、每个 `Motif.Program.Op` 和每个 `Motif.Node.Anchor` 拼接到它所发出的提取器中的 `Quotable` given，以及 `matcher`，它通过子集构造把程序编译为没有捕获的字面量所使用的 `Fsa`。
++   entry .anchor   `Motif.Node.Anchor is Quotable`
++   entry .op   `Program.Op is Quotable`
++   entry .program   `Program is Quotable`：作为数组字面量的操作
++   entry .motif   `Motif is Quotable`：一个 `Motif.staged(pattern, captures, program)` 调用，按模式缓存
++   entry .maxStates   生成的自动机的上限：512 个状态，超过后 `.matcher` 放弃
++   entry .matcher   为程序生成一个 `Fsa` 表达式，或 `Unset`
++       子集构造为一张基于字母表等价类的稠密表，ASCII 使用直接索引的类映射，更高的码点使用二分查找；对含有单词或行边界的程序，或状态数超过 `.maxStates` 的程序，为 `Unset`。

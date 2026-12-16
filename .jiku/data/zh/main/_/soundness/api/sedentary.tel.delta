@@ -5,6 +5,56 @@ jiku 2 language
 +     - `Stress` 测量**负载下的行为**：操作在许多工作者上并发运行一段挂钟时间窗口，以 `Strain` 报告内存分配、堆峰值、保留的存活集、垃圾回收和延迟百分位数，并可选择扫描或搜索工作者数量，以求最佳的持续吞吐量（`Stress.Search`）；
 +     - `Profile` 测量**时间花在哪里**：操作在进程内的 JFR 记录下运行，其最热的方法以 `Hotspots` 报告。
 
+@ 0 13 0 02c2cf8234a6373f044556e3fa18656f
++           `Plan#sized` 对一个单值函数返回的结果。
++           它的 `#over` 测量一个轴上每个有定义的值，按 `#size` 确定每个单元格的大小；函数对其给出 `Unset` 的单元格回退到计划自身的 `operationSize`。
++       entry #plan   为每个单元格提供设置的计划
++       entry #size   某个轴值对应单元格的大小，或表示使用计划自身大小的 `Unset`
++       entry #over   对一个轴上每个有定义的值进行一次测量，每个按 `#size` 确定大小
++           与单轴的 `Bench.Plan#over` 相同。
++           主体是从轴值到引用主体的偏函数：它未定义的值是该行中的一个空缺，探测它时不会分阶段执行任何东西。
++           如果计划的 `baseline` 在该轴的值之中，那个单元格就被报告为其他单元格与之比较的锚点：它通过该轴值类型的 `Discernible` 实例找到，而不属于该类型的 `baseline` 无法编译。
++     entry .Biaxial   一个计划，它的每个交叉表单元格都被给定各自的 `OperationSize`
+
+@ 0 29 0 0f042262493a02e2162cb780c52766eb
++           `Plan#sized` 对一个双值函数返回的结果。
++           它的 `#over` 测量两个轴上每个有定义的组合，按 `#size` 确定每个单元格的大小，在函数给出 `Unset` 之处使用计划自身的 `operationSize`。
++       entry #plan   为每个单元格提供设置的计划
++       entry #size   某对轴值对应单元格的大小，或表示使用计划自身大小的 `Unset`
++       entry #over   对两个轴的每个有定义的组合进行一次测量，每个按 `#size` 确定大小
++           与双轴的 `Bench.Plan#over` 相同。
++           主体是从一对轴值到引用主体的偏函数，因此无意义的组合会留作空缺。
++           `baseline` 先在第一个轴的值中查找，然后在第二个轴的值中查找，前提是它属于这些值的类型；不属于任一轴值类型的 `baseline` 无法编译。
++     entry #bench   分阶段执行并运行该计划各项测量的 `Bench`
++     entry #name   基准测试的名称，为一个 `Message`
++     entry #tags   为选择和排除而标注基准测试的标签，例如 `slow`
++     entry #target   目标测量时间，为以纳秒计的 `Long` 计数
++         传给 `Bench#apply` 的 `target`，作为通用时长。
++         它被分配到各个计时批次中，并在使用前按运行器的时长乘数缩放。
++     entry #operationSize   一次操作的大小，用于吞吐速率，或为 `Unset`
++     entry #iterations   每个单元格运行多少个计时批次：未设置时为五个
++     entry #warmups   计时批次之前有多少个完整的校准批次：未设置时与 `#iterations` 相同
++     entry #confidence   所报告置信区间的百分位：未设置时为 95
++     entry #anchor   其单元格作为其他单元格比较对象的轴值，或为 `Unset`
++     entry #comparison   其他单元格如何与锚点比较：probably 的一个 `Baseline`
++         比较哪个统计量（`Min`、`Mean` 或 `Max`），是作为速率还是作为时间，以及比较是几何的还是算术的；`Baseline()` 比较几何平均速率。
++     entry #apply   对一个引用主体进行单次测量
++         `plan('{ … })` 分阶段执行主体，在计划的设备上运行它，并在报告中加入一个 `Benchmark`；除非运行器没有选中它，那样就什么都不分阶段执行。
++         主体是任意类型的引用表达式，在上下文中有 superlunary 的 `References` 和分阶段执行用的 `Quotes` 的情况下构建。
+
+@ 0 19 0 0f054be118667cd51130bf071527c4fe
++       - `name` 是一个 `Message`，即 `m"…"`，`tags` 为选择而标注基准测试（`n"slow"`，它需要按名称导入标签平面的 `Nominative`：`import soundness.{nominative, taggingNominative}`）；
++       - `target` 是测量时间，可以是任意时长（`1*Second`、`50*Milli(Second)`）；
++       - `operationSize` 是一次操作的大小，通常是诸如 `4096*Byte` 的量，由 `OperationSize.conversion` 转换，用于得出吞吐量数字；
++       - `iterations` 是计时批次的数量（默认五个），`warmups` 是校准批次的数量（默认与 `iterations` 相同）；
++       - `confidence` 是置信区间的百分位：80、85、90、95（默认）、96、97、98 或 99；
++       - `baseline` 是一个轴值，对于 `over` 某个轴展开的计划，其单元格作为比较的锚点；`comparison` 是比较的方式，为 probably 的一个 `Baseline`。
++         计划以 baseline 的类型定型，为 `Bench.Plan[anchor]`；没有 baseline 时则为 `Bench.Plan[Nothing]`。
++   entry #stage   把被测代码构建成一个 JAR，并部署到设备上
++       把分阶段执行的代码与 superlunary 的执行器捆绑在一起作为入口点，以一个全新的 UUID 为 JAR 命名，然后调用设备的 `deploy`。
++       构建或部署失败时抛出 `Rig.Error`，原因为 `Staging`。
++       `Bench`、`Stress` 和 `Profile` 都以同样的方式分阶段执行；套件从不自己调用它。
+
 @ 0 4 0 0ebbba9999d1091a0964d6a05c16ed62
 +       单个窗口是一次测量。
 +       `#apply` 的三项设置会把它变成对工作者数量的搜索，每个窗口的数量由一个 `Stress.Search` 根据之前各窗口的结果选择，每个窗口都作为测试的 `N` 轴上的一个单元格报告，因此一次搜索在一个测试中读作一条随 `N` 变化的曲线，而不是许多个测试：

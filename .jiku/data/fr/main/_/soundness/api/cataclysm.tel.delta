@@ -49,11 +49,7 @@ jiku 2 language
 +         `Css.Property.of(name)` en recherche une ; `.all` est la table entière et `.list` la même
 +         dans l'ordre du jeu de données.
 
-@ 2 3 0 1144fe1054fc025f0f3803a6529ff561
-+         given Websocket.Masking = Websocket.Masking.Server
-+         val frames = Chain(Websocket.Masking.Client().outbound(Websocket.Frame.Text(true, t"hi".in[Data]).encode))
-+         val spring: Spring[Data] = new Spring[Data]:
-+           def apply()(using Tactic[Truncation.Error]): Stream[Data] over Credit = Stream(frames)
+% 2 3 0 1144fe1054fc025f0f3803a6529ff561
 
 % 5 1 0 043619cdac8bda66049f204f79740c94
 

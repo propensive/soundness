@@ -346,6 +346,12 @@ jiku 2 language
 @ 0 1 0 1ce833d8cc1060490ccbe2b4af9b01be
 + entry .internal   불투명 타입 `Glyph`, `Face.Weight`, `Face.Stretch`와 `Font(…)` 뒤의 매크로
 
+@ 2 0 0 0f71597c1b0bc6cb112bae74ffdfb433
++       직접 사용하기 위한 것이 아닙니다. `Glyph`, `Weight`, `Stretch`는 여기에서 그 컴패니언과 함께
++       불투명 타입으로 선언됩니다. `Glyph`는 `phoenicia` 패키지로, `Weight`와 `Stretch`는 `Face`로
++       익스포트되며, 그 페이지는 그곳에 있습니다. 이 객체는 불투명 타입들과 `Font` 매크로가 안정된
++       자리를 갖도록 존재합니다.
+
 @ 0 5 0 175b707fd5ded07a18a35fcac2b68dc5
 +   entry .Glyph   한 폰트의 글리프. `phoenicia.Glyph` 참고
 
@@ -353,6 +359,9 @@ jiku 2 language
 +         불투명 타입 `Glyph`의 컴패니언으로, 그 타입과 함께 `phoenicia` 패키지로 익스포트됩니다.
 +     entry .apply   `Glyph(font, id)`: 글리프 id를 그 폰트의 글리프로 감쌈
 +   entry .Weight   1–1000 척도의 굵기. `phoenicia.Face.Weight` 참고
+
+@ 2 0 0 1c05809df1d8469e176592e907692c8b
++         불투명 타입 `Weight`의 컴패니언으로, 그 타입과 함께 `Face`로 익스포트됩니다.
 
 @ 0 21 0 165d589fb97d785d0cb6e5f1a72f3436
 +     entry .apply   정수로 만든 굵기, 1–1000으로 제한됨
@@ -375,6 +384,9 @@ jiku 2 language
 +     entry .to   `lower to upper`: 두 굵기 사이의 양 끝을 포함하는 범위
 +     entry .range   이 굵기 하나만의 범위
 +   entry .Stretch   백분율로 나타낸 너비. `phoenicia.Face.Stretch` 참고
+
+@ 2 0 0 1d548706fc494f8c04027b956ff7bc7b
++         불투명 타입 `Stretch`의 컴패니언으로, 그 타입과 함께 `Face`로 익스포트됩니다.
 
 @ 0 2 0 1f0f7a9162284d2a1fd7614543d5307a
 +     entry .apply   백분율로 만든 너비, 50–200으로 제한됨

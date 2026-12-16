@@ -57,7 +57,8 @@ jiku 2 language
 + fulminate: mensagens-de-erro diagnósticos falha-rápida mensagens-estruturadas internacionalização-de-mensagens
 + galilei: sistema-de-arquivos e/s arquivos diretórios links-simbólicos volumes posix
 
-% 0 1 0 1153fbdbbe88e26b07f0a752ff73bae6
+@ 0 1 0 1153fbdbbe88e26b07f0a752ff73bae6
++ gastronomy: hashing resumo sha256 md5 crc32 feistel checksum
 
 @ 0 89 0 038d9e40a67c345b04b603486c725eea
 + geodesy: geolocalização bússola coordenadas direções geografia ponto-cardeal

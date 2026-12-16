@@ -11,6 +11,8 @@ jiku 2 language
 @ 0 8 0 0e152725f4e95fba1d0cf9335cb1af02
 +   entry .apply   `Drive(letter)`: drive dengan huruf itu
 +   entry .unapply   mencocokkan sebuah drive, mengekstrak hurufnya
++   entry .C   drive `C:\`, sebagai `Drive('C')`
++       Drive sistem yang lazim, sehingga `Drive.C / "Windows"` terbaca sebagai path Windows.
 +   entry .D   drive `D:\`, sebagai `Drive('D')`
 +   entry .submissible   memungkinkan sebuah `Drive` menjadi akar `Path on Windows` yang dibangun dengan `/`
 +   entry #letter   huruf drive itu
@@ -32,6 +34,9 @@ jiku 2 language
 +     entry #open   memetakan berkas untuk cakupan tersebut dan menjalankan blok dengan sebuah `RamHandle`
 +   entry .openable   `path.open[Ram](…)` untuk path platform apa pun, yang memerlukan `Tactic[Io.Error]`
 +   entry .RamCreatable   instans `Creatable` di balik `path.create[Ram](Ram.Flag.Size(n), flags*)`
+
+@ 2 0 0 02b218ae7b6f526e108076f3b0e98821
++   entry .Flag   flag-flag `create[Ram]`: `Size(bytes)`, ukuran berkas yang dipetakan, yang wajib ada
 
 @ 0 6 0 0bb9632ae7ffbca01bddb3141bc0530e
 +     detail

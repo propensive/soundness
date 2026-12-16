@@ -1,10 +1,9 @@
 jiku 2 language
 
 @ 0 6 0 09ddb6fad09838ff1f191f21007b7f55
-+ entry .LaneDagStyles   the trait holding `LaneDagDiagram.Style` and `LaneDagDiagram.TextualStyle`
++ entry .LaneDagStyles   `LaneDagDiagram.Style` と `LaneDagDiagram.TextualStyle` を保持するトレイト
 +   detail
-+       `object LaneDagDiagram extends LaneDagStyles`, so the two types declared here are reached
-+       through the companion, as `LaneDagDiagram.Style` and `LaneDagDiagram.TextualStyle`.
++       `object LaneDagDiagram extends LaneDagStyles` なので、ここで宣言された二つの型はコンパニオンを通して `LaneDagDiagram.Style` と `LaneDagDiagram.TextualStyle` として到達できる。
 +
 +   entry #Style   `LaneDagDiagram` または `LayeredDagDiagram` の行を描画する型クラス
 

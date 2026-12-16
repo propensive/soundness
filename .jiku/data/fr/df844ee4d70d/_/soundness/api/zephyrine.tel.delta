@@ -14,6 +14,83 @@ jiku 2 language
 +         curseur est tenu comme un `AnyRef` neutre (`cursor0`) avec un accesseur à vue exclusive,
 +         si bien qu'un analyseur mis en pool peut le repointer à chaque réinitialisation.
 
+@ 0 4 0 1372c0b88850a2ca122d116f822d1d78
++   entry #skip
++     info
++         consomme un certain nombre des éléments que `lend` vient de montrer, en tenant à jour la
++         ligne et la colonne
++     detail
++         Jamais plus que ce que `lend` a montré, et jamais de rechargement, si bien qu'il peut
++         consommer le dernier élément d'un message sur un flux vivant. C'est la façon sûre de
++         prendre ce qu'un balayage de la région prêtée a traité.
+
+@ 0 1 0 1ac752278bd32b61170011d7fd666351
++ entry .Offheap   une `Expanse` dont les octets sont en mémoire, et se lisent là où ils se trouvent : un fichier projeté, ou des octets sur le tas
+
+@ 0 6 0 11a1fe57b71b79cc12eee86337d01dbe
++   detail
++       Les entiers sont chargés à n'importe quel décalage, en petit-boutiste, sans copie, et une
++       `slice` est une vue plus étroite de la même mémoire. Un offheap appartient à une portée --
++       un fichier est projeté pendant la durée d'un bloc -- si bien qu'il est prêté comme
++       `Offheap^` suivi, et que rien ne charge depuis une mémoire qui n'est plus projetée.
++       `Offheap(data)` en est un sur des octets qui sont déjà sur le tas.
+
+@ 0 14 0 033e114f13f4a62407a871a69ef9a3b0
++   entry #u8   l'octet non signé à un décalage, comme `Int`
++   entry #u16   l'entier non signé de 16 bits à un décalage, comme `Int`
++   entry #u32   l'entier non signé de 32 bits à un décalage, comme `Long`
++   entry #u64   l'entier de 64 bits à un décalage, comme `Long`
++   entry #i32   les 32 bits à un décalage comme `Int` signé
++   entry #memory   la mémoire elle-même, sous le type propre à la plateforme, ou `Unset` si la vue ne peut pas la donner
++       Sur la JVM, le type est `java.lang.foreign.MemorySegment`, que donne un fichier projeté ;
++       sur Scala.js et Scala Native, il n'existe pas de tel type, et chaque vue donne `Unset`. Il
++       sert au code qui a des instructions propres à la plateforme à exécuter sur la mémoire,
++       comme en a une [boucle SIMD](../modules/simd.md). Il reste valable aussi longtemps que la
++       vue, et est en lecture seule sauf si la vue est un `Holding`.
++   entry #slice   une vue d'une partie de la mémoire, qui la partage ainsi que sa durée de vie
++   entry #same   si les octets à un décalage sont ceux de certaines `Data`, comparés sur place
++   entry #compare   l'ordre de certains octets par rapport à des `Data`, comparés sur place, un préfixe propre venant en premier
+
+@ 0 5 0 1e11750bfe1c9bba0966577b4e4973af
++ entry .unpack   lit un enregistrement de disposition fixe depuis des `Data`, ou depuis un `Expanse`, à un décalage
++     `data.unpack[T](offset)` vérifie une seule fois que l'enregistrement entier est présent, en
++     levant `Structural.Error` s'il ne l'est pas, puis le charge. `data.unpack[T](offset, count)`
++     lit une section répétée de `count` enregistrements sous forme de tableau. Sur un
++     `Expanse`, comme un `Offheap` de mémoire projetée, le décalage est un `Long`, et seuls les
++     octets propres à l'enregistrement sont lus.
+
+@ 0 1 0 167dfbbeabec2e8e013d8390bb3a5d78
++ entry .Segment   le type propre à la plateforme pour une mémoire qui n'est pas forcément sur le tas, que donne `Offheap#memory`
+
+@ 0 11 0 0ce5694e44422a7c1bd811613888fde2
++   detail
++       Sur la JVM, c'est `java.lang.foreign.MemorySegment`. Sur Scala.js et Scala Native, il
++       n'existe pas de tel type, et il n'a aucune valeur.
++
++ entry .Holding   un `Offheap` qui peut être modifié là où il se trouve : on y stocke à un décalage, et on l'étend
++   detail
++       Ce par quoi un format conservé et modifié sur place est modifié : un fichier projeté en
++       écriture par le seul processus qui le possède (le `hold` de galilei), ou des octets sur
++       le tas (`Holding(size)`, `Holding(data)`). Chaque stockage se fait à un décalage, et aucune
++       adresse dans sa mémoire n'est donnée, puisque `expand` peut la déplacer ; une `slice` lit
++       à travers la tenure dont elle provient, et reste valable après une extension.
+
+@ 0 1 0 06b3ac7c0361c22316a1a93ef7fcbe54
++ entry .Viewable   la classe de types d'une valeur dont les octets peuvent être prêtés comme `Offheap` pendant la durée d'un bloc
+
+@ 0 4 0 068ca217293001a002386cb5fe03855b
++   detail
++       Un chemin est `Viewable`, son fichier étant projeté pour le bloc ; le sont aussi une image
++       déjà sur le tas, et un offheap déjà en main. Un format qui se lit sur place s'ouvre de la
++       même façon depuis chacun d'eux.
+
+@ 0 5 0 11096ba6f9f11d54038d3a770b2d81fb
++   entry #view   prête les octets de la valeur comme `Offheap`
++   entry #hold   prête les octets de la valeur pour modification, comme `Holding`, ou renvoie `otherwise` s'ils ne peuvent pas être modifiés
++       Un fichier est projeté en écriture sous un verrou exclusif, et une tenure en main est
++       prêtée telle quelle ; des octets immuables, comme tout ce qui ne dit pas le contraire,
++       renvoient `otherwise`.
+
 @ 0 3 0 1a8021e5b5ee267a089d6ff7450b62d9
 +   entry #rebuild   comme `hold`, en prêtant en outre deux tenures vides, pour ce qu'un bloc conserve pendant qu'il refait à neuf les octets de la valeur
 +       À côté d'un fichier, les deux sont des fichiers, supprimés à la fin du bloc ; pour tout
@@ -50,3 +127,17 @@ jiku 2 language
 +       au-delà d'une étape (un décompresseur) doit la redéfinir : le premier `0` est interprété
 +       comme la fin du flux.
 +   entry #close   libère les ressources du duct, une fois que le pipeline n'en a plus besoin
+
+@ 0 4 0 068dacff5ca3a778158290949fde6cac
++   entry .spanning
++     info
++         prête une région sur la totalité d'un tableau d'un type primitif qui peut être lu
++     detail
++         Pour un consommateur qui détient un tableau, et non un flux ou un curseur, comme le fait
++         une boucle SIMD sur des `Data` ou sur un tableau de nombres. Rien du tableau n'est
++         conservé une fois que la lambda a rendu la main.
+
+@ 0 1 0 10580d6e9717ee79082fa668b7f5f999
++   entry .spanning
++     info
++         prête une slate sur la totalité d'un tableau exclusif d'un type primitif

@@ -188,6 +188,7 @@ jiku 2 language
 +     entry #session   bir sunucuya kanal açar, bloğa bir bağlantı ödünç verir ve ardından kapatır
 
 @ 0 44 0 1cd277d2484528701b7410d99573a1ba
++   entry .Protocol   protokolün aktarım trait'leri, JSON-RPC dağıtıcı sınıfı başına bir tane
 +     entry .Lifecycle   yaşam döngüsü ve belge eşitleme metotları için aktarım trait'i
 +         `Lsp` içinde birleşime alınarak aktarım yüzeyini oluşturan yedi `@rpc` trait'inden biri;
 +         obligatory'nin `JsonRpc.serve` ve `JsonRpc.proxy` metotları trait başına yönetilebilir boyutta
@@ -198,6 +199,7 @@ jiku 2 language
 +         üretilmiş istemcidir ve `Lsp.listen` oturumu onu gerçekler.
 +         `soundness` şemsiyesine dışa aktarılmaz: `import exegesis.*` ile erişilir ve yalnızca elle
 +         bir `Lsp` olarak yazılmış bir sunucu ya da bir aktarım metodunu doğrudan çağıran bir istemci için gereklidir.
++     entry .Language   temel dil özellikleri için aktarım trait'i
 +         `textDocument/completion`, `textDocument/hover`, `textDocument/definition`,
 +         `textDocument/references`, `textDocument/documentSymbol`, `textDocument/formatting`,
 +         `textDocument/rename`, `textDocument/codeAction` ve `textDocument/signatureHelp`. Yüzeyin

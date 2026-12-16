@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 1ddf000a7c27d59d03272fc10cf22f89
++ On n'écrit jamais dans un tableau gelé (`Array[e]^{}`) ; une modification est une copie, et la
++ forme de la copie nomme la modification. Les modifications d'un seul emplacement, avec `:+`, `+:`
++ et `lead`, sont conditionnées par `dysasymptotics.linearEdit`, importé là où la copie unique est
++ acceptée ; dans une boucle, c'est la dernière ligne qu'il faut utiliser :

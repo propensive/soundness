@@ -28,10 +28,7 @@ jiku 2 language
 
 % 0 1 0 1305a4f310dacee716b212ecdd8c816f
 
-@ 0 3 0 06eab23cbd21b32a107f9f3a7db87485
-+           Archetype.StandardMetadata(t"Pages composed from archetypes"), Author(t"William Shakespeare"),
-+           Keywords(t"scala", t"html"), Favicon(t"/icon.png"),
-+           Canonical(t"https://example.com/"), Archetype.ThemeColor(t"#336699"):
+% 0 3 0 06eab23cbd21b32a107f9f3a7db87485
 
 % 0 1 0 0375cb5870301b1e1072deae7fcc9c7f
 

@@ -11,6 +11,8 @@ jiku 2 language
 @ 0 8 0 0e152725f4e95fba1d0cf9335cb1af02
 +   entry .apply   `Drive(letter)`: диск с этой буквой
 +   entry .unapply   сопоставляет диск, извлекая его букву
++   entry .C   диск `C:\`, как `Drive('C')`
++       Обычный системный диск, так что `Drive.C / "Windows"` читается как путь Windows.
 +   entry .D   диск `D:\`, как `Drive('D')`
 +   entry .submissible   позволяет `Drive` быть корнем `Path on Windows`, построенного через `/`
 +   entry #letter   буква диска
@@ -33,6 +35,9 @@ jiku 2 language
 +     entry #open   отображает файл на время области видимости и выполняет блок с `RamHandle`
 +   entry .openable   `path.open[Ram](…)` для любого платформенного пути; нужна `Tactic[Io.Error]`
 +   entry .RamCreatable   экземпляр `Creatable`, стоящий за `path.create[Ram](Ram.Flag.Size(n), flags*)`
+
+@ 2 0 0 02b218ae7b6f526e108076f3b0e98821
++   entry .Flag   флаги `create[Ram]`: `Size(bytes)`, размер отображаемого файла, который обязателен
 
 @ 0 6 0 0bb9632ae7ffbca01bddb3141bc0530e
 +     detail

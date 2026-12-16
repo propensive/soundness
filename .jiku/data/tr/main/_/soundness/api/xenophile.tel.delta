@@ -488,6 +488,9 @@ jiku 2 language
 +     refer xenophile.Facade
 +     entry .materialize   bir gezinme için, istenen sonuç türüne dönüştürülmüş statik bir JVM çağrısı üretir
 
+@ 2 0 0 1ca46843c12329fd0e6a89556e24e1ff
++   entry .Facade   `Facade`'ın ardındaki makro motoru
+
 @ 0 10 0 1822d52cd15d92fa0574b3e593bd886d
 +     hidden
 +     detail

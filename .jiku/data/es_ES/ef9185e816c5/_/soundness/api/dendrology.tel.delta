@@ -1,10 +1,10 @@
 jiku 2 language
 
 @ 0 6 0 09ddb6fad09838ff1f191f21007b7f55
-+ entry .LaneDagStyles   the trait holding `LaneDagDiagram.Style` and `LaneDagDiagram.TextualStyle`
++ entry .LaneDagStyles   el trait que contiene `LaneDagDiagram.Style` y `LaneDagDiagram.TextualStyle`
 +   detail
-+       `object LaneDagDiagram extends LaneDagStyles`, so the two types declared here are reached
-+       through the companion, as `LaneDagDiagram.Style` and `LaneDagDiagram.TextualStyle`.
++       `object LaneDagDiagram extends LaneDagStyles`, así que a los dos tipos declarados aquí se llega
++       a través del companion, como `LaneDagDiagram.Style` y `LaneDagDiagram.TextualStyle`.
 +
 +   entry #Style   la clase de tipos que representa una fila de un `LaneDagDiagram` o de un `LayeredDagDiagram`
 

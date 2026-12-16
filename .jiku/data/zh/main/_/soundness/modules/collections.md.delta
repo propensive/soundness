@@ -1,6 +1,23 @@
 jiku 2 language
 
+@ 0 6 0 1efc41a8c3983440109dec2ff04770a4
++ column  确认
++ column  门控
++ column  原因
++ row  `linearSize`  `List` 的 `size` 和 `last`  每项都要遍历整个列表
++ row  `linearAccess`  在开头几个之后的序数处读取 `List`  它从头部遍历到该位置
++ row  `unboundedSize`  `Chain` 的 `size` 和 `last`  每项都会强制求值整个链，而它可能是无限的
+
+@ 1 0 0 08b5daf624fa93fc1eb4896340ede1cc
++ row  `linearEdit`  `Map` 上的 `define` 和 `omit`，以及 `Set` 或 `List` 上的 `:+`  每项都要复制整个集合，只为修改一个条目
+
 @ 0 1 0 1f1eba51bd229b101528ca808b37ae9a
+
+@ 0 4 0 1151d1856c15035118016c69783240ad
++ `linearEdit` 用于单次修改。
++ 由许多次这样的修改构造出的集合，其代价是其大小的平方，因此应当就地填充然后冻结：`Map.build` 和 `Set.build` 把一个构建器借给代码块，`Map.thaw` 和 `Set.thaw` 给出已有集合的一个可编辑副本，`Map.freeze` 和 `Set.freeze` 再使它重新成为不可变的。
+
+% 0 1 0 14fe36589b39a1280651d091e583b095
 
 @ 0 6 0 143e457c5e73438c06d6a23058012ac8
 + 键必须是字面量：文本、数字或字符，并且每个只给出一次。值可以是

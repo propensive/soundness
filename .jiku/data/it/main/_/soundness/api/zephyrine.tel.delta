@@ -38,6 +38,12 @@ jiku 2 language
 +   entry .Loader   il tipo del thunk di caricamento: `() => Optional[data]`, un chunk per chiamata e `Unset` alla fine
 +   entry .Filler   una strategia di refill che scrive direttamente nel buffer del cursore, scavalcando il protocollo a chunk
 
+@ 2 0 0 07dea33af408330a10bd8db2c835ba4b
++   entry #skip   consuma un certo numero degli elementi che `lend` ha appena mostrato, mantenendo corrette riga e colonna
++       Mai più di quanti `lend` ne abbia mostrati, e mai un refill, quindi può consumare
++       l'ultimo elemento di un messaggio su uno stream attivo. È il modo sicuro di prendere ciò
++       che una scansione sulla regione prestata ha già elaborato.
+
 @ 0 4 0 1372c0b88850a2ca122d116f822d1d78
 
 @ 0 22 0 05bdf20a198fd93e1f91b64f81029680
@@ -135,11 +141,7 @@ jiku 2 language
 +   entry .Error   errore `↯/s.60.1`: _the stream was cut prematurely after `total`_
 +     entry #total   quanto era stato consegnato quando lo stream è stato interrotto
 
-@ 0 2 0 06f69d704bd490ce1aae212cede11c00
-+       Sulla JVM è `java.lang.foreign.MemorySegment`. Su Scala.js e Scala Native non esiste un tipo
-+       simile, e non ha valori.
-
-@ 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5
+% 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5
 
 @ 0 1 0 1e41e63f1f5da1b2110f380520d96945
 +   entry .Source   una sorgente di stream rimaterializzabile: ogni pull conia un endpoint nuovo ed esclusivo sullo stesso contenuto
@@ -166,6 +168,9 @@ jiku 2 language
 % 0 1 0 1b1d71d63ed431761c1ef04ec38c40f7
 
 % 1 1 0 0c7bb8203f27cdb71d7e34b3713428af
+
+@ 2 0 0 0c7bb8203f27cdb71d7e34b3713428af
++     entry .apply   `Stream.Source(expression)`: una sorgente in cui ogni pull valuta l'espressione per un nuovo stream
 
 @ 0 2 0 0901233f44361c160bcf551b7f99bd9e
 +     entry #apply   un nuovo stream sul contenuto, che solleva `Truncation.Error` se viene interrotto

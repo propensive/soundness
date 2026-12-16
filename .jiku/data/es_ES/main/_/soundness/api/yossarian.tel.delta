@@ -164,8 +164,16 @@ jiku 2 language
 
 % 1 1 0 12237f4000f133ee01b1199cd4f87f4d
 
+@ 2 0 0 0f71597c1b0bc6cb112bae74ffdfb433
++       No es para uso directo como prefijo: `Screen` se exporta desde aquí al paquete `yossarian`
++       y `Style` al compañero de `Pty`, y las extensiones de estilo (`bold`, `foreground`, …) se
++       aplican a cualquier `Pty.Style` sin necesidad de importarlas.
+
 @ 0 4 0 0f98014be0876d3919feca4ecfc7ed64
 +   entry .Style   el aspecto de una celda, como un `Long` opaco; véase `yossarian.Pty.Style`
+
+@ 2 0 0 150d0bf3d72a1b7d09e8df0718b33706
++         El tipo opaco `Style = Long`. Su página bajo `Pty` tiene la descripción completa; sus miembros, que codifican y decodifican los bits, están aquí.
 
 @ 0 3 0 008f6b950b7a7bdd02c262af0362158c
 +     entry .apply   el estilo por defecto: blanco sobre negro, con ambos colores marcados como los valores por defecto

@@ -365,6 +365,12 @@ jiku 2 language
 @ 0 1 0 1ce833d8cc1060490ccbe2b4af9b01be
 + entry .internal   tipe opaque `Glyph`, `Face.Weight` dan `Face.Stretch`, serta makro di balik `Font(…)`
 
+@ 2 0 0 0f71597c1b0bc6cb112bae74ffdfb433
++       Bukan untuk digunakan secara langsung. `Glyph`, `Weight`, dan `Stretch` dideklarasikan di sini
++       sebagai tipe opaque, beserta objek pendampingnya; `Glyph` diekspor ke paket `phoenicia`, sedangkan
++       `Weight` dan `Stretch` ke `Face`, tempat halaman-halamannya berada. Objek ini ada agar tipe-tipe
++       opaque dan makro `Font` memiliki rumah yang stabil.
+
 @ 0 5 0 175b707fd5ded07a18a35fcac2b68dc5
 +   entry .Glyph   glif dari satu fon; lihat `phoenicia.Glyph`
 
@@ -372,6 +378,9 @@ jiku 2 language
 +         Objek pendamping tipe opaque `Glyph`, diekspor bersamanya ke paket `phoenicia`.
 +     entry .apply   `Glyph(font, id)`: membungkus id glif sebagai glif dari fon itu
 +   entry .Weight   ketebalan pada skala 1–1000; lihat `phoenicia.Face.Weight`
+
+@ 2 0 0 1c05809df1d8469e176592e907692c8b
++         Objek pendamping tipe opaque `Weight`, diekspor bersamanya ke `Face`.
 
 @ 0 21 0 165d589fb97d785d0cb6e5f1a72f3436
 +     entry .apply   ketebalan dari sebuah bilangan bulat, dibatasi pada 1–1000
@@ -394,6 +403,9 @@ jiku 2 language
 +     entry .to   `lower to upper`: rentang inklusif di antara dua ketebalan
 +     entry .range   rentang yang hanya berisi ketebalan ini
 +   entry .Stretch   lebar sebagai persentase; lihat `phoenicia.Face.Stretch`
+
+@ 2 0 0 1d548706fc494f8c04027b956ff7bc7b
++         Objek pendamping tipe opaque `Stretch`, diekspor bersamanya ke `Face`.
 
 @ 0 2 0 1f0f7a9162284d2a1fd7614543d5307a
 +     entry .apply   lebar dari sebuah persentase, dibatasi pada 50–200

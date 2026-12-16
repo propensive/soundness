@@ -5,6 +5,59 @@ jiku 2 language
 +         `Snapshot[medium, operand]` 就是作为内联特质的这套协议：它的主体被复制进每个解析器，并替换 `operand`，因此 `Snapshot[Data, Byte]` 给出一个 `byte[]` 字段，`Snapshot[Text, Char]` 给出一个 `char[]` 字段，这是普通特质无法表达的特化。
 +         解析器就是接收者（`this` 是解析器），它不需要语言标志，游标作为中性的 `AnyRef`（`cursor0`）保存，并带有独占视图访问器，因此池化的解析器可以在每次重置时重新指向它。
 
+@ 0 4 0 1372c0b88850a2ca122d116f822d1d78
++   entry #skip   消耗 `lend` 刚刚展示的若干元素，并保持行号和列号正确
++       绝不超过 `lend` 所展示的数量，也绝不引发重新填充，因此可以用它消耗活动流上消息的最后一个元素。
++       这是取走对借出区域的扫描已处理部分的安全方式。
+
+@ 0 1 0 1ac752278bd32b61170011d7fd666351
++ entry .Offheap   字节位于内存中并就地读取的 `Expanse`：内存映射文件，或堆上的字节
+
+@ 0 19 0 11e9cadec8a5547a099cb621780b1799
++       整数可以在任意偏移量处以小端序加载，无需复制；`slice` 是同一块内存的较窄视图。
++       堆外视图属于某个作用域（文件在一个代码块的期间内被映射），因此它以被跟踪的 `Offheap^` 形式借出，不会从已不再映射的内存中加载任何内容。
++       `Offheap(data)` 是覆盖已在堆上的字节的视图。
++   entry #u8   某个偏移量处的无符号字节，作为 `Int`
++   entry #u16   某个偏移量处的无符号 16 位整数，作为 `Int`
++   entry #u32   某个偏移量处的无符号 32 位整数，作为 `Long`
++   entry #u64   某个偏移量处的 64 位整数，作为 `Long`
++   entry #i32   某个偏移量处的 32 位，作为有符号 `Int`
++   entry #memory   内存本身，以平台自身用于它的类型给出；如果视图无法给出，则为 `Unset`
++       在 JVM 上该类型是 `java.lang.foreign.MemorySegment`，映射文件会给出它；在 Scala.js 和 Scala Native 上没有这样的类型，每个视图都给出 `Unset`。
++       它供那些要在内存上运行平台指令的代码使用，正如 [SIMD 循环](../modules/simd.md)那样。
++       它在视图有效期间一直有效，除非视图是 `Holding`，否则它是只读的。
++   entry #slice   内存一部分的视图，共享该内存及其生命周期
++   entry #same   某个偏移量处的字节是否与某个 `Data` 的字节相同，就地比较
++   entry #compare   某些字节相对于某个 `Data` 的顺序，就地比较，真前缀排在前面
+
+@ 0 5 0 1e11750bfe1c9bba0966577b4e4973af
++ entry .unpack   在某个偏移量处从 `Data` 或 `Expanse` 读取一条固定布局的记录
++     `data.unpack[T](offset)` 一次性检查整条记录是否都在，不在则抛出 `Structural.Error`，然后加载它。
++     `data.unpack[T](offset, count)` 将由 `count` 条记录组成的重复段读取为数组。
++     在 `Expanse`（如映射内存的 `Offheap`）上，偏移量是 `Long`，并且只读取记录自身的字节。
+
+@ 0 1 0 167dfbbeabec2e8e013d8390bb3a5d78
++ entry .Segment   平台自身用于不必位于堆上的内存的类型，由 `Offheap#memory` 给出
+
+@ 0 2 0 06f69d704bd490ce1aae212cede11c00
++       在 JVM 上它是 `java.lang.foreign.MemorySegment`。
++       在 Scala.js 和 Scala Native 上没有这样的类型，它也没有值。
+
+@ 0 1 0 1e5a451d5db60c600b8cd71a4380af13
++ entry .Holding   可以就地修改的 `Offheap`：在偏移量处存储，并可扩大
+
+% 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5
+
+@ 0 1 0 06b3ac7c0361c22316a1a93ef7fcbe54
++ entry .Viewable   其字节可以在一个代码块的期间内作为 `Offheap` 借出的值的类型类
+
+@ 0 8 0 0eb7dce539e8365c1a298515ac9c5c86
++       路径是 `Viewable` 的，其文件在该代码块期间被映射；已在堆上的镜像和已在手头的堆外视图也是。
++       就地读取的格式可以同样从其中任何一种打开。
++   entry #view   将该值的字节作为 `Offheap` 借出
++   entry #hold   将该值的字节作为 `Holding` 借出以供修改，如果不能修改则以 `otherwise` 作答
++       文件在排他锁下为写入而映射，手头的 holding 按原样借出；不可变的字节，就像任何没有另行声明的东西一样，以 `otherwise` 作答。
+
 @ 0 3 0 1a8021e5b5ee267a089d6ff7450b62d9
 +   entry #rebuild   与 `hold` 相同，另外再借出两个空的 holding，用于代码块在重新生成该值的字节时所保留的内容
 +       在文件旁边，这两者是文件，在代码块结束时被删除；对于其他任何东西，
@@ -34,3 +87,29 @@ jiku 2 language
 +       默认返回 `0`。
 +       能够保留超出一次 step 的未交付输出的 duct（解压器）必须覆盖它：第一个 `0` 被视为流的结束。
 +   entry #close   在管道用完 duct 之后释放其资源
+
+@ 0 25 0 1aea0562029e87760d5ec4b865c68ce6
++   entry .over   受信任的构造器：在一块存储上借出一个区域，其范围被限制在存储的真实范围内
++       `Region.over[medium, result](storage, offset, limit)(lambda)`，需要该介质的 `Addressable`：区域绑定到一个稳定的名称，lambda 接收它及其带品牌的区间，即被限制在存储之内的 `offset until limit`，因此全函数性的不变式由构造本身确立。
++   entry .spanning   在一个可读取的基本类型数组的整体上借出一个区域
++       供持有数组而非流或游标的使用者使用，正如作用于 `Data` 或数字数组的 SIMD 循环那样。
++       lambda 返回之后，不会保留数组的任何部分。
++   entry .apply   带品牌序数处的元素：全函数，没有边界检查
++   entry .visit   按顺序对一个区间中的每个带品牌序数运行一个 lambda
++   entry .visit8   每次对八个连续序数运行一个 lambda，并用第二个 lambda 处理尾部
++       这是展开的热循环对派生索引问题的回答：`+1`..`+7` 的算术在这里一次证明，用户代码只会看到带品牌的序数。
++   entry .materialize   从一个区间复制出的介质新值
++   entry .cloneTo   把一个区间复制到该介质 `Target` 类型的构建器中
++   entry .transfer   复制一个区间中能放入石板空间的部分，返回数量
++   entry .unsafeRaw   原始存储，位于 `Unsafe` 之后，供索引算术超出组合子能力的内核使用
++       压缩器的反向引用之类：调用者重新承担边界的责任。
++   entry .borrow   借出字节区域的原始数组以及区间的偏移和长度，供 `(array, offset, length)` 形式的 API 使用
++       `Region[Data]` 上的扩展方法：`OutputStream.write`、`ByteBuffer.wrap`、`Deflater.setInput` 和摘要的 `update` 接收的三元组由构造保证在范围内，因此不需要 `Unsafe`；数组只在调用期间可见，调用既不能保留它，也不能在三元组之外索引。
+
+@ 0 6 0 054688019592ce8719d45e42302b7f4c
++   entry .over   在独占存储上借出一个石板，其范围被限制在存储的真实范围内
++   entry .spanning   在一个独占的基本类型数组的整体上借出一个石板
++   entry .update   在带品牌的序数处写入一个元素
++   entry .visit   按顺序对一个区间中的每个带品牌序数运行一个 lambda
++   entry .unsafeRaw   原始的独占存储，位于 `Unsafe` 之后
++   entry .borrow   独占地借出字节石板的原始数组以及空间的偏移和长度

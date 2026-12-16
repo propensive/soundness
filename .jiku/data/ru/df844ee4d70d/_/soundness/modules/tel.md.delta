@@ -1,5 +1,10 @@
 jiku 2 language
 
+@ 0 3 0 1f5dc21dcf9db9d8047409ba28111139
++ Образ в памяти и представление `Offheap`, которое уже под рукой, например то, которое
++ предоставляет на время [наблюдатель](filesystem.md#publishing-versions), открываются
++ так же: `image.open[Ratel]()` и `view.open[Ratel]()`.
+
 @ 0 12 0 06c3b48d74737d8c1e10f7e01add72b7
 + column  Метод
 + column  Читает

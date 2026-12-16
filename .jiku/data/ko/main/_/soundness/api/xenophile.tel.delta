@@ -479,6 +479,9 @@ jiku 2 language
 +     refer xenophile.Facade
 +     entry .materialize   탐색에 대한 정적 JVM 호출을 내보내며, 요청된 결과 타입으로 캐스트함
 
+@ 2 0 0 1ca46843c12329fd0e6a89556e24e1ff
++   entry .Facade   `Facade` 뒤에 있는 매크로 엔진
+
 @ 0 10 0 1822d52cd15d92fa0574b3e593bd886d
 +     hidden
 +     detail

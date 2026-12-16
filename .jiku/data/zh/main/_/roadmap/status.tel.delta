@@ -1,0 +1,79 @@
+jiku 2 language
+
+@ 0 2 0 02a73ed7d81564011b9f0f48f6de03b7
++   baseline  19 个文件使用排序的标准库集合（2026-12-15，此时判定标准把 TrieMap 交给了 core-9；算上它，2026-12-15 为 22 个，2026-12-06 为 32 个，2026-10-21 为 31 个，2026-09-25 为 32 个，2026-08-01 为 16 个）
++   criterion  git grep -lE 'TreeMap|TreeSet|SortedMap|SortedSet' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
+
+@ 0 6 0 1f76064c6d88b3f817124db741ab67b5
++   needs core-7
++   needs core-8
++   needs core-9
++   needs core-10
++   baseline  193 个文件导入 scala.collection，51 个提到 java.util 集合（2026-12-15，此时 Java 集合被纳入判定标准；仅就 scala.collection 而言，2026-12-06 为 232 个，其中 116 个为可变集合；2026-10-21 为 239 和 115；2026-09-25 为 228 和 106；2026-08-01 为 219 和 170）
++   criterion  在 lib/proscenium 之外，除边界处外，没有文件导入 scala.collection 或提到 java.util 集合：python3 etc/check-escape-count.py --totals 报告的 collectionImport 即边界文件的数量，每个文件都标注了它所服务的外部 API
+
+% 0 1 0 1f7bdcb7f09982a31b66edf4c6de8995
+
+% 1 1 0 18c290c8da87f8b40ddfee5654a93196
+
+% 2 1 0 1dee05daa488a2901aded2c79fabab85
+
+% 3 1 0 19d3fdb7c1d008e505527d3b45f2637b
+
+@ 0 1 0 1bb7ff5607c33013153d5bbf558f3c21
++   baseline  Sequence 是 scala.collection.immutable.Vector 的不透明别名；proscenium 之外有 153 个文件使用 ArrayBuffer、ListBuffer、ArrayList 或 VectorBuilder，34 个提到 Vector（2026-12-15）
+
+@ 0 1 0 104fca99c5fe84ac1225b5975a99e343
++   criterion  Sequence 是 proscenium 自己的松弛基数（relaxed-radix）向量，带有一种可在常数时间内冻结的独占可变形式；git grep -lE 'ArrayBuffer|ListBuffer|ArrayList|VectorBuilder' -- lib | grep -v '^lib/proscenium/' | wc -l 只统计到边界文件
+
+% 2 1 0 0066c2967632ca7d1eb3f8424d3dd912
+
+% 0 1 0 1f7bdcb7f09982a41b66edf4c6de8996
+
+% 1 1 0 1ccbc8eb04272a84160ee8ef40f79e1f
+
+% 2 1 0 13aae2e4d735fdcb1b1cc87d1e194454
+
+% 3 1 0 1bcc7391391d01291d8bd4415a5637c5
+
+@ 0 1 0 0648c452c40616cd04e1ad73eaa0610b
++   baseline  27 个文件使用标准库或 Java 的队列、双端队列、优先队列、位集合、LongMap，或者弱键映射或按身份作键的映射（2026-12-15）
+
+@ 0 1 0 11e3d956b8be60520e25397d327c8ada
++   criterion  proscenium 提供其中每一种；git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l 只统计到边界文件
+
+% 2 1 0 05b5635fcf6c04881b21175dc3583417
+
+% 0 1 0 1f7bdcb7f09982a51b66edf4c6de8997
+
+% 1 1 0 00d5010d2dc65c551e3de3882d460aa8
+
+% 2 1 0 0fa5cfc8e15e32f111adb1949fe00477
+
+% 3 1 0 0112e67539e69c1a05bfe3c06f587a0d
+
+% 1 1 0 188b267cbdfb24a01fa82bcf4cfb6f16
+
+@ 0 1 0 0ddc055a89960e551773f7b658bf5cb9
++   baseline  38 个文件使用 Scala 或 Java 库的并发集合；Registry.Shared、Pool.Shared 和 Register.Shared 是同一个单元的三份副本（2026-12-15）
+
+@ 0 1 0 1b9d9f1cb45f448507c13fe68febf7ef
++   criterion  一个单元一次把任意独占集合借给一个线程，并由通道取代阻塞队列；git grep -lE 'TrieMap|ConcurrentHashMap|ConcurrentLinkedQueue|ConcurrentLinkedDeque|LinkedBlockingQueue|ArrayBlockingQueue|CopyOnWriteArray|ConcurrentSkipList' -- lib | wc -l == 0
+
+% 2 1 0 173dd3c6ab3cb0f808d59f71587c963b
+
+% 0 1 0 054e78db752af505190406de296e6e33
+
+% 1 1 0 048a45851dfecd0a19e736982b993f4a
+
+% 2 1 0 0bfaed6747375ef5027780afb9b78d69
+
+% 3 1 0 18bda052b10a679f16817c8370e46df7
+
+@ 0 1 0 092c901641949fa71199a152ff929153
++   baseline  proscenium 的基准测试涵盖了 Map 和 Set 与标准库对应集合的比较；List、Chain、Sequence、Ledger 和可变集合都没有基准测试（2026-12-15）
+
+@ 0 1 0 11273760a4cec417139c8401ae2f5693
++   criterion  每个 proscenium 集合都针对其使用者所依赖的每项操作，与它所取代的标准库或 Java 集合进行基准测试比较，并随每次提交记录结果，且没有一项的变慢超出运行本身的噪声
+
+% 2 1 0 00ff16ca3d37a1450c0f912817ac9e89

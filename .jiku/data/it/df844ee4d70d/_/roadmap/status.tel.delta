@@ -1,10 +1,23 @@
 jiku 2 language
 
-% 0 6 0 011cb9d96dde30840906980f62b02235
+@ 0 6 0 011cb9d96dde30840906980f62b02235
++ # Il registro delle voci della roadmap. Un record `item` per voce, attraverso i nove temi in
++ # doc/roadmap/. Le pagine pubblicate dicono a che cosa serve ciascun tema e che cosa viene dopo;
++ # questo file fa testo per il criterio di ogni voce, il suo punto di partenza misurato e il suo
++ # stato, e conserva i record delle voci concluse, che le pagine non elencano più.
++ # Il ragionamento e le misure alla base delle voci, come erano il 2026-10-21, si trovano in
++ # etc/roadmap/ (`<theme>-notes.md` e `modularity-audit.md`). Ultima revisione: 2026-12-06.
 
-% 0 3 0 0b95b05f612ee16c07a94a591942aea3
+@ 0 3 0 0b95b05f612ee16c07a94a591942aea3
++ # Campi:
++ #   id         l'identificatore permanente della voce (mai riutilizzato)
++ #   track      la pagina del tema a cui appartiene la voce (senza .md)
 
-% 0 4 0 0fa7c09da3f859ad1a3a9347480efca8
+@ 0 4 0 0fa7c09da3f859ad1a3a9347480efca8
++ #   needs      dipendenza stretta, all'interno dello stesso tema o tra temi (ripetuto)
++ #   baseline   punto di partenza misurato, con la data della misura
++ #   criterion  il comando o il fatto osservabile che chiude la voce
++ #   done       la pull request di chiusura e la data; presente solo quando status è done
 
 @ 0 1 0 059f41865fc4196e08c1a9a591a1f9db
 +   baseline  32 file usano collezioni ordinate della libreria standard (2026-12-06; 31 il 2026-10-21; 32 il 2026-09-25; 16 il 2026-08-01)
@@ -26,7 +39,9 @@ jiku 2 language
 +   baseline  62 occorrenze del tag [by-name-capture] (2026-12-06; 61 vie di fuga il 2026-10-21; ~46 sigilli di thunk puri il 2026-10-07)
 +   criterion  rep/byname-capture compila con la release fissata e non resta alcun tag [by-name-capture]
 
-% 0 2 0 0c040f229b992e561d771bfd59e1cad5
+@ 0 2 0 0c040f229b992e561d771bfd59e1cad5
++   status done
++   done  #2568 (2026-11-28), che ha spostato la build sulla linea principale di Scala; la valutazione è stata superata dallo spostamento, e rep/STATUS.md non ha ricevuto alcuna colonna 3.10
 
 @ 0 1 0 06ee319e3e4aeee80d45c8b54255e182
 +   criterion  doc/standards/capabilities.md esiste, definisce ogni tag che il censimento riconosce, e le sezioni di ricetta di rep/DECISIONS.md vi rimandano

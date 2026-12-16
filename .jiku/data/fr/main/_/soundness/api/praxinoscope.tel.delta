@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 5 0 0b7770b9fb84a2ae0ff0371e16b059e2
++   detail
++       Pas destiné à un usage direct : les givens `Quotable` qui permettent à la macro `r"…"` de
++       kaleidoscope d'insérer par splice un `Motif` (sous forme d'appel à `Motif.staged`), un
++       `Motif.Program`, chaque `Motif.Program.Op` et chaque `Motif.Node.Anchor` dans l'extracteur
++       qu'elle émet, et `matcher`, qui compile un programme par construction des sous-ensembles
++       en le `Fsa` qu'utilise un littéral sans capture.
+
+@ 0 4 0 18f83ef134293a970d28ff1baac0d141
++   entry .anchor
++     info
++         `Motif.Node.Anchor is Quotable`
++   entry .op
++     info
++         `Program.Op is Quotable`
++   entry .program
++     info
++         `Program is Quotable` : les opérations sous forme de littéral de tableau
++   entry .motif
++     info
++         `Motif is Quotable` : un appel `Motif.staged(pattern, captures, program)`, mis en cache
++         par motif

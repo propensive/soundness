@@ -1,11 +1,25 @@
 jiku 2 language
 
+@ 0 6 0 005118516223a713083934f4e4619d25
++     Una `String` si converte implicitamente dove ci si aspetta un `Text` (`Text.conversion`), e
++     `tt` e `s` convertono esplicitamente. Il suo compagno fornisce `+` con `Text` e con
++     `String`, `*` per un `Int`, il testo vuoto come `Zeroic`, le typeclass delle collezioni
++     (`Traversable by Char`, `Reshapable`, `Inclusive`, `Reversible`), l'uguaglianza con sé
++     stesso e con `String`, e un `Typeable` perché `case text: Text` corrisponda a una
++     `String`. Sono tutti nell'ambito implicito; nessuno richiede un import.
+
 @ 2 0 0 12a1df3a7eee71681fd3e5fc1aa661dd
-+ entry .Builder   a mutable accumulator which builds a textual value from appended pieces
++ entry .Builder   un accumulatore mutabile che costruisce un valore testuale a partire dai pezzi aggiunti
 
 @ 0 1 0 1b9ba37c66e5719313430a47e684ef95
 
-% 2 2 0 1233d457701f96330d826826c55c5c83
+@ 0 6 0 1161a3c4efaade530f1af83de383b353
++       `Builder[textual]` è la classe astratta dietro `TextBuilder`, e dietro `Ascii.Builder`,
++       `Writing.Builder` di Gossamer e i builder di altri tipi testuali, ciascuno ottenuto dal
++       suo `Textual#builder`. I pezzi si aggiungono con `#append` (un valore del tipo, o un
++       singolo `Char`), e il risultato si legge con `#apply`. `build` di Gossamer esegue un
++       blocco in cui `append` e `appendln` a livello di package scrivono nel builder come
++       valore contestuale.
 
 @ 5 0 0 1c28ca006309df2414a8aa824f520bda
 +       val builder = TextBuilder()
@@ -16,18 +30,41 @@ jiku 2 language
 @ 0 4 0 0984b09bf3af63fb1038370eb986b64b
 
 @ 3 0 0 1685ef40cb6c19a30346e0097cf8032b
-+       A builder is mutable state and is not safe to share between threads; for text, prefer
-+       `Text.build`, which scopes one to a block.
++       Un builder è stato mutabile e non è sicuro condividerlo tra thread; per il testo è preferibile
++       `Text.build`, che ne limita uno a un blocco.
 
 @ 0 2 0 1705c730f54a173a17c6809faa84144d
 
-% 0 1 0 0bcb8cc5e3ac9c4705e0b1ba694b1b1d
-
-% 0 1 0 032bbcdd97c5b6fe1973fc45e8b24f21
-
 @ 2 0 0 1b744b3cf878ed82168ac518b4de1e50
-+ entry .TextBuilder   the `Builder` for `Text`, over a `StringBuilder`
++ entry .TextBuilder   il `Builder` per `Text`, su uno `StringBuilder`
 
 @ 0 1 0 00eef8e649f60e140618cb5a066eced1
 
-% 0 5 0 11f40bf655cd88561068909eb533ec9e
+@ 0 5 0 11f40bf655cd88561068909eb533ec9e
++       `TextBuilder(size)` riserva inizialmente spazio per `size` caratteri, e `TextBuilder()`
++       per 16. `Textual.text.builder` di Gossamer ne restituisce uno, e `Text.build` ne limita
++       uno a un blocco.
++   entry #put   aggiunge un carattere
++   entry #length   il numero di caratteri aggiunti finora
+
+@ 0 20 0 1a8698e11db2d603002190f1b9dbbab6
++         Il tipo opaco `Text <: Matchable & caps.Pure`, una `String` a runtime. Il suo compagno
++         contiene le istanze che ne fanno un tipo di testo di prima classe.
++     entry .apply   crea `Text` da una `String`, da un array di caratteri o da un array di byte ASCII
++         I byte sono decodificati come US-ASCII; per un altro charset si usa un decoder.
++     entry .s   il `Text` come `String`: `text.s`
++     entry .zeroic   il testo vuoto come zero di `Text`
++     entry .concatenable   `text+text`, che concatena due `Text`
++     entry .addableString   `text+string`, che aggiunge una `String` in coda a un `Text`
++     entry .multiplicable   `text*n`, che ripete un `Text` `n` volte; un conteggio negativo dà il testo vuoto
++     entry .fromString   permette a un metodo `@main` di ricevere parametri `Text` dalla riga di comando
++     entry .traversable   attraversa un `Text` come i suoi `Char`
++     entry .reshapable   ricostruisce un `Text` da un attraversamento di `Char`
++     entry .inclusive   se un `Text` contiene un `Char`
++     entry .convertible   raccoglie qualsiasi attraversamento di `Char` in un `Text`
++     entry .reversible   inverte un `Text`, mantenendo intatte le coppie surrogate
++     entry .conversion   converte una `String` in `Text` ovunque ci si aspetti un `Text`
++     entry .canEqual   permette `==` tra due `Text` con l'uguaglianza stretta
++     entry .canEqual2   permette `==` tra una `String` e un `Text` con l'uguaglianza stretta
++     entry .canEqual3   permette `==` tra un `Text` e una `String` con l'uguaglianza stretta
++     entry .typeable   permette a un pattern `case text: Text` di corrispondere a qualsiasi `String`
