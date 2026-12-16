@@ -85,6 +85,23 @@ object Mathml:
 
       honeycomb.Html.Element.foreign(node.label, honeycomb.Attributes(node.attributes*), children*)
 
+  // What a node is, all the way down: its label, its attributes as they were written, and its
+  // text or its children. Two nodes of one shape are the same node, whichever element's class
+  // each is an instance of; a node is compared through it, since a `Mathml` is an open trait
+  // with no fields of its own to derive an instance from.
+  private[archimedes] case class Shape
+    ( label:      Text,
+      attributes: List[(Text, Text)],
+      text:       Optional[Text],
+      contents:   List[Shape] )
+  derives Discernible
+
+  private[archimedes] def shape(node: Mathml): Shape =
+    Shape(node.label, node.attributes, node.text, node.contents.map(shape(_)))
+
+  given discernible: [mathml <: Mathml] => mathml is Discernible =
+    Discernible.by[mathml](node => shape(node))
+
   def atom(math: Math): Mathml = math.contents match
     case List(node) => node
     case nodes      => Mrow(nodes)
@@ -535,7 +552,7 @@ object Mathml:
       case t"inline" => Some(Inline)
       case _         => None
 
-  enum Display:
+  enum Display derives Discernible:
     import anticipation.*
     import gossamer.*
     import prepositional.*

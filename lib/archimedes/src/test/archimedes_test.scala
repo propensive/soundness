@@ -94,6 +94,14 @@ object Tests extends Suite("mathml", m"Archimedes tests"):
         nested.in[Xml].show.read[Math].in[Xml].show
       .assert(_ == nested.in[Xml].show)
 
+      test(m"A document read back is the document which was written"):
+        nested.in[Xml].show.read[Math] == nested
+      .assert(_ == true)
+
+      test(m"Documents which differ in a nested node are different documents"):
+        Math(Msup(Mi(t"x"), Mn(t"2"))) == Math(Msup(Mi(t"x"), Mn(t"3")))
+      .assert(_ == false)
+
       test(m"Preserve unknown attributes on round-trip"):
         stretchy.in[Xml].show.read[Math].in[Xml].show
       .assert(_ == stretchy.in[Xml].show)
