@@ -1,0 +1,34 @@
+jiku 2 language
+
+% 0 1 0 042c87c90d225ea30a24d7b1c3bf3487
+
+@ 0 1 0 1107dcdde839399c0a9e7351ddf43759
++ Wird ausgelöst, wenn ein `Locale` aus einem Text dekodiert wird, der eine Sprache nennt, die es
++ nicht sein darf.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Ursache
+
+@ 0 5 0 112d9c27cd98ef8b0da84c05cf705f77
++ Ein `Locale` wird als eine der Sprachen in seinem Typ dekodiert: `t"fr".as[Locale[en & fr]]` ist
++ Englisch oder Französisch. Nur die Sprache des Texts wird gelesen, in beliebiger Groß- und
++ Kleinschreibung, sodass `fr`, `FR` und `fr-CA` alle Französisch sind. Ein Code, der keine der
++ Sprachen im Typ ist, ist dieser Fehler. Die Meldung lautet
++ `the language $code is not one of the supported languages: $supported` und nennt den Code, der
++ gelesen wurde, sowie die Codes der Sprachen im Typ.
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Behebung
+
+@ 0 4 0 07e5b0f7bc6604cb028b20d9d5fab832
++ Der Text kommt meist von außerhalb des Programms, aus einem Header oder einer Einstellung, daher
++ wird der Fehler dort behandelt, wo das Locale dekodiert wird:
++ `safely(text.as[Locale[en & fr]]).or(Locale(en))` liest eine Sprache, die nicht unterstützt wird,
++ als Englisch. Um die Sprache zu unterstützen, wird sie zum Typ hinzugefügt, und jeder `Polyglot`,
++ den das Locale liest, erhält eine Übersetzung in dieser Sprache.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Siehe auch
+
+@ 0 1 0 017b0721b949064b068eafae4658b848
++ - Quelle: `lib/cosmopolite/src/core/cosmopolite.Locale.scala`

@@ -1,0 +1,27 @@
+jiku 2 language
+
+@ 0 2 0 0993a22e886cede817779395d8fd88de
++ Her şey `soundness` paketinden gelir. Diller adlarıyla içe aktarılır ve son içe aktarma örneklerin
++ sonuçlarını yazdırmasını sağlar:
+
+% 0 1 0 009d02877e2180e10467193e7cb71082
+
+@ 0 5 0 19998646a8211fa706cdc0cfeb396fa8
++ Her dil bir çeviriyi saran bir değerdir ve iki harfli koduyla adlandırılır: IANA dil etiketleri
++ kayıt defterinde böyle bir kodu olan her dil için `en`, `fr`, `de` ve benzeri. Her birinin bir
++ `code` değeri ve İngilizce bir `name` adı vardır. Diller `languages` içindedir ve adlarıyla içe
++ aktarılır, çünkü kodların birçoğu başka yerlerde kullanılan sözcüklerdir: İzlandaca `is` kodudur ve
++ başka bir adla içe aktarılır, `import languages.is as icelandic`.
+
+@ 0 1 0 1565409fafae553a0895b25a0f9b426b
++ Çeviriler `|` ile birleştirilir ve tür neyin sağlandığını kaydeder:
+
+@ 0 6 0 007095e9f914ef201c78d697bae51303
++ Kullanıcının dili genellikle çalışma zamanında, bir HTTP başlığından, bir
++ [ortam değişkeninden](environment.md) ya da bir ayardan gelir. Bir dil kodu, hangileri olursa olsun
++ programın desteklediği dillerin bir `Locale` değerine [çözülür](decoding.md#decoding-a-value).
++ `fr-CA` gibi bir etiketin yalnızca dili okunur. Bunlardan hiçbirini adlandırmayan bir kod bir
++ hatadır: desteklenenleri adlandıran bir `Locale.Error`; böylece başka bir dilin okurunun ne
++ göreceğini program seçer:
+
+% 0 1 0 0e23c97a88a8b77b0507ddf7488d0f4e

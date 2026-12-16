@@ -9,6 +9,8 @@ compile
 alternative In French
   highlight Locale(fr)  the one place a language is named
   code
+      import languages.{en, fr}
+
       val greeting: Polyglot[Text, en & fr] = en(t"Hello") | fr(t"Bonjour")
       val parting: Polyglot[Text, en & fr] = en(t"Farewell") | fr(t"Adieu")
 
@@ -20,6 +22,8 @@ alternative In French
 alternative In English
   highlight Locale(en)  the one place a language is named
   code
+      import languages.{en, fr}
+
       val greeting: Polyglot[Text, en & fr] = en(t"Hello") | fr(t"Bonjour")
       val parting: Polyglot[Text, en & fr] = en(t"Farewell") | fr(t"Adieu")
 

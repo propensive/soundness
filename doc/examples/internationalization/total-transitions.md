@@ -10,11 +10,15 @@ frame
   label English alone
   errors show
   code
+      import languages.{en, fr}
+
       val greeting: Polyglot[Text, en & fr] = en(t"Hello")
 frame
   label English and French
   highlight fr(t"Bonjour")  the French, which the type requires
   code
+      import languages.{en, fr}
+
       val greeting: Polyglot[Text, en & fr] = en(t"Hello") | fr(t"Bonjour")
 ##
 ```

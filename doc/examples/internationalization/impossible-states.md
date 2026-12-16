@@ -10,6 +10,8 @@ frame
   label Where the locale may be German
   errors show
   code
+      import languages.{de, en, fr}
+
       val greeting: Polyglot[Text, en & fr] = en(t"Hello") | fr(t"Bonjour")
 
       def welcome(using Locale[en & de]): Text = greeting()
@@ -17,6 +19,8 @@ frame
   label A German locale, where it must be English or French
   errors show
   code
+      import languages.{de, en, fr}
+
       val greeting: Polyglot[Text, en & fr] = en(t"Hello") | fr(t"Bonjour")
 
       def welcome(using Locale[en & fr]): Text = greeting()
@@ -26,6 +30,8 @@ frame
   label Where it is English or French
   highlight Locale[en..fr]  the languages the greeting has
   code
+      import languages.{en, fr}
+
       val greeting: Polyglot[Text, en & fr] = en(t"Hello") | fr(t"Bonjour")
 
       def welcome(using Locale[en & fr]): Text = greeting()

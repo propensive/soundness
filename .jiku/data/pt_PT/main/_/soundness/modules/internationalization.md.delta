@@ -1,0 +1,13 @@
+jiku 2 language
+
+% 0 2 0 080a6a62dbea0e4b1a7b6640bffd7b66
+
+% 0 5 0 1ede56fcab369e250333775df68a99c4
+
+@ 0 6 0 01a78a21314dd9601d16276a2c807343
++ O idioma do utilizador costuma chegar em tempo de execução, de um cabeçalho HTTP, de uma [variável de
++ ambiente](environment.md) ou de uma configuração. Um código de idioma é
++ [descodificado](decoding.md#decoding-a-value) para um `Locale` dos idiomas que o programa suporta,
++ quaisquer que sejam. De uma tag como `fr-CA`, só o idioma é lido. Um código que não nomeia nenhum
++ deles é um erro, um `Locale.Error` que nomeia os que são suportados, de modo que o programa escolhe
++ o que um leitor de outro idioma vê:

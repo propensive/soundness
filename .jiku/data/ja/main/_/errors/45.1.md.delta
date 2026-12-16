@@ -1,0 +1,33 @@
+jiku 2 language
+
+% 0 1 0 042c87c90d225ea30a24d7b1c3bf3487
+
+@ 0 1 0 1107dcdde839399c0a9e7351ddf43759
++ `Locale` を、それがなり得ない言語を指すテキストからデコードしたときに発生する。
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 原因
+
+@ 0 5 0 112d9c27cd98ef8b0da84c05cf705f77
++ `Locale` は、その型にある言語のいずれかとしてデコードされる。
++ `t"fr".as[Locale[en & fr]]` は英語かフランス語である。
++ 読まれるのはテキストの言語だけで、大文字か小文字かを問わないので、`fr`、`FR`、
++ `fr-CA` はすべてフランス語である。
++ 型にある言語のどれでもないコードが、このエラーになる。
++ メッセージは `the language $code is not one of the supported languages: $supported` であり、
++ 読まれたコードと、型にある言語のコードを示す。
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## 解決
+
+@ 0 4 0 07e5b0f7bc6604cb028b20d9d5fab832
++ テキストはたいてい、ヘッダーや設定など、プログラムの外から来るので、
++ エラーはロケールをデコードする場所で処理する。
++ `safely(text.as[Locale[en & fr]]).or(Locale(en))` は、サポートされない言語を英語として読む。
++ その言語をサポートするには、それを型に加え、ロケールが読む各 `Polyglot` にその言語の翻訳を与える。
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 関連項目
+
+@ 0 1 0 017b0721b949064b068eafae4658b848
++ - ソース：`lib/cosmopolite/src/core/cosmopolite.Locale.scala`

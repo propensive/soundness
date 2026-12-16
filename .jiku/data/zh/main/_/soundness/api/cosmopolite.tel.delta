@@ -1,5 +1,56 @@
 jiku 2 language
 
+@ 0 7 0 0896aab95af56251055f0ac433530da2
++     _Cosmopolite_ 把程序的翻译放在代码里，把语言集合放在类型里。每种语言——`en`、`fr`、`de`
++     以及其余各种，按名称从 `languages` 导入——都是一个值，它把一条翻译提升为单语言的 `Polyglot`；
++     备选项用 `|` 组合，组合后的类型是所提供语言的交集，因此 `Polyglot[Text, en & fr]`
++     带有英文和法文文本。读取它需要一个它所携带语言的 `Locale`；
++     缺少所需语言的翻译集合会成为编译错误，而不是在选择了该语言的那位用户面前发生运行时回退。
+
+% 0 1 0 08726bd2ae0e5f3e08574bc0ba5db2f9
+
+@ 0 5 0 1c91e3f68e70302a0d8cc6347487158a
++     `Locale` 通常在运行时到来，来自某个头部或某项设置：语言代码会解码为程序所支持的那些语言的
++     `Locale`，而不指明其中任何一种语言的代码则是 `Locale.Error`。
++     `Polyglot` 可以携带任何类型，而不仅是文本——日期格式、货币惯例、整个页面都可以。
+
+@ 0 6 0 1833f882d48d54c80e6f38bc533e5427
++     每种语言还有一个排序顺序，即它的 `Collatable` 实例，遵循 CLDR：波兰语和西班牙语对 Unicode
++     排序规则做了定制（ó 在 o 之后，ñ 在 n 之后），而其他每种语言都使用根表。顶层 given
++     `localeCollation` 把作用域中的 `Locale` 转换为 gossamer 文本比较所用的 `Collation`；它是顶层
++     given，因此需按名称导入（`import soundness.localeCollation`），同时导入用于按排序规则对 `Text`
++     排序的 `soundness.collationComparable`。
+
+% 0 1 0 0ee57cc65a7cec3817e2e6c55500f64a
+
+% 0 1 0 06f964e808b58a5e17c9788e4e53bbff
+
+@ 0 4 0 0bda720f44002ac10261909b85e1a319
++       `Language` 是 `languages` 中每种语言的类型。每种语言都有一个两字母的 `#code`、它的英语名称
++       `#name`，以及一个类型成员 `#Code`，指明代表它的类型（同名的类型），因此 `en.Code` 就是 `en`。
++       把语言应用于一个值，就得到以该语言携带该值的 `Polyglot`：
+
+% 4 1 0 0795c472389380100456f365b157a642
+
+@ 0 4 0 0248aa6009171b1409360113b1adc8dd
++       翻译是以该语言的 `Locale` 为参数的上下文函数，因此计算它的代码——排序、
++       格式化——看到的是该语言的区域设置，无论调用方使用哪种区域设置。新语言是一个继承
++       `Language(code, name)` 并带有 `type Code` 和 `collation` 的对象，
++       旁边还有一个同名的类型来代表它。
+
+@ 0 1 0 0af65d541813abbf1f587386d6b12a18
+
+@ 0 8 0 0ace32adc6e8cf7410738cb43621504b
++   entry #code   该语言的 ISO 639-1 代码，例如 `t"fr"`
++   entry #name   该语言的英语名称，例如 `t"French"`
++   entry #Code   代表该语言的类型，例如 `fr`
++   entry #collation   该语言对文本排序的方式
++   entry #apply   以该语言表示的一条翻译，作为单语言的 `Polyglot`
++       `fr(t"Bonjour")` 是一个 `Polyglot[Text, fr]`。参数在作用域中有该语言的 `Locale` 时求值，
++       因此对文本进行排序或格式化的翻译会以它自己的语言进行。
+
+% 4 1 0 130ddeb72c3221bc0c176785d1989d8a
+
 @ 0 8 0 1c69c359487849b0188aa714f15fd5a7
 +   entry #values   各条翻译，以 `Language` 为键
 +   entry #|   组合两个 polyglot 的翻译
@@ -8,3 +59,88 @@ jiku 2 language
 +       当两者都携带某种语言时，右侧的翻译胜出。
 +   entry #apply   以作用域中 `Locale` 的语言表示的值
 +       需要一个以 polyglot 的语言类型 `L` 为参数的 `Locale[L]`；由于该区域设置指明的是该值所携带的语言之一，读取不会落空。
+
+% 4 1 0 01d6111f70db3f271c9ad03488ee442b
+
+% 0 1 0 16d5a7f9c2a93bf01f241476e93c03c4
+
+@ 0 18 0 006181bf6ccade731e48a8514e41acfa
++   entry .encodable   把区域设置写为其语言的代码，例如 `t"fr"`
++   entry .inspectable   区域设置的调试呈现，形如 `Locale(fr)`
++       采用构造器形式，因此不会与 `.encodable` 写出的裸代码混淆。
++   entry .decodable   从语言代码读取任意一组语言的区域设置
++       解码为任意语言的 `Locale`，每种语言写作 `languages` 中的一个类型，
++       或写作旁边有同名语言的任何类型；这些语言在代码编译时从类型中找出。文本的读取不区分大小写，
++       并忽略任何地区子标签，因此 `t"FR"`、`t"fr-CA"` 和 `t"fr_CA"` 都是法语。
++       不属于这些语言的代码会引发 `Locale.Error`，因此解码需要为它提供一个 `Tactic`。
++   entry .decoder   针对第一种语言和其余语言列表的解码器
++       即 `.decodable` 根据它在类型中找到的语言所构造的东西。不属于其中任何一种语言的代码会作为
++       `Locale.Error` 引发，随后被读取为第一种语言。
++   entry .Error   文本指明的语言不在受支持的语言之中
++       当从语言代码解码 `Locale`，而该代码不是其类型中的任何一种语言时引发。
++       其消息指明该代码以及受支持的代码。
++     entry #code   读到的语言代码
++     entry #supported   该区域设置可以取的各语言的代码
++   entry #language   该区域设置所使用的语言
+
+@ 0 5 0 1e60748e7ac79a17050297587dab66de
++       `pl is Collatable` 提供波兰语文本据以排序的 `Collation`；其主体是代表该语言的类型。
++       这些实例位于 `languages` 中，因此它们在隐式作用域中：波兰语和西班牙语有各自的实例，
++       其他每种语言则使用根排序规则的实例。语言连同它的实例一起构造，而 `localeCollation`
++       给出作用域中 `Locale` 所用语言的排序规则。
+
+@ 0 2 0 031fffee4730c1831b7ee7aacdf748e4
++   entry .apply   由排序规则得到的某种语言的排序顺序
++   entry .root   根排序规则的排序顺序，供没有自己排序顺序的语言使用
+
+@ 0 1 0 0dc3dc28c18259190fa16e67273b9afe
++ entry .languages   每一种拥有两字母代码的语言，各为一个值和一个类型
+
+@ 0 5 0 1708de7b1280edff0287c2891b79e65d
++       在 IANA Language Subtag Registry 中拥有两字母代码的 184 种语言，BCP 47
++       的语言标签即由该注册表构成；注册表标记为已弃用的代码不包括在内。每种语言都是一个值，即带有
++       `code` 和英语 `name` 的 `Language`，同时也是一个同名的类型，在 `Polyglot` 或 `Locale`
++       的类型中代表该语言。
+
+@ 0 3 0 1a98e0823f63a42715258ce985de9569
++       语言按名称导入。许多代码是在别处使用的单词——`is`、`as`、`to`、`or`——因此 `import languages.*`
++       会遮蔽它们，这样的语言要以另一个名称导入：
+
+% 0 4 0 0c767b4667f02d26166ff01270d7e98e
+
+% 0 2 0 1550c938eab3213c15574c1b15a9016e
+
+@ 0 24 0 0c731661f5d5aade08099898201e708e
++       cy.name   // t"Welsh"
++       ```
++   refer cosmopolite.Language
++   entry .collatable   根 Unicode 排序规则，供没有自己排序顺序的语言使用
++   entry .esCollatable   西班牙语排序规则：CLDR 的规则，ñ 是位于 n 与 o 之间的字母
++   entry .plCollatable   波兰语排序规则：CLDR 的规则，九个带变音符号的字母排在其基本字母之后
++   entry .en   英语，代码为 `en` 的语言，以及代表它的类型
++       英语按根 Unicode 排序规则排序，带重音的字母与其基本字母排在一起（`cafe < café < caff`，
++       `año < anzuelo`）。
++   entry .fr   法语，代码为 `fr` 的语言，以及代表它的类型
++       法语按根 Unicode 排序规则排序，次级重音按正向比较（`cote < coté < côte < côté`），与 CLDR 的
++       `fr` 一致；不使用传统法语（现为加拿大法语）的反向重音。
++   entry .de   德语，代码为 `de` 的语言，以及代表它的类型
++       德语按根 Unicode 排序规则排序，其中变音字母与其基本字母仅在次级层面上有区别（`ab < äb`，
++       `äa < ab`），与 CLDR 的标准德语一致；不提供 DIN 电话簿顺序。
++   entry .es   西班牙语，代码为 `es` 的语言，以及代表它的类型
++       西班牙语把 ñ 当作位于 n 与 o 之间的独立字母排序，因此 `ano < anzuelo < año`，Ñ 是 ñ
++       的三级（大小写）变体。
++   entry .pl   波兰语，代码为 `pl` 的语言，以及代表它的类型
++       波兰语把它的九个带变音符号的字母——ą ć ę ł ń ó ś ź ż——当作独立字母排序，
++       每个都排在其基本字母之后，ż 排在 ź 之后（`z < ź < ż`），每个大写字母是其小写字母的三级变体。
+
+% 1 1 0 17275211919cd18600ac2d153b51bd1d
+
+@ 0 7 0 0bf4c95fa82edee61d19d8ae278c2075
++ entry .localeCollation   作用域中 `Locale` 所用语言的 `Collation`，用于对文本排序和比较
++     一个顶层 given，需要一个 `Locale[L]`：它提供该区域设置所持有语言（无论是其中哪一种）的
++     `Collation`，供 gossamer 的文本排序使用，因此 `Text` 上的 `sort`、`<` 和 `minimum`
++     遵循该区域设置的语言。它位于包层级，因为两个伴生对象都无法容纳它——`Collation` 属于 gossamer，
++     语言属于 cosmopolite——所以必须按名称导入，即 `import soundness.localeCollation`，同时导入
++     `soundness.collationComparable`。
+
+% 1 1 0 11a1f079913fba4a09109b1a551dcd6f

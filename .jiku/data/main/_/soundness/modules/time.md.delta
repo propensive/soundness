@@ -31,8 +31,17 @@ jiku 2 release
 @ 0 1 0 1899497867a2ec0a0de1491fbd73026d
 + val weekly = Rrule(2024-Jan-1, Rrule.Frequency.Weekly, count = 4)
 
+@ 1 0 0 095eb669bfc8ca50123212d0144f482b
++   import languages.en
+
 @ 0 1 0 0f0ae6922e39a63b13fc9c1bac1a7066
 +   Rrule(2024-Jan-1, Rrule.Frequency.Yearly, byMonth = List(Nov),
 
+@ 1 0 0 1f8b308c6cb4738311c301e80d78cb4a
++   import languages.fr
+
 @ 0 1 0 10b3a3f91b9d14060c19927bb956beff
 +   Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byDay = List(WeekdayOrdinal(Mon, 3))).show
+
+@ 1 0 0 1110cb7626b1e1270bc6c811075867e6
++   import languages.en

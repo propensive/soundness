@@ -337,6 +337,9 @@ project s soundness
   subdivision 44 clavichord
 
   subdivision 45 cosmopolite
+    error 1 locale
+      symbol Locale.Error
+      source lib/cosmopolite/src/core/cosmopolite.Locale.scala
 
   subdivision 46 geodesy
     error 1 geolocation

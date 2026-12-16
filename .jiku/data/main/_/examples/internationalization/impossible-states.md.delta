@@ -1,12 +1,22 @@
 jiku 2 release
 
+@ 2 0 0 0960c596329e4eb20a0b442aaa85c43a
++       import languages.{de, en, fr}
++
+
 @ 2 0 0 00bab9b42f46e30803deb35abc37e55c
 +   label A German locale, where it must be English or French
 +   errors show
 +   code
++       import languages.{de, en, fr}
++
 +       val greeting: Polyglot[Text, en & fr] = en(t"Hello") | fr(t"Bonjour")
 +
 +       def welcome(using Locale[en & fr]): Text = greeting()
 +
 +       val german: Text = welcome(using Locale(de))
 + frame
+
+@ 2 0 0 0dd4efe38ffea1370ce7e9a046174fe6
++       import languages.{en, fr}
++

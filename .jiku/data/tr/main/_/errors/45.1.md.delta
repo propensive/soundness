@@ -1,0 +1,31 @@
+jiku 2 language
+
+% 0 1 0 042c87c90d225ea30a24d7b1c3bf3487
+
+@ 0 1 0 1107dcdde839399c0a9e7351ddf43759
++ Bir `Locale`, olamayacağı bir dili adlandıran bir metinden çözüldüğünde bildirilir.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Neden
+
+@ 0 5 0 112d9c27cd98ef8b0da84c05cf705f77
++ Bir `Locale`, türündeki dillerden biri olarak çözülür: `t"fr".as[Locale[en & fr]]` İngilizce ya da
++ Fransızcadır. Büyük-küçük harf ayrımı yapılmadan metnin yalnızca dili okunur; bu yüzden `fr`, `FR`
++ ve `fr-CA` hepsi Fransızcadır. Türdeki dillerden hiçbiri olmayan bir kod bu hatadır. İleti
++ `the language $code is not one of the supported languages: $supported` biçimindedir ve okunan kodu
++ ve türdeki dillerin kodlarını adlandırır.
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Çözüm
+
+@ 0 4 0 07e5b0f7bc6604cb028b20d9d5fab832
++ Metin genellikle programın dışından, bir başlıktan ya da bir ayardan gelir; bu yüzden hata, yerel
++ ayarın çözüldüğü yerde ele alınır: `safely(text.as[Locale[en & fr]]).or(Locale(en))` desteklenmeyen
++ bir dili İngilizce olarak okur. Dili desteklemek için onu türe ekleyin ve yerel ayarın okuduğu her
++ `Polyglot` değerine o dilde bir çeviri verin.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Ayrıca bakınız
+
+@ 0 1 0 017b0721b949064b068eafae4658b848
++ - Kaynak: `lib/cosmopolite/src/core/cosmopolite.Locale.scala`

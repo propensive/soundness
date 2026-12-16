@@ -1,0 +1,27 @@
+jiku 2 language
+
+@ 0 2 0 0993a22e886cede817779395d8fd88de
++ Tudo vem do pacote `soundness`. Os idiomas são importados pelo nome, e o último import permite que
++ os exemplos imprimam seus resultados:
+
+% 0 1 0 009d02877e2180e10467193e7cb71082
+
+@ 0 5 0 19998646a8211fa706cdc0cfeb396fa8
++ Cada idioma é um valor que envolve uma tradução, e é nomeado por seu código de duas letras: `en`,
++ `fr`, `de` e assim por diante, para cada idioma que tem um código assim no registro de tags de
++ idioma da IANA. Cada um tem seu `code`, e seu `name` em inglês. Eles ficam em `languages`, e são
++ importados pelo nome, já que muitos dos códigos são palavras usadas em outros lugares: o islandês é
++ `is`, e é importado com outro nome, `import languages.is as icelandic`.
+
+@ 0 1 0 1565409fafae553a0895b25a0f9b426b
++ As traduções são combinadas com `|`, e o tipo registra o que foi fornecido:
+
+@ 0 6 0 007095e9f914ef201c78d697bae51303
++ O idioma do usuário costuma chegar em tempo de execução, de um cabeçalho HTTP, de uma [variável de
++ ambiente](environment.md) ou de uma configuração. Um código de idioma é
++ [decodificado](decoding.md#decoding-a-value) para um `Locale` dos idiomas que o programa suporta,
++ quaisquer que sejam. De uma tag como `fr-CA`, só o idioma é lido. Um código que não nomeia nenhum
++ deles é um erro, um `Locale.Error` que nomeia os que são suportados, de modo que o programa escolhe
++ o que um leitor de outro idioma vê:
+
+% 0 1 0 0e23c97a88a8b77b0507ddf7488d0f4e

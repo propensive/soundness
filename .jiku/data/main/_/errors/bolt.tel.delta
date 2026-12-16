@@ -5,6 +5,11 @@ jiku 2 release
 +       variant 2 launch
 +       variant 3 exit
 
+@ 1 0 0 00b3d8e5cd8050df1adae7a3feac47d8
++     error 1 locale
++       symbol Locale.Error
++       source lib/cosmopolite/src/core/cosmopolite.Locale.scala
+
 @ 0 1 0 1991fe04c81365e7077ff16da6ea04fb
 +       symbol System.Property.Error
 

@@ -15,6 +15,9 @@ jiku 2 release
 @ 0 1 0 1fbc0d4cc0a8a8fd1fdd70268abe5efb
 +       A `Date.Endianness`, one of the four parts `Timestamp.dateShowable`, `Anniversary.showable`
 
+@ 1 0 0 0283863502ed02940996678bd01382a4
++       import languages.en
+
 @ 0 14 0 0604403200cd3d090a4b3cc3fabab99f
 
 @ 0 1 0 09fba0ac4ddbca1700ba0d8caa810fc7
@@ -72,6 +75,9 @@ jiku 2 release
 
 @ 0 1 0 16afd5b5e01cea671412749a8ab10696
 +       Rrule(Timestamp(2024-Jan-1, Clockface(0, 0, 0)), Rrule.Frequency.Daily, byHour = List(9, 17),
+
+@ 7 0 0 1ce3630aa63f6ca71fb5f5913bb56eba
++       import languages.en
 
 @ 0 1 0 0cd8c21642ad865d1c0f678354de1533
 +       Rrule(2024-Jan-1, Rrule.Frequency.Yearly, byMonth = List(Nov), byDay = List(WeekdayOrdinal(Thu, 4))).show

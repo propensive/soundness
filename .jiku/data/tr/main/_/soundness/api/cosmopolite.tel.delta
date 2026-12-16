@@ -1,5 +1,64 @@
 jiku 2 language
 
+@ 0 7 0 0896aab95af56251055f0ac433530da2
++     _Cosmopolite_, bir programın çevirilerini koduna, dil kümesini de türe koyar. Her dil — `en`,
++     `fr`, `de` ve diğerleri, `languages` içinden adıyla içe aktarılır — bir çeviriyi tek dilli bir
++     `Polyglot` değerine yükselten bir değerdir; alternatifler `|` ile birleşir ve birleşik tür,
++     sağlanan dillerin kesişimidir; böylece bir `Polyglot[Text, en & fr]` İngilizce ve Fransızca
++     birer metne sahiptir. Birini okumak, taşıdığı bir dilde bir `Locale` gerektirir; gerekli bir
++     dili eksik olan bir çeviri kümesi de, o dili seçmiş tek kullanıcının önünde bir çalışma zamanı
++     geri dönüşü olmak yerine bir derleme hatasıdır.
+
+% 0 1 0 08726bd2ae0e5f3e08574bc0ba5db2f9
+
+@ 0 5 0 1c91e3f68e70302a0d8cc6347487158a
++     Bir `Locale` genellikle çalışma zamanında, bir başlıktan ya da bir ayardan gelir: bir dil kodu,
++     programın desteklediği diller hangileriyse onların bir `Locale` değerine çözülür ve bunlardan
++     hiçbirini adlandırmayan bir kod bir `Locale.Error` hatasıdır. Bir `Polyglot` yalnızca metin
++     değil, herhangi bir türü taşıyabilir — bir tarih biçimi, bir para birimi uzlaşımı, bütün bir
++     sayfa.
+
+@ 0 6 0 1833f882d48d54c80e6f38bc533e5427
++     Her dilin ayrıca CLDR'yi izleyen bir sıralama düzeni, yani `Collatable` örneği vardır: Lehçe ve
++     İspanyolca Unicode harmanlamasını uyarlar (ó, o'dan sonra; ñ, n'den sonra), diğer bütün diller
++     ise kök tabloyu kullanır. Üst düzey given `localeCollation`, kapsamdaki `Locale` değerini
++     gossamer'ın metin karşılaştırmasının kullandığı `Collation` değerine çevirir; üst düzey bir
++     given olduğundan adıyla içe aktarılır (`import soundness.localeCollation`); `Text` değerlerini
++     bir harmanlamaya göre sıralamak için `soundness.collationComparable` de onunla birlikte içe
++     aktarılır.
+
+% 0 1 0 0ee57cc65a7cec3817e2e6c55500f64a
+
+% 0 1 0 06f964e808b58a5e17c9788e4e53bbff
+
+@ 0 4 0 0bda720f44002ac10261909b85e1a319
++       `Language`, `languages` içindeki her dilin türüdür. Her birinin iki harfli bir `#code` değeri,
++       İngilizce `#name` adı ve onu temsil eden türü (aynı adlı tür) adlandıran bir `#Code` tür üyesi
++       vardır; böylece `en.Code`, `en` olur. Bir dili bir değere uygulamak, o değeri o dilde taşıyan
++       `Polyglot` değerini üretir:
+
+% 4 1 0 0795c472389380100456f365b157a642
+
+@ 0 4 0 0248aa6009171b1409360113b1adc8dd
++       Çeviri, o dilin bir `Locale` değerinin bağlam fonksiyonudur; bu yüzden onu hesaplayan kod —
++       sıralama, biçimlendirme — çağıranın yerel ayarı ne olursa olsun o dilin yerel ayarını görür.
++       Yeni bir dil, bir `type Code` ve bir `collation` ile `Language(code, name)` türünü genişleten
++       bir object'tir; yanında onu temsil eden aynı adlı bir tür bulunur.
+
+@ 0 1 0 0af65d541813abbf1f587386d6b12a18
+
+@ 0 8 0 0ace32adc6e8cf7410738cb43621504b
++   entry #code   dilin `t"fr"` gibi ISO 639-1 kodu
++   entry #name   dilin `t"French"` gibi İngilizce adı
++   entry #Code   bu dili temsil eden, `fr` gibi tür
++   entry #collation   dilin metni nasıl sıraladığı
++   entry #apply   tek dilli bir `Polyglot` olarak bu dilde bir çeviri
++       `fr(t"Bonjour")` bir `Polyglot[Text, fr]` değeridir. Argüman kapsamda bu dilin bir `Locale`
++       değeriyle değerlendirilir; böylece metni sıralayan ya da biçimlendiren bir çeviri bunu kendi
++       dilinde yapar.
+
+% 4 1 0 130ddeb72c3221bc0c176785d1989d8a
+
 @ 0 8 0 1c69c359487849b0188aa714f15fd5a7
 +   entry #values   `Language` ile anahtarlanmış çeviriler
 +   entry #|   iki poliglotun çevirilerini birleştirir
@@ -9,3 +68,97 @@ jiku 2 language
 +   entry #apply   kapsamdaki `Locale` değerinin dilindeki değer
 +       Poliglotun `L` dil türü için bir `Locale[L]` gerektirir; o yerel ayar değerin taşıdığı
 +       dillerden birini adlandırdığından okuma ıskalayamaz.
+
+% 4 1 0 01d6111f70db3f271c9ad03488ee442b
+
+% 0 1 0 16d5a7f9c2a93bf01f241476e93c03c4
+
+@ 0 18 0 006181bf6ccade731e48a8514e41acfa
++   entry .encodable   bir yerel ayarı dilinin `t"fr"` gibi kodu olarak yazar
++   entry .inspectable   bir yerel ayarın `Locale(fr)` biçiminde hata ayıklama görüntüsü
++       Kurucu biçimidir; böylece `.encodable` tarafından yazılan yalın kodla karıştırılmaz.
++   entry .decodable   herhangi bir dil kümesinin bir yerel ayarını bir dil kodundan okur
++       Her biri `languages` içindeki bir tür olarak ya da yanında aynı adlı bir dil bulunan herhangi
++       bir tür olarak yazılan, herhangi bir dil kümesinin bir `Locale` değerine çözülür; diller, kod
++       derlenirken türden bulunur. Metin büyük-küçük harf ayrımı yapılmadan okunur ve bölge alt
++       etiketi yok sayılır; bu nedenle `t"FR"`, `t"fr-CA"` ve `t"fr_CA"` hepsi Fransızcadır. Bu
++       dillerden biri olmayan bir kod bir `Locale.Error` bildirir; dolayısıyla çözme işlemi bunun
++       için bir `Tactic` gerektirir.
++   entry .decoder   bir ilk dil ve diğerlerinin bir listesi için çözücü
++       `.decodable` tarafından, türde bulduğu dillerden üretilen şeydir. Bunlardan hiçbiri olmayan
++       bir kod bir `Locale.Error` olarak bildirilir ve ardından ilk dil olarak okunur.
++   entry .Error   metin, desteklenen dillerden biri olmayan bir dili adlandırıyor
++       Bir `Locale`, türündeki dillerden biri olmayan bir dil kodundan çözüldüğünde bildirilir.
++       İletisi, kodu ve desteklenen kodları adlandırır.
++     entry #code   okunan dil kodu
++     entry #supported   yerel ayarın olabileceği dillerin kodları
++   entry #language   bu yerel ayarın konuştuğu dil
+
+@ 0 5 0 1e60748e7ac79a17050297587dab66de
++       `pl is Collatable`, Lehçe metnin sıralandığı `Collation` değerini sağlar; özne, dili temsil
++       eden türdür. Örnekler `languages` içindedir, böylece örtük kapsamdadırlar: Lehçe ve
++       İspanyolcanın kendi örnekleri vardır, diğer her dil ise kök harmanlamanın örneğini kullanır.
++       Bir dil kendi örneğiyle oluşturulur ve `localeCollation`, kapsamdaki `Locale` değerinin
++       dilinin harmanlamasını verir.
+
+@ 0 2 0 031fffee4730c1831b7ee7aacdf748e4
++   entry .apply   bir harmanlamadan, bir dilin sıralama düzeni
++   entry .root   kendi sıralama düzeni olmayan bir dil için kök harmanlamanın sıralama düzeni
+
+@ 0 1 0 0dc3dc28c18259190fa16e67273b9afe
++ entry .languages   iki harfli bir kodu olan her dil; her biri bir değer ve bir tür
+
+@ 0 5 0 1708de7b1280edff0287c2891b79e65d
++       BCP 47 dil etiketlerinin oluşturulduğu IANA Language Subtag Registry içinde iki harfli bir
++       kodu olan 184 dil; kayıt defterinin kullanımdan kaldırılmış olarak işaretlediği bir kod
++       dışarıda bırakılır. Her biri bir değerdir: `code` değeri ve İngilizce `name` adıyla bir
++       `Language`; ayrıca bir `Polyglot` ya da bir `Locale` türünde dili temsil eden aynı adlı bir
++       türdür.
+
+@ 0 3 0 1a98e0823f63a42715258ce985de9569
++       Bir dil adıyla içe aktarılır. Kodların birçoğu başka yerlerde kullanılan sözcüklerdir — `is`,
++       `as`, `to`, `or` — bu yüzden `import languages.*` onları gizlerdi; böyle bir dil başka bir
++       adla içe aktarılır:
+
+% 0 4 0 0c767b4667f02d26166ff01270d7e98e
+
+% 0 2 0 1550c938eab3213c15574c1b15a9016e
+
+@ 0 24 0 0c731661f5d5aade08099898201e708e
++       cy.name   // t"Welsh"
++       ```
++   refer cosmopolite.Language
++   entry .collatable   kendi sıralama düzeni olmayan bir dil için kök Unicode harmanlaması
++   entry .esCollatable   İspanyolca harmanlama: ñ harfinin n ile o arasında bir harf olduğu CLDR harmanlaması
++   entry .plCollatable   Lehçe harmanlama: dokuz aksanlı harfin temel harflerinden sonra sıralandığı CLDR harmanlaması
++   entry .en   `en` kodlu dil olan İngilizce ve onu temsil eden tür
++       İngilizce, aksanlı harfleri temel harfleriyle birlikte tutan kök Unicode harmanlamasına göre
++       sıralanır (`cafe < café < caff`, `año < anzuelo`).
++   entry .fr   `fr` kodlu dil olan Fransızca ve onu temsil eden tür
++       Fransızca, CLDR'nin `fr` tanımında olduğu gibi ileri yönlü ikincil aksanlarla kök Unicode
++       harmanlamasına göre sıralanır (`cote < coté < côte < côté`); geleneksel, bugün Kanada'da
++       kullanılan Fransızcanın geri yönlü aksanları kullanılmaz.
++   entry .de   `de` kodlu dil olan Almanca ve onu temsil eden tür
++       Almanca, CLDR'nin standart Almancasında olduğu gibi, inceltme işaretli harflerin temel
++       harflerinden yalnızca ikincil düzeyde ayrıldığı kök Unicode harmanlamasına göre sıralanır
++       (`ab < äb`, `äa < ab`); DIN telefon rehberi sıralaması sağlanmaz.
++   entry .es   `es` kodlu dil olan İspanyolca ve onu temsil eden tür
++       İspanyolca, ñ harfini n ile o arasında kendi başına bir harf olarak sıralar, böylece
++       `ano < anzuelo < año` olur; Ñ ise ñ harfinin üçüncül (büyük-küçük harf) bir varyantıdır.
++   entry .pl   `pl` kodlu dil olan Lehçe ve onu temsil eden tür
++       Lehçe dokuz aksanlı harfini — ą ć ę ł ń ó ś ź ż — kendi başına harfler olarak, her birini
++       temel harfinden sonra sıralar; ż, ź'den sonra gelir (`z < ź < ż`) ve her büyük harf küçük
++       harfinin üçüncül bir varyantıdır.
+
+% 1 1 0 17275211919cd18600ac2d153b51bd1d
+
+@ 0 7 0 0bf4c95fa82edee61d19d8ae278c2075
++ entry .localeCollation   metin sıralamak ve karşılaştırmak için kapsamdaki `Locale` dilinin `Collation` değeri
++     Bir `Locale[L]` gerektiren üst düzey bir given: yerel ayarın tuttuğu dilin — dillerinden hangisi
++     olursa olsun — gossamer'ın metin sıralamasının kullandığı `Collation` değerini sağlar; böylece
++     `Text` üzerindeki `sort`, `<` ve `minimum` yerel ayarın dilini izler. Paket düzeyinde durur,
++     çünkü iki eşlik eden nesneden hiçbiri onu tutamaz — `Collation` gossamer'a, diller cosmopolite'e
++     aittir — bu yüzden adıyla, `import soundness.localeCollation` ile,
++     `soundness.collationComparable` ile birlikte içe aktarılmalıdır.
+
+% 1 1 0 11a1f079913fba4a09109b1a551dcd6f
