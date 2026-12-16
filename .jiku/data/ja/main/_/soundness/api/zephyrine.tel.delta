@@ -72,7 +72,83 @@ jiku 2 language
 +       各要素を消費する前にそれが存在するようにし、最後の要素の後は決して補充しないので、ライブなストリーム上のメッセージの最後のバイト（チャンクごとに一バイトずつ届く、WebSocket フレームのマスクとペイロード）に対して安全である。
 +       ストリームが早く終わると `otherwise` を返す。
 
+@ 0 8 0 162fcfb93c2390fe023e9f0faec6a98a
++       たとえば `Json is Positionable by JsonPointer to Json.Ast.Position` である。
++       `Operand` はパスの型で、`Result` は具体的な `Parse.Format.Position` である。
++       統一された `locate` と `locateKey` 拡張メソッドはこれを通してディスパッチされるので、追跡に対応したどのフォーマットも同じ方法で位置の検索を提供する。
++       スコープ内に `parsing.trackPositions` がない状態でパースした値は位置を持たず、どの検索も `Unset` になる。
++   entry #Result   フォーマットが解決する位置の型。`Parse.Format.Position` である
++   entry #locate   パスが指すノードの位置。なければ `Unset`
++   entry #locateKey   パスの最後のセグメントに一致するキーの位置。なければ `Unset`
+
+@ 0 1 0 0e315ac86f4f7fe81c7d349422349973
++   entry .Format   パースするフォーマットの名前と、そのパースエラーが持つ位置と問題の型
+
+% 1 1 0 12fcfec835a9df48119f54c056c89ec6
+
+@ 0 3 0 1e492b79e9131cc817c41ca34a61f406
++         各フォーマットのオブジェクト（jacinta の `Json`、stratiform の `Tel` など）は `Parse.Format` であり、`Position`（ソースのどこか）と `Issue`（何が誤っていたか）の型を名指しする。
++         これにより `Parse.Error` は `the JSON was not valid at line 3, column 7 because …` を統一的に報告できる。
+
+% 0 1 0 052eb116e7e9eb700bee67bba0d6c0fa
+
+@ 0 1 0 1ecaf006a4218fc517c4095324bc80f8
++     entry .Position   ソースのどこでエラーが見つかったか
+
+% 1 1 0 1a010fafe5a79f5c1b6b46211d5e93da
+
+@ 0 12 0 0cf82bf3318e96ba14d080ffd2dab285
++           `describe` は位置を描画する。
++           `offset` と `length` は、どちらも既定では `Unset` で、文字の範囲を与える。
++           `span` は公開のエラー API が提供する統一された `Span` であり、行を追跡する実装者がオーバーライドしない限り、オフセットと長さから作られる。
++       entry #describe   テキストとして描画した位置
++       entry #offset   文字のオフセット。分かっていれば
++       entry #length   影響を受ける範囲の長さ。分かっていれば
++       entry #span   `Span` としての位置
++     entry .Issue   入力の何が誤っていたか
++       entry #describe   メッセージとしての問題
++     entry #name   エラーメッセージに現れるとおりのフォーマットの名前
++     entry #Position   フォーマットの位置の型
++     entry #Issue   フォーマットの問題の型
+
+@ 0 6 0 099f2f441b95c53308cacadbfb55fed9
++       エラーを発生させる側ではなく、データの状態にちなんで名付けられている。
++       `Stream.Source` の引き出しと、turbulence の `Streamable`、`Writable`、`Sink` がいずれもこれを報告するので、`Stream` や `Stream.Source` と同じ所にある。
++       turbulence はこれを再エクスポートするので、`Truncation` は `import soundness.*` でも `import turbulence.*` でも解決される。
++   entry .Error   エラー `↯/s.60.1`：_the stream was cut prematurely after `total`_
++     entry #total   ストリームが切られたときまでに届いた量
+
 @ 0 2 0 06f69d704bd490ce1aae212cede11c00
 +       JVM では `java.lang.foreign.MemorySegment` である。Scala.js と Scala Native にはそのような型がなく、値を持たない。
 
 @ 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5
+
+@ 0 1 0 1e41e63f1f5da1b2110f380520d96945
++   entry .Source   何度でも実体化できるストリームの源：引き出すたびに、同じ内容に対する新しい排他的なエンドポイントを作る
+
+% 1 1 0 1f6f023275ff45b50e028f625cc7a3ae
+
+@ 0 8 0 0a5ecbddc485e548023b88ed438f314c
++         `Stream` は一度だけ読まれる。`Stream.Source[medium]` は何度でも引き出すことができ、
++         `apply()` のたびに同じ内容に対する新しいストリームを与える。
++         関数型ではなくトレイトなのは、ラムダは結果として新しいスコープ付きの
++         ケイパビリティを作ることができないが、メソッドの結果は呼び出し箇所ごとに
++         レベルを付け直されるからである。また `apply` は `Tactic[Truncation.Error]` を取る
++         （途中で切れた源が報告されるのは引き出しの時点である）ので、
++         ラムダはこれに変換されない。`Stream.Source(expression)` は、
++         `apply()` のたびに式を新たに評価するソースを作る。
++         期待される型だけでは型引数が決まらない場所では、
++         `Stream.Source[Data](…)` のように型引数を与える。匿名クラスでもよい。
+
+% 2 2 0 0d1655580824a46c1748ea7e9c7633f0
+
+% 4 1 0 0b08014efb2469c808296e31217f6f63
+
+% 0 1 0 05163ffe2d75ef6516d44825e935aaec
+
+% 0 1 0 1b1d71d63ed431761c1ef04ec38c40f7
+
+% 1 1 0 0c7bb8203f27cdb71d7e34b3713428af
+
+@ 0 2 0 0901233f44361c160bcf551b7f99bd9e
++     entry #apply   内容に対する新しいストリーム。途中で切れれば `Truncation.Error` を発生させる

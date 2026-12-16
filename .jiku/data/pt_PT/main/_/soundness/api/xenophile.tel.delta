@@ -4,6 +4,10 @@ jiku 2 language
 +     import do Component Model num componente Wasm (`Wasm.Invoke`), uma chamada `js.Dynamic` no
 +     Scala.js (`Js.Invoke`) ou uma chamada direta da JVM para Kotlin (`Kotlin.Invoke`). Qual deles é
 
+@ 0 2 0 03a497dd7f79dd651aa25589135e6e92
++       gerida manualmente), apoiadas no Panama.
++     - `xenophile.scalanative` — `Native.Invoke`, o backend Scala Native para C, com os gémeos
+
 @ 0 2 0 118861dfcc55770305eb3a697d4c5c7c
 +     - `xenophile.wit` e `xenophile.wasm` — o ecossistema `Wit` e `Wit.Dialect`, e o backend Wasm:
 +       `Wasm.Invoke`, a forma de marshalling `Wasm` com os seus codecs, e `Wasm.Handle`, `Wasm.Case`,

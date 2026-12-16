@@ -37,6 +37,9 @@ jiku 2 release
 @ 1 0 0 03765ca51188275c0434dd784d55bdc8
 + refer querencia.Pwa
 
+@ 0 1 0 1a6282155574875f060e9a4c13466b60
++       `Browser` is a xenophile `Ecosystem` whose grammar is the `WebIdl.Dialect`, and whose
+
 @ 0 1 0 0c7a0e4a114a39de08c600cafabee35a
 +       interface definitions are the browser's, read from the bundled `/querencia/web.idl`. A
 
@@ -60,6 +63,9 @@ jiku 2 release
 +       `Text` as a string, a `List` as a `sequence`, and an `Optional` as a nullable type, with
 +       `Unset` crossing as `null`. A value with a `Constructible in Browser` instance is passed
 +       as the foreign value made of it.
+
+@ 0 1 0 038cae7c4042851a01160904cdb7f80d
++   entry #Grammar   the ecosystem's grammar: xenophile's `WebIdl.Dialect`
 
 @ 0 1 0 00728bc2a8dd9780030ebb5fcbffe204
 +   entry .worker   a service worker's global, a foreign `ServiceWorkerGlobalScope`

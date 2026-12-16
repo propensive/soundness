@@ -37,8 +37,8 @@ jiku 2 language
 
 % 0 1 0 15f084ea97f499ee0cb6da6c1cb32ab5
 
-@ 0 6 0 098356ed38243e2e093f3e683b91faab
-+       `Browser` è un `Ecosystem` di xenophile la cui grammatica è il `WebIdlDialect`, e le cui
+@ 0 6 0 1d7ad5719aea43ef0b40412fe03cf451
++       `Browser` è un `Ecosystem` di xenophile la cui grammatica è il `WebIdl.Dialect`, e le cui
 +       definizioni di interfaccia sono quelle del browser, lette dal file incluso
 +       `/querencia/web.idl`. Un valore di tipo `Foreign of "HTMLElement" from Browser` è un
 +       riferimento a un oggetto DOM la cui interfaccia WebIDL è `HTMLElement`; selezionarne i
@@ -65,6 +65,12 @@ jiku 2 language
 +       `Boolean`, `Text` come stringa, una `List` come `sequence`, e un `Optional` come
 +       tipo nullable, con `Unset` che attraversa come `null`. Un valore con un'istanza di
 +       `Constructible in Browser` viene passato come il valore straniero costruito da esso.
+
+@ 0 4 0 15fb30a2a6a3d2930bf50818fc5d73f6
++   entry #Grammar   la grammatica dell'ecosistema: il `WebIdl.Dialect` di xenophile
++   entry .document   il globale `document` della pagina, un `Document` straniero
++       `Foreign of "Document" from Browser`, reso come l'identificatore JavaScript `document`. È
++       esportato nel package `soundness` come nome di primo livello.
 
 @ 0 50 0 1121edb08dff611d1b86f5f2225186e3
 +   entry .worker   il globale di un service worker, un `ServiceWorkerGlobalScope` straniero

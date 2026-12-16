@@ -37,8 +37,8 @@ jiku 2 language
 
 % 0 1 0 15f084ea97f499ee0cb6da6c1cb32ab5
 
-@ 0 6 0 098356ed38243e2e093f3e683b91faab
-+       `Browser` adalah `Ecosystem` xenophile yang tata bahasanya adalah `WebIdlDialect`, dan
+@ 0 6 0 1d7ad5719aea43ef0b40412fe03cf451
++       `Browser` adalah `Ecosystem` xenophile yang tata bahasanya adalah `WebIdl.Dialect`, dan
 +       yang definisi antarmukanya adalah milik peramban, dibaca dari `/querencia/web.idl` yang
 +       dibundel. Nilai bertipe `Foreign of "HTMLElement" from Browser` adalah referensi ke objek
 +       DOM yang antarmuka WebIDL-nya adalah `HTMLElement`; memilih member-membernya menghasilkan
@@ -66,6 +66,12 @@ jiku 2 language
 +       `sequence`, dan `Optional` sebagai tipe nullable, dengan `Unset` menyeberang sebagai
 +       `null`. Nilai yang memiliki instans `Constructible in Browser` diberikan sebagai nilai
 +       asing yang dibuat darinya.
+
+@ 0 4 0 15fb30a2a6a3d2930bf50818fc5d73f6
++   entry #Grammar   tata bahasa ekosistem: `WebIdl.Dialect` milik xenophile
++   entry .document   global `document` milik halaman, sebuah `Document` asing
++       `Foreign of "Document" from Browser`, ditampilkan sebagai identifier JavaScript
++       `document`. Diekspor ke paket `soundness` sebagai nama tingkat atas.
 
 @ 0 50 0 1121edb08dff611d1b86f5f2225186e3
 +   entry .worker   global milik service worker, sebuah `ServiceWorkerGlobalScope` asing

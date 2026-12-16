@@ -143,9 +143,6 @@ jiku 2 language
 
 % 1 1 0 0c7bb8203f27cdb71d7e34b3713428af
 
-@ 2 0 0 0c7bb8203f27cdb71d7e34b3713428af
-+     entry .apply   `Stream.Source(expression)` : une source dont chaque pull évalue l'expression pour obtenir un nouveau flux
-
 @ 0 2 0 0901233f44361c160bcf551b7f99bd9e
 +     entry #apply   un nouveau flux sur le contenu, levant `Truncation.Error` s'il est coupé trop tôt
 

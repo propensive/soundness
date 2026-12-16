@@ -30,8 +30,8 @@ jiku 2 language
 
 % 0 1 0 15f084ea97f499ee0cb6da6c1cb32ab5
 
-@ 0 6 0 098356ed38243e2e093f3e683b91faab
-+       `Browser` 是一个 xenophile `Ecosystem`，其语法是 `WebIdlDialect`，其接口定义是浏览器的定义，从捆绑的 `/querencia/web.idl` 读取。
+@ 0 6 0 1d7ad5719aea43ef0b40412fe03cf451
++       `Browser` 是一个 xenophile `Ecosystem`，其语法是 `WebIdl.Dialect`，其接口定义是浏览器的定义，从捆绑的 `/querencia/web.idl` 读取。
 +       类型为 `Foreign of "HTMLElement" from Browser` 的值是对 WebIDL 接口为 `HTMLElement` 的 DOM 对象的引用；选择其成员会产生声明类型的更多外来值，继承关系被展平，因此 `HTMLElement` 也提供 `Element` 和 `Node` 所声明的内容。
 
 % 0 2 0 028163981d81e6821b6a4fd45281d18f
@@ -50,6 +50,12 @@ jiku 2 language
 @ 0 6 0 1d9d483e6db31ec50f95e23b7ee0c1a3
 +       只有在某个 `Interoperable in Browser` 实例给出其外来类型时，Scala 值才能作为参数传递：定长数字 `S8`–`S64`、`U8`–`U64`、`F32` 和 `F64` 作为相同宽度的 WebIDL 类型，`Int` 作为 `long`，`Double` 作为 `double`，`Boolean`，`Text` 作为字符串，`List` 作为 `sequence`，`Optional` 作为可空类型，其中 `Unset` 以 `null` 传递。
 +       拥有 `Constructible in Browser` 实例的值，则以由它构造出的外来值传递。
+
+@ 0 4 0 15fb30a2a6a3d2930bf50818fc5d73f6
++   entry #Grammar   该生态系统的语法：xenophile 的 `WebIdl.Dialect`
++   entry .document   页面的 `document` 全局对象，一个外来的 `Document`
++       `Foreign of "Document" from Browser`，渲染为 JavaScript 标识符 `document`。
++       它作为顶层名称导出到 `soundness` 包。
 
 @ 0 50 0 1121edb08dff611d1b86f5f2225186e3
 +   entry .worker   service worker 的全局对象，一个外来的 `ServiceWorkerGlobalScope`

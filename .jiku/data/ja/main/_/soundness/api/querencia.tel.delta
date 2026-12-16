@@ -30,8 +30,8 @@ jiku 2 language
 
 % 0 1 0 15f084ea97f499ee0cb6da6c1cb32ab5
 
-@ 0 6 0 098356ed38243e2e093f3e683b91faab
-+       `Browser` は xenophile の `Ecosystem` であり、その文法は `WebIdlDialect`、そのインターフェースの定義は同梱の `/querencia/web.idl` から読み込まれるブラウザのものである。
+@ 0 6 0 1d7ad5719aea43ef0b40412fe03cf451
++       `Browser` は xenophile の `Ecosystem` であり、その文法は `WebIdl.Dialect`、そのインターフェースの定義は同梱の `/querencia/web.idl` から読み込まれるブラウザのものである。
 +       `Foreign of "HTMLElement" from Browser` 型の値は、WebIDL のインターフェースが `HTMLElement` である DOM オブジェクトへの参照である。
 +       そのメンバーを選択すると、宣言された型のさらなる外部の値が得られる。継承は平坦化されるので、`HTMLElement` は `Element` と `Node` が宣言するものも提供する。
 
@@ -52,6 +52,12 @@ jiku 2 language
 +       Scala の値が引数として渡せるのは、`Interoperable in Browser` インスタンスがその外部の型を与える場合だけである。
 +       サイズ付きの数値 `S8`–`S64`、`U8`–`U64`、`F32`、`F64` は同じ幅の WebIDL の型として、`Int` は `long` として、`Double` は `double` として、`Boolean`、文字列としての `Text`、`sequence` としての `List`、null 許容の型としての `Optional`（`Unset` は `null` として渡る）がそうである。
 +       `Constructible in Browser` インスタンスを持つ値は、それから作られる外部の値として渡される。
+
+@ 0 4 0 15fb30a2a6a3d2930bf50818fc5d73f6
++   entry #Grammar   エコシステムの文法：xenophile の `WebIdl.Dialect`
++   entry .document   ページの `document` グローバル。外部の `Document` である
++       `Foreign of "Document" from Browser` であり、JavaScript の識別子 `document` として描画される。
++       `soundness` パッケージにトップレベルの名前としてエクスポートされる。
 
 @ 0 50 0 1121edb08dff611d1b86f5f2225186e3
 +   entry .worker   サービスワーカーのグローバル。外部の `ServiceWorkerGlobalScope` である
