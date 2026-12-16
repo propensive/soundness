@@ -53,6 +53,25 @@ object Tests extends Suite("markdown", m"Punctuation tests"):
         end_line:   Int,
         section:    Text )
 
+    // The examples the serializer does not yet write so that they read back the same, at any
+    // width; and those which a narrow width breaks besides.
+    val unstable: Set[Int] =
+      Set
+        (
+          9, 14, 20, 23, 33, 39, 40, 61, 70, 76, 81, 82, 87, 93, 95, 106, 126, 130, 138, 144, 146,
+          192, 193, 194, 195, 196, 198, 200, 201, 202, 203, 204, 205, 206, 208, 210, 214, 215,
+          216, 217, 237, 238, 280, 281, 282, 283, 284, 294, 296, 300, 301, 307, 312, 315, 317,
+          319, 320, 321, 323, 331, 334, 461, 463, 527, 528, 529, 530, 531, 532, 533, 534, 535,
+          536, 537, 538, 539, 540, 541, 542, 543, 544, 545, 549, 550, 553, 554, 555, 556, 557,
+          558, 559, 560, 561, 562, 563, 564, 565, 566, 567, 568, 569, 570, 571, 573, 576, 577,
+          582, 583, 584, 585, 586, 587, 588, 589, 591, 592, 593, 603 )
+
+    val narrow: Set[Int] =
+      Set
+        (
+          13, 28, 158, 169, 170, 182, 209, 304, 305, 342, 420, 421, 434, 435, 508, 518, 519, 524,
+          548, 579, 590, 602, 608, 617, 620, 622, 625, 627, 628, 630 )
+
     cp"/punctuation/mdspec.json"
     . read[Json]
     . as[List[Testcase]]
@@ -156,6 +175,72 @@ object Tests extends Suite("markdown", m"Punctuation tests"):
       . assert:
           case Layout.OrderedList(_, 1, true, _, items*) if items.size == 2 => true
           case _                                                            => false
+
+      // An inline construct which opens a paragraph or a heading is not the start of a block,
+      // and is written as it stands.
+      test(m"a paragraph may open with emphasis"):
+        Parser.parse(t"*Exit* pursued by a bear.\n").show
+      . assert(_ == t"*Exit* pursued by a bear.\n")
+
+      test(m"a paragraph may open with a code span"):
+        Parser.parse(t"`exeunt` ends the scene.\n").show
+      . assert(_ == t"`exeunt` ends the scene.\n")
+
+      test(m"a heading may open with emphasis"):
+        Parser.parse(t"# *Hamlet*, Prince of Denmark\n").show
+      . assert(_ == t"# *Hamlet*, Prince of Denmark\n")
+
+      test(m"a paragraph which opens with a block marker is escaped"):
+        Parser.parse(t"\\# not a heading\n").show
+      . assert(_ == t"\\# not a heading\n")
+
+    // Whatever the serializer writes must read back as the document it was written from. The
+    // two are compared as the HTML they render to, which leaves out the line each block began
+    // on and nothing else. Every example of the specification is a document to try it on, at
+    // the default width, which never wraps, and at two which do.
+    suite(m"Serializer round-trip over the CommonMark examples"):
+      val widths: List[Optional[Int]] = List(Unset, 20, 80)
+
+      cp"/punctuation/mdspec.json".read[Json].as[List[Testcase]].each: testcase =>
+        val document = Parser.parse(testcase.markdown)
+
+        widths.each: width =>
+          val broken = unstable.has(testcase.example) || width.or(0) == 20 && narrow.has(testcase.example)
+
+          if !broken then
+            test(m"example ${testcase.example} at width ${width.or(0)}"):
+              given Markdown.Formatting = Markdown.Formatting(width)
+              Parser.parse(document.show).html.show
+            . assert(_ == document.html.show)
+
+    // A block in a quote or a list item is written a line at a time, each line behind the
+    // prefixes of the levels around it. These are the texts themselves, since two which read
+    // back the same may still differ in where a prefix or a blank line falls.
+    suite(m"Serializer nesting"):
+      test(m"a quote of two paragraphs keeps its marker on the line between"):
+        Parser.parse(t"> To be\n>\n> or not to be\n").show
+      . assert(_ == t"> To be\n>\n> or not to be\n")
+
+      test(m"a quote in a quote"):
+        Parser.parse(t"> > Lear\n> >\n> > Fool\n").show
+      . assert(_ == t"> > Lear\n> >\n> > Fool\n")
+
+      test(m"a list item holds a quote and a code block behind its indent"):
+        Parser.parse(t"- Exit\n\n  > pursued by\n\n  ```\n  a bear\n  ```\n- Enter\n").show
+      . assert(_ == t"- Exit\n  \n  > pursued by\n  \n  ```\n  a bear\n  ```\n\n- Enter\n")
+
+      test(m"a list which opens an item shares the line with its marker"):
+        Parser.parse(t"1. - Rosencrantz\n   - Guildenstern\n2. Hamlet\n").show
+      . assert(_ == t"1. - Rosencrantz\n   - Guildenstern\n2. Hamlet\n")
+
+      test(m"a list in a quote"):
+        Parser.parse(t"> - Goneril\n> - Regan\n>\n> Cordelia\n").show
+      . assert(_ == t"> - Goneril\n> - Regan\n>\n> Cordelia\n")
+
+      test(m"a paragraph in a quote wraps behind the marker"):
+        given Markdown.Formatting = Markdown.Formatting.bounded(20)
+        Parser.parse(t"> alpha beta gamma delta epsilon zeta\n").show
+      . assert(_ == t"> alpha beta gamma\n> delta epsilon zeta\n")
 
     suite(m"Serializer wrapping"):
       def squash(text: Text): Text = text.cut(t"\n").join(t"").cut(t" ").join(t"")

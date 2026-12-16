@@ -735,6 +735,71 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
     // A derived parser expects each key to be the one declared after the last it found, and
     // recognizes it by comparing words; any other key, and any key not written compactly, must
     // be found as it was before.
+    // An object of more than sixty-four keys keeps a table of them, of bytes while it has
+    // fewer than 256 keys and of `Int`s beyond: objects on every side of those.
+    suite(m"Object keys"):
+      def member(index: Int): String = "\"part"+index+"\": "+index
+
+      def document(count: Int, repeated: Int = -1): Data =
+        val members =
+          (0 until count).map: index =>
+            member(if index == count - 1 && repeated >= 0 then repeated else index)
+
+        bytes(("{"+members.mkString(", ")+"}").tt)
+
+      val sizes: scala.List[Int] = (0 to 100).toList ++ scala.List(255, 256, 257, 600)
+
+      test(m"An object of any number of keys is read, and has them all"):
+        sizes.count: count =>
+          val ast = Json.Ast.parse(document(count))
+
+          ast.objectSize != count || (0 until count).exists: index =>
+            ast.objectIndexOf("part"+index) != index
+            || Json.ast(ast.objectValue(index)).as[Int] != index
+      . assert(_ == 0)
+
+      test(m"A key which is not in an object is not found in it"):
+        sizes.count: count =>
+          val ast = Json.Ast.parse(document(count))
+          ast.objectIndexOf("part"+count) != -1 || ast.objectIndexOf("") != -1
+      . assert(_ == 0)
+
+      test(m"The first of a repeated key is the one found, in an object of any size"):
+        sizes.filter(_ >= 2).count: count =>
+          scala.List(0, (count - 1)/2, count - 2).exists: repeated =>
+            val ast = Json.Ast.parse(document(count, repeated))
+            ast.objectSize != count || ast.objectIndexOf("part"+repeated) != repeated
+      . assert(_ == 0)
+
+      test(m"An object is written as it was read, whatever its size"):
+        import formatting.compactJsonFormatting
+
+        scala.List(1, 64, 65, 66, 120, 255, 256, 600).count: count =>
+          val text = document(count).utf8
+          text.read[Json].show != text.read[Json].show.read[Json].show
+          || text.read[Json].show.read[Json].root.objectSize != count
+      . assert(_ == 0)
+
+      test(m"A field set in a large object is found in it, and the others still are"):
+        scala.List(64, 65, 120, 300).count: count =>
+          val json = document(count).utf8.read[Json]
+          val added = json.modify("last", Json.ast(Json.Ast(7L)))
+          val changed = json.modify("part3", Json.ast(Json.Ast(7L)))
+
+          added.root.objectSize != count + 1 || added.root.objectIndexOf("last") != count
+          || added.root.objectIndexOf("part9") != 9 || changed.root.objectSize != count
+          || changed.root.objectIndexOf("part"+(count - 1)) != count - 1
+          || Json.ast(changed.root.objectValue(3)).as[Int] != 7
+      . assert(_ == 0)
+
+      test(m"A field removed from a large object is gone, and the others are still found"):
+        scala.List(65, 66, 120, 300).count: count =>
+          val removed = document(count).utf8.read[Json].delete("part3")
+
+          removed.root.objectSize != count - 1 || removed.root.objectIndexOf("part3") != -1
+          || removed.root.objectIndexOf("part"+(count - 1)) != count - 2
+      . assert(_ == 0)
+
     suite(m"Expected keys"):
       val names: scala.List[String] = scala.List
         ( "lear", "hamlet", "macbeth", "prospero", "cymbeline", "guildenstern", "romeoAndJuliet",

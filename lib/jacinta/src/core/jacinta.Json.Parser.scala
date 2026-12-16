@@ -1938,6 +1938,48 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
 
     astValue
 
+  // The node of an object of more than `Json.Ast.KeysLinear` keys: its pairs, and after them
+  // a table of its keys, through which one is found without the others being read
+  // (`Json.Ast.objectIndexOf`). The table is open-addressed, a power of two of slots and at
+  // most three quarters full, and a slot holds one more than a key's position among the
+  // pairs: in a byte while the positions fit one, as an unsigned number, and in an `Int`
+  // beyond. A key takes the first free slot from the one its hash names, so of two keys the
+  // same, the earlier is the one a search comes to first. A slot probed is masked to the
+  // table's length.
+  private def keyed(items: ArrayBuffer[Any]): scala.Array[Any] =
+    val length = items.length
+    val count = length >> 1
+    val out = new scala.Array[Any](length + 2)
+    items.copyToArray(out)
+    val twice = java.lang.Integer.highestOneBit(count)*2
+    val capacity = if 4*count > 3*twice then 2*twice else twice
+    val shift = 32 - java.lang.Integer.numberOfTrailingZeros(capacity)
+    var position = 0
+
+    if count < 256 then
+      val table = new scala.Array[Byte](capacity)
+
+      while position < count do
+        var slot = (Discernible.string.digest(Universal.cast[String](out(2*position))).toInt*Json.Ast.KeyScramble) >>> shift
+        while table(slot) != 0 do slot = (slot + 1) & (capacity - 1)
+        position += 1
+        table(slot) = position.toByte
+
+      out(length) = table
+    else
+      val table = new scala.Array[Int](capacity)
+
+      while position < count do
+        var slot = (Discernible.string.digest(Universal.cast[String](out(2*position))).toInt*Json.Ast.KeyScramble) >>> shift
+        while table(slot) != 0 do slot = (slot + 1) & (capacity - 1)
+        position += 1
+        table(slot) = position
+
+      out(length) = table
+
+    out(length + 1) = Unset
+    out
+
   // Parse an object directly into the flat alternating-key/value layout. The
   // buffer always grows in pairs, so its length stays even, which is the
   // object/array parity invariant.
@@ -2026,8 +2068,12 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
         case ch =>
           errorAt(Issue.ExpectedString(ch.toChar))
 
-    val out = new scala.Array[Any](items.length)
-    items.copyToArray(out)
+    val out =
+      if items.length > 2*Json.Ast.KeysLinear && !holes then keyed(items) else
+        val pairs = new scala.Array[Any](items.length)
+        items.copyToArray(pairs)
+        pairs
+
     relinquishArrayBuffer()
     Universal.cast[Array[Any]^{}](out)
 
@@ -2173,8 +2219,12 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
         case ch =>
           errorAt(Issue.ExpectedString(ch.toChar))
 
-    val out = new scala.Array[Any](items.length)
-    items.copyToArray(out)
+    val out =
+      if items.length > 2*Json.Ast.KeysLinear && !holes then keyed(items) else
+        val pairs = new scala.Array[Any](items.length)
+        items.copyToArray(pairs)
+        pairs
+
     relinquishArrayBuffer()
 
     emitCompositeDescriptor

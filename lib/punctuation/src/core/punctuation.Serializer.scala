@@ -44,14 +44,23 @@ import vacuous.*
 import zephyrine.*
 
 // Round-trips a `Markdown` AST back into CommonMark source text. The output is not byte-identical
-// to whatever the parser originally consumed, but is guaranteed to re-parse to an equal AST
-// (modulo `Ordinal` `line` metadata). This is internal machinery driving the `Markdown … is
+// to whatever the parser originally consumed, but is meant to re-parse to an equal AST (modulo
+// `Ordinal` `line` metadata); the test suite lists the examples of the specification for which
+// it does not yet. This is internal machinery driving the `Markdown … is
 // Showable` instances (use `markdown.show`); it is shared by the `Layout` and `Prose` instances,
 // so it stays a single private engine rather than being inlined into each.
+//
+// Every character is written once, to the producer: a block nested in a quote or a list item is
+// not rendered apart and copied in, but written through the `Writer`, which knows the prefix
+// each of its lines begins with; and an inline construct is written as it is walked.
 private[punctuation] object Serializer:
+  type Sink = Producer[Text] { type Operand = Char }
+
   def apply(markdown: Markdown of Layout)(using formatting: Markdown.Formatting): Text =
     Producer.collect[Text](): producer =>
-      writeDocument(Writer(producer, formatting.width.lay(Int.MaxValue) { c => c }), markdown)
+      val writer = Writer(producer, formatting.width.lay(Int.MaxValue) { c => c })
+      blocks(writer, markdown.children)
+      linkRefs(writer, markdown.linkRefs)
 
   @scala.annotation.targetName("applyProse")
   def apply(markdown: Markdown of Prose)(using formatting: Markdown.Formatting): Text =
@@ -61,31 +70,25 @@ private[punctuation] object Serializer:
           markdown.children,
           protectFirst = false )
 
-  private def writeDocument(writer: Writer^, markdown: Markdown of Layout): Unit =
+  // A sequence of blocks, each parted from the last by a blank line.
+  private def blocks(writer: Writer^, nodes: List[Layout]): Unit =
     var first = true
 
-    markdown.children.each: node =>
+    nodes.each: node =>
       if !first then writer.blankLine()
       first = false
       layout(writer, node)
-
-    linkRefs(writer, markdown.linkRefs)
 
   private def linkRefs(writer: Writer^, refs: List[Markdown.LinkRef]): Unit =
     if !refs.nil then
       if writer.written && !writer.atLineStart then writer.newline()
 
       refs.each: (ref: Markdown.LinkRef) =>
-        writer.raw(t"[")
-        writer.raw(escapeLinkLabel(ref.label))
-        writer.raw(t"]: ")
-        writer.raw(linkDestination(ref.destination))
-
-        ref.title.let: title =>
-          writer.raw(t" \"")
-          writer.raw(title.sub(t"\"", t"\\\""))
-          writer.raw(t"\"")
-
+        writer.emit('[')
+        writer.escaped(ref.label, 0, ref.label.s.length)(labelSpecial(_))
+        writer.emit(t"]: ")
+        destination(writer, ref.destination)
+        title(writer, ref.title)
         writer.newline()
 
   // Characters that, if unescaped in a `Textual` node, could start a new
@@ -105,77 +108,69 @@ private[punctuation] object Serializer:
     case '#' | '>' | '-' | '+' | '*' | '=' | '_' | '~' | '`' | '|' => true
     case _                                                         => false
 
-  private def escapeTextual(text: Text): Text =
-    val s = text.s
-    var first = 0
+  private inline def labelSpecial(char: Char): Boolean = char == '\\' || char == '[' || char == ']'
+  private inline def titleSpecial(char: Char): Boolean = char == '"'
 
-    // Most textual spans contain nothing to escape, and the builder below copies
-    // every character whether or not any of them needed it. Scan first, and
-    // return the original unchanged when nothing does; only a span that really
-    // contains a special character pays for a copy.
-    while first < s.length && !inlineSpecial(s.charAt(first)) do first += 1
+  // Whether a character which opens a paragraph or a heading must be escaped to stay text: one
+  // which could begin a block, unless it is escaped as an inline character already.
+  private inline def guarded(char: Char): Boolean = blockStart(char) && !inlineSpecial(char)
 
-    if first == s.length then text else
-      val buf = TextBuilder()
-      var i = 0
+  // The heading markers and the indents of list items, which are few and always the same.
+  private def hashes(level: Int): Text = level match
+    case 1 => t"# "
+    case 2 => t"## "
+    case 3 => t"### "
+    case 4 => t"#### "
+    case 5 => t"##### "
+    case _ => t"###### "
+
+  private def indent(size: Int): Text = size match
+    case 3 => t"   "
+    case 4 => t"    "
+    case _ => t" "*size
+
+  // A destination is written bare unless it contains characters that would break the bare
+  // form; then it is written between angle brackets, inside which only `<`, `>` and the
+  // backslash need escaping, and a newline cannot appear at all.
+  private def destination(writer: Writer^, destination: Text): Unit =
+    val s = destination.s
+    var bare = !s.isEmpty
+    var i = 0
+
+    while bare && i < s.length do
+      val c = s.charAt(i)
+      if c <= 0x20 || c == '(' || c == ')' || c == '<' || c == '>' then bare = false
+      i += 1
+
+    if bare then writer.span(destination, 0, s.length) else
+      writer.emit('<')
+      var run = 0
+      i = 0
 
       while i < s.length do
         val c = s.charAt(i)
-        if inlineSpecial(c) then buf.append('\\')
-        buf.append(c)
+
+        if c == '\n' then
+          writer.span(destination, run, i)
+          run = i + 1
+        else if c == '<' || c == '>' || c == '\\' then
+          writer.span(destination, run, i)
+          writer.emit('\\')
+          run = i
+
         i += 1
 
-      buf()
+      writer.span(destination, run, s.length)
+      writer.emit('>')
 
-  private def escapeLinkLabel(text: Text): Text =
-    val s = text.s
-    val buf = TextBuilder()
-    var i = 0
+  private def title(writer: Writer^, title: Optional[Text]): Unit = title.let: title =>
+    writer.emit(t" \"")
+    writer.escaped(title, 0, title.s.length)(titleSpecial(_))
+    writer.emit('"')
 
-    while i < s.length do
-      val c = s.charAt(i)
-      if c == '\\' || c == '[' || c == ']' then buf.append('\\')
-      buf.append(c)
-      i += 1
-
-    buf()
-
-  // Choose the angle-bracket form `<…>` when the destination contains
-  // characters that would break the bare form, otherwise emit it directly.
-  // Inside angles, only `<` `>` and newline need escaping.
-  private def linkDestination(dest: Text): Text =
-    val s = dest.s
-    var needsAngles = s.isEmpty
-
-    var i = 0
-
-    while i < s.length && !needsAngles do
-      val c = s.charAt(i)
-
-      if c == ' ' || c == '\t' || c == '(' || c == ')' || c == '<' || c == '>' || c <= 0x20
-      then needsAngles = true
-
-      i += 1
-
-    if !needsAngles then dest else
-      val buf = TextBuilder()
-      buf.append('<')
-
-      var j = 0
-
-      while j < s.length do
-        val c = s.charAt(j)
-        if c == '<' || c == '>' || c == '\\' then buf.append('\\')
-        if c != '\n' then buf.append(c)
-        j += 1
-
-      buf.append('>')
-      buf()
-
-  // Pick the smallest backtick-fence width that does not appear as a run
-  // inside `code`. CommonMark §6.1: at least one more backtick than the
-  // longest internal run.
-  private def codeSpanDelimiter(code: Text): Text =
+  // The longest run of backticks in `code`, which a delimiter around it must be longer than
+  // (CommonMark §6.1).
+  private def backticks(code: Text): Int =
     val s = code.s
     var longest = 0
     var current = 0
@@ -190,7 +185,7 @@ private[punctuation] object Serializer:
 
       i += 1
 
-    t"`"*(longest + 1)
+    longest
 
   // The needed extra-space padding for code spans whose content begins or
   // ends with a backtick or is wholly whitespace.
@@ -198,7 +193,7 @@ private[punctuation] object Serializer:
     val s = code.s
 
     if s.isEmpty then false
-    else if s.charAt(0) == '`' || s.charAt(s.length - 1) == '`' then true
+    else if s.startsWith("`") || s.endsWith("`") then true
     else
       var blank = true
       var i = 0
@@ -210,111 +205,73 @@ private[punctuation] object Serializer:
 
       blank
 
-  private def codeBlockFence(code: Text): Text =
-    val s = code.s
-    var longestRun = 2
-    var current = 0
-    var i = 0
-
-    while i < s.length do
-      val c = s.charAt(i)
-
-      if c == '`' then
-        current += 1
-        if current > longestRun then longestRun = current
-      else
-        current = 0
-
-      i += 1
-
-    t"`"*(longestRun + 1)
-
-  private def prose(builder: TextBuilder, node: Prose): Unit = node match
+  // One inline node, written where the writer's inline output goes: to the producer, or, while
+  // wrapping, to the unbreakable run the word-wrapper is gathering.
+  private def prose(writer: Writer^, node: Prose): Unit = node match
     case Prose.Textual(text) =>
-      builder.append(escapeTextual(text))
+      writer.escaped(text, 0, text.s.length)(inlineSpecial(_))
 
     case Prose.Softbreak =>
-      builder.append('\n')
+      writer.emit('\n')
 
     case Prose.Linebreak =>
-      builder.append(t"\\\n")
+      writer.emit('\\')
+      writer.emit('\n')
 
     case Prose.Code(code) =>
-      val fence = codeSpanDelimiter(code)
-      builder.append(fence)
-      if codeSpanNeedsPadding(code) then builder.append(' ')
-      builder.append(code)
-      if codeSpanNeedsPadding(code) then builder.append(' ')
-      builder.append(fence)
+      val fence = backticks(code) + 1
+      val padded = codeSpanNeedsPadding(code)
+      writer.fill('`', fence)
+      if padded then writer.emit(' ')
+      writer.emit(code)
+      if padded then writer.emit(' ')
+      writer.fill('`', fence)
 
     case Prose.Emphasis(children*) =>
-      builder.append('*')
-      children.each(prose(builder, _))
-      builder.append('*')
+      writer.emit('*')
+      children.each(prose(writer, _))
+      writer.emit('*')
 
     case Prose.Strong(children*) =>
-      builder.append(t"**")
-      children.each(prose(builder, _))
-      builder.append(t"**")
+      writer.emit(t"**")
+      children.each(prose(writer, _))
+      writer.emit(t"**")
 
-    case Prose.Link(destination, title, children*) =>
-      builder.append('[')
-      children.each(prose(builder, _))
-      builder.append(t"](")
-      builder.append(linkDestination(destination))
+    case Prose.Link(target, caption, children*) =>
+      writer.emit('[')
+      children.each(prose(writer, _))
+      writer.emit(t"](")
+      destination(writer, target)
+      title(writer, caption)
+      writer.emit(')')
 
-      title.let: t =>
-        builder.append(t" \"")
-        builder.append(t.sub(t"\"", t"\\\""))
-        builder.append(t"\"")
-
-      builder.append(')')
-
-    case Prose.Image(destination, title, children*) =>
-      builder.append(t"![")
-      children.each(prose(builder, _))
-      builder.append(t"](")
-      builder.append(linkDestination(destination))
-
-      title.let: t =>
-        builder.append(t" \"")
-        builder.append(t.sub(t"\"", t"\\\""))
-        builder.append(t"\"")
-
-      builder.append(')')
+    case Prose.Image(target, caption, children*) =>
+      writer.emit(t"![")
+      children.each(prose(writer, _))
+      writer.emit(t"](")
+      destination(writer, target)
+      title(writer, caption)
+      writer.emit(')')
 
     case Prose.HtmlInline(html) =>
-      builder.append(html)
+      writer.emit(html)
 
-  // Render the inline content of a heading to a fresh `Text`, applying first-character block-start
-  // protection so a leading `#` etc. does not re-parse as a new block.
-  private def inlineLine(children: List[Prose]): Text =
-    val buf = TextBuilder()
-    children.each(prose(buf, _))
-    val out = buf()
+  // The inline content of a heading, on one line and never wrapped. A leading block-start
+  // character of its text is escaped, as a paragraph's is.
+  private def heading(writer: Writer^, children: List[Prose]): Unit =
+    var leading = true
 
-    if out.length == 0 then out else if blockStart(out.s.charAt(0)) then t"\\$out" else out
+    children.each: child =>
+      if leading then child match
+        case Prose.Textual(text) =>
+          if text.s.length > 0 then
+            leading = false
+            if guarded(text.s.charAt(0)) then writer.emit('\\')
 
-  // Render one inline construct (code span, emphasis, link, …) to a `Text`, emitted as a single
-  // unbreakable unit by the paragraph word-wrapper.
-  private def inlineUnit(node: Prose): Text =
-    val buf = TextBuilder()
-    prose(buf, node)
-    buf()
+        case _ =>
+          leading = false
 
-  // Render a sequence of blocks to a `Text` — the indented body of a block quote or list item,
-  // which is then re-emitted with a line prefix.
-  private def render(nodes: List[Layout], width: Int): Text =
-    Producer.collect[Text](): producer =>
-      val inner = Writer(producer, width)
-      var first = true
-
-      nodes.each: node =>
-        if !first then inner.blankLine()
-        first = false
-        layout(inner, node)
-
-  private def trimNewline(text: Text): Text = if text.ends(t"\n") then text.skip(1, Rtl) else text
+      prose(writer, child)
 
   // Word-wrap a paragraph's inline content: textual nodes break at their spaces, inline constructs
   // are atomic. `protectFirst` backslash-escapes a leading block-start character.
@@ -322,18 +279,21 @@ private[punctuation] object Serializer:
     if protectFirst then writer.protectNext()
 
     children.each:
-      case Prose.Textual(text) => writer.text(escapeTextual(text))
+      case Prose.Textual(text) => writer.text(text)
       case Prose.Softbreak     => writer.soft()
       case Prose.Linebreak     => writer.hard()
-      case node                => writer.atom(inlineUnit(node))
+
+      case node =>
+        writer.atom()
+        prose(writer, node)
+        writer.atomEnd()
 
     writer.endFlow()
 
   private def layout(writer: Writer^, node: Layout): Unit = node match
     case Layout.Heading(_, level, children*) =>
-      writer.raw(t"#"*level)
-      writer.raw(t" ")
-      writer.raw(inlineLine(children))
+      writer.emit(hashes(level))
+      heading(writer, children)
       writer.newline()
 
     case Layout.Paragraph(_, children*) =>
@@ -341,30 +301,26 @@ private[punctuation] object Serializer:
       writer.newline()
 
     case Layout.ThematicBreak(_) =>
-      writer.raw(t"---")
+      writer.emit(t"---")
       writer.newline()
 
     case Layout.CodeBlock(_, info, code) =>
-      val fence = codeBlockFence(code)
-      writer.raw(fence)
-      if !info.nil then writer.raw(info.join(t" "))
+      val fence = backticks(code).max(2) + 1
+      writer.fill('`', fence)
+      if !info.nil then writer.emit(info.join(t" "))
       writer.newline()
-      writer.raw(code)
+      writer.emit(code)
       if !code.ends(t"\n") then writer.newline()
-      writer.raw(fence)
+      writer.fill('`', fence)
       writer.newline()
 
     case Layout.BlockQuote(_, children*) =>
-      trimNewline(render(children, writer.width)).cut(t"\n").each: line =>
-        if line.length == 0 then writer.raw(t">")
-        else
-          writer.raw(t"> ")
-          writer.raw(line)
-
-        writer.newline()
+      writer.open(t"> ", t"> ", quote = true)
+      blocks(writer, children)
+      writer.close()
 
     case Layout.HtmlBlock(_, html) =>
-      writer.raw(html)
+      writer.emit(html)
       if !html.ends(t"\n") then writer.newline()
 
     case Layout.BulletList(_, tight, items*) =>
@@ -383,63 +339,126 @@ private[punctuation] object Serializer:
         if !first && !tight then writer.blankLine()
         first = false
         val marker = t"$n${delimiter.or('.')} "
-        listItem(writer, item, marker, t" "*marker.length)
+        listItem(writer, item, marker, indent(marker.length))
         n += 1
 
-  // Emit a list item: the first line carries the marker, subsequent lines the hanging indent.
+  // A list item: its first line carries the marker, and those after it the hanging indent.
   private def listItem(writer: Writer^, item: List[Layout], marker: Text, hanging: Text): Unit =
     if item.nil then writer.newline() else
-      var first = true
+      writer.open(marker, hanging, quote = false)
+      blocks(writer, item)
+      writer.close()
 
-      trimNewline(render(item, writer.width)).cut(t"\n").each: line =>
-        writer.raw(if first then marker else hanging)
-        writer.raw(line)
-        writer.newline()
-        first = false
+  // One level of nesting, a block quote or a list item, which every line written within it
+  // begins with a prefix for: `marker` on the first, `hanging` on the rest.
+  private final class Frame
+    ( val marker: Text, val hanging: Text, val quote: Boolean, val depth: Int, enclosing: Frame | Null ):
+
+    def outer: Frame = enclosing.nn
+
+  private val Outermost: Frame = Frame(t"", t"", false, 0, null)
 
   // A streaming sink for Markdown source. Block separation, indentation and the first-character
   // block-start escape are carried as state (no looking back at emitted output), and paragraph text
   // is word-wrapped at `width` (the default `Int.MaxValue` never wraps, preserving the AST).
   // Holds the exclusive producer it drives, so the writer is itself a stateful
   // capability with update-classified writes.
-  class Writer(producer: (Producer[Text])^, val width: Int)
+  //
+  // `written`, `trailing` and the column are those of the innermost level of nesting: a block
+  // in a quote is separated from its neighbours, and wrapped, as it would be alone, and the
+  // prefixes of the levels around it are written at the start of each of its lines.
+  class Writer(producer: Sink^, val width: Int)
   extends caps.ExclusiveCapability, caps.Stateful:
+    private val wraps = width != Int.MaxValue
     private var trailing = 0          // consecutive trailing newlines just emitted
-    private var col = 0               // current column, for wrapping
+    private var col = 0               // current column within the level, for wrapping
     private var pendingSpaces = 0     // spaces buffered before the current word
-    private val seg = TextBuilder() // the current unbreakable run (word + adjacent atoms)
+    private val seg = TextBuilder()   // while wrapping, the unbreakable run (word + adjacent atoms)
+    private var buffered = false      // whether inline output is gathered in `seg`
     private var protect = false       // escape the next word's leading block-start char
+    private var frame: Frame = Outermost
+    private var settled = 0           // how many levels have written their first line
+    private var due = false           // whether this line's prefixes are still to be written
     var written: Boolean = false
 
     update def atLineStart: Boolean = col == 0
 
-    // Emit text verbatim (it may contain newlines), tracking the trailing-newline count and column.
+    // The prefixes of `level` and of those around it, outermost first.
+    private update def prefix(level: Frame): Unit =
+      if level.depth > 0 then
+        prefix(level.outer)
+        producer.put(if level.depth > settled then level.marker else level.hanging)
+
+    // Begins a line which has content.
+    private update def lead(): Unit =
+      prefix(frame)
+      settled = frame.depth
+      due = false
+
+    // Opens a level of nesting, at the start of a line.
+    update def open(marker: Text, hanging: Text, quote: Boolean): Unit =
+      frame = Frame(marker, hanging, quote, frame.depth + 1, frame)
+      written = false
+      trailing = 0
+      due = true
+
+    // Closes the innermost level, which always ends a line: one with nothing in it is a line
+    // of its prefix alone.
+    update def close(): Unit =
+      if trailing == 0 then newline()
+      frame = frame.outer
+      if settled > frame.depth then settled = frame.depth
+      written = true
+      trailing = 1
+      due = frame.depth > 0
+
+    // A part of `text` which has no newline in it, written to the line as it stands.
+    private update def direct(text: Text, from: Int, to: Int): Unit =
+      if to > from then
+        if due then lead()
+        producer.put(text, from.z, to - from)
+        col += to - from
+        trailing = 0
+        written = true
+
+    private update def direct(char: Char): Unit =
+      if char == '\n' then newline() else
+        if due then lead()
+        producer.push(char)
+        col += 1
+        trailing = 0
+        written = true
+
+    // Emit text verbatim (it may contain newlines), a line at a time, so that each line begins
+    // with its prefixes and the trailing-newline count and column follow from the lines written.
     update def raw(text: Text): Unit =
       val s = text.s
+      var from = 0
+      var next = s.indexOf('\n')
 
-      if s.length > 0 then
-        producer.put(text)
-        written = true
-        var nls = 0
-        var k = s.length
+      while next >= 0 do
+        direct(text, from, next)
+        newline()
+        from = next + 1
+        next = s.indexOf('\n', from)
 
-        while k > 0 && s.charAt(k - 1) == '\n' do
-          nls += 1
-          k -= 1
-
-        if k == 0 then
-          trailing += nls
-          col = 0
-        else
-          trailing = nls
-          val lastNl = s.lastIndexOf('\n')
-          col = if lastNl < 0 then col + s.length else s.length - lastNl - 1
+      direct(text, from, s.length)
 
     update def newline(): Unit =
-      producer.put(t"\n")
+      if due then
+        // A line with nothing on it: an innermost quote's marker has no space after it.
+        if frame.quote then
+          prefix(frame.outer)
+          producer.push('>')
+        else prefix(frame)
+
+        settled = frame.depth
+
+      producer.push('\n')
       written = true
       trailing += 1
       col = 0
+      due = frame.depth > 0
 
     // Ensure blocks are separated by a blank line (two trailing newlines), once content exists.
     update def blankLine(): Unit =
@@ -450,22 +469,141 @@ private[punctuation] object Serializer:
         else if trailing == 1 then
           newline()
 
-    update def protectNext(): Unit = protect = true
+    // Inline output: verbatim, to the line or, while a word is being gathered, to the word.
+    update def emit(char: Char): Unit = if buffered then seg.append(char) else direct(char)
+    update def emit(text: Text): Unit = if buffered then seg.append(text) else raw(text)
 
-    update def text(content: Text): Unit =
-      val s = content.s
-      var i = 0
+    update def span(text: Text, from: Int, to: Int): Unit =
+      if buffered then seg.append(text, from, to) else direct(text, from, to)
 
-      while i < s.length do
-        if s.charAt(i) == ' ' then
-          flushSeg()
-          pendingSpaces += 1
-        else
-          seg.append(s.charAt(i))
+    update def fill(char: Char, count: Int): Unit = repeat(count)(emit(char))
+
+    // The part of `text` from `from` to `to`, with a backslash before each `special`
+    // character. The runs between them are written whole.
+    inline update def escaped(text: Text, from: Int, to: Int)(inline special: Char => Boolean)
+    :   Unit =
+
+      val s = text.s
+      var run = from
+      var i = from
+
+      while i < to do
+        val c = s.charAt(i)
+
+        if c == '\n' then
+          span(text, run, i)
+          emit('\n')
+          run = i + 1
+        else if special(c) then
+          span(text, run, i)
+          emit('\\')
+          run = i
 
         i += 1
 
-    update def atom(content: Text): Unit = seg.append(content)
+      span(text, run, to)
+
+    update def protectNext(): Unit = protect = true
+
+    // Escapes the character which opens a paragraph's text, if it could begin a block.
+    private update def guard(char: Char): Unit =
+      if protect then
+        protect = false
+        if guarded(char) then direct('\\')
+
+    // The text of a paragraph, which breaks at its spaces if the paragraph is wrapped. Spaces
+    // are held back until something follows them on the line, so that none ends a line.
+    update def text(content: Text): Unit =
+      val s = content.s
+
+      if wraps then
+        // A word which this text both begins and ends is measured where it lies and never
+        // copied apart: the words which fit on a line are one run of the text, written whole
+        // when the line breaks. A word which may run on into the next node, or which began in
+        // the last, or which has a newline in it, is gathered in `seg` as an inline construct
+        // is. `ahead` is the width of the run not yet written.
+        val size = s.length
+        val plain = s.indexOf('\n') < 0
+        var i = 0
+        var from = -1
+        var to = 0
+        var ahead = 0
+
+        while i < size do
+          var char = s.charAt(i)
+
+          if char == ' ' then
+            // A space ends whatever word an earlier node left unfinished.
+            flushSeg()
+            pendingSpaces += 1
+            i += 1
+          else
+            val start = i
+            val first = char
+            var escapes = 0
+
+            while i < size && char != ' ' do
+              if inlineSpecial(char) then escapes += 1
+              i += 1
+              if i < size then char = s.charAt(i)
+
+            if i == size || seg.length > 0 || !plain then
+              if from >= 0 then
+                escaped(content, from, to)(inlineSpecial(_))
+                from = -1
+                ahead = 0
+
+              buffered = true
+              escaped(content, start, i)(inlineSpecial(_))
+              buffered = false
+              if i < size then flushSeg()
+            else
+              val width = i - start + escapes
+              val column = col + ahead
+
+              if pendingSpaces > 0 && column > 0 && column + pendingSpaces + width > this.width
+              then
+                if from >= 0 then escaped(content, from, to)(inlineSpecial(_))
+                newline()
+                guard(first)
+                from = start
+                ahead = width
+              else if from >= 0 then ahead += pendingSpaces + width
+              else
+                fill(' ', pendingSpaces)
+                guard(first)
+                from = start
+                ahead = width
+
+              to = i
+              pendingSpaces = 0
+
+        if from >= 0 then escaped(content, from, to)(inlineSpecial(_))
+      else
+        var end = s.length
+        while end > 0 && s.charAt(end - 1) == ' ' do end -= 1
+
+        if end == 0 then pendingSpaces += s.length else
+          var start = 0
+          while s.charAt(start) == ' ' do start += 1
+          fill(' ', pendingSpaces + start)
+
+          guard(s.charAt(start))
+          escaped(content, start, end)(inlineSpecial(_))
+          pendingSpaces = s.length - end
+
+    // Before an inline construct, which is never broken, and which is not the start of a block
+    // even where it opens a paragraph.
+    update def atom(): Unit =
+      if wraps then
+        if seg.length == 0 then protect = false
+        buffered = true
+      else
+        fill(' ', pendingSpaces)
+        pendingSpaces = 0
+        protect = false
+
+    update def atomEnd(): Unit = buffered = false
 
     update def soft(): Unit =
       flushSeg()
@@ -475,10 +613,13 @@ private[punctuation] object Serializer:
     update def hard(): Unit =
       flushSeg()
       pendingSpaces = 0
-      raw(t"\\")
+      direct('\\')
       newline()
 
-    update def endFlow(): Unit = flushSeg()
+    update def endFlow(): Unit =
+      flushSeg()
+      pendingSpaces = 0
+      protect = false
 
     private update def flushSeg(): Unit =
       if seg.length > 0 then
@@ -486,14 +627,13 @@ private[punctuation] object Serializer:
         seg.clear()
 
         if pendingSpaces > 0 then
-          if width != Int.MaxValue && col > 0 && col + pendingSpaces + word.length > width
-          then newline()
-          else raw(t" "*pendingSpaces)
+          if col > 0 && col + pendingSpaces + word.length > width then newline()
+          else fill(' ', pendingSpaces)
 
           pendingSpaces = 0
 
         if protect then
           protect = false
-          if blockStart(word.s.charAt(0)) then raw(t"\\")
+          if blockStart(word.s.charAt(0)) then direct('\\')
 
         raw(word)

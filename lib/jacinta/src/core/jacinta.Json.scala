@@ -1929,7 +1929,7 @@ object Json extends Json1, Dynamic:
           out.raw(unit)
 
       def writeObject(node: Array[Any]^{}, level: Int): Unit =
-        val n = node.length/2
+        val n = Json.Ast(node).objectSize
         out.ascii("{")
         val last = n - 1
         var index = 0
@@ -2539,6 +2539,17 @@ object Json extends Json1, Dynamic:
       // separation checking, but AST arrays are internal, never-mutated data.
       Universal.cast[Ast](value)
 
+    // How many keys an object may have before a table of them is kept with it. Through a
+    // table a key is found in about four nanoseconds, whatever the object's size, where a
+    // scan of sixty-four keys takes forty; but making one adds a seventh to a quarter to the
+    // time an object takes to read, which eight to ten searches repay. An object of fewer
+    // keys is more often a record, decoded by position and never searched, and so has none.
+    inline val KeysLinear = 64
+
+    // What a key's hash code is multiplied by to spread it over the table: the top bits of
+    // the product choose the slot.
+    inline val KeyScramble = 0x9e3779b9
+
     // Build an object node from parallel `keys` and `values` arrays. The result
     // is stored as a single `Array[Any]^{}` of length `2 * keys.length`, with keys
     // at even indices and values at odd indices.
@@ -2667,8 +2678,16 @@ object Json extends Json1, Dynamic:
         case _ =>
           Universal.cast[Array[Json.Ast]^{}](json).readUnchecked(index)
 
-      // The number of key/value pairs in an object node.
-      inline def objectSize: Int = Universal.cast[Array[Any]^{}](json).length/2
+      // The number of key/value pairs in an object node: half its length, less the pair
+      // which holds the table of its keys, if it has one. Only an object of more than
+      // `KeysLinear` keys can have one, so a shorter node is not looked into.
+      inline def objectSize: Int =
+        val pairs = Universal.cast[Array[Any]^{}](json)
+        val length = pairs.length
+
+        if length > 2*KeysLinear + 2 && !pairs.readUnchecked(length - 2).isInstanceOf[String]
+        then length/2 - 1
+        else length/2
 
       inline def objectKey(index: Int): String =
         Universal.cast[String](Universal.cast[Array[Any]^{}](json).readUnchecked(index*2))
@@ -2676,10 +2695,67 @@ object Json extends Json1, Dynamic:
       inline def objectValue(index: Int): Json.Ast =
         Universal.cast[Json.Ast](Universal.cast[Array[Any]^{}](json).readUnchecked(index*2 + 1))
 
-      // Linear scan for a key. Returns the value index (in pair units) or -1.
+      // The position of a key among the pairs, or -1. An object which was read with more
+      // than `KeysLinear` keys has a table of them after its pairs (`Parser.keyed`), and the
+      // key is found through it: from the slot its hash names, masked to the table's length,
+      // to the first which is empty, each entry one more than a position among the pairs.
+      // Any other object is scanned.
       def objectIndexOf(key: String): Int =
         val arr = Universal.cast[Array[Any]^{}](json)
         val len = arr.length
+
+        if len <= 2*KeysLinear + 2 then
+          var i = 0
+
+          while i < len do
+            arr.readUnchecked(i) match
+              case name: String => if name == key then return i/2
+              case _            => ()
+
+            i += 2
+          -1
+        else tabled(arr, len, key)
+
+      // The position of a key in an object too large to scan, through its table. Apart from
+      // `objectIndexOf` so that the scan, which most objects get, stays small enough to be
+      // inlined where it is called.
+      private def tabled(arr: Array[Any]^{}, len: Int, key: String): Int =
+        arr.readUnchecked(len - 2) match
+          case table: (scala.Array[Byte] @unchecked) =>
+            val capacity = table.length
+            val shift = 32 - java.lang.Integer.numberOfTrailingZeros(capacity)
+            var slot = (Discernible.string.digest(key).toInt*KeyScramble) >>> shift
+            var found = -1
+
+            while found < 0 && table(slot) != 0 do
+              val position = (table(slot) & 0xff) - 1
+
+              if key == Universal.cast[String](arr.readUnchecked(2*position))
+              then found = position
+              else slot = (slot + 1) & (capacity - 1)
+
+            found
+
+          case table: (scala.Array[Int] @unchecked) =>
+            val capacity = table.length
+            val shift = 32 - java.lang.Integer.numberOfTrailingZeros(capacity)
+            var slot = (Discernible.string.digest(key).toInt*KeyScramble) >>> shift
+            var found = -1
+
+            while found < 0 && table(slot) != 0 do
+              val position = table(slot) - 1
+
+              if key == Universal.cast[String](arr.readUnchecked(2*position))
+              then found = position
+              else slot = (slot + 1) & (capacity - 1)
+
+            found
+
+          case _ =>
+            scanned(arr, len, key)
+
+      // The position of a key among the pairs, by a scan of them.
+      private def scanned(arr: Array[Any]^{}, len: Int, key: String): Int =
         var i = 0
 
         while i < len do
@@ -2771,7 +2847,7 @@ object Json extends Json1, Dynamic:
           expected(Json.Primitive.Object) yet empty
         else
           val arr = Universal.cast[Array[Any]^{}](json)
-          val n = arr.length/2
+          val n = objectSize
           val keys = Array.allocate[String](n)
           val values = Array.allocate[Json.Ast](n)
           var i = 0
@@ -3861,11 +3937,11 @@ extends Dynamic, Topical, Original:
 
   private[jacinta] def modify(field: String, value: Json): Json =
     val arr = Universal.cast[Array[Any]^{}](root)
-    val len = arr.length
-    val n = len/2
 
     root.objectIndexOf(field) match
       case -1 =>
+        // The pairs alone: a table of the keys, after them, would not have the new one.
+        val len = 2*root.objectSize
         val out = Array.allocate[Any](len + 2)
         out.place(arr, 0, 0, len)
         out(len) = field
@@ -3873,6 +3949,8 @@ extends Dynamic, Topical, Original:
         Json.ast(Json.Ast(Array.freeze(out)))
 
       case index =>
+        // The whole node, whose keys, and so any table of them, are as they were.
+        val len = arr.length
         val out = Array.allocate[Any](len)
         out.place(arr, 0, 0, len)
         out(index*2 + 1) = value.root
@@ -3880,7 +3958,8 @@ extends Dynamic, Topical, Original:
 
   private[jacinta] def delete(field: String): Json =
     val arr = Universal.cast[Array[Any]^{}](root)
-    val len = arr.length
+    // The pairs alone: a table of the keys would name positions which the removal moves.
+    val len = 2*root.objectSize
 
     root.objectIndexOf(field) match
       case -1 =>

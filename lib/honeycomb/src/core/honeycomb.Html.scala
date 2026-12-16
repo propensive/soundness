@@ -834,6 +834,11 @@ object Html extends Tag.Container
   // directly, where the previous closure-captured local arrays needed write-view casts (a
   // bare-typed local reads as `.rd`, and a capability-typed binding would be hidden from the
   // local defs that capture it).
+  private object HtmlParseState:
+    // How many attributes a tag may have before their names are found through a table.
+    inline val AttrLinear = 32
+    inline val AttrScramble = 0x9e3779b9
+
   private final class HtmlParseState() extends caps.Mutable:
     // Node and open-tag stacks for the tree builder. `nodes` accumulates the children of the
     // element currently being read (the trailing `count` entries belong to the innermost
@@ -1064,6 +1069,41 @@ object Html extends Tag.Container
 
       attrInterleaved(2*n) = key
       attrInterleaved(2*n + 1) = value
+
+    // The attribute names of the tag being read, by their hashes, once it has `AttrLinear` of
+    // them: each entry is one more than a name's position among the attributes, in an
+    // open-addressed table at least four times as long as there are names. `attrTabled` is
+    // how many of the names are in it.
+    private var attrTable: scala.Array[Int]^ = new scala.Array[Int](4*HtmlParseState.AttrLinear)
+    var attrTabled: Int = 0
+
+    // Whether `key` is one of the first `n` attribute names. The names not yet in the table
+    // are added first: every one is known to differ from those before it. A slot is the top
+    // bits of a name's hash, and those probed after it are masked to the table's length; an
+    // entry is one more than a position below `n`.
+    update def attrRepeated(n: Int, key: String): Boolean =
+      if 4*(n + 1) > attrTable.length then
+        attrTable = new scala.Array[Int](attrTable.length*4)
+        attrTabled = 0
+      else if attrTabled == 0 then java.util.Arrays.fill(attrTable, 0)
+
+      val mask = attrTable.length - 1
+      val shift = 64 - java.lang.Integer.numberOfTrailingZeros(attrTable.length)
+
+      while attrTabled < n do
+        var slot = (Discernible.string.hash(attrInterleaved(2*attrTabled).nn) >>> shift).toInt
+        while attrTable(slot) != 0 do slot = (slot + 1) & mask
+        attrTabled += 1
+        attrTable(slot) = attrTabled
+
+      var slot = (Discernible.string.hash(key) >>> shift).toInt
+      var found = false
+
+      while !found && attrTable(slot) != 0 do
+        if attrInterleaved(2*attrTable(slot) - 2) == key then found = true
+        else slot = (slot + 1) & mask
+
+      found
 
     update def pushPendingFormatting(label: BaseText, attrs: Attributes): Unit =
       if pendingFormattingSize >= pendingFormattingLabels.length then
@@ -1550,21 +1590,17 @@ object Html extends Tag.Container
         // opaque `Attributes`. `Unset` values are encoded as `null` in the
         // array.
         //
-        // Duplicate detection uses a Bloom-filter-style cheap test before
-        // falling back to a linear scan: maintain a running OR of the
-        // hashCodes of all already-stored keys, and for each new key check
-        // whether `(hashOr | h) == hashOr`. If the new hash has any bit
-        // outside the accumulated envelope it cannot match any prior key
-        // and the scan is skipped. Only when its bits are all already in
-        // the envelope (rare for typical 0–7-attribute elements with
-        // disjoint label hashes) do we walk the existing keys to confirm.
-        // The check loses precision as the attribute count grows (the OR
-        // eventually saturates), but for the HTML common case this turns
-        // O(n^2) string comparisons into O(n) bit ops plus a handful of
-        // false positives.
+        // A repeated name is looked for only where it could be. Each name sets two bits of
+        // a word, one in each half, chosen by its hash; a name whose two bits are not both
+        // set already is new, and no earlier name is compared with it. With eight attributes
+        // one name in nine is compared, where a filter of the whole hash code would compare
+        // one in three. Past `AttrLinear` names the word is too full to say much, and a table
+        // of the names' positions takes over, so that a tag of any length is read in linear
+        // time.
         var n = 0
         var done = false
-        var hashOr = 0
+        var seen = 0L
+        state.attrTabled = 0
 
         while !done do
           skip()
@@ -1596,26 +1632,26 @@ object Html extends Tag.Container
               val key2Str: String = key2.s
               val h: Int = Universal.hashCode(key2Str)
 
-              // Bloom-style fast-skip; only fall back to a linear scan when
-              // the new hashcode's bits are entirely within the accumulated
-              // envelope (i.e. it might match a prior key).
+              val mix = h*HtmlParseState.AttrScramble
+              val bits = (1L << (mix >>> 27)) | (1L << (32 | (mix >>> 22)))
               var isDuplicate = false
 
-              if (hashOr | h) == hashOr then
+              if n >= HtmlParseState.AttrLinear then isDuplicate = state.attrRepeated(n, key2Str)
+              else if (seen & bits) == bits then
                 var dup = 0
 
                 while dup < 2*n do
                   if state.attrInterleaved(dup) == key2Str then
-                    if permissive then
-                      warn(DuplicateAttribute(key2))
-                      isDuplicate = true
-                      dup = 2*n
-                    else
-                      fail(DuplicateAttribute(key2))
+                    isDuplicate = true
+                    dup = 2*n
                   else
                     dup += 2
 
-              hashOr |= h
+              if isDuplicate then
+                if permissive then warn(DuplicateAttribute(key2))
+                else fail(DuplicateAttribute(key2))
+
+              seen |= bits
 
               val assignment: Optional[BaseText] =
                 if !equality() then Unset else lay(fail(ExpectedMore)):

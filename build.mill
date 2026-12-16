@@ -1887,6 +1887,12 @@ object corpuscular extends Library:
   // pneumatic nor hallucination depends on it, so putting fast checksums there would nearly
   // double their closures to save a table and a loop.
   object core extends Component(anticipation.codec):
+    // The checksums' loops are the JVM's own (`core-jvm`), which reads words through a
+    // `VarHandle` and runs four CRC chains side by side; Scala.js and Scala Native have no
+    // `java.lang.invoke`, and compile the plain loops (the split zephyrine makes for `WordLoad`).
+    override def sources = Task.Sources(moduleDir, moduleDir / os.up / "core-jvm")
+    override def jsSources = Task.Sources(moduleDir, moduleDir / os.up / "core-portable")
+    override def nativeSources = Task.Sources(moduleDir, moduleDir / os.up / "core-portable")
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object test extends Tests(core)
