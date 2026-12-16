@@ -21,7 +21,7 @@ WANT=$(awk -F'\t' '$1=="xek"{print $2}' "$PIN")
 BASE="https://github.com/propensive/xek/releases/download"
 mkdir -p dist
 TMP=dist/.xek.part
-fetch() { if command -v curl >/dev/null 2>&1; then curl -fsSL "$1" -o "$TMP"; else wget -qO "$TMP" "$1"; fi; }
+fetch() { if command -v curl >/dev/null 2>&1; then curl -fsSL --retry 8 --retry-max-time 600 "$1" -o "$TMP"; else wget -qO "$TMP" "$1"; fi; }
 fetch "$BASE/$VERSION/xek" ||
   { echo "xek-fetch: no builder published for version $VERSION" >&2; rm -f "$TMP"; exit 1; }
 GOT=$( { sha256sum "$TMP" 2>/dev/null || shasum -a 256 "$TMP"; } | cut -d' ' -f1)

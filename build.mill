@@ -279,8 +279,9 @@ object xekRelease extends Module:
         // The pin names a release from 1.0.0, tagged with the bare version.
         val url = s"https://github.com/propensive/xek/releases/download/$version/xek"
         val fetched =
-          os.proc("curl", "-fsSL", "-o", tmp.toString, url).call(check = false, stderr = os.Pipe)
-            .exitCode == 0
+          // Tried again on HTTP 429, 5xx or a timeout, after the wait the server names.
+          os.proc("curl", "-fsSL", "--retry", "8", "--retry-max-time", "600", "-o", tmp.toString, url)
+            .call(check = false, stderr = os.Pipe).exitCode == 0
         if !fetched then
           os.remove(tmp)
           throw new Exception(s"no xek builder published for version $version")

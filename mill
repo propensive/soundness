@@ -151,7 +151,11 @@ if [ ! -s "${MILL}" ] || [ "$MILL_TEST_DRY_RUN_LAUNCHER_SCRIPT" = "1" ] ; then
   fi
 
   echo "Downloading mill ${MILL_VERSION} from ${MILL_DOWNLOAD_URL} ..." 1>&2
-  curl -f -L -o "${MILL_TEMP_DOWNLOAD_FILE}" "${MILL_DOWNLOAD_URL}"
+  # Maven Central answers HTTP 429 to an address which asks for too much at once, as a CI
+  # runner's shared one does: the download is tried again, after the wait the server names
+  # (curl honours Retry-After), before the build gives up. Only what may pass is tried again
+  # (429, 5xx, a timeout): a file which is not there fails at once.
+  curl -f -L --retry 8 --retry-max-time 600 -o "${MILL_TEMP_DOWNLOAD_FILE}" "${MILL_DOWNLOAD_URL}"
 
   chmod +x "${MILL_TEMP_DOWNLOAD_FILE}"
 

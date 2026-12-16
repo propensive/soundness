@@ -43,7 +43,7 @@ SCRIPT="$CACHE/$NAME"
 if [[ ! -x "$SCRIPT" ]]; then
   mkdir -p "$CACHE"
   url="https://raw.githubusercontent.com/propensive/.github/$REF/scripts/$NAME"
-  if ! curl -fsSL -o "$SCRIPT.part" "$url"; then
+  if ! curl -fsSL --retry 8 --retry-max-time 600 -o "$SCRIPT.part" "$url"; then
     rm -f "$SCRIPT.part"
     echo "shared: could not fetch $url" >&2; exit 1
   fi
