@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 1a6e126cc0ba2de5073ef79b4ed1b567
++ Out.println(Universal.toString(anything.select(Speech(person, 7L), t"line")).tt)

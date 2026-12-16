@@ -14,7 +14,7 @@ frame
       val play = Play(Person(t"Othello", 40), Person(t"Iago", 28))
 
       val labels: Catalog[Play, Text] =
-        catalog(play)([field] => (field: field) => field.toString.tt)
+        catalog(play)([field] => (field: field) => Universal.toString(field).tt)
 frame
   label A catalog of their widths
   highlight map(_.length)  the labels are untouched
@@ -25,7 +25,7 @@ frame
       val play = Play(Person(t"Othello", 40), Person(t"Iago", 28))
 
       val labels: Catalog[Play, Text] =
-        catalog(play)([field] => (field: field) => field.toString.tt)
+        catalog(play)([field] => (field: field) => Universal.toString(field).tt)
 
       val widths: Catalog[Play, Int] = labels.map(_.length)
       val label: Text = labels(proxy ?=> proxy.hero.name)

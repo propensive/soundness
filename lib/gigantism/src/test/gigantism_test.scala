@@ -316,9 +316,11 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
           case Some(value)       => 4
           case None if 1 + 1 > 1 => 5
           case _                 => 6
+      // `None` is the umbrella's, which this file imports, and is shown by its path: a name
+      // found through a root import, as it was when only Proscenium exported it, is shown bare.
       . assert: description =>
           description == t"typed (wildcard); bind text (typed (wildcard)); alternatives 2; "+
-            t"typed (extractor 1 (bind value (wildcard))); value None if; wildcard"
+            t"typed (extractor 1 (bind value (wildcard))); value soundness.None if; wildcard"
 
       test(m"The rest of a sequence is seen as what it is gathered and matched as"):
         cases:

@@ -375,7 +375,7 @@ survives any graph of the same shape and sizes, and only the bands whose sectors
 further are replaced:
 
 ```scala
-case class Step(name: Text, size: Double, done: Double)
+case class Step(name: Text, size: Double, done: Double) derives Discernible
 given stepWeighted: (Step is Weighted) = _.size
 given stepProgressive: (Step is Progressive) = _.done
 

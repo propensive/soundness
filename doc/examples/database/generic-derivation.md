@@ -11,7 +11,7 @@ frame
   code
       import strategies.throwUnsafely
 
-      case class Lover(@primary email: Text, name: Text)
+      case class Lover(@primary email: Text, name: Text) derives Discernible
 
       val romeo = Lover(t"romeo@example.com", t"Romeo")
       val juliet = Lover(t"juliet@example.com", t"Juliet")
@@ -21,7 +21,7 @@ frame
   code
       import strategies.throwUnsafely
 
-      case class Lover(@primary email: Text, name: Text)
+      case class Lover(@primary email: Text, name: Text) derives Discernible
 
       val romeo = Lover(t"romeo@example.com", t"Romeo")
       val juliet = Lover(t"juliet@example.com", t"Juliet")
@@ -33,7 +33,7 @@ frame
   code
       import strategies.throwUnsafely
 
-      case class Lover(@primary email: Text, name: Text)
+      case class Lover(@primary email: Text, name: Text) derives Discernible
 
       val romeo = Lover(t"romeo@example.com", t"Romeo")
       val juliet = Lover(t"juliet@example.com", t"Juliet")

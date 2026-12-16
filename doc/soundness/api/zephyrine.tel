@@ -587,8 +587,8 @@ entry .Datum   a byte or char read by `peek`, or `Datum.End`, comparing directly
       An opaque `Int`, exported from `internal`: an unsigned byte (`0..255`), a char's code,
       or the sentinel `Datum.End` (`-1`) for an exhausted cursor — the only datum not
       derivable from a byte or char. It is distinct from a raw `Int` so that arithmetic or
-      byte/char confusion cannot happen silently; comparison with a literal goes through the
-      dedicated `CanEqual` givens and still compiles to a single `int == int`.
+      byte/char confusion cannot happen silently; it is a subtype of `Int`, so comparison
+      with a `Byte` or a `Char` is the integers' own, and compiles to a single `int == int`.
 
       ```scala
       import soundness.*
@@ -2060,11 +2060,6 @@ entry .internal   the home of the `Credit` and `Datum` opaque types and the `con
   entry .Datum   the peeked element type; see `zephyrine.Datum`
     entry .End   the sentinel for an exhausted cursor
     entry .apply   lifts an unsigned byte, or a char, into a `Datum`
-    entry .datumByte   `Datum == Byte` comparison
-    entry .byteDatum   `Byte == Datum` comparison
-    entry .datumChar   `Datum == Char` comparison
-    entry .charDatum   `Char == Datum` comparison
-    entry .datumDatum   `Datum == Datum` comparison
     entry .asInt   the underlying `Int`; anywhere it leaks, the distinction is lost
     entry .isEnd   whether the cursor which produced this datum was exhausted
   entry .consume   the macro behind `Cursor#consume`: one `next()` and comparison per character of the literal

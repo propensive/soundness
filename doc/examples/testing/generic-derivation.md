@@ -25,7 +25,7 @@ frame
       object Tests extends Suite(m"Play tests"):
         def run(): Unit =
           test(m"every genre has a name").over(Genre): genre =>
-            genre.toString.length
+            genre.show.length
           . assert((genre, length) => length > 0)
 ##
 ```

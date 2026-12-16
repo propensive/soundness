@@ -150,6 +150,7 @@ entry .Motif   a parsed RE2 regular expression: its pattern, its node tree, its 
       served from a cache keyed by the pattern text. A `case r"…" =>` under
       `regexBackends.re2` constructs its extractor on every match, so without the cache the
       staged tables would be rebuilt each time. A staged motif's `node` is `Node.Empty`.
+  entry .quotable   `Motif is Quotable`: a `Motif.staged(pattern, captures, program)` call, cached by pattern
   entry .maxRepetition   the largest count a `{n,m}` quantifier may name: 1000, as RE2 sets it
       Bounded repetitions compile by expansion, so the cap bounds program size; exceeding it
       is `Motif.Error.Reason.RepetitionTooLarge`.
@@ -511,17 +512,14 @@ entry .Fsa   a whole-input matcher generated as the code compiles: a static auto
   entry #test   the generated whole-input test
   entry #matches   whether the whole text matches
 
-entry .internal   the staging of motifs and programs into compiled code, and the static matcher generator
+entry .internal   the static matcher generator, which compiles a program to an `Fsa` as the code compiles
   hidden
   detail
-      Not for direct use: the `Quotable` givens which let kaleidoscope's `r"…"` macro splice a
-      `Motif` (as a `Motif.staged` call), a `Motif.Program`, each `Motif.Program.Op` and each
-      `Motif.Node.Anchor` into the extractor it emits, and `matcher`, which compiles a program
-      by subset construction to the `Fsa` a captureless literal uses.
-  entry .anchor   `Motif.Node.Anchor is Quotable`
-  entry .op   `Program.Op is Quotable`
-  entry .program   `Program is Quotable`: the ops as an array literal
-  entry .motif   `Motif is Quotable`: a `Motif.staged(pattern, captures, program)` call, cached by pattern
+      Not for direct use: `matcher`, which compiles a program by subset construction to the
+      `Fsa` a captureless literal uses. The `Quotable` instances which let kaleidoscope's
+      `r"…"` macro splice a `Motif` into the extractor it emits are in the companions:
+      `Motif.quotable`, and those which `Motif.Program`, `Motif.Program.Op` and
+      `Motif.Node.Anchor` derive.
   entry .maxStates   the cap on a generated automaton: 512 states, above which `.matcher` declines
   entry .matcher   generates an `Fsa` expression for a program, or `Unset`
       Subset construction to a dense table over the alphabet's equivalence classes, with a

@@ -78,33 +78,6 @@ jiku 2 language
 +       `supervisors.globalSupervisor` ile `unsupervised.orphanMonitor`'ün arkasındaki denetleyicidir. Scala Native'de
 +       `Supervisor.Virtual` ve `Supervisor.Adaptive` da onun üzerinden çatallar.
 
-@ 0 7 0 1e7f93f42f4c42e90fe8c74c62a252d2
-+   entry .Virtual   her görevi bir sanal iş parçacığında (JVM) ya da bir platform iş parçacığında (Native) çalıştırır
-+       JVM'de `fork`, `Thread.ofVirtual().start(…)`'tir: çok sayıda başlatılabilecek kadar ucuz bir
-+       Loom sanal iş parçacığı; Java 21 gerektirir ve daha eski bir JVM'de çalışma zamanında
-+       `UnsupportedOperationException` ile başarısız olur. Loom'un olmadığı Scala Native'de
-+       nesne aynı adla vardır ve bir platform iş parçacığı çatallar; böylece
-+       `threads.virtualThreads` için yazılmış kod kaynak düzeyinde uyumludur: istek ucuz eşzamanlılık içindir ve
-+       mevcut en ucuz yolla karşılanır. Adı `virtual`'dır.
-
-@ 0 7 0 1bcb19a382c9eefc1f085b30bb6ec8ac
-+   entry .Adaptive   JVM'de varsa sanal iş parçacıkları, yoksa platform iş parçacıkları
-+       JVM'de bir kez işlem yapmayan bir sanal iş parçacığıyla yoklar ve sonrasında bu başarılıysa
-+       `Supervisor.Virtual` üzerinden, `UnsupportedOperationException` fırlattıysa `Supervisor.Platform`
-+       üzerinden çatallar; yalnızca bu deterministik sonuç önbelleğe alınır, böylece geçici bir
-+       başarısızlık süreci platform iş parçacıklarına sabitleyemez. JVM'ini belirleyemeyen bir uygulamanın
-+       `threads.adaptiveThreads` aracılığıyla kullanması gereken budur. Scala Native'de, tıpkı Loom öncesi bir JVM'in
-+       yapacağı gibi platform iş parçacıkları çatallar. Adı `adaptive`'dir.
-
-@ 0 7 0 0f244a587c6cde6719b95dca97af8838
-+   entry .Pooled   görevleri yeniden kullanılabilir taşıyıcı iş parçacıklarından oluşan bir havuzda çalıştırır
-+       `threads.pooledThreads` ile seçilen `Supervisor.Pooling` örneği. JVM'de
-+       taşıyıcıları sanal iş parçacıklarıdır, bu yüzden taşıyıcısını engelleyen bir görevin maliyeti park edilmiş bir
-+       sanal iş parçacığından fazla değildir; Scala Native'de ise platform iş parçacıklarıdır; orada bir iş parçacığını
-+       görevler arasında yeniden kullanmak, bir görevin bir iş parçacığı başlatmaktan ucuza gelmesinin tek yoludur; bu yüzden kazanç
-+       daha da büyüktür ve engelleyen bir görev, devam edene kadar bir platform iş parçacığını tutar. Adı
-+       `pooled`.
-
 @ 0 7 0 0f0f609b4446864c0c53e9e2b751441a
 +   entry .Pooling   görev başına bir iş parçacığı başlatmak yerine görevleri boşta bekleyen taşıyıcı iş parçacıklarına veren bir denetleyici
 +     detail
@@ -131,7 +104,18 @@ jiku 2 language
 +         yükleyen kod, iş parçacığınınki yerine bilinen bir sınıf yükleyiciden başlamalıdır. Bir görevin
 +         `Thread.currentThread`'i, görev süresince sabittir.
 
-@ 0 11 0 1f945e3ab80281c314b8ad5cd1e7ae0b
+!         Subclasses supply `spawn` (how a carrier thread is started) and may override
+!         `idleLimit`; `Supervisor.Pooled` is the instance for each platform.
+!     refer parasite.Supervisor.Pooled
+!     refer parasite.threads
+!     entry #active   the number of carriers currently running a task
+!         A pool at rest has none; one which does not return to that state has a task that never
+!         finished.
+!     entry #idling   the number of carriers parked waiting for a task
+!     entry #fork   hands the block to an idle carrier, or starts a new one
+!     entry #strand   the calling carrier's strand if the caller is a carrier, else the current thread's
+!     entry #park   spins briefly and then parks the calling carrier, honoring a permit left by an earlier unpark
+@ 0 11 0 10f63996fd161bd40f46c789c7f6346c
 +         Alt sınıflar `spawn`'ı (bir taşıyıcı iş parçacığının nasıl başlatılacağı) sağlar ve
 +         `idleLimit`'i geçersiz kılabilir; `Supervisor.Pooled` her platform için örnektir.
 +     refer parasite.Supervisor.Pooled

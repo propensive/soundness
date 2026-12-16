@@ -67,6 +67,11 @@ import murmuration.to
 //     reusing honeycomb's own serializer.
 
 object Math extends Mathml.Container(new Math(_)):
+  // A document is its nodes, how it is displayed and its own attributes: one which is written
+  // and read back is the document it was.
+  given discernible: [math <: Math] => math is Discernible =
+    Discernible.by[math](_.contents.map(Mathml.shape(_)), _.display, _.attributes)
+
   given aggregable: (schema: XmlSchema)
   =>  ( parseTactic:  Tactic[Parse.Error],
         xmlTactic:    Tactic[Xml.Error],

@@ -180,7 +180,9 @@ the next attempt.
 Behavior attached to a page, such as an `onclick` or an `onchange`, is written as a typed DOM
 expression, and not as a JavaScript string. The `document` and `window` values navigate the real
 interfaces of the DOM, checked against WebIDL, and render to JavaScript where an
-[HTML](html.md) attribute expects a script:
+[HTML](html.md) attribute expects a script. `getElementById` is declared to return an `Element`
+which [may be absent](dom.md#values-which-may-be-absent), so the script says that it is an
+`HTMLElement`, which can take the focus, and focuses it only if it is there:
 
 ```scala fuel
 run
@@ -188,7 +190,12 @@ run
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 import htmlDoms.html4Transitional
 
-Out.println(html4Transitional.Button(onclick = document.getElementById(t"stage").focus()).show)
+type Stage = Foreign of "HTMLElement" from Browser
+
+val focused =
+  document.getElementById(t"stage").narrow["HTMLElement"].let((stage: Stage) => stage.focus())
+
+Out.println(html4Transitional.Button(onclick = focused).show)
 ```
 
 A method which the DOM does not define, or an argument of the wrong type, is a compile error:

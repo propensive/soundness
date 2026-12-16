@@ -100,6 +100,48 @@ export proscenium.provide
 
 export Conversion.into
 
+// Everything else Proscenium's prelude puts in scope, so that the umbrella is whole: a program
+// compiled with `-Yno-predef -Yimports:java.lang,soundness` has all it had with `proscenium`
+// as a root import, and needs no second root. Two roots which both give a name are no better
+// than none where the name is an extension method — `==`, `!=` and `nan` are ambiguous between
+// Proscenium's own and the forwarders exported above — which is why one root must be enough.
+// Each line mirrors one of `proscenium.prelude.scala` or `proscenium_core.scala`, where the
+// reason for each name, and for each absence (`Precise`, `Ordering`), is given.
+export scala.{Any, AnyKind, AnyRef, AnyVal, Matchable, Nothing, Null, Singleton}
+type Unit = scala.Unit
+export scala.{`&`, `|`, `<:<`, `=:=`}
+
+// `Byte` is the type alone, and not `scala.Byte`'s companion with it: as a term, `Byte` in the
+// umbrella is Quantitative's unit of information (`soundness_quantitative_units.scala`), which
+// has no type of that name, so the two do not meet. `scala.Byte.MaxValue` is written in full.
+export scala.{Boolean, Char, Double, Float, Int, Long, Short}
+type Byte = scala.Byte
+
+export scala.{Either, Left, None, Option, Right, Some}
+export scala.{EmptyTuple, NonEmptyTuple, Tuple, Tuple1, Tuple2, *:}
+export scala.{Conversion, Dynamic, Function, PartialFunction, Product, Selectable, StringContext}
+export scala.{BigDecimal, BigInt, Fractional, Integral, Numeric}
+export scala.{deprecated, unchecked, volatile, transient, native, main}
+export scala.unsafeExceptions
+export scala.{CanThrow, DummyImplicit, MatchError, NamedTuple, Specializable, ValueOf}
+export scala.NoSuchElementException
+export scala.Iterable
+export scala.StringBuilder
+export scala.Universal
+export proscenium.{runtimeClass, `->`}
+
+// The remaining collections: the opaque ones forwarded as a type and a stable path, as those
+// above are, and for the same reason.
+type Array[element] = proscenium.Array[element]
+val Array: proscenium.Array.type = proscenium.Array
+type Ledger[key, +value] = proscenium.Ledger[key, value]
+val Ledger: proscenium.Ledger.type = proscenium.Ledger
+export proscenium.{Aggregate, PerfectMap, Unboxed}
+
+// The givens the compiler asks for by type wherever a sequence is gathered or taken apart
+// (`-Zgatherable-varargs`, a `::` or `#::` pattern), which it finds in the lexical scope.
+export proscenium.{chainSegments, consConstructor, lazyCons, listGatherable}
+
 // The policies a map's keys can be kept by, other than the universal `==` and `##`.
 package equalities:
   export proscenium.equalities.identityEquality

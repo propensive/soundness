@@ -7,3 +7,5 @@ jiku 2 release
 @ 0 3 0 1d7e1559875e5a6d034feb705dc5bce9
 +       `Variable` is not exported to `soundness`, as a word too general for it: write
 +       `vivisection.Variable`.
+
+@ 0 1 0 0e18d8a23a727e9b0dda999b8291f834

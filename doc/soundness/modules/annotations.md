@@ -290,7 +290,7 @@ val anything = summon[Speech is Dereferenceable to Any]
 ```scala fuel
 run
 ##
-Out.println(anything.select(Speech(person, 7L), t"line").toString.tt)
+Out.println(Universal.toString(anything.select(Speech(person, 7L), t"line")).tt)
 Out.println(anything.lens(t"line").absent.inspect)
 ```
 

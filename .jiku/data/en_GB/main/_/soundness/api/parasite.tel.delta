@@ -1,10 +1,5 @@
 jiku 2 language
 
-@ 0 1 0 19f2793dacdc916819c009333eb02876
-+       `threads.virtualThreads` is source-compatible: the request is for cheap concurrency, honoured
-
-% 0 7 0 1bcb19a382c9eefc1f085b30bb6ec8ac
-
 @ 0 1 0 13c4291b2ec77ff21f395943ec3412a9
 +     entry #park   spins briefly and then parks the calling carrier, honouring a permit left by an earlier unpark
 

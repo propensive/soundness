@@ -243,22 +243,9 @@ entry .Temperature   an absolute temperature, measured from absolute zero, shown
 
       Its companion's members are declared in `internal.Temperature`, from which the type is
       exported, and documented there.
-  refer quantitative.Temperature.Scale
+  refer quantitative.internal.Temperature.Scale
   refer quantitative.temperatureScales
   refer quantitative.Celsius
-
-  entry .Scale   a scale a `Temperature` is read on: its suffix and its reading
-    detail
-        The trait the four scales implement — `Celsius`, `Fahrenheit`, `Rankine`, and the kelvin
-        scale given in `temperatureScales` — and the given `Temperature.showable` needs in scope:
-        `suffix` is written after the reading (`°C`), `reading(temperature)` is the reading of a
-        temperature *on this scale* (`Celsius.reading(Celsius(30))` is 30.0),
-        and `unapply` lets a scale be used as an extractor, `case Celsius(reading) =>`. Each
-        scale object also has an `apply` making a `Temperature` from a reading on it.
-    refer quantitative.temperatureScales
-    entry #suffix   the text written after a reading: `K`, `°C`, `°F`, `°R`
-    entry #reading   the reading of a temperature on this scale, as a `Double`
-    entry #unapply   extracts the reading on this scale: `case Celsius(degrees) =>`
 
 entry .Measure   the type of a quantity's units: one `Units` type or an intersection of several
     The upper bound of `Quantity`'s type argument. A single unit raised to a power is a
@@ -1116,10 +1103,6 @@ entry .internal   the home of the opaque `Quantity`, `MetricUnit` and `Temperatu
     entry .underlying   the `Underlying` given which lets a quantity stand in for a `Double`
         Marks `Quantity[units]` as a `Double` underneath, for the APIs which accept anything
         with that representation.
-    entry .canEqual   permits `==` between two quantities of the same unit type, under strict equality
-        Only quantities whose unit types match may be compared with `==`; two quantities of
-        different units of one dimension have no `==` (under `import language.strictEquality`
-        it does not compile), which is the gap `===` fills.
     entry .numeric   a `Numeric[Quantity[units]]`, the standard library's, for code written against it
     entry .addable   `+` between quantities of one dimension, converting to the principal unit
         A transparent inline given, expanded by a macro which checks the dimensions and computes
@@ -1198,6 +1181,18 @@ entry .internal   the home of the opaque `Quantity`, `MetricUnit` and `Temperatu
     detail
         The companion of the opaque type `Temperature`, exported with it to the `quantitative`
         package.
+    entry .Scale   a scale a `Temperature` is read on: its suffix and its reading
+      detail
+          The trait the four scales implement — `Celsius`, `Fahrenheit`, `Rankine`, and the kelvin
+          scale given in `temperatureScales` — and the given `Temperature.showable` needs in scope:
+          `suffix` is written after the reading (`°C`), `reading(temperature)` is the reading of a
+          temperature *on this scale* (`Celsius.reading(Celsius(30))` is 30.0),
+          and `unapply` lets a scale be used as an extractor, `case Celsius(reading) =>`. Each
+          scale object also has an `apply` making a `Temperature` from a reading on it.
+      refer quantitative.temperatureScales
+      entry #suffix   the text written after a reading: `K`, `°C`, `°F`, `°R`
+      entry #reading   the reading of a temperature on this scale, as a `Double`
+      entry #unapply   extracts the reading on this scale: `case Celsius(degrees) =>`
     entry .apply   `Temperature(kelvins)`: a temperature from its reading in kelvins
     entry .showable   renders a temperature on the `Temperature.Scale` in scope: `30.0 °C`
         Needs a `Temperature.Scale` given — one of the `temperatureScales` — and a `Decimalizer`;

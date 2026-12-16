@@ -14,12 +14,15 @@ frame
 
       val button = Button(onclick = t"document.getElementById('stage').focus()")
 frame
-  label The same script, checked
-  highlight document.getElementById(t"stage").focus()  navigated, not quoted
+  label The script, checked
+  highlight stage.let..focus())  navigated, not quoted
   code
       import htmlDoms.html4Transitional, html4Transitional.*
 
-      val button = Button(onclick = document.getElementById(t"stage").focus())
+      type Stage = Foreign of "HTMLElement" from Browser
+
+      val stage = document.getElementById(t"stage").narrow["HTMLElement"]
+      val button = Button(onclick = stage.let((found: Stage) => found.focus()))
 ##
 ```
 

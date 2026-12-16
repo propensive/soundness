@@ -82,7 +82,9 @@ jiku 2 language
 
 % 0 1 0 0eaeb4ac1b9c72b6134a6a2f95fac138
 
-% 0 1 0 12360c9c0148fa4705eae95e515d286a
+!       refer larceny.Subcompiler.Diagnostic.Reason
+@ 0 1 0 07e5434244715d8f00953fd4df7e681e
++       refer larceny.Subcompiler.Diagnostic.Reason
 
 @ 0 5 0 00bf6d95de0322c60d6cd60d115356f7
 +     entry .apply   由原因序数、消息、焦点、起始位置、偏移量和严重级别构造的 `Diagnostic`

@@ -838,10 +838,6 @@ entry .condense   collapses each run of consecutive equal elements of a chain to
     merged, which is distinct from `deduplicate`, the whole-collection distinct-by-key. The
     chain stays lazy.
 
-entry .strict   forces a lazy chain to its end and returns it
-    Evaluates every element of the chain (by taking its size) and returns the same chain,
-    now fully memoized, so that whatever side effects its production had have happened.
-
 entry .drop   drops a number of bytes from the front of a `Chain[Data]`
     `chain.drop(bytes)` takes a `Memory` count rather than a chunk count: whole chunks within
     the count are skipped and the chunk which straddles the boundary is cut, so the result is

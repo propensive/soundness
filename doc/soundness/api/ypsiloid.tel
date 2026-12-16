@@ -632,7 +632,6 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
         Two parses of the same text are different array instances; this compares them by
         content, and is what `Yaml#equals` uses. Numbers compare by kind and value, so
         `Integer(1)` and `Decimal(1.0)` are not equal.
-    entry .deepHash   a hash consistent with `.deepEquals`, used by `Yaml#hashCode`
     entry .isAbsent   whether the node is the absent sentinel: a missing field, or `Yaml#apply` on a missing key
     entry .isNull   whether the node is a YAML `null`
     entry .isLong   whether the node is an integer within a `Long`'s range

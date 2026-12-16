@@ -16,27 +16,9 @@ jiku 2 language
 +       zbiorczego) lub `Temperature(303.15)`, i wyświetla na tej skali `Temperature.Scale`,
 +       którą zaimportowano z `temperatureScales`:
 
-% 0 1 0 1386f4062c54a3f81eefa906ccc18d73
-
-@ 0 1 0 05c7c83bb64334be053095daa1c8e5cf
-+   entry .Scale   skala, na której odczytuje się `Temperature`: jej sufiks i odczyt
-
-% 1 1 0 07824c018deb17870cf18938c6976b7a
-
-@ 0 6 0 10723240ad5d6fd11121b2086dc62355
-+         Trait, który implementują cztery skale – `Celsius`, `Fahrenheit`, `Rankine` i skala
-+         Kelvina dana w `temperatureScales` – oraz given, którego `Temperature.showable`
-+         potrzebuje w zasięgu: `suffix` zapisuje się po odczycie (`°C`), `reading(temperature)` to
-+         odczyt temperatury *na tej skali* (`Celsius.reading(Celsius(30))` to 30.0),
-+         a `unapply` pozwala użyć skali jako ekstraktora, `case Celsius(reading) =>`. Każdy obiekt
-+         skali ma też `apply`, tworzące `Temperature` z odczytu na tej skali.
-
-% 0 1 0 0736f6e964903a081bacff06e9528bfe
-
-@ 0 3 0 17e4079a3c4f49d610dfb1bd4a176cd5
-+     entry #suffix   tekst zapisywany po odczycie: `K`, `°C`, `°F`, `°R`
-+     entry #reading   odczyt temperatury na tej skali, jako `Double`
-+     entry #unapply   wyodrębnia odczyt na tej skali: `case Celsius(degrees) =>`
+!   refer quantitative.Temperature.Scale
+@ 0 1 0 06ee670aaa26965709e3b0ebe3791684
++   refer quantitative.Temperature.Scale
 
 @ 0 6 0 018a20cee47043801730090664b42ea3
 +       Symbol `°R`; jeden kelwin to 1,8 stopnia Rankine'a (`.ratio`). Tak jak kelwin jest
@@ -52,7 +34,33 @@ jiku 2 language
 +       importuje się po nazwie. Ta sama temperatura odczytuje się inaczej na każdej z nich, bez
 +       ręcznie pisanego przeliczenia:
 
-@ 0 26 0 17bcee71dd05fc170b251743f8cc47aa
+!         The companion of the opaque type `Temperature`, exported with it to the `quantitative`
+!         package.
+!     entry .apply   `Temperature(kelvins)`: a temperature from its reading in kelvins
+!     entry .showable   renders a temperature on the `Temperature.Scale` in scope: `30.0 °C`
+!         Needs a `Temperature.Scale` given — one of the `temperatureScales` — and a `Decimalizer`;
+!         writes the reading on that scale followed by its suffix.
+!     entry .zeroic   `zero[Temperature]`: absolute zero
+!     entry .addable   `temperature + kelvins`: raises a temperature by a `Quantity[Kelvins[1]]`
+!     entry .addable2   `temperature + rankines`: raises a temperature by a `Quantity[Rankines[1]]`
+!     entry .subtractable   `temperature - kelvins`: lowers a temperature by a `Quantity[Kelvins[1]]`
+!     entry .subtractable2   `temperature - rankines`: lowers a temperature by a `Quantity[Rankines[1]]`
+!     entry .subtractable3   `temperature - temperature`: the difference, a `Quantity[Kelvins[1]]`
+!   entry .kelvin   a temperature's reading in kelvins
+!       `Celsius(30).kelvin` is 303.15: the stored value.
+!   entry .celsius   a temperature's reading in degrees Celsius: the kelvins less 273.15
+!   entry .fahrenheit   a temperature's reading in degrees Fahrenheit
+!   entry .rankine   a temperature's reading in degrees Rankine: the kelvins times nine fifths
+!   entry .underlying   the `Double` a quantity wraps, as a method
+!       `quantity.underlying` is the bare number with the units forgotten, which the macros use
+!       to build arithmetic; `value` is the inline form.
+!   entry .value   the `Double` a quantity wraps, inline
+!       `(5*Metre).value` is 5.0, with no unit; the only way to get the number out. Inline, so
+!       it costs nothing.
+!   entry .amount   `quantity.amount[name]`: the physical name of a quantity's measure, as a macro
+!       As `Amount[units]`: the name from the `Amount` givens, or a compile error, _the name of
+!       this amount is not known_.
+@ 0 38 0 03a839b49473def51acd693ad486b4dd
 +         Obiekt towarzyszący typu nieprzezroczystego `Temperature`, eksportowany razem z nim do
 +         pakietu `quantitative`.
 +     entry .apply   `Temperature(kelvins)`: temperatura z jej odczytu w kelwinach

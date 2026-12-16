@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 5 1 0 0311fca95bb7628e02ec1ade09dae672
++       case class Box(name: Text) derives Discernible
+
+@ 5 1 0 1cdb5a49c093f2bd1389324b5f2953e1
++       case class Box(name: Text) derives Discernible

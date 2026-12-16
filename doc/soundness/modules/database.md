@@ -40,10 +40,13 @@ The relations form the type of the database. `A -< B` reads "an `A` may have `B`
 ```scala
 case class Cabinet(name: Text)
 case class Shelf(name: Text)
-case class Box(name: Text)
+case class Box(name: Text) derives Discernible
 
 given db: Database of (Cabinet -< Shelf, Shelf -< Box) = Database()
 ```
+
+`Box` derives [`Discernible`](collections.md#keys-told-apart-another-way), the equality by which
+a `Set` keeps its elements, because the boxes on a shelf will be gathered into one.
 
 ### Storing and referencing
 
@@ -72,7 +75,7 @@ email address or a product code, a `Reference` to it is that key, typed by what 
 and searches them by the field marked `@primary`:
 
 ```scala
-case class Person(@primary email: Text, name: Text)
+case class Person(@primary email: Text, name: Text) derives Discernible
 
 val romeo = Person(t"romeo@example.com", t"Romeo")
 val juliet = Person(t"juliet@example.com", t"Juliet")

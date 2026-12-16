@@ -12,11 +12,11 @@ frame
   code
       val page: Foreign of "Document" from Browser = document
 frame
-  label An element found in it
-  highlight "HTMLElement"  what `getElementById` is declared to return
+  label An element which may be found in it
+  highlight Optional["Element"]  what `getElementById` is declared to return
   code
       val page: Foreign of "Document" from Browser = document
-      val title: Foreign of "HTMLElement" from Browser = page.getElementById(t"title")
+      val title: Foreign of Optional["Element"] from Browser = page.getElementById(t"title")
 ##
 ```
 

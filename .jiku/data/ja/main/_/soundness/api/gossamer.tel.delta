@@ -9,18 +9,17 @@ jiku 2 language
 +         追加した各 `Writing` のテキストを蓄積し、結果を読むときに全体の書記素の境界を計算し直す。そのため `#length` は、組み立てている間は書記素ではなく文字を数える。
 +     entry #length   それまでに追加した文字の数
 
-@ 0 1 0 1fa3ead4612e5fc700333449cfa88c79
-+   entry .Builder   バイトを蓄積する、`Ascii` のための `Builder`
-
-% 1 1 0 0c6919834431df0e072baf1856096c05
-
-@ 0 4 0 0576a8a18203bd2608539431a126f4d4
-+         追加した `Char` はそれぞれ下位バイトに切り詰められ、追加した `Ascii` はそのバイトを加える。
-+         `Ascii` の `Textual` のインスタンスは、組み立てるすべての操作でこれを使う。
-+     entry #put   一文字をバイトとして追加する
-+     entry #length   それまでに追加したバイトの数
-
-@ 0 10 0 00c58f8d1bd18f0a18060bf8b36d0d10
+!           The companion of the opaque type `Ascii`, exported with it to the `gossamer` package.
+!       entry .apply   wraps a `Data` as `Ascii`, without checking its bytes
+!       entry .showable   shows an `Ascii` as the text its bytes encode
+!       entry .inspectable   inspects an `Ascii` as `ascii"…"`, with the characters escaped as a text literal's
+!       entry .concatenable   `left + right` on `Ascii` values
+!       entry .bytes   the underlying bytes, as `Data`
+!       entry .textual   the `Textual` instance for `Ascii`, with `Byte` elements
+!           `apply(text)` encodes text in the system codepage, `segment` and `concat` copy bytes,
+!           and the builder is an `Ascii.Builder`.
+!     entry .Grapheme   one grapheme cluster; see `gossamer.Grapheme`
+@ 0 16 0 06b8dd34bf32bdd505496eee3b806840
 +           不透明型 `Ascii` のコンパニオンで、型とともに `gossamer` パッケージにエクスポートされる。
 +       entry .apply   `Data` を、バイトを検査せずに `Ascii` として包む
 +       entry .showable   `Ascii` を、そのバイトがエンコードするテキストとして表示する

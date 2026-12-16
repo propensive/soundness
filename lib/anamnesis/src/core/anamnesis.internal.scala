@@ -66,7 +66,11 @@ object internal:
       entity0.lookup(Universal.cast[entity0.Operand](reference))
 
   object Ref:
-    given discernible: Ref is Discernible = Universal.cast[Ref is Discernible](summon[Int is Discernible])
+    // For every refinement of `Ref`, since a reference is always held as a `Ref of entity in
+    // database`, which `Ref is Discernible` alone does not match: a set of references could be
+    // mapped, but not filtered, compared or used as keys.
+    given discernible: [ref <: Ref] => (ref is Discernible) =
+      Universal.cast[ref is Discernible](summon[Int is Discernible])
 
     def apply[ref](db: Database): Ref of ref in db.type = db.allocate[ref]()
 

@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 0c0896545ce8915c163846ced0202da7
++           . assert(_.coincides(0.3))
+
+@ 0 1 0 16ff1f13700043880b6f99c860809ea7
++ Out.println((0.1 + 0.2).coincides(0.3).inspect)

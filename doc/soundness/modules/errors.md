@@ -438,7 +438,7 @@ val outcome = safely(pacify(depth(0)))
 Out.println(outcome.inspect)
 
 val message = recover:
-  case Disturbance(throwable) => throwable.getClass.getName.nn.tt
+  case Disturbance(throwable) => runtimeClass(throwable).getName.nn.tt
 . protect:
     pacify[Text](throw AssertionError("not so"))
 

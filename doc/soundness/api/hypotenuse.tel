@@ -1024,7 +1024,6 @@ entry .rationalInternal   the opaque scope of `Q64` and `Q32`
     entry .Max   the largest integer, `2147483646`
     entry .Min   `-2147483646`
     entry .underlying   evidence that a `Q64` is a `Long` underneath
-    entry .canEqual   a `Q64` may be compared with `==` only to another `Q64`
     entry .classTag   a `ClassTag` which makes an `Array[Q64]` a primitive `long[]`
     entry .apply   a `Q64` from an `Int` or `Long`, from a numerator and denominator, or from a `Double`
         `Q64(numerator, denominator)` reduces to lowest terms and moves a negative sign to the
@@ -1090,7 +1089,6 @@ entry .rationalInternal   the opaque scope of `Q64` and `Q32`
     entry .Max   the largest integer, `32766`
     entry .Min   `-32766`
     entry .underlying   evidence that a `Q32` is an `Int` underneath
-    entry .canEqual   a `Q32` may be compared with `==` only to another `Q32`
     entry .classTag   a `ClassTag` which makes an `Array[Q32]` a primitive `int[]`
     entry .apply   a `Q32` from an `Int` or `Long`, from a numerator and denominator, or from a `Double`
     entry .parse   a `Q32` from `7`, `-5/3` or `NaR`, or `Rational.Error`
@@ -1335,9 +1333,6 @@ entry .finite   whether a `Float` or `Double` is neither infinite nor `NaN`
 entry .infinite   whether a `Float` or `Double` is positive or negative infinity
     Also on `F32` and `F64`.
 
-entry .nan   whether a `Float` or `Double` is `NaN`
-    Also on `F32` and `F64`; a rational's undefined value is tested with `nar` instead.
-
 entry .mantissa   the low 52 bits of a `Double`'s IEEE pattern, as a `B64`
     An extension on `Double` and on `F64`.
 
@@ -1520,7 +1515,6 @@ entry .internal   the opaque scope of the fixed-width types and their extension 
         `division.divideU64`, dividing with `Long.divideUnsigned`. Under
         `arithmeticOptions.uncheckedDivision` a zero divisor throws the JVM's
         `ArithmeticException`; under `checkedDivision` it raises `Arithmetic.Error`.
-    entry .canEqual   a `U64` may be compared with `==` only to another `U64`
     entry .fromDigits   a `U64` from an integer literal, under `genericNumberLiterals`
         Parsed as unsigned; a literal that is not a valid unsigned 64-bit integer fails at
         compile time.
@@ -1547,7 +1541,6 @@ entry .internal   the opaque scope of the fixed-width types and their extension 
     entry .divisible   `U32 / U32`, unsigned, from the `DivisionByZero` policy in scope
         `division.divideU32`, with `Integer.divideUnsigned`; a zero divisor raises
         `Arithmetic.Error` under `checkedDivision` and throws under `uncheckedDivision`.
-    entry .canEqual   a `U32` may be compared with `==` only to another `U32`
     entry .fromDigits   a `U32` from an integer literal, under `genericNumberLiterals`
     entry .textualizable   renders the unsigned decimal value as `Text`
     entry .apply   `U32(bits: B32)`: reads a bit pattern as an unsigned integer
@@ -1567,7 +1560,6 @@ entry .internal   the opaque scope of the fixed-width types and their extension 
     entry .multiplicable   `U16 * U16`, from the `CheckOverflow` policy in scope
         `overflow.multiplyU16`; `U16(256) * U16(256)` overflows under `checkedOverflow`.
     entry .divisible   `U16 / U16`, from the `DivisionByZero` policy in scope
-    entry .canEqual   a `U16` may be compared with `==` only to another `U16`
     entry .fromDigits   a `U16` from an integer literal, under `genericNumberLiterals`
         Error `↯/s.27.12`, _a U16 may not be less than 0_, and error `↯/s.27.14`, _a U16 may not be greater
         than 65535_, are reported at compile time for a literal out of range.
@@ -1586,7 +1578,6 @@ entry .internal   the opaque scope of the fixed-width types and their extension 
     entry .subtractable   `U8 - U8`, from the `CheckOverflow` policy in scope
     entry .multiplicable   `U8 * U8`, from the `CheckOverflow` policy in scope
     entry .divisible   `U8 / U8`, from the `DivisionByZero` policy in scope
-    entry .canEqual   a `U8` may be compared with `==` only to another `U8`
     entry .fromDigits   a `U8` from an integer literal, under `genericNumberLiterals`
         Error `↯/s.27.8`, _a U8 may not be less than 0_, and error `↯/s.27.9` for a literal above the upper
         bound, are reported at compile time.
@@ -1611,9 +1602,6 @@ entry .internal   the opaque scope of the fixed-width types and their extension 
     entry .divisible   `S64 / S64`, truncating, from the `DivisionByZero` policy in scope
         `S64((-7L).bits)/S64(2L.bits)` is `-3`, as `Long` division truncates towards zero; `/-`
         is the flooring division.
-    entry .canEqual   an `S64` may be compared with `==` to any signed, floating or primitive numeric type
-        `F64`, `F32`, `S64`, `S32`, `S16`, `S8`, `Float`, `Double`, `Long`, `Int`, `Short` and
-        `Byte`.
     entry .fromDigits   an `S64` from an integer literal, under `genericNumberLiterals`
     entry .textualizable   renders the signed decimal value as `Text`
     entry .apply   `S64(bits: B64)`: reads a bit pattern as a signed integer
@@ -1632,7 +1620,6 @@ entry .internal   the opaque scope of the fixed-width types and their extension 
         The product is computed in a `Long` and, under `checkedOverflow`, checked to fit an
         `Int`.
     entry .divisible   `S32 / S32`, truncating, from the `DivisionByZero` policy in scope
-    entry .canEqual   an `S32` may be compared with `==` to any signed, floating or primitive numeric type
     entry .fromDigits   an `S32` from an integer literal, under `genericNumberLiterals`
     entry .textualizable   renders the signed decimal value as `Text`
     entry .apply   `S32(bits: B32)`: reads a bit pattern as a signed integer
@@ -1647,7 +1634,6 @@ entry .internal   the opaque scope of the fixed-width types and their extension 
     entry .subtractable   `S16 - S16`, from the `CheckOverflow` policy in scope
     entry .multiplicable   `S16 * S16`, from the `CheckOverflow` policy in scope
     entry .divisible   `S16 / S16`, truncating, from the `DivisionByZero` policy in scope
-    entry .canEqual   an `S16` may be compared with `==` to any signed, floating or primitive numeric type
     entry .fromDigits   an `S16` from an integer literal, under `genericNumberLiterals`
         Error `↯/s.27.1`, _an S16 may not be less than -32768_, and error `↯/s.27.7`, _an S16 may not be
         greater than 32767_, are reported at compile time.
@@ -1664,7 +1650,6 @@ entry .internal   the opaque scope of the fixed-width types and their extension 
     entry .subtractable   `S8 - S8`, from the `CheckOverflow` policy in scope
     entry .multiplicable   `S8 * S8`, from the `CheckOverflow` policy in scope
     entry .divisible   `S8 / S8`, truncating, from the `DivisionByZero` policy in scope
-    entry .canEqual   an `S8` may be compared with `==` to any signed, floating or primitive numeric type
     entry .fromDigits   an `S8` from an integer literal, under `genericNumberLiterals`
         Error `↯/s.27.6`, _an S8 may not be less than -128_, and error `↯/s.27.13`, _an S8 may not be
         greater than 127_, are reported at compile time.
@@ -1714,7 +1699,6 @@ entry .internal   the opaque scope of the fixed-width types and their extension 
     entry .subtractableWidening   `F64 - right` for any `right` with a `Widening`
     entry .multiplicableWidening   `F64 * right` for any `right` with a `Widening`
     entry .divisibleWidening   `F64 / right` for any `right` with a `Widening`
-    entry .canEqual   an `F64` may be compared with `==` to `F64`, the signed integers, `Double`, `Long`, `Int`, `Short` and `Byte`
     entry .apply   `F64(double)`, `F64(bits: B64)`, or `F64(sign, exponent: B16, mantissa: B64)`
         `F64(bits)` is `Double.longBitsToDouble`; the three-argument form assembles the IEEE
         pattern from its sign bit, biased exponent and 52-bit mantissa.
@@ -1774,7 +1758,6 @@ entry .internal   the opaque scope of the fixed-width types and their extension 
     entry .subtractableWidening   `F32 - right` for any `right` with a `Widening`
     entry .multiplicableWidening   `F32 * right` for any `right` with a `Widening`
     entry .divisibleWidening   `F32 / right` for any `right` with a `Widening`
-    entry .canEqual   an `F32` may be compared with `==` to `F32`, the signed integers, `Float`, `Long`, `Int`, `Short` and `Byte`
     entry .orderable   IEEE comparison of two `F32`s for `<`, `<=`, `>`, `>=`, `min` and `max`
     entry .apply   `F32(float)`, `F32(bits: B32)`, or `F32(sign, exponent: B16, mantissa: B32)`
     entry .FloatConversion   the `Widening[Float]`: a `Float` is already an `F32`
@@ -1820,7 +1803,6 @@ entry .internal   the opaque scope of the fixed-width types and their extension 
     entry .subtractableWidening   `F16 - right` for any `right` with a `Widening`
     entry .multiplicableWidening   `F16 * right` for any `right` with a `Widening`
     entry .divisibleWidening   `F16 / right` for any `right` with a `Widening`
-    entry .canEqual   an `F16` may be compared with `==` to an `F16`, by their bits
     entry .orderable   IEEE comparison of two `F16`s for `<`, `<=`, `>`, `>=`, `min` and `max`
     entry .apply   `F16(float)`, `F16(double)`, `F16(bits: B16)`, or `F16(sign, exponent: B8, mantissa: B16)`
     entry .ByteConversion   the `Widening[Byte]`

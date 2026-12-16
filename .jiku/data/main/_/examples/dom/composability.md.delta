@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 0 2 0 0d8aea976df9cd5115656891fe893819
++   label The script, checked
++   highlight stage.let..focus())  navigated, not quoted
+
+@ 0 1 0 0d31dd1d7871e39b03b743da34e576da
++       type Stage = Foreign of "HTMLElement" from Browser
++
++       val stage = document.getElementById(t"stage").narrow["HTMLElement"]
++       val button = Button(onclick = stage.let((found: Stage) => found.focus()))

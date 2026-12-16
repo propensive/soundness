@@ -12,7 +12,7 @@ frame
         def run(): Unit =
           test(m"a tenth and a fifth make three tenths"):
             0.1 + 0.2
-          . assert(_ == 0.3)
+          . assert(_.coincides(0.3))
 frame
   label Equality within a margin
   highlight ===..0.001  three tenths, to within a thousandth
@@ -30,7 +30,7 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println((0.1 + 0.2 == 0.3).inspect)
+Out.println((0.1 + 0.2).coincides(0.3).inspect)
 Out.println((0.1 + 0.2 === 0.3 +/- 0.001).inspect)
 ```
 

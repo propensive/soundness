@@ -188,8 +188,9 @@ jiku 2 release
 +       `localhost`.
 +   refer querencia.Javascript
 +   entry .Display   how much of the browser's own interface is shown around the application
-+       `Fullscreen`, `Standalone`, `MinimalUi` or `Browser`, written in the manifest as
-+       `fullscreen`, `standalone`, `minimal-ui` and `browser`.
++     detail
++         `Fullscreen`, `Standalone`, `MinimalUi` or `Browser`, written in the manifest as
++         `fullscreen`, `standalone`, `minimal-ui` and `browser`.
 +     entry .showable   shows a `Display` as the manifest writes it
 +   entry .manifestPath   where the manifest is served from: `/manifest.webmanifest`
 +   entry .workerPath   where the service worker is served from: `/worker.js`

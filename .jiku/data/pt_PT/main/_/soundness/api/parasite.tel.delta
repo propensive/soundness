@@ -12,15 +12,6 @@ jiku 2 language
 
 % 0 6 0 1ff99987f7c47189036d7e2080676e70
 
-@ 0 7 0 1ab44001d64900ac157e015adf513a4d
-+   entry .Pooled   executa tarefas num pool de threads portadoras reutilizáveis
-+       A instância de `Supervisor.Pooling`, selecionada por `threads.pooledThreads`. Na JVM, as suas
-+       portadoras são threads virtuais, então uma tarefa que bloqueia a sua portadora não custa mais
-+       do que uma thread virtual estacionada; no Scala Native, são threads de plataforma, onde
-+       reutilizar uma thread entre tarefas é a única maneira de uma tarefa custar menos do que o
-+       início de uma thread, então a economia é ainda maior, e uma tarefa que bloqueia retém uma
-+       thread de plataforma até continuar. Chama-se `pooled`.
-
 @ 0 8 0 057b21228c0f6f231b7709a9bba05f05
 +   entry .Pooling   um supervisor que entrega tarefas a threads portadoras ociosas, em vez de iniciar uma por tarefa
 +     detail

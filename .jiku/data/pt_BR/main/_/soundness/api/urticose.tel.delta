@@ -22,36 +22,9 @@ jiku 2 language
 +       ou um registro DNS `A` o transporta. O interpolador `ip"…"` atende às duas famílias e
 +       obtém seu tipo de resultado do literal.
 
-% 0 1 0 01071c547210bb570898e4c622e6e620
-
-@ 0 1 0 0f2b9c716620aacd0b3a445fc38b9ab6
-+   entry .Subnet   uma rede IPv4: um endereço e um comprimento de prefixo, como `192.168.0.0/24`
-
-% 1 1 0 1bb2d5cfae80131910c228cab4522782
-
-@ 0 4 0 01dfe34d757c597c0ca910410c1996de
-+         Criada com `address.subnet(size)` em um `Ipv4`, escrita `subnet"192.168.0.0/24"` ou
-+         decodificada a partir de texto com `as[Ipv4.Subnet]`. Os bits de host abaixo do prefixo são
-+         mascarados na construção, de modo que uma sub-rede escrita sem cuidado é corrigida em vez
-+         de mal interpretada: `subnet"255.123.143.0/12"` é exibida como `255.112.0.0/12`.
-
-% 2 3 0 1cde45923767c6530b40a9bf1e01ac24
-
-% 0 1 0 09725e3a826bbd251ece7586c7275c6c
-
-% 0 1 0 0e6ff756719e4cfc1dc552a7bfef90e9
-
-% 0 1 0 0b71ed4d0fa660250ab6f8ed8030bd24
-
-% 1 1 0 074ca999db84a1191d5306efc3a38f25
-
-@ 0 2 0 10343f0e4be7c23d0304ad23901ce9b5
-+         Seus campos e os membros de seu objeto companheiro são declarados em
-+         `internal.Ipv4.Subnet`, de onde ela é exportada, e documentados lá.
-
-% 0 1 0 08988b4c6e84b1b513e5f54fbdb9223b
-
-% 1 1 0 167152fe2f0c941011e1a2d5b9adf721
+!   refer urticose.Ipv4.Subnet
+@ 0 1 0 1813ee1bc8d9311714facd10dc8dff5c
++   refer urticose.Ipv4.Subnet
 
 @ 0 5 0 09b94c2b935147ab10c53ae4e6e8716e
 +       A extensão `subnet(size)` cria a `Ipv6.Subnet` de um comprimento de prefixo, e `bytes` os
@@ -61,33 +34,9 @@ jiku 2 language
 +       contém os givens para a união `Host`, `hostShowable` e `hostDecodable`, já que uma união
 +       não tem objeto companheiro próprio.
 
-% 0 1 0 0881ff252cc820bd02313ae3219b0af5
-
-@ 0 1 0 16e6b0762142085901b6df27f1407e75
-+   entry .Subnet   uma rede IPv6: um endereço e um comprimento de prefixo, como `2001:db8::/32`
-
-% 1 1 0 053b3c737f0c61a909910efd80704a98
-
-@ 0 3 0 0e83cbc6c30c659f1b1823d0cad0147a
-+         Criada com `address.subnet(size)` em um `Ipv6`, escrita `subnet"2001:db8::/32"` ou
-+         decodificada a partir de texto com `as[Ipv6.Subnet]`. Os bits de host abaixo do prefixo são
-+         mascarados na construção.
-
-% 2 3 0 0110d027514665dd04f4e4ace4cb33e7
-
-% 0 1 0 01d272081fc032941a7ef053ef8b3a6a
-
-% 0 1 0 1503d07de63339f71257c98adc24119c
-
-% 1 1 0 07f546d294ac22c8139622430840647b
-
-@ 0 2 0 121e35d016ca9a3d1087bb0755ba1eee
-+         Seus campos e os membros de seu objeto companheiro são declarados em
-+         `internal.Ipv6.Subnet`, de onde ela é exportada, e documentados lá.
-
-% 0 1 0 08988b4c6e84b1b713e5f54fbdb9223d
-
-% 1 1 0 1e83c342824af7b0023f9807924ad034
+!   refer urticose.Ipv6.Subnet
+@ 0 1 0 0913dc8c6a3a8fd605974e11acd21b04
++   refer urticose.Ipv6.Subnet
 
 @ 0 5 0 14d23d5127f588701421abcc5ca1a58b
 +         Erro `↯/s.100.2`: _the IP address is not valid because `reason`_. Lançado por
@@ -142,7 +91,39 @@ jiku 2 language
 +       sobre esses tipos pelo escopo implícito de seu prefixo.
 +   entry .Opaques   os tipos opacos `Ipv4`, `MacAddress`, `DnsLabel` e `Port`, com suas extensões
 
-@ 0 18 0 1f355c63575997061f0d4eb08623e347
+!             A sealed trait with two type members, which `Port over Tcp of 25` sets through the
+!             `over` and `of` refinements of `prepositional`.
+!         entry #Transport   the protocol: `Tcp`, `Udp`, `Quic`, …
+!         entry #Topic   the literal port number, for a port whose number is known at compile time
+!     entry .number   a `Port`'s number
+!     entry .privileged   whether a `Port` is below 1024
+!     entry .byte0   the first byte of a `MacAddress`, or the first octet of an `Ipv4`
+!     entry .byte1   the second byte of a `MacAddress`, or the second octet of an `Ipv4`
+!     entry .byte2   the third byte of a `MacAddress`, or the third octet of an `Ipv4`
+!     entry .byte3   the fourth byte of a `MacAddress`, or the fourth octet of an `Ipv4`
+!     entry .byte4   the fifth byte of a `MacAddress`
+!     entry .byte5   the sixth byte of a `MacAddress`
+!     entry .text   a `DnsLabel`'s text, or a `MacAddress` as six dashed hexadecimal pairs
+!     entry .long   a `MacAddress` as its packed `Long`
+!     entry .subnet   `ipv4.subnet(size)`: the `Ipv4.Subnet` of a prefix length, host bits masked
+!     entry .int   an `Ipv4` as its packed `Int`
+!   entry .subnetPrefix   reads a subnet prefix from text and checks its range, for the subnet parsers
+!   entry .Ipv4.Subnet   an IPv4 subnet; see `urticose.Ipv4.Subnet`
+!     detail
+!         The case class `Ipv4.Subnet` and its companion, exported to the `urticose` package.
+!     entry .showable   renders a subnet as `address/prefix`
+!     entry .inspectable   a debug rendering, the same as the shown form
+!     entry .encodable   encodes a subnet as `address/prefix` text
+!     entry .decodable   reads a subnet from `address/prefix` text, raising `IpAddress.Error`
+!         Needs a `Tactic[IpAddress.Error]`: `SubnetWrongFormat` without exactly one `/`,
+!         `SubnetPrefixNotNumeric`, `Ipv4SubnetPrefixOutOfRange` beyond 32, and the address's
+!         own reasons.
+!     entry .parse   reads a subnet from text, as `.decodable` does
+!     entry #ipv4   the network address, with its host bits masked to zero
+!     entry #size   the prefix length, 0–32
+!     entry #has   whether an address falls within the subnet, as `subnet"10.0.16.0/20".has(ip"10.0.31.255")`
+!   entry .Ipv6   an IPv6 address; see `urticose.Ipv6`
+@ 0 18 0 10efb093fc7e545913e013ce6a017c56
 +             Um trait selado com dois membros de tipo, que `Port over Tcp of 25` define por meio
 +             dos refinamentos `over` e `of` de `prepositional`.
 +         entry #Transport   o protocolo: `Tcp`, `Udp`, `Quic`, …
@@ -161,8 +142,7 @@ jiku 2 language
 +     entry .int   um `Ipv4` como seu `Int` compactado
 +   entry .subnetPrefix   lê um prefixo de sub-rede de texto e verifica seu intervalo, para os parsers de sub-rede
 +   entry .Ipv4.Subnet   uma sub-rede IPv4; veja `urticose.Ipv4.Subnet`
-
-@ 0 13 0 1b02d2fd64b8ec22142fef0ab7ff258a
++     detail
 +         A case class `Ipv4.Subnet` e seu companheiro, exportados para o pacote `urticose`.
 +     entry .showable   renderiza uma sub-rede como `address/prefix`
 +     entry .inspectable   uma renderização de depuração, igual à forma exibida
@@ -177,7 +157,40 @@ jiku 2 language
 +     entry #has   se um endereço pertence à sub-rede, como `subnet"10.0.16.0/20".has(ip"10.0.31.255")`
 +   entry .Ipv6   um endereço IPv6; veja `urticose.Ipv6`
 
-@ 0 33 0 11bc2c51f15b0f2f0d0a8962fc533b13
+!         The case class `Ipv6` and its companion, exported to the `urticose` package.
+!     entry .Localhost   the loopback address `::1`
+!     entry .dataEncodable   encodes an address as its sixteen octets in network order
+!         The high eight octets are `#highBits`, as `Ipv6.apply` packs the first four groups.
+!     entry .dataDecodable   reads an address from sixteen octets, raising `IpAddress.Error` otherwise
+!         `Ipv6WrongNumberOfBytes` for any `Data` whose length is not 16.
+!     entry .hostShowable   renders a `Host`: a hostname or IPv4 address plainly, an IPv6 address in brackets
+!         The `Showable` for the union `Hostname | Ipv4 | Ipv6`, housed here because a union has
+!         no companion. An IPv6 address renders as `[2001:db8::1]`, the form a URL's authority
+!         takes.
+!     entry .hostDecodable   reads a `Host` from text: an IPv6 address, else IPv4, else a hostname
+!         Tries each in turn and raises `Hostname.Error` when the text is none of them; needs a
+!         `Tactic[Hostname.Error]`.
+!     entry .decodable   reads an address from colon-separated hexadecimal text, raising `IpAddress.Error`
+!         Needs a `Tactic[IpAddress.Error]`. The reasons: `Ipv6WrongNumberOfGroups` for a full
+!         address without eight groups, `Ipv6TooManyNonzeroGroups` for a `::` address with more
+!         than seven, `Ipv6MultipleDoubleColons`, `Ipv6GroupWrongLength` for a group of more than
+!         four digits, and `Ipv6GroupNotHex`.
+!     entry .quotable   writes an address out as a term, for macros which build one
+!     entry .showable   renders an address in its shortest form, with `::` for the longest zero run
+!         Each group is lowercase hexadecimal without leading zeroes; the longest run of two or
+!         more zero groups collapses to `::`, so `::1`, `8::` and `::` are the loopback, an
+!         address with only its first group set, and the unspecified address.
+!     entry .inspectable   a debug rendering, the same shortest form
+!     entry .apply   an address from eight 16-bit groups
+!         `Ipv6(g0, g1, g2, g3, g4, g5, g6, g7)`, each group masked to 16 bits; the case-class
+!         constructor `Ipv6(highBits, lowBits)` takes the two packed halves.
+!     entry .parseGroup   reads one group of one to four hexadecimal digits, raising `IpAddress.Error`
+!     entry .pack   packs a list of 16-bit groups into a `Long`, high group first
+!     entry .parse   reads an address from text, as `.decodable` does
+!     entry #highBits   the first four groups, packed into a `Long`
+!     entry #lowBits   the last four groups, packed into a `Long`
+!   entry .Ipv6.Subnet   an IPv6 subnet; see `urticose.Ipv6.Subnet`
+@ 0 32 0 1163b518b249b7a01f8f75d4226867d4
 +         A case class `Ipv6` e seu companheiro, exportados para o pacote `urticose`.
 +     entry .Localhost   o endereço de loopback `::1`
 +     entry .dataEncodable   codifica um endereço como seus dezesseis octetos na ordem de rede
@@ -213,7 +226,29 @@ jiku 2 language
 +     entry #lowBits   os quatro últimos grupos, compactados em um `Long`
 +   entry .Ipv6.Subnet   uma sub-rede IPv6; veja `urticose.Ipv6.Subnet`
 
-@ 0 22 0 1471101b4ab536f41846ca88b6d0872d
+!         The case class `Ipv6.Subnet` and its companion, exported to the `urticose` package.
+!     entry .showable   renders a subnet as `address/prefix`, the address in its shortest form
+!     entry .inspectable   a debug rendering, the same as the shown form
+!     entry .encodable   encodes a subnet as `address/prefix` text
+!     entry .decodable   reads a subnet from `address/prefix` text, raising `IpAddress.Error`
+!         Needs a `Tactic[IpAddress.Error]`: `SubnetWrongFormat`, `SubnetPrefixNotNumeric`,
+!         `Ipv6SubnetPrefixOutOfRange` beyond 128, and the address's own reasons.
+!     entry .parse   reads a subnet from text, as `.decodable` does
+!     entry #ipv6   the network address, with its host bits masked to zero
+!     entry #size   the prefix length, 0–128
+!     entry #has   whether an address falls within the subnet, as `subnet"2001:db8::/32".has(ip"2001:db8::1")`
+!   entry .bytes   the octets of an `Ipv4 | Ipv6` in network order, four or sixteen, as `Data`
+!       One extension over the union, since a given cannot target a union, so it resolves for
+!       either address alone and for a `Host`-like union.
+!   entry .subnet   `ipv6.subnet(size)`: the `Ipv6.Subnet` of a prefix length; and the macro behind `subnet"…"`
+!   entry .emailAddress   the macro behind `email"…"`
+!   entry .hostname   the macro behind `host"…"`
+!   entry .portService   the macro behind `tcp"…"` and `udp"…"`: a number or IANA service name to a port
+!       Looks a name up in the service-names table bundled as a classpath resource (or
+!       fetched from IANA if the resource is missing), for the transport asked.
+!   entry .ip   the macro behind `ip"…"`
+!   entry .mac   the macro behind `mac"…"`
+@ 0 37 0 0883e4fff6d80a5c0a1892f48232947f
 +         A case class `Ipv6.Subnet` e seu companheiro, exportados para o pacote `urticose`.
 +     entry .showable   renderiza uma sub-rede como `address/prefix`, com o endereço em sua forma mais curta
 +     entry .inspectable   uma renderização de depuração, igual à forma exibida

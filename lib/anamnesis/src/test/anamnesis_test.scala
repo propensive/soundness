@@ -88,6 +88,12 @@ object Tests extends Suite("database", m"Anamnesis tests"):
 
     . assert(_ == Set(red, green))
 
+    test(m"References found may be filtered and compared"):
+      val greenRef = green.store()
+      alpha.lookup[Pencil].filter(_ == greenRef).map(_())
+
+    . assert(_ == Set(green))
+
     test(m"Can delete an item"):
       val redRef = red.store()
       alpha.unassign(redRef)

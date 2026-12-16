@@ -65,25 +65,6 @@ jiku 2 language
 +       名为 `platform`；由 `threads.platformThreads` 选择，也是 `supervisors.globalSupervisor` 和 `unsupervised.orphanMonitor` 背后的监管器。
 +       在 Scala Native 上，`Supervisor.Virtual` 和 `Supervisor.Adaptive` 也是通过它派生线程的。
 
-@ 0 7 0 1e7f93f42f4c42e90fe8c74c62a252d2
-+   entry .Virtual   在虚拟线程（JVM）或平台线程（Native）上运行每个任务
-+       在 JVM 上，`fork` 就是 `Thread.ofVirtual().start(…)`：一个 Loom 虚拟线程，代价低到可以大量派生，它需要 Java 21，在较旧的 JVM 上会在运行时以 `UnsupportedOperationException` 失败。
-+       在没有 Loom 的 Scala Native 上，该对象以相同的名称存在，并派生平台线程，因此为 `threads.virtualThreads` 编写的代码在源代码层面是兼容的：请求的是廉价的并发，于是以可用的最廉价方式予以满足。
-+       名为 `virtual`。
-
-@ 0 7 0 1bcb19a382c9eefc1f085b30bb6ec8ac
-+   entry .Adaptive   JVM 支持时使用虚拟线程，否则使用平台线程
-+       在 JVM 上，它用一个空操作的虚拟线程探测一次，此后若探测成功，则通过 `Supervisor.Virtual` 派生，若探测抛出 `UnsupportedOperationException`，则通过 `Supervisor.Platform` 派生；只有这种确定性的结果会被缓存，因此暂时性的失败无法把进程固定在平台线程上。
-+       无法决定自己运行于哪个 JVM 的应用程序应通过 `threads.adaptiveThreads` 使用它。
-+       在 Scala Native 上，它派生平台线程，与 Loom 之前的 JVM 完全一样。
-+       名为 `adaptive`。
-
-@ 0 7 0 0f244a587c6cde6719b95dca97af8838
-+   entry .Pooled   在可复用的载体线程池上运行任务
-+       `Supervisor.Pooling` 的实例，由 `threads.pooledThreads` 选择。
-+       在 JVM 上，它的载体是虚拟线程，因此阻塞其载体的任务的代价不过是一个停驻的虚拟线程；在 Scala Native 上，载体是平台线程，在那里跨任务复用线程是任务代价能够低于一次线程启动的唯一途径，因此节省得更多，而阻塞的任务会占住一个平台线程直到它继续运行。
-+       名为 `pooled`。
-
 @ 0 7 0 0f0f609b4446864c0c53e9e2b751441a
 +   entry .Pooling   把任务交给空闲载体线程，而不是为每个任务启动一个线程的监管器
 +     detail
@@ -99,7 +80,18 @@ jiku 2 language
 +         代价在于任务没有自己的线程（线程局部变量在一个载体所运行的各任务之间持续存在，线程转储显示的是载体，而 `Monitor#stack` 显示的是任务），以及在一个任务上设置的线程上下文类加载器可能被下一个任务看到，因此加载类或资源的代码应从一个已知的类加载器开始，而不是从线程的类加载器开始。
 +         任务的 `Thread.currentThread` 在其整个运行期间保持稳定。
 
-@ 0 11 0 1f945e3ab80281c314b8ad5cd1e7ae0b
+!         Subclasses supply `spawn` (how a carrier thread is started) and may override
+!         `idleLimit`; `Supervisor.Pooled` is the instance for each platform.
+!     refer parasite.Supervisor.Pooled
+!     refer parasite.threads
+!     entry #active   the number of carriers currently running a task
+!         A pool at rest has none; one which does not return to that state has a task that never
+!         finished.
+!     entry #idling   the number of carriers parked waiting for a task
+!     entry #fork   hands the block to an idle carrier, or starts a new one
+!     entry #strand   the calling carrier's strand if the caller is a carrier, else the current thread's
+!     entry #park   spins briefly and then parks the calling carrier, honoring a permit left by an earlier unpark
+@ 0 11 0 10f63996fd161bd40f46c789c7f6346c
 +         子类提供 `spawn`（如何启动载体线程），并可以覆盖 `idleLimit`；`Supervisor.Pooled` 是每个平台上的实例。
 +     refer parasite.Supervisor.Pooled
 +     refer parasite.threads

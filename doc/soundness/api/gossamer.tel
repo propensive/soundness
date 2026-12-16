@@ -545,14 +545,6 @@ entry .contains   whether a textual value contains a substring, or a character
     contains the empty text. The substring is plain `Text`, so a styled text is searched by
     its characters. For a position rather than a yes or no, use `offsetOf`.
 
-entry .starts   whether a textual value begins with a prefix
-    `t"hello".starts(t"he")` is `true`. Compared on the plain text; `chomp` removes the
-    prefix if present.
-
-entry .ends   whether a textual value ends with a suffix
-    `t"hello".ends(t"lo")` is `true`. Compared on the plain text; `chomp(suffix, Rtl)`
-    removes it if present.
-
 entry .chomp   removes a prefix (or, with `Rtl`, a suffix) from a textual value, if it is there
     `t"Sir Toby".chomp(t"Sir ")` is `t"Toby"`, and `t"file.txt".chomp(t".txt", Rtl)` is
     `t"file"`; a text without the affix is returned unchanged, so `chomp` is safe to apply
@@ -1181,17 +1173,10 @@ entry .Ascii   a byte string of ASCII characters, made with `a"…"`
       greeting.inspect               // t"ascii\"hello\""
       ```
 
-      Its companion's members — `apply`, the `showable`, `inspectable`, `concatenable` and
-      `textual` givens, and the `bytes` extension — are declared in `internal.opaques.Ascii`,
-      from which the type is exported, and documented there.
+      Its companion's members — `apply`, its `Builder`, the `showable`, `inspectable`,
+      `concatenable` and `textual` givens, and the `bytes` extension — are declared in
+      `internal.opaques.Ascii`, from which the type is exported, and documented there.
   refer gossamer.a
-
-  entry .Builder   the `Builder` for `Ascii`, accumulating bytes
-    detail
-        Each appended `Char` is truncated to its low byte; an appended `Ascii` contributes its
-        bytes. `Ascii`'s `Textual` instance uses it for every building operation.
-    entry #put   appends one character as a byte
-    entry #length   the number of bytes appended so far
 
 entry .textDecodable   decodes a `Data` to `Text` through the `Charset` in scope, for `data.as[Text]`
     The `Decodable in Data` given for `Text`, in `gossamer.codec`: `bytes.as[Text]` reads
@@ -1375,6 +1360,12 @@ entry .internal   the macro implementations behind `t"…"`, `txt"…"`, `a"…"
     entry .Ascii   a byte string of ASCII characters; see `gossamer.Ascii`
       detail
           The companion of the opaque type `Ascii`, exported with it to the `gossamer` package.
+      entry .Builder   the `Builder` for `Ascii`, accumulating bytes
+        detail
+            Each appended `Char` is truncated to its low byte; an appended `Ascii` contributes its
+            bytes. `Ascii`'s `Textual` instance uses it for every building operation.
+        entry #put   appends one character as a byte
+        entry #length   the number of bytes appended so far
       entry .apply   wraps a `Data` as `Ascii`, without checking its bytes
       entry .showable   shows an `Ascii` as the text its bytes encode
       entry .inspectable   inspects an `Ascii` as `ascii"…"`, with the characters escaped as a text literal's

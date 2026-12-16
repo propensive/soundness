@@ -9,7 +9,7 @@ compile
 frame
   label A sum of fractions
   code
-      val exact: Boolean = 0.1 + 0.2 == 0.3
+      val exact: Boolean = (0.1 + 0.2).coincides(0.3)
 frame
   label A sum of money
   highlight Eur(0.10)..Eur(0.30)  integer arithmetic, on cents
@@ -25,7 +25,7 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println((0.1 + 0.2 == 0.3).inspect)
+Out.println((0.1 + 0.2).coincides(0.3).inspect)
 Out.println(exact.inspect)
 ```
 

@@ -20,7 +20,7 @@ alternative Lines
 alternative Records
   highlight diff  between two sequences of `Role`
   code
-      case class Role(name: Text, lines: Int)
+      case class Role(name: Text, lines: Int) derives Discernible
 
       val recasting = diff
         ( Sequence(Role(t"Hamlet", 1506), Role(t"Yorick", 0)),
