@@ -4338,6 +4338,17 @@ object release extends Module:
   private def compileDocs(fuel: String, destination: os.Path): PathRef =
     val root = mill.api.BuildCtx.workspaceRoot
 
+    // A fuel built with another compiler than this build's compiles the fences as that compiler
+    // would, and reports samples which are right as wrong: said here, in a line, before half an
+    // hour is spent finding it out from the errors.
+    val suited =
+      os.proc("python3", "etc/check-fuel-compiler.py")
+        .call(cwd = root, check = false, env = Map("FUEL" -> fuel), stdout = os.Inherit, stderr = os.Inherit)
+        .exitCode
+
+    if suited != 0 then
+      throw new Exception(s"`$fuel` is not built with this build's compiler; the documentation is not compiled with another")
+
     val status =
       try os.proc(fuel, "compile").call(cwd = root, check = false, stdout = os.Inherit, stderr = os.Inherit).exitCode
       catch case error: java.io.IOException =>

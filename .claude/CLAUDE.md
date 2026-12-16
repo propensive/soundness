@@ -81,6 +81,32 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   is stored: `make docs` fails (`etc/check-doc-store.py`) while a release tag has no snapshot in
   the store.
 
+## API documentation
+
+- `make fuelcheck` builds the whole documentation with fuel (`.pyrocosm/fuel/config.tel`): it
+  compiles every document's fences, each document as one session, and merges every overlay in
+  `doc/soundness/api` onto the API it reads from the test assembly and thirteen platform jars,
+  which the target builds first; the result is `out/fuel`, and `fuel serve` shows it. A whole
+  compile takes about half an hour, most of it the translations, since each language's text is
+  compiled as its own. Exit status 4 is a fault in a document or an overlay; 6 is fuel's daemon
+  failing (an exhausted heap says so); 2 is a command line it did not understand.
+- **Narrow it while writing.** `make fuelcheck FUELCHECK='--language en'` compiles the English
+  alone; `FUELCHECK=doc/soundness/modules/json.md` one document, `FUELCHECK=doc/soundness/api`
+  the overlays, and the two combine. A partial compile checks its part exactly as a whole one
+  would and leaves `out/fuel` alone. Fuel reads the Jiku store, not `doc/`, so **an edit is
+  compiled only once `jiku tag` has stored it**; fuel says so when the two differ.
+- **Fuel must be built with this build's compiler.** It compiles the fences, and reads the
+  jars, with the Proscala it was built with, so a bump of `settings.scalaVersion` needs a fuel
+  release on the same compiler pinned in `etc/tools`, and a new `-Z` option in `scalaOptions`
+  needs a `scalac-option` line in `.pyrocosm/fuel/config.tel`. `etc/check-fuel-compiler.py`
+  (run by `make fuelcheck` and by `release.docs`) fails on either, in a line; without it the
+  symptom is hundreds of ordinary-looking errors in samples which are right.
+- The daemon's heap is `FUEL_JAVA_OPTIONS` (the Makefile and `etc/release` give it
+  `-Xmx10g`), read only when a daemon starts: `fuel quit` first. A translation which is behind
+  its English fails the whole compile, because a stale passage keeps its old code and its old
+  overlay entries: `make translations` is the gate for that, and `--language en` the way to
+  check the English meanwhile.
+
 ## Tutorial examples
 
 - Every ` ```scala ` fence in `doc/soundness/modules/*.md` is checked by `make doccheck` (or `make doccheck

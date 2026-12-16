@@ -137,14 +137,30 @@ doccheck: docs
 	python3 etc/doccheck-names.py $(DOC)
 	python3 etc/doccheck.py $(DOC)
 
-# Compile every tutorial's fences with fuel, each document as one session, against the test
-# assembly `.pyrocosm/fuel/config.tel` names (`./mill test.assembly` builds it). Fuel is the
-# release pinned in etc/tools, which `make tools` installs, or FUEL names another. Exit status 4
-# means a fence did not do as its preamble said.
+# Compile the documentation with fuel: every document's fences, each document as one session,
+# and every API overlay, against the test assembly and the jars `.pyrocosm/fuel/config.tel`
+# names, which this builds first. Exit status 4 means a fence did not do as its preamble said,
+# or an overlay documents what is not there; 6, that fuel's daemon failed.
+#
+# Fuel is the release pinned in etc/tools, which `make tools` installs, or FUEL names another;
+# it must be built with the compiler build.mill names, which etc/check-fuel-compiler.py checks
+# before anything is compiled. For a whole compile its daemon is started afresh, so that it
+# has the heap FUEL_JAVA_OPTIONS gives it (a whole compile all but fills the JVM's default on a
+# 24 GB machine); a daemon already running keeps the heap it was started with.
+#
+# FUELCHECK narrows the compile to a part, which is much quicker while one document is being
+# written (a whole compile takes half an hour): paths, languages, or both, as
+#   make fuelcheck FUELCHECK=doc/soundness/modules/json.md
+#   make fuelcheck FUELCHECK='--language en'
+# A partial compile checks its part as a whole one would, and leaves out/fuel as it was.
 FUEL ?= fuel
-fuelcheck:
-	./mill test.assembly + ambience.wasi.jar + aviation.wasi.jar + capricious.wasi.jar + coaxial.wasi.jar + galilei.wasi.jar + telekinesis.wasi.jar + turbulence.wasi.jar + telekinesis.forms.jar + breviloquence.http.jar + caesura.http.jar + locomotion.http.jar + eucalyptus.gcp.jar + orthodoxy.server.jar
-	$(FUEL) compile
+FUEL_JAVA_OPTIONS ?= -Xmx10g -XX:+ExitOnOutOfMemoryError
+FUELCHECK ?=
+fuelcheck: docs
+	python3 etc/check-fuel-compiler.py
+	./mill -j $(JOBS) test.assembly + ambience.wasi.jar + aviation.wasi.jar + capricious.wasi.jar + coaxial.wasi.jar + galilei.wasi.jar + telekinesis.wasi.jar + turbulence.wasi.jar + telekinesis.forms.jar + breviloquence.http.jar + caesura.http.jar + locomotion.http.jar + eucalyptus.gcp.jar + orthodoxy.server.jar
+	$(if $(FUELCHECK),,-$(FUEL) quit >/dev/null 2>&1)
+	FUEL_JAVA_OPTIONS="$(FUEL_JAVA_OPTIONS)" $(FUEL) compile $(FUELCHECK)
 
 attest:
 	./etc/ci/attest.sh

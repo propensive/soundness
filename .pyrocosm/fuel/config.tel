@@ -57,6 +57,8 @@ classpath out/orthodoxy/server/jar.dest/out.jar
 # and never in its message, where only some of the libraries' macros put one, and what a
 # document or a presentation shows of an error is then its words alone.
 scalac-option -Zalias-captures
+scalac-option -Zbare-any
+scalac-option -Zbare-equality
 scalac-option -Zbolt-codes
 scalac-option -Zdiagnostic-givens
 scalac-option -Zexplanation-givens
@@ -64,8 +66,11 @@ scalac-option -Zgiven-prefixes
 scalac-option -Zopaque-mutability
 scalac-option -Zpure-iarrays
 scalac-option -Zfrozen-pure
+scalac-option -Zgatherable-patterns
+scalac-option -Zgatherable-varargs
 scalac-option -Zretains-bounds
 scalac-option -Zretains-skolems
+scalac-option -Zscrutinee-binders
 scalac-option -Zspreadable-varargs
 scalac-option -Zunboxed-pure-types
 scalac-option -Zunion-captures
@@ -83,7 +88,13 @@ scalac-option -language:experimental.saferExceptions
 scalac-option -language:experimental.subCases
 scalac-option -language:experimental.multiSpreads
 scalac-option -Yno-predef
-scalac-option -Yimports:java.lang,proscenium,soundness
+
+# One root import beside java.lang, and not proscenium with it. An extension method which two
+# root imports both give is ambiguous, as the comparison operators and nan are between
+# Proscenium's own and the umbrella's forwarders to them, and under -Zbare-equality that is
+# every comparison in every fence. The umbrella exports all of Proscenium's prelude, so it is
+# enough alone.
+scalac-option -Yimports:java.lang,soundness
 
 # The tutorials are written as a REPL session (etc/doccheck.py feeds each file's fences to
 # flame in order): a fence continues the ones before it, may be a bare expression, and says
