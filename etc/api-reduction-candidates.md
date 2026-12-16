@@ -4,9 +4,9 @@ Regenerated from the `soundness_*` re-export files after eight nesting passes (#
 #1770, #1775, #1779, #1790, and the current branch). This is the working list for the
 remainder.
 
-- exported multi-word type-level names still under review: **269**;
-  113 sit in a prefix family of two or more, across 36 families, and
-  156 are singletons. Names under "Reviewed items which should not be moved"
+- exported multi-word type-level names still under review: **258**;
+  111 sit in a prefix family of two or more, across 35 families, and
+  147 are singletons. Names under "Reviewed items which should not be moved"
   are excluded from both counts
 - passes three to six removed 63, 8, 31 and 33 names respectively, and added six that had to
   become reachable: `YamlPath` (so `YamlPath.Error` stays exported), `Css.Syntax` (previously
@@ -298,7 +298,6 @@ terminal layout tree, the less general of the two meanings. It heads the R8 tabl
 | `Tar*` | bitumen | 2 | `TarBuilder`, `TarOpenable` |
 | `Text*` | anticipation, escapade, escritoire, facsimile, fulminate, hieroglyph | 6 | `TextAlignment`, `TextBuilder`, `TextEscapes`, `TextRun`, `TextSanitizer`, `TextStyle` |
 | `Time*` | abacist | 2 | `TimeMinutes`, `TimeSeconds` |
-| `Track*` | contingency | 2 | `TrackFoci`, `TrackTactic` |
 | `Tree*` | dendrology, proscenium | 3 | `TreeDiagram`, `TreeMap`, `TreeSet` |
 | `Type*` | bitumen, typonym | 5 | `TypeElement`, `TypeFlag`, `TypeList`, `TypeMap`, `TypeSet` |
 | `Unix*` | bitumen, galilei, profanity | 5 | `UnixEntry`, `UnixGroup`, `UnixMode`, `UnixSignal`, `UnixUser` |
@@ -344,37 +343,36 @@ terminal layout tree, the less general of the two meanings. It heads the R8 tabl
 | variants, not satellites | tasseomancy | 1 | `StackedBars` |
 | capability and category markers (R3) | anticipation, galilei | 3 | `CreationTimed`, `EmailAddresses`, `IpAddresses` |
 
-### Singletons (156)
+### Singletons (147)
 
-`AddOp`, `AlexandrianCalendar`, `AmalgamateTactic`, `AmountOfSubstance`, `ArOpenable`,
-`ArrowAssoc`, `AsyncTactic`, `AttemptTactic`, `BaseLayout`, `BenchmarkDevice`,
-`BeneficencePlugin`, `BloomFilter`, `BytecodePalette`, `CanonicalCbor`, `CanvasHandle`,
-`CardinalWind`, `CarriageReturn`, `CaseSensitivity`, `ChartPalette`, `CheckOverflow`,
-`ClasspathIndex`, `CliEvent`, `CollectionConverters`, `ColorDepth`, `CommandGroup`,
-`CommonFormattable`, `CompileFlag`, `CopyAttributes`, `CrLf`, `CtrlChar`, `DagDiagram`,
-`DecimalConverter`, `DereferenceSymlinks`, `DivisionByZero`, `DivOp`, `DnsLabel`, `EitherTactic`,
-`EmailAddress`, `EntryPoint`, `EnumerationHasAsScala`, `EucalyptusGcp`, `FieldIndex`,
+`AddOp`, `AlexandrianCalendar`, `AmountOfSubstance`, `ArOpenable`, `ArrowAssoc`, `AsyncTactic`,
+`BaseLayout`, `BenchmarkDevice`, `BeneficencePlugin`, `BloomFilter`, `BytecodePalette`,
+`CanonicalCbor`, `CanvasHandle`, `CardinalWind`, `CarriageReturn`, `CaseSensitivity`,
+`ChartPalette`, `CheckOverflow`, `ClasspathIndex`, `CliEvent`, `CollectionConverters`,
+`ColorDepth`, `CommandGroup`, `CommonFormattable`, `CompileFlag`, `CopyAttributes`, `CrLf`,
+`CtrlChar`, `DagDiagram`, `DecimalConverter`, `DereferenceSymlinks`, `DivisionByZero`, `DivOp`,
+`DnsLabel`, `EmailAddress`, `EntryPoint`, `EnumerationHasAsScala`, `EucalyptusGcp`, `FieldIndex`,
 `FileOpenable`, `FluidOunce`, `FoldableRectoPanel`, `FontMetric`, `GapPolicy`,
-`GarbageCollection`, `GivensPhase`, `GraphemeBreak`, `HalfWind`, `HaltTactic`, `HmacCipher`,
+`GarbageCollection`, `GivensPhase`, `GraphemeBreak`, `HalfWind`, `HmacCipher`,
 `Html4Transitional`, `ImageOpenable`, `InitializationVector`, `IntercardinalWind`,
 `InterfaceAddress`, `IpAddress`, `IteratorHasAsScala`, `JuxtapositionPalette`, `LaneDagDiagram`,
 `LanguageFeature`, `LayeredDagDiagram`, `LazyEnvironment`, `LengthPrefix`, `ListHasAsScala`,
 `LocalhostDevice`, `LongNameFormat`, `LruCache`, `MarkdownPalette`, `MediaType`, `MlDsa`,
 `MonotonicClock`, `MoveAtomically`, `MulOp`, `NativeInvoke`, `NetworkInterface`, `NirPlugin`,
 `NonFatal`, `NoteRef`, `NotFound`, `NumericRange`, `OffsetCalendar`, `OnlineClasspath`,
-`OpensslCrypto`, `OperationSize`, `OptionalTactic`, `OrdinalCalendar`, `OverwritePreexisting`,
-`PanamaInvoke`, `PartiallyOrdered`, `PdfFile`, `PeriodicTable`, `PhysicalState`, `PollingWatcher`,
+`OpensslCrypto`, `OperationSize`, `OrdinalCalendar`, `OverwritePreexisting`, `PanamaInvoke`,
+`PartiallyOrdered`, `PdfFile`, `PeriodicTable`, `PhysicalState`, `PollingWatcher`,
 `PositionTracking`, `PosixCommands`, `PrivateKey`, `ProgrammingLanguage`, `ProgressBar`,
 `PublicKey`, `RadioGroup`, `RasterOpenable`, `RectoPanel`, `RecurrenceSet`, `RequestServable`,
 `RomanCalendar`, `SelectMenu`, `SelectorList`, `SemanticMessage`, `SeqHasAsJava`, `ShaderPlugin`,
-`SiderealDays`, `SignatureAlgorithm`, `SimdBackend`, `SimpleTExtractor`, `SocketServer`,
-`SolarDay`, `SoundnessHashing`, `SourceCode`, `SparseSegment`, `StandardMetadata`,
-`StaticAnnotation`, `StreamOutputStream`, `SubOp`, `SymmetricKey`, `TableFixture`, `TastyPalette`,
-`TeletypeFormattable`, `TemporaryDirectory`, `ThemeColor`, `ThrowTactic`, `TlsAcceptance`,
-`TopMenu`, `TransferEncoding`, `TraversalOrder`, `TrieMap`, `TripleDes`, `UdpResponse`,
-`UnitsNames`, `UnusedFeature`, `UrlPalette`, `UserId`, `ValueToken`, `VentureTactic`,
-`VersoPanel`, `VerticalAlignment`, `WarningFlag`, `WasmObject`, `WeekDate`, `WeekdayOrdinal`,
-`WideCharacterWidth`, `WireType`, `XmlSchema`, `YamlPath`
+`SiderealDays`, `SignatureAlgorithm`, `SimpleTExtractor`, `SocketServer`, `SolarDay`,
+`SoundnessHashing`, `SourceCode`, `SparseSegment`, `StaticAnnotation`, `StreamOutputStream`,
+`SubOp`, `SymmetricKey`, `TableFixture`, `TastyPalette`, `TeletypeFormattable`,
+`TemporaryDirectory`, `TlsAcceptance`, `TopMenu`, `TrackFoci`, `TransferEncoding`,
+`TraversalOrder`, `TrieMap`, `TripleDes`, `UdpResponse`, `UnitsNames`, `UnusedFeature`,
+`UrlPalette`, `UserId`, `ValueToken`, `VersoPanel`, `VerticalAlignment`, `WarningFlag`,
+`WasmObject`, `WeekDate`, `WeekdayOrdinal`, `WideCharacterWidth`, `WireType`, `XmlSchema`,
+`YamlPath`
 
 ## Retained from the original inventory
 

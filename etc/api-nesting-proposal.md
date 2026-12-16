@@ -855,11 +855,48 @@ Kept at the top level by ruling:
 - cataclysm's units.
 - xenophile's single-word core names.
 
-Not applied:
+Then, on a second look at the remaining rows:
 
-- facsimile's `Print`, a medium phoenicia names too.
-- savagery's `Sweep` and `Stroke`; `Stroke` is shared with facsimile.
-- yossarian's `Screen` and `Style`; `Screen` is also ultimatum's.
+- savagery's `Sweep` as `Stroke.Sweep`, the direction of an arc;
+- ultimatum's `GaugePalette` as `Gaugeable.Palette`, beside `Gaugeable.Glyphs`;
+- yossarian's `Style` as `Pty.Style`.
+
+### Rulings (2026-12-16) and what they applied
+
+- contingency's tactics live in `Tactic`: `Tactic.Throw`, `.Unchecked`, `.Either`,
+  `.Optional`, `.Attempt`, `.Amalgamate`, `.Venture`, `.Track`, `.Halt`, and `FatalTactic` as
+  `Tactic.Fatal`. parasite's `AsyncTactic` is in another component (R6) and stays.
+- exoskeleton keeps `Switch`, `Status` and `Setting` at the top level; `Manual` is
+  `Manpages.Manual` and `Screenshot` is `Pane.Screenshot`.
+- caduceus's `Courier`, `Envelope` and `Sender` are `Email.*`.
+- tasseomancy's `Ruler` is no longer exported; the series modifiers stay.
+- phoenicia's `Weight`, `Slant`, `Stretch` and `Variation` are `Face.*`.
+- ambience's `Property` is `System.Property`, and `Variable` (with `Protovariable`)
+  `Environment.Variable`.
+- phalanx's `SimdBackend` is `Simd.Backend`, in a new `object Simd`.
+- graffiti's eight metadata archetypes are nested in `Archetype`.
+- cosmopolite's `Language` stays; anthology's, exported at last, is `ProgrammingLanguage`.
+  turbulence's `Document` stays, and gnossienne and anamnesis are left alone while their place in
+  Soundness is undecided.
+- anthology's `Importance` is `Compiler.Importance`.
+- zephyrine's `Format` is `Parse.Format`, and `Spring` is `Stream.Source`; `Records` is no
+  longer exported. `Datum` and `Credit` stay.
+- punctuation's 29 parser-internal classes are `private[punctuation]`.
+- exegesis's wire-protocol mixins are `Lsp.Protocol.*` (`Lsp.Workspace` was already a class).
+- stratiform's `TelSchematic` and `TelsDerivation` are `Tels.Schematic` and `Tels.Derivation`;
+  `Tel2`, `Tel3`, `Tel4` and `Tels2` are no longer exported. `TelMutation` and `TelRevision`
+  could not become `Tel.Mutation` and `Tel.Revision`: `object Tel` extends them, and they
+  provide the very objects `Tel.Mutation` and `Tel.Revision`; they are `private[stratiform]`.
+
+Open:
+
+- vivisection's `Namer`, `Purview` and `Evaluator`, ruled into a `Dap` object, are in the `eval`
+  component, below `dap`; only `Namer`, used by `DapSession` alone, could move.
+- telekinesis's `Context` and `Parameter` stay for now; the rest of that row, and the top-level
+  `Session` beside `Http.Session`, are deferred.
+- mercator's `Identity` and gastronomy's `Provider`.
+- facsimile's `Print`, a medium phoenicia names too, and its `Pdf.spring` method, now that
+  zephyrine's spring is a source.
+- savagery's `Stroke`, shared with facsimile; yossarian's `Screen`, also ultimatum's.
 - harlequin's `Highlight`, the typeclass a user names.
-- the gauge family: `Gaugeable`, `Gauging`, `GaugePalette`.
-- `TableFixture`, which is in another component (R6).
+- `Gaugeable` and `Gauging`; `TableFixture`, which is in another component (R6).
