@@ -186,7 +186,7 @@ def ask(): Unit = cli:
   execute:
     val name = resident.cooked:
       Out.println(t"Name?")
-      java.io.BufferedReader(java.io.InputStreamReader(summon[Stdio].in)).readLine().nn.tt
+      In.readLine().or(t"")
     Out.println(t"Hello, $name")
     Exit.Ok
 ```

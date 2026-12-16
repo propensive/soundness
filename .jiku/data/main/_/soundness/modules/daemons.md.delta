@@ -8,3 +8,6 @@ jiku 2 release
 
 @ 1 1 0 047bf575af39cb2113b7e4ee9245e555
 +         Signal.Response.Accept
+
+@ 0 1 0 06355b4bd8ee407517fc9e4bf6eea3a3
++       In.readLine().or(t"")

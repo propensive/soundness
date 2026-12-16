@@ -1,5 +1,7 @@
 jiku 2 language
 
+% 0 1 0 127992ababecaa18090e7da03d12d53f
+
 @ 0 5 0 130d0a45c558aac41f7794496e005583
 +           当某个陷阱以 `Signal.Response.Accept` 作答时，`accept` 为 true；为 false 时——陷阱拒绝或推迟了它、没有陷阱，或陷阱作答太慢——启动器会回退到操作系统对该信号的默认处理。
 +       entry #accept   调用是否接受了该信号

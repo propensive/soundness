@@ -1,5 +1,7 @@
 jiku 2 language
 
+% 0 1 0 127992ababecaa18090e7da03d12d53f
+
 @ 0 5 0 130d0a45c558aac41f7794496e005583
 +           `accept` è vero quando una trap ha risposto `Signal.Response.Accept`; falso — una trap
 +           che lo ha rifiutato o rimandato, nessuna trap, o una trap troppo lenta a rispondere —

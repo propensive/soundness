@@ -1,5 +1,8 @@
 jiku 2 language
 
+@ 0 1 0 127992ababecaa18090e7da03d12d53f
++               In.readLine().or(t"")
+
 @ 0 4 0 19d4ec9be20bb92d0698b1214978940b
 +       detail
 +           `accept` est vrai lorsqu'un trap a répondu `Signal.Response.Accept` ; faux — un trap qui

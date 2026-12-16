@@ -1,4 +1,7 @@
 jiku 2 release
 
+@ 0 1 0 138bff2b59c8e5cd1dd5a46f79562c32
++             In.readLine().or(t"")
+
 @ 0 1 0 09e93dcb58a49ade19941bc382eca5b1
 +           `accept` is true when a trap answered `Signal.Response.Accept`; false — a trap which
