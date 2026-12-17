@@ -41,6 +41,29 @@ import symbolism.*
 object Message:
   def apply(value: Text): Message = Message(List(value))
 
+  // A line with the spaces at each end removed, and each run of whitespace within it made a
+  // single space. Only the space itself is removed at the ends: a run there which holds a tab,
+  // or any other whitespace, leaves one space.
+  private[fulminate] def collapse(line: String): String =
+    val builder: java.lang.StringBuilder = java.lang.StringBuilder(line.length)
+    var gap: Boolean = false
+    var hard: Boolean = false
+
+    line.foreach: char =>
+      if char == ' ' then gap = true
+      else if char == '\t' || char == '\n' || char == '\u000b' || char == '\f' || char == '\r'
+      then
+        gap = true
+        hard = true
+      else
+        if gap && (hard || builder.length > 0) then builder.append(' ')
+        gap = false
+        hard = false
+        builder.append(char)
+
+    if gap && hard then builder.append(' ')
+    String(builder)
+
   // In `Message`'s own companion (not `Communicable`'s) so it is in implicit scope when resolving
   // `Message is Transcribable to carrier` — letting `Loggable.fanOut` log a bare `Message`.
   given communicable: Message is Communicable = identity(_)
@@ -110,19 +133,31 @@ case class Message(texts: List[Text], messages: List[Message] = Nil) derives Dis
         case 1 => s"$acc$esc[3m$next$esc[0m"
         case _ => s"$acc$esc[3m$esc[1m$next$esc[0m"
 
+  // Joins the lines of a message into paragraphs: a line break becomes a space, and a blank
+  // line a line break. No regular expression is used, since a single `replaceAll` or `split`
+  // links the whole of `java.util.regex` into a Scala.js or Scala Native program.
   def unwrap(string: String): Text =
     val buffer: TextBuilder = TextBuilder()
 
-    def recur(lines: List[String]): Text = lines.absolve match
-      case Nil => buffer()
+    def breaks(count: Int): Unit = if count > 0 then
+      buffer.append("\n".tt)
+      breaks(count - 1)
 
-      case line :: tail =>
-        if line.forall(_.isWhitespace) then buffer.append("\n".tt) else
-          if !buffer.nil then buffer.append(" ".tt)
+    // `blanks` counts the empty lines since the last one written: they are written only when
+    // another line follows, so that empty lines at the end are dropped.
+    def recur(start: Int, blanks: Int): Text =
+      if start > string.length then buffer() else
+        val index = string.indexOf('\n', start)
+        val end = if index < 0 then string.length else index
 
-          val trimmed = line.nn.replaceAll("^ *", "").nn.replaceAll(" *$", "").nn
-          buffer.append(trimmed.replaceAll("\\s+", " ").nn.tt)
+        if end == start then recur(end + 1, blanks + 1) else
+          val line = string.substring(start, end).nn
+          breaks(blanks)
 
-        recur(tail)
+          if line.forall(_.isWhitespace) then buffer.append("\n".tt) else
+            if !buffer.nil then buffer.append(" ".tt)
+            buffer.append(Message.collapse(line).tt)
 
-    recur(string.split("\n").nn.map(_.nn).iterator.to(List))
+          recur(end + 1, 0)
+
+    if string.isEmpty then "\n".tt else recur(0, 0)

@@ -119,6 +119,69 @@ object Tests extends Suite("messages", m"Fulminate Tests"):
         m"a\\b".texts.head
       . assert(_ == t"a\\b")
 
+    suite(m"Unwrapping"):
+      // What `unwrap` did when it was written with regular expressions.
+      def reference(string: String): String =
+        val builder = new java.lang.StringBuilder()
+
+        string.split("\n").nn.foreach: line =>
+          if line.nn.forall(_.isWhitespace) then builder.append("\n") else
+            if builder.length > 0 then builder.append(" ")
+            val trimmed = line.nn.replaceAll("^ *", "").nn.replaceAll(" *$", "").nn
+            builder.append(trimmed.replaceAll("\\s+", " ").nn)
+
+        String(builder)
+
+      def unwrapped(string: String): Boolean = m"".unwrap(string).s == reference(string)
+
+      test(m"An empty string"):
+        unwrapped("")
+      . assert(_ == true)
+
+      test(m"Lines are joined by a space"):
+        m"".unwrap("To be, or not to be,\n  that is the question").s
+      . assert(_ == "To be, or not to be, that is the question")
+
+      test(m"A blank line is a line break"):
+        m"".unwrap("Whether 'tis nobler\n\nin the mind to suffer").s
+      . assert(_ == "Whether 'tis nobler\n in the mind to suffer")
+
+      test(m"Blank lines between lines agree with the regular expressions"):
+        unwrapped("the slings\n\n\n  and arrows\n   \nof outrageous fortune")
+      . assert(_ == true)
+
+      test(m"Empty lines at the end are dropped"):
+        unwrapped("or to take arms\n\n\n")
+      . assert(_ == true)
+
+      test(m"Empty lines at the start are kept"):
+        unwrapped("\n\nagainst a sea of troubles")
+      . assert(_ == true)
+
+      test(m"A string of line breaks alone"):
+        unwrapped("\n\n\n")
+      . assert(_ == true)
+
+      test(m"A whitespace line at the end is kept"):
+        unwrapped("and by opposing\n  \n")
+      . assert(_ == true)
+
+      test(m"Runs of spaces within a line collapse"):
+        unwrapped("  end   them:  to die,\t to  sleep  ")
+      . assert(_ == true)
+
+      test(m"A tab at either end of a line leaves a space"):
+        unwrapped("\t no more;  \t\n \tand by a sleep\t ")
+      . assert(_ == true)
+
+      test(m"Carriage returns and form feeds are whitespace"):
+        unwrapped("to say we end\r\nthe heart-ache\f\u000band the thousand")
+      . assert(_ == true)
+
+      test(m"A wide space is not collapsed"):
+        unwrapped("natural\u2003 shocks\n\u2003\nthat flesh is heir to")
+      . assert(_ == true)
+
     suite(m"Bolt codes"):
       test(m"A code of two numbers is written with its project's letter"):
         Bolt('s', 87, 3).text
