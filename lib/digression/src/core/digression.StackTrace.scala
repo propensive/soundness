@@ -405,8 +405,7 @@ object StackTrace:
     val cause = Option(exception.getCause)
     val fullClassName: Text = rewrite(runtimeClass(exception).nn.getName.nn)
 
-    val fullClass: List[Text] =
-      (fullClassName.s.split("\\.").nn.iterator.map { part => Text(part.nn) }).to(List)
+    val fullClass: List[Text] = Fqcn.parts(fullClassName)
 
     val className: Text = List.last(fullClass)
 

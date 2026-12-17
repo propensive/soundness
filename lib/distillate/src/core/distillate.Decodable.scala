@@ -50,7 +50,11 @@ object Decodable extends Decodable2:
   // Why an integer failed to parse: well-formed digits can only have been out of range. Only
   // ASCII digits are well-formed, as in `Numerals`.
   private def reason(text: Text): Number.Error.Reason =
-    if text.s.matches("[+-]?[0-9]+") then Number.Error.Reason.OutOfRange
+    val signed = text.s.startsWith("+") || text.s.startsWith("-")
+    val digits = if signed then text.s.substring(1).nn else text.s
+
+    if !digits.isEmpty && digits.forall { char => char >= '0' && char <= '9' }
+    then Number.Error.Reason.OutOfRange
     else Number.Error.Reason.Unparseable
 
   // The SAM instances below raise through their resolution-scoped tactic, which shares each

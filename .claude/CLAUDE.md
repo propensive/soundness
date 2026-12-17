@@ -51,6 +51,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - The linker keeps only what is reached, so a single call decides a great deal: `String.replaceAll`,
   `split` with a pattern or `Double.parseDouble` each link the whole of `java.util.regex` (94 KB),
   and naming a `java.nio.charset.Charset` links its codecs (160 KB).
+  `python3 etc/check-stdlib-reach.py` (run by `make build`) ratchets those calls per file in the
+  library cores against `etc/stdlib-reach-baseline.tsv` (`regex`, `charset`, `bignum`, `parse`):
+  it is the queue of what is left, where the link census is the measure of what matters.
 
 ## Benchmarks
 

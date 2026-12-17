@@ -58,8 +58,22 @@ object Fqcn:
   // that, so the re-parse of the canonical form cannot fail.
   def unsafeFrom(name: Text)(using erased unsafe: Unsafe): Fqcn = unsafely(Fqcn(name))
 
+  // The parts of a name between its dots, with any empty parts at the end left out, as
+  // `String.split` would leave them out; it is not used, since a single call to it links the
+  // whole of `java.util.regex` into a Scala.js or Scala Native program.
+  private[digression] def parts(name: Text): List[Text] =
+    val string = name.s
+
+    def recur(end: Int, parts: List[Text]): List[Text] =
+      val index = string.lastIndexOf('.', end - 1)
+      val part = string.substring(index + 1, end).nn.tt
+      val parts2 = if part.s.isEmpty && parts.nil then parts else part :: parts
+      if index < 0 then parts2 else recur(index, parts2)
+
+    if string.isEmpty then List(name) else recur(string.length, Nil)
+
   def apply(name: Text): Fqcn raises Fqcn.Error =
-    val parts = List.from(name.s.split("\\.").nn.iterator.map(_.nn.tt))
+    val parts = Fqcn.parts(name)
 
     parts.each: part =>
       if part.s.length == 0 then raise(Fqcn.Error(name, Fqcn.Error.Reason.EmptyName))
