@@ -130,6 +130,12 @@ ci:
 wasm-e2e:
 	./etc/ci/wasm-e2e.sh
 
+# Links the programs of `tests/sizes` with Scala.js and checks that none reaches more of the
+# Java or Scala standard library than `etc/link-size-baseline.tsv` records (#2815).
+sizes:
+	./mill -j $(JOBS) --ticker false 'sizes[_].fastLinkJS'
+	python3 etc/check-link-size.py
+
 # Evaluate every tutorial example in doc/soundness/modules/ through the flame REPL (`make doccheck`, or
 # `make doccheck DOC=json` for one tutorial), and check the names the examples use against the
 # source. See etc/doccheck.py for what it needs and how it reads the results.
@@ -234,4 +240,4 @@ matrix:
 	    $(foreach scala,3.6.1 3.6.2 3.6.3 3.6.4 3.7.0 3.7.1 3.7.1 main, \
 			    $(MAKE) bootstrap/$(scala):$(jdk);))
 
-.PHONY: publishLocal docs translations plumbing build dev ci check-givens check-while check-escapes check-equality check-scratch unsafety wasm-e2e doccheck fuelcheck test bench matrix attest verify-attest push release tools snapshot snapshot-prune xek-fetch
+.PHONY: publishLocal docs translations plumbing build dev ci check-givens check-while check-escapes check-equality check-scratch unsafety wasm-e2e sizes doccheck fuelcheck test bench matrix attest verify-attest push release tools snapshot snapshot-prune xek-fetch

@@ -39,6 +39,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   `settings.universalEquality` in `build.mill` (and the benchmarks); `--totals` prints the gauge
   and that list.
 
+## Linked size
+
+- `make sizes` links the small Scala.js programs in `tests/sizes` (`sizes[<name>].fastLinkJS`) and
+  runs `python3 etc/check-link-size.py`, which attributes every definition of each linked file to
+  its package and fails if a package of the Java or Scala standard library has grown past
+  `etc/link-size-baseline.tsv` (#2815); `make attest` runs it too. Soundness's own packages are
+  recorded but never fail. `--totals` prints the gauge, `--census <program>` one program by
+  package, and `--reach '<class pattern>'` lists the definitions which name a matching class,
+  which is how the caller that pulled a package in is found. Lower the baseline with `--update`.
+- The linker keeps only what is reached, so a single call decides a great deal: `String.replaceAll`,
+  `split` with a pattern or `Double.parseDouble` each link the whole of `java.util.regex` (94 KB),
+  and naming a `java.nio.charset.Charset` links its codecs (160 KB).
+
 ## Benchmarks
 
 - Each library's benchmarks live in `lib/<name>/src/bench` and are declared as `object bench
