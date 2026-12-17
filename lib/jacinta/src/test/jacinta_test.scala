@@ -981,6 +981,38 @@ object Tests extends Suite("json", m"Jacinta Tests"):
         t"5".read[Json].as[Double]
       . assert(_.coincides(5.0))
 
+      test(m"The largest Double is the nearest to its digits"):
+        java.lang.Double.doubleToLongBits(t"1.7976931348623157e308".read[Json].as[Double])
+      . assert(_ == java.lang.Double.doubleToLongBits(java.lang.Double.parseDouble("1.7976931348623157e308")))
+
+      test(m"The smallest Double is the nearest to its digits"):
+        java.lang.Double.doubleToLongBits(t"4.9e-324".read[Json].as[Double])
+      . assert(_ == java.lang.Double.doubleToLongBits(java.lang.Double.parseDouble("4.9e-324")))
+
+      test(m"A power of ten beyond the exact range is the nearest to its digits"):
+        java.lang.Double.doubleToLongBits(t"1e23".read[Json].as[Double])
+      . assert(_ == java.lang.Double.doubleToLongBits(java.lang.Double.parseDouble("1e23")))
+
+      test(m"A mantissa beyond 53 bits is the nearest to its digits"):
+        java.lang.Double.doubleToLongBits(t"9007199254740993.0".read[Json].as[Double])
+      . assert(_ == java.lang.Double.doubleToLongBits(java.lang.Double.parseDouble("9007199254740993.0")))
+
+      test(m"Eighteen digits and a negative exponent is the nearest to its digits"):
+        java.lang.Double.doubleToLongBits(t"123456789012345678e-5".read[Json].as[Double])
+      . assert(_ == java.lang.Double.doubleToLongBits(java.lang.Double.parseDouble("123456789012345678e-5")))
+
+      test(m"A small number with a long mantissa is the nearest to its digits"):
+        java.lang.Double.doubleToLongBits(t"8.5412345678901234e-300".read[Json].as[Double])
+      . assert(_ == java.lang.Double.doubleToLongBits(java.lang.Double.parseDouble("8.5412345678901234e-300")))
+
+      test(m"A number which rounds to infinity is the nearest to its digits"):
+        java.lang.Double.doubleToLongBits(t"1e400".read[Json].as[Double])
+      . assert(_ == java.lang.Double.doubleToLongBits(java.lang.Double.parseDouble("1e400")))
+
+      test(m"A number which rounds to zero is the nearest to its digits"):
+        java.lang.Double.doubleToLongBits(t"1e-400".read[Json].as[Double])
+      . assert(_ == java.lang.Double.doubleToLongBits(java.lang.Double.parseDouble("1e-400")))
+
       test(m"Decode a String"):
         t""""hello"""".read[Json].as[String]
       . assert(_ == "hello")

@@ -40,7 +40,7 @@ lib/honeycomb/src/core/honeycomb.internal.scala	1	0	0
 lib/hypotenuse/src/core/hypotenuse.Bcd.scala	0	0	3
 lib/hypotenuse/src/core/hypotenuse.internal.scala	0	4	0
 lib/inimitable/src/core/inimitable.Uuid.scala	1	0	0
-lib/jacinta/src/core/jacinta.Json.Parser.scala	0	22	5
+lib/jacinta/src/core/jacinta.Json.Parser.scala	0	22	3
 lib/jacinta/src/core/jacinta.Json.scala	0	0	13
 lib/jacinta/src/core/jacinta.Json4.scala	1	0	0
 lib/jacinta/src/core/jacinta.internal.scala	0	0	1
@@ -72,7 +72,7 @@ lib/spectacular/src/core/spectacular.Inspectable.scala	0	0	2
 lib/stratiform/src/core/stratiform.Bintel.scala	0	3	0
 lib/stratiform/src/core/stratiform.BintelParser.scala	0	1	0
 lib/stratiform/src/core/stratiform.StandardCodecs.scala	0	0	16
-lib/stratiform/src/core/stratiform.Tel.scala	5	13	0
+lib/stratiform/src/core/stratiform.Tel.scala	5	12	0
 lib/stratiform/src/core/stratiform.internal.scala	0	5	0
 lib/susurration/src/core/susurration.KnownHosts.scala	0	3	0
 lib/susurration/src/core/susurration.SshConfig.scala	1	0	0

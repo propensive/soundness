@@ -52,11 +52,10 @@ parse	distillate	4686
 parse	fulminate	30381
 parse	hieroglyph	7799
 parse	hypotenuse	19293
-parse	jacinta	384493
+parse	jacinta	384322
 parse	java.io	1564
 parse	java.lang	67054
 parse	java.lang.reflect	1906
-parse	java.math	40473
 parse	java.nio	36639
 parse	java.nio.charset	124216
 parse	java.util	21496
@@ -93,11 +92,10 @@ umbrella	distillate	4686
 umbrella	fulminate	30381
 umbrella	hieroglyph	7799
 umbrella	hypotenuse	19293
-umbrella	jacinta	384493
+umbrella	jacinta	384322
 umbrella	java.io	1564
 umbrella	java.lang	67054
 umbrella	java.lang.reflect	1906
-umbrella	java.math	40473
 umbrella	java.nio	36639
 umbrella	java.nio.charset	124216
 umbrella	java.util	21496
