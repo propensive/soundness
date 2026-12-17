@@ -92,7 +92,8 @@ object Showable:
   given none: None.type is Showable = none => "none".tt
 
   given specializable: Specializable is Showable = value =>
-    runtimeClass(value).nn.getName.nn.split("\\.").nn.last.nn.dropRight(1).toLowerCase.nn.tt
+    val name = runtimeClass(value).nn.getName.nn
+    name.substring(name.lastIndexOf('.') + 1).nn.dropRight(1).toLowerCase.nn.tt
 
   given zerary: Ordinal is Showable = ordinal => s"${ordinal.n0}.₀".tt
 

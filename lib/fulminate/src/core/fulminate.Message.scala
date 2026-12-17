@@ -41,6 +41,29 @@ import symbolism.*
 object Message:
   def apply(value: Text): Message = Message(List(value))
 
+  // A line with the spaces at each end removed, and each run of whitespace within it made a
+  // single space. Only the space itself is removed at the ends: a run there which holds a tab,
+  // or any other whitespace, leaves one space.
+  private[fulminate] def collapse(line: String): String =
+    val builder: java.lang.StringBuilder = java.lang.StringBuilder(line.length)
+    var gap: Boolean = false
+    var hard: Boolean = false
+
+    line.foreach: char =>
+      if char == ' ' then gap = true
+      else if char == '\t' || char == '\n' || char == '\u000b' || char == '\f' || char == '\r'
+      then
+        gap = true
+        hard = true
+      else
+        if gap && (hard || builder.length > 0) then builder.append(' ')
+        gap = false
+        hard = false
+        builder.append(char)
+
+    if gap && hard then builder.append(' ')
+    String(builder)
+
   // In `Message`'s own companion (not `Communicable`'s) so it is in implicit scope when resolving
   // `Message is Transcribable to carrier` — letting `Loggable.fanOut` log a bare `Message`.
   given communicable: Message is Communicable = identity(_)
@@ -51,13 +74,21 @@ object Message:
     ( inline messages: tuple, done: scala.collection.immutable.List[Message] )
   :   List[Message] =
 
+    fields[tuple](messages, 0, done)
+
+  // The fields are read by their positions, which the type gives, and not by taking the tuple
+  // apart with `*:`: that pattern goes through `scala.runtime.Tuples`, which makes a tuple of
+  // any size, and so links every one of `Tuple1` to `Tuple22` into a Scala.js or Scala Native
+  // program (120 KB of one, #2815).
+  transparent inline def fields[tuple <: Tuple]
+    ( product: scala.Product, index: Int, done: scala.collection.immutable.List[Message] )
+  :   List[Message] =
+
     inline erasedValue[tuple] match
       case _: (message *: tail) =>
-        messages.absolve match
-          case message *: tail =>
-            val message2 = Universal.cast[message](message)
-            val communicable = infer[(? >: message) is Communicable]
-            apply[tail](Universal.cast[tail](tail), communicable.message(message2) :: done)
+        val message2 = Universal.cast[message](product.productElement(index))
+        val communicable = infer[(? >: message) is Communicable]
+        fields[tail](product, index + 1, communicable.message(message2) :: done)
 
       case _ =>
         done.reverse.to(List)
@@ -110,19 +141,31 @@ case class Message(texts: List[Text], messages: List[Message] = Nil) derives Dis
         case 1 => s"$acc$esc[3m$next$esc[0m"
         case _ => s"$acc$esc[3m$esc[1m$next$esc[0m"
 
+  // Joins the lines of a message into paragraphs: a line break becomes a space, and a blank
+  // line a line break. No regular expression is used, since a single `replaceAll` or `split`
+  // links the whole of `java.util.regex` into a Scala.js or Scala Native program.
   def unwrap(string: String): Text =
     val buffer: TextBuilder = TextBuilder()
 
-    def recur(lines: List[String]): Text = lines.absolve match
-      case Nil => buffer()
+    def breaks(count: Int): Unit = if count > 0 then
+      buffer.append("\n".tt)
+      breaks(count - 1)
 
-      case line :: tail =>
-        if line.forall(_.isWhitespace) then buffer.append("\n".tt) else
-          if !buffer.nil then buffer.append(" ".tt)
+    // `blanks` counts the empty lines since the last one written: they are written only when
+    // another line follows, so that empty lines at the end are dropped.
+    def recur(start: Int, blanks: Int): Text =
+      if start > string.length then buffer() else
+        val index = string.indexOf('\n', start)
+        val end = if index < 0 then string.length else index
 
-          val trimmed = line.nn.replaceAll("^ *", "").nn.replaceAll(" *$", "").nn
-          buffer.append(trimmed.replaceAll("\\s+", " ").nn.tt)
+        if end == start then recur(end + 1, blanks + 1) else
+          val line = string.substring(start, end).nn
+          breaks(blanks)
 
-        recur(tail)
+          if line.forall(_.isWhitespace) then buffer.append("\n".tt) else
+            if !buffer.nil then buffer.append(" ".tt)
+            buffer.append(Message.collapse(line).tt)
 
-    recur(string.split("\n").nn.map(_.nn).iterator.to(List))
+          recur(end + 1, 0)
+
+    if string.isEmpty then "\n".tt else recur(0, 0)

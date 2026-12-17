@@ -4540,6 +4540,37 @@ object jslink extends ScalaJSModule, Fork:
       ++ scalaJSJsEnvMvnDeps())
   override def moduleDeps = Seq(gossamer.core.js, jacinta.core.js, wisteria.core.js, ypsiloid.core.js, hypotenuse.core.js, spectacular.core.js, aviation.core.js, parasite.core.js, enigmatic.core.js, xenophile.typescript.js, xenophile.js.js)
 
+// The programs whose linked size #2815 tracks: each `tests/sizes/<name>` is a small Scala.js
+// program which uses one slice of Soundness. `sizes[parse].fastLinkJS` links it with the
+// optimizer, and with every name left as it was mangled, which is what
+// `etc/check-link-size.py` reads to attribute each definition of the output to its package;
+// `sizes[parse].fullLinkJS` is the same program through Closure, for the figure a user would
+// ship. Nothing here is run: only the size of what is linked matters.
+object sizes extends Cross[SizeProgram]("bare", "message", "text", "parse", "umbrella")
+
+trait SizeProgram extends ScalaJSModule, Fork, Cross.Module[String]:
+  def program: String = crossValue
+  def scalaVersion = settings.scalaVersion
+  def scalaJSVersion = settings.scalaJsVersion
+  def scalacOptions =
+    settings.scalaOptions ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium")
+  def sources = Task.Sources(mill.api.BuildCtx.workspaceRoot / "tests" / "sizes" / program)
+  override def mainClass = Some("sizes.Main")
+
+  // As `jslink`: the scala-wasm fork's linker is on Maven Central under its own group.
+  override def scalaJSLinkerClasspath: T[Seq[PathRef]] = Task:
+    jvmWorker().defaultResolver().classpath(Seq(
+      mvn"io.github.scala-wasm:scalajs-sbt-test-adapter_2.13:${settings.scalaJsVersion}",
+      mvn"io.github.scala-wasm:scalajs-linker_2.13:${settings.scalaJsVersion}")
+      ++ scalaJSJsEnvMvnDeps())
+
+  override def moduleDeps: Seq[ScalaJSModule] = program match
+    case "bare"     => Seq(proscenium.core.js)
+    case "message"  => Seq(fulminate.core.js)
+    case "text"     => Seq(gossamer.core.js)
+    case "parse"    => Seq(jacinta.core.js, gossamer.core.js)
+    case "umbrella" => Seq(soundness.js)
+
 // The Scala Native counterpart of `jslink`: `nativelink.binary` links a representative slice of the
 // Native-capable modules (`nativelink/src`) into a real executable via the `tools` linker, so any
 // reachable reference to an unimplemented `java.*` API surfaces at link time. Mirrors `object wasm`:

@@ -182,6 +182,8 @@ if [[ "${SOUNDNESS_CI_SKIP_BUILD:-0}" != "1" ]]; then
     make xek-fetch \
       && CLAUDECODE=1 ./mill --no-daemon -j "$JOBS" --ticker false soundness.all.compile \
       && CLAUDECODE=1 ./mill --no-daemon -j "$JOBS" --ticker false soundness.js.compile \
+      && CLAUDECODE=1 ./mill --no-daemon -j "$JOBS" --ticker false 'sizes[_].fastLinkJS' \
+      && python3 etc/check-link-size.py \
       && CLAUDECODE=1 ./mill --no-daemon -j "$JOBS" --ticker false benches.compile \
       && native_stage \
       && CLAUDECODE=1 ./mill --no-daemon -j "$JOBS" --ticker false test.assembly \
@@ -227,6 +229,7 @@ statement = {
         "commands": [
             "./mill --no-daemon -j 6 --ticker false soundness.all.compile",
             "./mill --no-daemon -j 6 --ticker false soundness.js.compile",
+            "./mill --no-daemon -j 6 --ticker false 'sizes[_].fastLinkJS' && python3 etc/check-link-size.py",
             "./mill --no-daemon -j 6 --ticker false benches.compile",
             native_step,
             "./mill --no-daemon -j 6 --ticker false test.assembly",

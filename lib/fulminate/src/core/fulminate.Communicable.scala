@@ -55,7 +55,8 @@ object Communicable:
   given expr: [expr] => Quotes => Expr[expr] is Communicable = tpe => Message(tpe.show)
 
   given specializable: Specializable is Communicable = value =>
-    Message(runtimeClass(value).getName.nn.split("\\.").nn.last.nn.dropRight(1).toLowerCase.nn.tt)
+    val name = runtimeClass(value).getName.nn
+    Message(name.substring(name.lastIndexOf('.') + 1).nn.dropRight(1).toLowerCase.nn.tt)
 
   given listMessage: List[Message] is Communicable =
     messages =>

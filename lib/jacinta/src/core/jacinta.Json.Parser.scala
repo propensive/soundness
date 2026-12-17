@@ -1419,7 +1419,11 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
             else if mantissa < (1L << 53) && totalExp < 0 && totalExp >= -22 then
               mantissa.toDouble / TenPow.readUnchecked(-totalExp)
             else
-              java.math.BigDecimal.valueOf(mantissa).nn.scaleByPowerOfTen(totalExp).nn.doubleValue
+              // Beyond Clinger's exact range the digits and the exponent are read as a decimal.
+              // A `BigDecimal` scaled by the exponent has the same nearest `Double`, but one
+              // mention of it links `java.math` into a Scala.js program (#2815).
+              val digits = String.valueOf(mantissa).nn
+              java.lang.Double.parseDouble(digits+"E"+String.valueOf(totalExp).nn)
 
           if negative then -mag else mag
     else

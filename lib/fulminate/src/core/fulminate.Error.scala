@@ -87,8 +87,17 @@ extends Exception(message.text.s, cause, false, diagnostics.captureStack), caps.
   def this(message: Message, cause: Throwable | Null = null)(using Diagnostics) =
     this(0, 0, 0)(message, cause)
 
+  // The parts of the class name between its dots, found from the last backwards, since a
+  // `split` would link the whole of `java.util.regex` into every program with an error.
   def fullClass: List[Text] =
-    (runtimeClass(this).getName.nn.split("\\.").nn.iterator.map { part => Text(part.nn) }).to(List)
+    val name = runtimeClass(this).getName.nn
+
+    def recur(end: Int, parts: List[Text]): List[Text] =
+      val index = name.lastIndexOf('.', end - 1)
+      val part = Text(name.substring(index + 1, end).nn)
+      if index < 0 then part :: parts else recur(index, part :: parts)
+
+    recur(name.length, Nil)
 
   def className: Text = List.last(fullClass)
   def component: Text = List.head(fullClass)
