@@ -3318,6 +3318,7 @@ object archimedes extends Library:
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object test extends Tests(core, quantitative.units)
+  object bench extends Benchmarks(core, quantitative.units)
 
 object savagery extends Library:
   object core extends Component(cataclysm.core, cataclysm.fonts, xylophone.core, geodesy.angle,

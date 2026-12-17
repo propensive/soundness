@@ -129,7 +129,7 @@ object Http:
 
       case text => canonical(text.upper)
 
-    private def canonical(text: Text): Method = text match
+    private def canonical(text: Text): Method = text.switch:
       case t"HEAD"    => Http.Head
       case t"POST"    => Http.Post
       case t"PUT"     => Http.Put
