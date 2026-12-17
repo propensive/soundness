@@ -285,20 +285,25 @@ object Aggregate:
     def residual(left: self, right: self): Boolean = equal(left, right)
     private[proscenium] override def native: Boolean = keys.native && values.native
 
-  // A tuple, by the instance of each of its fields in turn.
-  final class Fieldwise[self] private[proscenium] (parts: sci.Vector[Discernible])
+  // A tuple, by the instance of each of its fields in turn. The instances are in a list of
+  // our own, walked cell by cell: a standard-library `Vector` here would be linked into every
+  // Scala.js program which compares a tuple, and it is 150 KB of one (#2815).
+  final class Fieldwise[self] private[proscenium] (parts: List[Discernible])
   extends Discernible.Derived[self]:
-    private val each: sci.Vector[Discernible.Derived[Any]] = parts.map(erased(_))
+    private val each: ListCell[Discernible.Derived[Any]] = ListCell.map(List.cell(parts), erased(_))
     private def field(value: self, index: Int): Any =
       scala.Universal.cast[scala.Product](value).productElement(index)
 
     def digest(value: self): Long =
       var state = 0L
       var index = 0
+      var cell = each
 
-      while index < each.length do
-        state = Discernible.step(state, each(index).digest(field(value, index)))
+      // Terminated by the list's end.
+      while !cell.isEmpty do
+        state = Discernible.step(state, cell.head.digest(field(value, index)))
         index += 1
+        cell = cell.tail
 
       state
 
@@ -307,52 +312,70 @@ object Aggregate:
     def hash(value: self, seed: Long): Long =
       var state = seed
       var index = 0
+      var cell = each
 
-      while index < each.length do
-        state = Discernible.step(state, each(index).hash(field(value, index), seed))
+      // Terminated by the list's end.
+      while !cell.isEmpty do
+        state = Discernible.step(state, cell.head.hash(field(value, index), seed))
         index += 1
+        cell = cell.tail
 
       Discernible.finish(state)
 
     def equal(left: self, right: self): Boolean =
       var same = true
       var index = 0
+      var cell = each
 
-      while same && index < each.length do
-        same = each(index).equal(field(left, index), field(right, index))
+      // Terminated by the list's end.
+      while same && !cell.isEmpty do
+        same = cell.head.equal(field(left, index), field(right, index))
         index += 1
+        cell = cell.tail
 
       same
 
     def residual(left: self, right: self): Boolean = equal(left, right)
-    private[proscenium] override def native: Boolean = each.forall(_.native)
+    private[proscenium] override def native: Boolean =
+      @scala.annotation.tailrec
+      def recur(cell: ListCell[Discernible.Derived[Any]]): Boolean =
+        cell.isEmpty || cell.head.native && recur(cell.tail)
+
+      recur(each)
 
   // A union of types which have one value each — `null`, an object, the value of a type which
   // is `Sole` — and at most one other type, which has an instance, `rest`. A value which is
   // one of the single values is itself and nothing else; any other is compared as `rest`
   // compares it.
   final class Alternative[self] @scala.annotation.publicInBinary private[proscenium]
-    ( rest: Discernible | Null, objects: sci.Vector[AnyRef], soles: sci.Vector[Discernible.Sole],
+    ( rest: Discernible | Null, objects: List[AnyRef], soles: List[Discernible.Sole],
       nulls: Boolean )
   extends Discernible.Derived[self]:
     private val other: Discernible.Derived[Any] | Null =
       scala.Universal.cast[Discernible.Derived[Any] | Null](rest)
 
-    private val singles: sci.Vector[AnyRef | Null] =
-      objects ++ soles.map { sole => scala.Universal.cast[AnyRef | Null](sole.value) }
+    private val singles: ListCell[AnyRef | Null] =
+      ListCell.concat[AnyRef | Null]
+        ( List.cell(objects),
+          ListCell.map(List.cell(soles), sole => scala.Universal.cast[AnyRef | Null](sole.value)) )
 
-    private val nullable: Boolean = nulls || singles.exists(_ == null)
+    private val nullable: Boolean = nulls || holds(null)
+
+    // Whether one of the single values is this very reference.
+    private def holds(reference: AnyRef | Null): Boolean =
+      var found = false
+      var cell = singles
+
+      // Terminated by the list's end.
+      while !found && !cell.isEmpty do
+        found = scala.Universal.eq(reference, cell.head)
+        cell = cell.tail
+
+      found
 
     private def single(value: Any): Boolean =
       val reference = scala.Universal.cast[AnyRef | Null](value)
-      var found = nullable && reference == null
-      var index = 0
-
-      while !found && index < singles.length do
-        found = scala.Universal.eq(reference, singles(index))
-        index += 1
-
-      found
+      nullable && reference == null || holds(reference)
 
     private def identity(value: Any): Long =
       Discernible.step(1L, System.identityHashCode(value).toLong)
@@ -385,16 +408,24 @@ object Aggregate:
   // Values of different members are never equal, even where `==` on `Any` would say so, as
   // for `1: Byte` and `1: Int` in a `Byte | Int`.
   final class Union[self] @scala.annotation.publicInBinary private[proscenium]
-    ( classes: sci.Vector[Class[?]], parts: sci.Vector[Discernible] )
+    ( classes: List[Class[?]], parts: List[Discernible] )
   extends Discernible.Derived[self]:
-    private val instances: sci.Vector[Discernible.Derived[Any]] =
-      parts.map(scala.Universal.cast[Discernible.Derived[Any]](_))
+    private val types: ListCell[Class[?]] = List.cell(classes)
+    private val instances: ListCell[Discernible.Derived[Any]] =
+      ListCell.map(List.cell(parts), erased(_))
 
-    private def member(value: Any): Int = classes.indexWhere(_.isInstance(value))
+    // The index of the member a value is of, or -1 if it is of none.
+    private def member(value: Any): Int =
+      @scala.annotation.tailrec
+      def recur(cell: ListCell[Class[?]], index: Int): Int =
+        if cell.isEmpty then -1 else if cell.head.isInstance(value) then index
+        else recur(cell.tail, index + 1)
+
+      recur(types, 0)
 
     def digest(value: self): Long =
       val index = member(value)
-      Discernible.step(index.toLong, instances(index).digest(value))
+      Discernible.step(index.toLong, ListCell.at(instances, index).digest(value))
 
     def hash(value: self): Long = Discernible.finish(digest(value))
 
@@ -403,7 +434,7 @@ object Aggregate:
 
     def equal(left: self, right: self): Boolean =
       val index = member(left)
-      index == member(right) && instances(index).equal(left, right)
+      index == member(right) && ListCell.at(instances, index).equal(left, right)
 
     def residual(left: self, right: self): Boolean = equal(left, right)
 
@@ -532,70 +563,70 @@ trait Aggregate:
   import Aggregate.{Part, Fieldwise}
 
   given tuple1: [a] => (a: Part[a]) => (scala.Tuple1[a] is Discernible) =
-    Fieldwise(sci.Vector(a))
+    Fieldwise(List(a))
 
   given tuple2: [a, b] => (a: Part[a], b: Part[b]) => ((a, b) is Discernible) =
-    Fieldwise(sci.Vector(a, b))
+    Fieldwise(List(a, b))
 
   given tuple3: [a, b, c] => (a: Part[a], b: Part[b], c: Part[c]) => ((a, b, c) is Discernible) =
-    Fieldwise(sci.Vector(a, b, c))
+    Fieldwise(List(a, b, c))
 
   given tuple4: [a, b, c, d] => (a: Part[a], b: Part[b], c: Part[c], d: Part[d])
   =>  ((a, b, c, d) is Discernible) =
 
-    Fieldwise(sci.Vector(a, b, c, d))
+    Fieldwise(List(a, b, c, d))
 
   given tuple5: [a, b, c, d, e] => (a: Part[a], b: Part[b], c: Part[c], d: Part[d], e: Part[e])
   =>  ((a, b, c, d, e) is Discernible) =
 
-    Fieldwise(sci.Vector(a, b, c, d, e))
+    Fieldwise(List(a, b, c, d, e))
 
   given tuple6: [a, b, c, d, e, f]
   =>  ( a: Part[a], b: Part[b], c: Part[c], d: Part[d], e: Part[e], f: Part[f] )
   =>  ((a, b, c, d, e, f) is Discernible) =
 
-    Fieldwise(sci.Vector(a, b, c, d, e, f))
+    Fieldwise(List(a, b, c, d, e, f))
 
   given tuple7: [a, b, c, d, e, f, g]
   =>  ( a: Part[a], b: Part[b], c: Part[c], d: Part[d], e: Part[e], f: Part[f], g: Part[g] )
   =>  ((a, b, c, d, e, f, g) is Discernible) =
 
-    Fieldwise(sci.Vector(a, b, c, d, e, f, g))
+    Fieldwise(List(a, b, c, d, e, f, g))
 
   given tuple8: [a, b, c, d, e, f, g, h]
   =>  ( a: Part[a], b: Part[b], c: Part[c], d: Part[d], e: Part[e], f: Part[f], g: Part[g],
       h: Part[h] )
   =>  ((a, b, c, d, e, f, g, h) is Discernible) =
 
-    Fieldwise(sci.Vector(a, b, c, d, e, f, g, h))
+    Fieldwise(List(a, b, c, d, e, f, g, h))
 
   given tuple9: [a, b, c, d, e, f, g, h, i]
   =>  ( a: Part[a], b: Part[b], c: Part[c], d: Part[d], e: Part[e], f: Part[f], g: Part[g],
       h: Part[h], i: Part[i] )
   =>  ((a, b, c, d, e, f, g, h, i) is Discernible) =
 
-    Fieldwise(sci.Vector(a, b, c, d, e, f, g, h, i))
+    Fieldwise(List(a, b, c, d, e, f, g, h, i))
 
   given tuple10: [a, b, c, d, e, f, g, h, i, j]
   =>  ( a: Part[a], b: Part[b], c: Part[c], d: Part[d], e: Part[e], f: Part[f], g: Part[g],
       h: Part[h], i: Part[i], j: Part[j] )
   =>  ((a, b, c, d, e, f, g, h, i, j) is Discernible) =
 
-    Fieldwise(sci.Vector(a, b, c, d, e, f, g, h, i, j))
+    Fieldwise(List(a, b, c, d, e, f, g, h, i, j))
 
   given tuple11: [a, b, c, d, e, f, g, h, i, j, k]
   =>  ( a: Part[a], b: Part[b], c: Part[c], d: Part[d], e: Part[e], f: Part[f], g: Part[g],
       h: Part[h], i: Part[i], j: Part[j], k: Part[k] )
   =>  ((a, b, c, d, e, f, g, h, i, j, k) is Discernible) =
 
-    Fieldwise(sci.Vector(a, b, c, d, e, f, g, h, i, j, k))
+    Fieldwise(List(a, b, c, d, e, f, g, h, i, j, k))
 
   given tuple12: [a, b, c, d, e, f, g, h, i, j, k, l]
   =>  ( a: Part[a], b: Part[b], c: Part[c], d: Part[d], e: Part[e], f: Part[f], g: Part[g],
       h: Part[h], i: Part[i], j: Part[j], k: Part[k], l: Part[l] )
   =>  ((a, b, c, d, e, f, g, h, i, j, k, l) is Discernible) =
 
-    Fieldwise(sci.Vector(a, b, c, d, e, f, g, h, i, j, k, l))
+    Fieldwise(List(a, b, c, d, e, f, g, h, i, j, k, l))
 
   // The standard library's immutable collections, and a few of its and the JDK's value types,
   // for code at a boundary with them: a sequence element by element in order, a set and a

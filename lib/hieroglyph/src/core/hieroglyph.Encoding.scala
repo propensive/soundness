@@ -34,8 +34,6 @@ package hieroglyph
 
 import java.nio as jn, jn.charset as jnc
 
-import scala.jdk.CollectionConverters.SetHasAsScala
-
 import anticipation.*
 import beneficence.*
 import fulminate.*
@@ -70,32 +68,34 @@ object Encoding:
   given discernible: [encoding <: Encoding] => (encoding is Discernible) =
     scala.Universal.cast[encoding is Discernible](named)
 
-  private val allCharsets: Set[jnc.Charset] =
-    jnc.Charset.availableCharsets.nn.asScala.toMap.values.toSet.to(Set)
+  // Every character set the platform has, and every name each goes by. These tables are made
+  // only when an encoding is looked up by a name which is not known until the program runs: a
+  // program which names its encodings, as most do, never makes them, and a Scala.js or Scala
+  // Native program then links neither them nor the collections they would be made with (#2815).
+  private def drain[element](iterator: java.util.Iterator[element], done: List[element])
+  :   List[element] =
 
-  private[hieroglyph] val codecs: Map[Text, Encoding { type CanEncode = true }] =
+    if iterator.hasNext then drain(iterator, iterator.next.nn :: done) else done
 
-    allCharsets.filter(_.canEncode).bind: charset =>
-      (charset.aliases.nn.asScala.toSet + charset.displayName.nn).map: name =>
-        name.toLowerCase.nn.tt -> Encoding(name.tt, true)
+  // Each name a character set goes by, in lower case, with the character set.
+  private lazy val aliases: List[(Text, jnc.Charset)] =
+    drain(jnc.Charset.availableCharsets.nn.values.nn.iterator.nn, Nil).bind: charset =>
+      drain(charset.aliases.nn.iterator.nn, List(charset.displayName.nn)).map: name =>
+        name.toLowerCase.nn.tt -> charset
 
-    . to[Map]
+  private[hieroglyph] lazy val codecs: Map[Text, Encoding { type CanEncode = true }] =
+    aliases.filter(_(1).canEncode).map { (name, _) => name -> Encoding(name, true) }.to[Map]
 
-  private[hieroglyph] val decodeOnly: Map[Text, Encoding { type CanEncode = false }] =
+  private[hieroglyph] lazy val decodeOnly: Map[Text, Encoding { type CanEncode = false }] =
+    aliases.filter(!_(1).canEncode).map { (name, _) => name -> Encoding(name, false) }.to[Map]
 
-    allCharsets.filter(!_.canEncode).bind: charset =>
-      (charset.aliases.nn.asScala.toSet + charset.displayName.nn).map: name =>
-        name.toLowerCase.nn.tt -> Encoding(name.tt, false)
-
-    . to[Map]
-
-  // For the `enc""` macro's expansion, where the name was already verified against the same
-  // table at compile time, making the lookup infallible.
+  // For the `enc""` macro's expansion, where the name was already verified against the tables
+  // above at compile time, so that the encoding can be made without them.
   private[hieroglyph] def codec(name: Text): Encoding { type CanEncode = true } =
-    codecs.at(name).or(panic(m"the encoding $name was verified at expansion time"))
+    Encoding(name, true)
 
   private[hieroglyph] def decodeOnlyCodec(name: Text): Encoding { type CanEncode = false } =
-    decodeOnly.at(name).or(panic(m"the encoding $name was verified at expansion time"))
+    Encoding(name, false)
 
   def unapply(name: Text): Option[Encoding] =
     val key = name.s.toLowerCase.nn.tt

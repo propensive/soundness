@@ -48,7 +48,7 @@ object Ledger:
   =>  (Ledger[key, value] is Discernible) =
 
     new Aggregate.Sequential[Ledger[key, value]]
-      ( new Aggregate.Fieldwise[(key, value)](sci.Vector(key, value)), false )
+      ( new Aggregate.Fieldwise[(key, value)](List(key, value)), false )
 
   // `of` is a plain method, not `inline`: inline expansion of the cast inside capturing
   // lambdas crashes the capture checker's boxer (boxDeeply assertion).

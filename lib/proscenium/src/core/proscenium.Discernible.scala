@@ -393,10 +393,10 @@ object Discernible extends Aggregate:
 
               Some:
                 val classVector =
-                  '{scala.collection.immutable.Vector[Class[?]](${Varargs(classList)}*)}
+                  '{proscenium.List[Class[?]](${Varargs(classList)}*)}
 
                 val found = Varargs(instances.map(_.get))
-                val instanceVector = '{scala.collection.immutable.Vector[Discernible]($found*)}
+                val instanceVector = '{proscenium.List[Discernible]($found*)}
 
                 if CompilationInfo.XmacroSettings.contains("proscenium.unionCensus")
                 then report.warning(s"${TypeRepr.of[self].show} is compared member by member")
@@ -410,8 +410,8 @@ object Discernible extends Aggregate:
       . map { instance => '{scala.Universal.cast[self is Discernible]($instance)} }
       . getOrElse(absent)
     else
-      val objectList = '{scala.collection.immutable.Vector[AnyRef](${Varargs(objects)}*)}
-      val soleList = '{scala.collection.immutable.Vector[Sole](${Varargs(soles)}*)}
+      val objectList = '{proscenium.List[AnyRef](${Varargs(objects)}*)}
+      val soleList = '{proscenium.List[Sole](${Varargs(soles)}*)}
       val nullable = Expr(nulls.nonEmpty)
 
       if others.isEmpty
