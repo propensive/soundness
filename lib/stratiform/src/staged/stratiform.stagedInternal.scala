@@ -177,8 +177,10 @@ object stagedInternal:
   private def shapeOf(using Quotes)(tpe: quotes.reflect.TypeRepr): Option[TypeShape] =
     import quotes.reflect.*
 
+    // Only a type which is itself a class has a shape: an opaque type's class symbol
+    // is its bound's (`AnyVal` for `U64`), for which no instance can be found.
     def classFor(tpe: TypeRepr): Option[Class[?]] =
-      tpe.classSymbol.flatMap: symbol =>
+      tpe.classSymbol.filter(_ => tpe.typeSymbol.isClassDef).flatMap: symbol =>
         if definedInCurrentRun(symbol) then None
         else primitiveClasses.get(symbol.fullName).orElse:
           try Some(Class.forName(binaryName(symbol), false, macroClassloader).nn)
