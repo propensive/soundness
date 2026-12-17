@@ -34,7 +34,6 @@ package dissonance
 
 import anticipation.*
 import denominative.*
-import proscenium.dysasymptotics.linearSize
 import fulminate.*
 import rudiments.*
 import symbolism.*
@@ -175,8 +174,10 @@ def diff[element]
     val insPos = if inserts == 0 then 0 else count(row.readUnchecked(deletes), inserts - deletes)
     val best = if deletes + inserts == 0 then count(0, 0) else delPos.max(insPos)
 
+    // Each row pushed begins a round of one more edit, split between deletions and insertions,
+    // so the stack is always `deletes + inserts` deep, and is never counted.
     if best == left.length && (best - deletes + inserts) == right.length
-    then Diff(backtrack(left.length - 1, deletes, rows, rows.size, Nil)*).retained
+    then Diff(backtrack(left.length - 1, deletes, rows, deletes + inserts, Nil)*).retained
     else if inserts > 0 then trace(deletes + 1, inserts - 1, best :: focus, rows)
     else trace(0, deletes + 1, Nil, (focus.reverse + List(best)).to[Array] :: rows)
 
@@ -187,38 +188,38 @@ def diff[element]
 
     val rightPosition = position + depth - deletes*2
 
-    // As in `trace`, one lazy stdlib view of the row stack serves the head reads and the pop,
-    // both of which the walk's invariants keep legal.
-    lazy val rowStack = rows.stdlib
-    lazy val ins = rowStack.head.readUnchecked(deletes) - 1
-    lazy val del = rowStack.head.readUnchecked(deletes - 1)
-
-    if position == -1 && rightPosition == -1 then edits else if rows.nil
-    then
-      backtrack
-        ( position - 1, deletes, rows, depth,
-          Diff.Par(position, rightPosition, left(position)).retained :: edits )
-
-    else if deletes < depth && (deletes == 0 || ins >= del)
-    then
-      if position == ins
-      then
-        backtrack
-          ( position, deletes, rowStack.tail.to(List), depth - 1,
-            Diff.Ins(rightPosition, right(rightPosition)).retained :: edits )
-      else
+    if position == -1 && rightPosition == -1 then edits else rows.absolve match
+      case Nil =>
         backtrack
           ( position - 1, deletes, rows, depth,
             Diff.Par(position, rightPosition, left(position)).retained :: edits )
-    else
-      if position == del
-      then
-        backtrack
-          ( del - 1, deletes - 1, rowStack.tail.to(List), depth - 1,
-            Diff.Del(position, left(position)).retained :: edits )
-      else
-        backtrack
-          ( position - 1, deletes, rows, depth,
-            Diff.Par(position, rightPosition, left(position)).retained :: edits )
+
+      // The row stack is taken apart where it stands, so each step reads its top row and pops
+      // it in constant time, however deep the stack is.
+      case row :: more =>
+        lazy val ins = row.readUnchecked(deletes) - 1
+        lazy val del = row.readUnchecked(deletes - 1)
+
+        if deletes < depth && (deletes == 0 || ins >= del)
+        then
+          if position == ins
+          then
+            backtrack
+              ( position, deletes, more, depth - 1,
+                Diff.Ins(rightPosition, right(rightPosition)).retained :: edits )
+          else
+            backtrack
+              ( position - 1, deletes, rows, depth,
+                Diff.Par(position, rightPosition, left(position)).retained :: edits )
+        else
+          if position == del
+          then
+            backtrack
+              ( del - 1, deletes - 1, more, depth - 1,
+                Diff.Del(position, left(position)).retained :: edits )
+          else
+            backtrack
+              ( position - 1, deletes, rows, depth,
+                Diff.Par(position, rightPosition, left(position)).retained :: edits )
 
   trace(0, 0, Nil, Nil)
