@@ -535,6 +535,22 @@ object Tests extends Suite("prelude", m"Proscenium Tests"):
             outcome(scene(Scene(name, act))) == outcome(sceneMatched(Scene(name, act)))
       . assert(_ == true)
 
+      test(m"a switch on a case class of four fields agrees with the match"):
+        plays.forall: name =>
+          scala.collection.immutable.List.range(0, 6).forall: act =>
+            scala.collection.immutable.List.range(0, 3).forall: scene =>
+              line(Line(name, act, scene, true)) == lineMatched(Line(name, act, scene, true)) &&
+                line(Line(name, act, scene, false)) == lineMatched(Line(name, act, scene, false))
+      . assert(_ == true)
+
+      test(m"a switch on nested case classes agrees with the match"):
+        plays.forall: name =>
+          scala.collection.immutable.List.range(0, 4).forall: act =>
+            Genre.values.forall: genre =>
+              val subject = Cue(Line(name, act, 1, true), genre)
+              cue(subject) == cueMatched(subject)
+      . assert(_ == true)
+
       test(m"a switch with no last case fails as a match does"):
         outcome(scene(Scene("Timon", 1)))
       . assert(_ == None)

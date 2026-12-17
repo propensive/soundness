@@ -132,6 +132,41 @@ object SwitchProbe:
     case 1000000000000L   => 4
     case 7L               => 5
 
+  case class Line(play: String, act: Int, scene: Int, verse: Boolean)
+  case class Cue(line: Line, genre: Genre)
+
+  // Four fields, of which the scene is bound or ignored and so is not hashed.
+  def line(line: Line): Int = line.hashed:
+    case Line("Hamlet", 1, _, true)       => 1
+    case Line("Hamlet", 1, scene, false)  => scene
+    case Line("Hamlet", 3, 1, true)       => 3
+    case Line("Macbeth", 5, _, true)      => 4
+    case Line("Othello", 2, scene, false) => -scene
+    case Line(_, _, _, _)                 => 0
+
+  def lineMatched(line: Line): Int = line match
+    case Line("Hamlet", 1, _, true)       => 1
+    case Line("Hamlet", 1, scene, false)  => scene
+    case Line("Hamlet", 3, 1, true)       => 3
+    case Line("Macbeth", 5, _, true)      => 4
+    case Line("Othello", 2, scene, false) => -scene
+    case Line(_, _, _, _)                 => 0
+
+  // A case class within a case class, and an enumeration beside it.
+  def cue(cue: Cue): Int = cue.hashed:
+    case Cue(Line("Hamlet", 1, _, _), Genre.Tragedy)  => 1
+    case Cue(Line("Hamlet", 2, _, _), Genre.Tragedy)  => 2
+    case Cue(Line("Hamlet", 1, _, _), Genre.Comedy)   => 3
+    case Cue(Line("Macbeth", 1, _, _), Genre.Tragedy) => 4
+    case _                                            => 0
+
+  def cueMatched(cue: Cue): Int = cue match
+    case Cue(Line("Hamlet", 1, _, _), Genre.Tragedy)  => 1
+    case Cue(Line("Hamlet", 2, _, _), Genre.Tragedy)  => 2
+    case Cue(Line("Hamlet", 1, _, _), Genre.Comedy)   => 3
+    case Cue(Line("Macbeth", 1, _, _), Genre.Tragedy) => 4
+    case _                                            => 0
+
   def named(name: String): Int = PerfectHashProbe.named(name)
 
   // How many times the subject of a switch is evaluated.

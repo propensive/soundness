@@ -283,12 +283,6 @@ object Switchable:
           known.set((tpe, instance) :: instances)
           instance
 
-    private def wild(pattern: Tree): Boolean = pattern match
-      case Wildcard()               => true
-      case Bind(_, inner)           => wild(inner)
-      case Typed(inner: Tree, _)    => wild(inner)
-      case _                        => false
-
     // Whether `function` is the `unapply` the compiler writes for a case class, and so takes
     // a value apart into its fields without running anything.
     private def structural(function: Term, tpe: TypeRepr): Option[Symbol] =
@@ -375,20 +369,29 @@ object Switchable:
       val written = clauses(cases.asTerm)
       val root = TypeRepr.of[value]
 
-      // The last case alone may match everything.
+      val read: sci.List[sci.List[Fixed]] =
+        written.map { clause => fixed(clause.pattern, root, sci.Nil, sci.Nil) }
+
+      // A case which fixes nothing matches every value: `_`, a name, or a case class of
+      // nothing but those. The last case alone may be one, and only without a guard.
+      def open(ways: sci.List[Fixed]): Boolean = ways.exists(_.isEmpty)
+
       val general = written.lastOption.filter: last =>
-        wild(last.pattern) && last.guard.isEmpty
+        open(read.last) && last.guard.isEmpty
 
       val switched = if general.isDefined then written.init else written
+      val ways: sci.List[sci.List[Fixed]] = if general.isDefined then read.init else read
 
       if switched.isEmpty then
         report.errorAndAbort("a switch needs a case which matches a constant; use `match` instead")
 
-      val ways: sci.List[sci.List[Fixed]] = switched.map: clause =>
-        if wild(clause.pattern) then
-          refuse(clause.pattern, "it matches every value, and is not the last case")
+      switched.zip(ways).foreach: (clause, ways) =>
+        if open(ways) then
+          val reason =
+            if clause.guard.isEmpty then "it fixes no constant, and is not the last case"
+            else "it fixes no constant, and has a guard"
 
-        fixed(clause.pattern, root, sci.Nil, sci.Nil)
+          refuse(clause.pattern, reason)
 
       // The positions every way of every case fixes: only these can be hashed.
       val shared = ways.flatten.map(_.keySet).reduce(_.intersect(_))
