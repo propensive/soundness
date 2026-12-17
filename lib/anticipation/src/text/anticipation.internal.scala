@@ -57,6 +57,8 @@ object internal:
       scala.Universal.cast[(Char | Text) is Discernible](proscenium.Equatable.Universal)
 
   object Text extends TextOrString:
+    given switchable: (Text is Switchable) = anticipation.TextSwitchable
+
     // `caps.Pure` is an erased marker, so `Text` still erases to `String`; this cast is a
     // runtime no-op that lets the capture checker treat `Text` as a pure type.
     private inline def make(string: String): Text = Universal.cast[Text](string)

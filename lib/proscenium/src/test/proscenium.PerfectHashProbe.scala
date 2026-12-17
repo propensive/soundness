@@ -56,3 +56,18 @@ object PerfectHashProbe:
           val table = ${hash.quotedTable}
           ${hash.quoted(List(key))('table)}
         }
+
+  // Nine names, which need a table of sixteen slots: seven are empty.
+  val names: scala.List[String] =
+    scala.List
+      ( "Hamlet", "Macbeth", "Othello", "Cymbeline", "Pericles", "Coriolanus", "Timon", "Lear",
+        "Troilus" )
+
+  inline def named(key: String): Int = ${dispatched('key)}
+
+  def dispatched(key: Expr[String])(using Quotes): Expr[Int] =
+    val entries = names.zipWithIndex.map { (name, index) => (index, name) }
+    val hashed = PerfectHash.dispatch(entries, key, '{-1})
+
+    if hashed == null then quotes.reflect.report.errorAndAbort("no perfect hash was found")
+    else hashed

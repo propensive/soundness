@@ -47,6 +47,14 @@ val Sequence: proscenium.Sequence.type = proscenium.Sequence
 export proscenium.Comparison
 export proscenium.Sized
 export proscenium.PerfectHash
+export proscenium.Switchable
+
+// Written out, and not exported: the annotation `switch` is exported below, and an export of
+// the method would be a second definition of the name.
+extension [value](inline subject: value)
+  inline def switch[result](inline cases: PartialFunction[value, result]): result =
+    ${proscenium.Switchable.expand[value, result]('subject, 'cases)}
+
 export proscenium.{Discernible, Equatable}
 export proscenium.{coincides, identical, nan, `==`, `!=`}
 export Predef.runtimeChecked as absolve

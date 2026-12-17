@@ -472,6 +472,7 @@ lib/proscenium/src/core/proscenium.PerfectHash.scala	2	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/proscenium/src/core/proscenium.PerfectMap.scala	3	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
 lib/proscenium/src/core/proscenium.Sequence.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
 lib/proscenium/src/core/proscenium.Set.scala	1	1	0	0	0	0	0	0	0	1	0	0	0	0	1	0	0	0
+lib/proscenium/src/core/proscenium.Switchable.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
 lib/proscenium/src/core/proscenium.Unboxed.scala	3	0	9	0	0	0	0	0	0	7	0	0	0	0	0	0	0	0
 lib/proscenium/src/test/prosceniumtest.Tests.scala	0	0	0	0	0	0	0	0	1	0	15	0	0	0	0	0	0	0
 lib/punctuation/src/core/punctuation.BlockBuilder.scala	0	0	7	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
