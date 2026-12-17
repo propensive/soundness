@@ -49,6 +49,7 @@ import gossamer.*
 import prepositional.*
 import rudiments.*
 import turbulence.*
+import urticose.{Host, Tcp}
 import vacuous.*
 import zephyrine.*
 
@@ -193,7 +194,7 @@ object Transport:
 // is that one thread drives it.
 // Reached from the umbrella as a member of `Ssh`: see `soundness_susurration_core.scala`.
 @unexported
-class Transport(duplex: Duplex, hostname: Text, port: Int)
+class Transport(duplex: Duplex, host: Host, port: Tcp.Port)
   ( using crypto:     Ssh.Provider,
           algorithms: Ssh.Algorithms,
           hostKeys:   Ssh.HostKeys,
@@ -530,12 +531,14 @@ class Transport(duplex: Duplex, hostname: Text, port: Int)
     val signature = reply.string()
     reply.end()
 
-    val keyType = safely(Wire.Reader(hostKey).text()).or(t"?")
+    val keyType: Ssh.KeyType =
+      safely(Wire.Reader(hostKey).text()).let(Ssh.KeyType(_)).or:
+        abort(Ssh.Error(Reason.Malformed(t"the host key is of no known type")))
 
-    if keyType != hostKeyTypeOf(hostKeyAlgorithm)
+    if keyType.name != hostKeyTypeOf(hostKeyAlgorithm)
     then abort(Ssh.Error(Reason.Malformed(t"the host key is not a $hostKeyAlgorithm key")))
 
-    if !hostKeys.accept(hostname, port, keyType, hostKey)
+    if !hostKeys.accept(host, port, keyType, hostKey)
     then abort(Ssh.Error(Reason.HostKeyRejected(keyType)))
 
     val secret = agreement.agree(ephemeral, Spki.wrap(identifier, theirPoint))

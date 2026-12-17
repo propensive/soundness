@@ -10,7 +10,7 @@ frame
   label Members at the types of the schema
   highlight record.name  a member the schema declares
   code
-      import strategies.throwUnsafely, codepages.utf8Codepage
+      import strategies.throwUnsafely
 
       val schema = t"name player\n\ndocument\n  field name String\n  field patron String optional\n"
 

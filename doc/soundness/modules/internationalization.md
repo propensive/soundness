@@ -32,18 +32,24 @@ A locale which is a type parameter, not a string at runtime, means that a missin
 translation is a compile error, which is
 [safety by construction](../../philosophy/safety-by-construction.md).
 
-Everything comes from the `soundness` package. The second import lets the samples print
-their results:
+Everything comes from the `soundness` package. The languages are imported by name, and the
+last import lets the samples print their results:
 
 ```scala
 import soundness.*
+import languages.{de, en, es, fr, pl}
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 ```
 
 ### Providing translations
 
-Each supported language is a value which wraps a translation: `en`, `fr`, `de`, `es` and
-`pl`. Translations are combined with `|`, and the type records what has been provided:
+Each language is a value which wraps a translation, and is named by its two-letter code:
+`en`, `fr`, `de` and so on, for every language which has such a code in the IANA registry of
+language tags. Each has its `code`, and its `name` in English. They are in `languages`, and
+are imported by name, since many of the codes are words which are used elsewhere: Icelandic
+is `is`, and is imported under another name, `import languages.is as icelandic`.
+
+Translations are combined with `|`, and the type records what has been provided:
 
 ```scala
 val greeting: Polyglot[Text, en & fr] = en(t"Hello") | fr(t"Bonjour")
@@ -94,11 +100,13 @@ locally:
 
 The user's language usually arrives at runtime, from an HTTP header, an
 [environment variable](environment.md) or a setting. A language code is
-[decoded](decoding.md#decoding-a-value) to a `Locale`, and a code which is not recognized
-falls back to English:
+[decoded](decoding.md#decoding-a-value) to a `Locale` of the languages which the program
+supports, whichever they are. Only the language of a tag such as `fr-CA` is read. A code
+which names none of them is an error, a `Locale.Error` which names those which are supported,
+so the program chooses what a reader of another language sees:
 
 ```scala
-val locale = t"fr".as[Locale[en & pl & fr & de & es]]
+val locale: Locale[en & fr] = safely(t"fr-CA".as[Locale[en & fr]]).or(Locale(en))
 ```
 
 With that locale in scope, every polyglot which covers those languages is read in the user's

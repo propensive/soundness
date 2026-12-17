@@ -78,7 +78,7 @@ jiku 2 language
 +       型は `urticose` パッケージにエクスポートされ、そのページはそこにある。ここで宣言された拡張メソッドは、接頭辞の暗黙のスコープを通じてそれらの型の上で解決される。
 +   entry .Opaques   不透明型 `Ipv4`、`MacAddress`、`DnsLabel`、`Port` とその拡張メソッド
 
-@ 0 51 0 1cf9892db4095c4c124ae3db4f46340c
+@ 0 64 0 0840b808c93f0ffc0e05f8abb3337dba
 +           不透明型 `Ipv4` のコンパニオンであり、型とともに `urticose` パッケージにエクスポートされる。
 +       entry .underlying   汎用の仕組みのために、不透明型の表現 `Int` を宣言する
 +       entry .showable   アドレスをドット区切りの四つ組の形式、`192.168.0.1` で描画する
@@ -100,16 +100,24 @@ jiku 2 language
 +       entry .parse   `.decodable` と同じように、ドット区切りの四つ組のテキストからアドレスを読み取る
 +       entry .Subnet   IPv4 ネットワーク：アドレスとプレフィックス長の組で、`192.168.0.0/24` のように書く
 +         detail
-+             `Ipv4` に対する `address.subnet(size)` で作るか、`subnet"192.168.0.0/24"` と書くか、
-+             `as[Ipv4.Subnet]` でテキストからデコードする。
++             `Ipv4` に対する `address.subnet(size)` または `Ipv4.Subnet(address, size)` で作るか、
++             `subnet"192.168.0.0/24"` と書くか、`as[Ipv4.Subnet]` でテキストからデコードする。
 +             プレフィックスより下のホスト部のビットは構築時にマスクされるので、不注意に書かれたサブネットは誤って解釈されるのではなく訂正される。
 +             `subnet"255.123.143.0/12"` は `255.112.0.0/12` と表示される。
++
++             コンストラクターは非公開なので、どのサブネットもプレフィックス長が 0 から 32 で、
++             ホスト部のビットを持たない。
++             リテラルとして書かれた `size` はコンパイル時に検査される。範囲内なら `Tactic` を必要とせず、
++             範囲外ならコードはコンパイルできない。
++             それ以外の `size` はプログラムの実行時に検査され、
++             サブネットを作る場所で `Tactic[IpAddress.Error]` を必要とする。
 +
 +             ```scala
 +             import soundness.*
 +             import strategies.throwUnsafely
 +
 +             subnet"192.168.0.0/24" == ip"192.168.0.0".subnet(24)
++             ip"192.168.0.0".subnet(33)           // does not compile
 +             t"10.0.0.0/8".as[Ipv4.Subnet].show   // t"10.0.0.0/8"
 +             t"10.0.0.0/40".as[Ipv4.Subnet]       // raises IpAddress.Error (Ipv4SubnetPrefixOutOfRange(40))
 +             ```
@@ -126,12 +134,17 @@ jiku 2 language
 +             `SubnetWrongFormat`、`SubnetPrefixNotNumeric`、32 を超えれば
 +             `Ipv4SubnetPrefixOutOfRange`、およびアドレス自身の理由がある。
 +         entry .parse   `.decodable` と同じように、テキストからサブネットを読み取る
++         entry .apply   `Ipv4.Subnet(address, size)`：プレフィックス長のサブネット。`ipv4.subnet(size)` が作るものと同じ
++         entry .checked   プログラムの実行時に検査されるプレフィックス長のサブネット。`IpAddress.Error` を発生させる
++         entry .masked   範囲内であるとわかっているプレフィックス長のサブネット。ホストビットはマスクされる
++             `urticose` の内部に限って使えるものであり、
++             長さが検査されたあとでマクロとパーサーが呼び出す。
 +         entry #ipv4   ネットワークアドレス。ホストビットはゼロにマスクされる
 +         entry #size   プレフィックス長、0–32
 +         entry #has   アドレスがサブネットに含まれるかどうか。`subnet"10.0.16.0/20".has(ip"10.0.31.255")` のように使う
 +     entry .MacAddress   `Long` の上の MAC アドレス。`urticose.MacAddress` を参照
 
-@ 0 18 0 10efb093fc7e545913e013ce6a017c56
+@ 0 17 0 1dfbb8e0ae97405b165c97b8bb00f1ad
 +             二つの型メンバーを持つシールされたトレイトであり、`Port over Tcp of 25` は
 +             `prepositional` の `over` と `of` による細分化を通じてそれらを設定する。
 +         entry #Transport   プロトコル：`Tcp`、`Udp`、`Quic`、…
@@ -146,7 +159,6 @@ jiku 2 language
 +     entry .byte5   `MacAddress` の六番目のバイト
 +     entry .text   `DnsLabel` のテキスト、または六つのダッシュ区切りの十六進数の組としての `MacAddress`
 +     entry .long   パックされた `Long` としての `MacAddress`
-+     entry .subnet   `ipv4.subnet(size)`：プレフィックス長の `Ipv4.Subnet`。ホストビットはマスクされる
 +     entry .int   パックされた `Int` としての `Ipv4`
 +   entry .subnetPrefix   サブネットのパーサーのために、テキストからサブネットのプレフィックスを読み取り、範囲を検査する
 +   entry .Ipv6   IPv6 アドレス。`urticose.Ipv6` を参照
@@ -185,10 +197,14 @@ jiku 2 language
 +     entry #lowBits   最後の四つのグループを `Long` にパックしたもの
 +   entry .Ipv6.Subnet   IPv6 ネットワーク：アドレスとプレフィックス長の組で、`2001:db8::/32` のように書く
 
-@ 0 37 0 0883e4fff6d80a5c0a1892f48232947f
-+         `Ipv6` に対する `address.subnet(size)` で作るか、`subnet"2001:db8::/32"`
-+         と書くか、`as[Ipv6.Subnet]` でテキストからデコードする。
+@ 0 46 0 04432cb939b80e8c09970fa4f89483ce
++         `Ipv6` に対する `address.subnet(size)` または `Ipv6.Subnet(address, size)` で作るか、
++         `subnet"2001:db8::/32"` と書くか、`as[Ipv6.Subnet]` でテキストからデコードする。
 +         プレフィックスより下のホスト部のビットは構築時にマスクされる。
++         コンストラクターは非公開であり、`size` は `Ipv4.Subnet` の場合と同じように
++         0 から 128 の範囲に照らして検査される。
++         リテラルはコンパイル時に、それ以外はプログラムの実行時に検査され、
++         後者は `Tactic[IpAddress.Error]` を必要とする。
 +
 +         ```scala
 +         import soundness.*
@@ -209,13 +225,21 @@ jiku 2 language
 +         `Tactic[IpAddress.Error]` を必要とする。`SubnetWrongFormat`、`SubnetPrefixNotNumeric`、
 +         128 を超えれば `Ipv6SubnetPrefixOutOfRange`、およびアドレス自身の理由がある。
 +     entry .parse   `.decodable` と同じように、テキストからサブネットを読み取る
++     entry .apply   `Ipv6.Subnet(address, size)`：プレフィックス長のサブネット。`ipv6.subnet(size)` が作るものと同じ
++     entry .checked   プログラムの実行時に検査されるプレフィックス長のサブネット。`IpAddress.Error` を発生させる
++     entry .masked   範囲内であるとわかっているプレフィックス長のサブネット。ホストビットはマスクされる
 +     entry #ipv6   ネットワークアドレス。ホストビットはゼロにマスクされる
 +     entry #size   プレフィックス長、0–128
 +     entry #has   アドレスがサブネットに含まれるかどうか。`subnet"2001:db8::/32".has(ip"2001:db8::1")` のように使う
 +   entry .bytes   `Ipv4 | Ipv6` のオクテットをネットワークバイト順で、四つまたは十六個、`Data` として
 +       given はユニオンを対象にできないので、ユニオンの上の一つの拡張メソッドである。
 +       したがって、どちらのアドレス単独でも、`Host` のようなユニオンでも解決される。
-+   entry .subnet   `ipv6.subnet(size)`：プレフィックス長の `Ipv6.Subnet`。および `subnet"…"` を支えるマクロ
++   entry .subnet   `address.subnet(size)`：プレフィックス長のサブネット。および `subnet"…"` を支えるマクロ
++       `Ipv4` と `Ipv6` に対するインラインの拡張メソッドである。
++       リテラルの `size` はコンパイル時に検査され、
++       それ以外は `Tactic[IpAddress.Error]` を必要とする。
++   entry .ipv4Subnet   `ipv4.subnet(size)` と `Ipv4.Subnet(address, size)` を支えるマクロ
++   entry .ipv6Subnet   `ipv6.subnet(size)` と `Ipv6.Subnet(address, size)` を支えるマクロ
 +   entry .emailAddress   `email"…"` を支えるマクロ
 +   entry .hostname   `host"…"` を支えるマクロ
 +   entry .portService   `tcp"…"` と `udp"…"` を支えるマクロ：番号または IANA のサービス名からポートへ

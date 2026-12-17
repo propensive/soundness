@@ -63,4 +63,8 @@ class Transcoder(in: ji.InputStream, charset: jnc.Charset) extends ji.InputStrea
         read()
 
   override def available(): Int = pending.size
-  override def close(): Unit = reader.close()
+
+  // Closes the stream beneath the reader, not the reader: a read blocked in the reader holds
+  // its lock, which the reader's own `close` would wait for, and it is the close which ends
+  // that read.
+  override def close(): Unit = in.close()

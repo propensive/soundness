@@ -652,7 +652,8 @@ object internal:
 
     val expression: Expression =
       recover:
-        case error: Parse.Error => halt(error.unlocated, translate(error.span.offset.lay(0)(_.n0)))
+        case error: Parse.Error =>
+          halt(error, error.unlocated, translate(error.span.offset.lay(0)(_.n0)))
 
       . protect(XPathReader.parse(joined, holes = true))
 
@@ -728,7 +729,10 @@ object internal:
           val pe = error
           val off = pe.position.offset.or(0)
           val length = pe.position.length.or(0)
-          halt(pe.unlocated, Interpolation.sourcePosition(nativeParts, partOrigins, 1, off, length))
+          halt
+            ( pe,
+              pe.unlocated,
+              Interpolation.sourcePosition(nativeParts, partOrigins, 1, off, length) )
 
       Xml.parse(Iterator(parts.map(_.tt).join(t"\u0000")), XmlSchema.generic, capture(_, _))
 

@@ -9,6 +9,8 @@ frame
   label A locale, as a parameter
   highlight (using..fr])  the locale it depends on
   code
+      import languages.{en, fr}
+
       val greeting: Polyglot[Text, en & fr] = en(t"Hello") | fr(t"Bonjour")
 
       def welcome(using Locale[en & fr]): Text = greeting()
@@ -16,6 +18,8 @@ frame
   label The same, in the result type
   highlight via..fr)  read as a phrase
   code
+      import languages.{en, fr}
+
       val greeting: Polyglot[Text, en & fr] = en(t"Hello") | fr(t"Bonjour")
 
       def welcome: Text via (en & fr) = greeting()

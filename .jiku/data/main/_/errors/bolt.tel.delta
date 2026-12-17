@@ -1,5 +1,15 @@
 jiku 2 release
 
+@ 1 0 0 1e37fa036699faee17e4236911aaf4e8
++       variant 1 input
++       variant 2 launch
++       variant 3 exit
+
+@ 1 0 0 00b3d8e5cd8050df1adae7a3feac47d8
++     error 1 locale
++       symbol Locale.Error
++       source lib/cosmopolite/src/core/cosmopolite.Locale.scala
+
 @ 0 1 0 1991fe04c81365e7077ff16da6ea04fb
 +       symbol System.Property.Error
 
@@ -9,3 +19,13 @@ jiku 2 release
 @ 0 2 0 084e9fe101659a7b197d216f4f189cb7
 +       symbol Email.Courier.Error
 +       source lib/caduceus/src/core/caduceus.Email.scala
+
+@ 2 0 0 14805a853f48a06a131819c2d477f974
++     error 2 containerd
++       symbol Containerd.Error
++       source lib/embarcadero/src/containerd/embarcadero.Containerd.scala
++       variant 1 rejected
++       variant 2 transport
++       variant 3 interrupted
++       variant 4 malformed
++       variant 5 unreachable

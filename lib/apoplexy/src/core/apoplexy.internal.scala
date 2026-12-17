@@ -186,7 +186,7 @@ object Apoplexy:
     given Tactic.Halt[OpenApi.Error, Any] = new Tactic.Halt[OpenApi.Error, Any]:
       override def abort(error: Diagnostics ?=> OpenApi.Error): Nothing =
         val error0: OpenApi.Error = error
-        halt(m"${error0.message}")
+        halt(error0)
 
     referable()
 
@@ -480,6 +480,45 @@ object Apoplexy:
       val group = media.cut(t"/").head
       media.offsetOf(t"+", Rtl).let: plus => search(t"$group/${media.after(plus)}")
 
+  // The names of the `construables` which the other libraries give, by the media type each
+  // construes. They are written here as text, since the libraries which define them are not
+  // dependencies of this one: the table serves only to say which import is missing.
+  private val construableNames: Map[Text, Text] =
+    Map
+      ( t"application/json"                  -> t"jsonConstruable",
+        t"application/xml"                   -> t"xmlConstruable",
+        t"text/xml"                          -> t"textXmlConstruable",
+        t"application/yaml"                  -> t"yamlConstruable",
+        t"application/cbor"                  -> t"cborConstruable",
+        t"application/protobuf"              -> t"protobufConstruable",
+        t"application/vnd.tel"               -> t"telConstruable",
+        t"application/x-www-form-urlencoded" -> t"formConstruable",
+        t"application/octet-stream"          -> t"octetStreamConstruable",
+        t"text/plain"                        -> t"plainTextConstruable",
+        t"text/html"                         -> t"htmlConstruable",
+        t"text/css"                          -> t"cssConstruable",
+        t"text/csv"                          -> t"csvConstruable",
+        t"text/tab-separated-values"         -> t"tsvConstruable",
+        t"text/markdown"                     -> t"markdownConstruable",
+        t"image/png"                         -> t"pngConstruable",
+        t"image/jpeg"                        -> t"jpegConstruable",
+        t"image/gif"                         -> t"gifConstruable",
+        t"image/webp"                        -> t"webpConstruable",
+        t"image/bmp"                         -> t"bmpConstruable",
+        t"image/svg+xml"                     -> t"svgConstruable" )
+
+  // What to import so that a media type is construed: its own entry, or that of the type its
+  // structured-syntax suffix names, where there is one; else how one is given.
+  private def construableAdvice(media: Text): Message =
+    val group = media.cut(t"/").head
+
+    val name: Optional[Text] = construableNames.at(media).or:
+      media.offsetOf(t"+", Rtl).let: plus =>
+        construableNames.at(t"$group/${media.after(plus)}")
+
+    name.lay(m"give a `Construable` for $media, as the entries of `construables` are given"):
+      name => m"import `construables.$name`"
+
   // The media types a body may take, in order of preference: `application/json` first, then by
   // name
   private def medias(content: Map[Text, OpenApi.MediaTypeObject]): List[Text] =
@@ -664,11 +703,12 @@ object Apoplexy:
 
     responseContent(doc, operation).let(chosenMedia(_)).lay[Type](Type[Unit]): media =>
       construable(media).or:
+        val advice = construableAdvice(media)
+
         warn:
           m"""
             nothing in scope construes the $media response of $verb $locus, so `call()` yields
-            the raw `Http.Response`; import its entry from `construables` (for example
-            `construables.pngConstruable`) to read it as a value
+            the raw `Http.Response`; $advice to read it as a value
           """
 
         Type[Http.Response]
@@ -1459,6 +1499,35 @@ object Apoplexy:
 
       val pointer =
         members(t"Result").lay(halt(m"missing response schema pointer"))(stringOf(_))
+
+      // `Nothing` is what is inferred when the type wanted where the call is written is not
+      // the type the response is construed as. That is most often because nothing in scope
+      // construes the response at all, so that it is the raw `Http.Response`: the fault is then
+      // the missing `Construable`, and not a schema which `Nothing` does not conform to.
+      if valueType =:= Type[Nothing] then
+        val verb = members(t"Verb").lay(t"")(stringOf(_))
+        val locus = members(t"Locus").lay(t"")(stringOf(_))
+
+        val media =
+          pointer.cut(t"/content/").last.cut(t"/schema").head.sub(t"~1", t"/").sub(t"~0", t"~")
+
+        if transport.let(_ =:= Type[Http.Response]).or(false) then
+          val advice = construableAdvice(media)
+
+          halt:
+            m"""
+              the $media response of $verb $locus cannot be read as the type which is wanted
+              here, because nothing in scope construes it; $advice
+            """
+        else
+          val carrier = transport.lay(t"its carrier")(_.short)
+
+          halt:
+            m"""
+              the $media response of $verb $locus is construed as $carrier, which is not the
+              type which is wanted here; give the type which the response is to be read as, as
+              `call[Type]()`
+            """
 
       val source =
         members(t"Form").lay(halt(m"missing spec source"))(stringOf(_))

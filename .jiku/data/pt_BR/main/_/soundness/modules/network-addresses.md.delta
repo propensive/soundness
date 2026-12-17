@@ -1,5 +1,10 @@
 jiku 2 language
 
+@ 0 3 0 08b44d8ab32c3958100ba4721a7f7569
++ Um comprimento de prefixo escrito como literal é verificado em tempo de compilação, de modo que
++ `ip"10.0.16.0".subnet(33)` não compila. Um que só é conhecido quando o programa executa é verificado
++ nesse momento, e `subnet` requer uma `Tactic` para o `IpAddress.Error` que pode lançar.
+
 @ 0 6 0 1121f706bbdb5c531da5d422d929fa72
 + row  endereço IP  `ip"…"`  `Ipv4` ou `Ipv6`  `IpAddress.Error`
 + row  sub-rede  `subnet"…"`  `Ipv4.Subnet` ou `Ipv6.Subnet`  `IpAddress.Error`

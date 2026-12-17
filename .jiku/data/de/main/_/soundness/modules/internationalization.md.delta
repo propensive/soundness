@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 2 0 0993a22e886cede817779395d8fd88de
++ Alles stammt aus dem Paket `soundness`. Die Sprachen werden namentlich importiert, und der letzte
++ Import lässt die Beispiele ihre Ergebnisse ausgeben:
+
+% 0 1 0 009d02877e2180e10467193e7cb71082
+
+@ 0 5 0 19998646a8211fa706cdc0cfeb396fa8
++ Jede Sprache ist ein Wert, der eine Übersetzung umhüllt, und wird nach ihrem zweibuchstabigen Code
++ benannt: `en`, `fr`, `de` und so weiter, für jede Sprache, die einen solchen Code in der
++ IANA-Registry der Sprach-Tags hat. Jede hat ihren `code` und ihren `name` auf Englisch. Sie liegen
++ in `languages` und werden namentlich importiert, da viele der Codes Wörter sind, die anderswo
++ verwendet werden: Isländisch ist `is` und wird unter einem anderen Namen importiert,
++ `import languages.is as icelandic`.
+
+@ 0 1 0 1565409fafae553a0895b25a0f9b426b
++ Übersetzungen werden mit `|` kombiniert, und der Typ hält fest, was bereitgestellt wurde:
+
+@ 0 6 0 007095e9f914ef201c78d697bae51303
++ Die Sprache des Benutzers kommt meist zur Laufzeit an, aus einem HTTP-Header, einer
++ [Umgebungsvariablen](environment.md) oder einer Einstellung. Ein Sprachcode wird zu einer `Locale`
++ der Sprachen [dekodiert](decoding.md#decoding-a-value), die das Programm unterstützt, welche es auch
++ sind. Von einem Tag wie `fr-CA` wird nur die Sprache gelesen. Ein Code, der keine von ihnen nennt,
++ ist ein Fehler, ein `Locale.Error`, der die unterstützten Sprachen nennt, sodass das Programm wählt,
++ was ein Leser einer anderen Sprache sieht:
+
+% 0 1 0 0e23c97a88a8b77b0507ddf7488d0f4e

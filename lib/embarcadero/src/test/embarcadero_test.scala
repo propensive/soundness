@@ -372,7 +372,9 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
 
       // A fake containerd: completes the HTTP/2 handshake, records the namespace header
       // from the request, and replies to the `Version` call with a framed response.
-      def runServer(serverSide: Duplex, namespace: Promise[Text], body: Data)
+      def runServer
+        ( serverSide: Duplex, namespace: Promise[Text], body: Data, trailers: List[Hpack.Entry] =
+            List(Hpack.Entry(t"grpc-status", t"0")) )
           ( using monitor: Monitor, probate: Probate )
       :   Daemon^{monitor} =
 
@@ -413,7 +415,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
                   val status = hpack.encode(List(Hpack.Entry(t":status", t"200"),
                       Hpack.Entry(t"content-type", t"application/grpc")))
 
-                  val trailer = hpack.encode(List(Hpack.Entry(t"grpc-status", t"0")))
+                  val trailer = hpack.encode(trailers)
                   serverSide.send(zephyrine.Stream(Frame.Headers(id, status, false, true).serialize))
                   serverSide.send(zephyrine.Stream(Frame.Data(id, body, false).serialize))
                   serverSide.send(zephyrine.Stream(Frame.Headers(id, trailer, true, true).serialize))
@@ -436,6 +438,28 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
           val response = containerd.version()
           (response.version, response.revision, namespace.await())
       . assert(_ == (t"1.7.0", t"deadbeef", t"example"))
+
+      test(m"a call the daemon rejects raises a Containerd.Error with its status"):
+        supervise:
+          val (clientSide, serverSide) = pair()
+          val namespace = Promise[Text]()
+
+          val trailers =
+            List(Hpack.Entry(t"grpc-status", t"5"), Hpack.Entry(t"grpc-message", t"no such container"))
+
+          runServer(serverSide, namespace, Data(), trailers)
+
+          case class Loopback(duplex: Duplex)
+          given (Loopback is Connectable) = Connectable((loopback, _) => loopback.duplex)
+          given (Loopback is Showable) = _ => t"loopback"
+
+          val endpoint = Http2.Endpoint(Loopback(clientSide), t"localhost")
+          val containerd = Containerd(endpoint, t"example")
+
+          capture[Containerd.Error](containerd.container(t"gamma")).reason match
+            case Containerd.Error.Reason.Rejected(status, detail) => (status.code, detail)
+            case other                                            => (-1, t"")
+      . assert(_ == (5, t"no such container"))
 
       test(m"containers() decodes a repeated, labelled list"):
         supervise:

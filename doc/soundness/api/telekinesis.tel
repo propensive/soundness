@@ -715,14 +715,9 @@ entry .Http   the HTTP model: methods, statuses, headers, bodies, requests, resp
         import socketBackends.javaBaseSockets
         import strategies.throwUnsafely
 
-        val empty = new Stream.Source[Data]:
-          def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ = Http.emptyBody()
-
-        val request = Http.Request(Http.Get, 1.1, t"example.com".as[Host], t"/", Nil, empty)
-
         url"https://example.com".session: session ?=>
-          session.fetch(request).status
-          session.fetch(request).status
+          session.fetch(url"https://example.com/").status
+          session.submit(url"https://example.com/dagger", t"Is this a dagger?").status
         ```
 
         A session is an exclusive, stateful capability: `#fetch` is an `update` method and
@@ -733,7 +728,16 @@ entry .Http   the HTTP model: methods, statuses, headers, bodies, requests, resp
         further separation-checker support; the types express it already.)
     refer telekinesis.Http.Client
     entry #fetch   sends a request over the session's connection and returns its response
-        Needs a `Tactic[Connect.Error]`. The result retains the session.
+        Needs a `Tactic[Connect.Error]`. The result retains the session, and the request, which
+        may capture its body. `fetch(endpoint, method, headers)` is the short form, for any
+        `Fetchable` endpoint such as a URL: it makes the request which `endpoint.fetch()` makes,
+        a `GET` with no headers unless they are given, and sends it over this session. The
+        endpoint gives the request its host and its target only; the connection is the
+        session's, whatever origin the endpoint names.
+    entry #submit   sends a payload to an endpoint over the session's connection
+        `submit(endpoint, payload, method, headers)` makes the request which
+        `endpoint.submit()(payload)` makes: a `POST` unless another method is given, whose body
+        and `Content-Type` come from the payload's `Postable`. Needs a `Tactic[Connect.Error]`.
   entry .Connection   one live request/response exchange, as a server handler sees it
     detail
         An `Http.Connection` is the `Http.Request` it carries — it extends `Request`, so a

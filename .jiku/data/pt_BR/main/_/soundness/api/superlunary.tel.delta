@@ -1,0 +1,32 @@
+jiku 2 language
+
+@ 0 9 0 051349002b84dfc208aeac58bbba68a3
++         Erro `↯/s.121.1`: _failed to perform a remote operation because `reason`_. Trata-se de uma
++         falha do marshalling e da implantação em torno do código em estágios, não do próprio código;
++         um bloco em estágios que não compila lança `Compiler.Error` em vez disso. O motivo é um dos
++         casos de `Rig.Error.Reason`. Um rig que sabe mais o fornece como `detail`, uma `Message`
++         opcional que segue o motivo: por que um processo não pôde ser iniciado, ou o que ele
++         escreveu antes de falhar.
++     entry #reason   por que a operação remota falhou
++     entry .Reason   por que uma operação remota falhou: serialização, desserialização, preparação em estágios ou invocação
++         Um enum, cada caso com um número que completa o código de erro:
+
+@ 0 7 0 05087e23c4db8e0807373f54996ebbe2
++ entry .Jvm   o rig que executa o código despachado num subprocesso novo da JVM
++     Um `Rig` cujo `Target` é um `LocalClasspath` e cujos valores atravessam como texto JSON: as
++     classes em estágios são compiladas num diretório temporário, e cada despacho inicia
++     `java -classpath … superlunary.Executor` com a entrada codificada num arquivo temporário, que
++     pode ter qualquer tamanho, e lê o resultado codificado da sua saída padrão. Ele oferece
++     isolamento total ao custo do tempo de inicialização de uma JVM por chamada. Um subprocesso que
++     falha lança `Rig.Error` com o motivo `Invocation`.
+
+@ 0 9 0 1bb3d213de90f509069a69abb378ddb2
++       Em `superlunary.jvm`; não se destina a uso direto. `main` carrega a classe compilada
++       `Generated$Code$From$Quoted`, aplica-a ao seu primeiro argumento e imprime o resultado,
++       suprimindo qualquer outra saída padrão para que só o resultado chegue ao processo pai. Quando
++       o primeiro argumento é `--input-file` (`Executor.InputFile`), a entrada é o conteúdo em UTF-8
++       do arquivo que o segundo nomeia: uma linha de comando não comporta uma entrada grande. Este é
++       o `Executor` do guarda-chuva `soundness`; `apoplexy.Executor` não é exportado, para evitar a
++       colisão.
++   entry .run   aplica o código em estágios a uma entrada codificada, retornando a saída codificada
++   entry .main   executa o código em estágios sobre o primeiro argumento, imprimindo apenas o seu resultado

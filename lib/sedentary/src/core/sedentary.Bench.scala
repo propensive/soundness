@@ -520,8 +520,34 @@ object Bench:
 
 
   // BenchError → Bench.Error
-  case class Error()(using Diagnostics)
-  extends fulminate.Error(10, 1, 0)(m"unable to run benchmarks")
+  object Error:
+    // What a device could not do, with what the operating system or the failed process said of
+    // it: `command` is the program (`java`, `ssh`, `scp`), and `output` is what it wrote before
+    // it failed, which is empty when it wrote nothing or its output went elsewhere.
+    enum Reason(val number: Int) extends Clarification derives Discernible:
+      case Input(detail: Text)                          extends Reason(1)
+      case Launch(command: Text, detail: Text)          extends Reason(2)
+      case Exit(command: Text, status: Int, output: Text) extends Reason(3)
+
+    given Reason is Communicable =
+      case Reason.Input(detail) =>
+        m"the staged input could not be written to a file: $detail"
+
+      case Reason.Launch(command, detail) =>
+        m"$command could not be started: $detail"
+
+      case Reason.Exit(command, status, output) =>
+        if output.nil then m"$command exited with status $status"
+        else m"$command exited with status $status, having written: $output"
+
+    // As much of a failed process's output as an error message should carry: its end, where a
+    // failure is reported.
+    private[sedentary] def excerpt(output: Text): Text =
+      val text = output.s.strip.nn
+      if text.length <= 2000 then text.tt else ("…"+text.substring(text.length - 2000)).tt
+
+  case class Error(reason: Error.Reason)(using Diagnostics)
+  extends fulminate.Error(10, 1, reason.number)(m"unable to run benchmarks because $reason")
 
 // `heap`, `cpus` and `gc` size and pin the measurement JVM exactly as for `Stress` (see the
 // notes on `BenchmarkDevice#invoke`): the defaults are a fixed 1 GB heap and the Serial collector,
@@ -581,7 +607,8 @@ extends Rig:
 
     stage.remote: input =>
       mitigate:
-        case error: Bench.Error => Rig.Error(Rig.Error.Reason.Invocation)(using error.diagnostics)
+        case error: Bench.Error =>
+          Rig.Error(Rig.Error.Reason.Invocation, error.message)(using error.diagnostics)
 
       . protect(device.invoke(stage.target, input, heap, cpus, gc))
 
@@ -594,7 +621,8 @@ private[sedentary] def stageOn(device: BenchmarkDevice, out: Path on Local)
   mitigate:
     case error: Link.Error  => Rig.Error(Rig.Error.Reason.Staging)(using error.diagnostics)
     case error: Async.Error => Rig.Error(Rig.Error.Reason.Staging)(using error.diagnostics)
-    case error: Bench.Error => Rig.Error(Rig.Error.Reason.Staging)(using error.diagnostics)
+    case error: Bench.Error =>
+      Rig.Error(Rig.Error.Reason.Staging, error.message)(using error.diagnostics)
 
   . protect:
     val uuid = Uuid()(using capricious.Random.secure)

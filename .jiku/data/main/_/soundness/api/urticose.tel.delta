@@ -36,16 +36,24 @@ jiku 2 release
 @ 1 0 0 0787319d67c64daa122d9ed57c65a1ce
 +       entry .Subnet   an IPv4 network: an address and a prefix length, as `192.168.0.0/24`
 +         detail
-+             Made with `address.subnet(size)` on an `Ipv4`, written `subnet"192.168.0.0/24"` or
-+             decoded from text with `as[Ipv4.Subnet]`. The host bits below the prefix are masked
-+             away on construction, so a subnet written carelessly is corrected rather than
-+             misinterpreted: `subnet"255.123.143.0/12"` shows as `255.112.0.0/12`.
++             Made with `address.subnet(size)` on an `Ipv4` or `Ipv4.Subnet(address, size)`,
++             written `subnet"192.168.0.0/24"` or decoded from text with `as[Ipv4.Subnet]`. The host
++             bits below the prefix are masked away on construction, so a subnet written carelessly
++             is corrected rather than misinterpreted: `subnet"255.123.143.0/12"` shows as
++             `255.112.0.0/12`.
++
++             The constructor is private, so every subnet has a prefix length from 0 to 32 and no
++             host bits. A `size` which is written as a literal is checked as the code compiles:
++             within the range it needs no `Tactic`, and outside it the code does not compile. Any
++             other `size` is checked when the program runs, and needs a `Tactic[IpAddress.Error]`
++             where the subnet is made.
 +
 +             ```scala
 +             import soundness.*
 +             import strategies.throwUnsafely
 +
 +             subnet"192.168.0.0/24" == ip"192.168.0.0".subnet(24)
++             ip"192.168.0.0".subnet(33)           // does not compile
 +             t"10.0.0.0/8".as[Ipv4.Subnet].show   // t"10.0.0.0/8"
 +             t"10.0.0.0/40".as[Ipv4.Subnet]       // raises IpAddress.Error (Ipv4SubnetPrefixOutOfRange(40))
 +             ```
@@ -62,12 +70,16 @@ jiku 2 release
 +             `SubnetPrefixNotNumeric`, `Ipv4SubnetPrefixOutOfRange` beyond 32, and the address's
 +             own reasons.
 +         entry .parse   reads a subnet from text, as `.decodable` does
++         entry .apply   `Ipv4.Subnet(address, size)`: the subnet of a prefix length, as `ipv4.subnet(size)` makes it
++         entry .checked   the subnet of a prefix length which is checked when the program runs, raising `IpAddress.Error`
++         entry .masked   the subnet of a prefix length which is known to be in range, host bits masked
++             It is private to `urticose`, and is what the macros and the parsers call once the
++             length has been checked.
 +         entry #ipv4   the network address, with its host bits masked to zero
 +         entry #size   the prefix length, 0–32
 +         entry #has   whether an address falls within the subnet, as `subnet"10.0.16.0/20".has(ip"10.0.31.255")`
 
 @ 0 1 0 1e50fd7878576f6f17ee0327f1875bb2
-+     entry .subnet   `ipv4.subnet(size)`: the `Ipv4.Subnet` of a prefix length, host bits masked
 
 @ 0 14 0 1f399cbdc8ad0c991cdc4ca2db1b0ac7
 
@@ -77,9 +89,11 @@ jiku 2 release
 +   entry .Ipv6.Subnet   an IPv6 network: an address and a prefix length, as `2001:db8::/32`
 
 @ 0 1 0 0e233f66984888981e6900103eea3285
-+         Made with `address.subnet(size)` on an `Ipv6`, written `subnet"2001:db8::/32"` or
-+         decoded from text with `as[Ipv6.Subnet]`. The host bits below the prefix are masked away
-+         on construction.
++         Made with `address.subnet(size)` on an `Ipv6` or `Ipv6.Subnet(address, size)`, written
++         `subnet"2001:db8::/32"` or decoded from text with `as[Ipv6.Subnet]`. The host bits below
++         the prefix are masked away on construction. The constructor is private, and `size` is
++         checked against the range 0 to 128 as it is for an `Ipv4.Subnet`: a literal as the code
++         compiles, and any other when the program runs, which needs a `Tactic[IpAddress.Error]`.
 +
 +         ```scala
 +         import soundness.*
@@ -94,5 +108,14 @@ jiku 2 release
 +     refer urticose.Ipv6
 +     refer urticose.subnet
 
+@ 2 0 0 1f14b7b920fc390c1ea3cea1ae78f4d2
++     entry .apply   `Ipv6.Subnet(address, size)`: the subnet of a prefix length, as `ipv6.subnet(size)` makes it
++     entry .checked   the subnet of a prefix length which is checked when the program runs, raising `IpAddress.Error`
++     entry .masked   the subnet of a prefix length which is known to be in range, host bits masked
+
 @ 0 1 0 13d69e205aeb645014547bb2809c059a
-+   entry .subnet   `ipv6.subnet(size)`: the `Ipv6.Subnet` of a prefix length; and the macro behind `subnet"…"`
++   entry .subnet   `address.subnet(size)`: the subnet of a prefix length; and the macro behind `subnet"…"`
++       An inline extension on an `Ipv4` and on an `Ipv6`. A literal `size` is checked as the
++       code compiles; any other needs a `Tactic[IpAddress.Error]`.
++   entry .ipv4Subnet   the macro behind `ipv4.subnet(size)` and `Ipv4.Subnet(address, size)`
++   entry .ipv6Subnet   the macro behind `ipv6.subnet(size)` and `Ipv6.Subnet(address, size)`

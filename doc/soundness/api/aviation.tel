@@ -1053,6 +1053,7 @@ entry .timespanFormats   how a `Timespan` shows relative to now, in a language, 
       ```scala
       import soundness.*
       import timespanFormats.englishRelativeTimespan
+      import languages.en
 
       given Locale[en] = Locale(en)
       Timespan(minutes = 18).show   // in 18 minutes
@@ -2900,6 +2901,7 @@ entry .Rrule   an iCalendar recurrence rule (RFC 5545 `RRULE`) with its start: "
       import calendars.gregorianCalendar
       import monthFormats.englishMonths
       import weekdays.englishWeekdays
+      import languages.en
 
       given Locale[en] = Locale(en)
 

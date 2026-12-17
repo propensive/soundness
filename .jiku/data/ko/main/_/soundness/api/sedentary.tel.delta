@@ -56,6 +56,29 @@ jiku 2 language
 +         않습니다. 본문은 임의 타입의 인용 표현식으로, superlunary의 `References`와 컨텍스트에
 +         있는 스테이징용 `Quotes`로 만들어집니다.
 
+@ 0 6 0 0895fd23eaedd5970a2edbfe28bc1edb
++         오류 `↯/s.10.1`: _unable to run benchmarks because `reason`_. 스테이징된 JAR를 장치에
++         복사하거나, 측정 JVM을 시작하거나, JAR를 제거하는 데 실패할 때, 또는 측정 JVM이 0이 아닌
++         상태로 종료할 때 `BenchmarkDevice`가 발생시킵니다. `Bench`, `Stress`, `Profile`은 이를 사유
++         `Staging` 또는 `Invocation`을 가지고 이 오류의 메시지를 `detail`로 담은 superlunary의
++         `Rig.Error`로 변환하므로, 스위트가 보는 것은 무엇이 실패했는지를 알려 주는
++         `Rig.Error`입니다.
+
+@ 0 14 0 010b0449892b157c0f34b5abb3429cb0
++         `reason`은 `Bench.Error.Reason`이며, 그 번호가 오류 코드를 완성합니다. 스테이징된 입력을 그
++         파일에 쓸 수 없었을 때의 `Input(detail)` (1), `java`, `ssh` 또는 `scp`를 시작할 수 없었을 때
++         운영 체제가 밝힌 이유를 담는 `Launch(command, detail)` (2), 그리고 명령이 0이 아닌 상태로
++         종료했을 때 그것이 쓴 내용의 끝부분을 담는 `Exit(command, status, output)` (3)입니다. 측정
++         JVM의 표준 오류는 `output`에 들어 있지 않습니다. 그것은 상속되어, 쓰이는 대로 나타납니다.
++   entry #heap   측정 JVM의 고정 힙 크기, `-Xmx` 텍스트로 나타내며, `Unset`이면 `1g`
++   entry #cpus   측정 JVM이 쓸 수 있는 프로세서의 수, `Unset`이면 전부
++   entry #gc   측정 JVM의 컬렉터, `-XX:+Use<gc>GC`에서와 같이 나타내며, `Unset`이면 `Serial`
++   entry #Result   스테이징된 호출의 결과 타입: 출력 그 자체
++   entry #Form   스테이징된 입력과 출력이 전달되는 형태: `Text`
++   entry #Target   스테이징이 만들어 내는 것: 배포된 JAR의 `Path on Linux`
++   entry #Transport   스플라이스된 값을 측정 JVM을 위해 인코딩하는 방식: `Json`
++   entry #apply   벤치마크에 이름을 붙이고 설정하며, 본문에 적용할 `Bench.Plan`을 반환함
+
 @ 0 19 0 0f054be118667cd51130bf071527c4fe
 +       - `name`은 `Message`(`m"…"`)이고, `tags`는 선택을 위해 벤치마크에 레이블을 붙입니다
 +         (`n"slow"`. 태그 플레인의 `Nominative`를 이름으로 임포트해야 합니다:
@@ -141,3 +164,9 @@ jiku 2 language
 +         실행 가능했는지(실패 없음, 메모리 소진 없음, 스래싱 없음, SLO가 있다면 SLO 이내),
 +         그리고 메모리가 바닥났거나 스래싱했는지 여부이며, 마지막은 평범한 스윕의 상승을
 +         끝냅니다. 그러면 탐색은 다음 `#current`를 고르거나 끝납니다.
+
+@ 0 4 0 1ed27abdf09f2b9b0530b65750c95143
++       스테이징된 입력은 명령줄이 아니라 JVM이 종료할 때 삭제되는 임시 파일로 JVM에 전달되므로,
++       본문은 어떤 크기의 값이든 스플라이스할 수 있습니다. `NetworkDevice`는 그 파일을 `scp`로
++       호스트에 복사하고 나중에 제거합니다. `taskset`에 해당하는 것이 없는 macOS에서 `cpus` 제한은
++       권고 사항입니다.

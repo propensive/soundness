@@ -1003,6 +1003,7 @@ months and of the days of the week for that language, or it does not compile:
 val english =
   import monthFormats.englishMonths
   import weekdays.englishWeekdays
+  import languages.en
   given locale: Locale[en] = Locale(en)
 
   Rrule(2024-Jan-1, Rrule.Frequency.Yearly, byMonth = List(Nov),
@@ -1015,6 +1016,7 @@ Another language follows from a different locale, and its names:
 val french =
   import monthFormats.frenchMonths
   import weekdays.frenchWeekdays
+  import languages.fr
   given locale: Locale[fr] = Locale(fr)
 
   Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byDay = List(WeekdayOrdinal(Mon, 3))).show
@@ -1035,6 +1037,7 @@ run
 ##
 locally:
   import timespanFormats.englishRelativeTimespan
+  import languages.en
   given locale: Locale[en] = Locale(en)
 
   Out.println(Timespan(minutes = 18).show)

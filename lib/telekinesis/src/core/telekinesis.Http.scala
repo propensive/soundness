@@ -309,7 +309,7 @@ object Http:
     // a `Transmissible`). The body is probed one block at a time: a body that
     // ends within the first block is framed with `Content-Length`; anything
     // longer streams with chunked transfer encoding.
-    def serialize(request: Request)(using buffering: Buffering, tactic: Tactic[Truncation.Error])
+    def serialize(request: Request^)(using buffering: Buffering, tactic: Tactic[Truncation.Error])
     :   (Stream[Data] over Credit)^ =
 
       import codepages.asciiCodepage
@@ -1480,8 +1480,47 @@ object Http:
   // `telekinesis.http2`. It was `sealed` while class and implementations shared a file;
   // they no longer can, so the implementations are `private[telekinesis]` instead.
   abstract class Session extends caps.ExclusiveCapability, caps.Stateful:
-    update def fetch(request: Request)(using Tactic[telekinesis.Connect.Error])
-    :   Response^{this, caps.any}
+    update def fetch(request: Request^)(using Tactic[telekinesis.Connect.Error])
+    :   Response^{this, request, caps.any}
+
+    // The short forms, which make the request that `endpoint.fetch()` and `endpoint.submit()`
+    // make outside a session, and send it over this one. The endpoint gives the request its
+    // host and its target; the connection is the session's, whatever origin the endpoint names.
+    update def fetch[fetchable: Fetchable]
+      ( endpoint: fetchable, method: Http.Method = Http.Get, headers: List[Http.Header] = Nil )
+      ( using Tactic[telekinesis.Connect.Error] )
+    :   Response^{this, caps.any} =
+
+      val source: Stream.Source[Data] = Stream.Source[Data](Http.emptyBody())
+
+      fetch:
+        Request
+          ( method, 1.1, fetchable.hostname(endpoint), fetchable.text(endpoint), headers, source )
+
+
+    update def submit[fetchable: Fetchable, payload]
+      ( endpoint: fetchable,
+        payload:  payload,
+        method:   Http.Method       = Http.Post,
+        headers:  List[Http.Header] = Nil )
+      ( using postable: (payload is Postable)^, tactic: Tactic[telekinesis.Connect.Error] )
+    :   Response^{this, postable, caps.any} =
+
+      val contentType = Http.Header(t"content-type", postable.mediaType(payload).show)
+
+      val source: Stream.Source[Data]^{postable} =
+        new Stream.Source[Data]:
+          def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
+            postable.stream(payload)
+
+      fetch:
+        Request
+          ( method,
+            1.1,
+            fetchable.hostname(endpoint),
+            fetchable.text(endpoint),
+            contentType :: headers,
+            source )
 
   // HttpConnection → Http.Connection
   object Connection:

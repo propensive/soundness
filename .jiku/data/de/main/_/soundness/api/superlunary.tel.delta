@@ -1,0 +1,32 @@
+jiku 2 language
+
+@ 0 9 0 051349002b84dfc208aeac58bbba68a3
++         Fehler `↯/s.121.1`: _failed to perform a remote operation because `reason`_. Dies ist ein
++         Fehlschlag der Übertragung und Bereitstellung rund um den gestagten Code, nicht des Codes
++         selbst; ein gestagter Block, der sich nicht kompilieren lässt, löst stattdessen
++         `Compiler.Error` aus. Der Grund ist einer der Fälle von `Rig.Error.Reason`. Ein Rig, das
++         mehr weiß, gibt es als `detail` an, eine optionale `Message`, die auf den Grund folgt: warum
++         ein Prozess nicht gestartet werden konnte oder was er schrieb, bevor er fehlschlug.
++     entry #reason   warum die entfernte Operation fehlschlug
++     entry .Reason   warum eine entfernte Operation fehlschlug: Serialisierung, Deserialisierung, Staging oder Aufruf
++         Ein Enum, jeder Fall mit einer Nummer, die den Fehlercode vervollständigt:
+
+@ 0 7 0 05087e23c4db8e0807373f54996ebbe2
++ entry .Jvm   das Rig, das verteilten Code in einem frischen JVM-Unterprozess ausführt
++     Ein `Rig`, dessen `Target` ein `LocalClasspath` ist und dessen Werte als JSON-Text hinübergehen:
++     Die gestagten Klassen werden in ein temporäres Verzeichnis kompiliert, und jede Verteilung
++     startet `java -classpath … superlunary.Executor` mit der kodierten Eingabe in einer temporären
++     Datei, die beliebig groß sein darf, und liest das kodierte Ergebnis aus seiner Standardausgabe.
++     Es bietet vollständige Isolation, um den Preis der Startzeit einer JVM je Aufruf. Ein
++     Unterprozess, der fehlschlägt, löst `Rig.Error` mit dem Grund `Invocation` aus.
+
+@ 0 9 0 1bb3d213de90f509069a69abb378ddb2
++       In `superlunary.jvm`; nicht zur direkten Verwendung. `main` lädt die kompilierte Klasse
++       `Generated$Code$From$Quoted`, wendet sie auf ihr erstes Argument an und gibt das Ergebnis aus,
++       wobei jede andere Standardausgabe unterdrückt wird, damit nur das Ergebnis den Elternprozess
++       erreicht. Ist das erste Argument `--input-file` (`Executor.InputFile`), so ist die Eingabe der
++       UTF-8-Inhalt der Datei, die das zweite benennt: Eine Kommandozeile kann keine große Eingabe
++       tragen. Dies ist `Executor` im `soundness`-Umbrella; `apoplexy.Executor` wird nicht
++       exportiert, um die Kollision zu vermeiden.
++   entry .run   wendet den gestagten Code auf eine kodierte Eingabe an und gibt die kodierte Ausgabe zurück
++   entry .main   führt den gestagten Code mit dem ersten Argument aus und gibt nur dessen Ergebnis aus

@@ -9,14 +9,14 @@ compile
 frame
   label A file with a comment and a blank line
   code
-      import strategies.throwUnsafely, codepages.utf8Codepage
+      import strategies.throwUnsafely
 
       val account = t"# The account holder\nname Hamlet\n\nage 30\n".read[Tel]
 frame
   label One field replaced
   highlight modify  a new document
   code
-      import strategies.throwUnsafely, codepages.utf8Codepage
+      import strategies.throwUnsafely
 
       val account = t"# The account holder\nname Hamlet\n\nage 30\n".read[Tel]
       val edited = account.modify(t"name", Tel.scalar(t"Horatio"))
@@ -24,7 +24,7 @@ frame
   label Every keyword changed
   highlight transform  applied to every compound
   code
-      import strategies.throwUnsafely, codepages.utf8Codepage
+      import strategies.throwUnsafely
 
       val account = t"# The account holder\nname Hamlet\n\nage 30\n".read[Tel]
       val edited = account.modify(t"name", Tel.scalar(t"Horatio"))

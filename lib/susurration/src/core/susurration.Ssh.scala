@@ -42,12 +42,14 @@ import anticipation.*
 import susurration.Channel
 import coaxial.*
 import contingency.*
+import distillate.*
 import enigmatic.*
 import fulminate.*
 import gastronomy.*
 import gigantism.*
 import gossamer.*
 import prepositional.*
+import spectacular.*
 import urticose.*
 import vacuous.*
 
@@ -132,25 +134,62 @@ object Ssh:
       mac:         List[Text] = List(t"hmac-sha2-256"),
       compression: List[Text] = List(t"none") )
 
+  // The port an SSH server listens on unless it is told another.
+  val defaultPort: Tcp.Port = Port.unsafe[Tcp](22)
+
+  // A host's name as OpenSSH writes it, in `known_hosts` and to a resolver: an IPv6 address
+  // without the brackets a URL gives it.
+  private[susurration] def name(host: Host): Text = host match
+    case hostname: Hostname      => hostname.show
+    case ipv6: Ipv6              => ipv6.show
+    case ipv4: (Ipv4 @unchecked) => ipv4.show
+
+  // The types of public key OpenSSH has: each is the name which begins the key's own blob, and
+  // which a `known_hosts` line gives before it. A host key of any of them may be on file, though
+  // the transport negotiates only those its `Algorithms` name.
+  object KeyType:
+    given showable: KeyType is Showable = _.name
+
+    def apply(name: Text): Optional[KeyType] = name match
+      case t"ssh-ed25519"                        => Ed25519
+      case t"ssh-rsa"                            => Rsa
+      case t"ecdsa-sha2-nistp256"                => EcdsaP256
+      case t"ecdsa-sha2-nistp384"                => EcdsaP384
+      case t"ecdsa-sha2-nistp521"                => EcdsaP521
+      case t"ssh-dss"                            => Dsa
+      case t"sk-ssh-ed25519@openssh.com"         => SecurityKeyEd25519
+      case t"sk-ecdsa-sha2-nistp256@openssh.com" => SecurityKeyEcdsaP256
+      case _                                     => Unset
+
+  enum KeyType(val name: Text) derives Discernible:
+    case Ed25519              extends KeyType(t"ssh-ed25519")
+    case Rsa                  extends KeyType(t"ssh-rsa")
+    case EcdsaP256            extends KeyType(t"ecdsa-sha2-nistp256")
+    case EcdsaP384            extends KeyType(t"ecdsa-sha2-nistp384")
+    case EcdsaP521            extends KeyType(t"ecdsa-sha2-nistp521")
+    case Dsa                  extends KeyType(t"ssh-dss")
+    case SecurityKeyEd25519   extends KeyType(t"sk-ssh-ed25519@openssh.com")
+    case SecurityKeyEcdsaP256 extends KeyType(t"sk-ecdsa-sha2-nistp256@openssh.com")
+
   // The decision on a host's key, made before anything is trusted: given the host, port, the
   // key's type and OpenSSH's blob for it, whether to continue. A `KnownHosts` file is the usual
   // policy; `trustOnFirstUse` is what `ssh` does with `StrictHostKeyChecking=accept-new`, and
   // `insecurelyAcceptAll` is for tests against a server whose key is not worth recording.
   object HostKeys:
     given knownHosts: (known: KnownHosts, crypto: Crypto) => HostKeys =
-      (hostname, port, keyType, key) =>
-        known.verify(hostname, port, keyType, key) == KnownHosts.Verdict.Known
+      (host, port, keyType, key) =>
+        known.verify(host, port, keyType, key) == KnownHosts.Verdict.Known
 
     def trustOnFirstUse(known: KnownHosts)(using Crypto): HostKeys =
-      (hostname, port, keyType, key) =>
-        known.verify(hostname, port, keyType, key) match
+      (host, port, keyType, key) =>
+        known.verify(host, port, keyType, key) match
           case KnownHosts.Verdict.Known | KnownHosts.Verdict.Unknown => true
           case _                                                     => false
 
     val insecurelyAcceptAll: HostKeys = (_, _, _, _) => true
 
   trait HostKeys:
-    def accept(hostname: Text, port: Int, keyType: Text, key: Data): Boolean
+    def accept(host: Host, port: Tcp.Port, keyType: KeyType, key: Data): Boolean
 
   // Where a client's identities come from, for a transport that is given only a URL: the user
   // to be at a host (if the URL does not say), and the signers to try there.
@@ -187,10 +226,21 @@ object Ssh:
     =>  ( (EndpointSessional)^{online, tactic, caps.any} ) =
       EndpointSessional()
 
-  case class Endpoint(host: Text, port: Int, user: Text, signers: List[Signer]):
-    def resolved(config: SshConfig): Endpoint =
-      val resolution = config.resolve(host)
-      Endpoint(resolution.hostName, resolution.port, resolution.user.or(user), signers)
+    // Written out so that its result is an `Endpoint` and nothing more. A port's type has a
+    // type member, so the class takes it as a tracked parameter, and the constructor's own
+    // result for a port which is a stable value, as `Ssh.defaultPort` is, would be an
+    // `Endpoint` refined with that value's singleton type, for which no `Sessional` is found.
+    def apply(host: Host, port: Tcp.Port, user: Text, signers: List[Signer]): Endpoint =
+      new Endpoint(host, port, user, signers)
+
+  case class Endpoint(host: Host, port: Tcp.Port, user: Text, signers: List[Signer]):
+    // The endpoint the user's configuration makes of this one, whose host is looked up as the
+    // name the user would type. A `HostName` the configuration gives must itself be a host.
+    def resolved(config: SshConfig): Endpoint raises Hostname.Error =
+      val alias = name(host)
+      val resolution = config.resolve(alias)
+      val resolvedHost = if resolution.hostName == alias then host else resolution.hostName.as[Host]
+      Endpoint(resolvedHost, resolution.port, resolution.user.or(user), signers)
 
   // A named instance class rather than an anonymous given: an anonymous given freshens the
   // inferred `Result` member.
@@ -209,10 +259,7 @@ object Ssh:
     type Result = Session^
 
     def session[result](target: Endpoint)(lambda: (session: Session^) ?=> result): result =
-      if target.port < 1 || target.port > 65535
-      then abort(Ssh.Error(Error.Reason.Malformed(t"the port ${target.port} is out of range")))
-
-      val endpoint = urticose.Endpoint(target.host, urticose.Port.unsafe[urticose.Tcp](target.port))
+      val endpoint = urticose.Endpoint(name(target.host), target.port)
       val connectable = summon[(urticose.Endpoint[urticose.Tcp.Port] is Connectable)^]
 
       val duplex =
@@ -251,7 +298,7 @@ object Ssh:
       case Malformed(detail: Text) extends Reason(1)
       case Unexpected(message: Int) extends Reason(2)
       case NoCommonAlgorithm(kind: Text) extends Reason(3)
-      case HostKeyRejected(keyType: Text) extends Reason(4)
+      case HostKeyRejected(keyType: KeyType) extends Reason(4)
       case BadSignature extends Reason(5)
       case Disconnected(code: Int, text: Text) extends Reason(6)
       case ClosedConnection extends Reason(7)

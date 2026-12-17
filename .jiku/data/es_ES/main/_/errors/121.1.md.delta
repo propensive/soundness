@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 3 0 19bbf86975ca832b0bbd2b915583ccb9
++ `failed to perform a remote operation because $reason`, seguido de dos puntos y del detalle propio
++ del montaje cuando lo tiene: por qué no pudo arrancarse un proceso, o qué escribió antes de fallar.

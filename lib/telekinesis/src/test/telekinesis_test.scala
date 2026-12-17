@@ -73,6 +73,100 @@ object Tests extends Suite("http", m"Telekinesis tests"):
             session.fetch(request)
       . assert(!_.nil)
 
+    suite(m"Session short forms"):
+      import socketBackends.javaBaseSockets
+
+      // A session which keeps what the last request it was asked to send said, and answers
+      // `200`. The request itself is not kept: it may capture its body.
+      case class Sent
+        ( method: Http.Method, host: Text, target: Text, headers: List[Http.Header], body: Text )
+
+      class Recording() extends Http.Session:
+        var last: Optional[Sent] = Unset
+
+        update def fetch(request: Http.Request^)(using Tactic[Connect.Error])
+        :   Http.Response^{this, request, scala.caps.any} =
+
+          last =
+            Sent
+              ( request.method,
+                request.host.show,
+                request.target,
+                request.textHeaders,
+                request.body().memoize.utf8 )
+
+          Http.Response(Http.Ok)(t"")
+
+      def sent(session: Recording): Sent = session.last.or(panic(m"no request was sent"))
+
+      test(m"A session fetches a URL with a GET request to its target"):
+        val session = Recording()
+        session.fetch(url"https://example.com/dagger?hand=left")
+        (sent(session).method, sent(session).host, sent(session).target)
+      . assert(_ == (Http.Get, t"example.com", t"/dagger?hand=left"))
+
+      test(m"A session fetches a URL with another method"):
+        val session = Recording()
+        session.fetch(url"https://example.com/dagger", Http.Head)
+        sent(session).method
+      . assert(_ == Http.Head)
+
+      test(m"A session fetches a URL with headers"):
+        val session = Recording()
+        val accept = Http.Header(t"accept", t"text/plain")
+        session.fetch(url"https://example.com/dagger", headers = List(accept))
+        sent(session).headers
+      . assert(_ == List(Http.Header(t"accept", t"text/plain")))
+
+      test(m"A session submits a payload to a URL with a POST request"):
+        val session = Recording()
+        session.submit(url"https://example.com/dagger", t"Is this a dagger?")
+        (sent(session).method, sent(session).target, sent(session).body)
+      . assert(_ == (Http.Post, t"/dagger", t"Is this a dagger?"))
+
+      test(m"A submission's content type is its payload's"):
+        val session = Recording()
+        session.submit(url"https://example.com/dagger", t"Is this a dagger?")
+        sent(session).headers.map(_.key)
+      . assert(_ == List(t"content-type"))
+
+      test(m"A session submits a payload with another method"):
+        val session = Recording()
+        session.submit(url"https://example.com/dagger", t"Is this a dagger?", Http.Put)
+        sent(session).method
+      . assert(_ == Http.Put)
+
+      test(m"A request is still fetched as it was"):
+        val session = Recording()
+        val request = Http.Request(Http.Get, 1.1, t"example.com".as[Host], t"/", Nil,
+            Stream.Source[Data](Http.emptyBody()))
+        session.fetch(request)
+        sent(session).target
+      . assert(_ == t"/")
+
+      test(m"A URL fetched within a URL's session compiles"):
+        demilitarize:
+          import soundness.httpUrlSessional
+          def page() = url"https://example.com".session: session ?=>
+            session.fetch(url"https://example.com/dagger").status
+        . map(_.message)
+      . assert(_ == Nil)
+
+      test(m"A payload submitted within a URL's session compiles"):
+        demilitarize:
+          import soundness.httpUrlSessional
+          def page() = url"https://example.com".session: session ?=>
+            session.submit(url"https://example.com/dagger", t"Is this a dagger?").status
+        . map(_.message)
+      . assert(_ == Nil)
+
+      test(m"A response to a fetched URL cannot leave the session"):
+        demilitarize:
+          import soundness.httpUrlSessional
+          def page() = url"https://example.com".session: session ?=>
+            session.fetch(url"https://example.com/dagger")
+      . assert(!_.nil)
+
     suite(m"Response construction tests"):
       test(m"Create HTTP response with status and content type"):
         Http.Response(Http.Ok, contentType = media"application/json")(t"hello")

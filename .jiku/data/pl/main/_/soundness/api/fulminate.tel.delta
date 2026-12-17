@@ -12,7 +12,13 @@ jiku 2 language
 +       Sam komunikat, gdy błąd nie ma numeru. To właśnie zgłasza `Tactic.Halt`, gdy błąd staje się
 +       błędem kompilacji.
 
-@ 0 2 0 1eeaa7f8b159517c10d45aeb22289d6c
-+     `Tactic.Halt` z `contingency` zamienia zgłoszony `Error` w `halt` jego komunikatu
-+     `labelled`, więc parser, który zgłasza błąd w czasie wykonania, zgłasza ten sam błąd w
-+     czasie kompilacji.
+@ 0 6 0 1b7e9d05290cec9a15e94df091f2f7c9
++     Makro, które ma `Error`, zgłasza go przez przeciążenia, które go przyjmują, i samo nie wpisuje
++     kodu do komunikatu: `halt(error)` i `halt(error, position)` zgłaszają kod błędu i jego
++     komunikat, a `halt(error, message)` i `halt(error, message, position)` zgłaszają jego kod
++     przed innym komunikatem, dla literału, którego usterkę wskazuje pozycja. Kod jest zapisywany
++     raz, w kolorze, gdy komunikat jest pokolorowany, i wcale dla błędu, który go nie ma.
+
+@ 0 2 0 1dbac91cb743ba6c04f55c9fd16bb4bb
++     `Tactic.Halt` z `contingency` zamienia zgłoszony `Error` w `halt` tego błędu, więc parser,
++     który zgłasza błąd w czasie działania, zgłasza ten sam błąd w czasie kompilacji.

@@ -22,6 +22,7 @@ frame
   code
       import calendars.gregorianCalendar
       import monthFormats.englishMonths, weekdays.englishWeekdays
+      import languages.en
 
       given locale: Locale[en] = Locale(en)
 
@@ -35,6 +36,7 @@ frame
   code
       import calendars.gregorianCalendar
       import monthFormats.frenchMonths, weekdays.frenchWeekdays
+      import languages.fr
 
       given locale: Locale[fr] = Locale(fr)
 

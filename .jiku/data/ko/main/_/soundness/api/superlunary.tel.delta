@@ -1,0 +1,29 @@
+jiku 2 language
+
+@ 0 9 0 051349002b84dfc208aeac58bbba68a3
++         오류 `↯/s.121.1`: _failed to perform a remote operation because `reason`_. 이것은 스테이징된
++         코드 자체가 아니라 그 주변의 마셜링과 배포의 실패입니다. 컴파일되지 않는 스테이징된 블록은
++         대신 `Compiler.Error`를 제기합니다. 사유는 `Rig.Error.Reason`의 케이스 중 하나입니다. 더
++         많은 것을 아는 리그는 그것을 `detail`로 제공합니다. 이는 사유 뒤에 이어지는 선택적인
++         `Message`로, 프로세스를 시작할 수 없었던 이유이거나 프로세스가 실패하기 전에 쓴 내용입니다.
++     entry #reason   원격 연산이 실패한 이유
++     entry .Reason   원격 연산이 실패한 이유: 직렬화, 역직렬화, 스테이징, 호출
++         열거형이며, 각 케이스에는 오류 코드를 완성하는 번호가 있습니다.
+
+@ 0 7 0 05087e23c4db8e0807373f54996ebbe2
++ entry .Jvm   디스패치된 코드를 새 JVM 하위 프로세스에서 실행하는 리그
++     `Target`이 `LocalClasspath`이고 값이 JSON 텍스트로 건너가는 `Rig`입니다. 스테이징된 클래스들은
++     임시 디렉터리에 컴파일되고, 각 디스패치는 인코딩된 입력을 크기에 제한이 없는 임시 파일에 담아
++     `java -classpath … superlunary.Executor`를 띄우고 그 표준 출력에서 인코딩된 결과를 읽습니다.
++     호출마다 JVM 시작 시간을 대가로 완전한 격리를 줍니다. 실패한 하위 프로세스는 사유 `Invocation`과
++     함께 `Rig.Error`를 제기합니다.
+
+@ 0 9 0 1bb3d213de90f509069a69abb378ddb2
++       `superlunary.jvm`에 있으며, 직접 사용하지 않습니다. `main`은 컴파일된 클래스
++       `Generated$Code$From$Quoted`를 로드하고, 첫 인자에 적용한 뒤, 결과를 출력합니다. 그 밖의 표준
++       출력은 억제되어 결과만 부모에게 닿습니다. 첫 인자가 `--input-file`(`Executor.InputFile`)이면,
++       입력은 둘째 인자가 가리키는 파일의 UTF-8 내용입니다. 명령줄로는 큰 입력을 실어 나를 수 없기
++       때문입니다. 이것이 `soundness` 우산 패키지의 `Executor`입니다. 충돌을 피하기 위해
++       `apoplexy.Executor`는 내보내지 않습니다.
++   entry .run   인코딩된 입력에 스테이징된 코드를 적용하고, 인코딩된 출력을 반환함
++   entry .main   첫 인자에 대해 스테이징된 코드를 실행하고, 그 결과만 출력함

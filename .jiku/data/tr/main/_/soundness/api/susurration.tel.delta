@@ -1,0 +1,124 @@
+jiku 2 language
+
+% 0 1 0 0ab3746926c56af501fc774792d9e421
+
+% 3 1 0 0805dcbb8616129a07585224d7571733
+
+% 3 1 0 1859a9471f80f3de08cea4d95c2eedf4
+
+% 3 1 0 0bf8f7f2f8b108b2099140f71e31fc14
+
+% 0 1 0 04c2ca9d18035a7907cf98644288452c
+
+% 3 1 0 09df6707c37079280f2b83422bb36eb5
+
+@ 0 30 0 12f3d0cc5e9c76ce0600dbd45b50cde2
++         Alanlar: anahtar değişimi yöntemleri `kex` (`curve25519-sha256`,
++         `curve25519-sha256@libssh.org`, `ecdh-sha2-nistp256`); ana makine anahtarı
++         algoritmaları `hostKey` (`ssh-ed25519`, `ecdsa-sha2-nistp256`, `rsa-sha2-512`, `rsa-sha2-256`);
++         her iki yönde sunulan `cipher` (`chacha20-poly1305@openssh.com`,
++         `aes256-gcm@openssh.com`, `aes128-gcm@openssh.com`); AEAD şifrelerinin hiç kullanmadığı ama
++         protokolün adlandırılmasını gerektirdiği `mac` (`hmac-sha2-256`); ve `compression`
++         (`none`). Bu varsayılanlarda olmayan bir ad sunucuya yazıldığı gibi gönderilir, ancak
++         taşıma katmanı tarafından gerçekleştirilmez; bu yüzden `Ssh.Algorithms(cipher = List(t"none"))`
++         üzerinde uzlaşılmaz, her sunucu tarafından reddedilir.
++     entry .default   varsayılan listeleri sunan given: önce Curve25519, Ed25519 ve ChaCha20-Poly1305
++         Companion nesnesi aracılığıyla örtük kapsamdadır, bu yüzden bir `Transport` varsayılanları kullanmak için
++         içe aktarma gerektirmez; yerel bir `given Ssh.Algorithms` ondan önceliklidir.
++     entry #kex   anahtar değişimi yöntemleri, en çok tercih edilen önce
++     entry #hostKey   ana makine anahtarı algoritmaları, en çok tercih edilen önce
++     entry #cipher   her iki yönde sunulan şifreler, en çok tercih edilen önce
++     entry #mac   protokolün gereği adlandırılan MAC algoritmaları; bir AEAD şifresi kendi bütünlüğünü taşır
++     entry #compression   sıkıştırma yöntemleri: `none`
++   entry .defaultPort   22 numaralı port; bir SSH sunucusu, başka bir port belirtilmedikçe bunu dinler
++   entry .KeyType   bir açık anahtarın türü, OpenSSH'in ona verdiği adla
++     entry .apply   bir ada sahip olan tür ya da OpenSSH'te böyle bir tür yoksa `Unset`
++     entry #name   ad; anahtarın kendi blob'unun başında yer alır ve bir `known_hosts` satırında ana makineden sonra gelir
++     entry .Ed25519   `ssh-ed25519`
++     entry .Rsa   `ssh-rsa`
++     entry .EcdsaP256   `ecdsa-sha2-nistp256`
++     entry .EcdsaP384   `ecdsa-sha2-nistp384`
++     entry .EcdsaP521   `ecdsa-sha2-nistp521`
++     entry .Dsa   `ssh-dss`
++     entry .SecurityKeyEd25519   `sk-ssh-ed25519@openssh.com`
++     entry .SecurityKeyEcdsaP256   `sk-ecdsa-sha2-nistp256@openssh.com`
++   entry .HostKeys   bir sunucunun ana makine anahtarına ilişkin politika: sunduğu anahtar karşısında devam edilip edilmeyeceği
+
+% 0 1 0 1b3fe4f787e431ef01dd3b842c6d344c
+
+% 0 1 0 113e88c4b11e69aa02f616b1486f85c9
+
+% 0 2 0 0f50b5971cf4d001000a049b3b248b4b
+
+@ 0 8 0 03cdc5027eb24ab515cbb19330af2de0
++       `Transport(duplex, host, port)`, bir sunucuya zaten bağlı olan coaxial bir `Duplex`'i
++       sarar. `#connect` kimlik bilgisi değişimini ve ilk anahtar değişimini gerçekleştirir
++       (RFC 4253 §4 ve §7: iki yönde `KEXINIT`, tek bir ECDH gidiş-dönüşü, değişim karması, ana makine
++       anahtarının bunun üzerindeki imzası ve `NEWKEYS`) ve herhangi bir şeye güvenmeden önce sunucunun anahtarını
++       kapsamdaki `Ssh.HostKeys` politikasına göre denetler; bundan sonra `#send` ve
++       `#receive`, uzlaşılan AEAD şifresi altında şifrelenmiş olarak her seferinde bir paketin yükünü
++       taşır. `#authenticate`, bunların üzerindeki RFC 4252 açık anahtar kimlik doğrulamasıdır;
++       `Session` ise onun üzerindeki bağlantı protokolüdür.
+
+% 3 1 0 1eb3a94fc5d5260f0c757fd02f1fca2c
+
+@ 0 5 0 12a4c533776d32b90e3984049f385493
++       Kurucu; bir `Ssh.Provider`, `Ssh.Algorithms`, `Ssh.HostKeys` ve bir `Hash
++       in Sha2[256]` değerini bağlamsal değerler olarak alır; her işlem bir `Tactic[Ssh.Error]` ve
++       `Diagnostics` alır. `host` ve `port`, ana makine anahtarı politikasına sorulan değerlerdir,
++       bu yüzden çözümlenmiş bir adres değil, kullanıcının sunucuyu tanıdığı adlar (`known_hosts`'ta olduğu gibi)
++       olmalıdır.
+
+% 3 1 0 1a730ab33f203844092110f71f101ee1
+
+% 16 1 0 00e9dff41e15cd491361b122436a7798
+
+% 16 1 0 05724476ad7ccfb30ac53d6800620a65
+
+% 16 1 0 0ec18bdb59218e660293e81ce96a788c
+
+% 16 1 0 0c761c95eb9616a1026ca31c1f5c9984
+
+% 0 5 0 1c6de4f9efcc0cc10dd0d07ebe85bf18
+
+@ 0 23 0 183209c9f81bcd240d97e0aa9fd3521f
++         Anahtar OpenSSH'in kendi blob'u olarak tutulur, böylece her türden sunulan bir anahtarla
++         karşılaştırılabilir ve tam okunduğu gibi yeniden kodlanabilir.
++     entry #marker   `@revoked`, `@cert-authority` ya da düz bir girdi için `Unset`
++     entry #host   ana makineyi adlandıran örüntüler ya da karma
++     entry #keyType   satırın adlandırdığı biçimiyle anahtarın türü: `ssh-ed25519`, `ecdsa-sha2-nistp256`, `ssh-rsa`
++     entry #key   base64'ten kodu çözülmüş anahtar blob'u; kendi türüyle başlar ve bu satırınkiyle aynı olmalıdır
++     entry #comment   satırın anahtardan sonraki kalanı ya da `Unset`
++     entry #revoked   işaretçinin `@revoked` olup olmadığı
++     entry #authority   işaretçinin `@cert-authority` olup olmadığı
++   entry .apply   bütün bir dosyanın metnini ayrıştırır; yorumları ve anahtar olmayan satırları atlar
++       Ayrıştırılabilir her satır için dosya sırasında bir `Entry`. base64'ünün kodu çözülemeyen ya da
++       blob'u satırın adlandırdığı türle başlamayan bir satır anahtar değildir ve OpenSSH'in atladığı gibi
++       atlanır.
++   entry .entry   tek bir satırı ayrıştırır; boşsa, yorumsa ya da anahtar değilse `Unset`
++       Alanlar boşluklardan bölünür; baştaki bir `@…` sözcüğü işaretçidir; ana makine, tür ve
++       base64 ardından gelir ve sonrasındaki her şey yorumdur. Tuzu ya da karması kodu çözülemeyen
++       karma bir ana makine `Unset`'tir.
++   entry .glob   OpenSSH'in ana makine adlarını eşlediği gibi büyük/küçük harf duyarsız eşlenen, `*` ve `?` içeren kabuk tarzı bir glob
++       `KnownHosts.glob(t"*.example.com", t"Git.Example.COM")` `true`'dur. Aynı eşleyici
++       `SshConfig`'in `Host` örüntülerine de hizmet eder.
++   entry .line   bir ana makine ve anahtarı için, `ssh-keyscan`'in yazdığı biçimde bir `known_hosts` satırı
++       `KnownHosts.line(host, port, keyType, key)`: 22 numaralı port için yalın, diğer portlar için
++       portuyla birlikte köşeli parantez içinde ana makine, ardından tür, ardından base64 olarak anahtar blob'u.
+
+% 0 1 0 184d87dabd6debcc0b9f04f6d7bc5dda
+
+@ 0 9 0 13035ea3f26d5e1613604603c8c5d147
++   entry #entries   dosyanın girdileri, dosya sırasında
++   entry #lookup   bir ana makineyi ve portu (varsayılan olarak 22) adlandıran, iptal edilmiş olsun olmasın girdiler, dosya sırasında
++       Karma girdiler için bir `Crypto` gerektirir. Yetkili girdiler dahildir; `#verify` onları
++       süzer.
++   entry #verify   ana makinenin OpenSSH blob'u olarak sunduğu bir anahtar hakkındaki karar
++       `verify(host, port, keyType, key)`: `@revoked` olarak işaretlenmiş eşleşen herhangi bir girdi
++       anahtarı taşıyorsa `Revoked`; değilse iptal edilmemiş, yetkili olmayan herhangi bir girdi
++       onu taşıyorsa `Known`; değilse ana makinenin anahtarın türünde bir girdisi varsa `Changed`; değilse `Unknown`.
++       Karma girdiler için bir `Crypto` gerektirir.
+
+% 0 1 0 1148f54fc8b1fab20d7780425abf29f8
+
+% 0 1 0 0b96d937f7f4696c175f943fb3b9bb04

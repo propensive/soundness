@@ -6,15 +6,16 @@ import soundness
 info   multilingual values whose types record their languages, locales, and each language's sort order
 detail
     _Cosmopolite_ puts a program's translations in its code and the set of languages in the
-    type. Each supported language — `en`, `fr`, `de`, `es`, `pl` — is a value which lifts a
-    translation into a single-language `Polyglot`, alternatives combine with `|`, and the
-    combined type is the intersection of the languages provided, so a `Polyglot[Text, en & fr]`
-    has an English and a French text. Reading one needs a `Locale` of a language it carries,
-    and a translation set lacking a required language is a compile error rather than a runtime
-    fallback in front of the one user who chose that language.
+    type. Each language — `en`, `fr`, `de` and the rest, imported by name from `languages` —
+    is a value which lifts a translation into a single-language `Polyglot`, alternatives
+    combine with `|`, and the combined type is the intersection of the languages provided, so
+    a `Polyglot[Text, en & fr]` has an English and a French text. Reading one needs a `Locale`
+    of a language it carries, and a translation set lacking a required language is a compile
+    error rather than a runtime fallback in front of the one user who chose that language.
 
     ```scala
     import soundness.*
+    import languages.{en, fr}
 
     val greeting: Polyglot[Text, en & fr] = en(t"Hello") | fr(t"Bonjour")
 
@@ -23,13 +24,14 @@ detail
     ```
 
     A `Locale` usually arrives at runtime, from a header or a setting: a language code decodes
-    to `Locale[en & pl & fr & de & es]`, falling back to English for a code it does not know.
+    to a `Locale` of whichever languages the program supports, and a code which names none of
+    them is a `Locale.Error`.
     A `Polyglot` may carry any type, not only text — a date format, a currency convention, a
     whole page.
 
     Each language also has a sort order, its `Collatable` instance, following CLDR: Polish
-    and Spanish tailor the Unicode collation (ó after o, ñ after n), while English, French and
-    German use the root table. The top-level given `localeCollation` turns the `Locale` in scope
+    and Spanish tailor the Unicode collation (ó after o, ñ after n), while every other language
+    uses the root table. The top-level given `localeCollation` turns the `Locale` in scope
     into the `Collation` that gossamer's text comparison uses; it is a top-level given, so it
     is imported by name (`import soundness.localeCollation`), along with
     `soundness.collationComparable` for ordering `Text` by a collation.
@@ -39,6 +41,7 @@ detail
     import soundness.collationComparable
     import soundness.localeCollation
     import soundness.sortingAlgorithms.timsort
+    import languages.es
 
     given Locale[es] = Locale(es)
     List(t"año", t"anzuelo", t"ano").sort   // List(t"ano", t"anzuelo", t"año")
@@ -50,17 +53,19 @@ detail
 refer cosmopolite.Polyglot
 refer cosmopolite.Locale
 refer cosmopolite.Language
+refer cosmopolite.languages
 refer cosmopolite.localeCollation
 
 entry .Language   a natural language, which lifts a translation into a single-language `Polyglot`
   detail
-      `Language` is the parent of the language objects `en`, `fr`, `de`, `es` and `pl`. Each has
-      a two-letter `#code`, and a type member `#Code` naming its phantom type tag (the trait of
-      the same name), so `en.Code` is `en`. Applying a language to a value makes the
-      `Polyglot` which carries that value in that language:
+      `Language` is the type of each language in `languages`. Each has a two-letter `#code`,
+      its `#name` in English, and a type member `#Code` naming the type which stands for it
+      (the type of the same name), so `en.Code` is `en`. Applying a language to a value makes
+      the `Polyglot` which carries that value in that language:
 
       ```scala
       import soundness.*
+      import languages.{en, fr}
 
       val hello: Polyglot[Text, en] = en(t"Hello")
       val greeting: Polyglot[Text, en & fr] = hello | fr(t"Bonjour")
@@ -68,11 +73,14 @@ entry .Language   a natural language, which lifts a translation into a single-la
 
       The translation is a context function of a `Locale` of the language, so code computing
       it — sorting, formatting — sees that language's locale, whatever locale the caller has.
-      A new language is an object extending `Language(code)` with a `type Code`, paired with a
-      trait to serve as its tag.
+      A new language is an object extending `Language(code, name)` with a `type Code` and a
+      `collation`, beside a type of the same name to stand for it.
   refer cosmopolite.Polyglot
+  refer cosmopolite.languages
   entry #code   the language's ISO 639-1 code, such as `t"fr"`
-  entry #Code   the phantom type which tags values in this language, such as `fr`
+  entry #name   the language's name in English, such as `t"French"`
+  entry #Code   the type which stands for this language, such as `fr`
+  entry #collation   how the language sorts text
   entry #apply   a translation in this language, as a single-language `Polyglot`
       `fr(t"Bonjour")` is a `Polyglot[Text, fr]`. The argument is evaluated with a `Locale` of
       this language in scope, so a translation which sorts or formats text does so in its own
@@ -86,6 +94,7 @@ entry .Polyglot   a value in several languages, its type recording exactly which
 
       ```scala
       import soundness.*
+      import languages.{en, fr}
 
       val greeting: Polyglot[Text, en & fr] = en(t"Hello") | fr(t"Bonjour")
       val partial: Polyglot[Text, en & fr] = en(t"Hello")   // does not compile
@@ -116,8 +125,9 @@ entry .Locale   the language a program is speaking, as a contextual value
 
       ```scala
       import soundness.*
+      import languages.{en, fr}
 
-      given Locale[en & pl & fr & de & es] = t"pl".as[Locale[en & pl & fr & de & es]]
+      given Locale[en & fr] = safely(t"fr".as[Locale[en & fr]]).or(Locale(en))
       ```
 
       A `Locale` in scope also selects its language's sort order through `localeCollation`.
@@ -126,63 +136,78 @@ entry .Locale   the language a program is speaking, as a contextual value
   entry .encodable   writes a locale as its language's code, such as `t"fr"`
   entry .inspectable   a debug rendering of a locale, as `Locale(fr)`
       The constructor form, so it is not mistaken for the bare code `.encodable` writes.
-  entry .decodable   reads a locale from a language code, falling back to English
-      Decodes to `Locale[en & pl & fr & de & es]`: `t"pl"`, `t"fr"`, `t"de"` and `t"es"` are
-      their languages, in any case and with any region subtag ignored, so `t"FR"`, `t"fr-CA"`
-      and `t"fr_CA"` are all French. Any other text is silently `en`.
+  entry .decodable   reads a locale of any set of languages from a language code
+      Decodes to a `Locale` of any languages, each written as a type in `languages`, or as any
+      type which has a language of the same name beside it; the languages are found from the
+      type as the code compiles. The text is read in any case and with any region subtag
+      ignored, so `t"FR"`, `t"fr-CA"` and `t"fr_CA"` are all French. A code which is not one
+      of the languages raises a `Locale.Error`, so decoding needs a `Tactic` for it.
+  entry .decoder   the decoder for a first language and a list of more
+      What `.decodable` makes, from the languages it finds in the type. A code which is none
+      of them is raised as a `Locale.Error`, and is then read as the first.
+  entry .Error   the text names a language which is not one of those supported
+      Raised when a `Locale` is decoded from a language code which is not one of the
+      languages in its type. Its message names the code and the codes which are supported.
+    entry #code   the language code which was read
+    entry #supported   the codes of the languages which the locale may be
   entry #language   the language this locale speaks
 
 entry .Collatable   a typeclass giving a language its sort order, as a `Collation`
   detail
       `pl is Collatable` provides the `Collation` by which Polish text sorts; the subject is the
-      language's phantom tag. Each language object holds its own instance as `collatable`, so
-      it is in implicit scope. Code does not usually summon it: `localeCollation` turns the
-      `Locale` in scope into its language's collation.
+      type which stands for the language. The instances are in `languages`, so they are in
+      implicit scope: Polish and Spanish have their own, and every other language has the root
+      collation's. A language is made with its instance, and `localeCollation` gives the
+      collation of the language of the `Locale` in scope.
   refer cosmopolite.localeCollation
+  entry .apply   the sort order of a language, from a collation
+  entry .root   the root collation's sort order, for a language with none of its own
   entry #collation   the language's collation
 
-entry .en   English, the language with code `en`, and its phantom type tag
+entry .languages   every language which has a two-letter code, each a value and a type
   detail
-      A `Language`: `en(value)` makes a `Polyglot[V, en]`. As a type, `en` tags values and
-      locales in English. English sorts by the root Unicode collation, which keeps accented
-      letters with their bases (`cafe < café < caff`, `año < anzuelo`).
-  entry .Code   the phantom tag of English: `en`
-  entry .collatable   English collation: the root Unicode collation table
+      The 184 languages which have a two-letter code in the IANA Language Subtag Registry, from
+      which the language tags of BCP 47 are made; a code which the registry marks as
+      deprecated is left out. Each is a value, a `Language` with its `code` and its `name` in
+      English, and a type of the same name which stands for the language in the type of a
+      `Polyglot` or a `Locale`.
 
-entry .fr   French, the language with code `fr`, and its phantom type tag
-  detail
-      A `Language`: `fr(value)` makes a `Polyglot[V, fr]`. As a type, `fr` tags values and
-      locales in French. French sorts by the root Unicode collation with forward secondary
-      accents (`cote < coté < côte < côté`), as CLDR's `fr` does; the backward accents of
-      traditional, now Canadian, French are not used.
-  entry .Code   the phantom tag of French: `fr`
-  entry .collatable   French collation: the root Unicode table, with forward secondary accents
+      A language is imported by name. Many of the codes are words which are used elsewhere —
+      `is`, `as`, `to`, `or` — so `import languages.*` would hide them, and such a language is
+      imported under another name:
 
-entry .de   German, the language with code `de`, and its phantom type tag
-  detail
-      A `Language`: `de(value)` makes a `Polyglot[V, de]`. As a type, `de` tags values and
-      locales in German. German sorts by the root Unicode collation, in which umlauts differ
-      from their bases only at the secondary level (`ab < äb`, `äa < ab`), as CLDR's standard
-      German does; DIN phonebook order is not provided.
-  entry .Code   the phantom tag of German: `de`
-  entry .collatable   German collation: the root Unicode table, umlauts differing at the secondary level
+      ```scala
+      import soundness.*
+      import languages.{cy, en}
+      import languages.is as icelandic
 
-entry .es   Spanish, the language with code `es`, and its phantom type tag
-  detail
-      A `Language`: `es(value)` makes a `Polyglot[V, es]`. As a type, `es` tags values and
-      locales in Spanish. Spanish sorts with ñ as a letter of its own between n and o, so
-      `ano < anzuelo < año`, with Ñ a tertiary (case) variant of ñ.
-  entry .Code   the phantom tag of Spanish: `es`
-  entry .collatable   Spanish collation: CLDR's, with ñ a letter between n and o
+      val greeting: Polyglot[Text, en & cy & icelandic] =
+        en(t"Hello") | cy(t"Helo") | icelandic(t"Halló")
 
-entry .pl   Polish, the language with code `pl`, and its phantom type tag
-  detail
-      A `Language`: `pl(value)` makes a `Polyglot[V, pl]`. As a type, `pl` tags values and
-      locales in Polish. Polish sorts its nine accented letters — ą ć ę ł ń ó ś ź ż — as letters
-      in their own right, each after its base, with ż after ź (`z < ź < ż`) and each capital a
-      tertiary variant of its small letter.
-  entry .Code   the phantom tag of Polish: `pl`
-  entry .collatable   Polish collation: CLDR's, with nine accented letters sorted after their bases
+      cy.name   // t"Welsh"
+      ```
+  refer cosmopolite.Language
+  entry .collatable   the root Unicode collation, for a language with no sort order of its own
+  entry .esCollatable   Spanish collation: CLDR's, with ñ a letter between n and o
+  entry .plCollatable   Polish collation: CLDR's, with nine accented letters sorted after their bases
+  entry .en   English, the language with code `en`, and the type which stands for it
+      English sorts by the root Unicode collation, which keeps accented letters with their
+      bases (`cafe < café < caff`, `año < anzuelo`).
+  entry .fr   French, the language with code `fr`, and the type which stands for it
+      French sorts by the root Unicode collation with forward secondary accents
+      (`cote < coté < côte < côté`), as CLDR's `fr` does; the backward accents of traditional,
+      now Canadian, French are not used.
+  entry .de   German, the language with code `de`, and the type which stands for it
+      German sorts by the root Unicode collation, in which umlauts differ from their bases
+      only at the secondary level (`ab < äb`, `äa < ab`), as CLDR's standard German does; DIN
+      phonebook order is not provided.
+  entry .es   Spanish, the language with code `es`, and the type which stands for it
+      Spanish sorts with ñ as a letter of its own between n and o, so `ano < anzuelo < año`,
+      with Ñ a tertiary (case) variant of ñ.
+  entry .pl   Polish, the language with code `pl`, and the type which stands for it
+      Polish sorts its nine accented letters — ą ć ę ł ń ó ś ź ż — as letters in their own
+      right, each after its base, with ż after ź (`z < ź < ż`) and each capital a tertiary
+      variant of its small letter.
 
 entry .via   a value computed in a locale: `Text via pl` is `Locale[pl] ?=> Text`
     An infix type alias for a context function of a `Locale`. A definition typed `T via L` is
@@ -193,6 +218,7 @@ entry .via   a value computed in a locale: `Text via pl` is `Locale[pl] ?=> Text
     import soundness.*
     import soundness.collationComparable
     import soundness.localeCollation
+    import languages.pl
 
     def first: Text via pl = List(t"ó", t"oz").minimum.or(t"")
 
@@ -201,17 +227,19 @@ entry .via   a value computed in a locale: `Text via pl` is `Locale[pl] ?=> Text
     ```
 
 entry .localeCollation   the `Collation` of the `Locale` in scope's language, for sorting and comparing text
-    A top-level given, needing a `Locale[L]` and an `L is Collatable`: it provides the
-    `Collation` gossamer's text ordering uses, so `sort`, `<` and `minimum` on `Text` follow the
-    locale's language. It sits at package level because neither companion can hold it —
-    `Collation` belongs to gossamer, the language tags to cosmopolite — so it must be imported
-    by name, `import soundness.localeCollation`, alongside `soundness.collationComparable`.
+    A top-level given, needing a `Locale[L]`: it provides the `Collation` of the language which
+    the locale holds, whichever of its languages that is, which gossamer's text ordering uses,
+    so `sort`, `<` and `minimum` on `Text` follow the locale's language. It sits at package
+    level because neither companion can hold it — `Collation` belongs to gossamer, the
+    languages to cosmopolite — so it must be imported by name,
+    `import soundness.localeCollation`, alongside `soundness.collationComparable`.
 
     ```scala
     import soundness.*
     import soundness.collationComparable
     import soundness.localeCollation
     import soundness.sortingAlgorithms.timsort
+    import languages.pl
 
     given Locale[pl] = Locale(pl)
     List(t"pod", t"ó", t"oz").sort   // List(t"oz", t"ó", t"pod")

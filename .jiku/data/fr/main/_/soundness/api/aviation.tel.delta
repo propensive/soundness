@@ -32,6 +32,8 @@ jiku 2 language
 +       `Anniversary.showable` et `Timestamp.monthShowable` composent un rendu. Importée par son
 +       nom, ou regroupée par un given de `dateFormats`.
 
+% 1 1 0 0368fc0d82c9538a0f61f3582849dd88
+
 @ 0 1 0 0ee79acb32b7ae901545a472a497ec74
 +     entry .showable
 +       info
@@ -112,6 +114,8 @@ jiku 2 language
 
 @ 0 1 0 181d977ae2085f00069b9c11f915779b
 +         Rrule(Timestamp(2024-Jan-1, Clockface(0, 0, 0)), Rrule.Frequency.Daily, byHour = List(9, 17),
+
+% 1 1 0 05c388311963996a11e04c2b792d6a82
 
 @ 0 1 0 11a1a744f8710327170dbacada1e5c90
 +         Rrule(2024-Jan-1, Rrule.Frequency.Yearly, byMonth = List(Nov), byDay = List(WeekdayOrdinal(Thu, 4))).show

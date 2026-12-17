@@ -8,16 +8,22 @@ compile
 frame
   label English
   code
+      import languages.en
+
       val farewell: Polyglot[Text, en] = en(t"Farewell")
 frame
   label And French
   highlight fr(t"Adieu")  adds fr to the type
   code
+      import languages.{en, fr}
+
       val farewell: Polyglot[Text, en & fr] = en(t"Farewell") | fr(t"Adieu")
 frame
   label And German
   highlight de(t"Lebewohl")  adds de to the type
   code
+      import languages.{de, en, fr}
+
       val farewell: Polyglot[Text, en & fr & de] =
         en(t"Farewell") | fr(t"Adieu") | de(t"Lebewohl")
 ##

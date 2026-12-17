@@ -1,5 +1,11 @@
 jiku 2 language
 
+@ 0 3 0 08b44d8ab32c3958100ba4721a7f7569
++ Une longueur de préfixe écrite comme un littéral est vérifiée à la compilation, de sorte que
++ `ip"10.0.16.0".subnet(33)` ne compile pas. Celle qui n'est connue qu'à l'exécution du programme est
++ vérifiée à ce moment-là, et `subnet` requiert une `Tactic` pour l'`IpAddress.Error` qu'il peut
++ lever.
+
 @ 0 12 0 19d9473d19dd163900f7c550ed353b37
 + column  Identifiant
 + column  Littéral

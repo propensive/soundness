@@ -35,7 +35,7 @@ detail
     val key = keyText.read[PrivateKey[Ed25519] in Pem]
     given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
 
-    val endpoint = Ssh.Endpoint(t"example.com", 22, t"hamlet", List(Ssh.Signer(key)))
+    val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, t"hamlet", List(Ssh.Signer(key)))
 
     endpoint.session: ssh ?=>
       val result = ssh.exec(t"uname -a")
@@ -54,21 +54,21 @@ detail
       label The transport: identification and key exchange over a connected duplex
       code
           Endpoint(t"example.com", Port[Tcp](22)).duplex: duplex =>
-            val transport = Ssh.Transport(duplex, t"example.com", 22)
+            val transport = Ssh.Transport(duplex, host"example.com", Ssh.defaultPort)
             transport.connect()
             transport.negotiated   // Ssh.Transport.Negotiated(t"curve25519-sha256", t"ssh-ed25519", t"chacha20-poly1305@openssh.com")
     frame
       label Authentication: the first signer the server accepts wins
       code
           Endpoint(t"example.com", Port[Tcp](22)).duplex: duplex =>
-            val transport = Ssh.Transport(duplex, t"example.com", 22)
+            val transport = Ssh.Transport(duplex, host"example.com", Ssh.defaultPort)
             transport.connect()
             transport.authenticate(t"hamlet", List(Ssh.Signer(key)))
     frame
       label A session over the authenticated transport runs a command
       code
           Endpoint(t"example.com", Port[Tcp](22)).duplex: duplex =>
-            val transport = Ssh.Transport(duplex, t"example.com", 22)
+            val transport = Ssh.Transport(duplex, host"example.com", Ssh.defaultPort)
             transport.connect()
             transport.authenticate(t"hamlet", List(Ssh.Signer(key)))
             val session = Ssh.Session(transport)
@@ -78,7 +78,7 @@ detail
     frame
       label An endpoint's session does all of it, and closes the connection afterwards
       code
-          Ssh.Endpoint(t"example.com", 22, t"hamlet", List(Ssh.Signer(key))).session: ssh ?=>
+          Ssh.Endpoint(host"example.com", Ssh.defaultPort, t"hamlet", List(Ssh.Signer(key))).session: ssh ?=>
             ssh.exec(t"uname -a").stdout.read[Text]
     ##
     ```
@@ -138,7 +138,7 @@ entry .Ssh   the protocol's constants, the client's decisions, and the umbrella'
       given Ssh.Algorithms = Ssh.Algorithms(cipher = List(t"aes256-gcm@openssh.com"))
 
       Endpoint(t"github.com", Port[Tcp](22)).duplex: duplex =>
-        val transport = Ssh.Transport(duplex, t"github.com", 22)
+        val transport = Ssh.Transport(duplex, host"github.com", Ssh.defaultPort)
         transport.connect()
         transport.service(t"ssh-userauth")
         transport.negotiated.let(_.cipher)   // t"aes256-gcm@openssh.com"
@@ -273,6 +273,18 @@ entry .Ssh   the protocol's constants, the client's decisions, and the umbrella'
     entry #cipher   the ciphers, most preferred first, offered in both directions
     entry #mac   the MAC algorithms, named for the protocol's sake; an AEAD cipher carries its own integrity
     entry #compression   the compression methods: `none`
+  entry .defaultPort   port 22, on which an SSH server listens unless it is told another
+  entry .KeyType   the type of a public key, by the name OpenSSH gives it
+    entry .apply   the type which has a name, or `Unset` if OpenSSH has no such type
+    entry #name   the name, which begins the key's own blob and follows the host on a `known_hosts` line
+    entry .Ed25519   `ssh-ed25519`
+    entry .Rsa   `ssh-rsa`
+    entry .EcdsaP256   `ecdsa-sha2-nistp256`
+    entry .EcdsaP384   `ecdsa-sha2-nistp384`
+    entry .EcdsaP521   `ecdsa-sha2-nistp521`
+    entry .Dsa   `ssh-dss`
+    entry .SecurityKeyEd25519   `sk-ssh-ed25519@openssh.com`
+    entry .SecurityKeyEcdsaP256   `sk-ecdsa-sha2-nistp256@openssh.com`
   entry .HostKeys   the policy on a server's host key: whether to continue, given the key it presented
     detail
         Before anything is trusted, the key exchange hands the policy the host, the port,
@@ -364,7 +376,7 @@ entry .Ssh   the protocol's constants, the client's decisions, and the umbrella'
 
         given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
         val key = t"-----BEGIN OPENSSH PRIVATE KEY-----\n…".read[PrivateKey[Ed25519] in Pem]
-        val endpoint = Ssh.Endpoint(t"example.com", 22, t"hamlet", List(Ssh.Signer(key)))
+        val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, t"hamlet", List(Ssh.Signer(key)))
 
         endpoint.session: ssh ?=>
           ssh.exec(t"echo one").stdout.read[Text]   // t"one\n"
@@ -398,11 +410,11 @@ entry .Ssh   the protocol's constants, the client's decisions, and the umbrella'
 
         ```scala
         import soundness.*
-        import errorDiagnostics.stackTracesDiagnostics
+        import errorDiagnostics.stackTracesDiagnostics, strategies.throwUnsafely
 
         val config = SshConfig(t"Host work\n  HostName git.example.com\n  User hamlet\n  Port 2222")
-        Ssh.Endpoint(t"work", 22, t"me", Nil).resolved(config)
-        // Ssh.Endpoint(t"git.example.com", 2222, t"hamlet", Nil)
+        Ssh.Endpoint(host"work", Ssh.defaultPort, t"me", Nil).resolved(config)
+        // Ssh.Endpoint(host"git.example.com", Port[Tcp](2222), t"hamlet", Nil)
         ```
   entry .EndpointSessional   the `Sessional` instance behind `Ssh.Endpoint#session`
     detail
@@ -450,7 +462,7 @@ entry .Ssh   the protocol's constants, the client's decisions, and the umbrella'
 
 entry .Transport   the SSH transport layer over a connected `Duplex`: key exchange, encrypted packets, authentication
   detail
-      `Transport(duplex, hostname, port)` wraps a coaxial `Duplex` already connected to a
+      `Transport(duplex, host, port)` wraps a coaxial `Duplex` already connected to a
       server. `#connect` performs the identification exchange and the first key exchange
       (RFC 4253 §4 and §7: `KEXINIT` both ways, one ECDH round trip, the exchange hash, the
       host key's signature over it, and `NEWKEYS`), checking the server's key against the
@@ -473,7 +485,7 @@ entry .Transport   the SSH transport layer over a connected `Duplex`: key exchan
       given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
 
       Endpoint(t"github.com", Port[Tcp](22)).duplex: duplex =>
-        val transport = Ssh.Transport(duplex, t"github.com", 22)
+        val transport = Ssh.Transport(duplex, host"github.com", Ssh.defaultPort)
         transport.connect()
         transport.serverVersion   // t"SSH-2.0-babeld-…"
         transport.service(t"ssh-userauth")
@@ -483,7 +495,7 @@ entry .Transport   the SSH transport layer over a connected `Duplex`: key exchan
 
       The constructor takes an `Ssh.Provider`, `Ssh.Algorithms`, `Ssh.HostKeys` and a `Hash
       in Sha2[256]` as contextual values; every operation takes a `Tactic[Ssh.Error]` and
-      `Diagnostics`. The `hostname` and `port` are what the host-key policy is asked about,
+      `Diagnostics`. The `host` and `port` are what the host-key policy is asked about,
       so they should be the names the user knows the server by (as in `known_hosts`), not a
       resolved address.
 
@@ -576,7 +588,7 @@ entry .Transport   the SSH transport layer over a connected `Duplex`: key exchan
       val agent = Ssh.Agent(t"/tmp/ssh-agent.sock")
 
       Endpoint(t"github.com", Port[Tcp](22)).duplex: duplex =>
-        val transport = Ssh.Transport(duplex, t"github.com", 22)
+        val transport = Ssh.Transport(duplex, host"github.com", Ssh.defaultPort)
         transport.connect()
         transport.authenticate(t"git", Ssh.Signer(key) :: agent.identities())
       ```
@@ -607,7 +619,7 @@ entry .Session   an authenticated connection which runs commands on the server
 
       given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
       val key = t"-----BEGIN OPENSSH PRIVATE KEY-----\n…".read[PrivateKey[Ed25519] in Pem]
-      val endpoint = Ssh.Endpoint(t"example.com", 22, t"hamlet", List(Ssh.Signer(key)))
+      val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, t"hamlet", List(Ssh.Signer(key)))
 
       endpoint.session: ssh ?=>
         val upper = ssh.exec(t"tr a-z A-Z", t"whisper".bytestream)
@@ -668,7 +680,7 @@ entry .Session   an authenticated connection which runs commands on the server
 
       given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
       val key = t"-----BEGIN OPENSSH PRIVATE KEY-----\n…".read[PrivateKey[Ed25519] in Pem]
-      val endpoint = Ssh.Endpoint(t"example.com", 22, t"hamlet", List(Ssh.Signer(key)))
+      val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, t"hamlet", List(Ssh.Signer(key)))
       val branch = t"feature/one two"
 
       endpoint.session: ssh ?=>
@@ -711,7 +723,7 @@ entry .Channel   a session channel: a remote process, its standard streams, its 
 
       given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
       val key = t"-----BEGIN OPENSSH PRIVATE KEY-----\n…".read[PrivateKey[Ed25519] in Pem]
-      val endpoint = Ssh.Endpoint(t"example.com", 22, t"hamlet", List(Ssh.Signer(key)))
+      val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, t"hamlet", List(Ssh.Signer(key)))
 
       endpoint.session: ssh ?=>
         ssh.channel: channel =>
@@ -766,7 +778,7 @@ entry .Channel   a session channel: a remote process, its standard streams, its 
 
       given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
       val key = t"-----BEGIN OPENSSH PRIVATE KEY-----\n…".read[PrivateKey[Ed25519] in Pem]
-      val endpoint = Ssh.Endpoint(t"example.com", 22, t"hamlet", List(Ssh.Signer(key)))
+      val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, t"hamlet", List(Ssh.Signer(key)))
 
       endpoint.session: ssh ?=>
         ssh.channel: channel =>
@@ -949,11 +961,11 @@ entry .KnownHosts   OpenSSH's `known_hosts` file: the key each host has presente
       val github = t"AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl".deserialize[Base64]
       val other = t"AAAAC3NzaC1lZDI1NTE5AAAAIBGH6R8uL9Aww7+jnLISnQu3kiglJKYyOcKlvCJ7v+xS".deserialize[Base64]
 
-      hosts.verify(t"github.com", 22, t"ssh-ed25519", github)        // KnownHosts.Verdict.Known
-      hosts.verify(t"GH", 22, t"ssh-ed25519", github)                // KnownHosts.Verdict.Known
-      hosts.verify(t"github.com", 22, t"ssh-ed25519", other)         // KnownHosts.Verdict.Changed
-      hosts.verify(t"example.com", 22, t"ssh-ed25519", other)        // KnownHosts.Verdict.Unknown: the entry is for port 2222
-      hosts.verify(t"old.example.com", 22, t"ssh-ed25519", other)    // KnownHosts.Verdict.Revoked
+      hosts.verify(host"github.com", Ssh.defaultPort, Ssh.KeyType.Ed25519, github)        // KnownHosts.Verdict.Known
+      hosts.verify(host"GH", Ssh.defaultPort, Ssh.KeyType.Ed25519, github)                // KnownHosts.Verdict.Known
+      hosts.verify(host"github.com", Ssh.defaultPort, Ssh.KeyType.Ed25519, other)         // KnownHosts.Verdict.Changed
+      hosts.verify(host"example.com", Ssh.defaultPort, Ssh.KeyType.Ed25519, other)        // KnownHosts.Verdict.Unknown: the entry is for port 2222
+      hosts.verify(host"old.example.com", Ssh.defaultPort, Ssh.KeyType.Ed25519, other)    // KnownHosts.Verdict.Revoked
       ```
 
       Hostnames match case-insensitively and by any alias on the line; a non-default port
@@ -1005,7 +1017,7 @@ entry .KnownHosts   OpenSSH's `known_hosts` file: the key each host has presente
       `KnownHosts.glob(t"*.example.com", t"Git.Example.COM")` is `true`. The same matcher
       serves `SshConfig`'s `Host` patterns.
   entry .line   a `known_hosts` line for a host and its key, as `ssh-keyscan` writes it
-      `KnownHosts.line(hostname, port, keyType, key)`: the host bare for port 22 and
+      `KnownHosts.line(host, port, keyType, key)`: the host bare for port 22 and
       bracketed with its port otherwise, then the type, then the key blob in base64.
 
       ```scala
@@ -1014,7 +1026,7 @@ entry .KnownHosts   OpenSSH's `known_hosts` file: the key each host has presente
       import strategies.throwUnsafely
 
       val key = t"AAAAC3NzaC1lZDI1NTE5AAAAIBGH6R8uL9Aww7+jnLISnQu3kiglJKYyOcKlvCJ7v+xS".deserialize[Base64]
-      KnownHosts.line(t"example.com", 2222, t"ssh-ed25519", key)
+      KnownHosts.line(host"example.com", Port[Tcp](2222), Ssh.KeyType.Ed25519, key)
       // t"[example.com]:2222 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBGH6R8uL9Aww7+jnLISnQu3kiglJKYyOcKlvCJ7v+xS"
       ```
   entry #entries   the file's entries, in file order
@@ -1022,7 +1034,7 @@ entry .KnownHosts   OpenSSH's `known_hosts` file: the key each host has presente
       Needs a `Crypto` for hashed entries. Authority entries are included; `#verify` filters
       them out.
   entry #verify   the verdict on a key the host presented, as OpenSSH's blob
-      `verify(hostname, port, keyType, key)`: `Revoked` if any matching entry marked
+      `verify(host, port, keyType, key)`: `Revoked` if any matching entry marked
       `@revoked` carries the key; else `Known` if any non-revoked, non-authority entry
       carries it; else `Changed` if the host has an entry of the key's type; else `Unknown`.
       Needs a `Crypto` for hashed entries.
@@ -1058,11 +1070,11 @@ entry .SshConfig   the part of `~/.ssh/config` a client needs to reach a host as
         """)
 
       config.resolve(t"work")
-      // SshConfig.Resolution(t"git.example.com", t"hamlet", 2222, List(t"~/.ssh/id_work", t"~/.ssh/id_ed25519"))
+      // SshConfig.Resolution(t"git.example.com", t"hamlet", Port[Tcp](2222), List(t"~/.ssh/id_work", t"~/.ssh/id_ed25519"))
       config.resolve(t"dev.example.com").user   // t"horatio"
       config.resolve(t"git.example.com").user   // t"ophelia": the negation excludes it from the second block
       config.resolve(t"other").hostName         // t"other.lan"
-      SshConfig(t"").resolve(t"example.com")    // SshConfig.Resolution(t"example.com", Unset, 22, Nil)
+      SshConfig(t"").resolve(t"example.com")    // SshConfig.Resolution(t"example.com", Unset, Ssh.defaultPort, Nil)
       ```
 
       `Match` blocks, `Include` and every other keyword are not interpreted: a `Match`

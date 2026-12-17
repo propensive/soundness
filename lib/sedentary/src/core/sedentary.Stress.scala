@@ -720,6 +720,7 @@ extends Rig:
 
     stage.remote: input =>
       mitigate:
-        case error: Bench.Error => Rig.Error(Rig.Error.Reason.Invocation)(using error.diagnostics)
+        case error: Bench.Error =>
+          Rig.Error(Rig.Error.Reason.Invocation, error.message)(using error.diagnostics)
 
       . protect(device.invoke(stage.target, input, heap, cpus, gc))

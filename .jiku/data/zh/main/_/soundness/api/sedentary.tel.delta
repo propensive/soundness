@@ -42,6 +42,24 @@ jiku 2 language
 +         `plan('{ … })` 分阶段执行主体，在计划的设备上运行它，并在报告中加入一个 `Benchmark`；除非运行器没有选中它，那样就什么都不分阶段执行。
 +         主体是任意类型的引用表达式，在上下文中有 superlunary 的 `References` 和分阶段执行用的 `Quotes` 的情况下构建。
 
+@ 0 6 0 0895fd23eaedd5970a2edbfe28bc1edb
++         错误 `↯/s.10.1`：_unable to run benchmarks because `reason`_。
++         当把分阶段执行出的 JAR 复制到设备、启动测量 JVM 或移除 JAR 失败时，或者当测量 JVM 以非零状态退出时，由 `BenchmarkDevice` 抛出。
++         `Bench`、`Stress` 和 `Profile` 会把它转换为 superlunary 的 `Rig.Error`，原因为 `Staging` 或 `Invocation`，并以此错误的消息作为其 `detail`，因此套件看到的是一个说明了什么失败的 `Rig.Error`。
+
+@ 0 16 0 18713d844dc1b8e51ed52a2906235c8a
++         `reason` 是一个 `Bench.Error.Reason`，其编号补全错误代码：`Input(detail)`（1），表示分阶段执行的输入无法写入其文件；`Launch(command, detail)`（2），表示 `java`、`ssh` 或 `scp` 无法启动，并带有操作系统给出的原因；以及 `Exit(command, status, output)`（3），表示它以非零状态退出，并带有它写出内容的末尾部分。
++         测量 JVM 的标准错误不在 `output` 中：它是被继承的，在写出的同时就会显示出来。
++   entry #heap   测量 JVM 的固定堆大小，为 `-Xmx` 文本，或表示 `1g` 的 `Unset`
++   entry #cpus   测量 JVM 可使用的处理器数量，或表示全部处理器的 `Unset`
++   entry #gc   测量 JVM 的垃圾回收器，写法如 `-XX:+Use<gc>GC`，或表示 `Serial` 的 `Unset`
++   entry #Result   分阶段执行的调用的结果类型：输出本身
++   entry #Form   分阶段执行的输入和输出所采用的形式：`Text`
++   entry #Target   分阶段执行产生的东西：已部署 JAR 的 `Path on Linux`
++   entry #Transport   拼接进来的值如何为测量 JVM 编码：`Json`
++   entry #apply   命名并配置一个基准测试，返回一个要应用于主体的 `Bench.Plan`
++       `bench(name, tags*)(target, operationSize, iterations, warmups, confidence, baseline, comparison)`：
+
 @ 0 19 0 0f054be118667cd51130bf071527c4fe
 +       - `name` 是一个 `Message`，即 `m"…"`，`tags` 为选择而标注基准测试（`n"slow"`，它需要按名称导入标签平面的 `Nominative`：`import soundness.{nominative, taggingNominative}`）；
 +       - `target` 是测量时间，可以是任意时长（`1*Second`、`50*Milli(Second)`）；
@@ -98,3 +116,8 @@ jiku 2 language
 +     entry #record   记录刚以 `#current` 个工作者运行的窗口的结果
 +         `record(throughput, ok, exhausted)`：窗口的吞吐量，以每纳秒的操作数计；它是否可行——没有失败、没有耗尽内存、没有抖动，并且在有 SLO 时达到 SLO；以及它是否耗尽了内存或发生了抖动，这会结束普通扫描的爬升。
 +         然后搜索选择下一个 `#current`，或者结束。
+
+@ 0 4 0 1ed27abdf09f2b9b0530b65750c95143
++       分阶段执行的输入通过一个临时文件传给 JVM，而不是放在它的命令行上，该文件在 JVM 退出时被删除，因此主体可以拼接进任意大小的值。
++       `NetworkDevice` 用 `scp` 把该文件复制到主机上，并在之后将其移除。
++       在 macOS 上 `cpus` 限制只是建议性的，因为它没有与 `taskset` 等价的东西。

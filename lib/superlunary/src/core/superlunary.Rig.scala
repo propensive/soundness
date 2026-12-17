@@ -105,9 +105,13 @@ object Rig:
       case Reason.Staging         => t"the staged code could not be built or deployed"
       case Reason.Invocation      => t"the staged code could not be invoked"
 
-  case class Error(reason: Rig.Error.Reason)(using Diagnostics)
+  // `detail` is what the rig knows of the failure beyond its reason: why a process could not
+  // be started, or what it wrote before it failed.
+  case class Error(reason: Rig.Error.Reason, detail: Optional[Message] = Unset)
+    ( using Diagnostics )
   extends fulminate.Error(121, 1, reason.number)
-    ( m"failed to perform a remote operation because $reason" )
+    ( detail.lay(m"failed to perform a remote operation because $reason"): detail =>
+        m"failed to perform a remote operation because $reason: $detail" )
 
 trait Rig(using classloader0: Classloader) extends Targetable, Formal, Transportive:
   type Result[output]

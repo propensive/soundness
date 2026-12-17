@@ -10,7 +10,7 @@ frame
   label A document, hashed under its schema
   highlight valueHash(schema)  a Digest in Blake3
   code
-      import strategies.throwUnsafely, codepages.utf8Codepage
+      import strategies.throwUnsafely
 
       case class Player(name: Text, age: Int)
 
@@ -20,7 +20,7 @@ frame
   label The same content, laid out otherwise
   highlight #..Illyria  a comment is not content
   code
-      import strategies.throwUnsafely, codepages.utf8Codepage
+      import strategies.throwUnsafely
 
       case class Player(name: Text, age: Int)
 

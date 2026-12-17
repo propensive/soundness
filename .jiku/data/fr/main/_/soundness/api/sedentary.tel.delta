@@ -30,6 +30,24 @@ jiku 2 language
 +             premier axe, puis parmi celles du second, si elle est de leur type ; une `baseline`
 +             qui n'est du type des valeurs d'aucun des deux axes ne compile pas.
 
+@ 0 7 0 124a22256f93d45406f5739bb41177fe
++     detail
++         Erreur `↯/s.10.1` : _unable to run benchmarks because `reason`_. Levée par un
++         `BenchmarkDevice` quand la copie du JAR mis en étapes vers l'appareil, le lancement de la
++         JVM de mesure ou la suppression du JAR échoue, ou quand la JVM de mesure se termine avec un
++         statut non nul. `Bench`, `Stress` et `Profile` la convertissent en `Rig.Error` de
++         superlunary, avec la raison `Staging` ou `Invocation` et le message de cette erreur comme
++         `detail`, de sorte qu'une suite voit une `Rig.Error` qui dit ce qui a échoué.
+
+@ 0 6 0 0eca707df0a98ee519be4bf937e6c508
++         La `reason` est une `Bench.Error.Reason`, dont le numéro complète le code d'erreur :
++         `Input(detail)` (1), quand l'entrée mise en étapes n'a pas pu être écrite dans son fichier ;
++         `Launch(command, detail)` (2), quand `java`, `ssh` ou `scp` n'a pas pu être démarré, avec la
++         raison donnée par le système d'exploitation ; et `Exit(command, status, output)` (3), quand
++         la commande s'est terminée avec un statut non nul, avec la fin de ce qu'elle a écrit. La
++         sortie d'erreur standard de la JVM de mesure ne figure pas dans `output` : elle est héritée,
++         et apparaît au fur et à mesure de son écriture.
+
 @ 0 14 0 0c2ff848df1eb00b09bd4c07b8635e8e
 +         - `name` est un `Message`, `m"…"`, et `tags` marquent le benchmark pour la sélection
 +           (`n"slow"`, qui requiert le `Nominative` du plan des tags importé par son nom :
@@ -147,3 +165,10 @@ jiku 2 language
 +           emballement, et dans le SLO s'il y en a un ; et si elle a manqué de mémoire ou s'est
 +           emballée, ce qui met fin à l'ascension d'un simple balayage. La recherche choisit ensuite
 +           le `#current` suivant, ou se termine.
+
+@ 0 4 0 1ed27abdf09f2b9b0530b65750c95143
++       L'entrée mise en étapes parvient à la JVM dans un fichier temporaire, supprimé quand la JVM se
++       termine, et non sur sa ligne de commande ; un corps peut donc insérer par splice une valeur de
++       n'importe quelle taille. Un `NetworkDevice` copie ce fichier vers l'hôte avec `scp` et le
++       supprime ensuite. Une limite `cpus` n'est qu'indicative sous macOS, qui n'a pas d'équivalent
++       de `taskset`.

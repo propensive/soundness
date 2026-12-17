@@ -205,8 +205,8 @@ object Tactic:
   open class Halt[error <: Error, success]()(using Quotes) extends Tactic[error]:
     given diagnostics: Diagnostics = Diagnostics.omit
 
-    def record(error: Diagnostics ?=> error): Unit = halt(error.labelled)
-    def abort(error: Diagnostics ?=> error): Nothing = halt(error.labelled)
+    def record(error: Diagnostics ?=> error): Unit = halt(error)
+    def abort(error: Diagnostics ?=> error): Nothing = halt(error)
     def certify(): Unit = ()
 
   object Throw:

@@ -83,14 +83,64 @@ object Containerd:
   // Must be called inside a `supervise` scope (the connection runs background daemons).
   def apply[endpoint]
     ( endpoint: Http2.Endpoint[endpoint], namespace: Text )
-    ( using monitor:     Monitor,
-            probate:     Probate,
-            asyncError:  Tactic[Async.Error],
-            socketError: Tactic[Socket.Error] )
+    ( using monitor: Monitor, probate: Probate, tactic: Tactic[Containerd.Error] )
   :   Containerd^{monitor, caps.any} =
 
     val metadata = Grpc.Metadata(List(t"containerd-namespace" -> namespace))
     Containerd(Grpc.Channel(endpoint, metadata))
+
+  // Containerd.Error
+  // The one error of a containerd client. A call crosses four layers, each with an error of its
+  // own: the socket, the HTTP/2 connection over it, the gRPC call on that, and the protobuf
+  // messages it carries, besides the task which waits for the reply. A caller has one thing to
+  // handle, and the reason says which layer failed, with that layer's own reason.
+  object Error:
+    object Reason:
+      given communicable: Reason is Communicable =
+        case Rejected(status, detail) => m"the daemon answered with the status $status: $detail"
+        case Transport(cause)         => m"the HTTP/2 connection failed: $cause"
+        case Interrupted(cause)       => m"the call did not complete: $cause"
+        case Malformed(cause)         => m"a message was not valid protobuf: $cause"
+        case Unreachable(cause)       => m"the daemon could not be reached: $cause"
+
+    enum Reason(val number: Int) extends Clarification:
+      case Rejected(status: Grpc.Status, detail: Text) extends Reason(1)
+      case Transport(cause: Http2.Error.Reason)        extends Reason(2)
+      case Interrupted(cause: Async.Error.Reason)      extends Reason(3)
+      case Malformed(cause: Protobuf.Error.Reason)     extends Reason(4)
+      case Unreachable(cause: Socket.Error.Reason)     extends Reason(5)
+
+  case class Error(reason: Error.Reason)(using Diagnostics)
+  extends fulminate.Error(113, 2, reason.number)
+    ( m"the containerd operation failed because $reason" )
+
+  // How each layer's error becomes a `Containerd.Error`: a tactic for the layer's error, made
+  // from the caller's one tactic. They are given only within this package, where the client's
+  // methods need them to call the layers beneath.
+  private[embarcadero] given grpcRelay: (tactic: Tactic[Error])
+  =>  ( Tactic[Grpc.Error]^{tactic} ) =
+    tactic.contramap: error =>
+      Error(Error.Reason.Rejected(error.status, error.detail))(using error.diagnostics)
+
+  private[embarcadero] given http2Relay: (tactic: Tactic[Error])
+  =>  ( Tactic[Http2.Error]^{tactic} ) =
+    tactic.contramap: error =>
+      Error(Error.Reason.Transport(error.reason))(using error.diagnostics)
+
+  private[embarcadero] given asyncRelay: (tactic: Tactic[Error])
+  =>  ( Tactic[Async.Error]^{tactic} ) =
+    tactic.contramap: error =>
+      Error(Error.Reason.Interrupted(error.reason))(using error.diagnostics)
+
+  private[embarcadero] given protobufRelay: (tactic: Tactic[Error])
+  =>  ( Tactic[Protobuf.Error]^{tactic} ) =
+    tactic.contramap: error =>
+      Error(Error.Reason.Malformed(error.reason))(using error.diagnostics)
+
+  private[embarcadero] given socketRelay: (tactic: Tactic[Error])
+  =>  ( Tactic[Socket.Error]^{tactic} ) =
+    tactic.contramap: error =>
+      Error(Error.Reason.Unreachable(error.reason))(using error.diagnostics)
 
   object AnyMessage:
     opaque type Payload = Array[Byte]^{}
@@ -364,11 +414,12 @@ object Containerd:
 // a client is itself a capability.
 case class Containerd(channel: Grpc.Channel^):
   import Containerd.*
+  import Containerd.{grpcRelay, http2Relay, asyncRelay, protobufRelay}
 
   // The daemon's version and build revision (`containerd.services.version.v1.Version`).
   def version()
   ( using Monitor^ )
-  ( using Tactic[Grpc.Error], Tactic[Http2.Error], Tactic[Async.Error], Tactic[Protobuf.Error] )
+  ( using Tactic[Containerd.Error] )
   :   VersionResponse =
 
     // The RPC and its codecs share only the resolution-scoped tactics; no aliased writer.
@@ -380,7 +431,7 @@ case class Containerd(channel: Grpc.Channel^):
   // optionally narrowed by containerd `filters`.
   def containers(filters: List[Text] = Nil)
   ( using Monitor^ )
-  ( using Tactic[Grpc.Error], Tactic[Http2.Error], Tactic[Async.Error], Tactic[Protobuf.Error] )
+  ( using Tactic[Containerd.Error] )
   :   List[Container] =
 
     val request = ListContainersRequest(filters)
@@ -395,7 +446,7 @@ case class Containerd(channel: Grpc.Channel^):
   // `spec` carries the OCI runtime spec as an `AnyMessage`.
   def createContainer(container: Container)
   ( using Monitor^ )
-  ( using Tactic[Grpc.Error], Tactic[Http2.Error], Tactic[Async.Error], Tactic[Protobuf.Error] )
+  ( using Tactic[Containerd.Error] )
   :   Container =
 
     val request = CreateContainerRequest(container)
@@ -413,7 +464,7 @@ case class Containerd(channel: Grpc.Channel^):
   // A single container by id (`Containers.Get`).
   def container(id: Text)
   ( using Monitor^ )
-  ( using Tactic[Grpc.Error], Tactic[Http2.Error], Tactic[Async.Error], Tactic[Protobuf.Error] )
+  ( using Tactic[Containerd.Error] )
   :   Container =
 
     val request = GetContainerRequest(id)
@@ -427,7 +478,7 @@ case class Containerd(channel: Grpc.Channel^):
   // Remove a container by id (`Containers.Delete`).
   def deleteContainer(id: Text)
   ( using Monitor^ )
-  ( using Tactic[Grpc.Error], Tactic[Http2.Error], Tactic[Async.Error], Tactic[Protobuf.Error] )
+  ( using Tactic[Containerd.Error] )
   :   Unit =
 
     val request = DeleteContainerRequest(id)
@@ -440,7 +491,7 @@ case class Containerd(channel: Grpc.Channel^):
   // The namespaces known to the daemon (`Namespaces.List`).
   def namespaces(filter: Text = t"")
   ( using Monitor^ )
-  ( using Tactic[Grpc.Error], Tactic[Http2.Error], Tactic[Async.Error], Tactic[Protobuf.Error] )
+  ( using Tactic[Containerd.Error] )
   :   List[Namespace] =
 
     val request = ListNamespacesRequest(filter)
@@ -454,7 +505,7 @@ case class Containerd(channel: Grpc.Channel^):
   // Create a namespace, returning it as stored (`Namespaces.Create`).
   def createNamespace(namespace: Namespace)
   ( using Monitor^ )
-  ( using Tactic[Grpc.Error], Tactic[Http2.Error], Tactic[Async.Error], Tactic[Protobuf.Error] )
+  ( using Tactic[Containerd.Error] )
   :   Namespace =
 
     val request = CreateNamespaceRequest(namespace)
@@ -468,7 +519,7 @@ case class Containerd(channel: Grpc.Channel^):
   // Remove a namespace by name (`Namespaces.Delete`).
   def deleteNamespace(name: Text)
   ( using Monitor^ )
-  ( using Tactic[Grpc.Error], Tactic[Http2.Error], Tactic[Async.Error], Tactic[Protobuf.Error] )
+  ( using Tactic[Containerd.Error] )
   :   Unit =
 
     val request = DeleteNamespaceRequest(name)
@@ -479,7 +530,7 @@ case class Containerd(channel: Grpc.Channel^):
   // The images in the bound namespace (`Images.List`), optionally filtered.
   def images(filters: List[Text] = Nil)
   ( using Monitor^ )
-  ( using Tactic[Grpc.Error], Tactic[Http2.Error], Tactic[Async.Error], Tactic[Protobuf.Error] )
+  ( using Tactic[Containerd.Error] )
   :   List[ImageRecord] =
 
     val request = ListImagesRequest(filters)
@@ -493,7 +544,7 @@ case class Containerd(channel: Grpc.Channel^):
   // A single image by reference (`Images.Get`).
   def image(name: Text)
   ( using Monitor^ )
-  ( using Tactic[Grpc.Error], Tactic[Http2.Error], Tactic[Async.Error], Tactic[Protobuf.Error] )
+  ( using Tactic[Containerd.Error] )
   :   ImageRecord =
 
     val request = GetImageRequest(name)
@@ -507,7 +558,7 @@ case class Containerd(channel: Grpc.Channel^):
   // Remove an image by reference (`Images.Delete`).
   def deleteImage(name: Text, sync: Boolean = false)
   ( using Monitor^ )
-  ( using Tactic[Grpc.Error], Tactic[Http2.Error], Tactic[Async.Error], Tactic[Protobuf.Error] )
+  ( using Tactic[Containerd.Error] )
   :   Unit =
 
     val request = DeleteImageRequest(name, sync)
@@ -522,7 +573,7 @@ case class Containerd(channel: Grpc.Channel^):
   // returning the container id and the new task's host pid.
   def createTask(containerId: Text, rootfs: List[Mount] = Nil, options: AnyMessage = AnyMessage())
   ( using Monitor^ )
-  ( using Tactic[Grpc.Error], Tactic[Http2.Error], Tactic[Async.Error], Tactic[Protobuf.Error] )
+  ( using Tactic[Containerd.Error] )
   :   CreateTaskResponse =
 
     val request = CreateTaskRequest(containerId, rootfs, options = options)
@@ -535,7 +586,7 @@ case class Containerd(channel: Grpc.Channel^):
   // Start a created task (`Tasks.Start`), returning its host pid.
   def startTask(containerId: Text, execId: Text = t"")
   ( using Monitor^ )
-  ( using Tactic[Grpc.Error], Tactic[Http2.Error], Tactic[Async.Error], Tactic[Protobuf.Error] )
+  ( using Tactic[Containerd.Error] )
   :   Int =
 
     val request = StartRequest(containerId, execId)
@@ -549,7 +600,7 @@ case class Containerd(channel: Grpc.Channel^):
   // Send a signal to a task (`Tasks.Kill`); `all` targets every process in the container.
   def killTask(containerId: Text, signal: Int, execId: Text = t"", all: Boolean = false)
   ( using Monitor^ )
-  ( using Tactic[Grpc.Error], Tactic[Http2.Error], Tactic[Async.Error], Tactic[Protobuf.Error] )
+  ( using Tactic[Containerd.Error] )
   :   Unit =
 
     val request = KillRequest(containerId, execId, signal, all)
@@ -562,7 +613,7 @@ case class Containerd(channel: Grpc.Channel^):
   // Wait for a task to exit (`Tasks.Wait`), returning its exit status and time.
   def waitTask(containerId: Text, execId: Text = t"")
   ( using Monitor^ )
-  ( using Tactic[Grpc.Error], Tactic[Http2.Error], Tactic[Async.Error], Tactic[Protobuf.Error] )
+  ( using Tactic[Containerd.Error] )
   :   WaitResponse =
 
     val request = WaitRequest(containerId, execId)
@@ -574,7 +625,7 @@ case class Containerd(channel: Grpc.Channel^):
   // Delete a task (`Tasks.Delete`), returning its final exit status.
   def deleteTask(containerId: Text, execId: Text = t"")
   ( using Monitor^ )
-  ( using Tactic[Grpc.Error], Tactic[Http2.Error], Tactic[Async.Error], Tactic[Protobuf.Error] )
+  ( using Tactic[Containerd.Error] )
   :   DeleteTaskResponse =
 
     val request = DeleteTaskRequest(containerId, execId)
@@ -587,7 +638,7 @@ case class Containerd(channel: Grpc.Channel^):
   // The state of a single task (`Tasks.Get`).
   def task(containerId: Text, execId: Text = t"")
   ( using Monitor^ )
-  ( using Tactic[Grpc.Error], Tactic[Http2.Error], Tactic[Async.Error], Tactic[Protobuf.Error] )
+  ( using Tactic[Containerd.Error] )
   :   Workload =
 
     val request = GetTaskRequest(containerId, execId)
@@ -599,7 +650,7 @@ case class Containerd(channel: Grpc.Channel^):
   // Every task known to the daemon (`Tasks.List`), optionally filtered.
   def tasks(filter: Text = t"")
   ( using Monitor^ )
-  ( using Tactic[Grpc.Error], Tactic[Http2.Error], Tactic[Async.Error], Tactic[Protobuf.Error] )
+  ( using Tactic[Containerd.Error] )
   :   List[Workload] =
 
     val request = ListTasksRequest(filter)

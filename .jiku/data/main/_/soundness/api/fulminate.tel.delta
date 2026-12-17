@@ -3,5 +3,15 @@ jiku 2 release
 @ 0 1 0 17096796ce9ea62411a9db4c8ad73821
 +       The message alone when the error has no number. This is what `Tactic.Halt` reports when
 
-@ 0 1 0 10c2c1705276a9241bd81f541878ac9b
-+     `Tactic.Halt`, from `contingency`, turns a raised `Error` into a `halt` of its `labelled`
+@ 0 2 0 003a54a1a6f71e711f73f89ef05fae3f
++     A macro which has an `Error` reports it through the overloads which take one, and does
++     not write the code into a message itself: `halt(error)` and `halt(error, position)` report
++     the error's code and its message, and `halt(error, message)` and `halt(error, message,
++     position)` report its code before another message, for a literal whose fault the position
++     marks. The code is written once, in color when the message is, and not at all for an error
++     which has none.
+
+@ 2 0 0 06d3c9b7330e148a15f8792a61f808fe
++     `Tactic.Halt`, from `contingency`, turns a raised `Error` into a `halt` of it, so a parser
++     which raises at run time reports the same error at compile time.
++

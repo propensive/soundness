@@ -15,7 +15,7 @@ frame
       import internetAccess.online, socketBackends.javaBaseSockets, logging.silentLogging
       import charsets.utf8Charset, textSanitizers.skipSanitizer
 
-      val endpoint = Ssh.Endpoint(t"elsinore.example.com", 22, t"hamlet", Nil)
+      val endpoint = Ssh.Endpoint(host"elsinore.example.com", Ssh.defaultPort, t"hamlet", Nil)
       given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
 
       def subject(branch: Text): Text = endpoint.session: ssh ?=>
@@ -29,7 +29,7 @@ frame
       import internetAccess.online, socketBackends.javaBaseSockets, logging.silentLogging
       import charsets.utf8Charset, textSanitizers.skipSanitizer
 
-      val endpoint = Ssh.Endpoint(t"elsinore.example.com", 22, t"hamlet", Nil)
+      val endpoint = Ssh.Endpoint(host"elsinore.example.com", Ssh.defaultPort, t"hamlet", Nil)
       given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
 
       def subject(branch: Text): Text = endpoint.session: ssh ?=>

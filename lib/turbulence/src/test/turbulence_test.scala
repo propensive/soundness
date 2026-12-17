@@ -55,6 +55,51 @@ import scala.collection.mutable as scm
 object Tests extends Suite("streams", m"Turbulence tests"):
   def run(): Unit =
     suite(m"Stdio"):
+      def input(text: String): Stdio =
+        import termcapDefinitions.basicTermcap
+        Stdio(null, null, ji.ByteArrayInputStream(text.getBytes("UTF-8")), summon[Termcap])
+
+      test(m"a line is read without its line break"):
+        given Stdio = input("Macbeth\nBanquo\n")
+        In.readLine()
+      . assert(_ == t"Macbeth")
+
+      test(m"lines are read one after another, and then the input has ended"):
+        given Stdio = input("Macbeth\nBanquo\n")
+        List(In.readLine(), In.readLine(), In.readLine())
+      . assert(_ == List(t"Macbeth", t"Banquo", Unset))
+
+      test(m"a carriage return before the line feed is not part of the line"):
+        given Stdio = input("Macbeth\r\nBanquo\r\n")
+        List(In.readLine(), In.readLine())
+      . assert(_ == List(t"Macbeth", t"Banquo"))
+
+      test(m"an empty line is read as an empty text, not as the end of input"):
+        given Stdio = input("\nBanquo\n")
+        List(In.readLine(), In.readLine(), In.readLine())
+      . assert(_ == List(t"", t"Banquo", Unset))
+
+      test(m"a last line with no line break is read"):
+        given Stdio = input("Macbeth\nBanquo")
+        List(In.readLine(), In.readLine(), In.readLine())
+      . assert(_ == List(t"Macbeth", t"Banquo", Unset))
+
+      test(m"a line is read in the encoding of the input"):
+        given Stdio = input("Où est le poignard?\n")
+        In.readLine()
+      . assert(_ == t"Où est le poignard?")
+
+      test(m"a character read after a line is the first of the next line"):
+        given stdio: Stdio = input("Macbeth\nBanquo\n")
+        In.readLine()
+        stdio.readChar().toChar
+      . assert(_ == 'B')
+
+      test(m"empty input has no line"):
+        given Stdio = input("")
+        In.readLine()
+      . assert(_ == Unset)
+
       test(m"a capture keeps what the JVM's streams were given, beside the result"):
         Stdio.capture:
           jl.System.out.nn.print("shown")

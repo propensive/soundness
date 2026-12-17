@@ -1,5 +1,19 @@
 jiku 2 language
 
+@ 0 11 0 1bbefe594adadbc60e9812096fd1d74b
++     Rekordy protobuf containerd – `Containerd.Container`, `Containerd.Mount`,
++     `Containerd.Timestamp` oraz żądania i odpowiedzi usług – są zagnieżdżone w `Containerd`,
++     więc nie konkurują z nazwami innych bibliotek w module zbiorczym `soundness`. Givens,
++     których potrzebuje sama biblioteka (`providers.javaBaseProvider`,
++     `alphabets.hexLowerCase`, `formatting.compactJsonFormatting`,
++     `codepages.utf8Codepage`), są importowane w jej wnętrzu, więc program importuje tylko to,
++     czego używa jego własny kod; givens `Openable` (`Oci.Image.dataOpenable`,
++     `Workload.openable`) znajdują się w swoich obiektach towarzyszących i są rozwiązywane bez
++     importu, a `imagePathOpenable` to given najwyższego poziomu dostępny przez
++     `import soundness.*`. Wywołanie containerd potrzebuje `Monitor` (z `supervise`) i taktyki dla
++     `Containerd.Error`, a każdą wprowadzaną zmianę zapisuje w logu jako `Containerd.Event`, więc w
++     zasięgu musi być `Containerd.Event is Loggable`, taki jak `logging.silentLogging`.
+
 @ 0 10 0 153a61696264da5318f0332d957fc4be
 +         Błąd `↯/s.113.1`: _the OCI image archive could not be read because `reason`_.
 +         Zgłaszany przez metody `Image.Handle` i przez givens `Openable`, z `.Reason` mówiącym,
@@ -32,3 +46,105 @@ jiku 2 language
 +         i `Tactic[Truncation.Error]`, które przechwytuje. Otwieranie *ścieżki* systemu plików
 +         to `imagePathOpenable`, w zbiorze źródeł JVM.
 +     entry .Config   dokument konfiguracji obrazu OCI: platforma, łańcuch diff_id rootfs, konfiguracja uruchomieniowa i historia
+
+@ 0 9 0 0df4ac7ef1f762c908ff53fdffe6427f
++       Każda metoda to jedno unarne wywołanie gRPC na wspólnym kanale, wymieniające
++       typowane rekordy komunikatów komponentu `containerd`: `#version`; `#containers`,
++       `#container`, `#createContainer` i `#deleteContainer` w usłudze kontenerów;
++       `#namespaces`, `#createNamespace` i `#deleteNamespace`; `#images`, `#image` i
++       `#deleteImage`; a dla zadań działających w kontenerach `#createTask`, `#startTask`,
++       `#killTask`, `#waitTask`, `#deleteTask`, `#task` i `#tasks`. Każde wywołanie potrzebuje
++       `Monitor` oraz taktyki dla `Containerd.Error`, którego przyczyna mówi, co zawiodło, a każde
++       wywołanie zmieniające demona zapisuje w logu `Containerd.Event` na poziomie `info`, więc w
++       zasięgu musi być `Containerd.Event is Loggable`.
+
+@ 0 38 0 08c899df2bc02d56016184b15aa60336
++   entry .apply   łączy się z endpointem containerd, wiążąc każde wywołanie z przestrzenią nazw
++       `Containerd(endpoint, namespace)` przyjmuje `Http2.Endpoint` nad dowolnym typem
++       endpointu `Connectable` i `Showable` oraz nazwę przestrzeni nazw, otwiera
++       `Grpc.Channel`, którego domyślne metadane niosą `containerd-namespace: <namespace>`, i
++       zwraca klienta. Potrzebuje `Monitor` i `Probate` (z `supervise`, z givenem z `probates`) oraz
++       taktyki dla `Containerd.Error`, zgłaszanego z przyczyną `Unreachable`, gdy nie można połączyć
++       się z gniazdem. Wynik przechwytuje monitor.
++   entry #channel   `Grpc.Channel`, na którym wykonywane jest każde wywołanie, niosący przestrzeń nazw w domyślnych metadanych
++   entry #version   wersja demona i rewizja kompilacji, jako `VersionResponse`
++       Wywołanie `containerd.services.version.v1.Version` z żądaniem `Empty`.
++   entry #containers   kontenery w powiązanej przestrzeni nazw, opcjonalnie zawężone filtrami containerd
++       `client.containers()` lub `client.containers(filters)`, wywołanie `List` usługi
++       kontenerów. Filtry to wyrażenia filtrów containerd, takie jak `labels."tier"==db`;
++       pusta lista zwraca wszystko.
++   entry #createContainer   rejestruje kontener i zwraca go w postaci zapisanej przez demona
++       Wywołanie `Create` usługi kontenerów. `spec` kontenera `Container` niesie specyfikację
++       środowiska uruchomieniowego OCI jako `AnyMessage`, przekazywaną dosłownie, a jego
++       `runtime` wskazuje wtyczkę środowiska uruchomieniowego (`io.containerd.runc.v2`).
++       Zapisuje w logu `Containerd.Event.ContainerCreated`.
++   entry #container   pojedynczy kontener według id, jako `Container`
++       Wywołanie `Get` usługi kontenerów; kontener, którego demon nie ma, to `Containerd.Error` z
++       przyczyną `Rejected(Grpc.Status.NotFound, detail)`.
++   entry #deleteContainer   usuwa kontener według id
++       Wywołanie `Delete` usługi kontenerów. Zapisuje w logu
++       `Containerd.Event.ContainerDeleted`. Kontenera z działającym zadaniem nie można usunąć:
++       najpierw należy usunąć zadanie.
++   entry #namespaces   przestrzenie nazw demona, opcjonalnie filtrowane
++       `client.namespaces()` lub `client.namespaces(filter)`, wywołanie `List` usługi
++       przestrzeni nazw, które samo nie jest ograniczone do powiązanej przestrzeni nazw.
++   entry #createNamespace   tworzy przestrzeń nazw i zwraca ją w postaci zapisanej
++       Wywołanie `Create` usługi przestrzeni nazw, z `Namespace` złożonym z nazwy i etykiet.
++   entry #deleteNamespace   usuwa przestrzeń nazw według nazwy
++       Wywołanie `Delete` usługi przestrzeni nazw.
++   entry #images   obrazy w powiązanej przestrzeni nazw, opcjonalnie filtrowane, jako `ImageRecord`
++       `client.images()` lub `client.images(filters)`, wywołanie `List` usługi obrazów.
++       `ImageRecord` to metadane demona – nazwa, etykiety i `ContentDescriptor` manifestu –
++       a nie zawartość obrazu; obraz ładuje się z `Oci.Image#archive` przez
++       `ctr images import`, ponieważ magazyn zawartości nie jest częścią tego klienta.
++   entry #image   pojedynczy obraz według referencji, jako `ImageRecord`
++       Wywołanie `Get` usługi obrazów, z referencją taką jak
+
+@ 0 1 0 02cf3efbca736efc0620f912b9cc7295
++   entry .Error   zgłaszany, gdy wywołanie containerd kończy się niepowodzeniem, z warstwą, która zawiodła, jako przyczyną
+
+% 1 1 0 0ec92f2e972f14c51e134e81b6c560a8
+
+@ 0 13 0 1bd9ec05452584c10869da658cfd516f
++         Błąd `↯/s.113.2`: _the containerd operation failed because `reason`_. Jedyny błąd klienta:
++         `Containerd(…)`, każda metoda `Containerd` i każda operacja na `Workload` zgłaszają właśnie
++         jego i żaden inny. Wywołanie przechodzi przez kilka warstw, z których każda ma własny błąd,
++         a `.Reason` mówi, która zawiodła, niosąc własną przyczynę tej warstwy:
++         `Rejected(status, detail)` (1), gdy demon odpowiedział statusem gRPC innym niż `Ok`, jak dla
++         kontenera, którego nie ma; `Transport(cause)` (2), czyli `Http2.Error.Reason`, gdy zawiodło
++         połączenie HTTP/2; `Interrupted(cause)` (3), czyli `Async.Error.Reason`, gdy wywołanie
++         zostało anulowane lub przekroczyło limit czasu; `Malformed(cause)` (4), czyli
++         `Protobuf.Error.Reason`, gdy nie udało się zdekodować komunikatu; oraz `Unreachable(cause)`
++         (5), czyli `Socket.Error.Reason`, gdy nie można było połączyć się z gniazdem demona.
++     entry #reason   która warstwa zawiodła i dlaczego
++     entry .Reason   dlaczego wywołanie containerd się nie powiodło: odrzucone, transport, przerwane, zniekształcone lub nieosiągalne
+
+@ 0 4 0 15de98dea8a7ff6e137f9c9ad19f1797
++   entry .openable   given stojący za `container.open[Workload](…)`: `Workload.Openable` nad `Containerd^` w zasięgu
++       Given w obiekcie towarzyszącym, więc rozwiązuje się bez importu. Potrzebuje givena
++       `Containerd^` i `Monitor^` oraz taktyki dla `Containerd.Error`, które wszystkie przechwytuje.
++   entry .Grant   uprawnienia właściwe obciążeniom: `Launch` (zadanie jest uruchomione) i `Signal` (można do niego wysyłać sygnały)
+
+@ 0 22 0 0bb7a1a416e60c661c8c65ca158d6d72
++         Klasa, którą udostępnia `Workload.openable`, nazwana, aby jej typ wynikowy był podany
++         dokładnie. Otwiera `Containerd.Container` (`Self`) jako `Workload` (`Form`), przyjmując
++         `Containerd.Mount` głównego systemu plików jako flagi (`Operand`), i daje
++         `Workload.Handle` (`Result`). Jest budowana nad `Containerd^` i `Monitor^` oraz taktyką dla
++         `Containerd.Error`, której potrzebuje wywołanie containerd.
++     entry #Self   `Container`: to, co jest otwierane
++     entry #Form   `Workload`: postać, jako którą jest otwierane
++     entry #Operand   `Mount`: flagami są montowania głównego systemu plików
++     entry #Result   `Workload.Handle`: to, co otrzymuje blok
++     entry #open   tworzy kontener i jego zadanie, uruchamia je przy `Launch`, wykonuje blok i wszystko sprząta
++         Sekwencja to `createContainer`, `createTask` z flagami jako `rootfs`, `startTask`,
++         jeśli tryb obejmuje `Launch`, blok, a następnie – w `finally` – `killTask(9, all =
++         true)` i `waitTask`, jeśli zadanie zostało uruchomione, `deleteTask` i
++         `deleteContainer`. Każdy krok sprzątania jest opakowany w `safely`, więc
++         niepowodzenie w nim nie może przesłonić wyniku bloku.
++   entry #containerId   kontener, do którego należy zadanie
++   entry #id   id exec w kontenerze; puste dla głównego zadania kontenera
++   entry #pid   pid hosta zadania
++   entry #status   surowy kod statusu containerd; dekoduje go `#state`
++   entry #exitStatus   status wyjścia, gdy zadanie się zatrzymało
++   entry #exitedAt   kiedy zadanie się zakończyło, jako `Timestamp`
++   entry #state   kod `#status` jako `ProcessStatus`, `Unknown` dla kodu, którego wyliczenie nie zna

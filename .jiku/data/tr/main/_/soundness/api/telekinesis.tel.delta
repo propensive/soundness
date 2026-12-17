@@ -81,7 +81,22 @@ jiku 2 language
 
 % 1 1 0 09209421ea6dc7d000fab852e410ab4f
 
-% 1 1 0 1009ab0a9699c5080db5008e1e919897
+% 0 2 0 19b0062fb94d48071391f41d965a0cf7
+
+@ 0 12 0 00f5cc5620a56594145b7111f8226068
++     entry #fetch   oturumun bağlantısı üzerinden bir istek gönderir ve yanıtını döndürür
++         Bir `Tactic[Connect.Error]` gerektirir. Sonuç oturumu ve gövdesini yakalayabilen isteği
++         tutar. `fetch(endpoint, method, headers)` kısa biçimdir ve URL gibi her `Fetchable` uç nokta
++         için kullanılır: `endpoint.fetch()` çağrısının oluşturduğu isteği, yani başlıklar
++         verilmedikçe başlıksız bir `GET` isteğini oluşturur ve onu bu oturum üzerinden gönderir. Uç
++         nokta isteğe yalnızca ana makinesini ve hedefini verir; uç nokta hangi kökeni adlandırırsa
++         adlandırsın, bağlantı oturumun bağlantısıdır.
++     entry #submit   oturumun bağlantısı üzerinden bir uç noktaya bir yük gönderir
++         `submit(endpoint, payload, method, headers)`, `endpoint.submit()(payload)` çağrısının
++         oluşturduğu isteği oluşturur: başka bir metot verilmedikçe bir `POST` isteğidir ve gövdesi
++         ile `Content-Type` başlığı yükün `Postable` örneğinden gelir. Bir `Tactic[Connect.Error]`
++         gerektirir.
++   entry .Connection   bir sunucu işleyicisinin gördüğü haliyle tek bir canlı istek/yanıt alışverişi
 
 @ 0 3 0 0b96cc78725a1947041db3a231c9d743
 +       `Connection#fetch` bunların hepsini bir `Http.Request` için yapar; `Http2.FrameReader` ve

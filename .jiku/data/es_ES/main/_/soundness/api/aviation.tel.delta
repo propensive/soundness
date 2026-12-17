@@ -32,6 +32,8 @@ jiku 2 language
 +   entry .littleEndian   día, mes, año
 +   entry .middleEndian   mes, día, año
 
+% 1 1 0 0368fc0d82c9538a0f61f3582849dd88
+
 @ 0 40 0 11b46222a1df4bc71c48db7fabfee185
 +           Una política con un único método, `#round(year)`, la fecha que se usa cuando
 +           `(Feb - 29)(year)` no existe. Las tres políticas estándar están en `nonexistentLeapDays`,
@@ -188,6 +190,8 @@ jiku 2 language
 % 0 1 0 0ed09de7f83994201166b89b0d3e7362
 
 % 0 1 0 181d977ae2085f00069b9c11f915779b
+
+% 1 1 0 05c388311963996a11e04c2b792d6a82
 
 % 0 1 0 11a1a744f8710327170dbacada1e5c90
 

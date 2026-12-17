@@ -86,7 +86,7 @@ jiku 2 language
 +       sobre esos tipos mediante el ámbito implícito de su prefijo.
 +   entry .Opaques   los tipos opacos `Ipv4`, `MacAddress`, `DnsLabel` y `Port`, con sus extensiones
 
-@ 0 51 0 1cf9892db4095c4c124ae3db4f46340c
+@ 0 64 0 0840b808c93f0ffc0e05f8abb3337dba
 +           El objeto compañero del tipo opaco `Ipv4`, exportado con él al paquete `urticose`.
 +       entry .underlying   declara la representación del tipo opaco, `Int`, para la maquinaria genérica
 +       entry .showable   representa una dirección en notación decimal con puntos, `192.168.0.1`
@@ -108,16 +108,24 @@ jiku 2 language
 +       entry .parse   lee una dirección desde texto en notación decimal con puntos, como hace `.decodable`
 +       entry .Subnet   una red IPv4: una dirección y una longitud de prefijo, como `192.168.0.0/24`
 +         detail
-+             Se crea con `address.subnet(size)` sobre un `Ipv4`, se escribe `subnet"192.168.0.0/24"` o
-+             se decodifica a partir de texto con `as[Ipv4.Subnet]`. Los bits de host por debajo del
-+             prefijo se enmascaran al construirla, así que una subred escrita sin cuidado se corrige en
-+             lugar de malinterpretarse: `subnet"255.123.143.0/12"` se muestra como `255.112.0.0/12`.
++             Se crea con `address.subnet(size)` sobre un `Ipv4` o con `Ipv4.Subnet(address, size)`, se
++             escribe `subnet"192.168.0.0/24"` o se decodifica a partir de texto con `as[Ipv4.Subnet]`.
++             Los bits de host por debajo del prefijo se enmascaran al construirla, así que una subred
++             escrita sin cuidado se corrige en lugar de malinterpretarse: `subnet"255.123.143.0/12"` se
++             muestra como `255.112.0.0/12`.
++
++             El constructor es privado, así que toda subred tiene una longitud de prefijo de 0 a 32 y
++             ningún bit de host. Un `size` escrito como literal se comprueba mientras se compila el
++             código: dentro del intervalo no necesita ninguna `Tactic`, y fuera de él el código no
++             compila. Cualquier otro `size` se comprueba cuando se ejecuta el programa, y necesita una
++             `Tactic[IpAddress.Error]` allí donde se crea la subred.
 +
 +             ```scala
 +             import soundness.*
 +             import strategies.throwUnsafely
 +
 +             subnet"192.168.0.0/24" == ip"192.168.0.0".subnet(24)
++             ip"192.168.0.0".subnet(33)           // does not compile
 +             t"10.0.0.0/8".as[Ipv4.Subnet].show   // t"10.0.0.0/8"
 +             t"10.0.0.0/40".as[Ipv4.Subnet]       // raises IpAddress.Error (Ipv4SubnetPrefixOutOfRange(40))
 +             ```
@@ -134,12 +142,17 @@ jiku 2 language
 +             `/`, `SubnetPrefixNotNumeric`, `Ipv4SubnetPrefixOutOfRange` por encima de 32, y los
 +             motivos propios de la dirección.
 +         entry .parse   lee una subred desde texto, como hace `.decodable`
++         entry .apply   `Ipv4.Subnet(address, size)`: la subred de una longitud de prefijo, tal como la crea `ipv4.subnet(size)`
++         entry .checked   la subred de una longitud de prefijo que se comprueba cuando se ejecuta el programa, y lanza `IpAddress.Error`
++         entry .masked   la subred de una longitud de prefijo que se sabe que está dentro del intervalo, con los bits de host enmascarados
++             Es privado de `urticose`, y es lo que llaman las macros y los analizadores una vez
++             comprobada la longitud.
 +         entry #ipv4   la dirección de red, con sus bits de host enmascarados a cero
 +         entry #size   la longitud del prefijo, 0–32
 +         entry #has   si una dirección pertenece a la subred, como `subnet"10.0.16.0/20".has(ip"10.0.31.255")`
 +     entry .MacAddress   una dirección MAC sobre `Long`; véase `urticose.MacAddress`
 
-@ 0 18 0 10efb093fc7e545913e013ce6a017c56
+@ 0 17 0 1dfbb8e0ae97405b165c97b8bb00f1ad
 +             Un trait sellado con dos miembros de tipo, que `Port over Tcp of 25` fija mediante los
 +             refinamientos `over` y `of` de `prepositional`.
 +         entry #Transport   el protocolo: `Tcp`, `Udp`, `Quic`, …
@@ -154,7 +167,6 @@ jiku 2 language
 +     entry .byte5   el sexto byte de una `MacAddress`
 +     entry .text   el texto de una `DnsLabel`, o una `MacAddress` como seis pares hexadecimales con guiones
 +     entry .long   una `MacAddress` como su `Long` empaquetado
-+     entry .subnet   `ipv4.subnet(size)`: la `Ipv4.Subnet` de una longitud de prefijo, con los bits de host enmascarados
 +     entry .int   una `Ipv4` como su `Int` empaquetado
 +   entry .subnetPrefix   lee un prefijo de subred desde texto y comprueba su intervalo, para los analizadores de subredes
 +   entry .Ipv6   una dirección IPv6; véase `urticose.Ipv6`
@@ -193,10 +205,13 @@ jiku 2 language
 +     entry #lowBits   los cuatro últimos grupos, empaquetados en un `Long`
 +   entry .Ipv6.Subnet   una red IPv6: una dirección y una longitud de prefijo, como `2001:db8::/32`
 
-@ 0 37 0 0883e4fff6d80a5c0a1892f48232947f
-+         Se crea con `address.subnet(size)` sobre un `Ipv6`, se escribe `subnet"2001:db8::/32"` o se
-+         decodifica a partir de texto con `as[Ipv6.Subnet]`. Los bits de host por debajo del prefijo
-+         se enmascaran al construirla.
+@ 0 46 0 04432cb939b80e8c09970fa4f89483ce
++         Se crea con `address.subnet(size)` sobre un `Ipv6` o con `Ipv6.Subnet(address, size)`, se
++         escribe `subnet"2001:db8::/32"` o se decodifica a partir de texto con `as[Ipv6.Subnet]`. Los
++         bits de host por debajo del prefijo se enmascaran al construirla. El constructor es privado,
++         y `size` se comprueba frente al intervalo de 0 a 128 igual que para una `Ipv4.Subnet`: un
++         literal mientras se compila el código, y cualquier otro cuando se ejecuta el programa, lo
++         que necesita una `Tactic[IpAddress.Error]`.
 +
 +         ```scala
 +         import soundness.*
@@ -217,13 +232,20 @@ jiku 2 language
 +         Necesita una `Tactic[IpAddress.Error]`: `SubnetWrongFormat`, `SubnetPrefixNotNumeric`,
 +         `Ipv6SubnetPrefixOutOfRange` por encima de 128, y los motivos propios de la dirección.
 +     entry .parse   lee una subred desde texto, como hace `.decodable`
++     entry .apply   `Ipv6.Subnet(address, size)`: la subred de una longitud de prefijo, tal como la crea `ipv6.subnet(size)`
++     entry .checked   la subred de una longitud de prefijo que se comprueba cuando se ejecuta el programa, y lanza `IpAddress.Error`
++     entry .masked   la subred de una longitud de prefijo que se sabe que está dentro del intervalo, con los bits de host enmascarados
 +     entry #ipv6   la dirección de red, con sus bits de host enmascarados a cero
 +     entry #size   la longitud del prefijo, 0–128
 +     entry #has   si una dirección pertenece a la subred, como `subnet"2001:db8::/32".has(ip"2001:db8::1")`
 +   entry .bytes   los octetos de una `Ipv4 | Ipv6` en orden de red, cuatro o dieciséis, como `Data`
 +       Una única extensión sobre la unión, ya que un given no puede tener como destino una unión, así que
 +       se resuelve para cualquiera de las dos direcciones por separado y para una unión similar a `Host`.
-+   entry .subnet   `ipv6.subnet(size)`: la `Ipv6.Subnet` de una longitud de prefijo; y la macro detrás de `subnet"…"`
++   entry .subnet   `address.subnet(size)`: la subred de una longitud de prefijo; y la macro detrás de `subnet"…"`
++       Una extensión inline sobre un `Ipv4` y sobre un `Ipv6`. Un `size` literal se comprueba
++       mientras se compila el código; cualquier otro necesita una `Tactic[IpAddress.Error]`.
++   entry .ipv4Subnet   la macro detrás de `ipv4.subnet(size)` y `Ipv4.Subnet(address, size)`
++   entry .ipv6Subnet   la macro detrás de `ipv6.subnet(size)` y `Ipv6.Subnet(address, size)`
 +   entry .emailAddress   la macro detrás de `email"…"`
 +   entry .hostname   la macro detrás de `host"…"`
 +   entry .portService   la macro detrás de `tcp"…"` y `udp"…"`: de un número o un nombre de servicio de IANA a un puerto

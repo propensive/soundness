@@ -180,7 +180,7 @@ object internal:
     // `validateLiteral` checks the group, the subtype and the registry; the suffixes and the
     // parameters are checked only by the parser, so a literal it would reject halts here too.
     recover:
-      case error: MediaType.Error => halt(error.message)
+      case error: MediaType.Error => halt(error)
 
     . protect(Media.parse(raw.tt))
 

@@ -1,5 +1,10 @@
 jiku 2 language
 
+@ 0 3 0 08b44d8ab32c3958100ba4721a7f7569
++ Una longitud de prefijo escrita como literal se comprueba en tiempo de compilación, así que
++ `ip"10.0.16.0".subnet(33)` no compila. Una que solo se conoce cuando se ejecuta el programa se
++ comprueba entonces, y `subnet` necesita una `Tactic` para el `IpAddress.Error` que puede lanzar.
+
 @ 0 8 0 133f2aca1f2262791c22688842e08e04
 + row  URL  `url"…"`  `Url`, o `HttpUrl` para HTTP  `Url.Error`
 + row  nombre de host  `host"…"`  `Hostname`  `Hostname.Error`

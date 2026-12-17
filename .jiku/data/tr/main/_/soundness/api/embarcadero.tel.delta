@@ -1,5 +1,18 @@
 jiku 2 language
 
+@ 0 11 0 1bbefe594adadbc60e9812096fd1d74b
++     containerd protobuf kayıtları — `Containerd.Container`, `Containerd.Mount`,
++     `Containerd.Timestamp` ve servis istekleri ile yanıtları — `Containerd` içinde iç içe yer alır; böylece
++     `soundness` şemsiyesinde diğer kütüphanelerin adlarıyla çakışmazlar. Kütüphanenin
++     kendisinin ihtiyaç duyduğu given'lar (`providers.javaBaseProvider`, `alphabets.hexLowerCase`,
++     `formatting.compactJsonFormatting`, `codepages.utf8Codepage`) onun içinde içe aktarılır; böylece
++     bir program yalnızca kendi kodunun kullandıklarını içe aktarır; açılabilirler (`Oci.Image.dataOpenable`,
++     `Workload.openable`) companion nesnelerinde durur ve içe aktarma gerekmeden çözülür;
++     `imagePathOpenable` ise `import soundness.*` ile erişilen üst düzey bir given'dır. Bir
++     containerd çağrısı bir `Monitor`'a (`supervise`'dan) ve `Containerd.Error` için bir taktiğe
++     ihtiyaç duyar ve yaptığı her değişiklik için bir `Containerd.Event` günlüğe yazar; bu yüzden
++     `logging.silentLogging` gibi bir `Containerd.Event is Loggable` kapsamda olmalıdır.
+
 @ 0 10 0 153a61696264da5318f0332d957fc4be
 +         Hata `↯/s.113.1`: _the OCI image archive could not be read because `reason`_. `Image.Handle`'ın
 +         metotları ve açılabilirler tarafından, neyin ters gittiğini söyleyen bir `.Reason` ile
@@ -30,3 +43,88 @@ jiku 2 language
 +         `Tactic[Truncation.Error]` gerektirir; bunları yakalar. Bir dosya sistemi *yolunu* açmak
 +         JVM kaynak kümesindeki `imagePathOpenable`'ın işidir.
 +     entry .Config   bir OCI imaj yapılandırma belgesi: platform, rootfs diff_id zinciri, çalıştırma yapılandırması ve geçmiş
+
+@ 0 9 0 0df4ac7ef1f762c908ff53fdffe6427f
++       Her metot, paylaşılan kanal üzerinde tek bir tekli gRPC çağrısıdır ve `containerd` bileşeninin
++       türlendirilmiş ileti kayıtlarını alışveriş eder: `#version`; containers servisinde `#containers`, `#container`,
++       `#createContainer` ve `#deleteContainer`; `#namespaces`,
++       `#createNamespace` ve `#deleteNamespace`; `#images`, `#image` ve `#deleteImage`;
++       ve konteynerlerin içinde çalışan görevler için `#createTask`, `#startTask`,
++       `#killTask`, `#waitTask`, `#deleteTask`, `#task` ve `#tasks`. Her çağrı bir
++       `Monitor` ve gerekçesi neyin başarısız olduğunu söyleyen `Containerd.Error` için bir taktik
++       gerektirir; daemon'ı değiştiren her çağrı `info` düzeyinde bir `Containerd.Event` günlüğe
++       yazar; bu yüzden bir `Containerd.Event is Loggable` kapsamda olmalıdır.
+
+@ 0 20 0 07b8c0b177d14d0e0506c50c5c1a7fa7
++   entry .apply   bir containerd uç noktasına bağlanır, her çağrıyı bir ad alanına bağlar
++       `Containerd(endpoint, namespace)`, herhangi bir `Connectable` ve `Showable` uç nokta türü
++       üzerinde bir `Http2.Endpoint` ve ad alanı adını alır, varsayılan üst verisi
++       `containerd-namespace: <namespace>` taşıyan bir `Grpc.Channel` açar ve istemciyi döndürür.
++       Bir `Monitor` ve bir `Probate` (`supervise`'dan, bir `probates` given'ı ile) ve
++       `Containerd.Error` için bir taktik gerektirir; bu hata, soket bağlanamazsa `Unreachable`
++       gerekçesiyle bildirilir. Sonuç monitörü yakalar.
++   entry #channel   her çağrının üzerinde yapıldığı, ad alanını varsayılan üst verisinde taşıyan `Grpc.Channel`
++   entry #version   daemon'ın sürümü ve derleme revizyonu, bir `VersionResponse` olarak
++       Bir `Empty` istekle `containerd.services.version.v1.Version` çağrısı.
++   entry #containers   bağlı ad alanındaki konteynerler, isteğe bağlı olarak containerd filtreleriyle daraltılmış
++       `client.containers()` ya da `client.containers(filters)`, containers servisinin `List`
++       çağrısı. Filtreler, `labels."tier"==db` gibi containerd filtre ifadeleridir; boş
++       bir liste her şeyi döndürür.
++   entry #createContainer   bir konteyneri kaydeder ve onu daemon'ın sakladığı hâliyle döndürür
++       containers servisinin `Create` çağrısı. `Container`'ın `spec`'i OCI çalışma zamanı
++       spesifikasyonunu bir `AnyMessage` olarak, olduğu gibi aktarılarak taşır; `runtime`'ı ise
++       çalışma zamanı eklentisini (`io.containerd.runc.v2`) adlandırır. `Containerd.Event.ContainerCreated` günlüğe yazar.
++   entry #container   id'ye göre tek bir konteyner, bir `Container` olarak
++       containers servisinin `Get` çağrısı; daemon'da bulunmayan bir konteyner için sonuç bir
+
+@ 0 1 0 10449cb16c2be4280dce099539ab4b6b
++       `Rejected(Grpc.Status.NotFound, detail)` gerekçeli `Containerd.Error`.
+
+@ 0 1 0 02cf3efbca736efc0620f912b9cc7295
++   entry .Error   bir containerd çağrısı başarısız olduğunda, başarısız olan katman gerekçesi olarak bildirilir
+
+% 1 1 0 0ec92f2e972f14c51e134e81b6c560a8
+
+@ 0 13 0 1bd9ec05452584c10869da658cfd516f
++         Hata `↯/s.113.2`: _the containerd operation failed because `reason`_. İstemcinin tek hatası:
++         `Containerd(…)`, bir `Containerd`'nin her metodu ve bir `Workload` üzerindeki her işlem bunu
++         bildirir, başkasını bildirmez. Bir çağrı, her birinin kendi hatası olan birkaç katmandan
++         geçer; `.Reason` hangisinin başarısız olduğunu söyler ve o katmanın kendi gerekçesini taşır:
++         `Rejected(status, detail)` (1), daemon, sahip olmadığı bir konteynerde olduğu gibi, `Ok`
++         olmayan bir gRPC durumuyla yanıt verdiğinde; `Transport(cause)` (2), bir
++         `Http2.Error.Reason`, HTTP/2 bağlantısı başarısız olduğunda; `Interrupted(cause)` (3), bir
++         `Async.Error.Reason`, çağrı iptal edildiğinde ya da zaman aşımına uğradığında;
++         `Malformed(cause)` (4), bir `Protobuf.Error.Reason`, bir iletinin kodu çözülemediğinde; ve
++         `Unreachable(cause)` (5), bir `Socket.Error.Reason`, daemon'ın soketine bağlanılamadığında.
++     entry #reason   hangi katmanın neden başarısız olduğu
++     entry .Reason   bir containerd çağrısının neden başarısız olduğu: reddedildi, taşıma, kesintiye uğradı, bozuk ya da ulaşılamaz
+
+@ 0 4 0 15de98dea8a7ff6e137f9c9ad19f1797
++   entry .openable   `container.open[Workload](…)`'in arkasındaki given: kapsamdaki `Containerd^` üzerinde bir `Workload.Openable`
++       Companion nesnesindeki bir given; bu yüzden içe aktarma gerekmeden çözülür. Bir `Containerd^` given'ı,
++       bir `Monitor^` ve `Containerd.Error` için bir taktik gerektirir; bunların hepsini yakalar.
++   entry .Grant   iş yüklerine özgü yetkiler: `Launch` (görev başlatılır) ve `Signal` (ona sinyal gönderilebilir)
+
+@ 0 22 0 0bb7a1a416e60c661c8c65ca158d6d72
++         `Workload.openable`'ın sağladığı sınıf; sonuç türü tam olarak belirtilsin diye
++         adlandırılmıştır. Bir `Containerd.Container`'ı (`Self`) bir `Workload` (`Form`) olarak açar,
++         kök dosya sisteminin `Containerd.Mount`'larını bayrak olarak alır (`Operand`) ve bir `Workload.Handle`
++         (`Result`) verir. Bir `Containerd^`, bir `Monitor^` ve bir containerd çağrısının ihtiyaç duyduğu
++         `Containerd.Error` taktiği üzerinde kurulur.
++     entry #Self   `Container`: açılan şey
++     entry #Form   `Workload`: açıldığı biçim
++     entry #Operand   `Mount`: bayraklar kök dosya sisteminin bağlamalarıdır
++     entry #Result   `Workload.Handle`: bloğun aldığı şey
++     entry #open   konteyneri ve görevini oluşturur, `Launch` altında başlatır, bloğu çalıştırır ve her şeyi söker
++         Sıra şöyledir: `createContainer`, bayrakları `rootfs` olarak alan `createTask`,
++         kip `Launch` içeriyorsa `startTask`, blok, ardından — bir `finally` içinde —
++         başlatılmışsa `killTask(9, all = true)` ve `waitTask`, `deleteTask` ve
++         `deleteContainer`. Her söküm adımı `safely` içine sarılır; böylece oradaki bir başarısızlık
++         bloğun sonucunu maskeleyemez.
++   entry #containerId   görevin ait olduğu konteyner
++   entry #id   konteyner içindeki exec id'si; konteynerin ana görevi için boş
++   entry #pid   görevin ana makine pid'i
++   entry #status   ham containerd durum kodu; `#state` onu çözer
++   entry #exitStatus   görev durduğunda çıkış durumu
++   entry #exitedAt   görevin ne zaman çıktığı, bir `Timestamp` olarak
++   entry #state   `ProcessStatus` olarak `#status` kodu; enum'un bilmediği bir kod için `Unknown`

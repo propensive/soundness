@@ -246,9 +246,13 @@ object Tests extends Suite("internet", m"Urticose tests"):
         ip"10.0.16.0".subnet(20).has(ip"10.0.32.0")
       . assert(_ == false)
 
-      test(m"A subnet built with host bits set has its addresses"):
-        Ipv4.Subnet(ip"10.0.16.77", 20).has(ip"10.0.16.1")
-      . assert(_ == true)
+      test(m"A subnet built with host bits set has them cleared"):
+        Ipv4.Subnet(ip"10.0.16.77", 20)
+      . assert(_ == subnet"10.0.16.0/20")
+
+      test(m"An IPv6 subnet built with host bits set has them cleared"):
+        Ipv6.Subnet(ip"2001:db8::1", 32)
+      . assert(_ == subnet"2001:db8::/32")
 
       test(m"The /0 subnet has every IPv4 address"):
         ip"10.0.16.77".subnet(0).has(ip"255.255.255.255")

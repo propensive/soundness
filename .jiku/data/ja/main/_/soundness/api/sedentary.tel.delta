@@ -43,6 +43,24 @@ jiku 2 language
 +         `plan('{ … })` は本体をステージングし、プランのデバイスで実行し、レポートに `Benchmark` を 1 つ含める。ただしランナーが選択しなかった場合は、何もステージングされない。
 +         本体は任意の型のクォート式であり、superlunary の `References` とステージングの `Quotes` がコンテキストにある状態で構築される。
 
+@ 0 6 0 0895fd23eaedd5970a2edbfe28bc1edb
++         エラー `↯/s.10.1`：_unable to run benchmarks because `reason`_。
++         ステージングされた JAR のデバイスへのコピー、計測用 JVM の起動、または JAR の削除に失敗したとき、あるいは計測用 JVM が 0 以外の終了ステータスで終了したときに、`BenchmarkDevice` が発生させる。
++         `Bench`、`Stress`、`Profile` はこれを superlunary の `Rig.Error` に変換し、理由を `Staging` または `Invocation`、その `detail` をこのエラーのメッセージとするので、スイートが目にするのは、何が失敗したかを示す `Rig.Error` である。
+
+@ 0 16 0 18713d844dc1b8e51ed52a2906235c8a
++         `reason` は `Bench.Error.Reason` であり、その番号がエラーコードを完成させる。`Input(detail)`（1）は、ステージングされた入力をファイルに書き込めなかったとき。`Launch(command, detail)`（2）は、`java`、`ssh`、`scp` のいずれかを起動できなかったときで、オペレーティングシステムの示す理由を伴う。`Exit(command, status, output)`（3）は、コマンドが 0 以外のステータスで終了したときで、書き出した内容の末尾を伴う。
++         計測用 JVM の標準エラーは `output` には含まれない。それは継承され、書き出されるそばから現れる。
++   entry #heap   計測用 JVM の固定ヒープサイズ。`-Xmx` 形式のテキストで、`1g` にするなら `Unset`
++   entry #cpus   計測用 JVM が使えるプロセッサー数。すべてを使うなら `Unset`
++   entry #gc   計測用 JVM のコレクター。`-XX:+Use<gc>GC` の形式で、`Serial` にするなら `Unset`
++   entry #Result   ステージングされた呼び出しの結果型：出力そのもの
++   entry #Form   ステージングされた入力と出力が渡される形式：`Text`
++   entry #Target   ステージングが生成するもの：デプロイされた JAR の `Path on Linux`
++   entry #Transport   スプライスされた値を計測用 JVM のためにどうエンコードするか：`Json`
++   entry #apply   ベンチマークに名前と設定を与え、本体に適用する `Bench.Plan` を返す
++       `bench(name, tags*)(target, operationSize, iterations, warmups, confidence, baseline, comparison)`：
+
 @ 0 19 0 0f054be118667cd51130bf071527c4fe
 +       - `name` は `Message`（`m"…"`）で、`tags` は選択のためにベンチマークにラベルを付ける（`n"slow"`。これにはタグのプレーンの `Nominative` を名前でインポートする必要がある：`import soundness.{nominative, taggingNominative}`）。
 +       - `target` は計測時間で、任意の継続時間（`1*Second`、`50*Milli(Second)`）。
@@ -98,3 +116,8 @@ jiku 2 language
 +     entry #record   `#current` 個のワーカーで実行したばかりのウィンドウの結果を記録する
 +         `record(throughput, ok, exhausted)`：ウィンドウのスループット（ナノ秒あたりの操作数）、それが実行可能だったかどうか — 失敗なし、メモリー枯渇なし、スラッシングなし、そして SLO があればその範囲内 — そして、メモリーを使い果たしたかスラッシングしたかどうか（これは単純な掃引の上昇を終わらせる）。
 +         その後、探索は次の `#current` を選ぶか、終了する。
+
+@ 0 4 0 1ed27abdf09f2b9b0530b65750c95143
++       ステージングされた入力は、コマンドラインではなく、JVM の終了時に削除される一時ファイルで JVM に届くので、本体は任意の大きさの値をスプライスできる。
++       `NetworkDevice` はそのファイルを `scp` でホストにコピーし、あとで削除する。
++       macOS には `taskset` に相当するものがないので、そこでは `cpus` の制限は勧告的なものである。

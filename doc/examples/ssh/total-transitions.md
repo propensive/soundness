@@ -15,8 +15,8 @@ frame
       val blob = t"AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl"
       val hosts = KnownHosts(t"elsinore.example.com ssh-ed25519 $blob")
 
-      def verdict(host: Text): KnownHosts.Verdict =
-        hosts.verify(host, 22, t"ssh-ed25519", blob.deserialize[Base64])
+      def verdict(host: Host): KnownHosts.Verdict =
+        hosts.verify(host, Ssh.defaultPort, Ssh.KeyType.Ed25519, blob.deserialize[Base64])
 frame
   label What to do about each
   highlight KnownHosts.Verdict.Unknown  never seen, which is not the same as changed
@@ -26,10 +26,10 @@ frame
       val blob = t"AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl"
       val hosts = KnownHosts(t"elsinore.example.com ssh-ed25519 $blob")
 
-      def verdict(host: Text): KnownHosts.Verdict =
-        hosts.verify(host, 22, t"ssh-ed25519", blob.deserialize[Base64])
+      def verdict(host: Host): KnownHosts.Verdict =
+        hosts.verify(host, Ssh.defaultPort, Ssh.KeyType.Ed25519, blob.deserialize[Base64])
 
-      def advice(host: Text): Text = verdict(host) match
+      def advice(host: Host): Text = verdict(host) match
         case KnownHosts.Verdict.Known   => t"connect"
         case KnownHosts.Verdict.Unknown => t"ask before trusting"
         case KnownHosts.Verdict.Changed => t"refuse: the key has changed"
@@ -42,8 +42,8 @@ run
 ##
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 
-Out.println(advice(t"elsinore.example.com"))
-Out.println(advice(t"dunsinane.example.com"))
+Out.println(advice(host"elsinore.example.com"))
+Out.println(advice(host"dunsinane.example.com"))
 ```
 
 [Host keys](../../soundness/modules/ssh.md#host-keys) says when each verdict is given, and

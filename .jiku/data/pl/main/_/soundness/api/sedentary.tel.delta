@@ -59,6 +59,31 @@ jiku 2 language
 +         wyrażeniem w cytacie dowolnego typu, budowanym z `References` z superlunary i
 +         etapującymi `Quotes` w kontekście.
 
+@ 0 6 0 0895fd23eaedd5970a2edbfe28bc1edb
++         Błąd `↯/s.10.1`: _unable to run benchmarks because `reason`_. Zgłaszany przez
++         `BenchmarkDevice`, gdy nie powiedzie się skopiowanie etapowanego pliku JAR na urządzenie,
++         uruchomienie JVM pomiaru lub usunięcie pliku JAR, albo gdy JVM pomiaru zakończy się
++         niezerowym statusem. `Bench`, `Stress` i `Profile` przekształcają go w `Rig.Error` z
++         superlunary, z przyczyną `Staging` lub `Invocation` i komunikatem tego błędu jako `detail`,
++         więc zestaw widzi `Rig.Error`, który mówi, co się nie powiodło.
+
+@ 0 14 0 010b0449892b157c0f34b5abb3429cb0
++         `reason` to `Bench.Error.Reason`, którego numer dopełnia kod błędu: `Input(detail)` (1),
++         gdy etapowanych danych wejściowych nie dało się zapisać do ich pliku;
++         `Launch(command, detail)` (2), gdy nie dało się uruchomić `java`, `ssh` lub `scp`, wraz z
++         przyczyną podaną przez system operacyjny; oraz `Exit(command, status, output)` (3), gdy
++         polecenie zakończyło się niezerowym statusem, wraz z końcówką tego, co wypisało.
++         Standardowego wyjścia błędów JVM pomiaru nie ma w `output`: jest dziedziczone i pojawia się
++         na bieżąco.
++   entry #heap   stały rozmiar sterty JVM pomiaru jako tekst `-Xmx` lub `Unset` dla `1g`
++   entry #cpus   ilu procesorów może używać JVM pomiaru lub `Unset` dla wszystkich
++   entry #gc   odśmiecacz JVM pomiaru, jak w `-XX:+Use<gc>GC`, lub `Unset` dla `Serial`
++   entry #Result   typ wyniku etapowanego wywołania: same dane wyjściowe
++   entry #Form   postać, w jakiej przesyłane są etapowane dane wejściowe i wyjściowe: `Text`
++   entry #Target   to, co daje etapowanie: `Path on Linux` wdrożonego pliku JAR
++   entry #Transport   jak wstawiane wartości są kodowane dla JVM pomiaru: `Json`
++   entry #apply   nazywa i konfiguruje benchmark, zwracając `Bench.Plan` do zastosowania do ciała
+
 @ 0 16 0 027cdb6e5755e3941d0c2b115ff9a78e
 +       - `target` to czas pomiaru, dowolny czas trwania (`1*Second`, `50*Milli(Second)`);
 +       - `operationSize` to rozmiar jednej operacji, zwykle wielkość taka jak `4096*Byte`,
@@ -146,3 +171,9 @@ jiku 2 language
 +         było wykonalne – bez niepowodzenia, bez wyczerpania pamięci, bez thrashingu i w ramach
 +         SLO, jeśli jest; oraz czy zabrakło mu pamięci lub thrashowało, co kończy wspinaczkę
 +         zwykłego przeglądu. Przeszukiwanie wybiera następnie kolejne `#current` albo się kończy.
+
+@ 0 4 0 1ed27abdf09f2b9b0530b65750c95143
++       Etapowane dane wejściowe trafiają do JVM w pliku tymczasowym, który jest usuwany, gdy JVM
++       kończy działanie, a nie w jej wierszu poleceń, więc ciało może wstawić wartość dowolnej
++       wielkości. `NetworkDevice` kopiuje ten plik na hosta za pomocą `scp`, a potem go usuwa.
++       Limit `cpus` ma charakter doradczy na macOS, który nie ma odpowiednika `taskset`.

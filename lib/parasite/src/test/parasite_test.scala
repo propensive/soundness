@@ -1096,6 +1096,13 @@ object Tests extends Suite("threads", m"Parasite tests"):
           concurrently(2, 8)(i => i + 1).to[List]
       . assert(_ == List(1, 2))
 
+      // `Unset` is `null` at runtime, so a slot which holds it is not a slot left unwritten.
+      test(m"A job may result in Unset"):
+        supervise:
+          def job(i: Int): Optional[Int] = if i%2 == 0 then Unset else i
+          concurrently(6, 2)(job(_)).to[List]
+      . assert(_ == List(Unset, 1, Unset, 3, Unset, 5))
+
       test(m"A failing job surfaces its exception at the join"):
         supervise:
           try

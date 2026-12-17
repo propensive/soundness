@@ -427,7 +427,7 @@ object internal:
           else
             m"a component cannot be empty"
 
-        halt(m"${error.message}: $rule", position)
+        halt(error, m"${error.message}: $rule", position)
 
     . protect(Telp.parse(raw.tt))
 
@@ -454,7 +454,8 @@ object internal:
       given Tactic.Halt[Tel.Error, Tel.Document] = new Tactic.Halt[Tel.Error, Tel.Document]:
         private def fail(telError: Tel.Error): Nothing =
           halt
-            ( m"${telError.bolt.label} the tel\"…\" literal is invalid because ${telError.reason}",
+            ( telError,
+              m"the tel\"…\" literal is invalid because ${telError.reason}",
               errorPosition[origins](telError, source, parts) )
 
         override def record(error: Diagnostics ?=> Tel.Error): Unit = fail(error)
@@ -657,7 +658,8 @@ object internal:
       given Tactic.Halt[Tel.Error, Tel.Document] = new Tactic.Halt[Tel.Error, Tel.Document]:
         private def fail(telError: Tel.Error): Nothing =
           halt
-            ( m"${telError.bolt.label} the tel\"…\" pattern is invalid because ${telError.reason}",
+            ( telError,
+              m"the tel\"…\" pattern is invalid because ${telError.reason}",
               errorPosition[origins](telError, source, parts) )
 
         override def record(error: Diagnostics ?=> Tel.Error): Unit = fail(error)

@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 2 0 0993a22e886cede817779395d8fd88de
++ Wszystko pochodzi z pakietu `soundness`. Języki importuje się po nazwie, a ostatni import pozwala
++ przykładom wypisać wyniki:
+
+% 0 1 0 009d02877e2180e10467193e7cb71082
+
+@ 0 5 0 19998646a8211fa706cdc0cfeb396fa8
++ Każdy język to wartość opakowująca tłumaczenie, nazwana swoim dwuliterowym kodem: `en`, `fr`, `de` i
++ tak dalej, dla każdego języka, który ma taki kod w rejestrze tagów języków IANA. Każdy ma swój
++ `code` i swoją `name` po angielsku. Znajdują się w `languages` i importuje się je po nazwie,
++ ponieważ wiele kodów to słowa używane gdzie indziej: islandzki to `is` i importuje się go pod inną
++ nazwą, `import languages.is as icelandic`.
++
++ Tłumaczenia łączy się za pomocą `|`, a typ zapisuje, co zostało dostarczone:
+
+@ 0 2 0 1b7cef16805ad51f09a647da27e6c21e
+
+@ 0 6 0 007095e9f914ef201c78d697bae51303
++ Język użytkownika zwykle przychodzi w czasie wykonania, z nagłówka HTTP,
++ [zmiennej środowiskowej](environment.md) lub ustawienia. Kod języka jest
++ [dekodowany](decoding.md#decoding-a-value) do `Locale` języków, które program obsługuje,
++ jakiekolwiek one są. Z tagu takiego jak `fr-CA` odczytywany jest tylko język. Kod, który nie nazywa
++ żadnego z nich, jest błędem, `Locale.Error`, który nazywa te obsługiwane, więc to program wybiera,
++ co zobaczy czytelnik posługujący się innym językiem:
+
+% 0 1 0 0e23c97a88a8b77b0507ddf7488d0f4e

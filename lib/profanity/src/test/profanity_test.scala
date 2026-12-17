@@ -153,6 +153,22 @@ object Tests extends Suite("terminal", m"Profanity Tests"):
               Pane.enter('a')
           . check(_.contains(t"GOT:a"))
 
+        // The teardown closes the invocation's stdin under the keyboard pump and waits for
+        // the pump to end; under the launcher that stdin is the session's, not the JVM's.
+        suite(m"Teardown"):
+          test(m"the command exits once the interactive block completes"):
+            Bash.pane():
+              val tool = summon[Enclave.Tool].command
+              // The shell prints the status only when the command has returned; the typed
+              // line shows `$?`, not a digit, so only the shell's output can match.
+              Pane.enter(tool, ' ', t"echo; echo EXIT-$$?")
+              Pane.enter('\r')
+              if !waitFor(t"READY") then panic(m"profanity fixture did not become ready")
+              Pane.enter('a')
+              waitFor(t"GOT:a")
+              waitFor(t"EXIT-0")
+          . check(_ == true)
+
         suite(m"LineEditor"):
           test(m"submits accumulated text on Enter"):
             runFixture(t"line-editor"):

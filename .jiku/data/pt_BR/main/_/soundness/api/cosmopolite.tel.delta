@@ -1,5 +1,63 @@
 jiku 2 language
 
+@ 0 7 0 0896aab95af56251055f0ac433530da2
++     _Cosmopolite_ coloca as traduções de um programa em seu código e o conjunto de idiomas no tipo.
++     Cada idioma — `en`, `fr`, `de` e os demais, importados pelo nome de `languages` — é um valor que
++     eleva uma tradução a um `Polyglot` de um só idioma, as alternativas se combinam com `|`, e o
++     tipo combinado é a interseção dos idiomas fornecidos, de modo que um `Polyglot[Text, en & fr]`
++     tem um texto em inglês e um em francês. Ler um exige um `Locale` de um idioma que ele contém, e
++     um conjunto de traduções sem um idioma exigido é um erro de compilação, e não um fallback em
++     tempo de execução diante do único usuário que escolheu esse idioma.
+
+% 0 1 0 08726bd2ae0e5f3e08574bc0ba5db2f9
+
+@ 0 5 0 1c91e3f68e70302a0d8cc6347487158a
++     Um `Locale` normalmente chega em tempo de execução, de um cabeçalho ou de uma configuração: um
++     código de idioma é decodificado como um `Locale` dos idiomas que o programa suporta, quaisquer
++     que sejam, e um código que não nomeia nenhum deles é um `Locale.Error`.
++     Um `Polyglot` pode conter qualquer tipo, não só texto — um formato de data, uma convenção
++     monetária, uma página inteira.
+
+@ 0 6 0 1833f882d48d54c80e6f38bc533e5427
++     Cada idioma também tem uma ordem de classificação, sua instância de `Collatable`, seguindo o
++     CLDR: o polonês e o espanhol adaptam a collation Unicode (ó depois de o, ñ depois de n),
++     enquanto todos os outros idiomas usam a tabela raiz. O given de nível superior `localeCollation`
++     transforma o `Locale` em escopo na `Collation` que a comparação de textos do gossamer usa; por
++     ser um given de nível superior, ele é importado pelo nome (`import soundness.localeCollation`),
++     junto com `soundness.collationComparable` para ordenar `Text` por uma collation.
+
+% 0 1 0 0ee57cc65a7cec3817e2e6c55500f64a
+
+% 0 1 0 06f964e808b58a5e17c9788e4e53bbff
+
+@ 0 4 0 0bda720f44002ac10261909b85e1a319
++       `Language` é o tipo de cada idioma em `languages`. Cada um tem um `#code` de duas letras, seu
++       `#name` em inglês e um membro de tipo `#Code` que nomeia o tipo que o representa (o tipo de
++       mesmo nome), de modo que `en.Code` é `en`. Aplicar um idioma a um valor cria o `Polyglot` que
++       contém esse valor nesse idioma:
+
+% 4 1 0 0795c472389380100456f365b157a642
+
+@ 0 4 0 0248aa6009171b1409360113b1adc8dd
++       A tradução é uma função de contexto de um `Locale` do idioma, de modo que o código que a
++       calcula — ordenando, formatando — vê a localidade desse idioma, qualquer que seja a localidade
++       de quem chama. Um novo idioma é um objeto que estende `Language(code, name)` com um
++       `type Code` e uma `collation`, ao lado de um tipo de mesmo nome que o representa.
+
+@ 0 1 0 0af65d541813abbf1f587386d6b12a18
+
+@ 0 8 0 0ace32adc6e8cf7410738cb43621504b
++   entry #code   o código ISO 639-1 do idioma, como `t"fr"`
++   entry #name   o nome do idioma em inglês, como `t"French"`
++   entry #Code   o tipo que representa esse idioma, como `fr`
++   entry #collation   como o idioma ordena texto
++   entry #apply   uma tradução nesse idioma, como um `Polyglot` de um só idioma
++       `fr(t"Bonjour")` é um `Polyglot[Text, fr]`. O argumento é avaliado com um `Locale` desse
++       idioma em escopo, de modo que uma tradução que ordena ou formata texto o faz em seu próprio
++       idioma.
+
+% 4 1 0 130ddeb72c3221bc0c176785d1989d8a
+
 @ 0 8 0 1c69c359487849b0188aa714f15fd5a7
 +   entry #values   as traduções, indexadas por `Language`
 +   entry #|   combina as traduções de dois polyglots
@@ -9,3 +67,98 @@ jiku 2 language
 +   entry #apply   o valor no idioma do `Locale` em escopo
 +       Precisa de um `Locale[L]` para o tipo de idioma `L` do polyglot; como essa localidade
 +       nomeia um dos idiomas que o valor contém, a leitura não pode falhar.
+
+% 4 1 0 01d6111f70db3f271c9ad03488ee442b
+
+% 0 1 0 16d5a7f9c2a93bf01f241476e93c03c4
+
+@ 0 18 0 006181bf6ccade731e48a8514e41acfa
++   entry .encodable   escreve uma localidade como o código de seu idioma, como `t"fr"`
++   entry .inspectable   uma renderização de depuração de uma localidade, como `Locale(fr)`
++       A forma de construtor, para que não seja confundida com o código simples que `.encodable`
++       escreve.
++   entry .decodable   lê uma localidade de qualquer conjunto de idiomas a partir de um código de idioma
++       Decodifica como um `Locale` de quaisquer idiomas, cada um escrito como um tipo de `languages`,
++       ou como qualquer tipo que tenha ao seu lado um idioma de mesmo nome; os idiomas são
++       encontrados a partir do tipo quando o código é compilado. O texto é lido em qualquer caixa e
++       ignorando qualquer subtag de região, de modo que `t"FR"`, `t"fr-CA"` e `t"fr_CA"` são todos
++       francês. Um código que não é nenhum dos idiomas lança um `Locale.Error`, de modo que a
++       decodificação precisa de uma `Tactic` para ele.
++   entry .decoder   o decodificador para um primeiro idioma e uma lista de outros
++       O que `.decodable` cria, a partir dos idiomas que encontra no tipo. Um código que não é nenhum
++       deles é lançado como um `Locale.Error`, e então é lido como o primeiro.
++   entry .Error   o texto nomeia um idioma que não é nenhum dos suportados
++       Lançado quando um `Locale` é decodificado a partir de um código de idioma que não é nenhum dos
++       idiomas de seu tipo. Sua mensagem nomeia o código e os códigos que são suportados.
++     entry #code   o código de idioma que foi lido
++     entry #supported   os códigos dos idiomas que a localidade pode ter
++   entry #language   o idioma que essa localidade fala
+
+@ 0 5 0 1e60748e7ac79a17050297587dab66de
++       `pl is Collatable` fornece a `Collation` pela qual o texto em polonês é ordenado; o sujeito é
++       o tipo que representa o idioma. As instâncias ficam em `languages`, de modo que estão no
++       escopo implícito: o polonês e o espanhol têm as suas próprias, e todos os outros idiomas têm a
++       da collation raiz. Um idioma é criado com sua instância, e `localeCollation` fornece a
++       collation do idioma do `Locale` em escopo.
+
+@ 0 2 0 031fffee4730c1831b7ee7aacdf748e4
++   entry .apply   a ordem de classificação de um idioma, a partir de uma collation
++   entry .root   a ordem de classificação da collation raiz, para um idioma que não tem a sua própria
+
+@ 0 1 0 0dc3dc28c18259190fa16e67273b9afe
++ entry .languages   todos os idiomas que têm um código de duas letras, cada um um valor e um tipo
+
+@ 0 5 0 1708de7b1280edff0287c2891b79e65d
++       Os 184 idiomas que têm um código de duas letras no registro de subtags de idioma da IANA, a
++       partir do qual são formadas as tags de idioma da BCP 47; um código que o registro marca como
++       obsoleto é deixado de fora. Cada um é um valor, uma `Language` com seu `code` e seu `name` em
++       inglês, e um tipo de mesmo nome que representa o idioma no tipo de um `Polyglot` ou de um
++       `Locale`.
+
+@ 0 3 0 1a98e0823f63a42715258ce985de9569
++       Um idioma é importado pelo nome. Muitos dos códigos são palavras usadas em outros lugares —
++       `is`, `as`, `to`, `or` —, de modo que `import languages.*` as ocultaria, e um idioma assim é
++       importado com outro nome:
+
+% 0 4 0 0c767b4667f02d26166ff01270d7e98e
+
+% 0 2 0 1550c938eab3213c15574c1b15a9016e
+
+@ 0 24 0 0c731661f5d5aade08099898201e708e
++       cy.name   // t"Welsh"
++       ```
++   refer cosmopolite.Language
++   entry .collatable   a collation Unicode raiz, para um idioma sem ordem de classificação própria
++   entry .esCollatable   a collation espanhola: a do CLDR, com ñ como letra entre n e o
++   entry .plCollatable   a collation polonesa: a do CLDR, com nove letras acentuadas ordenadas depois de suas bases
++   entry .en   o inglês, o idioma de código `en`, e o tipo que o representa
++       O inglês é ordenado pela collation Unicode raiz, que mantém as letras acentuadas junto com
++       suas bases (`cafe < café < caff`, `año < anzuelo`).
++   entry .fr   o francês, o idioma de código `fr`, e o tipo que o representa
++       O francês é ordenado pela collation Unicode raiz com acentos secundários para a frente
++       (`cote < coté < côte < côté`), como faz o `fr` do CLDR; os acentos para trás do francês
++       tradicional, hoje canadense, não são usados.
++   entry .de   o alemão, o idioma de código `de`, e o tipo que o representa
++       O alemão é ordenado pela collation Unicode raiz, na qual as letras com trema diferem de suas
++       bases apenas no nível secundário (`ab < äb`, `äa < ab`), como faz o alemão padrão do CLDR; a
++       ordem de lista telefônica da DIN não é fornecida.
++   entry .es   o espanhol, o idioma de código `es`, e o tipo que o representa
++       O espanhol ordena ñ como uma letra própria entre n e o, de modo que `ano < anzuelo < año`, com
++       Ñ como variante terciária (de caixa) de ñ.
++   entry .pl   o polonês, o idioma de código `pl`, e o tipo que o representa
++       O polonês ordena suas nove letras acentuadas — ą ć ę ł ń ó ś ź ż — como letras próprias, cada
++       uma depois de sua base, com ż depois de ź (`z < ź < ż`) e cada maiúscula como variante
++       terciária de sua minúscula.
+
+% 1 1 0 17275211919cd18600ac2d153b51bd1d
+
+@ 0 7 0 0bf4c95fa82edee61d19d8ae278c2075
++ entry .localeCollation   a `Collation` do idioma do `Locale` em escopo, para ordenar e comparar texto
++     Um given de nível superior, que precisa de um `Locale[L]`: ele fornece a `Collation` do idioma
++     que a localidade contém, qualquer que seja ele entre os seus idiomas, que é a que a ordenação de
++     textos do gossamer usa, de modo que `sort`, `<` e `minimum` sobre `Text` seguem o idioma da
++     localidade. Ele fica no nível do pacote porque nenhum dos objetos companheiros pode contê-lo —
++     `Collation` pertence ao gossamer, os idiomas ao cosmopolite —, então deve ser importado pelo
++     nome, `import soundness.localeCollation`, junto com `soundness.collationComparable`.
+
+% 1 1 0 11a1f079913fba4a09109b1a551dcd6f

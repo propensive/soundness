@@ -10,17 +10,14 @@ feature experimental.captureChecking
 frame
   label A response whose body would be read from a closed connection
   errors show
-  highlight session.fetch(request)
+  highlight session.fetch(url"https://example.com/")
   code
       import soundness.httpUrlSessional
       import httpBackends.javaNetHttp, socketBackends.javaBaseSockets, internetAccess.online
       import logging.silentLogging, strategies.throwUnsafely
 
-      val request = Http.Request(Http.Get, 1.1, t"example.com".as[Host], t"/", Nil,
-          Stream.Source[Data](Http.emptyBody()))
-
       def page() = url"https://example.com".session: session ?=>
-        session.fetch(request)
+        session.fetch(url"https://example.com/")
 frame
   label What is wanted from it, taken inside the session
   highlight .status
@@ -29,11 +26,8 @@ frame
       import httpBackends.javaNetHttp, socketBackends.javaBaseSockets, internetAccess.online
       import logging.silentLogging, strategies.throwUnsafely
 
-      val request = Http.Request(Http.Get, 1.1, t"example.com".as[Host], t"/", Nil,
-          Stream.Source[Data](Http.emptyBody()))
-
       def page() = url"https://example.com".session: session ?=>
-        session.fetch(request).status
+        session.fetch(url"https://example.com/").status
 ##
 ```
 

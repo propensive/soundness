@@ -64,3 +64,37 @@ jiku 2 language
 +       jedynie zgłasza przerwanie i nigdy nie przerywa działania. Typ znajduje się w zephyrine, obok
 +       `Stream` i `Stream.Source`; ten eksport sprawia, że `import turbulence.*` wystarcza modułom, które go
 +       nazywają.
+
+@ 0 21 0 12c0f60f3026ab3001916f2ebad53016
++   entry #termcap   co potrafi przedstawić terminal po drugiej stronie
++   entry #out   standardowe wyjście, jako `PrintStream`
++   entry #err   standardowe wyjście błędów, jako `PrintStream`
++   entry #in   standardowe wejście, jako `InputStream`
++   entry #ready   czy z `in` można odczytać znak bez blokowania
++       Sprawdza wspólny czytnik znaków nad `in`, więc liczą się znaki już buforowane w jego
++       dekoderze, które sprawdzenie `available()` na surowym strumieniu by pominęło.
++   entry #readChar   odczytuje jeden znak ze wspólnego czytnika lub `-1` na końcu wejścia
++       Odpowiednik `#ready` dla konsumentów czytających po jednym znaku, takich jak terminal.
++       Czytnik jest wspólny z przeciążeniem `read(array: Array[Char])`.
++   entry #readLine   odczytuje jeden wiersz ze wspólnego czytnika, bez znaku końca wiersza, lub `Unset` na końcu wejścia
++       Nie czyta dalej niż do znaku końca wiersza, więc to, co następuje, czeka na kolejny odczyt,
++       wiersza lub znaku. Znak powrotu karetki przed znakiem wysuwu wiersza nie należy do wiersza, a
++       ostatni wiersz bez znaku końca wiersza nadal jest wierszem. Wejście zamknięte w trakcie
++       odczytu jest zakończone.
++   entry #write   zapisuje bajty na standardowe wyjście
++   entry #print   zapisuje tekst na standardowe wyjście, jak `out.print`
++   entry #writeErr   zapisuje bajty na standardowe wyjście błędów
++   entry #printErr   zapisuje tekst na standardowe wyjście błędów
++   entry #read   wypełnia tablicę bajtów z `in` lub tablicę znaków ze wspólnego czytnika, zwracając liczbę
++   entry #platform   czy są to własne `System.out`, `System.in` i `System.err` JVM
+
+@ 0 4 0 1bf1d783a3dbf126021e66a992f65054
++       `In.read(array)` wypełnia tablicę bajtów z `in` danego `Stdio` i zwraca liczbę odczytanych
++       bajtów (lub `-1` na końcu wejścia), a `In.close()` je zamyka. `In.readLine()` to następny
++       wiersz, bez znaku końca wiersza, lub `Unset` na końcu wejścia. Odczyt na poziomie znaków
++       odbywa się przez `Stdio#readChar` i `Stdio#ready`.
+
+% 0 1 0 0783888388c6ae4e0748e4fcd3ccc05f
+
+@ 0 1 0 07a7cacaee6cba4f0eff25b51688e713
++   entry .readLine   następny wiersz standardowego wejścia, bez znaku końca wiersza, lub `Unset` na końcu

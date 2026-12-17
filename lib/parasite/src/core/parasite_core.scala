@@ -337,7 +337,11 @@ def concurrently[result: ClassTag](count: Int, parallelism: Int)
   // through the stdlib bridge because a `Task` join inside an `each` lambda trips the compiler.
   tasks.stdlib.foreach: (task: Task[Unit]) => task.join()
 
-  Array.tabulate(count)(output.get(_).nn)
+  // Every slot has been written by now: a worker which failed would have failed its join above.
+  // A slot is read as it is, and not with `nn`, since a result may itself be `null` at runtime,
+  // as an `Unset` is, when the jobs give an `Optional`.
+  Array.tabulate(count): i =>
+    Universal.cast[result](output.get(i))
 
 
 def retry[value](evaluate: (surrender: () => Nothing, persevere: () => Nothing) ?=> value)

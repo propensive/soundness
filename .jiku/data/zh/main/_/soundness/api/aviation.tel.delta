@@ -22,6 +22,8 @@ jiku 2 language
 +   entry .littleEndian   日、月、年
 +   entry .middleEndian   月、日、年
 
+% 1 1 0 0368fc0d82c9538a0f61f3582849dd88
+
 @ 0 40 0 11b46222a1df4bc71c48db7fabfee185
 +           一个只有一个方法 `#round(year)` 的方针，给出 `(Feb - 29)(year)` 不存在时使用的日期。
 +           三个标准方针位于 `nonexistentLeapDays` 中，没有默认值。
@@ -134,6 +136,8 @@ jiku 2 language
 % 0 1 0 0ed09de7f83994201166b89b0d3e7362
 
 % 0 1 0 181d977ae2085f00069b9c11f915779b
+
+% 1 1 0 05c388311963996a11e04c2b792d6a82
 
 % 0 1 0 11a1a744f8710327170dbacada1e5c90
 

@@ -34,29 +34,49 @@ package cosmopolite
 
 import anticipation.*
 import beneficence.*
+import contingency.*
 import distillate.*
+import fulminate.*
 import gossamer.*
 import prepositional.*
+import rudiments.*
 import spectacular.*
+import vacuous.*
 
 object Locale:
+  // The text named a language which is not one of those a `Locale` was to be decoded as.
+  case class Error(code: Text, supported: List[Text])(using Diagnostics)
+  extends fulminate.Error(45, 1, 0)
+    ( m"the language $code is not one of the supported languages: ${supported.join(t", ")}" )
+
   given encodable: [language] => Locale[language] is Encodable in Text = _.language.code
 
-  // The wire form of a `Locale` is a bare language code, which says nothing about the type it
-  // came from, so the debug rendering wraps it in the constructor which produces it.
   given inspectable: [language, locale <: Locale[language]] => locale is Inspectable =
     locale => ("Locale("+locale.language.code.s+")").tt
 
-  // Only the primary language subtag is read, in any case: `FR`, `fr-CA` and `fr_CA` are French.
-  given decodable: Locale[en & pl & fr & de & es] is Decodable in Text = text =>
-    text.s.toLowerCase(java.util.Locale.ROOT).nn.replaceAll("[-_].*", "").nn.tt match
-      case t"pl" => Locale(pl)
-      case t"fr" => Locale(fr)
-      case t"de" => Locale(de)
-      case t"es" => Locale(es)
-      case _     => Locale(en)
+  // A locale of any set of languages, each written as a type in `languages`, or as one which
+  // has a value of the same name beside it. The languages are found from the type as the code
+  // compiles.
+  inline given decodable: [languages] => (tactic: Tactic[Error])
+  =>  ( (Locale[languages] is Decodable in Text)^{tactic} ) =
 
-// The language must be one of those the type names: `Code >: language` holds for `fr` in a
-// `Locale[en & fr]`, and not for `de`, so `Locale(de)` cannot stand where a `Locale[en & fr]`
-// is needed.
+    ${cosmopolite.internal.decodable[languages]('tactic)}
+
+  // The decoder for a list of languages: the text is a BCP 47 language tag, of which only the
+  // language is read, in any case. A language which is not in the list is an error, and is
+  // then read as the first.
+  def decoder[languages]
+    ( first: Language { type Code >: languages }, more: List[Language { type Code >: languages }] )
+    ( using tactic: Tactic[Error] )
+  :   (Locale[languages] is Decodable in Text)^{tactic} =
+
+    text =>
+      val code = text.s.toLowerCase(java.util.Locale.ROOT).nn.replaceAll("[-_].*", "").nn.tt
+      val supported = first :: more
+
+      def unsupported: Locale[languages] =
+        raise(Error(code, supported.map(_.code))) yet Locale(first)
+
+      supported.find(_.code == code).lay(unsupported)(Locale(_))
+
 case class Locale[-language](language: Language { type Code >: language }) extends Findable

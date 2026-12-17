@@ -295,13 +295,14 @@ extends Interactivity[Terminal.Event], caps.ExclusiveCapability, caps.Stateful:
 
     . protect:
         daemon:
-          // The teardown in `interactive` closes stdin under the pump; the blocked read
-          // then surfaces as an `IOException`, which is the normal end of the session's
-          // input, not a failure — so it must not escalate (a plain `Throwable` bypasses
-          // the containment, which traps only typed `Error`s, and would reach the
-          // uncaught handler and print a stack trace over the restored terminal). The
-          // spool is stopped however the pump ends — exception, stdin EOF or decode
-          // error — so the session consuming the events always sees the input end.
+          // The teardown in `interactive` closes stdin under the pump. A stream which ends
+          // its blocked read on the close, as an Ethereal invocation's does, gives the end
+          // of input; the platform's surfaces as an `IOException`, which is the normal end
+          // of the session's input, not a failure — so it must not escalate (a plain
+          // `Throwable` bypasses the containment, which traps only typed `Error`s, and
+          // would reach the uncaught handler and print a stack trace over the restored
+          // terminal). The spool is stopped however the pump ends — exception, stdin EOF or
+          // decode error — so the session consuming the events always sees the input end.
           try
             Universal.cast[Keyboard.Standard](keyboard0).process(chars).each:
               case resize@Terminal.Info.WindowSize(rows2, columns2) =>

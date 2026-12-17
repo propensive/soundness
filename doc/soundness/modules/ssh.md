@@ -47,8 +47,8 @@ val key = t"AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
 ```scala fuel
 run
 ##
-Out.println(hosts.verify(t"github.com", 22, t"ssh-ed25519", key).inspect)
-Out.println(hosts.verify(t"gitlab.com", 22, t"ssh-ed25519", key).inspect)
+Out.println(hosts.verify(host"github.com", Ssh.defaultPort, Ssh.KeyType.Ed25519, key).inspect)
+Out.println(hosts.verify(host"gitlab.com", Ssh.defaultPort, Ssh.KeyType.Ed25519, key).inspect)
 ```
 
 ```tabular
@@ -116,7 +116,7 @@ import internetAccess.online, socketBackends.javaBaseSockets, logging.silentLogg
 given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
 
 Endpoint(t"github.com", Port[Tcp](22)).duplex: duplex =>
-  val transport = Ssh.Transport(duplex, t"github.com", 22)
+  val transport = Ssh.Transport(duplex, host"github.com", Ssh.defaultPort)
   transport.connect()
   transport.service(t"ssh-userauth")
   val negotiated = transport.negotiated
@@ -141,7 +141,7 @@ import internetAccess.online, socketBackends.javaBaseSockets, logging.silentLogg
 given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
 
 val key = keyText.read[PrivateKey[Ed25519] in Pem]
-val endpoint = Ssh.Endpoint(t"example.com", 22, t"hamlet", List(Ssh.Signer(key)))
+val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, t"hamlet", List(Ssh.Signer(key)))
 
 endpoint.session: ssh ?=>
   val result = ssh.exec(t"uname -a")
@@ -162,7 +162,7 @@ import internetAccess.online, socketBackends.javaBaseSockets, logging.silentLogg
 given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
 
 val branch = t"feature/one two"
-val endpoint = Ssh.Endpoint(t"example.com", 22, t"hamlet", Nil)
+val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, t"hamlet", Nil)
 
 endpoint.session: ssh ?=>
   ssh.exec(sh"git log -1 --format=%s $branch").stdout.read[Text]
@@ -207,7 +207,7 @@ val key = keyText.read[PrivateKey[Ed25519] in Pem]
 val agent = Ssh.Agent(t"/tmp/ssh-agent.sock")
 
 Endpoint(t"github.com", Port[Tcp](22)).duplex: duplex =>
-  val transport = Ssh.Transport(duplex, t"github.com", 22)
+  val transport = Ssh.Transport(duplex, host"github.com", Ssh.defaultPort)
   transport.connect()
   transport.authenticate(t"git", Ssh.Signer(key) :: agent.identities())
 ```

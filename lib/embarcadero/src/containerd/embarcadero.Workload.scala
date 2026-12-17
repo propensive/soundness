@@ -50,10 +50,8 @@ import Containerd.{Container, Mount, ProcessStatus, Timestamp, WaitResponse}
 object Workload:
   // Anchored here so `container.open[Workload](...)` resolves with no import.
   given openable: (containerd: Containerd^, monitor: Monitor^)
-  =>  ( grpcTactic: Tactic[Grpc.Error], http2Tactic: Tactic[Http2.Error],
-        asyncTactic: Tactic[Async.Error], protobufTactic: Tactic[Protobuf.Error] )
-  =>  ( Openable^{containerd, monitor, grpcTactic, http2Tactic, asyncTactic,
-        protobufTactic} ) =
+  =>  ( tactic: Tactic[Containerd.Error] )
+  =>  ( Openable^{containerd, monitor, tactic} ) =
     Openable()
 
   // WorkloadGrant/WorkloadHandle/WorkloadOpenable → Workload.Grant/Handle/Openable
@@ -71,7 +69,7 @@ object Workload:
     extension (handle: (Workload.Handle & Granting[aperture.Grant.Read])^)
       def state()
       ( using Monitor^ )
-      ( using Tactic[Grpc.Error], Tactic[Http2.Error], Tactic[Async.Error], Tactic[Protobuf.Error] )
+      ( using Tactic[Containerd.Error] )
       :   ProcessStatus =
 
         handle.containerd.task(handle.containerId).state
@@ -80,7 +78,7 @@ object Workload:
       // `await`, not `wait`: the latter would clash with `Object#wait`.
       def await()
       ( using Monitor^ )
-      ( using Tactic[Grpc.Error], Tactic[Http2.Error], Tactic[Async.Error], Tactic[Protobuf.Error] )
+      ( using Tactic[Containerd.Error] )
       :   WaitResponse =
 
         handle.containerd.waitTask(handle.containerId)
@@ -88,7 +86,7 @@ object Workload:
     extension (handle: (Workload.Handle & Granting[Grant.Signal])^)
       def kill(signal: Int, all: Boolean = false)
       ( using Monitor^ )
-      ( using Tactic[Grpc.Error], Tactic[Http2.Error], Tactic[Async.Error], Tactic[Protobuf.Error] )
+      ( using Tactic[Containerd.Error] )
       :   Unit =
 
         handle.containerd.killTask(handle.containerId, signal, all = all)
@@ -106,12 +104,7 @@ object Workload:
   // anonymous subclass freshens the capability field types in the inferred `Result` member,
   // which then fails to conform to the declared refinement.
   class Openable
-    ( using containerd:    Containerd^,
-            monitor:       Monitor^,
-            grpcError:     Tactic[Grpc.Error],
-            http2Error:    Tactic[Http2.Error],
-            asyncError:    Tactic[Async.Error],
-            protobufError: Tactic[Protobuf.Error] )
+    ( using containerd: Containerd^, monitor: Monitor^, tactic: Tactic[Containerd.Error] )
   extends aperture.Openable:
 
     type Self = Container

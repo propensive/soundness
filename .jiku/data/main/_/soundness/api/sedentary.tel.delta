@@ -12,6 +12,22 @@ jiku 2 release
 +           `baseline` is looked for among the first axis's values, and then the second's, if it
 +           is of their type; one which is of neither axis's value type does not compile.
 
+@ 0 5 0 0a313933cb25f88000bf8db55e1f2ce9
++         Error `↯/s.10.1`: _unable to run benchmarks because `reason`_. Raised by a
++         `BenchmarkDevice` when copying the staged JAR to the device, launching the measurement
++         JVM, or removing the JAR fails, or when the measurement JVM exits with a nonzero status.
++         `Bench`, `Stress` and `Profile` convert it to superlunary's `Rig.Error`, with the reason
++         `Staging` or `Invocation` and this error's message as its `detail`, so a suite sees a
++         `Rig.Error` which says what failed.
+
+@ 0 3 0 08f0d82c856bef281aff531a652f85ec
++         The `reason` is a `Bench.Error.Reason`, whose number completes the error code:
++         `Input(detail)` (1), when the staged input could not be written to its file;
++         `Launch(command, detail)` (2), when `java`, `ssh` or `scp` could not be started, with
++         the operating system's reason; and `Exit(command, status, output)` (3), when it exited
++         with a nonzero status, with the end of what it wrote. The measurement JVM's standard
++         error is not in `output`: it is inherited, and appears as it is written.
+
 @ 0 1 0 0395125a0a055cc90eefc95ac3cd0d1b
 +         axis, and `comparison` how the comparison is made, a probably `Baseline`. The plan is
 +         typed by the baseline's type, `Bench.Plan[anchor]`, or is a `Bench.Plan[Nothing]`
@@ -89,3 +105,9 @@ jiku 2 release
 +         nanosecond; whether it was feasible — no failure, no memory exhaustion, no thrashing,
 +         and within the SLO if there is one; and whether it ran out of memory or thrashed, which
 +         ends a plain sweep's ascent. The search then chooses the next `#current`, or finishes.
+
+@ 0 4 0 16d9d7f28344f7cb1f35fe9d0982c6f1
++       The staged input reaches the JVM in a temporary file, which is deleted when the JVM
++       exits, and not on its command line, so a body may splice in a value of any size. A
++       `NetworkDevice` copies that file to the host with `scp` and removes it afterwards. A
++       `cpus` limit is advisory on macOS, which has no equivalent of `taskset`.

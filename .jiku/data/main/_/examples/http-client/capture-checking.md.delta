@@ -1,9 +1,16 @@
 jiku 2 release
 
-@ 7 1 0 0ae3b759642dc9bf1c127c4aee38cd93
-+           Stream.Source[Data](Http.emptyBody()))
+@ 0 1 0 17c0bee9b74155fc06df9326c7112eb5
++   highlight session.fetch(url"https://example.com/")
+
+@ 6 3 0 07facffcec158de91ed8862f935396ad
+
+@ 0 1 0 09b85a125b609dc700face4a2c9b5edc
++         session.fetch(url"https://example.com/")
 
 @ 0 1 0 022182b10b3137ff04979153c9c29e7a
 
-@ 7 1 0 04a8b579795475f30750209404672a65
-+           Stream.Source[Data](Http.emptyBody()))
+@ 6 3 0 07d6d5d95c59c25f1d74e626aede68cf
+
+@ 0 1 0 0825fc5f37d8fda30b47b0846c4512fe
++         session.fetch(url"https://example.com/").status

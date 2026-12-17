@@ -209,6 +209,10 @@ object DetectionTests extends Suite("mime-detection", m"Gesticulate detection te
       . assert(_ == t"accepted")
 
     suite(m"Compile errors"):
+      test(m"a literal which the parser rejects is reported with its code"):
+        demilitarize(media"text/plain;").map(_.message)
+      . assert(_.exists(_.startsWith("↯/s.81.1.2 ")))
+
       test(m"a media type with no detector in scope does not compile"):
         demilitarize:
           Cursor(Iterator(t"abc".in[Data])) match

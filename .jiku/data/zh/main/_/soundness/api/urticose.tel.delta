@@ -71,7 +71,7 @@ jiku 2 language
 +       这些类型被导出到 `urticose` 包，它们的页面就在那里；在此声明的扩展方法通过其前缀的隐式作用域在这些类型上解析。
 +   entry .Opaques   不透明类型 `Ipv4`、`MacAddress`、`DnsLabel` 和 `Port`，及其扩展方法
 
-@ 0 51 0 1cf9892db4095c4c124ae3db4f46340c
+@ 0 64 0 0840b808c93f0ffc0e05f8abb3337dba
 +           不透明类型 `Ipv4` 的伴生对象，与它一起导出到 `urticose` 包。
 +       entry .underlying   为泛型机制声明该不透明类型的表示 `Int`
 +       entry .showable   以点分四段形式渲染地址，`192.168.0.1`
@@ -93,16 +93,20 @@ jiku 2 language
 +       entry .parse   从点分四段文本读取地址，与 `.decodable` 相同
 +       entry .Subnet   IPv4 网络：一个地址和一个前缀长度，如 `192.168.0.0/24`
 +         detail
-+             通过对 `Ipv4` 调用 `address.subnet(size)` 构造，
-+             写作 `subnet"192.168.0.0/24"`，或用 `as[Ipv4.Subnet]` 从文本解码。
-+             前缀以下的主机位在构造时被屏蔽掉，因此随手写出的子网会被纠正，
-+             而不会被误解：`subnet"255.123.143.0/12"` 显示为 `255.112.0.0/12`。
++             通过对 `Ipv4` 调用 `address.subnet(size)` 或用 `Ipv4.Subnet(address, size)` 构造，写作
++             `subnet"192.168.0.0/24"`，或用 `as[Ipv4.Subnet]` 从文本解码。
++             前缀以下的主机位在构造时被屏蔽掉，因此随手写出的子网会被纠正，而不会被误解：`subnet"255.123.143.0/12"` 显示为 `255.112.0.0/12`。
++
++             构造器是私有的，因此每个子网的前缀长度都在 0 到 32 之间，且没有主机位。写成字面量的 `size`
++             在代码编译时检查：在范围内时不需要 `Tactic`，超出范围时代码无法编译。其他任何 `size`
++             都在程序运行时检查，并且在构造子网的地方需要一个 `Tactic[IpAddress.Error]`。
 +
 +             ```scala
 +             import soundness.*
 +             import strategies.throwUnsafely
 +
 +             subnet"192.168.0.0/24" == ip"192.168.0.0".subnet(24)
++             ip"192.168.0.0".subnet(33)           // does not compile
 +             t"10.0.0.0/8".as[Ipv4.Subnet].show   // t"10.0.0.0/8"
 +             t"10.0.0.0/40".as[Ipv4.Subnet]       // raises IpAddress.Error (Ipv4SubnetPrefixOutOfRange(40))
 +             ```
@@ -119,12 +123,16 @@ jiku 2 language
 +             时为 `SubnetWrongFormat`，还有 `SubnetPrefixNotNumeric`、
 +             超过 32 时的 `Ipv4SubnetPrefixOutOfRange`，以及地址自身的各种原因。
 +         entry .parse   从文本读取子网，与 `.decodable` 相同
++         entry .apply   `Ipv4.Subnet(address, size)`：给定前缀长度的子网，与 `ipv4.subnet(size)` 构造的相同
++         entry .checked   给定前缀长度的子网，该长度在程序运行时检查，抛出 `IpAddress.Error`
++         entry .masked   给定前缀长度的子网，该长度已知在范围内，主机位被掩码
++             它对 `urticose` 私有，宏和解析器在检查过长度之后调用的就是它。
 +         entry #ipv4   网络地址，其主机位被掩码为零
 +         entry #size   前缀长度，0–32
 +         entry #has   地址是否落在该子网内，例如 `subnet"10.0.16.0/20".has(ip"10.0.31.255")`
 +     entry .MacAddress   基于 `Long` 的 MAC 地址；参见 `urticose.MacAddress`
 
-@ 0 18 0 10efb093fc7e545913e013ce6a017c56
+@ 0 17 0 1dfbb8e0ae97405b165c97b8bb00f1ad
 +             一个带有两个类型成员的密封特质，`Port over Tcp of 25`
 +             通过 `prepositional` 的 `over` 和 `of` 细化来设置它们。
 +         entry #Transport   协议：`Tcp`、`Udp`、`Quic` 等
@@ -139,7 +147,6 @@ jiku 2 language
 +     entry .byte5   `MacAddress` 的第六个字节
 +     entry .text   `DnsLabel` 的文本，或以六对短横线分隔的十六进制数表示的 `MacAddress`
 +     entry .long   以打包的 `Long` 表示的 `MacAddress`
-+     entry .subnet   `ipv4.subnet(size)`：给定前缀长度的 `Ipv4.Subnet`，主机位被掩码
 +     entry .int   以打包的 `Int` 表示的 `Ipv4`
 +   entry .subnetPrefix   从文本读取子网前缀并检查其范围，供子网解析器使用
 +   entry .Ipv6   IPv6 地址；参见 `urticose.Ipv6`
@@ -178,10 +185,12 @@ jiku 2 language
 +     entry #lowBits   打包为一个 `Long` 的后四个组
 +   entry .Ipv6.Subnet   IPv6 网络：一个地址和一个前缀长度，如 `2001:db8::/32`
 
-@ 0 37 0 0883e4fff6d80a5c0a1892f48232947f
-+         通过对 `Ipv6` 调用 `address.subnet(size)` 构造，
-+         写作 `subnet"2001:db8::/32"`，或用 `as[Ipv6.Subnet]`
-+         从文本解码。前缀以下的主机位在构造时被屏蔽掉。
+@ 0 46 0 04432cb939b80e8c09970fa4f89483ce
++         通过对 `Ipv6` 调用 `address.subnet(size)` 或用 `Ipv6.Subnet(address, size)` 构造，写作
++         `subnet"2001:db8::/32"`，或用 `as[Ipv6.Subnet]` 从文本解码。
++         前缀以下的主机位在构造时被屏蔽掉。
++         构造器是私有的，`size` 按 0 到 128 的范围检查，与 `Ipv4.Subnet` 相同：
++         字面量在代码编译时检查，其他任何值在程序运行时检查，后者需要一个 `Tactic[IpAddress.Error]`。
 +
 +         ```scala
 +         import soundness.*
@@ -202,13 +211,20 @@ jiku 2 language
 +         需要一个 `Tactic[IpAddress.Error]`：`SubnetWrongFormat`、`SubnetPrefixNotNumeric`、
 +         超过 128 时的 `Ipv6SubnetPrefixOutOfRange`，以及地址自身的各种原因。
 +     entry .parse   从文本读取子网，与 `.decodable` 相同
++     entry .apply   `Ipv6.Subnet(address, size)`：给定前缀长度的子网，与 `ipv6.subnet(size)` 构造的相同
++     entry .checked   给定前缀长度的子网，该长度在程序运行时检查，抛出 `IpAddress.Error`
++     entry .masked   给定前缀长度的子网，该长度已知在范围内，主机位被掩码
 +     entry #ipv6   网络地址，其主机位被掩码为零
 +     entry #size   前缀长度，0–128
 +     entry #has   地址是否落在该子网内，例如 `subnet"2001:db8::/32".has(ip"2001:db8::1")`
 +   entry .bytes   `Ipv4 | Ipv6` 按网络字节序排列的八位组，四个或十六个，作为 `Data`
 +       对联合类型的单个扩展方法，因为 given 不能以联合类型为目标；
 +       因此它对两种地址中的任一种以及类似 `Host` 的联合类型都能解析。
-+   entry .subnet   `ipv6.subnet(size)`：给定前缀长度的 `Ipv6.Subnet`；也是 `subnet"…"` 背后的宏
++   entry .subnet   `address.subnet(size)`：给定前缀长度的子网；也是 `subnet"…"` 背后的宏
++       对 `Ipv4` 和 `Ipv6` 的内联扩展方法。字面量 `size` 在代码编译时检查；其他任何值都需要一个
++       `Tactic[IpAddress.Error]`。
++   entry .ipv4Subnet   `ipv4.subnet(size)` 和 `Ipv4.Subnet(address, size)` 背后的宏
++   entry .ipv6Subnet   `ipv6.subnet(size)` 和 `Ipv6.Subnet(address, size)` 背后的宏
 +   entry .emailAddress   `email"…"` 背后的宏
 +   entry .hostname   `host"…"` 背后的宏
 +   entry .portService   `tcp"…"` 和 `udp"…"` 背后的宏：把数字或 IANA 服务名映射为端口

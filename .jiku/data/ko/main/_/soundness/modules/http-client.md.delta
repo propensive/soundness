@@ -1,3 +1,9 @@
 jiku 2 language
 
-% 0 1 0 0b5fe14d0d4fffc71aa5fb5e72c7e814
+% 0 3 0 07703b3febad64fa0797cb8f4e77562d
+
+@ 0 5 0 0ede738cfa429f1903301a45b7e70549
++ `fetch`는 URL을 받고, `GET`이 아닐 때는 메서드도 받습니다. `submit`은 본문도 함께 받으며, 다른
++ 메서드를 주지 않으면 `POST`로 보냅니다. 둘 다 헤더를 `headers = List(…)`로 받습니다. URL은 요청에
++ 호스트와 경로를 주고, 연결은 언제나 세션 자신의 연결입니다. `Http.Request`로 직접 만든 요청은
++ `session.fetch(request)`로 보냅니다.

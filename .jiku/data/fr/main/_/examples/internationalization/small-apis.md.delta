@@ -1,0 +1,13 @@
+jiku 2 language
+
+% 2 1 0 173fabacde72c1e50b03947d8e01d8e1
+
+% 2 1 0 1555bd328587bda01f81973e987f2c44
+
+% 0 1 0 123e73e67c7c488a0aefe02983e82a3f
+
+@ 0 3 0 01e24b55aae034fc08c45e6798a42c3b
++ Le dernier code ne fait pas partie des cinq, ce qui est une erreur, et le programme le lit comme de
++ l'anglais.
++ [Une locale à partir de données d'exécution](../../soundness/modules/internationalization.md#a-locale-from-runtime-data)
++ décrit l'erreur.

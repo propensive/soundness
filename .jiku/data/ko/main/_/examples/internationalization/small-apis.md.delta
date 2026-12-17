@@ -1,0 +1,12 @@
+jiku 2 language
+
+% 2 1 0 173fabacde72c1e50b03947d8e01d8e1
+
+% 2 1 0 1555bd328587bda01f81973e987f2c44
+
+% 0 1 0 123e73e67c7c488a0aefe02983e82a3f
+
+@ 0 3 0 01e24b55aae034fc08c45e6798a42c3b
++ 마지막 코드는 다섯 언어 중 하나가 아니므로 오류이며, 프로그램은 이를 영어로 읽습니다.
++ [런타임 데이터에서 얻은 로캘](../../soundness/modules/internationalization.md#a-locale-from-runtime-data)은
++ 이 오류를 설명합니다.

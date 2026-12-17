@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 6 1 0 05efcec1a7a7eda60034490c29135392
++       val endpoint = Ssh.Endpoint(host"elsinore.example.com", Ssh.defaultPort, t"hamlet", Nil)
+
+@ 6 1 0 1d96c5c4b4a97c2f117e0d1fa1dc41cc
++       val endpoint = Ssh.Endpoint(host"elsinore.example.com", Ssh.defaultPort, t"hamlet", Nil)
+
+@ 6 1 0 0ed0fc4e683877b40e01685101ab00ad
++       val endpoint = Ssh.Endpoint(host"elsinore.example.com", Ssh.defaultPort, t"hamlet", Nil)

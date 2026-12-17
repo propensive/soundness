@@ -115,10 +115,8 @@ object internal:
       // The mark says where, so the message gives the reason alone, without the index the
       // error carries when it is raised as the code runs.
       halt
-        ( m"""
-            ${error.bolt.label} the regular expression could not be parsed because
-            ${error.reason}
-          """,
+        ( error,
+          m"the regular expression could not be parsed because ${error.reason}",
           Interpolation.sourcePosition(parts, origins, 0, offset) )
 
     val regex =
@@ -161,10 +159,8 @@ object internal:
             val offset = failure.index.min(length - 1).max(0)
 
             halt
-              ( m"""
-                  ${failure.bolt.label} the regular expression could not be compiled because
-                  ${failure.reason}
-                """,
+              ( failure,
+                m"the regular expression could not be compiled because ${failure.reason}",
                 Interpolation.sourcePosition(parts, origins, 0, offset) )
 
         Some(Motif.parse(regex.plainPattern))

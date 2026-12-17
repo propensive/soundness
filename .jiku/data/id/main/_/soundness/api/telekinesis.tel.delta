@@ -108,7 +108,22 @@ jiku 2 language
 
 % 1 1 0 09209421ea6dc7d000fab852e410ab4f
 
-% 1 1 0 1009ab0a9699c5080db5008e1e919897
+% 0 2 0 19b0062fb94d48071391f41d965a0cf7
+
+@ 0 12 0 00f5cc5620a56594145b7111f8226068
++     entry #fetch   mengirim permintaan melalui koneksi sesi dan mengembalikan responsnya
++         Membutuhkan `Tactic[Connect.Error]`. Hasilnya menyimpan sesi itu, dan permintaannya, yang
++         mungkin menangkap body-nya. `fetch(endpoint, method, headers)` adalah bentuk singkatnya,
++         untuk endpoint `Fetchable` apa pun seperti URL: ia membuat permintaan yang dibuat
++         `endpoint.fetch()`, yaitu `GET` tanpa header kecuali jika header diberikan, lalu mengirimnya
++         melalui sesi ini. Endpoint hanya memberi permintaan itu host dan targetnya; koneksinya
++         adalah milik sesi, apa pun origin yang disebut endpoint.
++     entry #submit   mengirim payload ke sebuah endpoint melalui koneksi sesi
++         `submit(endpoint, payload, method, headers)` membuat permintaan yang dibuat
++         `endpoint.submit()(payload)`: sebuah `POST` kecuali jika metode lain diberikan, yang body
++         dan `Content-Type`-nya berasal dari `Postable` milik payload. Membutuhkan
++         `Tactic[Connect.Error]`.
++   entry .Connection   satu pertukaran permintaan/respons yang hidup, sebagaimana dilihat handler server
 
 @ 0 3 0 0b96cc78725a1947041db3a231c9d743
 +       `Connection#fetch` melakukan semua ini untuk sebuah `Http.Request`, dan `Http2.FrameReader`

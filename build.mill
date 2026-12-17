@@ -3558,7 +3558,7 @@ object susurration extends Library:
     override def scalaNative = true
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
-  object test extends Tests(core, coaxial.jvm, guillotine.core, eucalyptus.core, galilei.jvm)
+  object test extends Tests(core, coaxial.jvm, guillotine.core, eucalyptus.core, galilei.jvm, urticose.url)
 
 object symbolism extends Library:
   object core extends Component(prepositional.core):

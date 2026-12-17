@@ -35,7 +35,7 @@ package aviation
 import anticipation.*
 import contextual.*
 import contingency.*
-import cosmopolite.{Locale, en, fr, de, es}
+import cosmopolite.Locale, cosmopolite.languages.{de, en, es, fr}
 import distillate.*
 import gossamer.*
 import hieroglyph.*

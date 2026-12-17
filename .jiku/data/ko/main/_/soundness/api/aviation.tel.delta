@@ -30,6 +30,8 @@ jiku 2 language
 +   entry .littleEndian   일, 월, 연
 +   entry .middleEndian   월, 일, 연
 
+% 1 1 0 0368fc0d82c9538a0f61f3582849dd88
+
 @ 0 40 0 11b46222a1df4bc71c48db7fabfee185
 +           메서드가 하나인 정책으로, `#round(year)`는 `(Feb - 29)(year)`가 존재하지 않을 때
 +           쓸 날짜입니다. 세 가지 표준 정책이 `nonexistentLeapDays`에 있으며, 기본값은
@@ -180,6 +182,8 @@ jiku 2 language
 % 0 1 0 0ed09de7f83994201166b89b0d3e7362
 
 % 0 1 0 181d977ae2085f00069b9c11f915779b
+
+% 1 1 0 05c388311963996a11e04c2b792d6a82
 
 % 0 1 0 11a1a744f8710327170dbacada1e5c90
 

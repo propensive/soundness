@@ -119,6 +119,10 @@ Out.println(subnet"192.168.0.0/24".show)
 Out.println(subnet"2001:db8::/32".show)
 ```
 
+A prefix length which is written as a literal is checked at compiletime, so
+`ip"10.0.16.0".subnet(33)` does not compile. One which is only known when the program runs is
+checked then, and `subnet` needs a `Tactic` for the `IpAddress.Error` it may raise.
+
 A subnet answers whether an address falls within it, which is what an access rule or a
 routing decision needs. It is a value, not a pair of strings to compare by hand:
 

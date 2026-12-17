@@ -124,7 +124,7 @@ object internal:
           else
             expansion
 
-        halt(error.message, position)
+        halt(error, position)
 
     . protect(raw.tt.as[YamlPath])
 
@@ -200,7 +200,7 @@ object internal:
 
             // The mark says where the fault is, so the message does not: the parser's own line
             // and column are of the literal's text, not of the source, and say nothing here.
-            halt(pe.unlocated, translateOffset(off, length))
+            halt(pe, pe.unlocated, translateOffset(off, length))
 
       Yaml.Parser.parse(source.tt)
 

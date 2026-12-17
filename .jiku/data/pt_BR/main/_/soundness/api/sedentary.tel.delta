@@ -60,6 +60,31 @@ jiku 2 language
 +         construída com as `References` do superlunary e as `Quotes` da execução em estágios no
 +         contexto.
 
+@ 0 6 0 0895fd23eaedd5970a2edbfe28bc1edb
++         Erro `↯/s.10.1`: _unable to run benchmarks because `reason`_. Lançado por um
++         `BenchmarkDevice` quando falha a cópia do JAR em estágios para o dispositivo, o lançamento
++         da JVM de medição ou a remoção do JAR, ou quando a JVM de medição termina com um status
++         diferente de zero. `Bench`, `Stress` e `Profile` o convertem no `Rig.Error` do superlunary,
++         com o motivo `Staging` ou `Invocation` e a mensagem deste erro como seu `detail`, de modo
++         que uma suíte vê um `Rig.Error` que diz o que falhou.
+
+@ 0 14 0 010b0449892b157c0f34b5abb3429cb0
++         O `reason` é um `Bench.Error.Reason`, cujo número completa o código de erro: `Input(detail)`
++         (1), quando a entrada em estágios não pôde ser escrita no seu arquivo;
++         `Launch(command, detail)` (2), quando `java`, `ssh` ou `scp` não pôde ser iniciado, com o
++         motivo dado pelo sistema operacional; e `Exit(command, status, output)` (3), quando ele
++         terminou com um status diferente de zero, com o final do que escreveu. A saída de erro
++         padrão da JVM de medição não está em `output`: ela é herdada, e aparece à medida que é
++         escrita.
++   entry #heap   o tamanho fixo do heap da JVM de medição, como texto de `-Xmx`, ou `Unset` para `1g`
++   entry #cpus   quantos processadores a JVM de medição pode usar, ou `Unset` para todos
++   entry #gc   o coletor da JVM de medição, como em `-XX:+Use<gc>GC`, ou `Unset` para `Serial`
++   entry #Result   o tipo de resultado de uma invocação em estágios: a própria saída
++   entry #Form   a forma em que entradas e saídas em estágios viajam: `Text`
++   entry #Target   o que a execução em estágios produz: o `Path on Linux` do JAR implantado
++   entry #Transport   como os valores inseridos são codificados para a JVM de medição: `Json`
++   entry #apply   nomeia e configura um benchmark, retornando um `Bench.Plan` a ser aplicado a um corpo
+
 @ 0 19 0 0f054be118667cd51130bf071527c4fe
 +       - `name` é uma `Message`, `m"…"`, e `tags` rotulam o benchmark para seleção (`n"slow"`,
 +         o que exige o `Nominative` do plano de tags importado por nome: `import
@@ -148,3 +173,9 @@ jiku 2 language
 +         ela foi viável — sem falha, sem esgotamento de memória, sem thrashing e dentro do SLO, se
 +         houver um; e se ficou sem memória ou entrou em thrashing, o que encerra a subida de uma
 +         varredura simples. A busca então escolhe o próximo `#current`, ou termina.
+
+@ 0 4 0 1ed27abdf09f2b9b0530b65750c95143
++       A entrada em estágios chega à JVM num arquivo temporário, que é apagado quando a JVM termina,
++       e não na sua linha de comando, de modo que um corpo pode inserir um valor de qualquer tamanho.
++       Um `NetworkDevice` copia esse arquivo para o host com `scp` e o remove depois. Um limite de
++       `cpus` é apenas consultivo no macOS, que não tem equivalente a `taskset`.

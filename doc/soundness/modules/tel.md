@@ -40,7 +40,6 @@ results:
 import soundness.*
 import threads.virtualThreads
 import strategies.throwUnsafely
-import codepages.utf8Codepage
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 ```
 

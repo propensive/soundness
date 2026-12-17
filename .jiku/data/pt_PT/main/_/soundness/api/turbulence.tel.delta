@@ -2,3 +2,9 @@ jiku 2 language
 
 @ 0 1 0 0efd88cd68d404d00c3a0616adb48aa4
 +       `Stream` e `Stream.Source`; esta exportação faz com que `import turbulence.*` continue a bastar para
+
+@ 0 4 0 1af34d10000cf3720aa2fb2a649b0706
++       `In.read(array)` preenche um array de bytes a partir do `in` do `Stdio` e devolve a
++       contagem lida (ou `-1` no fim da entrada), e `In.close()` fecha-o. `In.readLine()` é a
++       linha seguinte, sem a sua quebra de linha, ou `Unset` no fim da entrada. A leitura em nível
++       de carácter passa por `Stdio#readChar` e `Stdio#ready`.

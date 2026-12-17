@@ -233,15 +233,13 @@ object Tests extends Suite("daemon", m"Ethereal Tests"):
 
                 case Argument("cat") :: Nil =>
                   execute:
-                    val reader = ji.BufferedReader(ji.InputStreamReader(summon[Stdio].in))
-                    val line: Text = reader.readLine().nn.tt
+                    val line: Text = In.readLine().or(t"")
                     Out.print(line) yet Exit.Ok
 
                 case Argument("cooked") :: Nil =>
                   execute:
                     resident.cooked:
-                      val reader = ji.BufferedReader(ji.InputStreamReader(summon[Stdio].in))
-                      val line: Text = reader.readLine().nn.tt
+                      val line: Text = In.readLine().or(t"")
                       Out.print(t"[$line]")
 
                     Exit.Ok
@@ -251,8 +249,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests"):
                 case Argument("concealed") :: Nil =>
                   execute:
                     resident.concealed:
-                      val reader = ji.BufferedReader(ji.InputStreamReader(summon[Stdio].in))
-                      val line: Text = reader.readLine().nn.tt
+                      val line: Text = In.readLine().or(t"")
                       Out.print(t"[$line]")
 
                     Exit.Ok
@@ -268,8 +265,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests"):
                 case Argument("cooked-then-sleep") :: Nil =>
                   execute:
                     resident.cooked:
-                      val reader = ji.BufferedReader(ji.InputStreamReader(summon[Stdio].in))
-                      val line: Text = reader.readLine().nn.tt
+                      val line: Text = In.readLine().or(t"")
                       Out.println(t"[$line]")
 
                     snooze(30*Second) yet Exit.Ok
@@ -1418,6 +1414,54 @@ object Tests extends Suite("daemon", m"Ethereal Tests"):
 
       safely(sh"pkill $selfuName".exec[Exit]())
       sh"rm -rf $selfuStateDir $selfuDataDir $selfuWork".exec[Unit]()
+
+      suite(m"Session input"):
+        // The result of a read which is blocked on `stream` when `close` runs, or
+        // `Int.MinValue` if the read, or the close, has not returned five seconds later. Each
+        // has a thread of its own, so that neither can hang the suite.
+        def blockedRead(stream: ji.InputStream)(close: -> Unit): Int =
+          val result: juc.atomic.AtomicInteger = juc.atomic.AtomicInteger(Int.MinValue)
+          val reader: jl.Thread = Session.thread(t"blocked-read")(result.set(stream.read()))
+          // Long enough for the read to block; a `snooze` would hold the suite's monitor.
+          jl.Thread.sleep(200L)
+          val closer: jl.Thread = Session.thread(t"blocked-close")(close)
+          closer.join(5000L)
+          reader.join(5000L)
+          if closer.isAlive then Int.MinValue else result.get()
+
+        test(m"closing a session's input ends a read blocked on it"):
+          val input = SessionInput(t"stdin", _ => ())
+          blockedRead(input)(input.close())
+        . assert(_ == -1)
+
+        // A console whose code page is not UTF-8 reads the session's input through a
+        // `Transcoder`, whose reader holds its lock for as long as a read is blocked.
+        test(m"closing a transcoded input ends a read blocked on it"):
+          val input = SessionInput(t"stdin", _ => ())
+          val transcoder = Transcoder(input, java.nio.charset.StandardCharsets.ISO_8859_1.nn)
+          blockedRead(transcoder)(transcoder.close())
+        . assert(_ == -1)
+
+        test(m"input which arrived before the close is not read after it"):
+          val input = SessionInput(t"stdin", _ => ())
+          input.push(List(65.toByte).to[Array])
+          input.close()
+          input.read()
+        . assert(_ == -1)
+
+        test(m"input which arrives after the close is not read"):
+          val input = SessionInput(t"stdin", _ => ())
+          input.close()
+          input.push(List(65.toByte).to[Array])
+          input.read()
+        . assert(_ == -1)
+
+        test(m"input which arrived before the stream's end is still read"):
+          val input = SessionInput(t"stdin", _ => ())
+          input.push(List(65.toByte).to[Array])
+          input.end()
+          (input.read(), input.read())
+        . assert(_ == (65, -1))
 
       suite(m"Launcher path"):
         test(m"a launcher's path with `..` resolves to the directory it names"):
