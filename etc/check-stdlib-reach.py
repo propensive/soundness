@@ -4,8 +4,9 @@
 The Scala.js and Scala Native linkers keep only what a program reaches, and one call can
 reach a great deal: a `String.replaceAll`, a `split` with a pattern or a `matches` links
 the whole of `java.util.regex`; naming a `Charset`, or a `getBytes` or `new String` which
-takes one, links the charset codecs; a `BigDecimal` links `java.math`; and on Scala.js
-`Double.parseDouble` validates its input with a regular expression.
+takes one, links the charset codecs; and a `BigDecimal` links `java.math`.
+`Double.parseDouble` is not counted: on Scala.js it uses the engine's own `RegExp`, which
+costs under 2 KB.
 
 Counts those calls per file in the library cores. A file may never gain more of any of
 them than `etc/stdlib-reach-baseline.tsv` records; when a change removes some, run with
@@ -24,7 +25,6 @@ COLUMNS = [
               r'|\.split\(""|\.matches\(""'),
   ('charset', r'java\.nio\.charset|\bjnc\.|\.getBytes\b|new String\('),
   ('bignum',  r'java\.math\b|\bBigDecimal\b|\bBigInteger\b|\bBigInt\b'),
-  ('parse',   r'\bparseDouble\b|\bparseFloat\b'),
 ]
 
 BASELINE = 'etc/stdlib-reach-baseline.tsv'
