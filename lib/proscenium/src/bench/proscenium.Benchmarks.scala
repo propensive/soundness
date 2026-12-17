@@ -416,6 +416,11 @@ object Benchmarks extends Suite("discernible-bench", m"Proscenium key benchmarks
     assert(SwitchData.numbers128Switched() == SwitchData.numbers128Matched(), "a switch of 128 numbers disagrees")
     assert(SwitchData.numbers128Switched() > 1024, "the pairs of integers reach no case")
 
+    assert(SwitchData.lines16Switched() == SwitchData.lines16Matched(), "a switch of 16 lines disagrees")
+    assert(SwitchData.lines64Switched() == SwitchData.lines64Matched(), "a switch of 64 lines disagrees")
+    assert(SwitchData.numbers16Switched() == SwitchData.numbers16Matched(), "a switch of 16 numbers disagrees")
+    assert(SwitchData.numbers64Switched() == SwitchData.numbers64Matched(), "a switch of 64 numbers disagrees")
+
     val bench = Bench()
 
     bench(m"Look up 1024 keys of two integers")
@@ -756,3 +761,39 @@ object Benchmarks extends Suite("discernible-bench", m"Proscenium key benchmarks
     . over(Choice):
         case Choice.Switched => '{ proscenium.SwitchData.numbers128Switched() }
         case Choice.Matched  => '{ proscenium.SwitchData.numbers128Matched() }
+
+    bench(m"Choose among 16 pairs of a text and a character, no text twice, 1024 times")
+      ( target = 1*Second,
+        baseline = Choice.Matched,
+        comparison = Baseline(compare = Min) )
+
+    . over(Choice):
+        case Choice.Switched => '{ proscenium.SwitchData.lines16Switched() }
+        case Choice.Matched  => '{ proscenium.SwitchData.lines16Matched() }
+
+    bench(m"Choose among 64 pairs of a text and a character, no text twice, 1024 times")
+      ( target = 1*Second,
+        baseline = Choice.Matched,
+        comparison = Baseline(compare = Min) )
+
+    . over(Choice):
+        case Choice.Switched => '{ proscenium.SwitchData.lines64Switched() }
+        case Choice.Matched  => '{ proscenium.SwitchData.lines64Matched() }
+
+    bench(m"Choose among 16 pairs of integers, 1024 times")
+      ( target = 1*Second,
+        baseline = Choice.Matched,
+        comparison = Baseline(compare = Min) )
+
+    . over(Choice):
+        case Choice.Switched => '{ proscenium.SwitchData.numbers16Switched() }
+        case Choice.Matched  => '{ proscenium.SwitchData.numbers16Matched() }
+
+    bench(m"Choose among 64 pairs of integers, 1024 times")
+      ( target = 1*Second,
+        baseline = Choice.Matched,
+        comparison = Baseline(compare = Min) )
+
+    . over(Choice):
+        case Choice.Switched => '{ proscenium.SwitchData.numbers64Switched() }
+        case Choice.Matched  => '{ proscenium.SwitchData.numbers64Matched() }

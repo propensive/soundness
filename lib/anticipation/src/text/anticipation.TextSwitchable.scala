@@ -69,3 +69,5 @@ object TextSwitchable extends Switchable:
 
   def word(value: scala.quoted.Expr[Text])(using scala.quoted.Quotes): scala.quoted.Expr[Long] =
     '{Discernible.Strings.digest($value.s)}
+
+  override def cost: Int = 4

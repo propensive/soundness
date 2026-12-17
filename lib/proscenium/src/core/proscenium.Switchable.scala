@@ -59,6 +59,10 @@ trait Switchable extends caps.Pure:
   // The word of a running value.
   def word(value: Expr[Self])(using Quotes): Expr[Long]
 
+  // What it costs a `match` to test a value against one constant, where comparing two
+  // integers costs one: a `switch` is a jump only when the tests it saves would cost more.
+  def cost: Int = 1
+
 object Switchable:
   // The constant a pattern is, if it is one: a literal, or a reference to a value whose type
   // is a literal's.
@@ -134,6 +138,8 @@ object Switchable:
     def word(value: Expr[String])(using Quotes): Expr[Long] =
       '{Discernible.Strings.digest($value)}
 
+    override def cost: Int = 4
+
   // A case of an enumeration, by its ordinal: the cases are the enumeration's children, in
   // the order they are declared.
   object Enumerations extends Switchable:
@@ -178,9 +184,12 @@ object Switchable:
   // What cannot be switched is an error, and not a slower `match`: a `switch` which compiles is
   // a jump.
 
-  // The fewest distinct keys for which a hash is worth computing: with fewer, the cases are
-  // matched in turn, as a `match` would.
-  inline val Arity = 4
+  // What the tests of a `match` must cost before a hash is cheaper than making them: the
+  // most different constants any one position has, times what a test of that position costs.
+  // Below it the cases are matched in turn, as they are written. Measured: thirty-two pairs of
+  // integers are matched as quickly as they are switched, and sixteen in half the time; pairs
+  // of texts are switched sooner, since a text costs more to compare.
+  inline val Worth = 32
 
   def expand[value: Type, result: Type]
     ( subject: Expr[value], cases: Expr[PartialFunction[value, result]] )
@@ -188,7 +197,16 @@ object Switchable:
   :   Expr[result] =
 
     new Expansion[quotes.type, value, result](using quotes, Type.of[value], Type.of[result])
-    . expand(subject, cases)
+    . expand(subject, cases, Worth)
+
+  // The same, whatever the tests would cost: for seeing the hash of a few cases.
+  def always[value: Type, result: Type]
+    ( subject: Expr[value], cases: Expr[PartialFunction[value, result]] )
+    ( using Quotes )
+  :   Expr[result] =
+
+    new Expansion[quotes.type, value, result](using quotes, Type.of[value], Type.of[result])
+    . expand(subject, cases, 0)
 
   private final class Expansion[context <: Quotes & scala.Singleton, value, result]
     ( using val quotes: context, subjectType: Type[value], resultType: Type[result] ):
@@ -350,7 +368,10 @@ object Switchable:
       case other =>
         report.errorAndAbort("the cases of a switch must be written out where it is called")
 
-    def expand(subject: Expr[value], cases: Expr[PartialFunction[value, result]]): Expr[result] =
+    def expand
+      ( subject: Expr[value], cases: Expr[PartialFunction[value, result]], worth: Int )
+    :   Expr[result] =
+
       val written = clauses(cases.asTerm)
       val root = TypeRepr.of[value]
 
@@ -390,13 +411,19 @@ object Switchable:
           if index >= 0 then index else { keys = keys :+ key; keys.length - 1 }
         . distinct
 
+      // What matching the cases in turn would cost, at the position which costs most.
+      val saved: Int =
+        paths.zipWithIndex.map: (path, index) =>
+          keys.map(_(index)).distinct.length*columns(path).instance.cost
+        . max
+
       ' {
           val scrutinee: value = $subject
 
           $ {
               val reference = 'scrutinee.asTerm
 
-              if keys.length < Arity then
+              if saved < worth then
                 Match(reference, written).changeOwner(Symbol.spliceOwner).asExprOf[result]
               else
                 val words: scala.Array[Long]^ = new scala.Array[Long](keys.length*width)
@@ -407,14 +434,16 @@ object Switchable:
                     words(position) = word
                     position += 1
 
-                // A program which reads a table is taken when no other is found: the table
-                // is spliced as a text.
-                val sought = PerfectHash.search(words, width)
+                // A program without a table is sought first, in a table of up to four times
+                // as many slots as there are keys: a slot is one entry of the jump table, and
+                // costs less than the reading of a displacement. Failing that, a program
+                // which reads a table, which is spliced as a text.
+                val direct = PerfectHash.search(words, width, tabled = false)
 
                 val hash =
-                  if sought == null || sought.tableText != null then sought
-                  else PerfectHash.search(words, width, tabled = false)
-
+                  if direct != null then direct else
+                    val displaced = PerfectHash.search(words, width)
+                    if displaced == null || displaced.tableText == null then null else displaced
 
                 if hash == null then
                   report.errorAndAbort

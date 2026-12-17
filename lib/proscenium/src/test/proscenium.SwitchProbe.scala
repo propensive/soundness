@@ -32,8 +32,14 @@
                                                                                                   */
 package proscenium
 
-// Each function is written twice, as a `switch` and as the `match` it must agree with.
+// Each function is written twice, as a `switch` and as the `match` it must agree with. Most
+// are `hashed`, which is a `switch` of however few cases: a `switch` of these would be matched
+// in turn, since that is quicker.
 object SwitchProbe:
+  extension [value](inline subject: value)
+    inline def hashed[result](inline cases: PartialFunction[value, result]): result =
+      ${Switchable.always[value, result]('subject, 'cases)}
+
   enum Genre:
     case Comedy, History, Tragedy, Romance
 
@@ -61,7 +67,7 @@ object SwitchProbe:
     case "BB"        => 8
     case _           => 0
 
-  def pair(pair: (String, Char)): String = pair.switch:
+  def pair(pair: (String, Char)): String = pair.hashed:
     case ("Hamlet", 'i')   => "Elsinore"
     case ("Hamlet", 'v')   => "a churchyard"
     case ("Macbeth", 'i')  => "a heath"
@@ -80,7 +86,7 @@ object SwitchProbe:
     case other             => other(0)
 
   // The act is bound in some cases, so only the play is hashed; two cases share a play.
-  def scene(scene: Scene): Int = scene.switch:
+  def scene(scene: Scene): Int = scene.hashed:
     case Scene("Hamlet", 3)       => -3
     case Scene("Hamlet", act)     => act
     case Scene("Macbeth", act)    => act*10
@@ -96,7 +102,7 @@ object SwitchProbe:
     case Scene("Cymbeline", act) if act > 2 => 200
     case Scene("Pericles", 1)     => 300
 
-  def genre(genre: Genre, late: Boolean): Int = (genre, late).switch:
+  def genre(genre: Genre, late: Boolean): Int = (genre, late).hashed:
     case (Genre.Comedy, false)                   => 1
     case (Genre.Comedy, true)                    => 2
     case (Genre.History, false)                  => 3
@@ -112,7 +118,7 @@ object SwitchProbe:
     case (Genre.Tragedy, false | true)           => 5
     case (Genre.Romance, true)                   => 6
 
-  def number(value: Long): Int = value.switch:
+  def number(value: Long): Int = value.hashed:
     case 1L | 10L | 100L  => 1
     case 1000L            => 2
     case -1L              => 3
@@ -133,7 +139,7 @@ object SwitchProbe:
     var count = 0
     def subject(): String = { count += 1; "Othello" }
 
-    subject().switch:
+    subject().hashed:
       case "Hamlet"  => ()
       case "Macbeth" => ()
       case "Othello" => ()

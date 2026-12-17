@@ -125,6 +125,9 @@ object Tests extends Suite("text", m"Gossamer Tests"):
         case t"York"      => 4
         case t"Aa"        => 5
         case t"BB"        => 6
+        case t"Percy"     => 7
+        case t"Mortimer"  => 8
+        case t"Neville"   => 9
         case _            => 0
 
       test(m"a switch on a text reaches each case"):
