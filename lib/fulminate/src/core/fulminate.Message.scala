@@ -74,13 +74,21 @@ object Message:
     ( inline messages: tuple, done: scala.collection.immutable.List[Message] )
   :   List[Message] =
 
+    fields[tuple](messages, 0, done)
+
+  // The fields are read by their positions, which the type gives, and not by taking the tuple
+  // apart with `*:`: that pattern goes through `scala.runtime.Tuples`, which makes a tuple of
+  // any size, and so links every one of `Tuple1` to `Tuple22` into a Scala.js or Scala Native
+  // program (120 KB of one, #2815).
+  transparent inline def fields[tuple <: Tuple]
+    ( product: scala.Product, index: Int, done: scala.collection.immutable.List[Message] )
+  :   List[Message] =
+
     inline erasedValue[tuple] match
       case _: (message *: tail) =>
-        messages.absolve match
-          case message *: tail =>
-            val message2 = Universal.cast[message](message)
-            val communicable = infer[(? >: message) is Communicable]
-            apply[tail](Universal.cast[tail](tail), communicable.message(message2) :: done)
+        val message2 = Universal.cast[message](product.productElement(index))
+        val communicable = infer[(? >: message) is Communicable]
+        fields[tail](product, index + 1, communicable.message(message2) :: done)
 
       case _ =>
         done.reverse.to(List)
