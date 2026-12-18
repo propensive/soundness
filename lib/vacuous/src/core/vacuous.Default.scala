@@ -36,6 +36,11 @@ import anticipation.*
 import beneficence.*
 
 object Default:
+  transparent inline given solvable: [value] => (Default[value] is Solvable) =
+    Solvable
+      ( "there is no default value of "+Solvable.name[value]+" to presume: define a `given "+
+        "Default["+Solvable.name[value]+"]`, or say what to use in its absence with `or`" )
+
   def apply[value](value: -> value): Default[value] = () => value
 
   given int: Default[Int] = () => 0

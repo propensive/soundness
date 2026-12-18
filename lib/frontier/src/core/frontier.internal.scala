@@ -194,6 +194,29 @@ object internal:
     // Another diagnostic given's account of why a requirement was not met (`specific`).
     var another: Optional[Text] = Unset
 
+    // The types which were sought and not found, by the names they are reported under.
+    val sought = scala.collection.mutable.Map.empty[Text, Type]
+
+    // What a type says of its own absence, where it has a `Solvable` instance: the text of the
+    // instance, read from its definition. It is asked for only as the headline is written, of
+    // what was sought and of what was left unmet, and never in the search itself.
+    def account(tpe: Type): Optional[Text] =
+      var text: String = ""
+
+      harmlessly:
+        tpe match
+          case '[subject] =>
+            Term.search(Type[proscenium.Solvable { type Self = subject }], self*) match
+              case _: Term.Failure => ()
+              case found           =>
+                found.sweep { case Term.Literal(part: String) => part }.each: part =>
+                  text = text+part
+
+          case _ =>
+            ()
+
+      if text == "" then Unset else text.tt
+
     object Prohibition:
       def unapply(tpe: Type): Option[Type] = tpe.dealias match
         case '[scala.util.NotGiven[inner]] => Some(Type[inner])
@@ -545,10 +568,9 @@ object internal:
       val candidateSymbols: List[Symbol] =
         candidates.flatMap(_.symbol.lay[List[Symbol]](Nil)(List(_)))
 
-      Missing
-        ( stenography.internal.name(repr),
-          availableFor(repr, candidateSymbols, initialGas),
-          candidates )
+      val name = stenography.internal.name(repr)
+      sought(name) = repr
+      Missing(name, availableFor(repr, candidateSymbols, initialGas), candidates)
 
     // A `NotGiven[X]` requirement is never searched as such (the catch-all
     // is a candidate for it, and dotty would invert the result); `X` is
@@ -750,7 +772,16 @@ object internal:
     def headline(missing: Missing): Text =
       val wanting: List[Text] = unmet(missing).distinct
 
-      if wanting.isEmpty || wanting == List(missing.name) then t"contextual value not found"
+      // What was sought may say why it is not there, in its own words; failing that, what
+      // was left unmet may. Either is said in place of the names alone.
+      def said(tpe: Type): List[Text] = account(tpe).lay[List[Text]](Nil)(List(_))
+
+      val accounts: List[Text] = said(Type[target]) match
+        case Nil  => wanting.flatMap { name => sought.get(name).toList.flatMap(said) }.distinct
+        case own  => own
+
+      if accounts.nonEmpty then accounts.map(_.s).mkString("\n").tt
+      else if wanting.isEmpty || wanting == List(missing.name) then t"contextual value not found"
       else t"contextual value not found: ${wanting.map(_.s).mkString(", ").tt}"
 
     // Under `-Zsemantic-diagnostics` the compiler's messages carry markup which says what

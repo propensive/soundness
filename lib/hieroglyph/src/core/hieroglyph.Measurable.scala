@@ -36,6 +36,13 @@ import anticipation.*
 import prepositional.*
 
 object Measurable:
+  // How wide a character is depends on what is to show it, so no metric is a default.
+  transparent inline given solvable: ((Char is Measurable) is Solvable) =
+    Solvable
+      ( "how wide a character is depends on a choice of text metric: import one from "+
+        "`textMetrics`, such as `textMetrics.uniformMetric`, which counts every character as "+
+        "one column, or `textMetrics.eastAsianScriptsMetric`" )
+
   given general: (measurable: Char is Measurable) => Text is Measurable = text =>
     val string = text.s
 

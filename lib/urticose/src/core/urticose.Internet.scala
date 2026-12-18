@@ -43,6 +43,12 @@ import vacuous.*
 // deliberately-ambient `Online` singleton and `internetAccess.online` given must be storable
 // statically, which the scoped classifiers forbid.
 object Internet:
+  transparent inline given solvable: (Internet is Solvable) =
+    Solvable
+      ( "this uses the network, which must be allowed where it is called: `import "+
+        "internetAccess.online`, or `internetAccess.offline` to have it fail as though there "+
+        "were no connection" )
+
   // OfflineError → Internet.Error
   case class Error()(using Diagnostics)
   extends fulminate.Error(100, 9, 0)(m"an Internet connection is not available")

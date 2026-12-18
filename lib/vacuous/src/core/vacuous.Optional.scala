@@ -38,6 +38,14 @@ import scala.quoted.*
 import fulminate.{Diagnostics, m}
 
 object Optional:
+  // What `assume` lacks where it does not compile: found here because `Optional.Error` is
+  // named in the type which was sought.
+  transparent inline given solvable: (CanThrow[Optional.Error] is Solvable) =
+    Solvable
+      ( "this takes the value of an Optional which may be unset, and throws an Optional.Error "+
+        "if it is: say what to do in its absence with `or`, `let` or `lay`, or allow the "+
+        "error to be thrown with `import strategies.throwUnsafely`" )
+
   // `Unset` is defined in the `optional` component, beneath this one; it is still to be had
   // from here.
   export vacuous.Unset

@@ -42,6 +42,9 @@ import gigantism.*
 import rudiments.*
 
 object Showable:
+  transparent inline given solvable: [value] => ((value is Showable) is Solvable) =
+    Solvable("a value of "+Solvable.name[value]+" is not Showable")
+
   // The delimited rendering of any `Traversable`'s elements. `join` lives in `gossamer`,
   // above this module, so the joining happens at the `Iterator` level — the `Traversable`
   // bridge working as designed.
