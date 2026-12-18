@@ -370,3 +370,26 @@ jiku 2 language
 +   entry .linearAccess   ouvre l'accès positionnel dans une `List` : `at`, un `apply` par ordinal, et `define`
 +   entry .unboundedSize   ouvre `size`, `last` et `lead` sur une `Chain`, qui ne terminent jamais sur une chaîne infinie
 +   entry .linearScan   ouvre les opérations qui trouvent leur sujet en parcourant une structure non indexée
+
+@ 0 10 0 00ace03b7ca5e8aa0068a064ff1da560
++ entry .switch   `value.switch { case … => … }` : un `match` dont les cas sont atteints par un hachage parfait
++     Prend les cas d'un `match` et, pendant la compilation du code, trouve un hachage parfait des
++     constantes qu'ils fixent, de sorte qu'un sujet va au seul cas auquel il pourrait convenir
++     sans être testé contre les autres. Chaque cas conserve son propre motif, ses liaisons et
++     sa garde ; un sujet qui ne convient pas au cas qu'il atteint va au dernier cas, si celui-ci
++     accepte tout. Les littéraux, les textes `t"…"` et les cas d'énumération sont des constantes,
++     seuls ou à l'intérieur de tuples et de case classes. Les cas qui ne peuvent pas être hachés
++     sont une erreur de compilation, et des cas trop peu nombreux pour valoir un hachage sont
++     testés tour à tour. Comme c'est une extension sur toute valeur, il masque toute autre extension
++     appelée `switch` qui n'est pas dans la portée lexicale ; un membre de ce nom lui est préféré.
+
+@ 0 9 0 11aa84703be4960419ce5bd212060698
++ entry .Switchable   dit quels motifs d'un type sont des constantes qu'un `switch` peut hacher
++     `T is Switchable` est consulté par la macro `switch` pendant son expansion, pour chaque
++     position de type `T` dans les cas : `constant` lit l'arbre d'un motif et donne le mot qu'il
++     fixe, s'il s'agit d'une constante ; `word` donne le code qui calcule le même mot à partir
++     d'une valeur à l'exécution ; et `cost` dit ce qu'un test d'une telle constante coûte à un
++     `match`, où comparer deux entiers coûte un. Les deux mots doivent concorder pour des valeurs
++     égales. Une instance est chargée et exécutée par le compilateur ; elle doit donc être un objet
++     compilé avant le code qui fait un `switch` sur son type. Le compagnon contient celles des
++     types entiers, de `Char`, de `Boolean`, de `String` et des énumérations ; `Text` a la sienne.

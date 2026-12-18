@@ -530,6 +530,29 @@ jiku 2 language
 +   entry .unboundedSize   membuka `size`, `last` dan `lead` pada `Chain`, yang tidak pernah kembali pada chain tak hingga
 +   entry .linearScan   membuka operasi yang menemukan subjeknya dengan memindai struktur tanpa indeks
 
+@ 0 10 0 00ace03b7ca5e8aa0068a064ff1da560
++ entry .switch   `value.switch { case … => … }`: sebuah `match` yang case-casenya dicapai melalui perfect hash
++     Menerima case-case sebuah `match` dan, saat kode dikompilasi, menemukan perfect hash dari
++     konstanta-konstanta yang ditetapkannya, sehingga sebuah subjek menuju satu-satunya case yang
++     mungkin cocok dengannya tanpa diuji terhadap case-case lainnya. Setiap case mempertahankan pola,
++     pengikatan, dan guard-nya sendiri; subjek yang tidak cocok dengan case yang dicapainya menuju case
++     terakhir, jika case itu cocok dengan segalanya. Literal, teks `t"…"`, dan case enumerasi adalah
++     konstanta, baik sendiri maupun di dalam tuple dan case class. Case yang tidak dapat di-hash
++     merupakan galat kompilasi, dan case yang terlalu sedikit untuk layak di-hash dicocokkan secara
++     bergiliran. Karena ia adalah ekstensi pada setiap nilai, ia menyembunyikan ekstensi lain bernama
++     `switch` yang tidak berada dalam cakupan leksikal; anggota dengan nama itu lebih diutamakan daripadanya.
+
+@ 0 9 0 11aa84703be4960419ce5bd212060698
++ entry .Switchable   menyatakan pola mana dari sebuah tipe yang merupakan konstanta yang dapat di-hash oleh `switch`
++     `T is Switchable` dirujuk oleh makro `switch` saat ia berekspansi, untuk setiap posisi bertipe `T`
++     dalam case-casenya: `constant` membaca pohon sebuah pola dan memberikan word yang ditetapkannya, jika
++     pola itu adalah konstanta; `word` memberikan kode yang menghitung word yang sama dari nilai saat program
++     berjalan; dan `cost` menyatakan berapa biaya satu pengujian konstanta semacam itu bagi sebuah `match`,
++     dengan perbandingan dua bilangan bulat berbiaya satu. Kedua word itu harus sama untuk nilai-nilai yang
++     sama. Sebuah instans dimuat dan dijalankan oleh kompiler, sehingga ia harus berupa objek yang dikompilasi
++     sebelum kode yang melakukan switch pada tipenya. Objek pendampingnya memuat instans untuk tipe-tipe
++     bilangan bulat, `Char`, `Boolean`, `String`, dan enumerasi; `Text` memiliki instansnya sendiri.
+
 @ 0 75 0 0d62c33fdfc617d90149a71945fccbbf
 + entry .Any   `scala.Any`, diekspor ulang
 + entry .AnyKind   `scala.AnyKind`, diekspor ulang: batas yang menerima tipe dari kind apa pun

@@ -539,6 +539,29 @@ jiku 2 language
 +   entry .unboundedSize   öffnet `size`, `last` und `lead` auf einer `Chain`, die bei einer unendlichen nie zurückkehren
 +   entry .linearScan   öffnet Operationen, die ihren Gegenstand durch Scannen einer nicht indizierten Struktur finden
 
+@ 0 10 0 00ace03b7ca5e8aa0068a064ff1da560
++ entry .switch   `value.switch { case … => … }`: ein `match`, dessen Fälle über einen perfekten Hash erreicht werden
++     Nimmt die Fälle eines `match` und findet beim Kompilieren des Codes einen perfekten Hash der
++     Konstanten, die sie festlegen, sodass ein abgeglichener Wert zu dem einen Fall geht, auf den er passen
++     könnte, ohne gegen die anderen geprüft zu werden. Jeder Fall behält sein eigenes Pattern, seine
++     Bindungen und seinen Guard; ein Wert, der nicht auf den Fall passt, den er erreicht, geht zum letzten
++     Fall, falls dieser alles abdeckt. Literale, `t"…"`-Texte und Aufzählungsfälle sind Konstanten, allein
++     oder in Tupeln und Case-Klassen. Fälle, die sich nicht hashen lassen, sind ein Kompilierfehler, und
++     Fälle, die zu wenige sind, um einen Hash zu lohnen, werden der Reihe nach abgeglichen. Da es eine
++     Erweiterung auf jedem Wert ist, verdeckt es jede andere Erweiterung namens `switch`, die nicht im
++     lexikalischen Geltungsbereich liegt; ein Member dieses Namens wird ihm vorgezogen.
+
+@ 0 9 0 11aa84703be4960419ce5bd212060698
++ entry .Switchable   sagt, welche Patterns eines Typs Konstanten sind, die ein `switch` hashen kann
++     `T is Switchable` wird vom `switch`-Makro während seiner Expansion zurate gezogen, für jede
++     Position vom Typ `T` in den Fällen: `constant` liest den Baum eines Patterns und liefert das Wort,
++     das es festlegt, falls es eine Konstante ist; `word` liefert den Code, der dasselbe Wort aus einem
++     Laufzeitwert berechnet; und `cost` sagt, was eine Prüfung einer solchen Konstante ein `match`
++     kostet, wobei der Vergleich zweier ganzer Zahlen eins kostet. Die beiden Wörter müssen für gleiche
++     Werte übereinstimmen. Eine Instanz wird vom Compiler geladen und ausgeführt, muss also ein Objekt
++     sein, das vor dem Code kompiliert wurde, der über seinen Typ switcht. Das Begleitobjekt enthält die
++     der ganzzahligen Typen, von `Char`, `Boolean`, `String` und Aufzählungen; `Text` hat seine eigene.
+
 @ 0 75 0 0d62c33fdfc617d90149a71945fccbbf
 + entry .Any   `scala.Any`, re-exportiert
 + entry .AnyKind   `scala.AnyKind`, re-exportiert: die Schranke, die einen Typ beliebiger Art zulässt

@@ -81,3 +81,102 @@ jiku 2 language
 + Man sollte messen, bevor man sich darauf verlässt. Eine Map mit vier oder weniger Einträgen oder
 + eine, deren Schlüssel von keiner auffindbaren Instanz auseinandergehalten werden, wird
 + unverändert zurückgegeben.
+
+@ 0 1 0 1bc465548a72aa2816807d43ed610d87
++ ### Per Hash erreichte Matches
+
+@ 0 5 0 0295fd17860a2a2a064b5f39688de31f
++ Dieselbe Rechnung kann zwischen den Fällen eines `match` wählen. Ein `match` über Texte,
++ Tupel oder Case-Klassen prüft seine Fälle nacheinander, sodass ein Wert, der auf den letzten
++ von vierzig Fällen passt, zuerst mit den anderen neununddreißig verglichen wird. Ein
++ `switch` nimmt dieselben Fälle, findet beim Kompilieren des Codes einen perfekten Hash ihrer
++ Konstanten und geht direkt zu dem einen Fall, auf den der abgeglichene Wert passen könnte:
+
+% 2 1 0 1a0da05ffe2009dc0e98655d0af61fc7
+
+% 3 1 0 192db6a78510d8731b5c0376da041dc2
+
+% 4 1 0 1b2eab092d2eb5470bd9f05119330a64
+
+% 0 1 0 149cfdbadb31ab13039b1720caa8e962
+
+% 0 1 0 1a694e0633d6a2461175b3cbe00940f3
+
+% 0 1 0 07b7ac1d6e42291907d04a79fcc4d6a5
+
+% 0 1 0 19db083d3e45311810b76a24d8bac03b
+
+% 0 1 0 10e5a48e6fcd3d13064e7d99cd163b2d
+
+% 0 1 0 00d27aa429e245d11a93280dfce98586
+
+% 0 1 0 1fe9ff4a605a7ae71453effe48b1e7d2
+
+% 0 1 0 039fd3395b6160e90931aaf908a5af57
+
+% 0 1 0 0968ea44407879ac07d07897d91e9963
+
+% 0 1 0 1c1466c88f49a2160181ca9d3996657d
+
+% 0 1 0 17f19d58abc42d680ff7235fd7a80104
+
+% 1 1 0 0d62bd20094ac3cd033063eb03659b9e
+
+@ 0 4 0 0a7a32169e26c90e0af37fb62e9d3d05
++ Jeder Fall ist weiterhin das Pattern, als das er geschrieben wurde. Die Namen, die er bindet, sein Guard und
++ seine Alternativen funktionieren alle wie in einem `match`; der Hash entscheidet nur, welcher Fall versucht
++ wird. Ein Wert, der einen Fall erreicht und nicht auf ihn passt, geht zum letzten Fall, wenn dieser alles
++ abdeckt, wie hier `case (play, _)`. Ohne einen solchen Fall schlägt er fehl wie bei einem `match`.
+
+@ 0 4 0 1b3c1c47ac7b659d1b623f6e107f34e6
++ Die Konstanten, die gehasht werden, sind literale Zahlen, Zeichen, Wahrheitswerte und Strings,
++ `t"…"`-Texte und die Fälle einer Aufzählung, ob sie allein stehen oder in Tupeln und Case-Klassen,
++ beliebig tief verschachtelt. Eine Position, die in irgendeinem Fall `_` oder ein Name ist, bleibt
++ für jeden Fall aus dem Hash heraus und wird erst geprüft, wenn ein Fall erreicht wurde.
+
+@ 0 2 0 0790d4a68673b2b417ca145c13501427
++ Fälle, die so nicht erreicht werden können, kompilieren nicht, also ist ein `switch` nie ein verkapptes,
++ langsameres `match`. Ein Fall, der alles abdeckt und nicht der letzte ist, ist ein solcher Fehler:
+
+% 2 1 0 1a1fae872516cc0b1fda0b426318f62a
+
+% 3 1 0 14f5f895c90d7ab90ccfcc67f58dbeb9
+
+% 4 1 0 1fd74262aa79acb315399825efd5dceb
+
+% 5 1 0 185a58b13961616f1ca24f599786aa97
+
+% 0 1 0 1f3f03e87ca196d10d25cce08e7f4bde
+
+% 0 1 0 1525b5d7a76ffcbc1be8134d68b7dbb3
+
+% 0 1 0 0e78cd7f25d8464213e1014eca719bbe
+
+% 0 1 0 1a4e573f7d97b3cf0bd60f69f9122501
+
+% 1 1 0 1fafd0dee8ec25d117871e4b8ed46eea
+
+@ 0 3 0 163818b6c0ca72e81f090cfd39eea822
++ Ein Typtest wie `case text: Text`, eine Gleitkommakonstante und eine Menge
++ von Fällen ohne eine Position, die in allen von ihnen eine Konstante ist,
++ sind die übrigen. Jeder davon wird besser als `match` geschrieben.
+
+@ 0 7 0 12bcf20ed02f41530a67f47cdd0b438e
++ Ein `switch` hasht nicht, wo ein Hash mehr kosten würde als die Prüfungen, die er einspart. Weniger als
++ sechs Texte oder weniger als zweiunddreißig Zahlen werden der Reihe nach abgeglichen, genau wie ein `match`
++ sie abgleichen würde, sodass ein `switch` mit wenigen Fällen nichts kostet. Am meisten gewinnt er bei vielen
++ Texten, da jedes `t"…"`-Pattern, das ein `match` prüft, zusammengesetzt wird, bevor es verglichen wird, und
++ bei Tupeln und Case-Klassen. Die Wahl unter den 43 Elementnamen von MathML braucht ein Zwölftel der Zeit und
++ unter 128 Paaren aus einem Text und einem Zeichen ein Achtel. Bei einem einzelnen `String`, den der Compiler
++ bereits über seinen Hashcode findet, gewinnt er nichts. Man sollte messen, bevor man sich darauf verlässt.
+
+@ 0 4 0 009d973d407273801a740d89d81fed5f
++ Zweierlei geht verloren. Der Compiler warnt nicht, dass die Fälle eines `switch` einen Wert auslassen
++ oder dass einer von ihnen nie erreicht werden kann. Und weil `switch` auf jedem Wert angeboten wird,
++ verdeckt es eine gleichnamige Erweiterungsmethode, die sonst über das Begleitobjekt ihres Empfängers
++ gefunden würde; eine Methode namens `switch`, die Member ihres Typs ist, ist nicht betroffen.
+
+@ 0 3 0 0b669fe53cfcc0d711c5ae53e9581077
++ Was als Konstante zählt, entscheidet für jeden Typ dessen `Switchable`-Instanz, die der
++ Compiler zurate zieht, während er das `switch` expandiert. Ein eigener Typ kann eine haben,
++ sofern sie in einer Bibliothek definiert ist und nicht neben dem `switch`, das sie braucht.

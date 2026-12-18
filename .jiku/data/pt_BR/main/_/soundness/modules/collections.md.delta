@@ -81,3 +81,102 @@ jiku 2 language
 + decidido pela memória que ocupa, não pelo seu hash. Meça antes de contar com isso. Um mapa de
 + quatro entradas ou menos, ou um cujas chaves não sejam mantidas por nenhuma instância que possa
 + ser encontrada, é devolvido como estava.
+
+@ 0 1 0 1bc465548a72aa2816807d43ed610d87
++ ### Matches alcançados por um hash
+
+@ 0 5 0 0295fd17860a2a2a064b5f39688de31f
++ O mesmo cálculo pode escolher entre os casos de um `match`. Um `match` sobre textos, tuplas ou
++ case classes testa seus casos um após o outro, de modo que um valor que casa com o último de
++ quarenta casos é antes comparado com os outros trinta e nove. Um `switch` recebe os mesmos casos,
++ encontra um hash perfeito das suas constantes enquanto o código é compilado, e vai direto ao
++ único caso com que seu sujeito poderia casar:
+
+% 2 1 0 1a0da05ffe2009dc0e98655d0af61fc7
+
+% 3 1 0 192db6a78510d8731b5c0376da041dc2
+
+% 4 1 0 1b2eab092d2eb5470bd9f05119330a64
+
+% 0 1 0 149cfdbadb31ab13039b1720caa8e962
+
+% 0 1 0 1a694e0633d6a2461175b3cbe00940f3
+
+% 0 1 0 07b7ac1d6e42291907d04a79fcc4d6a5
+
+% 0 1 0 19db083d3e45311810b76a24d8bac03b
+
+% 0 1 0 10e5a48e6fcd3d13064e7d99cd163b2d
+
+% 0 1 0 00d27aa429e245d11a93280dfce98586
+
+% 0 1 0 1fe9ff4a605a7ae71453effe48b1e7d2
+
+% 0 1 0 039fd3395b6160e90931aaf908a5af57
+
+% 0 1 0 0968ea44407879ac07d07897d91e9963
+
+% 0 1 0 1c1466c88f49a2160181ca9d3996657d
+
+% 0 1 0 17f19d58abc42d680ff7235fd7a80104
+
+% 1 1 0 0d62bd20094ac3cd033063eb03659b9e
+
+@ 0 4 0 0a7a32169e26c90e0af37fb62e9d3d05
++ Cada caso continua sendo o padrão que foi escrito. Os nomes que ele vincula, sua guarda e suas
++ alternativas funcionam todos como num `match`; o hash decide apenas qual caso é tentado. Um
++ sujeito que alcança um caso e não casa com ele vai para o último caso, quando esse caso casa com
++ tudo, como `case (play, _)` faz aqui. Sem um caso assim, ele falha como um `match` falharia.
+
+@ 0 4 0 1b3c1c47ac7b659d1b623f6e107f34e6
++ As constantes que entram no hash são números, caracteres, booleanos e strings literais, textos
++ `t"…"` e os casos de uma enumeração, estejam eles sozinhos ou dentro de tuplas e case classes,
++ aninhados em qualquer profundidade. Uma posição que é `_` ou um nome em algum caso fica fora do
++ hash para todos os casos, e só é testada depois que um caso foi alcançado.
+
+@ 0 2 0 0790d4a68673b2b417ca145c13501427
++ Casos que não podem ser alcançados dessa forma não compilam, de modo que um `switch` nunca é um
++ `match` mais lento disfarçado. Um caso que casa com tudo, e não é o último, é um desses erros:
+
+% 2 1 0 1a1fae872516cc0b1fda0b426318f62a
+
+% 3 1 0 14f5f895c90d7ab90ccfcc67f58dbeb9
+
+% 4 1 0 1fd74262aa79acb315399825efd5dceb
+
+% 5 1 0 185a58b13961616f1ca24f599786aa97
+
+% 0 1 0 1f3f03e87ca196d10d25cce08e7f4bde
+
+% 0 1 0 1525b5d7a76ffcbc1be8134d68b7dbb3
+
+% 0 1 0 0e78cd7f25d8464213e1014eca719bbe
+
+% 0 1 0 1a4e573f7d97b3cf0bd60f69f9122501
+
+% 1 1 0 1fafd0dee8ec25d117871e4b8ed46eea
+
+@ 0 3 0 163818b6c0ca72e81f090cfd39eea822
++ Um teste de tipo como `case text: Text`, uma constante de ponto flutuante, e um conjunto de
++ casos sem nenhuma posição que seja uma constante em todos eles são os outros. É melhor escrever
++ cada um deles como um `match`.
+
+@ 0 7 0 12bcf20ed02f41530a67f47cdd0b438e
++ Um `switch` não usa hash onde um hash custaria mais do que os testes que poupa. Menos de seis
++ textos, ou menos de trinta e dois números, são casados um a um, exatamente como um `match` os
++ casaria, de modo que um `switch` de poucos casos não custa nada. Ele ganha mais entre muitos
++ textos, já que todo padrão `t"…"` que um `match` testa é montado antes de ser comparado, e entre
++ tuplas e case classes. Escolher entre os 43 nomes de elementos do MathML leva um doze avos do
++ tempo, e entre 128 pares de um texto e um caractere, um oitavo. Ele não ganha nada com uma única
++ `String`, que o compilador já encontra pelo seu código de hash. Meça antes de contar com isso.
+
+@ 0 4 0 009d973d407273801a740d89d81fed5f
++ Duas coisas se perdem. O compilador não avisa que os casos de um `switch` deixam um valor de
++ fora, ou que um deles nunca pode ser alcançado. E, como `switch` é oferecido em todo valor, ele
++ oculta um método de extensão de mesmo nome que de outro modo seria encontrado pelo objeto
++ companheiro do seu receptor; um método chamado `switch` que é membro do seu tipo não é afetado.
+
+@ 0 3 0 0b669fe53cfcc0d711c5ae53e9581077
++ O que conta como constante é decidido, para cada tipo, pela sua instância de `Switchable`, que
++ o compilador consulta ao expandir o `switch`. Um tipo seu pode ter uma, desde que ela seja
++ definida numa biblioteca e não ao lado do `switch` que precisa dela.

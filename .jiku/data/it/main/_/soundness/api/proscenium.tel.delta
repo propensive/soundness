@@ -532,6 +532,29 @@ jiku 2 language
 +   entry .unboundedSize   apre `size`, `last` e `lead` su una `Chain`, che non tornano mai su una infinita
 +   entry .linearScan   apre le operazioni che trovano il loro soggetto scandendo una struttura non indicizzata
 
+@ 0 10 0 00ace03b7ca5e8aa0068a064ff1da560
++ entry .switch   `value.switch { case … => … }`: un `match` i cui casi sono raggiunti da un hash perfetto
++     Prende i casi di un `match` e, durante la compilazione del codice, trova un hash perfetto
++     delle costanti che fissano, così che un soggetto vada all'unico caso a cui potrebbe
++     corrispondere senza essere confrontato con gli altri. Ogni caso conserva il proprio pattern,
++     i propri legami e la propria guardia; un soggetto che non corrisponde al caso che raggiunge
++     passa all'ultimo caso, se questo corrisponde a tutto. I letterali, i testi `t"…"` e i casi
++     delle enumerazioni sono costanti, da soli o dentro tuple e case class. I casi di cui non si
++     può calcolare l'hash sono un errore di compilazione, e i casi troppo pochi per meritare un hash
++     vengono confrontati a turno. Essendo un'estensione su ogni valore, nasconde qualunque altra
++     estensione chiamata `switch` che non sia nell'ambito lessicale; un membro con quel nome le è preferito.
+
+@ 0 9 0 11aa84703be4960419ce5bd212060698
++ entry .Switchable   dice quali pattern di un tipo sono costanti di cui uno `switch` può calcolare l'hash
++     `T is Switchable` è consultato dalla macro `switch` durante la sua espansione, per ogni
++     posizione di tipo `T` nei casi: `constant` legge l'albero di un pattern e dà la parola
++     che esso fissa, se è una costante; `word` dà il codice che calcola la stessa parola da un
++     valore a runtime; e `cost` dice quanto costa a un `match` un test di una tale costante,
++     dove confrontare due interi costa uno. Le due parole devono coincidere per valori uguali.
++     Un'istanza è caricata ed eseguita dal compilatore, quindi deve essere un oggetto compilato
++     prima del codice che fa lo switch sul suo tipo. L'oggetto compagno ha quelle dei tipi
++     integrali, `Char`, `Boolean`, `String` e delle enumerazioni; `Text` ha la propria.
+
 @ 0 75 0 0d62c33fdfc617d90149a71945fccbbf
 + entry .Any   `scala.Any`, riesportato
 + entry .AnyKind   `scala.AnyKind`, riesportato: il limite che ammette un tipo di qualsiasi kind

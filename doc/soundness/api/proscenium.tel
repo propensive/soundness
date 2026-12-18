@@ -971,6 +971,27 @@ entry .prohibits   `result prohibits prohibited`: a given which is selected only
     …` reads as the guard it is. The arrow is pure so that an ordinary object can hold the
     given as a field.
 
+entry .switch   `value.switch { case … => … }`: a `match` whose cases are reached by a perfect hash
+    Takes the cases of a `match` and, while the code is compiled, finds a perfect hash of
+    the constants they fix, so that a subject goes to the one case it could fit without
+    being tested against the others. Each case keeps its own pattern, bindings and guard;
+    a subject which does not fit the case it reaches goes to the last case, if that
+    matches everything. Literals, `t"…"` texts and enumeration cases are constants, alone
+    or inside tuples and case classes. Cases which cannot be hashed are a compile error,
+    and cases too few to be worth a hash are matched in turn. Since it is an extension
+    on every value, it hides any other extension called `switch` which is not in lexical
+    scope; a member of that name is preferred to it.
+
+entry .Switchable   says which patterns of a type are constants a `switch` can hash
+    `T is Switchable` is consulted by the `switch` macro while it expands, for each
+    position of type `T` in the cases: `constant` reads a pattern's tree and gives the
+    word it fixes, if it is a constant; `word` gives the code which computes the same
+    word from a running value; and `cost` says what one test of such a constant costs a
+    `match`, where comparing two integers costs one. The two words must agree for equal
+    values. An instance is loaded and run by the compiler, so it must be an object
+    compiled before the code which switches on its type. The companion has those of the
+    integral types, `Char`, `Boolean`, `String` and enumerations; `Text` has its own.
+
 entry .unexported   marks a top-level definition deliberately absent from the `soundness` umbrella
     An annotation for a module, extension method or helper whose simple name would clash
     with another library's in the umbrella package, or which is a compile-time or internal

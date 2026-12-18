@@ -647,6 +647,75 @@ built as; and a map of a hundred thousand entries or more is decided by the memo
 not by its hash. Measure before relying on it. A map of four entries or fewer, or one whose
 keys are kept by no instance which can be found, is given back as it was.
 
+### Matches reached by a hash
+
+The same calculation can choose among the cases of a `match`. A `match` on texts, tuples or
+case classes tests its cases one after another, so a value which fits the last of forty cases
+is first compared with the other thirty-nine. A `switch` takes the same cases, finds a perfect
+hash of their constants while the code is compiled, and goes straight to the one case its
+subject could fit:
+
+```scala fuel
+run
+##
+def setting(play: Text, act: Char): Text = (play, act).switch:
+  case (t"Hamlet", 'i')  => t"Elsinore"
+  case (t"Hamlet", 'v')  => t"a churchyard"
+  case (t"Macbeth", 'i') => t"a heath"
+  case (t"Macbeth", 'v') => t"Dunsinane"
+  case (t"Othello", 'i') => t"Venice"
+  case (t"Othello", 'v') => t"Cyprus"
+  case (play, _)         => t"somewhere in $play"
+
+Out.println(setting(t"Macbeth", 'i'))
+Out.println(setting(t"Othello", 'v'))
+Out.println(setting(t"Othello", 'x'))
+```
+
+Each case is still the pattern it was written as. The names it binds, its guard and its
+alternatives all work as they do in a `match`; the hash decides only which case is tried. A
+subject which reaches a case and does not fit it goes to the last case, when that case matches
+everything, as `case (play, _)` does here. With no such case it fails as a `match` would.
+
+The constants which are hashed are literal numbers, characters, booleans and strings, `t"…"`
+texts and the cases of an enumeration, whether they stand alone or inside tuples and case
+classes, nested to any depth. A position which is `_` or a name in any case is left out of the
+hash for every case, and is tested only once a case has been reached.
+
+Cases which cannot be reached this way do not compile, so a `switch` is never a slower `match`
+in disguise. A case which matches everything, and is not the last, is one such error:
+
+```scala fuel
+compile
+errors show
+##
+def genre(play: Text): Text = play.switch:
+  case t"Hamlet"   => t"tragedy"
+  case other       => t"unknown"
+  case t"Pericles" => t"romance"
+```
+
+A type test such as `case text: Text`, a floating-point constant, and a set of cases with no
+position which is a constant in all of them are the others. Each is better written as a
+`match`.
+
+A `switch` does not hash where a hash would cost more than the tests it saves. Fewer than six
+texts, or fewer than thirty-two numbers, are matched in turn, exactly as a `match` would match
+them, so a `switch` of few cases costs nothing. It gains most among many texts, since every
+`t"…"` pattern a `match` tests is put together before it is compared, and among tuples and
+case classes. Choosing among the 43 element names of MathML takes a twelfth of the time, and
+among 128 pairs of a text and a character an eighth. It gains nothing on a single `String`,
+which the compiler already finds by its hash code. Measure before relying on it.
+
+Two things are lost. The compiler does not warn that the cases of a `switch` leave a value
+out, or that one of them can never be reached. And because `switch` is offered on every value,
+it hides an extension method of the same name which would otherwise be found through its
+receiver's companion; a method called `switch` which is a member of its type is not affected.
+
+What counts as a constant is decided for each type by its `Switchable` instance, which the
+compiler consults as it expands the `switch`. A type of your own can have one, provided it is
+defined in a library and not beside the `switch` which needs it.
+
 ### Lazy chains
 
 A `Chain` computes its elements on demand, and remembers them. It can therefore describe an

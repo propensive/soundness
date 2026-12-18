@@ -535,6 +535,29 @@ jiku 2 language
 +   entry .unboundedSize   abre `size`, `last` e `lead` em uma `Chain`, que nunca retornam em uma infinita
 +   entry .linearScan   abre as operações que encontram o seu sujeito varrendo uma estrutura não indexada
 
+@ 0 10 0 00ace03b7ca5e8aa0068a064ff1da560
++ entry .switch   `value.switch { case … => … }`: um `match` cujos casos são alcançados por um hash perfeito
++     Recebe os casos de um `match` e, enquanto o código é compilado, encontra um hash perfeito
++     das constantes que eles fixam, de modo que um sujeito vai ao único caso com que poderia
++     casar sem ser testado contra os outros. Cada caso mantém seu próprio padrão, vinculações
++     e guarda; um sujeito que não casa com o caso que alcança vai para o último caso, se esse
++     casa com tudo. Literais, textos `t"…"` e casos de enumeração são constantes, sozinhos ou
++     dentro de tuplas e case classes. Casos que não podem entrar no hash são um erro de
++     compilação, e casos poucos demais para valer um hash são casados um a um. Como é uma
++     extensão sobre todo valor, ele oculta qualquer outra extensão chamada `switch` que não
++     esteja no escopo léxico; um membro com esse nome é preferido a ele.
+
+@ 0 9 0 11aa84703be4960419ce5bd212060698
++ entry .Switchable   diz quais padrões de um tipo são constantes que um `switch` pode incluir no hash
++     `T is Switchable` é consultado pela macro `switch` enquanto ela se expande, para cada
++     posição de tipo `T` nos casos: `constant` lê a árvore de um padrão e dá a palavra que
++     ele fixa, se for uma constante; `word` dá o código que calcula a mesma palavra a partir
++     de um valor em execução; e `cost` diz quanto um teste de tal constante custa a um
++     `match`, onde comparar dois inteiros custa um. As duas palavras precisam coincidir para
++     valores iguais. Uma instância é carregada e executada pelo compilador, então precisa ser
++     um objeto compilado antes do código que faz o switch sobre o seu tipo. O objeto companheiro
++     tem as dos tipos integrais, `Char`, `Boolean`, `String` e enumerações; `Text` tem a sua.
+
 @ 0 75 0 0d62c33fdfc617d90149a71945fccbbf
 + entry .Any   `scala.Any`, reexportado
 + entry .AnyKind   `scala.AnyKind`, reexportado: o limite que admite um tipo de qualquer kind

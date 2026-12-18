@@ -522,6 +522,29 @@ jiku 2 language
 +   entry .unboundedSize   bir `Chain` üzerinde `size`, `last` ve `lead`'i açar; bunlar sonsuz bir zincirde asla dönmez
 +   entry .linearScan   öznelerini indissiz bir yapıyı tarayarak bulan işlemleri açar
 
+@ 0 10 0 00ace03b7ca5e8aa0068a064ff1da560
++ entry .switch   `value.switch { case … => … }`: durumlarına mükemmel bir karmayla ulaşılan bir `match`
++     Bir `match`'in durumlarını alır ve kod derlenirken bu durumların belirlediği sabit
++     değerlerin mükemmel karmasını bulur; böylece eşleştirilen değer, diğerleriyle sınanmadan,
++     uyabileceği tek duruma gider. Her durum kendi örüntüsünü, bağlamalarını ve koruma koşulunu
++     korur; ulaştığı duruma uymayan bir değer, son durum her şeyle eşleşiyorsa ona gider.
++     Değişmez değerler, `t"…"` metinleri ve numaralandırma durumları, tek başlarına ya da
++     demetlerin ve case class'ların içinde, sabit değerdir. Karmalanamayan durumlar bir derleme
++     hatasıdır; bir karmaya değmeyecek kadar az olan durumlar ise sırayla eşleştirilir. Her
++     değer üzerinde bir genişletme olduğundan, sözcüksel kapsamda bulunmayan `switch` adlı
++     diğer her genişletmeyi gizler; bu adı taşıyan bir üye ise ona tercih edilir.
+
+@ 0 9 0 11aa84703be4960419ce5bd212060698
++ entry .Switchable   bir türün hangi örüntülerinin bir `switch`'in karmalayabileceği sabit değerler olduğunu söyler
++     `T is Switchable` örneğine, `switch` makrosu genişlerken, durumlardaki `T` türünden her konum
++     için başvurulur: `constant` bir örüntünün ağacını okur ve örüntü bir sabit değerse belirlediği
++     sözcüğü verir; `word` aynı sözcüğü çalışma anındaki bir değerden hesaplayan kodu verir; `cost`
++     ise böyle bir sabit değerin tek bir sınamasının bir `match`'e neye mal olduğunu söyler; burada
++     iki tamsayıyı karşılaştırmanın maliyeti birdir. İki sözcük eşit değerler için aynı olmalıdır.
++     Bir örnek derleyici tarafından yüklenip çalıştırılır; bu yüzden türü üzerinde `switch` kullanan
++     koddan önce derlenmiş bir nesne olmalıdır. Companion nesnesinde tamsayı türlerinin, `Char`,
++     `Boolean`, `String` ve numaralandırmaların örnekleri bulunur; `Text`'in kendi örneği vardır.
+
 @ 0 75 0 0d62c33fdfc617d90149a71945fccbbf
 + entry .Any   yeniden dışa aktarılmış `scala.Any`
 + entry .AnyKind   yeniden dışa aktarılmış `scala.AnyKind`: her tür kipinden bir türü kabul eden sınır
