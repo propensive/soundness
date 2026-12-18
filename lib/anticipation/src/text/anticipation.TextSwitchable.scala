@@ -70,4 +70,8 @@ object TextSwitchable extends Switchable:
   def word(value: scala.quoted.Expr[Text])(using scala.quoted.Quotes): scala.quoted.Expr[Long] =
     '{Discernible.Strings.digest($value.s)}
 
-  override def cost: Int = 4
+  // Six texts are worth a hash, and five are not. Measured by `gossamer.SwitchFew`: six are
+  // chosen as quickly either way, four are matched in two thirds of the time, and eight are
+  // switched in two thirds of it. A `match` on fewer is sometimes far slower, where the
+  // extractor each `t"…"` pattern builds is not optimized away, but not predictably so.
+  override def cost: Int = 6
