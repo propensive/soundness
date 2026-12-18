@@ -1,0 +1,38 @@
+jiku 2 release
+
+@ 3 1 0 0c386caf46472ff414c702d99b3f14ce
++       password.uncloak(cleartext.length)   // 7
+
+@ 0 2 0 10a9f69acec9f134049c8e0271dd1caa
++       password.uncloak(cleartext.length)   // 7
++       password.show                        // t"Password(•••)"
+
+@ 0 2 0 0717578cfff304b00b488e40eb9ee660
++       capability, or a closure over it, is a compile error. The chars are zeroed when the
++       block exits.
+
+@ 0 1 0 1416278303586f76135faf37ac0e4058
++   entry #length   the number of chars in the cleartext
++   entry #apply   the char at an index of the cleartext
++   entry #unsafeChars   the cleartext as a mutable `scala.Array[Char]`, zeroed when the block exits
++       No array type can be confined to the block, so the array can be kept after it, and then
++       reads zeros. It is for a method which must be given a `char[]` and keeps no reference to
++       it, such as `KeyStore.load`, and takes `Unsafe`.
+
+@ 0 1 0 1376393a5e7d2802088322947a4a4bd4
++     `cleartext.length` rather than `summon[Cleartext].length`, in the manner of parasite's
+
+@ 0 1 0 1680b30e3b21b0130090a961ca2b1b74
++     `Permit[Weakness[cipher]]`; `decrypt` and `verify` the weaker `Permit.Processing`, so
+
+@ 0 1 0 1c2ed4cf8fe9264d0fec1be3355ebe86
++       `key.public.verify(value, signature)`; needs a `Permit.Processing[Weakness[cipher]]`.
+
+@ 0 1 0 037a3ebf9627b8fe1e2de34b0d5c2537
++       Needs the cipher's given and a `Permit.Processing[Weakness[cipher]]`. `false` for a
+
+@ 0 1 0 0a95f1d10e5619c116208ff809402bf2
++       `uncloak`, the cipher's given, and a `Permit.Processing` for the cipher's `Weakness` and
+
+@ 0 1 0 09fa3beb31f306bc1e179f1f7ab4a030
++       `Permit.Processing[Weakness[cipher]]`. For a digest-taking scheme (RSA, ECDSA) the

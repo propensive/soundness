@@ -1,0 +1,148 @@
+jiku 2 language
+
+@ 0 9 0 1e12953f7030709b1b5dc1da8b0515d5
++     - un `Bench` mide la **velocidad**: cuánto tarda una operación cuando se repite en serie,
++       con su dispersión, su intervalo de confianza, su asignación de memoria por operación y,
++       dado un `OperationSize`, su rendimiento en bytes o caracteres por segundo;
++     - un `Stress` mide el **comportamiento bajo carga**: la operación se ejecuta de forma
++       concurrente en muchos trabajadores durante una ventana de tiempo real, y se informa de la
++       asignación de memoria, el heap máximo, el conjunto vivo retenido, la recolección de basura
++       y los percentiles de latencia como un `Strain`, con la opción de barrer o buscar el número
++       de trabajadores que da el mejor rendimiento sostenido (`Stress.Search`);
++     - un `Profile` mide **adónde va el tiempo**: la operación se ejecuta bajo una grabación de
++       JFR dentro del proceso, y se informa de sus métodos más activos como `Hotspots`.
+
+@ 0 13 0 02c2cf8234a6373f044556e3fa18656f
++           Lo que devuelve `Plan#sized` para una función de un valor. Su `#over` mide cada valor
++           definido de un eje, dimensionando cada celda según `#size`; una celda para la que la
++           función responde `Unset` recurre al `operationSize` del propio plan.
++       entry #plan   el plan cuyos ajustes toma cada celda
++       entry #size   el tamaño de la celda para un valor de eje, o `Unset` para el del propio plan
++       entry #over   una medición por cada valor definido de un eje, cada una dimensionada según `#size`
++           Como `Bench.Plan#over` para un eje. El cuerpo es una función parcial del valor del eje
++           a un cuerpo citado: un valor para el que no está definida es un hueco en la fila, que
++           se sondea sin preparar nada. Si el plan tiene un `baseline` entre los valores del eje,
++           esa celda se comunica como el ancla con la que se comparan las demás: se encuentra
++           mediante la instancia de `Discernible` del tipo de los valores del eje, y un `baseline`
++           que no sea de ese tipo no compila.
++     entry .Biaxial   un plan en el que cada celda de la tabla cruzada recibe su propio `OperationSize`
+
+@ 0 29 0 0f042262493a02e2162cb780c52766eb
++           Lo que devuelve `Plan#sized` para una función de dos valores. Su `#over` mide cada
++           combinación definida de dos ejes, dimensionando cada celda según `#size`, con el
++           `operationSize` del propio plan allí donde la función responde `Unset`.
++       entry #plan   el plan cuyos ajustes toma cada celda
++       entry #size   el tamaño de la celda para un par de valores de eje, o `Unset` para el del propio plan
++       entry #over   una medición por cada combinación definida de dos ejes, cada una dimensionada según `#size`
++           Como `Bench.Plan#over` para dos ejes. El cuerpo es una función parcial de un par de
++           valores de eje a un cuerpo citado, así que una combinación que no tiene sentido se deja
++           como hueco. Un `baseline` se busca entre los valores del primer eje y después entre
++           los del segundo, si es de su tipo; uno que no sea del tipo de los valores de ninguno de
++           los dos ejes no compila.
++     entry #bench   el `Bench` que prepara y ejecuta las mediciones del plan
++     entry #name   el nombre del benchmark, como `Message`
++     entry #tags   las etiquetas que marcan el benchmark para su selección y exclusión, como `slow`
++     entry #target   el tiempo de medición objetivo, como un número `Long` de nanosegundos
++         El `target` dado a `Bench#apply`, como la duración genérica. Se reparte entre los lotes
++         cronometrados, y se escala por el multiplicador de duración del ejecutor antes de usarse.
++     entry #operationSize   el tamaño de una operación, para una tasa de rendimiento, o `Unset`
++     entry #iterations   cuántos lotes cronometrados ejecuta cada celda: cinco salvo que se indique otra cosa
++     entry #warmups   cuántos lotes completos de calibración preceden a los cronometrados: tantos como `#iterations` salvo que se indique otra cosa
++     entry #confidence   el percentil del intervalo de confianza comunicado: 95 salvo que se indique otra cosa
++     entry #anchor   el valor de eje con cuya celda se comparan las demás, o `Unset`
++     entry #comparison   cómo se comparan las demás celdas con el ancla: un `Baseline` de probably
++         Qué estadístico se compara (`Min`, `Mean` o `Max`), como tasa o como tiempo, y si la
++         comparación es geométrica o aritmética; `Baseline()` compara tasas medias geométricas.
++     entry #apply   una única medición de un cuerpo citado
++         `plan('{ … })` prepara el cuerpo, lo ejecuta en el dispositivo del plan e incluye un
++         `Benchmark` en el informe, salvo que el ejecutor no lo haya seleccionado, en cuyo caso
++         no se prepara nada. El cuerpo es una expresión citada de cualquier tipo, construida con
++         las `References` de superlunary y los `Quotes` de preparación en el contexto.
+
+@ 0 16 0 027cdb6e5755e3941d0c2b115ff9a78e
++       - `target` es el tiempo de medición, cualquier duración (`1*Second`, `50*Milli(Second)`);
++       - `operationSize`, el tamaño de una operación, normalmente una magnitud como
++         `4096*Byte`, convertida por `OperationSize.conversion`, para una cifra de rendimiento;
++       - `iterations`, el número de lotes cronometrados (cinco por defecto), y `warmups`, el
++         número de lotes de calibración (tantos como `iterations` por defecto);
++       - `confidence`, el percentil del intervalo de confianza: 80, 85, 90, 95 (el valor por
++         defecto), 96, 97, 98 o 99;
++       - `baseline`, un valor de eje cuya celda ancla una comparación, para un plan disperso
++         `over` un eje, y `comparison`, cómo se hace la comparación, un `Baseline` de probably. El
++         plan tiene como tipo el del baseline, `Bench.Plan[anchor]`, o es un `Bench.Plan[Nothing]`
++         si no lo tiene.
++   entry #stage   construye el código que se mide en un JAR y lo despliega en el dispositivo
++       Empaqueta el código preparado con el ejecutor de superlunary como punto de entrada, nombra
++       el JAR con un UUID nuevo y llama al `deploy` del dispositivo. Un fallo al construir o al
++       desplegar se lanza como un `Rig.Error` con el motivo `Staging`. `Bench`, `Stress` y
++       `Profile` preparan todos de la misma manera; una suite nunca llama a esto por sí misma.
+
+@ 0 4 0 0ebbba9999d1091a0964d6a05c16ed62
++       Una sola ventana es una medición. Tres ajustes de `#apply` la convierten en una búsqueda
++       sobre el número de trabajadores, en la que el número de cada ventana lo elige una
++       `Stress.Search` a partir del resultado de las ventanas anteriores, y cada ventana se
++       comunica como una celda en el eje `N` de la prueba, de modo que una búsqueda se lee como
++       una curva frente a `N` en una sola prueba y no como muchas pruebas:
+
+% 0 1 0 03ed2964ac19971f17b6081ff64ccf8d
+
+@ 0 5 0 106d19ce5fd0fdac0662c864f4271cb9
++   entry .Search   elige el número de trabajadores de cada ventana de una búsqueda de `Stress`, a partir de las ventanas anteriores
++     detail
++         La búsqueda que realiza un `Stress` con `sweep`, `threshold` y `compliance`, o con
++         `refine`. Se ejecuta dentro de la JVM de medición, llamada desde el bucle preparado, pero
++         es una clase ordinaria, así que una búsqueda se puede probar contra una carga de trabajo
++         simulada sin preparar nada:
+
+% 0 2 0 11621829530a7bef0191b6af5796467c
+
+% 0 2 0 0465f1702c90e4fd0bc8b7098740260a
+
+% 0 3 0 1482c9887ef6a5180630ff1dd61effa7
+
+% 0 2 0 0e8a02b4f9b7cb691df8b2d96276c699
+
+@ 0 3 0 04409a9f472994d60df621d8dba74026
++         El constructor recibe el primer número de trabajadores, el mayor, si hay un objetivo de
++         latencia (un SLO) y si se debe refinar. Toda búsqueda comienza con un **ascenso**, que
++         duplica el número y cae exactamente en el tope aunque no sea una potencia de dos:
+
+@ 0 36 0 161544dc3cb36a0d09333103d6955485
++         - Sin SLO, el ascenso es todo un barrido simple, que se detiene en el tope o en una
++           ventana que agotó la memoria o entró en hiperpaginación de recolección. Un barrido simple
++           no tiene ganador.
++         - Con SLO, el ascenso se detiene en la primera ventana que no cumple el objetivo, y la
++           frontera entre el mayor número que cumple y el menor que no cumple se busca por
++           bisección hasta alrededor del 12 %. El mayor número que cumple se confirma en una ventana
++           ampliada, bajando alrededor de un 12 % cada vez, hasta tres veces, si la confirmación
++           falla. Si ya la primera ventana no cumple, la búsqueda se detiene ahí, sin ganador.
++         - Con `refine`, tras el ascenso (y la búsqueda de frontera, si la hay) sondea a mitad de
++           camino en los huecos alrededor del número factible más rápido hasta que quedan a menos
++           de alrededor del 6 % (primero el **pico** y después el **codo**, el menor número dentro
++           de `.Plateau` del más rápido) y vuelve a medir el codo, el número inferior a él y el pico
++           en ventanas ampliadas. Gana el menor de ellos que está a menos del 5 % de la nueva
++           medición más rápida. Si la nueva medición del pico se queda más de un 5 % por debajo, el
++           pico fue una ventana afortunada: las nuevas mediciones sustituyen a las primeras y la
++           búsqueda vuelve a empezar, hasta `.Restarts` veces. Una ventana que falló o no cumplió
++           el SLO acota el sondeo, pero nunca es candidata.
++     refer sedentary.Stress
++     entry .MaxProbes   el máximo de ventanas dedicadas a sondear alrededor del pico, y de nuevo alrededor del codo: 12
++     entry .Plateau   la fracción del mejor rendimiento dentro de la cual un número es tan bueno como el mejor: 0.05
++     entry .Restarts   cuántas veces vuelve a empezar una búsqueda refinada tras encontrar un pico afortunado: 2
++     entry .Phase   la etapa en la que está una búsqueda, desde su ascenso hasta su final
++         `Ascent` duplica el número; `Boundary` busca por bisección la frontera del SLO; `Peak` y
++         `Knee` sondean el óptimo en una búsqueda refinada; `Confirmation` vuelve a medir los
++         candidatos en ventanas ampliadas; `StepDown` retrocede alrededor de un 12 % cada vez tras
++         una confirmación fallida; y `Done` termina la búsqueda.
++     entry #done   si la búsqueda ha terminado, de modo que no debe ejecutarse ninguna ventana más
++     entry #current   el número de trabajadores con el que debe ejecutarse la siguiente ventana
++     entry #extended   si la siguiente ventana es una confirmación, ejecutada tres veces más larga que el objetivo
++     entry #winner   el ordinal de la ventana ganadora, contando desde cero todas las ventanas registradas, o -1
++         Un barrido simple, y una búsqueda en la que no se sostuvo ninguna confirmación, no tienen
++         ganador. Un `Stress` marca la fila de la ventana ganadora como `sustained`.
++     entry #record   registra el resultado de la ventana recién ejecutada con `#current` trabajadores
++         `record(throughput, ok, exhausted)`: el rendimiento de la ventana en operaciones por
++         nanosegundo; si fue factible (sin fallos, sin agotamiento de memoria, sin hiperpaginación
++         de recolección y dentro del SLO si lo hay); y si se quedó sin memoria o entró en
++         hiperpaginación, lo que termina el ascenso de un barrido simple. La búsqueda elige
++         entonces el siguiente `#current`, o termina.

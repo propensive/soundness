@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 19970c734daf89b600ba347defbf3e09
++ `Scratch` olarak açılan bir dizin bir blok için oluşturulur ve blok sona erdiğinde silinir.
++ Tanıtıcısı, bloğun onun içindekileri okuma ve yazma yoludur ve tanıtıcı döndürülemez; böylece
++ programın hiçbir parçası artık var olmayan açık bir dizini tutar hâlde kalmaz. Bir yol ise yalnızca bir
++ değerdir: bloğun döndürdüğü bir yol, dizin silindikten sonra hiçbir şeyi adlandırmaz.

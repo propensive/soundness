@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 053cad2797a0a2b21f1c8e18fa30adb4
++         declara para ele e de um `Stream.Source[Data]`, que fornece os bytes de novo de cada vez que o
++         pedido é enviado, de modo que um pedido repetido não é enviado a partir de um

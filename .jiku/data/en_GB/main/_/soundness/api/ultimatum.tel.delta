@@ -31,31 +31,31 @@ jiku 2 language
 +     entry #in   the standard input stream of the extent as a `Stdio`: muted
 +     entry #print   the `Stdio` write: lays text out through the same cursor model as `put`
 
-@ 0 1 0 1505920a9f8d4ae511f5875c2e9ee0e0
+@ 142 1 0 0c52e540e4524ebd09a8ab054d0ee3df
 +         Scrolling up from the docked state first materialises the current bottom offset;
 
-@ 0 1 0 0d364b43d166a2911009430167128755
+@ 2 1 0 0523f64704f6e0860d134ee89ba386ad
 +   entry .Palette   the colours a gauge draws with, named by role rather than by hue
 
-@ 0 1 0 09d2ef714b89d7b3022b26cece2014a1
+@ 4 1 0 13d3540131fa06020fe58ac4e6480cb0
 +         A `Gaugeable.Palette` names its colours by the part each plays — `#track`, `#fill`,
 
-@ 0 1 0 0c817c283fdbfd0a1201725c9fb114b9
+@ 20 1 0 14bdacbb87ef4a710939dfd0297c1644
 +         battery or a load meter uses. A palette of your own implements the eight role colours
 
-@ 0 4 0 19c131d2b8a7ce4807287489ada7aea2
+@ 27 4 0 1332fab4b9cb00fa1e5b326ff2ee9417
 +     entry .adaptive   the no-import palette, chosen from the terminal's colour depth
 +         A companion given which needs a `Termcap` in scope: a terminal reporting no colour or
 +         eight indexed colours gets `palettes.monochromeGaugePalette`, sixteen colours or the
 +         4-level cube `palettes.ansiSixteenGaugePalette`, and the 6-level cube or true colour
 
-@ 0 1 0 0f2a4ef070ab8bc20c441c415d59c03b
+@ 34 1 0 1489aafd28faefc715303fad0da2fde0
 +     entry #Form   the colour form every role is given in: `Srgb`
 
-@ 0 1 0 1a0fb381ee25d7b305ed068ed4e6c52d
+@ 41 1 0 055ba3552ac28ba3090fb4090c5244b0
 +         takes this colour.
 
-@ 0 1 0 05dded598d2b5d831c6e02c4c7a8bcd3
+@ 58 1 0 0fb800eb3abba5591665ab31fe5415e2
 +     entry #colorOf   the colour a `Standing` is drawn in
 
 @ 0 3 0 0940d3376791257c0c6e0a101dad6059

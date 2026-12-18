@@ -8,10 +8,10 @@ jiku 2 language
 + standar tidak lagi terlihat di tempat lain mana pun: dalam signature, dalam stack trace, dan dalam
 + nilai yang dicetak.
 
-@ 0 1 0 045df122d10e74481bd1ec326d652aa2
+@ 2 1 0 044b9610eb2bfe271e7cc722334f28e7
 + ## Koleksi milik platform sendiri
 
-@ 0 6 0 03eb8a22875073670c81387e39761d42
+@ 4 6 0 1fe06a91a03e5c45016aa528ccb32873
 + Soundness tidak bergantung pada koleksi pustaka standar Java atau Scala, kecuali di sebuah batas.
 + Batas adalah tempat sebuah nilai diserahkan kepada kode yang tidak dimiliki Soundness, atau
 + diterima darinya: API milik JDK atau milik kompiler, pustaka pihak ketiga, pesaing dalam sebuah
@@ -19,10 +19,10 @@ jiku 2 language
 + dan di tempat lain mana pun tidak ada pustaka yang menyimpan, membangun, atau mengembalikan
 + koleksi standar, baik dalam signature-nya maupun dalam storage kerjanya.
 
-@ 0 1 0 09cd0aada03c929e1541c3a0ffa87810
+@ 11 1 0 093461fba4b162980dc6ea38875553dc
 + Tiga syarat menyusul dari sini, dan masing-masing merupakan komitmen tema ini.
 
-@ 0 16 0 19aaacf261e5bd9417ee25052b4b1a05
+@ 13 16 0 14be1be11865f5bd0977c8213916c428
 + - **Setiap penggunaan tercakup.** Pustaka yang membutuhkan struktur yang tidak dimiliki platform
 +   tidak punya pilihan selain struktur standar, sehingga platform menyediakan setiap jenis yang
 +   dibutuhkan pustaka-pustakanya: linked list dan lazy list, sekuens berindeks, buffer yang dapat
@@ -46,7 +46,7 @@ jiku 2 language
 + Batas itu sudah ada, dan setiap pustaka dikompilasi berdasarkannya. Lapisan metode penerus yang
 + memungkinkan kode lama tetap dapat dikompilasi selama perpindahan telah dikosongkan dan dihapus.
 
-@ 0 7 0 1dd4d9f77239c60e16e4b46574c38297
+@ 2 7 0 16ed688b8f35b6241cc46d19e410739c
 + Linked list, lazy list, map, set, dan map yang diurutkan menurut penyisipan adalah struktur milik
 + platform sendiri, demikian pula map, set, dan map berurutan mutabel yang menjadi asal pembekuan
 + masing-masing dari tiga yang terakhir. Map yang dibuat dalam satu langkah adalah tabel datar,
@@ -55,7 +55,7 @@ jiku 2 language
 + di dalam sebuah sel yang meminjamkannya di bawah kunci. Sekuens berindeks adalah koleksi terakhir
 + platform ini yang di baliknya masih berupa koleksi standar.
 
-@ 0 5 0 17181bfaa265042e12f180b0715d9b8a
+@ 10 5 0 141da82ce2284ff6043658ec42d47ba5
 + Di dalam pustaka-pustaka, koleksi standar masih umum sebagai storage kerja. Sekitar dua ratus
 + berkas sumber mengimpor koleksi Scala secara langsung, sekitar seratus lima puluh memakai buffer
 + yang dapat tumbuh dari pustaka Scala atau Java, sekitar lima puluh menyebut koleksi Java, dan
@@ -71,14 +71,14 @@ jiku 2 language
 + Map dan set terurut menyusul (`core-1`), lalu antrean, antrean dua ujung, set bit, dan
 + tabel-tabel yang dikunci berdasarkan identitas atau dipegang secara lemah (`core-8`).
 
-@ 0 5 0 011e58c64f337a8208e9d7ba5cf83b13
+@ 2 5 0 11c52cc23faac41c06a5dcde05a223a1
 + Kode konkuren menyusul berikutnya (`core-9`). Sel yang meminjamkan map atau set mutabel kepada
 + satu thread pada satu waktu menjadi satu sel untuk koleksi eksklusif apa pun, dan sebuah kanal
 + membawa nilai antar-task di tempat yang kini dikerjakan blocking queue. Dengan semua itu, koleksi
 + konkuren pustaka standar tidak lagi punya tugas, dan tabel bebas-kunci milik platform sendiri
 + hanya ditulis di tempat sebuah benchmark menunjukkan bahwa kunci menjadi batasnya.
 
-@ 0 5 0 147d4922b959d3130cca10d5c37eb678
+@ 8 5 0 0df4d9057d14d5531427f7fef15af52e
 + Setiap penggantian diukur saat dibuat (`core-10`): setiap koleksi memiliki benchmark terhadap
 + koleksi standar yang digantikannya, yang disimpan pada setiap commit, dan tidak ada yang lebih
 + lambat. Setelah struktur-struktur itu tersedia dan terukur, penggunaan yang tersisa dihapus

@@ -1,0 +1,239 @@
+jiku 2 language
+
+@ 0 6 0 06f82d47a67ac365148ef4a6f339d9d0
++     Metin: `t"2011-12-13".as[Date]` rakamlardan oluşan bir `year-month-day` çözer (ay ve gün için bir ya da iki
++     rakam) ve başka her şey için `Moment.Error` bildirir; `date.encode` ISO biçimindeki
++     `2024-01-15` olup bir `RomanCalendar` gerektirir; `date.show` bir `Date.Endianness`, bir
++     `Date.Numerics`, bir `Date.Separation` ve bir `Years` ya da bu dördünü bir araya getiren
++     `dateFormats` given'larından birini gerektirir; bir tarih ise hiçbir bağlam olmadan
++     ISO Gregoryen biçimi `2024-01-15T00:00:00` olarak incelenir.
+
+@ 0 3 0 14f2a2cbbd3663b607602b03f26255a7
++     Bir yıldönümü kapsamdaki `Date.Endianness`, `Months` ve `Date.Separation` ile gösterilir
++     (`14 March` ya da `March 14`) ve ISO 8601'in yılsız `--03-14` biçiminde incelenir. `date.anniversary`
++     herhangi bir tarihin yıldönümüdür. Eşlik eden nesne gizli `internal` altında listelenir.
+
+% 0 1 0 1b52eaa2b97a11f61aa12ad1cf62c800
+
+@ 0 6 0 1970f2c05bca3ac301f7f82f5c6f028a
++       `date.show` bir `Date is Showable` gerektirir ve buradaki her given böyledir; bir
++       `Date.Endianness`, bir `Date.Numerics`, bir `Date.Separation` ve bir `Years`'ı bir gelenekte birleştirir.
++       Listelenmemiş bir gelenek için bunun yerine `dateEndianness`,
++       `dateNumerics`, `dateSeparators` ve `yearFormats`'ın her birinden bir given içe aktarılır ve `Timestamp.dateShowable`
++       biçimi bunlardan kurar. Yıl, ay ve gün, kapsamda hangi takvim olursa olsun
++       Gregoryen takvimde okunur.
+
+@ 0 6 0 123a5ecfdaddf4a01747ca5eeb988b6d
++       Bir `Date.Endianness`; `Timestamp.dateShowable`, `Anniversary.showable`
++       ve `Timestamp.monthShowable`'ın bir görüntülemeyi birleştirdiği dört parçadan biri. Adıyla içe aktarılır ya da
++       bir `dateFormats` given'ı tarafından bir araya getirilir.
++   entry .bigEndian   yıl, ay, gün
++   entry .littleEndian   gün, ay, yıl
++   entry .middleEndian   ay, gün, yıl
+
+@ 0 40 0 11b46222a1df4bc71c48db7fabfee185
++           Tek metotlu bir politika: `#round(year)`, `(Feb - 29)(year)` var olmadığında
++           kullanılacak tarih. Üç standart politika `nonexistentLeapDays` içindedir ve
++           varsayılan yoktur.
++       entry #round   29 Şubat'ı olmayan bir yılda onun yerini tutan tarih
++     entry .apply   `Anniversary(month, day)`: parçalarından bir yıldönümü
++     entry .inspectable   ISO 8601'in yılsız tarihi, `--03-14`; bağlam gerektirmez
++     entry .showable   kapsamdaki `Date.Endianness`, `Months` ve `Date.Separation`'dan `14 March` ya da `March 14`
++   entry .day   bir `Anniversary`'nin günü
++   entry .month   bir `Anniversary`'nin ayı
++   entry .apply   `year()`, `day()` ve `days()` sayıyı okur; `anniversary(year)` o yılın tarihidir
++       Aynı adlı dört genişletme: `Year` ve `Day` üzerinde (hedef adları `yearValue`
++       ve `dayValue` ile) alttaki `Int`; `WorkingDays` üzerinde sayı; `Anniversary` üzerinde ise
++       kapsamdaki `RomanCalendar` ve
++       `Anniversary.NonexistentLeapDay` aracılığıyla verilen yıldaki tarih.
++   entry .tzInterpolator   `tz"…"` arkasındaki makro: adını `java.time`'ın bildiği bir `Timezone`
++       Yerine koyma içeren bir sabiti ve `ZoneId.of`'un reddettiği bir adı _`name` geçerli bir
++       saat dilimi tanımlayıcısı değil_ iletisiyle reddeder.
++   entry .tsInterpolator   `ts"…"` arkasındaki makro: sabitin hassasiyetine göre bir yıl, ay, tarih, zaman damgası ya da moment
++       Kanonik ISO 8601'i (dört rakamlı bir yıl, ardından isteğe bağlı ay, gün, saat, kesir
++       ve dilim) ya da RFC 1123'ü ayrıştırır, tarihi Gregoryen takvime, zamanı
++       saate göre doğrular ve türü hassasiyetle eşleşen değeri yerleştirir; `:60` artık saniyesi
++       `leap = Leap.Inserted` ile `:59`'da bir `Moment` olarak yerleştirilir.
++   entry .durInterpolator   `dur"…"` arkasındaki makro: `Timespan` olarak bir ISO 8601 süresi
++   entry .recInterpolator   `rec"…"` arkasındaki makro: `Recurrence` olarak bir ISO 8601 yinelenen aralığı
++       Sabiti `/` işaretinden yineleme sayısı, başlangıç (`ts"…"` olarak ayrıştırılır) ve
++       dönem (`dur"…"` olarak ayrıştırılır) olarak böler, başarısız bölümün altını çizer ve başlangıç türü
++       sabitin hassasiyetini izleyen bir `Recurrence` yerleştirir.
++   entry .parseDuration   `dur"…"` ve `Timespan`'in çözücüsü tarafından paylaşılan ISO 8601 süre ayrıştırıcısı
++       `P[nY][nM][nW][nD][T[nH][nM][nS]]`, en az bir bileşenle; yıllar, aylar, haftalar, günler, saatler, dakikalar ve
++       (kesirli) saniyelerden oluşan bir demet ya da bir ileti olarak.
++   entry .monthstampMinus   `2024-Jan-15` arkasındaki makro: kod derlenirken doğrulanan bir tarih
++       Inline edilmiş işlenenleri sabitlerine kadar izler, kapsamdaki `RomanCalendar`'ı
++       standart olanlardan biri olarak tanımlar (gerekirse yerel bir takma ad aracılığıyla), tarihi doğrular ve
++       `Date.julianDay(n)` yerleştirir. Sabit olmayan bir yıl, ay ya da gün veya tanınmayan bir
++       takvim, bunu belirten ve takvimin `jdn`'ine işaret eden bir iletiyle durdurur.
++   entry .validTime   `7.25.am` ve `7.25.pm` arkasındaki makro: bir sabitten bir `Clockface`
++       Tam olarak iki rakamlı dakika, 60'ın altında dakika ve en fazla 12 olan bir saat gerektirir; her biri
++       kendi hatasıyla; `pm` için (ve `12.xx.am` için) on iki saat ekler, `12.xx.pm` için eklemez;
++       böylece öğle ve gece yarısı doğru çıkar.
++   entry .englishOrdinal   `1st`, `2nd`, `3rd`, `4th`, `11th`, `21st`: İngilizce `Vernacular`'ın kullandığı son ek
+
+@ 0 49 0 0de3080c49ff2e4110f7240104fbc09f
++         Opak tür `Timestamp = Long`; Jülyen gün sayısı ile bir gündeki milisaniyelerin çarpımına
++         günün milisaniyesi eklenerek paketlenir; `Form` hayali hassasiyettir.
++         `Timestamp(date, time)` bir tane oluşturur.
++     entry .apply   `Timestamp(date, time)`: bir tarih ve bir saat kadranından bir zaman damgası
++     entry .inspectable   `2023-05-28T14:30:59`: Gregoryen takvimde ISO 8601, hiçbir bağlam gerektirmez
++         Sıfırlanmış günün saatini gösteren `Date` ve `Monthstamp`'i de kapsar; milisaniyeler
++         yalnızca sıfır değilse görünür.
++     entry .timestampShowable   `time, date`, kapsamdaki `Clockface is Showable` ve `Date is Showable` kullanılarak
++     entry .timestampSubtractable   `timestamp - timestamp`: gün, saat, dakika ve saniyelerden oluşan bir `Timespan`
++         Kesirli kısmı atılan bölmeyle, takvimden bağımsız sivil fark; türü `.Difference`'tır.
++     entry .timestampDecodable   `t"2024-01-15T14:30:59".as[Timestamp]`, `Timestamp.Error` bildirerek
++         Gregoryen takvimde önce `yyyy-MM-dd`, ardından bir boşluk ya da `T`, sonra `HH:mm:ss` okur;
++         başka bir biçim için `BadFormat`, tamsayı olmayan bir alan için `BadNumber`, aralık
++         dışındaki bir tarih ya da saat için `BadTime` nedenini verir.
++     entry .dateUnderlying   `Date`'in silinmiş temsilini, `Long`, bildirir
++     entry .dateSubtractable   `date - date`: aradaki tam günler, bir `Quanta[Days[1]]` olarak
++     entry .dateSubtractable2   `date - days`: bir miktar `Quanta[Days[1]]` önceki tarih
++     entry .dateAddable   `date + days`: bir miktar `Quanta[Days[1]]` sonraki tarih
++     entry .dateAddable2   `days + date`: aynısı, işlenenler ters çevrilmiş olarak
++     entry .dateShowable   kapsamdaki `Date.Endianness`, `Date.Numerics`, `Date.Separation` ve `Years` ile `date.show`
++         Kapsamda hangi takvim olursa olsun alanları Gregoryen takvimde okur, onları sıralama
++         düzenine (endianness) göre dizer, ayı ve günü `FixedWidth` altında, yılı ise `TwoDigitYear` altında iki
++         basamağa doldurur ve ayırıcıyla birleştirir. `dateFormats`
++         given'ları bu dördünü bir araya getirir.
++     entry .dateDecoder   `t"2011-12-13".as[Date]`: rakamlardan bir `year-month-day`, `Moment.Error` bildirerek
++         `-` işaretinden üç tamsayıya bölünür ve Gregoryen takvimde kurulur; ay ve gün bir ya da
++         iki basamaklı olabilir. Başka biçimdeki metin `Moment.Error(_.Format(…))` bildirir;
++         aralık dışındaki bir ay ya da gün ise `Moment.Error(_.Unknown(…))` ya da `_.Invalid(…)`.
++     entry .dateEncodable   `date.encode`: kapsamdaki `RomanCalendar`'da `2024-01-15`
++     entry .dateOrderable   tarihler arasında `<`, `<=`, `>`, `>=`
++     entry .dateComparable   tarihleri Jülyen gün sayılarına göre sıralar
++     entry .timestampOrderable   zaman damgaları arasında `<`, `<=`, `>`, `>=`
++         `Orderable`'ın `Self`'i değişmezdir (invariant); bu yüzden karşılaştırma aynı olsa da
++         `Date` ve `Timestamp` için ayrı birer örnek gerekir.
++     entry .timestampComparable   zaman damgalarını milisaniye ızgarasında sıralar
++     entry .dateWorkingDays   `date + WorkingDays(n)`: `n` iş günü sonraki iş günü
++         Bir `Holidays` ve bir `Hebdomad` gerektirir. Hafta sonu günleri ve tatiller üzerinden ileri
++         gider; `WorkingDays(0)` için bile bir iş gününe varır.
++     entry .dateWorkingDaysSubtractable   `date - WorkingDays(n)`: `n` iş günü önceki iş günü
++     entry .monthShowable   `monthstamp.show`: kapsamdaki `Months`, `Date.Separation`, `Date.Endianness` ve `Years` ile ay ve yıl
++         `LittleEndian` altında `2024/Jan`, aksi halde `Jan/2024`; arada ayırıcıyla.
++     entry .monthstampSubtractable   `monthstamp - day` için sonuç türü tanığı: bir `Date`
++         İşlecin açılımı her zaman `.monthstampSubtraction`'ın inline yolunu izler; bu yol tarihi
++         kod derlenirken denetler; bu `subtract`'a yalnızca doğrudan bir çağrıyla ulaşılır
++         ve orada ayın sahip olmadığı bir gün bir kusurdur.
++     entry .monthstampSubtraction   `2024-Jan-15` ardındaki inline işleç: `Monthstamp.MonthstampSubtraction`
++     entry .monthstampAddable   `monthstamp + span`: bir `Timespan`'ın tam ayları ve yılları eklenir, ay hassasiyeti korunur
++     entry .monthstampTimespanSubtractable   `monthstamp - span`: bir `Timespan`'ın tam ayları ve yılları çıkarılır
++     entry .Error   zaman damgası olmayan metin için `t"…".as[Timestamp]` tarafından bildirilir
+
+@ 0 13 0 174a4c9b27dc900a1d610b84fa1277b4
++           `Iso8601` ve `Rfc1123` onu genişletir; her birinin, ayrıştırıcının ne beklediğini söyleyen
++           kendi `#Issue` türü vardır; `Moment.Error(_.Format(text, format, offset)(issue))` ona karşı
++           bir kusuru bildirir.
++       entry #name   biçimin adı: `ISO 8601`, `RFC 1123`
++       entry #Issue   biçimin itiraz türü; `Communicable` olmalıdır
++     entry .Endianness   bir tarihin alanlarının sırası: `BigEndian`, `LittleEndian` ya da `MiddleEndian`
++         `BigEndian` yıl, ay, gündür (ISO 8601); `LittleEndian` gün, ay, yıl (Avrupa);
++         `MiddleEndian` ay, gün, yıl (Amerika Birleşik Devletleri). Birleştirilmiş bir tarih görüntülemesinin
++         gerektirdiği dört given'dan biri; `dateEndianness`'tan içe aktarılır ya da `dateFormats` tarafından bir araya getirilir;
++         bir `Anniversary` ve bir `Monthstamp` da onu okur ve `LittleEndian` dışındaki her şeyi
++         önce ay olarak değerlendirir.
++     entry .Numerics   gösterilen bir tarihin ayının ve gününün doldurulup doldurulmadığı: `FixedWidth` ya da `VariableWidth`
++     entry .Separation   gösterilen bir tarihin alanları arasındaki metin
+
+@ 0 6 0 0b8ec340aca80e251408157ab60a2830
++       Tam aylar ve yıllarla aritmetik sonucu ay hassasiyetinde tutar: `(2024 - Nov) +
++       3*Month` `2025 - Feb`'dir, `(2024 - Jun) + 1*Year` `2025 - Jun`'dur ve bir
++       `Timespan` çıkarmak aynı şekilde geri sarar; aralığın günleri, saatleri ve daha ince bileşenleri
++       yok sayılır. Bir ay damgası (kapsamda bir `Months`, bir `Date.Separation`, bir `Date.Endianness` ve bir
++       `Years` ile) sıralama düzenine göre `Mar.2024` ya da `2024.Mar` olarak gösterilir. Bu given'lar
++       `Timestamp`'ınkilerle birlikte, temel türün örtük kapsamında yaşar.
+
+% 0 1 0 0c5e847ecca1159001399859f442dacd
+
+% 0 1 0 0b4c4fdc0bd8ce641dee12c961389f80
+
+@ 0 6 0 0f67baed2b58340d0dd2af86ab18c3c0
++       `WeekdayOrdinal(weekday, ordinal = Unset)`, `Rrule#byDay`'in bir öğesidir. Yalın bir gün
++       (`WeekdayOrdinal(Tue)`, RFC 5545 `TU`) dönemdeki her salıyı seçer; bir sıra sayısıyla
++       tek birini seçer — `WeekdayOrdinal(Mon, 3)` üçüncü pazartesidir (`3MO`),
++       `WeekdayOrdinal(Fri, -1)` ise sondan geriye sayarak son cuma (`-1FR`).
++       Sıra sayısı yalnızca `Rrule.Frequency.Monthly` ve `Rrule.Frequency.Yearly` altında anlamlıdır;
++       `Weekly` ve `Daily` altında gün bir süzgeç işlevi görür ve sıra sayısı yok sayılır.
+
+% 0 1 0 0ce1cd16dc26eb6a0d0f10de5e540211
+
+@ 0 8 0 05324c190241f72c0b78c7cfba3cdc0c
++       Bir `Rrule[point]`, tek bir değer olarak bir yineleme kuralı ve onun `DTSTART`'ıdır: bir `start`, bir
++       `Rrule.Frequency` (`Secondly`'den `Yearly`'ye), bir `interval`, bir sınır (`count` ya da `until`) ve
++       her dönem içinde seçim yapan `by*` alanları — `byMonth`, `byWeekNo`, `byYearDay`,
++       `byMonthDay`, `byDay`, `byHour`, `byMinute`, `bySecond` ve `bySetPos` — artı
++       `Weekly` dönemlerin hizalandığı `weekStart`. Her `frequency`×`interval` dönemi
++       açılır, `by*` alanları adaylarını seçer ve `bySetPos` bunlar arasından konuma göre
++       seçim yapar. Sabit aralıklı bir `Recurrence`'ın ifade edemediği örüntüler — son cuma,
++       kasımın dördüncü perşembesi, her hafta içi günü — kurallardır.
+
+% 0 1 0 156e57acc9df288f10cda077c17e4094
+
+% 0 1 0 13c13d2a373edfe11b1510b4882680de
+
+% 0 1 0 1e9ba39909b9ea0b1779040b83c4fef3
+
+% 0 1 0 1bc390ed2e2d1a0b137816536f3157da
+
+% 0 1 0 1447a3a4945dd9d41a9d4d52d2727943
+
+% 0 1 0 0ed09de7f83994201166b89b0d3e7362
+
+% 0 1 0 181d977ae2085f00069b9c11f915779b
+
+% 0 1 0 11a1a744f8710327170dbacada1e5c90
+
+@ 0 6 0 05a7be437e89e58c1e84ca82ba572293
++   entry .Frequency   bir `Rrule`'un temposu: `Secondly`'den `Yearly`'ye
++       RFC 5545'in `FREQ`'i: `Secondly`, `Minutely`, `Hourly`, `Daily`, `Weekly`, `Monthly` ya da
++       `Yearly`; kuralın `interval`'ı bunu çarpar; böylece `interval =
++       2` ile `Rrule.Frequency.Weekly` iki haftada birdir. Bir `Date` üzerindeki kural `Daily` ve üstünü kullanır; gün altı
++       sıklıklar bir `Timestamp` üzerindeki kurala uygulanır; orada `byHour` ve `byMinute` gün
++       içinde genişler.
+
+@ 0 5 0 1cc012279fecc0df1e8154ed5ec4da3e
++ entry .TimeUnit   bir sürenin ya da sıklığın sayıldığı yedi birim, en kabadan başlayarak
++     Bir enum: `Years`, `Months`, `Weeks`, `Days`, `Hours`, `Minutes`, `Seconds`. Bir
++     `Vernacular` bunları kendi dilinde adlandırır — `Vernacular.components(span)` bir zaman aralığını
++     `(count, unit)` çiftleri olarak, `Vernacular.unitOf(frequency)` ise bir `Rrule`'un
++     `Rrule.Frequency`'sinin yinelendiği birimi verir.
+
+% 0 1 0 1cd3a5ecc6314fd312b60c54907e37f9
+
+@ 0 25 0 1a4078f9f05870b91b7550129085d908
++   entry .components   bir zaman aralığının sıfır olmayan bileşenleri, en kabadan başlayarak `(count, TimeUnit)` çiftleri olarak
++   entry .unitOf   bir `Rrule.Frequency`'nin yinelendiği `TimeUnit`: `Monthly`, `Months`'tır
++   entry .english   İngilizce vernacular: _every year on the 4th Thursday of November_
++   entry .french   Fransızca vernacular: _tous les mois le 3e lundi_
++   entry .german   Almanca vernacular: _jeden Monat am 3. Montag_
++   entry .spanish   İspanyolca vernacular: _cada mes el tercer lunes_
++   entry #units   biriminin tekil ya da çoğul adıyla bir sayı, _1 month_, _3 months_
++   entry #conjunction   bir listenin son iki öğesini birleştiren sözcük: _and_
++   entry #position   negatifleri sondan sayılan bir sıra konumu: _3rd_, _last_, _2nd-to-last_
++   entry #justNow   boş bir zaman aralığının betimlemesi: _just now_
++   entry #future   pozitif bir aralığı ileriki bir zaman olarak sarar: _in 18 minutes_
++   entry #past   negatif bir aralığı geride kalan bir zaman olarak sarar: _8 minutes ago_
++   entry #everyDuration   bir `Recurrence`'ın ritmi: _every 2 weeks_
++   entry #everyUnit   bir `Rrule`'un ritmi: _every month_, _every 3 days_
++   entry #times   bir tekrar sayısı: _, 5 times_
++   entry #from   bir yinelemenin başlangıcı: _from 2024-01-01_
++   entry #onDays   `(ordinal, weekday name)` çiftlerinden `byDay` yan cümlesi: _on the 3rd Monday_
++   entry #onMonthDays   `byMonthDay` yan cümlesi: _on the 1st and last day_
++   entry #inMonths   `byMonth` yan cümlesi: _in November_, ya da bir gün yan cümlesinden sonra _of November_
++   entry #takingPositions   `bySetPos` yan cümlesi: _taking the last_
++   entry #relativeTimespan   şimdiye göre, işaretine bağlı olarak ileri ya da geri bir zaman aralığı; ortak birleştirme
++       Pozitif bir aralık için _in 18 minutes_, negatif biri için _8 minutes ago_, boş biri için
++       `#justNow`; `timespanFormats.englishRelativeTimespan`'ın çağırdığı budur.
++   entry #recurrence   bir ISO 8601 yinelemesinin betimlemesi: ritim, sayı ve başlangıç
++       `recurrence(period, repetitions, start)`; başlangıç zaten metin olarak işlenmiş olarak:
+
+@ 0 5 0 1d6f37fe5789fa7e10c6c2b457939bb1
++ entry .Years   bir tarihte yılın nasıl yazıldığı: iki basamak ya da dört
++     `TwoDigitYear` ve `FullYear`'dan oluşan bir enum; `Date` ve `Monthstamp`
++     `Showable`'larının kapsamdan aldığı seçim. `yearFormats.fullYears` ve `yearFormats.twoDigitsYears`,
++     adıyla içe aktarılan given'lardır; `2024 - Mar` birinin altında `Mar.2024`, diğerinin altında `Mar.24`
++     olarak gösterilir (kapsamda ayrıca bir `Months`, bir `Date.Separation` ve bir `Date.Endianness` ile).

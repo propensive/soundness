@@ -229,9 +229,9 @@ jiku 2 language
 
 % 2 3 0 03b713bcf0c6c4aa1c6f20750d7297e2
 
-% 0 5 0 110cbc05d162703e182b3cc2cc9f8780
+% 6 5 0 15bd2103c244fb1c1f3a641d33f37a0c
 
-@ 0 6 0 1af65ba206cd116302e78b1ed7ed3eda
+@ 12 6 0 0816278589c4b5901df10121d6bcdd50
 +         As caixas seguem os padrões do formato: um `/MediaBox` é obrigatório (na página ou num
 +         ancestral); a crop box tem como padrão a media box; e as caixas bleed, trim e art, que não
 +         são herdáveis, têm como padrão a crop box. Toda caixa é escalada pelo `/UserUnit` da
@@ -239,18 +239,18 @@ jiku 2 language
 +         crop box, com seus eixos trocados quando a página está girada um quarto de volta em
 +         qualquer sentido.
 
-@ 0 3 0 057680506fce1062167d1a1e7835e44d
+@ 19 3 0 036053896c22b7fe14b7f7859ad45f42
 +         As extensões de edição recebem uma `Pdf.Page` para dizer qual página alterar:
 +         `setContents`, `setRotation`, `setBox`, `setPageEntry`, `addResource`, `useFont`,
 +         `setAnnotations`, `addLink` e `removePage`.
 
-% 0 1 0 1577d908c442cedb1eeec324ffea1732
+% 22 1 0 0d9bc29c138a22270d86f741c93b9f03
 
-% 1 1 0 0977226ee7a285ca141999277f003126
+% 23 1 0 0eeaaf8a70c3d6bd160b5f25b3e218fa
 
-% 1 1 0 1a0e54b811b9d45904dda1b090f917d5
+% 24 1 0 1380b8cb230b793c02d38ebb0c0fd16f
 
-@ 0 23 0 095c5375627631210d9f498f74a5b767
+@ 25 23 0 0ad0ccd74fa4dd6f1975443438662112
 +     entry .Rotation   como uma página é girada para exibição: `None`, `Quarter`, `Half` ou `ThreeQuarters`
 +         O `/Rotate` da página, que o formato dá em graus no sentido horário como múltiplo de 90,
 +         normalizado: `Quarter` é 90, `Half` 180, `ThreeQuarters` 270, e qualquer valor que não
@@ -276,17 +276,17 @@ jiku 2 language
 +         falhar, já que as fontes são consultadas de forma oportunista durante a extração de
 +         texto.
 
-% 2 3 0 09a2ef04b6fe475604bfde6bb38a3e2a
+% 49 3 0 04bbb250aa3eae830004bcdb1086a80c
 
-% 0 1 0 0c671da1c8b995e010e5f7eee292d5bc
+% 53 1 0 088287d30dc20d1115ec5337fbd189e2
 
-% 1 1 0 18cbaba260348411049d0fd64a366a94
+% 54 1 0 007b77e3ceb80589005749a85834b44d
 
-% 0 1 0 0ee67ec98e4fcccc1ca6a3c6da7fbe02
+% 55 1 0 134aa661e5824d3406561ca1bedc55f2
 
-% 1 1 0 030b07d6977da9ef025f0fbb64935abc
+% 56 1 0 029631dea6db925b003fb7b2e5fce868
 
-@ 0 19 0 167d1b4356360f150cefbf229e12c91a
+@ 57 19 0 0f3d3addcdba2ffd1e997044675cd746
 +     entry #content   o content stream da página, decodificado
 +         O `/Contents` da página — um stream, ou um array de streams que o formato exige que seja
 +         tratado como um só — decodificado através dos filtros de cada stream e concatenado com
@@ -307,17 +307,17 @@ jiku 2 language
 +         de base vira uma quebra de linha — a fidelidade de `pdftotext -raw`. O texto num modo de
 +         renderização invisível (uma camada de OCR) é incluído.
 
-% 2 3 0 026dd0015188370a1c59bce483dbdbca
+% 77 3 0 140fe45563d97be31ae8cfee97a2207d
 
-% 0 1 0 02459248ff653ba71502cc0089730302
+% 81 1 0 043ee4c0ea7bb53b1f6eeaa0f7b7abf1
 
-% 1 1 0 0b4256ecad2f521c19abfdf3a1cc0666
+% 82 1 0 05c82a55ce8b1a400056fd96089eb384
 
-% 0 1 0 167440e0aa2df78617dcbf4ab89c4d80
+% 83 1 0 0bc2cef5c135645d08666b8bf22d2f8c
 
-% 1 1 0 1e884cdcb3c97500156029f5887bf247
+% 84 1 0 14587f198532c4cf05a39eafffb22c8c
 
-@ 0 5 0 11e8a2f3af2e38a50b4ff88b2135fb06
+@ 85 5 0 1a43164d565a8e09092e6a6060b13bd1
 +     entry #annotations   as anotações da página como `Pdf.Annotation`s tipadas
 +         Lê o array `/Annots` da página: um `/Link` com seu destino (explícito, através de uma
 +         ação `/GoTo`, ou nomeado) e sua URI, uma nota `/Text` com seu conteúdo, um `/Widget`

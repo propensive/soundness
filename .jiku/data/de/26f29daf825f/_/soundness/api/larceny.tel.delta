@@ -1,0 +1,198 @@
+jiku 2 language
+
+@ 0 6 0 0f690672c90e2e350e0e72f8b5dbd793
++     _Larceny_ macht das Scheitern der Kompilierung testbar. Code, der in `demilitarize`
++     eingeschlossen ist, wird separat kompiliert, und die Fehler und Warnungen, die in ihn fallen,
++     werden dem Programm als `List[Subcompiler.Diagnostic]` übergeben, statt den Build scheitern zu lassen.
++     Ein Test kann dann zusichern, dass ein ungültiges Literal, eine Addition mit falscher Währung
++     oder eine nicht deklarierte Relation tatsächlich nicht kompiliert: Wo Invarianten in Typen
++     liegen, ist die Unmöglichkeit das Feature, und so wird sie getestet.
+
+% 1 1 0 069eb2e239cbafe504b32f588e0cc286
+
+@ 0 7 0 049b286f48b6301a1a2332d14a5cc8b8
++     Die Bibliothek ist ein Compiler-Plugin, und `demilitarize` bewirkt ohne es nichts: Das Plugin
++     muss für jede Kompilierung aktiviert sein, deren Quellen es verwenden, indem sein JAR dem
++     Compiler als `-Xplugin:<path to the larceny plugin jar>` übergeben wird (die
++     `plugin.properties` des JARs nennt `larceny.LarcenyPlugin`). Das Plugin wird als
++     eigenständiges Artefakt veröffentlicht und nicht in einem Soundness-Bundle, weil ein
++     `-Xplugin`-JAR genau ein Plugin deklarieren muss; es muss außerdem auf dem Kompilier-Classpath
++     liegen, da `demilitarize` und `Subcompiler.Diagnostic` gewöhnliche Symbole sind. Die Testmodule von
++     Soundness selbst fügen beides hinzu.
+
+@ 0 10 0 1442b17ae31edbb006fef5640bd210f8
++     Das Plugin läuft nach dem Parsen und vor der Typisierung. Für jede Kompilierungseinheit, die
++     einen `demilitarize`-Block enthält, kompiliert es dieselbe Quelle in einer Unterkompilierung
++     erneut, auf demselben Classpath und mit denselben Spracheinstellungen, demselben Prelude
++     (`-Yimports`, `-Yno-predef`), `-Ycc-new`, `-Z`-Features, `-preview`, Warnungsoptionen
++     (`-deprecation`, `-feature`, `-unchecked`, `-Wall`, `-Wunused`, `-Wconf`) und anderen
++     Plugins, aber ohne sich selbst. Die Diagnosen, deren Punkt in einen Block fällt, werden erfasst
++     und in der Hauptkompilierung durch Code ersetzt, der die entsprechenden `Subcompiler.Diagnostic`-Werte
++     konstruiert; die Typisierung sieht dann nur diese Konstruktionen, sodass der Build gelingt,
++     solange außerhalb eines `demilitarize`-Blocks nichts falsch ist. `-Werror` wird bewusst nicht
++     weitergegeben, sodass Warnungen als Warnungen erfasst werden.
+
+@ 0 3 0 03a3795ef7632c5a0f30462ea7047b29
++     Die Bibliothek ist das einzelne, nur für die JVM bestimmte Source-Set `larceny.plugin`, das
++     vom Scala-Compiler abhängt und von nichts aus Soundness. `Subcompiler` und `demilitarize`
++     werden in den Umbrella `soundness` exportiert.
+
+% 0 1 0 0b55163e95ae438f1a3ca4f2defdd772
+
+@ 0 5 0 17a9f7939260c2f6148a16a987551332
++ entry .demilitarize   kompiliert einen Block separat und gibt seine Kompilierfehler und -warnungen als Werte zurück
++     `demilitarize(code)` wird vom Larceny-Plugin vor der Typisierung in die
++     `List[Subcompiler.Diagnostic]` aller Diagnosen umgeschrieben, deren Punkt in `code` liegt, in der
++     Reihenfolge, in der der Compiler sie gemeldet hat. Code, der fehlerfrei kompiliert, ergibt
++     eine leere Liste. Der Block selbst wird in der Hauptkompilierung nie typisiert, er darf also
++     alles enthalten, was sich parsen lässt.
+
+% 1 1 0 02e1f56fd1a86b38093ae380033b91fe
+
+@ 0 8 0 1bc49df4610e92ea11b60a03bd0693f3
++       Nicht zur direkten Verwendung. Eine Phase namens `errorcap`, die nach `parser` und vor
++       `typer` läuft, die Bereiche aller `demilitarize`-Blöcke einer Einheit sammelt, den
++       `Subcompiler` über den Quelltext der Einheit laufen lässt und jeden Block in die
++       Konstruktion seiner erfassten `Subcompiler.Diagnostic`s umschreibt.
++   entry .isLarceny   ob ein `-Xplugin`-Pfad (JAR oder Verzeichnis) das Larceny-Plugin selbst ist
++       Wird aus der `plugin.properties` des Pfads gelesen; so hält sich das Plugin aus seinen
++       eigenen Unterkompilierungen heraus, die sonst rekursiv würden.
++   entry #phaseName   der Name der Phase, `errorcap`
+
+@ 0 1 0 0bfa71df05ad5a2310231cf67eabd928
++ entry .Subcompiler   die Unterkompilierung, die eine Quelle kompiliert, und die Diagnosen, die sie sammelt
+
+@ 0 6 0 1a80a7afc5d3669c1c8dec2ee0dfee69
++       Enthält `Diagnostic`, den Wert, den `demilitarize` für jede erfasste Diagnose
++       zurückgibt. Der Rest ist nicht zur direkten Verwendung: `.compile` kompiliert eine Quelle
++       mit einem neuen Compiler und sammelt jede Diagnose als `Diagnostic`; sind Bereiche
++       gegeben, leert es jeden, der einen Fehler enthält, und kompiliert erneut, bis keine neuen
++       Fehler mehr auftreten, sodass der Fehler eines Blocks nicht die Diagnosen eines anderen
++       verbergen kann.
++   entry .Diagnostic   eine von `demilitarize` erfasste Diagnose: ihr Grund, ihre Meldung, ihre Position und ihr Schweregrad
+
+@ 0 5 0 1335c3571d860e8a16b37dead7ab1a9b
++         Eine Case-Klasse, die einen einzelnen Compilerfehler, eine Warnung oder eine
++         Informationsmeldung aus einem `demilitarize`-Block beschreibt. `#reason` ist der eigene
++         Meldungsbezeichner des Compilers, als `Diagnostic.Reason`, und das Robusteste, worauf man
++         zusichern kann; `#message` ist ihr vollständiger Text; `#focus` ist der Quelltext, den
++         die Diagnose umspannt; und `#importance` gibt an, ob sie ein Fehler, eine Warnung oder
++         eine Information ist.
+
+% 0 1 0 0af85d2d4584af9d12bb8605bb68e43c
+
+% 0 1 0 1df5341098744f941cc2cd12aa621758
+
+% 0 1 0 06815e163f7fc80707491a0170cb6846
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 1b1fc4fef7531cff0f104fa3e2758b90
+
+% 0 1 0 0b31cb065de33655079d76ac040fa7ca
+
+% 0 1 0 1d85224b68dbaa9d1b87563fc194c2e5
+
+% 0 1 0 0a8178f38f3d06500a346c08ea923a92
+
+% 0 1 0 09cc706465767f5f1312e7322a4f54e6
+
+% 0 1 0 1cf57cb904b549150ea7e6efa6cbf1c8
+
+% 0 1 0 015b0d1fc8f014cb0f67cc2d0c52596d
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 4 0 149c0338e57a343d006ed3ea44947ac4
++         Positionen werden selbst für eine Diagnose, die innerhalb einer Inline- oder
++         Makro-Erweiterung ausgelöst wird, aus dem Quelltext des Benutzers genommen: Das Plugin
++         nimmt die engste Position in der Kompilierungseinheit, die innerhalb der Aufrufstelle
++         liegt, sodass `#focus` zum Beispiel der fehlerhafte Splice in einem Interpolator ist
++         und nicht das ganze Literal.
+
+% 0 1 0 0eaeb4ac1b9c72b6134a6a2f95fac138
+
+% 0 1 0 07e5434244715d8f00953fd4df7e681e
+
+@ 0 5 0 00bf6d95de0322c60d6cd60d115356f7
++     entry .apply   ein `Diagnostic` aus Ordinalzahl des Grundes, Meldung, Fokus, Start, Offset und Schweregrad
++         Die Form, die das Plugin erzeugt. Eine Ordinalzahl, die neuer ist, als
++         `Subcompiler.Diagnostic.Reason` kennt, wird zu `NoExplanation`, und ein Schweregrad
++         außerhalb des bekannten Bereichs zu `Error`, sodass eine Diagnose eines neueren
++         Compilers dennoch erfasst und nicht stillschweigend verworfen wird.
++     entry .Importance   der Schweregrad einer erfassten Diagnose: `Info`, `Warning` oder `Error`
+
+% 1 1 0 17eff7b8b3fdf2ac05c732461d528496
+
+@ 0 5 0 1c6c4755dc7fe9aa067760b23cd61a7f
++           Eine Aufzählung, deren Fälle die Diagnosestufen des Scala-Compilers widerspiegeln und
++           wie die von `anthology.Compiler.Importance` benannt sind. Sie wird hier neu
++           formuliert, weil das Plugin von nichts aus Soundness abhängt.
++       entry .apply   die Wichtigkeit für eine Diagnosestufe des Compilers, wobei eine unbekannte Stufe als `Error` gilt
++     entry .Reason   der Bezeichner des Compilers für die Art einer Diagnose, etwa `TypeMismatch`
+
+% 1 1 0 1c27fbcdc2eabe4d114b01cfb4954f03
+
+@ 0 7 0 0c0beb7a519f87471011d7f9375e1e94
++           Eine Aufzählung mit einem Fall für jede `ErrorMessageID` des Scala-3-Compilers, in
++           derselben Reihenfolge, sodass eine erfasste Diagnose nach ihrer Art statt nach dem
++           Wortlaut ihrer Meldung abgeglichen werden kann: `TypeMismatch`, `NotAMember`,
++           `MissingImplicitArgument`, `AmbiguousOverload`, `PatternMatchExhaustivity`,
++           `MatchCaseUnreachable` und so weiter. `NoExplanation` ist der Grund einer Diagnose ohne
++           spezifischen Bezeichner, wozu jeder Fehler gehört, den ein Makro mit `halt` auslöst, und
++           jeder `compiletime.error`. Die im Quelltext als _old_ markierten Fälle sind ausgemusterte
++           Bezeichner, die wegen ihrer Position behalten werden.
+
+% 0 1 0 16e5dd92da138cdb1a8049c3ab21a689
+
+% 0 1 0 1c2fd15b30390e3506e0f272e8cd0f7d
+
+% 0 1 0 06d7630252786fc7146a6e450199213b
+
+% 0 1 0 16c0b404a7d26af80d6112a507e67420
+
+% 0 1 0 01d017e488acbbfa02c41926c5d8e1ce
+
+% 0 1 0 0b831f2572662b9907064a1383282edf
+
+% 0 1 0 00f83b3ee8ab10c30d052c843663da9f
+
+% 0 1 0 1d3078fc3612740011c697739689b491
+
+% 0 1 0 0b7c49e9444af5eb02c175e8c733f49e
+
+% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
+
+@ 0 3 0 14ceb1a40998d65e1f19157f0b617cb5
++     entry .Id   ein Extraktor, der ein `Diagnostic` anhand seines `Diagnostic.Reason` abgleicht
++         `case Subcompiler.Diagnostic.Id(reason) =>` bindet den Grund des Fehlers; er passt
++         immer. Früher hieß er `CompileError.Id` und davor war er der separate Typ
+
+% 0 1 0 1ee483f20df1b3041715ab543a19404b
+
+@ 0 10 0 15f98f9c295e0a1b110c658941df6413
++     entry #reason   der Bezeichner des Compilers für die Art der Diagnose, als `Diagnostic.Reason`
++     entry #message   der vollständige Text der Diagnose, wie der Compiler ihn geschrieben hat
++     entry #focus   der Quelltext, den die Position der Diagnose umspannt
++     entry #start   der Offset in der Quelldatei, an dem der Bereich der Diagnose beginnt
++     entry #offset   der Abstand des Punkts der Diagnose vom Beginn ihres Bereichs
++     entry #importance   ob die Diagnose ein Fehler, eine Warnung oder eine Information ist
++     entry #point   der Offset des Punkts der Diagnose in der Quelldatei: `#start` plus `#offset`
++     entry #warning   ob die Diagnose eine Warnung ist
++     entry #error   ob die Diagnose ein Fehler ist
++   entry .compile   kompiliert eine Quelle und gibt ihre Diagnosen als `Diagnostic`s zurück
+
+% 1 1 0 094352418e46a75e15b429e2ff02aa88
+
+@ 0 1 0 108af211bab083e21f28b75f16de80cc
++   entry .CustomReporter   der Compiler-Reporter, der Diagnosen als `Diagnostic`s aufzeichnet
+
+% 1 1 0 0bddf6abf41a77811e020f9a2f5d3901
+
+% 1 1 0 02a2f799681a6c9808fd96975d2255e2
+
+@ 0 4 0 1f5b28c0d608cc2e1a656c6c1c415412
++         Platziert jede Diagnose an der engsten Position im eigenen Quelltext der
++         Kompilierungseinheit, die innerhalb der Aufrufstelle des Benutzers liegt.
++     entry #errors   die bisher aufgezeichneten Diagnosen
++     entry #doReport   zeichnet eine Diagnose als `Diagnostic` auf

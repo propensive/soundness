@@ -33,7 +33,7 @@ jiku 2 language
 + tanpa TLS. Pilihannya dibuat oleh given `Frontend`, yang ada dalam cakupan ketika `handle`
 + dipanggil:
 
-@ 0 5 0 184234c1891c7ea216e38bb10502bd5a
+@ 2 5 0 1f9d5afdecc9f2bd10bed437091ef86a
 + HTTP/2 memperoleh lebih banyak lagi. Pada front-end reaktif, stream-stream sebuah koneksi
 + dilayani secara inline, satu demi satu, selagi frame yang membawanya dibaca, dan respons untuk
 + segala sesuatu yang dibawa satu pembacaan ditulis bersama-sama: di atas TLS, dalam record
@@ -52,6 +52,6 @@ jiku 2 language
 + ditangani pada virtual thread-nya sendiri, yang membaca body itu selagi tiba; stream-stream lain
 + pada koneksinya tetap berada di loop.
 
-@ 0 2 0 04a553bde7f87789052378f5fa269817
+@ 2 2 0 1645c5569c809d6518e0152c21dc8916
 + `handleSession` selalu disajikan oleh front-end bawaan, karena keadaan sebuah sesi adalah milik
 + thread koneksinya.

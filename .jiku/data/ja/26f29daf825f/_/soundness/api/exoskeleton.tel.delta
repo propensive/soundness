@@ -1,0 +1,199 @@
+jiku 2 language
+
+@ 0 14 0 15d4139beb83357d1353c7762bf1fb33
++     - `exoskeleton.args`：引数のモデルとその型クラス。`Cli`、`Argument`、
++       `Commandline`、`Flag`、`Switch`、`Setting`、`Subcommand`、`CommandGroup`、
++       `Status`、`Interpretable`、`Discoverable`、`Suggestible`、`Suggestion`、
++       `interpreters` パッケージ、そして `Effectful`/`Speculative` のマーカー。
++       プラットフォームに依存しない。
++     - `exoskeleton.core`：エントリーポイントとエグゼクティブのモデル。
++       `application`、`Application`、`Executive`、`Invocation`、`Entrypoint`、
++       `Backstop`、`backstops` と `executives`（`directExecutive`）のパッケージ、
++       `Help` と `Install`。
++     - `exoskeleton.completions`：JVM と Native のみ。`Completion`、
++       `Completions`（シェルスクリプトとそのインストール）、`execute`、`Execution`、
++       `explain`、`helpTree`、`Pathname`、`pathnameDiscoverable`、`CliEvent`、
++       `executives.completionsExecutive`。
++     - `exoskeleton.manpage`：`Manpages` とその `Manual`、そして `Help` に対する
++       `roff` 拡張。
++     - `exoskeleton.rig`：テスト用の装置であり、アンブレラの通常の公開面には
++       含まれない。`Enclave` はアプリケーションをデーモンで支えられた実行ファイルとして
++       パッケージし、`Pane` は擬似端末または tmux のセッションの中で実際のシェルを
++       操作して、タブ補完が表示するものを検証する。
+
+@ 0 69 0 18a2db147257c00b08925b2ede0ba451
++   entry .prepare   `{admin} await` のメールボックスをリセットする：記録されたメッセージを消去し、新しいトリガーを用意する
++       補完エグゼクティブが待機の前に呼ぶ。
++       メールボックスはプロセス全体で共有されるので、一度に応じられる `await` は一つである。
++   entry .log   `{admin} await` のメールボックスにメッセージを追加する
++       デーモンとして動くアプリケーションは、ここに診断用の行を記録できる。
++       次の `{admin} await` の呼び出しは、`done` が発火したときにそれらを出力する。
++   entry .done   保留中の `{admin} await` を解放する
++   entry .await   最大十秒間 `done` を待ち、記録されたメッセージを順に返す
++       スコープ内に `Monitor` が必要である。
++       タイムアウトはエラーではなく、記録されたものがそのまま返される。
++   entry #arguments   この呼び出しの引数。それぞれ位置を持つ `Argument` である
++       `Completion` の場合は、シェルがトークン化したとおりの、コマンド名より後の引数である。
++       `Completion#fullArguments` は生の `{completions}` リクエストを保持する。
++   entry #environment   呼び出しの環境変数
++       デーモンのもとでは、これは常駐する JVM の環境ではなく*クライアントの*環境である。
++       `Completions.install` と `Manpages.install` が `Environment` を `environments.javaBaseEnvironment` からではなく `Cli` から取るのはそのためである。
++   entry #workingDirectory   コマンドが実行されたディレクトリ
++   entry #proceed   アプリケーション自身の本体を実行すべきかどうか
++       エグゼクティブがすでに呼び出しを自ら処理した場合（補完エグゼクティブの `{admin}` サブコマンド）は `false`、通常の実行では `true` である。
++   entry #login   コマンドを実行したユーザー：ユーザー名と、分かれば `UserId` を持つ `Login`
++   entry #register   コードがフラグを参照したことを、そのオペランドの `Discoverable` とプレースホルダーとともに記録する
++       `Flag` や `Setting` を読むたびにこれが呼ばれるので、プログラムが調べるフラグは `Completion` が提示するフラグになる。
++       `secret = true` と宣言されたフラグは参照されるが、記録されることはない。
++       `Invocation` では何もしない。
++   entry #record   `execute` ブロックが返しうる終了ステータスを記録する
++       `execute` が、ブロックの結果型から実体化した `Status.Admissible` のリストを渡して呼ぶ。
++       そのため `Completion` と `Help` の探査は、ブロックを実行せずにステータスを知る。
++   entry #present   フラグがコマンドラインで指定されたことを記録する
++       `Completion` はこれを使い、すでにある繰り返し不可のフラグを提示しないようにする。
++   entry #demand   フラグが必須であることと、それが与えられたかどうかを記録する
++       必須条件は蓄積され、即座に失敗することはない。
++       `Invocation` は欠けているフラグを集めて `execute` がまとめて報告できるようにし、`Completion` は必須であることをヘルプのために記録しつつ候補の提示を続ける。
++       必須のフラグがまだすべては揃っていないコマンドを補完するのが、ふつうの場合だからである。
++   entry #fault   フラグが与えられたがそのオペランドをデコードできなかったことを、理由とともに記録する
++       `#demand` と同じく、誤りは `execute` がまとめて報告するために蓄積され、補完を妨げることはない。
++       これを呼ぶのは `Flag#validate` である。
++   entry #locate   フラグの生のオペランド引数。フラグがまったく与えられなかった場合は `Unset`
++       オペランドの形式が不正なまま存在するフラグと、欠けているフラグとを区別する。
++       `Flag#validate` はこの区別を必要とする。
++       トレイト上の既定は `Unset` であり、両方の実装は `Interpreter` に委譲する。
++   entry #explain   現在のサブコマンドの節にヘルプの段落を付ける
++       `update` 関数は、以前の説明を名前付きのコンテキスト値（`prior`）として受け取り、新しい説明を返す。
++       ふつうはトップレベルの `explain` を通して呼ぶ。
++       記録するのは `Completion` だけであり、zsh の補完ヘッダーとヘルプに使われる。
++   entry #matched   ディスパッチ中に `Subcommand` が引数に照合したことを記録する
++   entry #matches   これまでに照合したサブコマンド名。最初の引数から連続する並びとして返す
++       `Invocation` では、記録された照合は重複を除かれ、最初の欠落で切られる。
++       そのため、後の引数だけに対する照合が偽の接頭辞を作り出すことはない。
++       結果は、`Help#local` が現在のサブコマンドの節を見つけるためにたどる経路である。
++   entry #trap   呼び出しの残りの間、シグナルハンドラをインストールする
++       `PartialFunction[Signal, Signal.Response]` を受け取る。
++       ハンドラは `#dispatchSignal` によって新しいものから順に参照され、`Signal.Response.Defer` で応答したハンドラはシグナルを次へ渡す。
++       ハンドラは `Signal` に照合するので、case は `case Signal(Interrupt.Int, _, _, _) => …` のように書く。
++       トップレベルの `trap` は、スコープ内の `Cli` に対する同じ呼び出しである。
++   entry #dispatchSignal   シグナルを、インストールされたハンドラに新しいものから順に回す
++       最初に決定した `Signal.Response` を返し、どのハンドラもシグナルを引き受けなければ `Signal.Response.Reject` を返す。
++       `application` は要求された `UnixSignal` のそれぞれをこれにつなぐ。
++   entry #parameter   フラグのオペランドを `Interpreter` を通して、オペランドの型の `Optional` として読む
++       抽象メソッドである。
++       `Invocation` と `Completion` はどちらも、インタープリターの `read` を通してこれを解決し、`read` は進みながらフラグを登録する。
++       `Flag#apply` とその仲間が、これに対する型付きの窓口である。
++   entry #suggest   カーソル位置の引数に候補を提示する
++       `Completion` 以外では何もしない。
++       `Completion` では、その引数が補完中のものであれば候補を記録する。
++       `Argument#suggest` は引数の形式に応じた接頭辞と接尾辞を計算し、これを呼ぶ。
+
+@ 0 4 0 0bf19a50dfa4b78f1e5479789e23c9bc
++ entry .trap   スコープ内の `Cli` にシグナルハンドラをインストールする
++     `trap { case Signal(Interrupt.Int, _, _, _) => Signal.Response.Reject }` は `summon[Cli].trap(handler)` と同じである（`Cli#trap` を参照）。
++     届けられるのは、`application` の `signals` のリストに挙げたシグナルだけである。
+
+% 1 1 0 04e51facc491166c00d178688352a55f
+
+@ 0 1 0 1fb2eae36ca5804e0982370901454e4a
++ entry .roff   `Help` の木を、`Manpages.Manual` のメタデータとともにマニュアルページとして描画する
+
+@ 0 8 0 0d94462e36aa2e45172f3654bc4649f0
++       `Help` の拡張メソッドである。
++       `help.roff`（または `help.roff(using manual)`。デフォルトは空の `Manpages.Manual`）は virility の `Roff` ページであり、その `serialize` は troff のテキストである。
++       構成、つまり NAME、SYNOPSIS、DESCRIPTION、OPTIONS（サブコマンドを持つツールでは GLOBAL OPTIONS と OPTIONS）、`CommandGroup` ごとに小節を持つ COMMANDS、EXAMPLES、EXIT STATUS、ENVIRONMENT、FILES、AUTHORS、BUGS、SEE ALSO は木とマニュアルから得られ、各セクションは内容があるときだけ現れるので、`--help` と `man` が食い違うことはない。
++       ステータスと変数は木の中のすべてのコマンドから集められる。
++       説明の中のスタイルは取り除かれる。
+
+% 0 1 0 1bccb7f984e10a56042469dc5190e5e0
+
+% 1 1 0 07b141e18f87de37109719681db02091
+
+@ 0 1 0 07d2344e884b88480abe1c267e14ecde
++   entry .Manual   `Help` の木が見つけるもの以外に、マニュアルページが必要とする静的なメタデータ
+
+% 1 1 0 017aaa65f3c9c36c1eaffdd5ef632133
+
+@ 0 6 0 19d65118ebc5bb6e0af01d3f3727ae87
++         `given Manpages.Manual` として、または `roff` に渡して、一度だけ宣言する。
++         すべてのフィールドは省略可能なので、これを持たないアプリケーションでも、簡素ではあるが完全なページが描画される。
++         コマンドごと、フラグごとの説明はここには置かない。
++         それらは、木がすでに持っている `Subcommand`、`Flag`、`CommandGroup` の宣言に留まる。
++         `Manpages.Manual` が加えるのは、発見では与えられないもの、つまり環境変数の意味、呼び出しの例、著者、ファイル、バグ、そしてページのセクション、バージョン、日付である。
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 06151668a1ab7946050303f42e13eea6
+
+% 0 1 0 070713c8209e263b0e1d8413dfce04d2
+
+% 0 1 0 1dab261536474586095ee8d43eed07da
+
+% 0 1 0 0a1ef452f383d1da1e606ab553df07cf
+
+% 0 1 0 1cfdc36875e16d3d1d19df2acd95ca14
+
+% 1 1 0 020d5843497ae34f11de9d52d110415b
+
+@ 0 3 0 0c23b934f467c61b117a5eef81241261
++         `exitStatuses` で宣言したステータスと、`execute` ブロックから見つかったステータスは、同じコードを持ってよい。
++         その場合は手で書いた説明が勝つ。
++         ここで説明した変数と見つかった変数は、名前で統合される。
+
+% 0 1 0 1e9375ae0c2ad7ea1ff44175bcce029c
+
+% 0 1 0 0bd5d81e21a014a508d37c838970fb6c
+
+@ 0 1 0 045885bc26bfebfc11ece869c6549400
++     entry .Section   ページが属するマニュアルのセクション：ユーザーコマンド、システムコール、…
+
+% 1 1 0 182749bcc08926b20e1864d4ab0a098b
+
+@ 0 32 0 19b5d0310bb9d0c616657fc4902da76c
++           八つの標準のセクション、`UserCommands` から `SystemAdministration` までの列挙型であり、それぞれが `#number`（1 から 8）と `#title` を知っている。
++       entry #number   セクションの番号。`UserCommands` が 1
++       entry #title   セクションの見出し。`User Commands` など
++     entry .Reference   `SEE ALSO` の項目：ページ名とそのセクション。既定は 1
++       entry #name   参照するページ
++       entry #section   そのセクション番号
++     entry .ExitStatus   手で書いた終了ステータス：コードとその説明
++       entry #code   終了コード
++       entry #description   その意味
++     entry .EnvironmentVariable   `ENVIRONMENT` セクションのための、説明付きの環境変数
++       entry #name   変数の名前
++       entry #description   それが制御するもの
++     entry .ManFile   `FILES` セクションのための、プログラムが使うファイル
++       entry #path   ファイルのパス。斜体で示される
++       entry #description   それが保持するもの
++     entry .Example   呼び出しの例。省略可能な見出し文を伴う
++       entry #caption   例を紹介する文。あれば
++       entry #command   示されるコマンドライン
++     entry #synopsisName   名前の後の一行の要約。既定は木の説明
++     entry #section   マニュアルのセクション。既定は `UserCommands`
++     entry #version   プログラムのバージョン。ページのフッターに `command version` として示される
++     entry #date   ページの日付。ISO-8601 で示される
++     entry #prose   `DESCRIPTION` セクションの、木の説明の後に置く段落
++     entry #authors   `AUTHORS` の中の、それぞれ一段落
++     entry #examples   `EXAMPLES` セクション
++     entry #exitStatuses   手で書いたステータス。見つかったものとコードで統合される
++     entry #environment   説明付きの変数。見つかったものと名前で統合される
++     entry #files   `FILES` セクション
++     entry #seeAlso   `SEE ALSO` の参照
++     entry #bugs   `BUGS` セクション
++     entry #homepage   URL。参照の後に `Homepage: …` として示される
+
+% 0 1 0 16902b79724bd3061c037693285aa049
+
+@ 0 11 0 1f00e596d22638b3156db7b94fc2df2a
++   entry .Screenshot   ペインの画面。その行、大きさ、カーソル
++     detail
++         `#screen` は末尾の空白を取り除いた行ごとの `Text` であり、`#size` は `(columns, rows)`、`#cursor` は序数としての `(column, row)` である。
++         `apply()` は行を改行でつなぐ。
++     entry #screen   行
++     entry #size   列数と行数
++     entry #cursor   カーソルの列と行
++     entry #apply   行を改行でつないだ、一つのテキストとしての画面
++     entry #currentLine   カーソルのある行。両端を取り除き、カーソルの下の文字に印を付けたもの
++         `Pane.progress` が読むのは `screenshot.currentLine(_ => t"^")` である。

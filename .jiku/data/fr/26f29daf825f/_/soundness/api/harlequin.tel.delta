@@ -1,0 +1,198 @@
+jiku 2 language
+
+@ 0 4 0 0a8ad07ccf87d581173adde3a9d73246
++     Le résultat de `Scala.highlight` est un `SourceCode` : une grille de lignes, chacune une
++     `List` de `SourceCode.Token`, où un jeton a son texte, un `SourceCode.Accent` (la catégorie de couleur
++     qu'une palette associe à une couleur), un `Token.Role` optionnel (liaison ou utilisation), sa
++     position sous forme de `Span`, et, aux niveaux plus profonds, un `SourceCode.Token.Meta`
++     contenant son type.
+
+@ 0 13 0 188b3a9ce85f256717b25aa55b34c9e0
++     - `harlequin.core` — `SourceCode`, `SourceCode.Token`, `SourceCode.Accent`, `Token.Role`,
++       `ProgrammingLanguage` avec `Scala` et `Java`, `Highlight` et `Highlight.Depth`, `Diagnostic`,
++       `Fragment`, `Lexis`, `Completion`/`Completions` (réexportés depuis prophesy) et
++       `highlighting.tokenizedScala`. Il embarque le compilateur Scala ; il est donc réservé à la
++       JVM.
++     - `harlequin.typed` — `highlighting.typecheckedScala`, `highlighting.compiledScala` et
++       `highlighting.sessionScala`, qui exécutent un `Scalac` d'anthology avec un
++       `LocalClasspath` d'hellenism.
++     - `harlequin.ansi` — `ScalaSyntaxPalette` et les givens `syntaxHighlighting` qui rendent un
++       `SourceCode` sous forme de `Teletype` d'escapade, avec ou sans numéros de ligne.
++     - `harlequin.md` — `CommonFormattable`, le rendu HTML des blocs de code délimités, derrière
++       les `formattables.scalaFormattable` et `formattables.javaFormattable` de punctuation.
++     - `harlequin.compiler` — le `Shim` sur l'API interne du compilateur, qui diffère entre les
++       branches Scala 3.9 et 3.10 ; pas destiné à un usage direct.
+
+@ 0 3 0 1edb8efd763cb12f177f0e99f604fd04
++       Les jetons de chaque ligne couvrent exactement le texte de la ligne, dans l'ordre, les
++       espaces et les commentaires étant des jetons `SourceCode.Accent.Unparsed`, si bien que joindre les
++       textes des jetons d'une ligne redonne la ligne. Les sauts de ligne de fin de ligne ne sont
++       pas des jetons. Les tabulations sont rendues par deux espaces.
+
+@ 0 5 0 135d8fa5fe34e1b61978842900f700f7
++       La profondeur de coloration qui l'a produit est décidée par le given `Highlight` à l'appel :
++       à `Highlight.Depth.Tokenized`, aucun jeton n'a de `Token.Meta` et `#diagnostics` est vide ; à
++       `Highlight.Depth.Typechecked` et `Highlight.Depth.Compiled`, chaque identifiant résolu par le typer porte son
++       type, et les diagnostics sont ceux du compilateur. Une erreur de compilation ne fait jamais
++       échouer la coloration : le code source est coloré *avec* ses erreurs.
+
+@ 0 7 0 03c2b9fa6c5bd27c1c1afc51b684f8b9
++     detail
++         `SourceCode(language, text, caret)(using Highlight)` est le moteur derrière
++         `ProgrammingLanguage#highlight`, qui est la manière habituelle de l'appeler. Il découpe le
++         texte en jetons avec le scanner du compilateur (le scanner Java pour `Java`), superpose
++         l'arbre syntaxique pour décider quels identifiants sont des termes et lesquels des types,
++         et lesquels de chacun sont des liaisons ; à `Highlight.Depth.Typechecked` ou `Highlight.Depth.Compiled`, il
++         exécute aussi le frontend de la `Highlight.Compilation` pour collecter types, élaborations
++         et diagnostics, et, lorsqu'un `caret` est donné, les complétions.
+
+@ 0 1 0 0c63540e324c97f300a0c32adefff156
++   entry #diagnostics
++     info
++         les diagnostics du compilateur, vides à `Highlight.Depth.Tokenized`
+
+@ 0 3 0 026b391649681e0004ed45053bddcfe6
++     detail
++         Chaque `Diagnostic` a un `Span` en mode décalage dans le texte, son message et son
++         `Diagnostic.Importance`. À `Highlight.Depth.Typechecked`, ce sont ceux du frontend ; à
++         `Highlight.Depth.Compiled`, aussi ceux des phases ultérieures.
+
+% 0 1 0 1bb6444ec2be5c131aaf6bbb2393d776
+
+% 0 1 0 0e2eb97bded54d5a148d2b568ed7f17b
+
+@ 0 2 0 049db03c2e6b4ab6059d638fe2638df6
++       detail
++           `Token("\n", SourceCode.Accent.Unparsed)`. Il n'apparaît jamais dans les lignes d'un `SourceCode`
++           terminé, qui sont découpées selon lui.
+
+@ 0 3 0 1c07c30d95dfec430e8b690df8129a45
++       detail
++           `Token(text:t"val" ╱ accent:Keyword ╱ meta:○ ╱ span:⟪∅⟫ ╱ role:○)`. Un `#meta` présent
++           s'affiche `｢Meta｣` sans son type, puisque rendre une `Syntax` nécessite un contexte
++           `Syntax.Imports` que l'inspection ne peut pas fournir ; un rôle présent s'affiche `｢Binding｣`
++           ou `｢Usage｣`.
+
+@ 0 6 0 0e25e067aaddea6a195bf87ac144a444
++       detail
++           Attaché à un jeton seulement à `Highlight.Depth.Typechecked` ou `Highlight.Depth.Compiled`, et seulement aux
++           identifiants auxquels le typer a donné un type : un nom de `val`/`def` porte son type
++           déclaré ou inféré, une sélection ou un identifiant son type, un arbre de type son type.
++           Les jetons que le compilateur n'a pas pu typer (à cause d'une erreur à proximité, ou
++           d'un type que stenography ne sait pas rendre) n'ont simplement pas de `Meta` ; la
++           coloration n'échoue jamais à cause de cela.
+
+@ 0 2 0 1dfa750ffada9a9a0dc6520bd514da2e
++         detail
++             Rendu avec `Syntax#text` (abrégé par rapport à un `Syntax.Imports` dans la portée) ou
++             `Syntax#qualified`.
+
+@ 0 10 0 0a111553cb8ab93e02ac8280742bdc13
++   entry .Accent
++     info
++         la catégorie de couleur d'un jeton, qu'une palette associe à une couleur
++     detail
++         Un accent est une catégorie de couleur et rien de plus. `Error` est un jeton que le scanner
++         n'a pas pu lire (un littéral non terminé, par exemple) ; `Number` un littéral numérique ;
++         `String` un littéral de chaîne, de caractère ou de chaîne interpolée ; `Term` un
++         identifiant de terme, y compris les opérateurs symboliques comme `+` et `::`, que Scala
++         traite comme des identifiants ; `Typal` un identifiant de type ; `Keyword` un mot-clé
++         réservé ; `Modifier` un mot-clé modificateur (`private`, `lazy`, `override`, et un
++         modificateur souple comme `inline` là où il en est un) ; `Symbol` un jeton de ponctuation
++         comme `=`, `=>`, `:` ou `,` ; `Parens` une parenthèse ou un crochet ; et `Unparsed` les
++         espaces, les commentaires et tout ce que le scanner a sauté.
+
+@ 0 5 0 1e64aaded23269150bcfba36f87caa4e
++         Qu'un jeton `Term` ou `Typal` définisse un nom ou en utilise un est une annotation
++         distincte, `Token.Role`, si bien que le nom d'un `val` et une utilisation de celui-ci
++         partagent un même accent, et qu'une politique de style peut ajouter l'italique ou le gras
++         aux liaisons en plus de la couleur. Dans le terminal, `ScalaSyntaxPalette` donne à chaque
++         accent sa couleur ; en HTML, `CommonFormattable` fait de chaque accent une classe CSS du
++         même nom en minuscules.
+
+@ 0 2 0 07630521a596eaed126d816a6720a320
++         Un accent s'affiche sous la forme de son nom en minuscules :
++         `SourceCode.Accent.Keyword.show == t"keyword"`.
++     entry .showable
++       info
++           un accent s'affiche sous la forme de son nom en minuscules
+
+@ 0 4 0 07ca0a956b10421e089fd251cc677b11
++       `Highlight.default` est celui qui travaille par jetons et réside dans le compagnon ; il est
++       donc trouvé sans import ; un import par nom de `typecheckedScala`, `compiledScala` ou
++       `sessionScala` l'emporte sur lui. Un `Highlight` personnalisé est une valeur munie d'une
++       `Highlight.Depth` et d'une `Highlight.Compilation`, liée comme given local.
+
+% 1 1 0 1a23664a906f5e5b1c17a039072b4523
+
+@ 0 8 0 15c885aae0d8ed790941bbc47897d5e1
++   entry .Depth
++     info
++         les trois profondeurs de coloration : par jetons, avec vérification de types, compilée
++     detail
++         `Tokenized` classe les jetons avec le seul scanner et le seul analyseur syntaxique, et n'a
++         besoin d'aucun classpath. `Typechecked` exécute le frontend du compilateur jusqu'au typer,
++         si bien que les identifiants portent leurs types (`SourceCode.Token.Meta`), que les
++         diagnostics sont collectés, et qu'un curseur produit les complétions du compilateur.
++         `Compiled` exécute en outre les phases qui suivent le typer (en s'arrêtant avant la
++         génération de bytecode, si bien que rien n'est écrit) uniquement pour faire apparaître les
++         diagnostics qu'elles seules peuvent produire ; les types sont toujours lus dans l'exécution
++         arrêtée au typer, si bien qu'ils restent au niveau du code source. Le given `Highlight` dans
++         la portée porte la profondeur.
+
+% 1 1 0 039e84cafc446fa91bb1f16eecc6bb47
+
+@ 0 2 0 0494933a1b53051e12c6f1c3538ef376
++     detail
++         `Highlight.Depth.Tokenized` sans `Highlight.Compilation`. Dans `harlequin.core`, et c'est aussi le
++         `Highlight.default` du compagnon.
+
+@ 0 6 0 0b919a24dcb3686d022bd17e98f168f8
++     detail
++         `Highlight.Depth.Typechecked` : exécute le frontend du `Scalac` d'anthology donné avec ses arguments
++         de ligne de commande sur le `LocalClasspath` donné (ses entrées de répertoires et de JAR,
++         jointes par le séparateur de la plateforme). Nécessite les deux comme givens dans la
++         portée. Chaque appel crée un nouveau contexte de compilateur et charge la table des
++         symboles du classpath ; colorer de nombreux extraits avec un même classpath est donc plus
++         rapide au moyen d'une session et de `sessionScala`. Dans `harlequin.typed`.
+
+@ 0 2 0 1adc6e3476d5c6300c687dd1d45b04e7
++     detail
++         Comme `typecheckedScala`, à `Highlight.Depth.Compiled` : les phases postérieures au typer
++         s'exécutent aussi, pour les diagnostics qu'elles seules produisent. Dans
++         `harlequin.typed`.
+
+@ 0 5 0 15d81b59b182e7a7039df652d779c761
++     detail
++         `Highlight.Depth.Typechecked`, exécuté sur le propre compilateur de la session et dans un enfant de
++         son contexte de base, à partir du `Scalac.Session.Frontend` donné dans la portée — la
++         valeur que donne `compilation.frontend` à l'intérieur de `scalac.on(classpath).session:`.
++         Un extrait est typé par rapport à tout ce que la session a compilé, sans que la table des
++         symboles du classpath ne soit rechargée, si bien qu'un REPL peut colorer chaque ligne par
++         rapport à ses définitions antérieures.
+
+@ 0 7 0 04fb7718ae718c230c24b9a4c031cdbe
++   detail
++       Ce que contient `SourceCode#diagnostics`, à `Highlight.Depth.Typechecked` ou `Highlight.Depth.Compiled`. Le
++       `#span` est un `Span` en mode décalage (un décalage de caractère dans le texte et une
++       longueur), gardé à part du flux de jetons parce qu'un diagnostic peut couvrir une partie
++       d'un jeton ou plusieurs jetons ; un moteur de rendu le réapplique aux jetons qu'il
++       chevauche. Les diagnostics sans position sont écartés, et la propre déduplication par le
++       compilateur des messages répétés à une même position s'applique.
+
+@ 0 2 0 154fc1677586f55a04a8d19e1ad504f3
++     detail
++         La propre énumération d'Harlequin, nommée comme le sont les `Compiler.Importance` d'anthology et de
++         larceny, pour que `harlequin.core` ne dépende pas d'anthology.
+
+@ 0 7 0 1375111a3f6800dc010f517c0c1cab27
++   detail
++       Le type que les moteurs de rendu `syntaxHighlighting` prennent comme given : une `Palette`
++       d'iridescence avec `Form = Srgb`, raffinée par une couleur pour chaque `SourceCode.Accent` —
++       `scalaError`, `scalaNumber`, `scalaString`, `scalaTerm`, `scalaType`, `scalaKeyword`,
++       `scalaSymbol`, `scalaParenthesis`, `scalaModifier` et `scalaComment` (pour les jetons
++       `Unparsed`, rendus en italique) — et trois pour la marge du moteur de rendu numéroté :
++       `margin` pour son arrière-plan, `accented` pour les numéros de ligne et `subdued` pour le
++       séparateur et le marqueur d'erreur. `Palette` elle-même exige `background` et `foreground`.
+
+% 0 1 0 1eac935063a4ffe111196ad333d1ae20

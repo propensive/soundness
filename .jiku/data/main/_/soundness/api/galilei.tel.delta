@@ -1,37 +1,8 @@
 jiku 2 release
 
-@ 0 2 0 0728af091e2b023d187e78dd4291513f
-+       from the front of `C:\…`. Two drives are equal when their letters are. The companion
-+       defines `Drive.C` and `Drive.D` as the two commonest drives.
-
-@ 0 1 0 0dde39f73905e6ed1614848ebadb974f
-+       Drive('C') == Drive.C   // true
-
-@ 0 1 0 0aa62458a394e1dc030eb101b357fb2d
-
 @ 1 0 0 10ef8faa1f6b7d3b0a20b871ca9aa655
 +   entry .C   the drive `C:\`, as `Drive('C')`
 +       The usual system drive, so that `Drive.C / "Windows"` reads as a Windows path.
 +   entry .D   the drive `D:\`, as `Drive('D')`
 
-@ 0 6 0 148027bfa2feb7ea0c733e2c9e4bb883
-
-@ 0 1 0 11860e5a2070c733053ee0681f5ce8cc
-+       file.create[Ram](Ram.Flag.Size(16L)): ram ?=>
-
-@ 0 1 0 04f877cb058b3f1515e485ef793c3f9c
-+       `path.create[Ram](Ram.Flag.Size(n))` creates a new file of exactly that size, mapped
-
-@ 0 1 0 1075b64e06e600a80ecfe0dfa36f9169
-+   refer galilei.Ram.Flag
-
-@ 0 1 0 1320b570e82e23fd128eef02b219e8fc
-+   entry .RamCreatable   the `Creatable` instance behind `path.create[Ram](Ram.Flag.Size(n), flags*)`
-
-@ 0 6 0 1a292729f226ced5145782ae0b00e4b9
-+   entry .Flag   the flags of `create[Ram]`: `Size(bytes)`, the mapped file's size, which is mandatory
-+     detail
-+         Creating a mapped file requires its size up front, so `Ram.Flag.Size(n)` must be among
-+         the flags beside any `CreateFlag`. In `galilei.jvm`.
-+     entry .Size   `Ram.Flag.Size(bytes)`: the size of the file to create and map
-+       entry #bytes   the size in bytes
+@ 0 3 0 04371ee9043b3c8d0f4cffb4ff68f521

@@ -1,0 +1,260 @@
+jiku 2 language
+
+@ 0 13 0 141fe535de418745069afee1b3a0a40d
++     - `parasite.core`: 플랫폼 중립적인 모든 것. `supervise`, `async`, `task`, `daemon`,
++       `Task`, `Promise`, `Monitor`, `Worker`, `Probate`, `Timeout`, `Tenacity`, `retry`,
++       `threads`, `probates`, `retryTenacities`, `supervisors`, `unsupervised` given들,
++       `Supervisor.Platform`, `Supervisor.Javascript`와 추상 `Supervisor.Pooling`, 그리고 `Vm`
++       가로채기 `Shutdown`과 `Fault`(발생하려면 JVM이 필요함).
++     - JVM의 `parasite.core`는 `Supervisor.Virtual`(Loom 가상 스레드),
++       `Supervisor.Adaptive`(JVM에 가상 스레드가 있으면 가상, 없으면 플랫폼),
++       `Supervisor.Pooled`(가상 스레드 캐리어의 풀)를 추가합니다.
++     - Scala Native의 `parasite.core`는 Native에 Loom이 없으므로 같은 세 이름을 플랫폼 스레드
++       위에 선언합니다. `Supervisor.Virtual`와 `Supervisor.Adaptive`는 플랫폼 스레드를 포크하고,
++       `Supervisor.Pooled`는 그것들을 풀링하며, 풀링이 가장 많이 절약되는 곳이 여기입니다.
++     - `parasite.jvm`: JVM의 관리 빈 위의 `GarbageCollection`
++       (`Vm.intercept[GarbageCollection]`)과 `Heap`.
+
+@ 0 3 0 1e196af956eaf6af0e2f16394a83bfbd
++     `Supervisor.Javascript` 아래에서는 이벤트 루프를 막지 않고 지연하는 것이 불가능하므로
++     snooze가 즉시 완료됩니다. *snooze*는 두 번째 알람이 짧게 끊을 수 있는 자명종의
++     다시 알림 버튼이고, `sleep`은 끝까지 자는 잠입니다.
+
+@ 0 40 0 058a8a72e9f976bf084f3e388606cf4c
++   entry #promise   워커가 끝날 때 본문의 결과로 확정되는 프로미스
++   entry #chain   이 워커의 생성 지점 다음에 조상들의 코드 지점이 이어진 것
++   entry #evaluate   본문. 워커의 스트랜드에서 워커를 인자로 하여 한 번 실행됨
++   entry #supervisor   부모의 수퍼바이저. `Supervisor^{this}` 타입
++   entry #apply   결과. 워커가 완료되지 않았으면 `Unset`
++       `worker()`는 기다리지 않고 `#promise`를 읽습니다.
++   entry #relentlessness   워커가 시작된 뒤 경과한 밀리초를 `relent()` 호출 횟수로 나눈 값
++       본문이 얼마나 자주 취소 지점을 내놓는지에 대한 대략적인 지표입니다. relentlessness가 높은
++       오래 실행되는 본문은 신속하게 취소할 수 없는 본문입니다.
++   entry #stack   부모들을 거치는 워커의 경로. `supervisor://name@site//name@site` 형태
++   entry #relent   취소 지점: 즉시 반환하거나, 워커가 취소되었으면 `InterruptedException`을 던짐
++       `#relentlessness`에 집계됩니다. 워커가 완료되거나 실패한 뒤에 호출되면 패닉합니다. 그때는
++       어떤 본문도 실행 중이어서는 안 되기 때문입니다.
++   entry #snooze   일정 시간 일시 정지하며, 워커가 취소되었으면 그 전이나 후에 `InterruptedException`을 던짐
++   entry #map   이 워커의 결과에 함수를 적용하는 작업
++       `worker.map(f)`는 `async(f(worker.join()))`입니다. 스코프에 있는 모니터의 자식인 새 작업으로,
++       이 워커를 조인하고 그 결과를 변환합니다. 함수는 작업 본문이 캡처할 수 있는 것만 캡처할 수
++       있습니다. `Monitor`와 `Probate.Shared`가 필요합니다.
++   entry #bind   이 워커의 결과에 작업을 만드는 함수를 실행하고 그것을 조인하는 작업
++       `worker.bind(f)`는 `async(f(worker.join()).join())`으로, 작업에 대한 모나드 bind입니다.
++   entry #cancel   워커를 취소함: 스트랜드를 인터럽트하고, 취소됨으로 표시하고, 스트랜드가 끝나기를 기다림
++       이미 완료되었거나 실패한 워커에는 영향이 없으며, 취소된 워커를 취소하면 단지 그것을
++       기다립니다. 취소의 효과는 정확히 한 번, 그리고 취소된 상태가 보이게 된 뒤에만 일어나므로,
++       취소로 깨어난 조인하는 쪽은 결코 낡은 상태를 보지 않습니다. 본문이 시작되기 전에 취소된
++       워커는 본문을 결코 실행하지 않습니다.
++   entry #result   워커가 완료되었으면 기다리지 않고 얻는 결과
++       본문이 끝나지 않았으면 `Async.Error(Incomplete)`를, 취소되었으면 `Async.Error(Cancelled)`를
++       발생시키고, 실패했으면 원래 예외를 다시 던집니다. `Tactic[Async.Error]`가 필요합니다.
++   entry #join   타입 없는 원시 조인: 워커를 기다려 결과를 반환하며, 실패는 그대로 다시 던짐
++       `join()`은 제한 없이 기다리고, `join(duration)`은 기한이 먼저 지나면
++       `Async.Error(Timeout)`을 발생시킵니다. 실패한 본문의 예외는 원래대로 다시 던져지므로 정적
++       오류는 `Async.Error`뿐입니다. 타입 있는 조인은 `#deliver`를 거치는 `Task#await`입니다.
++       `Monitor`와 `Tactic[Async.Error]`가 필요합니다.
++   entry #deliver   타입 있는 조인: 결과, 또는 본문이 발생시킨 오류를 호출자의 전술을 통해 전달함
++       `deliver[error]()`와 `deliver[error](duration)`은 워커를 기다린 뒤 그 결과를 반환하거나,
++       본문이 발생시킨 오류(본문의 `AsyncTactic`을 통해 발생한 모든 것에 대해 건전하게 `error`로
++       재구성됨)로 스코프의 `Tactic[error | Async.Error]`를 통해 중단하거나,
++       `Async.Error(Cancelled)` 또는 `Async.Error(Timeout)`을 발생시키거나, 진짜로 검사되지 않는
++       throwable을 다시 던집니다. `Task#await`는 작업 자신의 `Error` 타입으로 이것을 쓴 것입니다.
+
+@ 0 6 0 08d14d2d3d41859e01a1f4ef4709fbae
++       스트랜드가 *일시 중단*될 수 있는 모든 방법은 수퍼바이저를 거치므로, 수퍼바이저는 플랫폼
++       이음매의 전부입니다. 다른 실행 모델(예를 들어 WASI 대기 가능 집합 위의 이벤트 루프)을 위한
++       백엔드는 `Threading` given이 고르는 `Supervisor` 구현이며, parasite의 다른 어떤 부분도
++       플랫폼을 건드리지 않습니다. 제공되는 구현은 `Supervisor.Platform`, `Supervisor.Virtual`,
++       `Supervisor.Adaptive`, `Supervisor.Pooled`, `Supervisor.Javascript`이며, 각각 `threads`
++       given이 건네주는 값입니다.
+
+@ 0 11 0 03dd46c52e5775bc0efa1a7787addbe8
++   entry #name   수퍼바이저의 이름으로, 그 아래 모든 `Monitor#stack`의 첫 세그먼트: `virtual`, `platform`, …
++   entry #fork   필요하면 스트랜드의 이름을 계산하는 썽크와 함께, 새 스트랜드에서 블록을 시작함
++       워커의 `stack`을 계산하려면 부모 체인 전체를 순회해야 하므로 이름은 썽크이며,
++       `Supervisor.Virtual`는 결코 이것을 평가하지 않습니다. `Supervisor.Platform`는 이것을
++       스레드의 이름으로 설정합니다.
++   entry #strand   나중의 `Strand#unpark`가 풀어 줄 수 있는 대기자로서의, 호출한 스트랜드의 정체성
++   entry #park   호출한 스트랜드를 언파킹될 때까지, 또는 기한까지 일시 중단함
++       `park(blocker)`는 `unpark`를 기다리고, `park(blocker, deadline)`은
++       (`System.nanoTime` 기준의) 기한이 지나도 반환합니다. 어느 쪽이든 가짜로 반환할 수
++       있습니다.
++   entry #sleep   깨우는 채널 없이 호출한 스트랜드를 몇 나노초 동안 일시 중단함
++   entry #interrupted   호출한 스트랜드의 취소 인터럽트 상태를 검사하고 지움
+
+@ 0 5 0 19a5ca837d97ca9d0545c30da7f4627e
++   entry .Platform   각 작업을 새 플랫폼 스레드에서 실행함
++       `Supervisor.Platform.fork`는 작업마다 워커의 스택에서 이름을 딴 `java.lang.Thread`를
++       시작합니다. 이름은 `platform`이며, `threads.platformThreads`로 선택되고,
++       `supervisors.globalSupervisor`와 `unsupervised.orphanMonitor` 뒤의 수퍼바이저입니다.
++       Scala Native에서는 `Supervisor.Virtual`와 `Supervisor.Adaptive`도 이것을 통해 포크합니다.
+
+@ 0 1 0 0cae92e742c458a8105db3492327616e
++   entry .Pooling   작업마다 스레드를 시작하는 대신 유휴 캐리어 스레드에 작업을 넘기는 수퍼바이저
+
+% 1 1 0 1ef98babe9bb4dc60dafc8d3eab57ad2
+
+@ 0 5 0 1ac547a8f3f5c0a607622b3bdad2f2b0
++         `fork`는 유휴 캐리어가 기다리고 있으면 그것에 작업을 넘기고, 없을 때만 새 캐리어를
++         시작합니다. 작업을 마친 캐리어는 다음 작업을 위해 유휴 목록에 자신을 파킹합니다. 넘겨주기에는
++         수백 나노초가 들고 스레드 시작과 조인에는 몇 마이크로초가 들므로, 세밀한 팬아웃(요소마다
++         작업 하나, 루프 안의 생성과 조인)이 더 이상 스레드 생성에 지배되지 않습니다.
+
+@ 0 5 0 1e54ef6f06e64b93037e940aca0125bd
++         풀은 결코 굶지 않습니다. `park`든 다른 어떤 방법(JDK I/O, `Thread.sleep`,
++         `synchronized` 블록)이든 블로킹하는 작업은 자신의 캐리어를 유지하고 다음 `fork`가 다른
++         캐리어를 시작하므로, 최악의 경우는 정확히 작업마다 스레드 하나이며, 고정된 크기도, 작업이
++         기다리는 큐도, 보상 로직도 없습니다. `idleLimit`(기본값 256)을 넘는 유휴 캐리어는
++         은퇴하므로, 폭주 뒤 풀의 메모리가 제한됩니다.
+
+@ 0 8 0 066f4a1f306e6c3d0e4f059a7c80fc44
++         취소는 핸드셰이크입니다. 각 작업 항목은 작은 상태 기계를 실행하므로, 작업을 겨냥한
++         인터럽트는 작업이 마운트되어 있는 동안 전달되거나 마운트될 때까지 미뤄지며, 같은 캐리어에서
++         다음에 실행되는 작업으로 결코 새지 않습니다. 비용은 다음과 같습니다. 작업에는 자기만의
++         스레드가 없습니다. 스레드 로컬은 한 캐리어가 실행하는 작업들에 걸쳐 유지되고, 스레드 덤프는
++         `Monitor#stack`이 작업을 보여 주는 곳에서 캐리어를 보여 줍니다. 또한 한 작업에서 설정한
++         스레드 컨텍스트 클래스로더가 다음 작업에 보일 수 있으므로, 클래스나 리소스를 로드하는 코드는
++         스레드의 클래스로더가 아니라 알려진 클래스로더에서 시작해야 합니다. 작업의
++         `Thread.currentThread`는 작업이 지속되는 동안 안정적입니다.
+
+@ 0 2 0 04f05b3ed5ad21a61005a9d6abd095a7
++         하위 클래스는 `spawn`(캐리어 스레드를 시작하는 방법)을 공급하며 `idleLimit`을 재정의할 수
++         있습니다. `Supervisor.Pooled`가 각 플랫폼의 인스턴스입니다.
+
+% 0 1 0 0ef2a83353ac152e0a0fae829ce3d9d4
+
+% 0 1 0 019728935faf75700dc09dba50c60555
+
+@ 0 7 0 11c420d831979e491dc14fa0ac14c656
++     entry #active   현재 작업을 실행 중인 캐리어의 수
++         쉬고 있는 풀에는 하나도 없습니다. 그 상태로
++         돌아오지 않는 풀에는 끝나지 않은 작업이 있습니다.
++     entry #idling   작업을 기다리며 파킹된 캐리어의 수
++     entry #fork   블록을 유휴 캐리어에 넘기거나, 새 캐리어를 시작함
++     entry #strand   호출자가 캐리어이면 호출한 캐리어의 스트랜드, 아니면 현재 스레드의 스트랜드
++     entry #park   잠시 스핀한 뒤 호출한 캐리어를 파킹함. 앞선 언파킹이 남긴 허가를 존중함
+
+@ 0 9 0 0e9bf27219c7575c12668850bc28e033
++   entry .Javascript   JavaScript 이벤트 루프를 위한 단일 스레드의 즉시 실행 모델
++       포크된 각 작업은 `fork` 시점에 호출한 스트랜드에서 끝까지 실행되므로, 그런 작업이 정하는
++       모든 프로미스는 누군가 기다리기 전에 이미 완료되어 있고, 파킹은 결코 필요하지 않습니다. 이는
++       블로킹 후 재개하는 기본 연산이 없는 이벤트 루프를 위한 모델이지만, 어느 플랫폼에서나
++       똑같이 실행됩니다. 그 한계는 단일 스레드 구조적 동시성입니다. 병렬성도 교차 실행도 없으므로,
++       완료된 어떤 작업도 정하지 않은 프로미스를 기다리는 것(결코 끝날 수 없는 대기)은 교착
++       상태에 빠지는 대신 패닉하고, `sleep`과 `snooze`는 즉시 완료되며, `interrupted()`는
++       언제나 `false`입니다. 이름은 `javascript`이며, `threads.javascriptThreads`로 선택됩니다.
+
+% 2 1 0 1561e110610d3b3d1b710c2f21efc28e
+
+% 3 1 0 1cc257d61dcaa3d11f31e14617a5d49b
+
+% 0 1 0 0241775f2699a1aa0ca6c62c1db42c5e
+
+% 1 1 0 1fcd2d4905ca0e1d1643c33b0c3a0e45
+
+% 2 1 0 1041d9dde98a915f067b1c21d4908012
+
+% 4 1 0 1add20fdce3e18911dc799ba761ea014
+
+% 0 1 0 18cef59b4f87352512b104cdac459adb
+
+% 0 1 0 0d36b018e993afc212b919f0ed4e0ec5
+
+% 0 1 0 116b60ff52846f9218186e30c29e9ee5
+
+% 1 1 0 141194891507d021035053d357bd12d4
+
+@ 0 2 0 1a67f8494c30538804e12aee3ad50ee7
++ entry .PlatformSupervisors   플랫폼마다 다른 수퍼바이저들, `Supervisor`의 컴패니언에 섞여 들어감
++   hidden
+
+@ 0 5 0 147f651c6e5d96cc08e7dadf1100ca2a
++       이름으로 참조하지 않습니다. `object Supervisor`가 이 트레이트를 확장하므로, 그 세 객체는
++       모든 플랫폼에서 `Supervisor.Virtual`, `Supervisor.Adaptive`, `Supervisor.Pooled`입니다.
++       JVM의 것은 이들을 Loom의 가상 스레드 위에 선언하고, Loom이 없는 Scala Native는 객체들의
++       이름이 같고 플랫폼 스레드를 포크하는 쌍둥이를 컴파일합니다.
++   refer parasite.Supervisor
+
+@ 0 21 0 1a3329b3fce666c70e0f970f1f6dfe03
++   entry #Virtual   각 작업을 가상 스레드(JVM)나 플랫폼 스레드(Native)에서 실행함
++       JVM에서 `fork`는 `Thread.ofVirtual().start(…)`입니다. 대량으로 생성할 만큼 값싼 Loom 가상
++       스레드로, Java 21이 필요하며 더 오래된 JVM에서는 런타임에
++       `UnsupportedOperationException`으로 실패합니다. Loom이 없는 Scala Native에서는 같은 이름의
++       객체가 존재하며 플랫폼 스레드를 포크하므로, `threads.virtualThreads`용으로 작성된 코드는
++       소스 호환됩니다. 요청은 값싼 동시성에 대한 것이며, 쓸 수 있는 가장 값싼 것으로 들어줍니다.
++       이름은 `virtual`입니다.
++   entry #Adaptive   JVM에 가상 스레드가 있으면 가상 스레드를, 없으면 플랫폼 스레드를 씀
++       JVM에서는 아무것도 하지 않는 가상 스레드로 한 번 탐지하고, 그 뒤로는 성공했다면
++       `Supervisor.Virtual`를 통해, `UnsupportedOperationException`을 던졌다면
++       `Supervisor.Platform`를 통해 포크합니다. 그 결정적인 결과만 캐시되므로, 일시적인 실패가
++       프로세스를 플랫폼 스레드에 고정시킬 수 없습니다. 자신의 JVM을 지정할 수 없는
++       애플리케이션이 `threads.adaptiveThreads`를 통해 써야 하는 것입니다. Scala Native에서는
++       Loom 이전의 JVM과 똑같이 플랫폼 스레드를 포크합니다. 이름은 `adaptive`입니다.
++   entry #Pooled   재사용 가능한 캐리어 스레드의 풀에서 작업을 실행함
++       `threads.pooledThreads`로 선택되는 `Supervisor.Pooling`
++       인스턴스입니다. JVM에서 캐리어는 가상 스레드이므로, 캐리어를 블로킹하는
++       작업의 비용은 파킹된 가상 스레드 하나뿐입니다. Scala Native에서 캐리어는
++       플랫폼 스레드이며, 거기서는 작업들 사이에 스레드를 재사용하는 것이 작업의
++       비용을 스레드 시작보다 적게 만드는 유일한 방법이므로 절약이 더욱 크고, 블로킹하는
++       작업은 계속될 때까지 플랫폼 스레드를 붙잡습니다. 이름은 `pooled`입니다.
+
+@ 0 4 0 098497949e6ecc8a14f0794f99bd12d5
++   entry .Eager   `Supervisor.Javascript` 아래에서 포크 시점에 완료까지 실행된 작업의 스트랜드
++       이것을 인터럽트하거나, 조인하거나, 언파킹해도 아무 일도 일어나지 않습니다. 구성상 취소하거나,
++       기다리거나, 깨울 실행 중인 것이 없기 때문입니다.
++   entry .Threaded   `java.lang.Thread` 위의 스트랜드
+
+@ 0 5 0 1dc17da76005e2130e67395d49b65b6a
++       작업은 조합됩니다. `map`과 `bind`는 한 작업에서 다른 작업을 파생하고, `List[Task[result]]`의
++       `sequence`는 모든 결과를 순서대로 담은 작업 하나이며, 컬렉션의 `race()`는 나머지를 취소하고
++       얻은 첫 번째 결과입니다. 작업 핸들은 모니터를 캡처하는 공유 케이퍼빌리티이므로, 자신이
++       생성된 `supervise` 블록을 벗어날 수 없습니다. 그래서 `Task`는 타입 생성자가 순수한
++       `mercator.Monad`가 아니며, `Task.tracked`가 그 사실을 말해 줍니다.
+
+@ 0 17 0 173a44d86e1ae77d1e5b1c37a312fa62
++         생성하는 쪽이 소비한 배타적 리소스를 감싸는 순수한 값으로, 본문의 첫 번째 컨텍스트
++         매개변수로 받습니다: `producer.transfer: (producer, _, _) ?=> producer().put(…)`.
++         `transfer`만이 이것을 생성합니다.
++     entry #apply   리소스. 접근할 때마다 새로운 배타적 참조로 주어짐
++   entry .tracked   `Monad.Tracked[Task]`. 작업의 핸들은 케이퍼빌리티이므로 `Task`에는 `Monad`가 없음
++       `mercator.Monad`는 작업이 무엇을 캡처하는지 기록할 수 없고, 그것을 통해 조합된 작업은
++       자신의 수퍼바이저를 벗어날 수 있습니다. 이것이 스코프에 있으면 `tasks.sequence`는
++       mercator의 것이 아니라 아래의 `.sequence`입니다.
++   entry .sleep   일정 시간 뒤 또는 어떤 순간에 완료되는 작업: 모나드 방식의 `snooze`
++       `Task.sleep(0.5*Second)`는 `async(snooze(time))`로, 호출한 스트랜드를 일시 중단하지 않고
++       `bind`/`map`과 조합하는 데 씁니다. 모든 `Schedulable`을 받습니다. `Monitor`,
++       `Probate.Shared`, `Codepoint`가 필요합니다.
++   entry .sequence   `List[Task[result]]`의 모든 결과를 목록 순서대로 담은 작업 하나
++       `List[Task[result]]`에 대한 확장 메서드입니다. `tasks.sequence`는 각 작업을 차례로 조인해
++       같은 순서의 `List[result]`를 내놓는 작업이므로, 결과의 순서는 완료 순서에 대해 아무것도 말해
++       주지 않습니다. 작업들은 이미 병렬로 실행됩니다. 취소되었거나 실패한 구성원은 sequence의
++       `await`에서 오류를 발생시킵니다. `Monitor`와 `Probate.Shared`가 필요합니다.
+
+@ 0 11 0 126f6430a51718fb1f7969f991c22792
++   entry .platformThreads   각 작업을 새 플랫폼 스레드에서: `Supervisor.Platform`
++   entry .virtualThreads   각 작업을 가상 스레드에서: `Supervisor.Virtual`
++       Java 21이 필요하며, 더 오래된 JVM에서는 런타임에 실패합니다. Loom이 없는 Scala Native에서는
++       플랫폼 스레드를 포크합니다.
++   entry .adaptiveThreads   JVM에 가상 스레드가 있으면 가상 스레드, 없으면 플랫폼 스레드: `Supervisor.Adaptive`
++   entry .pooledThreads   재사용 가능한 캐리어 스레드 위의 작업: `Supervisor.Pooled`
++       작업마다 스레드를 시작하는 비용이 지배적일 세밀한 팬아웃을 위한 것입니다. 작업에는 자신의
++       스레드가 없으므로, 스레드 로컬은 한 캐리어가 실행하는 작업들에 걸쳐 유지됩니다.
++   entry .javascriptThreads   작업을 포크 시점에 하나의 스트랜드에서 즉시 실행함: `Supervisor.Javascript`
++       Scala.js를 위한 모델로, 단일 스트랜드의 한계를 가집니다. 인터리빙이 없고, 잠들기는 즉시
++       끝나며, 완료된 어떤 작업도 끝낼 수 없는 기다림에서는 패닉합니다.
+
+@ 0 4 0 1e61f6cdca4f9d4701614c4bc81fce76
++       `globalSupervisor`를 담은 객체로, `Threading`이 아니라 수퍼바이저 값 자체가 필요한 코드를
++       위한 `Supervisor` given입니다. 그 given들은 케이퍼빌리티이므로, 그중 하나에 도달하는 공개
++       정의는 `uses parasite.supervisors`를 선언합니다.
++   entry .globalSupervisor   `Supervisor` given으로서의 `Supervisor.Platform`
+
+@ 0 4 0 12be2c833083eec21fd24db173821dfc
++       감독 스코프가 존재할 수 없는 호출 지점(데몬 생명 주기, 프로세스 수명 동안의 기다림)을 위해
++       명시적으로 임포트하는 의도적인 탈출구입니다. `orphanMonitor`는 `Supervisor.Platform` 위의
++       `Root`로, 호출한 플랫폼 스레드를 파킹하며 아무것도 감독하지 않습니다. 블로킹 영역이 이미
++       스코프로 한정된 곳에서는 `supervise`를 쓰십시오.
+
+@ 0 1 0 10fb16dbd6ac12af164be22c901d3f9f
++   entry .orphanMonitor   스코프가 없는 루트 `Monitor`. `Supervisor.Platform` 위에 있음

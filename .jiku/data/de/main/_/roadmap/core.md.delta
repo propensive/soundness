@@ -8,10 +8,10 @@ jiku 2 language
 + abgeschlossen, wenn die Standardbibliotheken überall sonst außer Sicht sind: in Signaturen, in
 + Stacktraces und in dargestellten Werten.
 
-@ 0 1 0 045df122d10e74481bd1ec326d652aa2
+@ 2 1 0 044b9610eb2bfe271e7cc722334f28e7
 + ## Collections der Plattform selbst
 
-@ 0 6 0 03eb8a22875073670c81387e39761d42
+@ 4 6 0 1fe06a91a03e5c45016aa528ccb32873
 + Soundness verlässt sich auf keine Collection der Standardbibliotheken von Java oder Scala, außer
 + an einer Grenze. Eine Grenze ist eine Stelle, an der ein Wert an Code übergeben wird, der nicht
 + zu Soundness gehört, oder von ihm empfangen wird: eine API des JDK oder des Compilers, eine
@@ -20,10 +20,10 @@ jiku 2 language
 + baut oder liefert eine Bibliothek eine Standard-Collection, weder in ihren Signaturen noch in
 + ihrem Arbeitsspeicher.
 
-@ 0 1 0 09cd0aada03c929e1541c3a0ffa87810
+@ 11 1 0 093461fba4b162980dc6ea38875553dc
 + Daraus folgen drei Bedingungen, und jede ist eine Verpflichtung dieses Themas.
 
-@ 0 16 0 19aaacf261e5bd9417ee25052b4b1a05
+@ 13 16 0 14be1be11865f5bd0977c8213916c428
 + - **Jede Verwendung ist abgedeckt.** Eine Bibliothek, die eine Struktur braucht, die der
 +   Plattform fehlt, hat nichts als eine Standardstruktur zur Verfügung, also stellt die Plattform
 +   jede Art bereit, die ihre Bibliotheken brauchen: verkettete und lazy Listen, indizierte
@@ -48,7 +48,7 @@ jiku 2 language
 + Die Grenze existiert, und jede Bibliothek kompiliert gegen sie. Die Schicht weiterleitender
 + Methoden, mit der alter Code während des Umzugs weiter kompilierte, ist geleert und gelöscht.
 
-@ 0 7 0 1dd4d9f77239c60e16e4b46574c38297
+@ 2 7 0 16ed688b8f35b6241cc46d19e410739c
 + Die verkettete Liste, die lazy Liste, die Map, das Set und die nach Einfügung geordnete Map sind
 + eigene Strukturen der Plattform, ebenso die veränderliche Map, das veränderliche Set und die
 + veränderliche geordnete Map, aus denen jeweils die letzten drei eingefroren werden. Eine in
@@ -58,7 +58,7 @@ jiku 2 language
 + die es unter einer Sperre verleiht, zwischen Threads geteilt werden. Die indizierte Sequenz ist
 + die letzte der Collections der Plattform, die darunter eine Standard-Collection ist.
 
-@ 0 5 0 17181bfaa265042e12f180b0715d9b8a
+@ 10 5 0 141da82ce2284ff6043658ec42d47ba5
 + Innerhalb der Bibliotheken sind die Standard-Collections als Arbeitsspeicher noch verbreitet.
 + Etwa zweihundert Quelldateien importieren direkt eine Scala-Collection, etwa hundertfünfzig
 + verwenden einen wachsenden Puffer der Scala- oder Java-Bibliotheken, rund fünfzig nennen eine
@@ -76,7 +76,7 @@ jiku 2 language
 + (`core-1`), danach die Warteschlange, die doppelseitige Warteschlange, die Bitmenge und die
 + Tabellen, die nach Identität geschlüsselt oder schwach gehalten sind (`core-8`).
 
-@ 0 5 0 011e58c64f337a8208e9d7ba5cf83b13
+@ 2 5 0 11c52cc23faac41c06a5dcde05a223a1
 + Als Nächstes kommt nebenläufiger Code (`core-9`). Die Zelle, die eine veränderliche Map oder ein
 + veränderliches Set jeweils einem Thread verleiht, wird zu einer einzigen Zelle für jede
 + exklusive Collection, und ein Kanal trägt Werte zwischen Tasks, wo es heute eine blockierende
@@ -84,7 +84,7 @@ jiku 2 language
 + mehr zu tun, und eine sperrfreie Tabelle der Plattform selbst wird nur dort geschrieben, wo ein
 + Benchmark zeigt, dass die Sperre die Grenze ist.
 
-@ 0 5 0 147d4922b959d3130cca10d5c37eb678
+@ 8 5 0 0df4d9057d14d5531427f7fef15af52e
 + Jeder Ersatz wird gemessen, sobald er erfolgt (`core-10`): Jede Collection hat einen Benchmark
 + gegen die Standard-Collection, die sie ersetzt, mit jedem Commit festgehalten, und keine ist
 + langsamer. Sind die Strukturen vorhanden und gemessen, werden die verbleibenden Verwendungen

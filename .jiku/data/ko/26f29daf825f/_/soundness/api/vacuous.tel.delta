@@ -1,0 +1,40 @@
+jiku 2 language
+
+@ 0 5 0 102a4d55a5a36e9c0d32f0c2e0acc0bc
++       조합자(`or`, `let`, `lay`, `present`, `absent`, `mask`, `assume`, `presume`, `option`,
++       `javaOptional`, `letGiven`, `layGiven`)는 패키지 수준의 확장 메서드이며, 각각 수신자의
++       타입이 `Optional`이라는 `Optionality` 증명으로 보호됩니다. `Optional.check[value]`는 같은
++       검사를 명시적으로 수행합니다. 이 객체에는 nullable한 Java 결과를 `Optional`로 바꾸는
++       `.apply`가 있습니다.
+
+@ 0 30 0 1ef274ea5be82ad01607a10752f9d98c
++ entry .Absence   `Unset`과, 그것이 그 타입의 유일한 값임을 말하는 given을 담은 객체
++   detail
++       `Unset`과 그 타입은 여기, 라이브러리의 나머지 부분 아래에 있는 `vacuous.optional`
++       컴포넌트에 정의되어 있으므로, 의존성이 더 적은 라이브러리도 값이 없을 수 있다고 말할 수
++       있습니다. `Absence`를 이름으로 참조하는 것은 없습니다. `Unset`은 패키지 수준과
++       `Optional`에서 내보내지며, 그 given은 `Optional[Int]`에 대해서도, `Unset | Int`로 풀어
++       쓴 유니언에 대해서도 똑같이 임포트 없이 찾아집니다. `Absence`는 `soundness` 우산
++       패키지로 내보내지지 않습니다.
++   refer vacuous.Unset
++   refer vacuous.Optional
++   entry .Unset   유일한 부재 값, 그 타입은 불투명 타입 `Unset`
++       `Unset`은 불투명 타입 `Unset <: Matchable & caps.Pure`이자 그
++       타입의 유일한 값입니다. 내부 표현은 `null`이므로 존재하는 값은 결코 박싱되지 않고 부재에는
++       비용이 들지 않지만, 타입은 불투명합니다. `Unset`은 `Null`의 하위 타입이 아니므로
++       `nn`이 그것을 벗겨 내지 않으며, `Unset | value`는 given 해석에서 예측
++       가능하게 정규화됩니다. 순수하므로 `value`가 순수할 때마다 `Optional[value]`도
++       순수합니다. 이 이름은 패키지 수준으로, 그리고 `Optional`에서 `Optional.Unset`으로
++       내보내지므로, `import soundness.*`만으로 `Unset`에 접근할
++       수 있습니다. 컴파일러는 이 타입을 `vacuous.Absence.Unset`으로 출력합니다.
++   entry .sole   `Unset is Discernible.Sole`: `Unset`에 값이 하나뿐이라는 증거
++       `Optional`은 그 다른 타입의 `Discernible` 인스턴스로 비교되고 해시되며, `Unset`은 자기
++       자신과만 같습니다. 이 given이 바로 그렇다고 말하며, `Optional[Int]`에 대해서도 `Unset | Int`로
++       풀어 쓴 유니언에 대해서도 똑같습니다.
++
++ entry .Unset   유일한 부재 값, `Absence.Unset`에서 내보냄
++     모든 `Optional`이 부재일 때 담는 값이자 그 값의 타입입니다. `Unset`이
++     키워드처럼 읽히도록 패키지 수준으로 내보낸 `Absence.Unset`입니다.
++     `absent`와 `present`로 검사하고, `case Unset =>`로
++     매칭하며, 부재인 `Optional[Text]`는 타입 인자 없이 `Unset`으로
++     만듭니다. `Unset`은 모든 `Optional`에 부합하기 때문입니다.

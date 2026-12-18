@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 1499814d37b32bc40c4cfb0b34f9b755
++         `Api.Body` es un enum de dos casos. `Empty` es una petición sin cuerpo, el valor por
++         defecto de `Api.Request`. `Content(mediaType, spring)` es un cuerpo del `MediaType` que
++         la especificación declara para él y un `Stream.Source[Data]`, que produce los bytes de nuevo
++         cada vez que se envía la petición, de modo que una petición reintentada no se envía
++         desde un flujo agotado.

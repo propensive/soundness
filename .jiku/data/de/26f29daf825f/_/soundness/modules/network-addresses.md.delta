@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 10 0 0cc7433f038d21b81b2741f5ac78724e
++ column  Typ
++ column  Fehler
++ row  URL  `url"…"`  `Url`, oder `HttpUrl` für HTTP  `Url.Error`
++ row  Hostname  `host"…"`  `Hostname`  `Hostname.Error`
++ row  IP-Adresse  `ip"…"`  `Ipv4` oder `Ipv6`  `IpAddress.Error`
++ row  Subnetz  `subnet"…"`  `Ipv4.Subnet` oder `Ipv6.Subnet`  `IpAddress.Error`
++ row  E-Mail-Adresse  `email"…"`  `EmailAddress`  `EmailAddress.Error`
++ row  Port  `tcp"…"`, `udp"…"`  `Port`  `Port.Error`
++ row  MAC-Adresse  `mac"…"`  `MacAddress`  `MacAddress.Error`
++ row  DNS-Name  `dns"…"`  `Dns.Name`  `Dns.Error`

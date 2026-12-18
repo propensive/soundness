@@ -1,0 +1,52 @@
+jiku 2 language
+
+@ 0 2 0 064f4d1891009e4b000fda7b461d903c
++       plataforma, já que o Native não tem Loom: `Supervisor.Virtual` e `Supervisor.Adaptive`
++       fazem fork de threads de plataforma, e `Supervisor.Pooled` reúne-as num pool, que é onde o
+
+@ 0 1 0 0adf63b1bc29a8dc00605bc7849f8a41
++   entry #relent   um ponto de cancelamento: regressa imediatamente, ou lança `InterruptedException` se o worker for cancelado
+
+@ 0 1 0 19fad06d13a4adbd0f474e41a3bd4069
++       e o `Supervisor.Virtual` nunca o avalia; o `Supervisor.Platform` define-o como o nome da
+
+@ 0 1 0 1f40b9be107ac2261cf8c300dd676e1b
++         portadora nova quando não há nenhuma; uma portadora que termina uma tarefa estaciona-se
+
+@ 0 1 0 030db287c1df0a7300ec4104ced00df5
++         (E/S do JDK, `Thread.sleep`, um bloco `synchronized`), fica com a sua portadora e o
+
+@ 0 1 0 07ecc198b67add5c1d65cc6059214a0b
++         Portadoras ociosas acima de `idleLimit` (256 por omissão) aposentam-se, o que limita a
+
+@ 0 1 0 0259686a3c2b50280a791a82823ffd49
++         ou adiada até à sua montagem, e nunca vaza para a tarefa que executa em seguida na mesma
+
+@ 0 2 0 032398a5017af4811c24232163036c9b
++ entry .PlatformSupervisors   os supervisores que diferem por plataforma, incorporados no companheiro de `Supervisor`
++   hidden
+
+@ 0 5 0 04a187b08877f3a00c3ddbd46478ef39
++       Não é referido pelo nome: `object Supervisor` estende este trait, de modo que os seus três
++       objetos são `Supervisor.Virtual`, `Supervisor.Adaptive` e `Supervisor.Pooled` em todas as plataformas.
++       O da JVM declara-os sobre as threads virtuais do Loom; o Scala Native compila um gémeo cujos
++       objetos têm os mesmos nomes e fazem fork de threads de plataforma, já que lá não há Loom.
++   refer parasite.Supervisor
+
+@ 0 1 0 0637ba8529d3d23d18c9d2faf4640da3
++   entry .Eager   o fio de uma tarefa que executou até ao fim no seu fork, sob o `Supervisor.Javascript`
+
+@ 0 4 0 1290dbdaf505b22c13fc5601a66493d4
++       `race()` de uma coleção é o primeiro resultado, com as demais canceladas. O handle de uma
++       tarefa é uma capability partilhada que captura o seu monitor, de modo que ele não pode
++       sair do bloco `supervise` em que foi criado. É por isso que `Task` não é uma
++       `mercator.Monad`, cujo construtor de tipos é puro: `Task.tracked` di-lo.
+
+@ 0 4 0 16feded252b023790ee51cf904b58af0
++   entry .tracked   o `Monad.Tracked[Task]`: o handle de uma tarefa é uma capability, de modo que `Task` não tem `Monad`
++       Uma `mercator.Monad` não poderia registar o que uma tarefa captura, e uma tarefa composta
++       por meio de uma poderia sair do seu supervisor. Com isto no âmbito, `tasks.sequence` é o
++       `.sequence` abaixo, e não o do mercator.
+
+@ 0 1 0 07d19a1a5b4928ff0f07e99c41ed9e8a
++   entry .orphanMonitor   um `Monitor` raiz sem âmbito, sobre `Supervisor.Platform`

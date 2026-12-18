@@ -1,0 +1,465 @@
+jiku 2 language
+
+@ 0 5 0 0e8d0048e9cd190e0a0fa63f3e8cebb9
++     La libreria è un unico insieme di sorgenti, `contingency.core`, costruito su `fulminate`
++     (per `Error`, `Message` e `Diagnostics`) e `vacuous` (per `Optional`), e compila allo
++     stesso modo per la JVM, Scala.js e Scala Native. Tutto tranne `raising` e `Tactic.Fatal` è
++     esportato nell'ombrello `soundness`, e `strategies` si fonde con il package omonimo
++     dell'ombrello.
+
+@ 0 6 0 1f2bb69661e0a8fe0936b39957c087f7
++       Una `Tactic[error]` è un `Emit[error]` che in più può eseguire `abort`: un'uscita anomala
++       che sostituisce il valore. `success raises error` è `Tactic[error]^ ?=> success`, quindi
++       ogni metodo che può fallire prende una tattica come parametro contestuale, `raise`
++       chiama il suo `record` e `abort` chiama il suo `abort`. Cosa faccia ciascuno è scelta
++       della tattica: una `Tactic.Throw` lancia, una `Tactic.Optional` esce da `safely` con
++       `Unset`, una `AccrueTactic` incorpora l'errore in un accumulo e prosegue.
+
+@ 0 5 0 0a1980aac96bbdf8195cf65639d75bfc
++       Il tipo è controvariante in `error`, ed è questo che permette alla `Tactic.Throw[Hazard]`
++       ambiente di soddisfare una `Tactic[PortError]`. Una tattica si costruisce raramente a
++       mano: gli handler (`safely`, `attempt`, `recover`…) e i given di `strategies` ne
++       forniscono una, e `summon[Tactic[PortError]]` raggiunge quella nell'ambito, come fa il
++       corpo di un metodo quando chiama `#tolerate`.
+
+@ 0 29 0 12cacd28f957dd4e1e8afcecc79c2ef7
++   entry #abort   segnala un errore e non ritorna
++       L'uscita che sostituisce il valore. Sotto una tattica fail-fast l'errore sfugge subito;
++       sotto una tattica cumulativa viene incorporato e l'ambito di aggregazione che lo racchiude
++       viene ceduto; sotto una `Tactic.Venture` viene abbandonata solo la venture.
++   entry #certify   il punto di scarico di un ambito di aggregazione: lo cede se è stato registrato qualcosa
++       Se la tattica è `#tainted`, `certify` non ritorna — l'ambito esce con i suoi errori
++       accumulati; altrimenti non fa nulla. Su ogni tattica fail-fast non fa mai nulla, poiché un
++       errore registrato sarebbe già sfuggito. `guard` la chiama per saltare un blocco sotto una
++       tattica contaminata, e il `certify[error]()` a livello di package la chiama sulla tattica
++       nell'ambito.
++   entry #tainted   se un errore è stato registrato nell'ambito di aggregazione di questa tattica
++       Vale veritieramente `false` su ogni tattica fail-fast, dove `record` non ritorna mai, ed è
++       inoltrato attraverso `#contramap`, quindi la contaminazione attraversa un confine di
++       libreria sottoposto a `mitigate`: un `guard` dentro una libreria viene saltato quando
++       l'ambito del chiamante è già contaminato.
++   entry #tolerate   esegue un blocco e scarta qualunque cosa sollevi: il suo valore, o `Unset`
++       Il risultato del blocco, o `Unset` una volta che un errore è stato registrato o il blocco
++       interrompe — all'interno della tattica ambiente, non sotto una nuova come installerebbe
++       `safely`. L'implementazione predefinita intercetta l'uscita compiuta da una tattica
++       fail-fast; una tattica cumulativa (`AccrueTactic`, `Tactic.Track`, `Tactic.Venture`)
++       riporta inoltre il suo accumulo a com'era prima del blocco, così un guasto tollerato non
++       lascia traccia. Questa è la leva con cui un codec decodifica in modo permissivo un campo
++       opzionale: il decoder del campo è stato legato alla tattica ambiente quando è stato
++       risolto, quindi la tattica è l'unico punto in cui il suo guasto può essere intercettato.
++   entry #contramap   una tattica per un altro tipo di errore, traducendo ciascun errore in questo
++       `tactic.contramap(lambda)` è una `Tactic[error2]^{tactic}` i cui `record`, `abort`,
++       `certify`, `tainted` e `tolerate` inoltrano tutti a `tactic`, facendo prima passare ogni
++       errore per `lambda`. La lambda è una funzione pura `->`: una capability condivisa può
++       trattenere solo capability condivise e valori puri, e un trasformatore di errori non ha
++       motivo di catturare altro. `strategies.mitigation` e `mitigate` sono costruiti su di
++       essa.
+
+@ 0 1 0 0b4402e0f87e1fe10a870c7211729678
++   entry .Track   la tattica iniettata da `track` e `validate`: registra ogni errore nei foci e prosegue
+
+% 1 1 0 081a24bfb30ccd5c0a54ba0414a4592c
+
+@ 0 12 0 074eb6a3725d206d0bd4304bd45b22ef
++         Una `Tactic[error]` su un'etichetta `boundary`, un accumulo iniziale e il `Foci` in cui
++         registrare, con le `Diagnostics` con cui costruisce gli errori. `record` registra
++         l'errore e ritorna; `abort` lo registra ed esce dal blocco; `certify` esce se i foci sono
++         contaminati; `tolerate` riporta i foci al punto in cui erano prima del suo blocco.
++     entry #diagnostics   le `Diagnostics` con cui si costruiscono gli errori
++     entry #record   registra l'errore nei foci e ritorna
++     entry #finish   un'operazione nulla, mantenuta per la forma della tattica
++     entry #certify   esce dal blocco tracciato se è stato registrato almeno un errore
++     entry #tainted   se i foci contengono almeno un errore
++     entry #tolerate   il valore di un blocco, oppure `Unset` con gli errori che ha registrato rimossi dai foci
++     entry #abort   registra l'errore ed esce dal blocco tracciato
+
+@ 0 1 0 0835e89119d1d4be0b5ccc82e2aceb7a
++   entry .Venture   la tattica che `venture` interpone: registra nell'ambito dell'ambiente, interrompe solo la venture
+
+% 1 1 0 03674ded33a3e4fe17fa386e9dce2f27
+
+@ 0 16 0 1c19699a6e2a897c1f96cb299239067a
++         Una `Tactic[error]` e un `Guard` sulla tattica dell'ambiente e sull'etichetta
++         `boundary` della venture. `record` conta l'errore e lo inoltra alla tattica
++         dell'ambiente; `abort` fa lo stesso ed esce dalla venture con `Venture.failed`;
++         `certify` fa fallire la venture se ha registrato qualcosa; `tolerate` delega al
++         `tolerate` della tattica dell'ambiente e ripristina il conteggio proprio della venture;
++         `escape` fa fallire la venture. Sotto una tattica d'ambiente fail-fast il `record`
++         inoltrato non ritorna mai.
++     entry #diagnostics   le `Diagnostics` della tattica dell'ambiente
++     entry #failed   se è stato registrato un errore durante la valutazione di questa venture
++         Distinto da `tainted`, che riflette anche l'ambito dell'ambiente: il fallimento di una
++         venture precedente non deve far fallire questa.
++     entry #tainted   se questa venture, o l'ambito dell'ambiente, ha registrato un errore
++     entry #record   conta l'errore e lo inoltra alla tattica dell'ambiente
++     entry #abort   conta e inoltra l'errore, poi abbandona la venture
++     entry #certify   abbandona la venture se ha registrato qualcosa
++     entry #tolerate   il `tolerate` della tattica dell'ambiente, con il conteggio di questa venture ripristinato dopo
++     entry #escape   abbandona la venture, senza registrare nient'altro
+
+@ 0 1 0 1bac5d253df9f6041ec146e2c1ae1412
++   entry .Throw   la tattica che lancia: dietro `throwUnsafely`, `throwSafely`, `unsafely` e `throwErrors`
+
+% 1 1 0 1c4968ca8476383901c54cbd7af4b720
+
+@ 0 7 0 0d255ac6c34a2d7c1deefde6a5014a1a
++         Una `Tactic[error]` i cui `record` e `abort` lanciano entrambi l'errore come eccezione
++         non controllata, costruita con `Diagnostics.capture` in modo che porti con sé uno stack
++         trace. Una tattica che lancia non cattura nulla (`CanThrow` è cancellato), il che ne fa
++         la strategia d'ambiente naturale: `.ambient` è l'istanza pura fornita da
++         `strategies.throwUnsafely`, e le forme con ambito coniano la propria. È controvariante in
++         `error`, quindi un solo `Tactic.Throw[Hazard]` soddisfa ogni `Tactic[error]`. Un given
++         locale `given tactic: Tactic[Json.Error] = Tactic.Throw()` è il modo di fornire una
++         tattica che lancia a un solo metodo senza importare una strategia.
+
+% 0 1 0 0f6608a47b4a997f1aba97026390ea6f
+
+@ 0 8 0 19724030fd7e89671a8bd232dcf34360
++     entry .ambient   il `Tactic.Throw[Hazard]^{}` puro dietro `strategies.throwUnsafely`
++         Un valore puro, come lo è `unsafeExceptions.canThrowAny`: un lancio senza ambito non
++         trattiene alcun punto di ritorno, e una tattica d'ambiente tracciata non potrebbe
++         soddisfare né il thunk sintetizzato di una derivazione né una lambda che solleva
++         attraverso di essa.
++     entry #diagnostics   `Diagnostics.capture`: un errore lanciato porta con sé il suo stack trace
++     entry #record   lancia l'errore
++     entry #abort   lancia l'errore
++     entry #certify   un'operazione nulla: un errore lanciato è già uscito
+
+@ 0 1 0 07c50479bdf8189d10f9b1b52e90d241
++   entry .Optional   la tattica installata da `safely` e `dare`: esce con `Unset`
+
+% 1 1 0 0e842595aa7e9d030ccc237fc155308c
+
+@ 0 3 0 08b4cbd295a4153801eaccb26ee1200b
++         Una `Tactic[error]` su un `boundary.Label[Optional[success]]`: `record` e `abort` escono
++         entrambi dal blocco con `Unset`, e l'errore non viene mai materializzato, quindi si
++         costruisce con `Diagnostics.omit`.
+
+% 0 1 0 0e12e689ad35ce2f18f3789374f9f6a0
+
+% 0 1 0 1288b2d26b462cb20d6e2542cdef4dc4
+
+% 0 1 0 1a11a6986c72f1291a302af024d914d8
+
+@ 0 4 0 1ac452bdb8beb16714106342d2feade1
++     entry #diagnostics   `Diagnostics.omit`: l'errore viene scartato, quindi non si cattura alcuno stack trace
++     entry #record   esce dal blocco con `Unset`
++     entry #abort   esce dal blocco con `Unset`
++     entry #certify   un'operazione nulla
+
+@ 0 1 0 0519dc7afbaee8ef0827acdc323f473c
++   entry .Attempt   la tattica installata da `attempt`: esce con `Attempt.Failure(error)`
+
+% 1 1 0 06d8f062da94e295004f12c537eddb64
+
+@ 0 3 0 18bf39036da9168d07ba76585273bda1
++         Una `Tactic[error]` su un `boundary.Label[Attempt[success, error]]`, con le
++         `Diagnostics` presenti nell'ambito in corrispondenza dell'`attempt`: `record` e `abort`
++         escono con l'errore avvolto come `Failure`.
+
+% 0 1 0 1ea6b1be593bad47191452526e5424db
+
+% 0 1 0 199bc2f5accf85ea16d9d6bc654dbbbf
+
+% 0 1 0 0ed7269b6171be951f366bc0019ebf9b
+
+@ 0 4 0 1cbcb9636c8dadbc10ac4f3c4193ae40
++     entry #diagnostics   le `Diagnostics` date in corrispondenza dell'`attempt`
++     entry #record   esce con `Attempt.Failure(error)`
++     entry #abort   esce con `Attempt.Failure(error)`
++     entry #certify   un'operazione nulla
+
+@ 0 1 0 0cb8d3181953d4200843708d7db9c6e5
++   entry .Either   la tattica installata da `capture`: esce con `Left(error)`
+
+% 1 1 0 07933b39c04edfad011f75880b1847f1
+
+@ 0 4 0 1b63e4553303b546180e85a37dbcb5da
++         Una `Tactic[error]` su un `boundary.Label[Either[error, success]]`, con le
++         `Diagnostics` nell'ambito: `record` e `abort` escono con `Left(error)`. `capture` scarta
++         l'involucro `Either` per restituire l'errore, oppure interrompe con `Expectation.Error`
++         su un `Right`.
+
+% 0 1 0 158d97499d1b73a41a23e9ed7856e25c
+
+@ 0 4 0 1f4538813ee508140050eab9be02dba6
++     entry #diagnostics   le `Diagnostics` date in corrispondenza del `capture`
++     entry #record   esce con `Left(error)`
++     entry #abort   esce con `Left(error)`
++     entry #certify   un'operazione nulla
+
+@ 0 1 0 08ee6932cf7d22bf0126dfd561a9eefc
++   entry .Amalgamate   la tattica installata da `amalgamate`: esce con l'errore stesso
+
+% 1 1 0 1067e3583ea49d261bdfde048c0b44b0
+
+@ 0 3 0 04059f07c3aace121b8b5b2931ad916c
++         Una `Tactic[error]` su un `boundary.Label[success | error]`, con le `Diagnostics`
++         nell'ambito: `record` e `abort` escono con l'errore nudo, che il chiamante distingue da
++         un valore tramite un match sul tipo.
+
+% 0 1 0 03209ad0a0ceec2d0159e5ede0f2a2ee
+
+% 0 1 0 0501106a84b5b87700ee931a1d7340c3
+
+% 0 1 0 01ca89ff63ba02df1a16f4e38d21dcf2
+
+@ 0 4 0 05d013e5526b0e7e0e3f97a29cb8e4d5
++     entry #diagnostics   le `Diagnostics` date in corrispondenza dell'`amalgamate`
++     entry #record   esce con l'errore
++     entry #abort   esce con l'errore
++     entry #certify   un'operazione nulla
+
+@ 0 1 0 1e28ebda6bfd03801086f5474373d667
++   entry .Halt   una tattica per le macro: un errore arresta la compilazione con il suo messaggio etichettato
+
+% 1 1 0 10bb4e90228fe2271138cd7e22f42a77
+
+@ 0 5 0 17f0cc39154ec44d0582db62e1b809ef
++         Una `open class` che prende `Quotes`, per `error <: Error`: `record` e `abort` chiamano
++         entrambi `halt` con il messaggio `labelled` dell'errore (il suo codice bolt e il suo
++         testo), così un'analisi che fallisce al momento dell'espansione viene segnalata come
++         errore di compilazione. `abortive` ne installa una; una macro che vuole l'errore
++         posizionato su un albero particolare ne crea una sottoclasse e ridefinisce
++         `record`/`abort` per passare la posizione.
+
+% 0 1 0 02a58048335ca4d6067d5898a64ba29f
+
+@ 0 4 0 082310e234d425b910ff4667ae2c8726
++     entry #diagnostics   `Diagnostics.omit`, come given: un errore a tempo di compilazione non ha bisogno di stack trace
++     entry #record   arresta la compilazione con il messaggio dell'errore
++     entry #abort   arresta la compilazione con il messaggio dell'errore
++     entry #certify   un'operazione nulla
+
+@ 0 1 0 0d34612157b843df08cb77509d69f1f5
++   entry .Unchecked   la tattica che lancia un errore classificato `Unchecked`
+
+% 1 1 0 107172ac80cc1fbc15196f95f0b4b126
+
+@ 0 4 0 14c5dea7a7239a4a067bb35d632648e4
++         Una `Tactic[error]` i cui `record` e `abort` lanciano, costruita con
++         `errorDiagnostics.stackTracesDiagnostics`. La prova `error is Unchecked` viene
++         controllata nel punto di evocazione da `strategies.uncheckedErrors`, che fornisce
++         l'istanza pura `.ambient`, anziché essere conservata dalla tattica.
+
+% 0 1 0 139f061b30864a8c11e5dec6e17c3707
+
+@ 0 5 0 003befbc0f5c80a60df59aea0f6e6ee9
++     entry .ambient   l'`Tactic.Unchecked[Hazard]^{}` puro dietro `strategies.uncheckedErrors`
++     entry #diagnostics   gli stack trace vengono catturati, come given
++     entry #record   lancia l'errore
++     entry #abort   lancia l'errore
++     entry #certify   un'operazione nulla
+
+@ 0 1 0 0ae8f0235096ff930016c5faef922e4f
++   entry .Fatal   la tattica che termina il processo con lo stato `Exit` dell'errore
+
+% 1 1 0 154879d9bf473e8405fe4878a27d774f
+
+@ 0 4 0 048f4c9bd7312ad60828b08e53cd95ea
++         Una `Tactic[exception]` per un tipo di errore con un given `is Fatal`: `record` e `abort`
++         chiedono entrambi all'istanza `Fatal` lo stato `Exit` dell'errore e terminano il
++         processo con esso tramite `terminate()`. `strategies.fatalErrors` fornisce l'istanza
++         pura. Non è esportata nel modulo ombrello `soundness`: la si raggiunge tramite la
++         strategia, senza nominarla direttamente.
+
+% 0 1 0 091716c8d3ea8fa404a0b22558327cee
+
+@ 0 4 0 1d6212fbf19f8cef07036730083f15e9
++     entry #diagnostics   gli stack trace vengono catturati, come given
++     entry #record   termina il processo con lo stato dell'errore
++     entry #abort   termina il processo con lo stato dell'errore
++     entry #certify   un'operazione nulla
+
+@ 0 15 0 1ee09d05cb21be5407a62469f399c029
++   entry .apply   un emettitore che esegue un handler nel punto di emissione
++       `Emit(handler)` (con un `Diagnostics` nell'ambito) è un `Emit[error]^` il cui `record`
++       chiama `handler` sull'errore e ritorna. L'handler è una funzione `consume`d che può
++       catturare solo capability `caps.Control` — una tattica esterna in cui solleva — poiché
++       l'emettitore che diventa è esso stesso una capability classificata. È ciò che
++       `handle { … }.protect` installa per ogni tipo di errore coperto.
++   entry #diagnostics   il `Diagnostics` con cui sono costruiti gli errori segnalati tramite questo emettitore
++       Ogni `record` e `abort` prende il suo errore come thunk `Diagnostics ?=> error` e lo
++       valuta con questo, quindi è la tattica — non il codice che solleva — a decidere se viene
++       catturato uno stack trace. `Tactic.Throw` ne cattura uno; `Tactic.Optional` lo omette,
++       poiché l'errore viene scartato.
++   entry #record   segnala un errore; se il controllo prosegue è scelta dell'implementazione
++   entry #contramap   un emettitore per un altro tipo di errore, traducendo ciascun errore in questo
++       `emit.contramap(lambda)` è un `Emit[error2]^{emit}` che inoltra ogni registrazione
++       attraverso la `lambda` pura.
+
+% 0 1 0 15733694b8ec8e281774c9c9ce30234f
+
+@ 0 17 0 06e6028a50cf6eb513aa908af82d10bd
++   entry .throwUnsafely   lancia ogni errore come un'eccezione ordinaria, senza richiedere alcuna capability
++       Una `Tactic.Throw[Hazard]^{}` pura, quindi per controvarianza soddisfa ogni
++       `Tactic[error]` in un colpo solo. L'errore è costruito con `Diagnostics.capture`, quindi
++       porta uno stack trace. Si addice a script, prototipi e allo strato più esterno di un
++       programma; una libreria dovrebbe invece dire cosa fa, con `unsafely` e un motivo accanto
++       dove un obbligo non può scattare.
++   entry .throwSafely   lancia, ma solo dove nell'ambito c'è una capability `CanThrow[error]`
++       `throwSafely[error]` è una `Tactic.Throw[error]^{canThrow}`: lancia esattamente come
++       `throwUnsafely`, ma ha bisogno di un given `CanThrow[error]` (cancellato), così la
++       possibilità del lancio resta visibile nei tipi sotto `saferExceptions`. Il suo insieme di
++       cattura è la prova `CanThrow`, una capability `caps.Control`, che la tiene fuori da un
++       corpo eseguito su un altro thread.
++   entry .mitigation   una tattica per qualsiasi errore che sia `Mitigable to` un errore già gestito
++       Data una `Tactic[error]^` nell'ambito e un `error2 is Mitigable to error`, fornisce una
++       `Tactic[error2]^` che traduce ogni `error2` con `mitigate` e lo segnala alla tattica
++       esterna. Un fallimento di basso livello raggiunge così il confine di un'API già tradotto
++       nel vocabolario di quel confine, senza che ogni punto di chiamata ripeta la traduzione.
+
+@ 0 9 0 130cb923e1abc54306704901b3e98dbc
++   entry .fatalErrors   termina il processo con lo stato `Exit` dell'errore, per gli errori contrassegnati `Fatal`
++       Una `Tactic.Fatal[exception]^{}` pura per qualsiasi tipo di errore con un given `is Fatal`,
++       che dice con quale stato uscire. Si addice ai fallimenti durante l'inizializzazione,
++       quando non c'è un modo sensato di proseguire.
++   entry .uncheckedErrors   lancia, senza gestirlo, qualsiasi errore contrassegnato `Unchecked`
++       Una `Tactic.Unchecked[error]^{}` pura per qualsiasi errore con un given cancellato
++       `error is Unchecked`. L'errore è lanciato con uno stack trace (`Diagnostics.capture`).
++       Permette a un tipo i cui errori non vale la pena gestire — un fallimento impossibile in
++       pratica — di essere sollevato senza un handler in ogni punto, pur restando dichiarato.
+
+@ 0 7 0 1d766c6982a9566a1b84ff14609a17fc
++ entry .safely   esegue un blocco e rende assente il suo fallimento: il valore, o `Unset`
++     `safely(block)` valuta il blocco con una `Tactic.Optional` nell'ambito e restituisce
++     `Optional[success]`: il valore del blocco, o `Unset` al primo errore registrato o
++     interrotto. L'errore in sé viene scartato, quindi è costruito con `Diagnostics.omit` — non
++     viene catturato alcuno stack trace — e `safely` non ha bisogno di un `Diagnostics`
++     proprio. Anche un'eccezione lanciata dal blocco (il blocco riceve anche un
++     `CanThrow[Exception]`) viene intercettata e diventa `Unset`.
+
+@ 0 8 0 0bee6c991c29e2170a78907e2a06ec4e
++ entry .unsafely   esegue un blocco il cui errore si afferma non possa accadere: il valore, o un lancio
++     `unsafely(block)` valuta il blocco sotto una `Tactic.Throw`, quindi un errore che si
++     verifica comunque viene lanciato come un'eccezione ordinaria non controllata, con uno stack
++     trace. Assolve l'obbligo senza gestirlo — legittimo al confine di un programma, in un test
++     che ha già stabilito che il valore va bene, o accanto a un controllo che ha appena
++     dimostrato impossibile l'errore — ed è un marcatore ricercabile dei punti in cui la
++     garanzia si ferma. Il blocco riceve anche un token `Unsafe`, quindi al suo interno si può
++     chiamare un metodo subordinato a `(using Unsafe)`.
+
+@ 0 5 0 14f43e5174ab0386018d06203d2540e1
++ entry .throwErrors   esegue un blocco sotto una `Tactic.Throw`, data una `CanThrow[error]`
++     `throwErrors[error](block)` fornisce una `Tactic.Throw[error]` al blocco, così un errore
++     viene lanciato; a differenza di `unsafely`, richiede nell'ambito una capability
++     `CanThrow[error]`, così il lancio resta controllato sotto `saferExceptions`. È la forma a
++     blocco di `strategies.throwSafely`.
+
+@ 0 8 0 10b2c07e9ac220dd1bb4a47cc20bb14c
++ entry .capture   esegue un blocco che ci si aspetta fallisca, e restituisce l'errore che ha sollevato
++     `capture[error](block)` valuta il blocco con una `Tactic.Either` e restituisce l'`error`
++     con cui ha registrato o interrotto. Un blocco che riesce è esso stesso un fallimento — il
++     test controllava la cosa sbagliata — e interrompe con `Expectation.Error` portando il valore
++     prodotto: attraverso la `Tactic[Expectation.Error[success]]` nell'ambito, se ce n'è una, e
++     altrimenti lanciandolo. Non occorre importare nulla per `capture` in sé: senza un
++     `Diagnostics` nell'ambito i suoi errori non hanno stack trace. Viene catturata anche
++     un'eccezione del tipo catturato lanciata anziché sollevata; qualsiasi altra eccezione si
++     propaga.
+
+@ 0 5 0 127d8fbd7538d0731b86927ce9fd13fa
++ entry .attempt   esegue un blocco e restituisce un `Attempt`: il suo valore, o l'errore con cui è fallito
++     `attempt[error](block)` valuta il blocco con una `Tactic.Attempt` e restituisce
++     `Attempt.Success(value)` o `Attempt.Failure(error)` al primo errore registrato o
++     interrotto, per il codice che deve diramarsi su entrambi gli esiti. Ha bisogno di un
++     `Diagnostics` nell'ambito, poiché l'errore viene conservato.
+
+@ 0 4 0 117244f9b12ac0aa1f5be6eb32d8ddbf
++ entry .amalgamate   esegue un blocco e restituisce il suo valore o il suo errore, come unione
++     `amalgamate[error](block)` valuta il blocco con una `Tactic.Amalgamate` e restituisce
++     `success | error`: il valore, o il primo errore registrato o interrotto. Un match sul
++     risultato li separa, senza alcun involucro. Ha bisogno di un `Diagnostics`.
+
+@ 0 6 0 16ef49cb534a1d870036f5cb721346e0
++ entry .abortive   esegue il blocco di una macro sotto una `Tactic.Halt`: un errore diventa un errore di compilazione
++     Per le implementazioni di macro, con `Quotes` nell'ambito. `abortive[error](block)`
++     fornisce una `Tactic.Halt[error, success]` e `Diagnostics.omit`, così un errore registrato
++     o interrotto nel blocco arresta la compilazione con il messaggio `labelled` dell'errore (il
++     suo codice bolt e il testo) come diagnostica. Una macro che analizza un letterale al
++     momento dell'espansione avvolge il parsing in `abortive` per segnalare un letterale
++     malformato dove è scritto.
+
+@ 0 9 0 0d407726ebfe5af51d9b65ee53948a8b
++ entry .track   raccoglie gli errori scelti, ciascuno con il focus in cui è stato sollevato, in un unico errore accumulato
++     `track[focus](initial) { cases }.protect(block)` è `accrue` con le posizioni. Il blocco
++     viene eseguito con un `Foci[focus]` e una `Tactic.Track` per ogni tipo di errore coperto dai
++     casi; ogni errore coperto viene registrato nei foci, insieme al focus corrente in quel
++     momento (impostato da `focus`), e il blocco prosegue. Quando termina, se è stato registrato
++     qualcosa, si esegue il fold degli errori — ogni caso riceve l'errore, con `prior` (l'
++     `Optional[focus]` in cui è stato sollevato) e `accrual` (l'accumulo fin qui) come valori
++     contestuali con nome — e con il risultato si interrompe contro la `Tactic[accrual]` che lo
++     racchiude. Ogni caso restituisce il nuovo accumulo.
+
+@ 0 6 0 1281a59336a716d11f6bd564c792f0f8
++       `track[focus](initial) { cases }` è un `Tracking[accrual, lambda, focus]` che contiene
++       l'accumulo iniziale e il fold; `.protect(block)` esegue il blocco con un nuovo
++       `TrackFoci` e una `Tactic.Track` per ogni tipo di errore coperto, e ha bisogno nell'ambito
++       di una `Tactic[accrual]^` e di un `Diagnostics`. Si usa solo come
++       `track[…](…) { … }.protect { … }`. Un *valore* funzione di tipo `… raises E tracks F` non
++       può essere scritto sotto il capture checking, quindi un metodo ausiliario che avvolge
++       `track` dovrebbe essere un `inline def` il cui corpo viene inserito in `protect`.
+
+@ 0 7 0 1cf8a1ba5b22f4e81af5db42b63c2aa5
++ entry .validate   raccoglie gli errori scelti con i loro foci in un valore che viene restituito, non sollevato
++     `validate[focus](initial) { cases }.protect(block)` è un `track` il cui risultato è
++     l'accumulo stesso: il blocco viene eseguito con un `Foci[focus]` e una `Tactic.Track` per
++     ogni tipo di errore coperto, e qualunque cosa restituisca il blocco viene scartata; il
++     fold sugli errori registrati (ogni caso con `prior` e `accrual` nell'ambito) è il
++     valore dell'intera espressione. L'accumulo non deve per forza essere un errore — un
++     `validate` che raccoglie un `Count`, o una lista di messaggi, viene sempre e solo
++     restituito. Ha bisogno di un `Diagnostics`.
+
+@ 0 5 0 143eea7019082a971b143f701ece4398
++       `validate[focus](initial) { cases }` è un `Validate[accrual, lambda, focus]`; `.protect
++       (block)` esegue il blocco con un nuovo `TrackFoci` e una `Tactic.Track` per ogni tipo
++       coperto, poi restituisce il fold. Si può costruire direttamente —
++       `Validate[Tally, [r] =>> r raises CErrorA, Pointer](initial, cases)` — dove un metodo
++       ausiliario ha bisogno di nominare da sé i tipi coperti.
+
+@ 0 6 0 1cf8d335036dc37a06e53c6947656ac4
++       Un `Foci[focus]` è il registro mutabile in cui riferisce una `Tactic.Track`: ogni errore,
++       con un `Optional[focus]` che dice in quale punto di una struttura è sorto, completato da
++       `focus` man mano che la visita risale. `TrackFoci` è l'implementazione che registra,
++       installata da `track` e `validate`; `Foci.default` è quella inerte presente ovunque
++       altrove nell'ambito implicito, così un metodo dichiarato `tracks focus` si può sempre
++       chiamare, e solo un `track` o un `validate` che lo racchiude osserva le posizioni.
+
+@ 0 19 0 19b565d5b1f4a8d21f18e57ce7150f09
++   entry .default   il `Foci` inerte, nell'ambito implicito: non registra nulla, non segnala alcun successo
++       Il suo `active` è `false`, il suo `length` è 0, `register` e `supplement` scartano
++       tutto, `fold` restituisce il valore iniziale e `success` è `false` (nessun errore è
++       stato registrato, ma neppure tracciato alcunché).
++   entry #active   se gli errori registrati vengono conservati; `false` solo per `Foci.default`
++       Un ciclo di decodifica critico lo controlla per saltare l'avvolgimento `focus` per
++       ciascun campo, e la chiusura che ogni avvolgimento alloca, quando nessun focus verrebbe
++       mai osservato.
++   entry #length   quanti errori sono stati registrati
++   entry #success   se il tracciamento è stato eseguito e nessun errore è stato registrato
++   entry #register   registra un errore, ancora senza focus
++   entry #fold   esegue il fold degli errori registrati, ciascuno con il suo focus, in un accumulo
++       `fold(initial)((focus, accumulation) => { case error => … })`: la lambda riceve il focus
++       e l'accumulo e restituisce una funzione parziale sull'errore.
++   entry #supplement   applica una trasformazione al focus degli ultimi `count` errori registrati
++       È così che `focus` associa una posizione: la trasformazione prende l'`Optional[focus]`
++       già presente e restituisce quello nuovo.
++   entry #truncate   scarta ogni errore registrato dopo i primi `length`
++       È così che `Tactic.Track#tolerate` annulla ciò che il suo blocco ha registrato.
++   entry #tainted   se è stato registrato almeno un errore
+
+@ 0 8 0 125231af6071e3fb1c4ba8ab2b1998ab
++ entry .venture   valuta un blocco in modo eager, ricordando se ha registrato qualche errore
++     `venture(block)` esegue subito il blocco, sotto una `Tactic.Venture` interposta prima della
++     `Tactic[error]` dell'ambiente: ogni errore che solleva viene registrato nell'ambito
++     dell'ambiente esattamente come avverrebbe all'esterno, ma il risultato è un
++     `Venture[value]`: il valore, se il blocco non ha registrato nulla, oppure il marcatore
++     `Failed`, se lo ha fatto. Un `abort` dentro una venture è *delimitato*: registra il suo
++     errore e abbandona solo la venture, così le venture sorelle contribuiscono ciascuna con
++     l'intero insieme dei propri errori, e il codice che in seguito forza una venture fallita
++     con `venture()` viene saltato anziché ricevere un segnaposto.
+
+@ 0 4 0 0a9c45607d909c7b0ae10da0b37eb644
++ entry .dare   `optional.dare(block)`: applica un blocco che può fallire a un valore presente, assente in caso di fallimento
++     Un'estensione su `Optional[value]`: `optional.dare[error](value => …)` è `Unset` se
++     l'optional è assente, altrimenti il risultato del blocco, oppure `Unset` se il blocco
++     solleva un errore: `let` composto con `safely`, con la stessa `Tactic.Optional` e senza
++     alcuno stack trace catturato.

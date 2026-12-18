@@ -45,26 +45,26 @@ jiku 2 language
 +         ```
 +     entry .apply   `Svg.Circle(center, radius, transforms, style, id)`: 그 반지름의 타원
 
-@ 0 1 0 041f6ee14b254fcc09baa47bc1128793
+@ 2 1 0 0c32e1a763f21afd04629fae3e8a2a40
 +   entry .Stop   그레이디언트의 색 정지점: `[0, 1]` 범위의 오프셋과 임의의 `Chromatic` 타입의 색
 
-% 1 1 0 028a353d0849c6ce0501623f21fa9d39
+% 3 1 0 0fb50b2b20d888c0118a50c255375466
 
-@ 0 4 0 0770b2438995153c10af3c584ed87204
+@ 4 4 0 19bbd9448022a1b80713c5fac729762f
 +         `Svg.Stop(offset, color)`이며, 오프셋은 cardinality의 `0.0 ~ 1.0`, 즉 범위가 정해진 수이므로
 +         범위 밖의 오프셋은 컴파일되지 않습니다. 색은 `WebColors` 값이나 `Srgb`처럼 `Chromatic`
 +         인스턴스가 있는 임의의 타입입니다. `stop.in[Xml]`로 렌더링하면 색은 여섯 자리의
 +         16진수가 됩니다.
 
-% 2 2 0 105e74a827aac3ff16bb78bdff518868
+% 9 2 0 045e7eadd75ae3ae1ccffc1056edaf06
 
-% 0 1 0 00e4d92fb138a71e17484b0c773c2f01
+% 12 1 0 18f8bd9090109d140feca8ada9fc78f8
 
-% 1 1 0 17d5b2409cb8aac913d51140650f3ef1
+% 13 1 0 09bcb1300745b5fa0819536bc0b8536c
 
-% 0 1 0 06e140bf460ac1bb139f3ae05a9657cf
+% 14 1 0 122f571b086ebcb5074032b8a63c5c50
 
-@ 0 6 0 1e69b519f5b7e88e0a88430b57586c02
+@ 15 6 0 0c9a2fddc56db7731809d59cc7524401
 +     entry .encodable   색을 `#rrggbb`로 갖는 `<stop>` 요소, `stop.in[Xml]`로
 +         맨 매개변수가 아니라 `stop <: Stop[color]`로 상한이 정해져 있으므로, xylophone의 포괄
 +         XML 인코더보다 더 구체적입니다.

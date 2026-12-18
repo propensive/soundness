@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 9 0 1b2cc6fb6e3e06051ee5762d7448ac00
++ column  Identyfikator
++ column  Literał
++ column  Typ
++ column  Błąd
++ row  adres URL  `url"…"`  `Url` lub `HttpUrl` dla HTTP  `Url.Error`
++ row  nazwa hosta  `host"…"`  `Hostname`  `Hostname.Error`
++ row  adres IP  `ip"…"`  `Ipv4` lub `Ipv6`  `IpAddress.Error`
++ row  podsieć  `subnet"…"`  `Ipv4.Subnet` lub `Ipv6.Subnet`  `IpAddress.Error`
++ row  adres e-mail  `email"…"`  `EmailAddress`  `EmailAddress.Error`

@@ -11,3 +11,5 @@ jiku 2 release
 +   case other                => Out.println(t"$other is not a percentage")
 + ```
 +
+
+@ 0 10 0 180c5a0b6dec229d1466a84d13c418d5

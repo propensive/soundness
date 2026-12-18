@@ -1,35 +1,5 @@
 jiku 2 release
 
-@ 0 1 0 0b3a829d961b392803c388190ec5933d
-+     - `exoskeleton.manpage` — `Manpages`, with its `Manual`, and the `roff` extension on `Help`.
-
-@ 0 2 0 1367ac29c0a030bb08999bccd8609391
-+       Takes a `PartialFunction[Signal, Signal.Response]`; handlers are consulted most recent
-+       first by `#dispatchSignal`, and one answering `Signal.Response.Defer` passes the signal
-
-@ 0 1 0 10fcce59ada429f30087db1a0b019b71
-+       Returns the first decided `Signal.Response`, or `Signal.Response.Reject` when no handler
-
-@ 0 1 0 05a6f3e6aef72fbc0e03f0611b34ec75
-+     `trap { case Signal(Interrupt.Int, _, _, _) => Signal.Response.Reject }` is
-
-@ 1 1 0 0f08ae55877ccdf514c7e8d341e2d80f
-+   refer exoskeleton.Manpages.Manual
-
-@ 0 1 0 1a36a1737df5e0a30a0ba716c5037100
-+ entry .roff   renders a `Help` tree as a manpage, with a `Manpages.Manual`'s metadata
-
-@ 0 59 0 0ecf37964a1eeae515509bbc67b4a164
-
-@ 0 1 0 14e030a26356f4f70eec498ff94fee7c
-+       empty `Manpages.Manual`) is a virility `Roff` page, whose `serialize` is the troff text. The
-
-@ 0 1 0 01b11df638a160d60bdb5d7b6ad63c9a
-+       help.roff(using Manpages.Manual(authors = List(t"William Shakespeare"))).serialize
-
-@ 1 1 0 11d4d08a527395c0048d89d2dc405342
-+   refer exoskeleton.Manpages.Manual
-
 @ 2 0 0 1ec4cd418604a38b1912935dbcb156a1
 +   entry .Manual   the static metadata a manpage needs beyond what the `Help` tree discovers
 +     detail
@@ -91,18 +61,4 @@ jiku 2 release
 +     entry #homepage   a URL, shown as `Homepage: …` after the references
 +
 
-@ 0 1 0 13c167f2c233391713e997f16783dd5f
-+   refer exoskeleton.Pane.Screenshot
-
-@ 0 11 0 0fe8518e6c2b03bf02bcb7e0e207f9d6
-+   entry .Screenshot   the screen of a pane: its lines, its size and the cursor
-+     detail
-+         `#screen` is one `Text` per row with trailing spaces trimmed, `#size` is `(columns,
-+         rows)` and `#cursor` is `(column, row)` as ordinals. `apply()` joins the rows with
-+         newlines.
-+     entry #screen   the rows
-+     entry #size   the columns and rows
-+     entry #cursor   the cursor's column and row
-+     entry #apply   the screen as one text, rows joined by newlines
-+     entry #currentLine   the row the cursor is on, trimmed, with the character under the cursor decorated
-+         `screenshot.currentLine(_ => t"^")` is what `Pane.progress` reads.
+@ 0 59 0 1227213b1b49d40c00b2f214cd328e51

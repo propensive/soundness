@@ -1,0 +1,90 @@
+jiku 2 language
+
+@ 0 9 0 120cc9606fa2919a0e0f8d929950a74e
++     _Graffiti_ setzt eine Webseite aus wiederverwendbaren Teilen zusammen. Eine Seite ist eine
++     Klasse, die `Archetype` erweitert, die gewünschten Merkmale einmischt — einen `Masthead`,
++     ein `Hero`-Banner, `Breadcrumbs`, ein `VersoPanel` neben dem Inhalt, ein `Colophon` am Fuß,
++     `Archetype.Keywords` und ein `Archetype.Favicon` im Kopf — und ihre einzige Pflicht erfüllt, `content`, den
++     zentralen Inhalt. Jeder Merkmals-Trait steuert sein eigenes Markup, seine eigenen CSS-Regeln
++     und seine eigenen `<head>`-Metadaten bei, indem er umhüllt, was die vor ihm aufgeführten
++     Traits erzeugt haben; das Einmischen verschachtelt sie also in der Reihenfolge ihrer
++     Aufführung, und unabhängige Merkmale kollidieren nie. Das Ergebnis ist ein vollständiges
++     HTML-Dokument, typisiert mit dem Elementvokabular von Honeycomb, das sich mit `html` als Text
++     darstellen lässt, streamt und direkt als HTTP-Response bereitgestellt wird.
+
+% 0 1 0 0381a0669c1fa5cc19e74a6eb14cece3
+
+@ 0 4 0 0dafd9cb1b57b2eb0ed3d30b62d760aa
++   entry .StandardMetadata   die Metadaten, die fast jede Seite will: eine Beschreibung und ein responsiver Viewport
++       `Archetype.StandardMetadata(description)` erweitert `Archetype.Viewport` und fügt aus seinem Parameter ein
++       `<meta name="description">` hinzu, sodass eine Seite einen einzigen Trait einmischt, statt
++       jedes Element einzeln zu verdrahten. Fügen Sie bei Bedarf `Archetype.Keywords`, `Archetype.Author`, `Archetype.Favicon`,
++       `Archetype.Canonical` und `Archetype.ThemeColor` daneben hinzu.
+
+% 2 1 0 00cc0e4443c8f09c023552f23b9b7424
+
+% 3 1 0 1e91190b2919e0d113101bd4f8d50313
+
+% 4 1 0 1b69aac3d1e6418205e0307272ecedbb
+
+% 0 1 0 1305a4f310dacee716b212ecdd8c816f
+
+% 0 1 0 179be5d8571852db1e1f36256301cc96
+
+% 0 1 0 0138e3ffb5e53aa1192e9c85da7714c5
+
+% 0 1 0 11236dd39b11ea9714f83a6c61223e15
+
+% 0 1 0 0375cb5870301b1e1072deae7fcc9c7f
+
+% 1 1 0 00e7d5c5ab6a366c07e55a3abfffbbd2
+
+% 0 1 0 00c29b4c29abbca50bbfb00c4955e600
+
+% 1 1 0 0cee1406320ecb981ca376c58f1a203e
+
+@ 0 3 0 0b5bdc23401d8baf1e731658a2464222
++   entry .Favicon   fügt dem Kopf ein `<link rel="icon">` hinzu
++       `Archetype.Favicon(href)` nimmt die Adresse des Icons als `Text` — einen Pfad wie `t"/icon.png"`
++       ebenso bereitwillig wie eine URL — über das Given `urlText`.
+
+@ 0 2 0 0609d39b492f29bd1c9ba9cf52f32bfc
++   entry .ThemeColor   fügt dem Kopf ein `<meta name="theme-color">` hinzu
++       `Archetype.ThemeColor(color)` nimmt die Farbe als CSS-Farbtext, etwa `t"#336699"`.
+
+@ 0 1 0 1bb4ef24158b7a9108f76620212a9426
++   entry .Viewport   fügt dem Kopf ein responsives `<meta name="viewport">` hinzu
+
+% 0 1 0 0eb601d2d8703d0a0cbc3f0c257d69cf
+
+@ 0 3 0 0b3882040c2ae8540fdabda933af6bc1
++         Die Direktive ist `#viewport`, `width=device-width, initial-scale=1`, sofern nicht
++         überschrieben. `Archetype.StandardMetadata` erweitert diesen Trait.
++     entry #viewport   die Viewport-Direktive, standardmäßig `width=device-width, initial-scale=1`
+
+@ 0 2 0 0111ed7c805ce21c1db9a61329f8efb3
++   entry .Canonical   fügt dem Kopf ein `<link rel="canonical">` hinzu
++       `Archetype.Canonical(href)` nimmt die kanonische Adresse als `Text`, über das Given `urlText`.
+
+@ 0 2 0 1dcdda475db2e8aa01a2efcaf8f6c32f
++   entry .Keywords   fügt dem Kopf ein `<meta name="keywords">` aus den Trait-Parametern hinzu
++       `Archetype.Keywords(words*)` verbindet die Wörter mit `, ` zum Inhalt des Elements.
+
+@ 0 3 0 1e6e52cf9a4c882817a71b7ce53696e6
++   entry .Description   fügt dem Kopf ein `<meta name="description">` hinzu
++       `Archetype.Description(text)` steuert das Beschreibungselement bei und nichts zum Body.
++       `Archetype.StandardMetadata` liefert dasselbe zusammen mit einem Viewport.
+
+@ 0 2 0 162064b017fc5906160e3b4383bdddac
++   entry .Author   fügt dem Kopf ein `<meta name="author">` hinzu
++       `Archetype.Author(name)` steuert das Autorelement bei und nichts zum Body.
+
+@ 0 7 0 0ab3fd49d11a680313c27e11b04ff951
++ entry .urlText   erlaubt es, einen `Text` dort anzugeben, wo Honeycomb ein URL-Attribut wie `href` will
++     Das Given `Text is Attributive to Whatwg.Url`, auf oberster Ebene des Pakets und in das
++     `soundness`-Umbrella exportiert. Honeycomb typisiert `href` als URL-Attribut und akzeptiert
++     eine `HttpUrl` oder alles, was sich zu einer abstrahieren lässt, aber die Adresse eines
++     Favicons oder eine kanonische Adresse ist naturgemäß ein beliebiger Pfad wie `/icon.png`;
++     daher nehmen `Archetype.Favicon` und `Archetype.Canonical` `Text`, und dieses Given reicht ihn unverändert
++     durch. Es ist mit `import soundness.*` im Geltungsbereich; außerhalb des Umbrellas
++     importieren Sie es beim Namen.

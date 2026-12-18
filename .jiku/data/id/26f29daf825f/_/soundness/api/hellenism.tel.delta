@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 11 0 0ca501ae0021eec7079d330607823c55
++   entry .encodable   menampilkan classpath sebagai teks `java.class.path`, dengan pemisah milik platform
++       Memerlukan `System` dalam cakupan untuk properti `path.separator`. Entri `JavaRuntime`
++       dibuang, karena properti itu tidak memiliki cara untuk menuliskannya.
++   entry .inspectable   tampilan debug: `classpath⟨/x.jar:/a/b/⟩`, selalu dengan `:`
++       Selalu tersedia, tanpa `System`, sehingga tidak dapat tertukar dengan teks platform yang
++       dihasilkan `.encodable`: entri-entri digabungkan dengan `:` apa pun platformnya, dan
++       `JavaRuntime` ditampilkan sebagai `‹jrt›`.
++   entry .decodable   membaca classpath dari teks `java.class.path`
++       Memecah teks pada `path.separator` milik platform (memerlukan `System`, dan memunculkan
++       `System.Property.Error` jika properti itu tidak diatur). Elemen yang berakhiran `/` adalah
++       `Directory`, elemen yang cocok dengan `*.jar` adalah `Jar`, dan selain itu `Directory`.

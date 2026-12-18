@@ -1,7 +1,5 @@
 jiku 2 release
 
-@ 0 1 0 10688498654970e30a6363299ee1400c
-+       val exact: Boolean = (0.1 + 0.2).coincides(0.3)
+% 0 1 0 086852f75ffc7c931e10e7b119601724
 
-@ 0 1 0 16ff1f13700043880b6f99c860809ea7
-+ Out.println((0.1 + 0.2).coincides(0.3).inspect)
+% 0 1 0 15e1134adea2708900ffb0ff5f916958

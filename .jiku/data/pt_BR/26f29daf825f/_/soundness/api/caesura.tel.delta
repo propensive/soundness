@@ -1,0 +1,190 @@
+jiku 2 language
+
+@ 0 8 0 13ad106bd61f186d09c6708d00f3e519
++     Há dois caminhos do texto até um valor. O **decodificador de linhas** constrói um `Dsv` para
++     cada linha e o decodifica com um `Decodable in Dsv`, que todo tipo produto deriva; sob uma
++     estratégia acumulativa, ele relata cada célula ruim, cada uma com o foco em um `Sheet.Cell`. O
++     **parser direto** lê um tipo que tem um `Dsv.Parsable` diretamente do buffer de linha
++     reutilizável do parser, sem construir `Dsv` nenhum, que é o caminho rápido para arquivos
++     grandes. Os modos de `codecs` (`codecs.direct`, `codecs.derived`, `codecs.strict`) escolhem
++     entre os dois como fazem para todos os outros formatos. Um arquivo grande demais para ser
++     mantido é lido com `rows` ou `rowsOf` sobre um stream de caracteres, que produz uma linha
++     por vez.
+
+@ 0 4 0 19d65b86ad7b5f9e1c1ec03417937b2c
++       Os decodificadores de célula primitivos não abortam diante de uma célula ruim: eles lançam
++       um `Dsv.Error` e continuam com um valor provisório, de modo que, quando uma linha é
++       decodificada em um produto sob uma estratégia acumulativa (`Validate[…, Sheet.Cell]`), toda
++       célula malformada ou ausente é relatada, cada uma com o foco no `Sheet.Cell` de sua coluna, e
++       não apenas a primeira.
+
+% 0 1 0 15d95f305756d2db055618a7d945de9b
+
+@ 0 34 0 0c8f7988eb6e51660724f5f3c513267f
++   entry .apply   cria uma linha a partir de suas células, dadas como argumentos ou como um `Iterable[Text]`
++       `Dsv(t"a", t"b")` e `Dsv(cells)` criam uma linha sem nomes de coluna. Uma linha com nomes
++       de coluna vem da análise sob um formato com cabeçalho, ou do construtor da case class,
++       `Dsv(data, columns)`.
++   entry .optionalDecodable   decodifica um campo `Optional`: uma célula ausente é `Unset`, uma presente é decodificada pelo tipo interno
++       Uma linha sem células — uma linha posicional curta, ou uma coluna de cabeçalho que falta
++       na linha — é decodificada como `Unset`; uma célula presente, mesmo vazia, é decodificada
++       pelo `Decodable in Dsv` do tipo interno. As duas respostas são políticas escolhidas em
++       `optionalityOptions`: um `Decodable.Absence in Dsv` estrito lança
++       `Dsv.Error.Reason.Absent` para uma célula ausente, e um `Decodable.Fault in Dsv`
++       tolerante lê como `Unset` uma célula que o decodificador interno rejeita. Os padrões são
++       ausência tolerante e falhas estritas. Exige um `Dsv.Format` e uma `Tactic[Dsv.Error]`.
++   entry .encoder   escreve qualquer tipo que seja `Encodable in Text` como uma linha de uma célula
++   entry .int   decodifica a primeira célula de uma linha como um `Int`, lançando `Dsv.Error` e continuando se não conseguir
++       Como todo decodificador de célula primitivo: uma célula ausente lança
++       `Dsv.Error.Reason.Absent` e uma que não pode ser analisada
++       `Dsv.Error.Reason.Unparseable(cell, t"Int")`, cada uma por meio de `raise`, de modo que
++       uma estratégia acumulativa coleta o erro e a decodificação prossegue com `0`. Exige um
++       `Dsv.Format` e uma `Tactic[Dsv.Error]`.
++   entry .long   decodifica a primeira célula de uma linha como um `Long`, lançando `Dsv.Error` e continuando se não conseguir
++   entry .double   decodifica a primeira célula de uma linha como um `Double`, lançando `Dsv.Error` e continuando se não conseguir
++   entry .float   decodifica a primeira célula de uma linha como um `Float`, lançando `Dsv.Error` e continuando se não conseguir
++   entry .boolean   decodifica a primeira célula de uma linha como um `Boolean`: só `true` e `false` são aceitos
++       Qualquer outro texto, inclusive `TRUE` ou `1`, lança `Dsv.Error.Reason.Unparseable`, e
++       a decodificação continua com `false`.
++   entry .text   decodifica a primeira célula de uma linha como `Text`; lança `Dsv.Error` apenas se a célula estiver ausente
++   entry .string   decodifica a primeira célula de uma linha como uma `String`; lança `Dsv.Error` apenas se a célula estiver ausente
++   entry .decodableDerivation   deriva um decodificador de linha para qualquer tipo produto, tomando por vez as células de seus campos
++       Cada campo toma tantas células quanto seu trecho (`Spannable`): uma para um campo que é
++       `Decodable in Text`, e a soma dos trechos de seus próprios campos para uma case class
++       aninhada. Sob um formato com cabeçalho, cada campo é, em vez disso, encontrado pela coluna
++       de mesmo nome, exatamente como o campo é escrito, e um campo cuja coluna está ausente
++       recebe uma linha vazia, de modo que um campo `Optional` é `Unset`. Sob uma estratégia
++       acumulativa, cada campo é decodificado dentro de um `focus(Sheet.Cell(…))`, e o registro só é
++       construído quando todos os campos foram decodificados sem erro.
+
+@ 0 10 0 0ef31d76ff560dc81e099b71864074f0
++         Não é para uso direto: o given `Dsv.decodableDerivation` a chama. Ela percorre os campos
++         uma vez, decodificando cada um a partir de seu trecho (ou, sob um cabeçalho, de sua
++         coluna nomeada), e sob uma estratégia acumulativa põe o foco de cada um em um `Sheet.Cell` e
++         só constrói o registro quando todos os campos tiveram sucesso.
++     entry .DsvProductDecoder   o `Decodable in Dsv` que uma derivação produz, envolvendo sua função de decodificação
++       entry #Self   o tipo produto decodificado
++       entry #Form   a forma da qual se decodifica: `Dsv`
++       entry #decoded   decodifica uma linha no produto
++     entry .conjunction   a macro que deriva um decodificador de linha para um produto
++   entry .EncodableDerivation   a derivação de produtos de `Encodable in Dsv`, por trás de `Dsv.encodableDerivation`
+
+@ 0 8 0 07f2d9f8404b5bff1311db48991406d1
++         Erro `↯/s.83.1`, com um subcódigo vindo de seu `#reason`. Uma falha de **análise**, uma
++         aspa encontrada depois do início de uma célula sem aspas, diz _could not parse row data
++         at row `row`, column `column` because a quote was found after the start of a cell_, e
++         carrega a linha e a coluna, contadas a partir de 1, e o deslocamento em caracteres na
++         entrada. Uma falha de **decodificação** diz _could not decode the cell because the cell
++         was absent_, ou _because the value `value` could not be parsed as `expected`_; sua
++         posição não está no próprio erro (`#row` e `#column` são `Prim`, `#offset` é `0`), mas
++         no foco `Sheet.Cell` que uma estratégia acumulativa registra com ele.
+
+@ 0 16 0 186e6081f1fe9f8f087105129b83330d
++           `MisplacedQuote` (subcódigo 1) é uma falha de análise: um caractere de aspas
++           encontrado depois do início de uma célula sem aspas. `Absent` (2) é uma falha de
++           decodificação para uma célula que a linha não tem. `Unparseable(value, expected)` (3)
++           é uma falha de decodificação para uma célula cujo texto, `value`, não pôde ser lido
++           como o tipo nomeado por `expected`.
++       entry #number   o subcódigo do motivo, que segue o número de erro 364
++     entry .apply   cria um erro da fase de decodificação a partir de um formato e de um motivo, sem posição
++         A posição é preenchida com valores provisórios (`Prim`, `Prim`, `0`), já que a posição
++         de um decodificador é carregada pelo `Sheet.Cell` em que ele tem o foco.
++     entry #format   o `Dsv.Format` sob o qual os dados foram lidos
++     entry #reason   o `Dsv.Error.Reason` da falha
++     entry #row   a linha, contada a partir de 1, de uma falha de análise; `Prim` para uma falha de decodificação
++     entry #column   a coluna, contada a partir de 1, de uma falha de análise; `Prim` para uma falha de decodificação
++     entry #offset   o deslocamento em caracteres (unidades de código UTF-16) de uma falha de análise no texto decodificado; `0` para uma falha de decodificação
++         Um deslocamento em bytes não está disponível: o parser lê texto que já foi decodificado
++         a partir de bytes.
++   entry .Format   as convenções de um formato delimitado: linha de cabeçalho, delimitador, caracteres de aspas e de escape
+
+@ 0 6 0 056c5e0f30a00e90189fd832ed8956f9
++     entry #transform   mapeia um nome de membro no texto de cabeçalho com que ele deve casar
++   entry #data   as células da linha, em ordem
++   entry #columns   o índice de cada coluna pelo seu nome, quando os dados tinham um cabeçalho; `Unset` caso contrário
++   entry #as   decodifica a linha como um tipo que é `Decodable in Dsv`, como qualquer case class
++       Exige uma `Tactic[Dsv.Error]`, e acumula por meio do `Foci[Sheet.Cell]` no escopo, que é o
++       padrão a menos que uma estratégia acumulativa como `Validate[…, Sheet.Cell]` forneça um.
+
+@ 0 31 0 00ce1fd10ae5d00d05726f8e16003fc3
++   entry .aggregable   lê texto como um `Sheet`, no `Dsv.Format` no escopo
++       O given por trás de `read[Sheet]`. As células entre aspas podem conter o delimitador,
++       quebras de linha e aspas duplicadas, e podem se estender por vários chunks de um stream.
++       Sob um formato com cabeçalho, a primeira linha é tomada como os nomes das colunas: ela não
++       é uma das `#rows`, o `Dsv#columns` de cada linha mapeia os nomes em índices, e as
++       `#columns` da planilha os listam. Exige uma `Tactic[Dsv.Error]`, pela qual uma aspa
++       encontrada depois do início de uma célula sem aspas é lançada como
++       `Dsv.Error.Reason.MisplacedQuote`.
++   entry .showable   renderiza uma planilha como texto delimitado no `Dsv.Format` no escopo, uma linha de texto por linha da planilha
++       As linhas são unidas com um line feed, sem um no final; cada linha é renderizada como
++       `Dsv.showable` a renderiza, pondo entre aspas apenas as células que precisam. Nenhum
++       cabeçalho é escrito: as `#columns` da planilha não são renderizadas.
++   entry .streamable   renderiza uma planilha como um stream de texto, uma linha e um line feed por chunk
++       Exige um `Dsv.Format`. É o que permite escrever uma planilha em qualquer sink que receba
++       um stream de `Text`.
++   entry .inspectable   uma renderização de depuração do formato, dos nomes de coluna e das células de uma planilha, sem exigir formato
++       `Sheet(format:○ ╱ columns:○ ╱ rows:⟦⟨ t"hello" t"world" ⟩⟧)`: cada célula inspecionada
++       como `Text`, de modo que uma célula que contém um delimitador não pode ser tomada por
++       duas, como poderia na renderização de `show`.
++   entry .tabular   renderiza uma planilha como uma tabela da `escritoire`, com uma coluna por nome de cabeçalho ou por posição
++       As colunas são as `#columns` da planilha, quando ela as tem, e caso contrário os números
++       `1`, `2`, … até a largura da primeira linha; cada coluna pode ser recolhida, e uma célula
++       que falta na linha fica vazia.
++   entry .abstractable   envia uma planilha como corpo HTTP, como `text/csv`, ou `text/tab-separated-values` para um delimitador de tabulação
++       Exige um `Codepage` para codificar o texto e um `Dsv.Format`; o tipo de mídia é escolhido
++       a partir do delimitador do próprio `#format` da planilha.
++   entry #rows   as linhas, em ordem, cada uma um `Dsv`; a linha de cabeçalho não está entre elas
++   entry #format   o `Dsv.Format` sob o qual a planilha foi analisada, ou `Unset` para uma construída à mão
++   entry #columns   os nomes das colunas tirados da linha de cabeçalho, em ordem; `Unset` se os dados não tinham cabeçalho
++   entry #as   decodifica todas as linhas como um tipo que é `Decodable in Dsv`, em uma `List`
++       Exige uma `Tactic[Dsv.Error]` e um `Foci[Sheet.Cell]`, que é o padrão a menos que uma
++       estratégia acumulativa forneça um.
+
+@ 0 1 0 0d240d56d5c2a52407bb75ea66fced44
++   entry .Cell   a posição de uma célula sendo decodificada: o foco com que cada `Dsv.Error` acumulado é registrado
+
+% 1 1 0 0b9f8145d77074b3143d489c891d30e4
+
+@ 0 4 0 0d8982116af0ea120d9705ee924b1b89
++         Quando uma linha é decodificada em um produto sob uma estratégia acumulativa, cada campo é
++         decodificado dentro de um `focus(Sheet.Cell(…))`, de modo que cada erro que a estratégia
++         coleta vem com o `Sheet.Cell` da coluna em que foi encontrado. `Validate[…, Sheet.Cell]` o
++         nomeia como o tipo do foco, e seu handler o lê como `prior`.
+
+% 2 1 0 1cae96c251455015151b8d493a8447fc
+
+% 3 1 0 021ab547517179341d5316adc95c4461
+
+% 0 1 0 1d74aa1ef1d7a0400e9646bad29a9d5a
+
+% 0 1 0 17534543806f1be102a0a2171760f90b
+
+% 0 1 0 0043b54b07bc81c105559a4a6c10e9c6
+
+% 0 1 0 1f5648813b7ce4f816bd10bb31c20a5d
+
+% 0 1 0 0267e0cc8b4d15151a0137a0d35ebbee
+
+% 0 1 0 000665182073856f00ecb0c76ce41cdd
+
+% 0 1 0 00d68fa3bcb33a690475f9bffd022167
+
+% 0 1 0 02b8abfa9e57deff155676a6870181e6
+
+% 0 1 0 18d0c33675ba446d063d4a40f8b2bd9b
+
+% 0 1 0 1fc38eb58fce8d740c7009363e0e47d3
+
+% 0 1 0 0818110c1e4ccb0c1ecc99ae667d9d07
+
+% 0 1 0 06a136e7bb2463ed1439901a3260dd69
+
+% 0 1 0 0247f4ea798fc2e91d119dddd206085a
+
+% 1 1 0 03b93ea5e71b8de214913db94990fceb
+
+% 0 1 0 06408fb7ea9a644f0bc18c82b50523f4
+
+@ 0 2 0 1b68765e319dad4d09127798bd151b5d
++     entry #ordinal   a linha da célula; o decodificador derivado, que vê uma só linha, sempre registra `Prim`
++     entry #column   o nome do campo sendo decodificado, que é o nome da coluna sob um cabeçalho

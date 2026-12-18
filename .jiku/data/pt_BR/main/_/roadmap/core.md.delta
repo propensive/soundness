@@ -8,10 +8,10 @@ jiku 2 language
 + bibliotecas padrão estão fora de vista em todos os outros lugares: nas assinaturas, nos stack
 + traces e nos valores impressos.
 
-@ 0 1 0 045df122d10e74481bd1ec326d652aa2
+@ 2 1 0 044b9610eb2bfe271e7cc722334f28e7
 + ## Coleções próprias da plataforma
 
-@ 0 6 0 03eb8a22875073670c81387e39761d42
+@ 4 6 0 1fe06a91a03e5c45016aa528ccb32873
 + O Soundness não depende de nenhuma coleção das bibliotecas padrão de Java ou de Scala, exceto
 + numa fronteira. Uma fronteira é um lugar onde um valor é entregue a um código que não pertence ao
 + Soundness, ou recebido dele: uma API do JDK ou do compilador, uma biblioteca de terceiros, um rival
@@ -19,10 +19,10 @@ jiku 2 language
 + nome, e em nenhum outro lugar uma biblioteca guarda, constrói ou devolve uma coleção padrão, nas
 + suas assinaturas ou no seu armazenamento de trabalho.
 
-@ 0 1 0 09cd0aada03c929e1541c3a0ffa87810
+@ 11 1 0 093461fba4b162980dc6ea38875553dc
 + Disso decorrem três condições, e cada uma é um compromisso deste tema.
 
-@ 0 16 0 19aaacf261e5bd9417ee25052b4b1a05
+@ 13 16 0 14be1be11865f5bd0977c8213916c428
 + - **Todo uso é coberto.** Uma biblioteca que precisa de uma estrutura que falta à plataforma não
 +   tem nada para usar além de uma padrão, por isso a plataforma fornece todo tipo de que as suas
 +   bibliotecas precisam: listas encadeadas e preguiçosas, sequências indexadas, buffers que
@@ -46,7 +46,7 @@ jiku 2 language
 + encaminhamento que permitia ao código antigo continuar compilando durante a mudança foi esvaziada e
 + excluída.
 
-@ 0 7 0 1dd4d9f77239c60e16e4b46574c38297
+@ 2 7 0 16ed688b8f35b6241cc46d19e410739c
 + A lista encadeada, a lista preguiçosa, o mapa, o conjunto e o mapa ordenado por inserção são
 + estruturas próprias da plataforma, assim como o mapa, o conjunto e o mapa ordenado mutáveis a
 + partir dos quais cada um dos três últimos é congelado. Um mapa feito num único passo é uma tabela
@@ -55,7 +55,7 @@ jiku 2 language
 + compartilhado entre threads numa célula que o empresta sob um lock. A sequência indexada é a
 + última das coleções da plataforma que, por baixo, é uma padrão.
 
-@ 0 5 0 17181bfaa265042e12f180b0715d9b8a
+@ 10 5 0 141da82ce2284ff6043658ec42d47ba5
 + Dentro das bibliotecas, as coleções padrão ainda são comuns como armazenamento de trabalho. Cerca
 + de duzentos arquivos-fonte importam diretamente uma coleção de Scala, cerca de cento e cinquenta
 + usam um buffer que cresce das bibliotecas de Scala ou de Java, uns cinquenta nomeiam uma coleção
@@ -71,14 +71,14 @@ jiku 2 language
 + classificados vêm a seguir (`core-1`), e depois a fila, a fila de duas pontas, o conjunto de bits
 + e as tabelas indexadas por identidade ou mantidas de forma fraca (`core-8`).
 
-@ 0 5 0 011e58c64f337a8208e9d7ba5cf83b13
+@ 2 5 0 11c52cc23faac41c06a5dcde05a223a1
 + O código concorrente vem em seguida (`core-9`). A célula que empresta um mapa ou conjunto mutável
 + a uma thread de cada vez passa a ser uma única célula para qualquer coleção exclusiva, e um canal
 + leva valores entre tarefas onde hoje uma fila bloqueante o faz. Com isso, as coleções concorrentes
 + das bibliotecas padrão não têm mais nada a fazer, e uma tabela sem lock própria da plataforma só é
 + escrita onde um benchmark mostra que o lock é o limite.
 
-@ 0 5 0 147d4922b959d3130cca10d5c37eb678
+@ 8 5 0 0df4d9057d14d5531427f7fef15af52e
 + Cada substituição é medida à medida que é feita (`core-10`): toda coleção tem um benchmark contra
 + a coleção padrão que substitui, mantido a cada commit, e nenhuma é mais lenta. Com as estruturas
 + prontas e medidas, os usos restantes são removidos (`core-3`), até que uma coleção padrão só

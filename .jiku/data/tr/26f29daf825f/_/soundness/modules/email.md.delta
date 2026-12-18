@@ -1,0 +1,18 @@
+jiku 2 language
+
+% 0 1 0 0e75fa85c62de6441cad1438b190b8be
+
+% 0 1 0 18a91a7b5020f87c02059468056b99bb
+
+@ 0 3 0 04188ecbbcc2c1d60e7f0b101ea0b233
++ `send`'in sonucu kuryenin döndürdüğü şeydir; burada bu `Text`'tir. Bir HTML belgesi de
++ aynı biçimde bir HTML iletisi olarak gönderilir. Teslim edemeyen bir kurye bir
++ `Email.Courier.Error` bildirir; bu hata, sorunlu göndereni, alıcıyı ve konuyu adlandırır.
+
+@ 0 6 0 064820050f35d1531ec3816e9fce0cbf
++ Kurye teslimatın mekanizmasıdır ve bir [given][given] olarak sağlanır. Hiçbiri sağlanmaz: bir
++ teslimat hizmeti, `Email.Courier` trait'i gerçeklenerek, yukarıda `Herald`'ın yaptığı gibi takılır;
++ ileti oluşturan hiçbir koda dokunulmaz. Trait'in tek bir metodu, `send`, vardır; bu metot
++ e-postayı üst verisi `Email.Envelope` olan bir belge olarak alır. Tek bir tür üyesi de vardır:
++ `Result`, yani `send`'in döndürdüğü şey; belki hizmetin ileti için verdiği tanımlayıcıyla
++ bir makbuz, belki de `Unit`.

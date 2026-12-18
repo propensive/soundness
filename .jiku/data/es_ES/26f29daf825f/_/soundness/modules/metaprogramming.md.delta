@@ -1,0 +1,13 @@
+jiku 2 language
+
+% 0 1 0 11d92a836b67890e1ff96e5c7804cf70
+
+@ 0 4 0 0868e222fb3305731443ea511bf58f89
++ Un término cuya forma sintáctica se conoce tiene un subtipo de `Term`, y cada forma es un
++ patrón. El argumento de un método inline llega envuelto en el `Term.Inlined` que deja el
++ inlining, así que se aplica `uninlined` a un término antes de reconocer su forma. La importación
++ reconoce que contar los argumentos recorre una `List`:
+
+% 0 1 0 10b3b1ef2cf3b8da12c8bbd0493dd4c8
+
+% 0 1 0 05b2533c03b067510a09605f3b843208

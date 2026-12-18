@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 20 0 1a257ab969ee65d11bdc6c4c7adb203b
++       Neyin reddedildiği ve nedeni: bir geri başvuru `\1` ya da `\k<name>` (`Backreference`),
++       çevreye bakma `(?=…)`, `(?!…)`, `(?<=…)`, `(?<!…)` (`Lookaround`), sahiplenici bir `*+`
++       (`PossessiveQuantifier`), atomik bir grup `(?>…)` (`AtomicGroup`), `i`, `m`, `s`, `U` dışında
++       bir bayrak harfi (`Flag`), 1000'i aşan bir tekrar sayısı (`RepetitionTooLarge`),
++       anlamı olmayan bir harfin kaçışı (`InvalidEscape`) ve yapısal hatalar: kapatılmamış bir
++       grup, sınıf ya da tekrar, başıboş bir `)`, boş bir `[]` ya da ters çevrilmiş bir `[z-a]`.
++       Ardından rakam gelmeyen bir `{`, RE2'nin okuduğu gibi bir sabittir, bu yüzden `a{x}` bu
++       dört karakterle eşleşir.
++   entry .apply   `Motif(text)`: `.parse` ile aynı
++   entry .staged   derleme zamanında derlenmiş bir motifi, örüntü başına en fazla bir kez yeniden kurar
++       `Motif.staged(pattern, captures, program)`, aşamalanmış bir motifin genişlediği ifadedir:
++       program by-name'dir ve bir örüntü için yalnızca ilk çağrıda somutlaştırılır, ardından
++       örüntü metnine göre anahtarlanmış bir önbellekten sunulur. Bir `case r"…" =>`,
++       `regexBackends.re2` altında her eşlemede kendi çıkarıcısını kurar, bu yüzden önbellek olmasaydı
++       aşamalanmış tablolar her seferinde yeniden kurulurdu. Aşamalanmış bir motifin `node`'u `Node.Empty`'dir.
++   entry .quotable   `Motif is Quotable`: örüntüye göre önbelleğe alınan bir `Motif.staged(pattern, captures, program)` çağrısı
++   entry .maxRepetition   bir `{n,m}` niceleyicisinin belirtebileceği en büyük sayı: RE2'nin belirlediği gibi 1000
++       Sınırlı tekrarlar genişletilerek derlenir, bu yüzden bu üst sınır program boyutunu da sınırlar;
++       aşılması `Motif.Error.Reason.RepetitionTooLarge` hatasıdır.
++   entry .Node   ayrıştırılmış bir örüntünün yapısal biçimi
+
+@ 0 1 0 05508330437cf8b71ad04456e445ab86
++ entry .internal   bir programı kod derlenirken bir `Fsa`'ya derleyen statik eşleyici üreteci
+
+@ 0 10 0 04c8aba91dd5abd81bf4983fd280e426
++       Doğrudan kullanım için değildir: bir programı alt küme yapısıyla, yakalama içermeyen bir sabitin
++       kullandığı `Fsa`'ya derleyen `matcher`. kaleidoscope'un `r"…"` makrosunun bir `Motif`'i
++       ürettiği çıkarıcıya eklemesini sağlayan `Quotable` örnekleri companion nesnelerindedir:
++       `Motif.quotable` ve `Motif.Program`, `Motif.Program.Op` ile
++       `Motif.Node.Anchor`'ın türettikleri.
++   entry .maxStates   üretilen bir otomatın üst sınırı: 512 durum; bunun üzerinde `.matcher` geri çekilir
++   entry .matcher   bir program için bir `Fsa` ifadesi ya da `Unset` üretir
++       Alfabenin denklik sınıfları üzerinde yoğun bir tabloya alt küme yapısı; ASCII için doğrudan
++       indekslenen bir sınıf eşlemesi, üstü için ikili arama; kelime ya da satır sınırı içeren bir
++       program veya durum sayısı `.maxStates` değerini aşan bir program için `Unset`.

@@ -1,0 +1,6 @@
+jiku 2 release
+
+@ 0 3 0 14354d233215dbd303b25a810a3fed88
++ corresponding `Subcompiler.Diagnostic` values. Typechecking then sees only those
++ constructions, and never the erroneous code, so the build succeeds, so long as nothing
++ outside a `demilitarize` block is wrong.

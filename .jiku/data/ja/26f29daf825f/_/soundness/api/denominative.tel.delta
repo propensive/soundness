@@ -1,0 +1,78 @@
+jiku 2 language
+
+@ 0 10 0 0001dca0cdd11c6f1b7b0b01d61d9b39
++     その承認が第三の考え方である。演算のコストがその対象の外にあるデータに応じて増えるとき、
++     その演算は*漸近外*（dysasymptotic）である。`size` は `Sequence` では無償だが `List` では走査になり、
++     `List` の `last` は末尾まで辿り、`List` の `at` は先頭から辿り、`Chain` の `size`
++     はストリーム全体を強制評価するので戻らないこともある。このようなインスタンスは `using`
++     の位置で単純なマーカー型（`Dysasymptotic.LinearSize`、`LinearEdit`、`LinearAccess`、`UnboundedSize`、
++     `LinearScan`）を受け取る。ファイルは、対応する given を `dysasymptotics`
++     パッケージから*名前で*インポートすることでこれを選択する（`import dysasymptotics.linearSize`。ワイルドカードのインポートは
++     given をスコープに持ち込まない）。インポートは、なるべくコストを受け入れるブロックの中で、
++     それが許容できる理由を述べるコメントとともに行う。すべての承認は grep で探せ、`nil` は決してゲートされない。
++     ゲートを回避する `.stdlib.length` はコストを隠してしまう。代わりにゲートを開くこと。
+
+% 0 1 0 132eba1d1d0303f105891c4544b44726
+
+@ 0 15 0 0726ad8c53eab7a717e73f1747f58379
++         `denominative.Span` がエクスポートする型と、そのコンストラクターのコンパニオンである。
++         各コンストラクターはフィールドをその幅でマスクするので、
++         範囲外の行や列は拒否されるのではなく切り捨てられる。
++     entry .Mode   `Span` が持つフィールドの種類：`Empty`、`Offset`、`Line`、`Lines`、`Area`
++         `==` で比較できる列挙型である。`Empty` は位置がないこと、
++         `Offset` は文字オフセットと長さ、`Line` は行、列、長さ、`Lines`
++         は開始行と行数、`Area` は開始の行と列と、終了の行と列である。
++     entry .empty   位置を記録しないスパン。すべてのビットが 0
++     entry .offset   `Span.offset(start, length)`：オフセット `start` から `length` 文字。行のないソース向け
++     entry .line   `Span.line(line, column, length)`：一行の中の `length` 文字
++     entry .lines   `Span.lines(startLine, lineCount)`：連続した行全体
++     entry .area   `Span.area(startLine, startColumn, endLine, endColumn)`：複数行にわたる領域
++         終了行は開始行からの差分として保存されるので、
++         開始より前の終了行は開始行として扱われる。
++   entry .Coextent   不透明な同サイズのトークン。共通のサイズで表現される
+
+@ 0 4 0 0ce1675cf7007df6108e1f10013b9a84
++       インスタンスは、`Sequence` と標準ライブラリの `IndexedSeq` にゲートなしで存在する。
++       `List` には `dysasymptotics.linearAccess` のもとで存在する。
++       プレフィックスを再構築するからである。凍結済みの配列、`Map`、`Ledger` には `dysasymptotics.linearEdit`
++       のもとで存在する。どの編集もコレクション全体をコピーするからである。
+
+@ 0 8 0 10295d0542f8762d15f06f247eaefc78
++   entry #define   `index` に `result` を置いた値
++   entry .sequence   一つの位置を置き換えた `Sequence`。序数が範囲外なら変わらない
++   entry .frozenArray   一つの位置を置き換えた新しい凍結済み配列。`dysasymptotics.linearEdit` が必要
++       要素の `ClassTag` が必要である。コピーは新しいものなので、凍結するのに証明は要らない。
++   entry .list   一つの位置を置き換えた `List`。プレフィックスを再構築する。`dysasymptotics.linearAccess` が必要
++   entry .indexedSeq   一つの位置を置き換えた標準ライブラリの `IndexedSeq`
++   entry .map   キーに値を設定した `Map`。キーが存在しなければ追加する。`dysasymptotics.linearEdit` が必要
++   entry .ledger   キーに値を設定した `Ledger`。新しいキーは末尾に置かれる。`dysasymptotics.linearEdit` が必要
+
+@ 0 7 0 16f3393d4360e6d0006cac41bebf6e6b
++       `define` の逆であり、rudiments の `xs.omit(index)` の背後にある。
++       独立した型クラスになっているのは、連結した形や連続した形ではこれを正直に提供できないからである。
++       位置を削除すると以降のすべてのインデックスがずれるので、`List` と `Sequence`
++       にはインスタンスがなく、それらに対する `omit` はコンパイルされない。凍結済みの配列は例外である。
++       どの編集もいずれにせよ配列全体をコピーするので、スロットの削除は `define`
++       と同じコストになり、`Map` と `Ledger` のインスタンスと同じように、同じ `dysasymptotics.linearEdit`
++       でゲートされる。範囲外の序数や存在しないキーでは、値を変えずに返す。
+
+@ 0 4 0 18f3c9b6a3c1ae5a0b1907904386f8a9
++   entry #omit   `index` にある要素を除いた値
++   entry .frozenArray   スロットが一つ少ない新しい凍結済み配列。`dysasymptotics.linearEdit` と `ClassTag` が必要
++   entry .map   キーを除いた `Map`。`dysasymptotics.linearEdit` が必要
++   entry .ledger   キーを除いた `Ledger`。残りの順序は保たれる。`dysasymptotics.linearEdit` が必要
+
+@ 0 3 0 0b6c107c7afb450210658f5f1e098024
++       インスタンスは次のとおりである。`Sequence`（償却 O(1)）、`Text`、標準ライブラリの `IndexedSeq`
++       はゲートなしである。`List` と凍結済みの配列は `dysasymptotics.linearEdit` のもとにある。
++       どちらも構造全体をコピーするからである。`Chain` は `dysasymptotics.unboundedSize` のもとにある。
+
+@ 0 8 0 10a735976da352f310efc5645b660277
++   entry #lead   最後の要素を除いた値
++   entry .sequence   最後の要素を除いた `Sequence`。償却 O(1)
++   entry .text   最後の `Char` を除いた `Text`
++   entry .indexedSeq   最後の要素を除いた標準ライブラリの `IndexedSeq`
++   entry .list   最後の要素を除いた `List`。その骨格をコピーする。`dysasymptotics.linearEdit` が必要
++   entry .frozenArray   スロットが一つ少ない新しい凍結済み配列。`dysasymptotics.linearEdit` と `ClassTag` が必要
++       空の配列は空の配列に切り詰められる。
++   entry .chain   最後の要素を除いた `Chain`。`dysasymptotics.unboundedSize` が必要

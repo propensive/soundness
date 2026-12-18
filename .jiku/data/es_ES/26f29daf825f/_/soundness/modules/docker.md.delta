@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 3 0 0e7c01e6c8125da91e5f38f08531c957
++ Un resumen es un `Oci.Digest`, no texto: tiene un `algorithm` y un valor `encoded`, y se muestra
++ como `sha256:<hex>`. El que se lee de un documento se comprueba al decodificarlo, y el que se escribe
++ en un programa es un literal, `oci"sha256:…"`, que se comprueba al compilar:
+
+% 2 1 0 1793f1dc9d3b8e301e7eb61fa9948b96
+
+% 0 1 0 13cf9dbda2288ec00da3c62bcc6cfb64
+
+% 1 1 0 14343b2dd186874d0729e0cf80c36155
+
+% 0 1 0 05440c3c5fa2b9751b3d19877f386a7b

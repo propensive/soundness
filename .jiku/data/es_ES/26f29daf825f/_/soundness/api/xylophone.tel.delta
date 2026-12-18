@@ -1,0 +1,90 @@
+jiku 2 language
+
+@ 0 8 0 0e994b42f446c46f1a8068b93e9c5420
++         Una `Parse.Format.Position` cuyo `Span` está en modo de desplazamiento — un índice de
++         carácter en la expresión, ya que un XPath no tiene líneas — y es de longitud cero, ya
++         que el analizador detecta un fallo en un punto y no en un rango. El interpolador
++         `xp"…"` lo traslada de vuelta a un signo de intercalación en el fichero fuente.
++     entry .at   la posición en un desplazamiento de caracteres, como un tramo de longitud cero
++     entry #span   el tramo, en modo de desplazamiento y de longitud cero
++     entry #describe   la posición como texto: `character 7`, o `an unknown position`
++   entry .Axis   los trece ejes de XPath 1.0, cada uno con su palabra clave
+
+@ 0 11 0 185747d842867e6c1c3aa34f2306a0c6
++         `UnexpectedCharacter`, `UnterminatedLiteral`, `UnknownAxis` (no es uno de los trece
++         ejes), `ExpectedNodeTest`, `ExpectedExpression`, `ExpectedCloseParen`,
++         `ExpectedCloseBracket`, `UnexpectedEnd` y `UnexpectedToken`. Cada uno es un
++         `Parse.Format.Issue` con un mensaje `describe`; la posición es la `XPath.Position` en la que
++         lo detectó el analizador.
++     entry #describe   el problema como mensaje, como _the string literal is not terminated_
++   entry #expression   el árbol de la expresión; una ruta absoluta vacía, `/`, cuando no se da ninguna
++   entry #scope   el `Xml.Scope` que vincula los prefijos que usan las pruebas de nombre de la ruta
++       Por defecto es `Xml.Scope.xml`, que solo vincula el prefijo reservado `xml`. Una prueba
++       de nombre con prefijo compara por nombre resuelto cuando su prefijo está vinculado aquí,
++       y por etiqueta en bruto en caso contrario.
++   entry #in   la misma ruta con sus prefijos vinculados de nuevo a otro ámbito
+
+@ 0 32 0 1f358677f7efaaf30f335e4bbb4b91db
++         El tipo opaco sobre un array intercalado congelado, exportado al paquete `xylophone`,
++         cuya página da la explicación completa.
++     entry .empty   ningún atributo
++     entry .traversable   los pares en orden de documento, así que `attributes.to[List]` no necesita ninguna conversión
++     entry .inspectable   representa los atributos como `xml{id="x", class="y"}`
++     entry .indexable   el given `Applicable`: `attributes.at(key)` como un `Optional`, y `contains`
++     entry .apply   `Attributes(pairs*)` construye a partir de pares; `attributes(key)` es un valor, y lanza una excepción si falta
++         El constructor conserva el orden de los pares. La búsqueda lanza `NoSuchElementException`
++         para una clave que no está presente; `fetch` o `at` dan `Unset` en su lugar.
++     entry .from   construye a partir de un `Map[Text, Text]`, en el orden de iteración del mapa
++     entry .countable   el given `Countable`: `attributes.size` es el número de atributos, y `attributes.nil` si no hay ninguno
++     entry .fetch   el valor para una clave, o `Unset`
++         La búsqueda que usan los pasos `@attribute` de los analizadores por etapas: `at` sin el
++         rodeo de `Applicable`.
++     entry .declaresNamespace   si algún atributo es una declaración `xmlns` o `xmlns:prefix`
++     entry .contains   si una clave está presente
++     entry .keys   las claves, en orden de documento
++     entry .values   los valores, en orden de documento
++     entry .iterator   los pares `(key, value)`, en orden de documento
++     entry .toMap   los atributos como un `Map[Text, Text]` que sigue iterando en orden de documento
++     entry .eachPair   aplica una acción a cada par `(key, value)`, en orden
++         Se llama `eachPair` y no `each`: de lo contrario, el `each` genérico de un parámetro
++         ganaría la resolución y rechazaría la lambda de dos parámetros.
++     entry .map   transforma cada par `(key, value)` en un valor, en orden
++     entry .removed   los atributos sin una clave; el mismo valor si la clave no está
++     entry .-   `attributes - key`, lo mismo que `removed`
++     entry .--   los atributos sin cada una de varias claves
++     entry .updated   los atributos con una clave fijada a un valor, en su sitio si está presente y añadida al final si no
++     entry .++   los atributos combinados con otro `Attributes` o con un `Map`, y gana el lado derecho
++         Las claves de la izquierda conservan sus posiciones, con los valores de la derecha donde
++         ambos tienen una clave, y las claves nuevas de la derecha van a continuación, en su orden.
++   entry .Scope   las vinculaciones de espacios de nombres vigentes en un elemento; véase `xylophone.Scope`
+
+@ 0 23 0 05a0dac6f5c8be981249903ae6398dbd
++         El tipo opaco sobre un array intercalado congelado, exportado al paquete `xylophone` y
++         reexportado como `Xml.Scope`, cuya página da la explicación completa.
++     entry .xmlNamespace   `http://www.w3.org/XML/1998/namespace`, el URI del prefijo reservado `xml`
++     entry .xmlnsNamespace   `http://www.w3.org/2000/xmlns/`, el URI del prefijo `xmlns`
++     entry .empty   ninguna vinculación en absoluto, ni siquiera `xml`
++     entry .xml   solo el prefijo reservado `xml`: el ámbito en el que se analiza un documento salvo que se dé otro
++     entry .default   el ámbito given, `xml`, en el ámbito implícito a través del objeto compañero
++     entry .inspectable   representa un ámbito como `xmlns{"" ="urn:d", p="urn:p"}`
++     entry .apply   `Scope(pairs*)` a partir de pares de prefijo y URI; `Scope[prefixes]` a partir de givens `Namespace`
++         `Xml.Scope(t"svg" -> t"http://www.w3.org/2000/svg")` vincula los pares en orden, con el
++         texto vacío como prefijo del espacio de nombres por defecto. La forma a nivel de tipos
++         toma un tipo tupla de prefijos y vincula cada uno a través del given `Namespace` que le
++         corresponde, sobre la vinculación reservada `xml`.
++     entry .countable   el given `Countable`: `scope.size` es el número de vinculaciones, y `scope.nil` si no hay ninguna
++     entry .resolve   el URI vinculado a un prefijo, `Unset` para el espacio de nombres por defecto; `Unset` si no está vinculado o se ha desdeclarado
++     entry .binds   si un prefijo tiene una vinculación, contando una que lo desdeclara
++     entry .prefixOf   el prefijo vinculado más recientemente a un URI, o `Unset` si ninguno lo vincula
++         El resultado es doblemente opcional: `Optional(Unset)` significa que el URI es el
++         espacio de nombres por defecto, y `Unset`, que no hay ningún prefijo vinculado a él. El
++         serializador lo usa para escribir un nombre en un espacio de nombres.
++     entry .bind   el ámbito con una vinculación más añadida al final, que oculta cualquier vinculación anterior del prefijo
++     entry .++   este ámbito con las vinculaciones de otro añadidas al final, de modo que las del otro ocultan las de este
++     entry .bindings   las vinculaciones en orden, como pares `(prefix, uri)`, con `Unset` para el espacio de nombres por defecto
+
+@ 0 4 0 0400eac90bba528517f0210667e4bb3e
++       Dos `Xml.Element` son iguales sea cual sea el orden en que se escribieron sus atributos;
++       la iteración (`keys`, `values`, `iterator`, `eachPair`, `to[List]`) sigue el orden de documento.
++       Un `Attributes` se inspecciona como `xml{id="x", class="y"}`, tal como aparecerían los
++       atributos en una etiqueta de apertura.

@@ -2,38 +2,6 @@ jiku 2 release
 
 @ 0 1 0 1ce543c070756ca7033d2356903af397
 
-@ 0 1 0 07548e522919fa3b0419f335755fe004
-+       `Tel.Revision`, `Patterns`, `Positional`, `Tel.Reader`, `Bintel`, `SchemaSignature`,
-
-@ 1 1 0 1b130fa7f36fc69601390c8bac4cc458
-+   refer stratiform.Tel.Reader
-
-@ 0 1 0 184706bf12d4f9d7128af3a14367d50b
-+       `tel.modify(t"name", Tel.scalar(t"Hal"))` re-keys the value's compound to the field's
-
-@ 0 3 0 05f33c754158e8a50a49a7b68a319d9c
-+       block. A document-rooted value becomes a compound carrying the document's children. The
-+       field is named by a `Text`, and needs no `Tel is Dynamical`: only reading a field back
-+       by name does. Finer edits — one atom of a line, a
-
-@ 0 1 0 0fbed2641a00e2fb11a2e2a8df2a0c8c
-+   entry .Parsing   what a direct parser and a field parser share: reading one entry from a `Tel.Reader`
-
-@ 0 1 0 0f4c336f98702876016e5bf947b57c36
-+     entry #Reader   the reader type: `Tel.Reader`
-
-@ 0 1 0 08254120bf8d124b0ff8591ebcc27bc3
-+         `Tel.Reader`, so `source.read[T in Tel]` never materializes a `Tel`. It is deliberately opt-in: there is no blanket given, so
-
-@ 0 1 0 1db1db658bcec0290a8d03b0809b3e2c
-+         `Tel.Parsable(Morphology.Str)(reader => …)`; the function receives the `Tel.Reader`
-
-@ 0 1 0 1179ad1284a50b73062a430cef1c05ae
-+   entry .Field   the typeclass the product derivation resolves per field: how a field reads from a `Tel.Reader`
-
-@ 0 1 0 10d2c94be6144d1e076145e2bd2f79f2
-+       `Tel.Parsable`. The value is parsed straight from the bytes through a `Tel.Reader`.
-
 @ 2 0 0 09eefdc1f12a820d12460689b0165893
 +   entry .Reader   the restricted rim of the TEL parser handed to a `Tel.Parsable` instance
 +     detail
@@ -100,14 +68,7 @@ jiku 2 release
 +         pointer does on the tree path.
 +
 
-@ 0 1 0 1508f02650d8a2ce0ea957f932d4e95d
-+     `Tels.Schematic`, encodes it under the schema derived from its type, with an internal name
-
-@ 0 1 0 14074d8dc39f957a1a08e0b87b30e7db
-+       The `Tels2` mixin contributes the `Tels.Schematic` givens by which a type derives its
-
-@ 0 1 0 13683cd768bc4d9c1ca7b3924ef0912a
-+   refer stratiform.Tels.Schematic
+@ 0 64 0 0105ce12855729f202b11e370e4312d0
 
 @ 2 0 0 10aa40e4825106550bd0d84001efb3c1
 +   entry .Schematic   the TEL refinement of `Schematic`: a type's schema with field-level polarity and definitions
@@ -204,24 +165,4 @@ jiku 2 release
 +     entry .disjunction   derives a sum type's `Tels.Schematic`
 +
 
-@ 0 1 0 1cd65eec017989b90b2e005da748a108
-+   entry #schematic   derives the schema of any product or sum type, through `Tels.Derivation`
-
-@ 0 93 0 1c226115736b925d0bf82f22f7295c67
-
-@ 0 64 0 0a37c734886615ef0e4cdae8b01c77c8
-
-@ 0 1 0 14e6ea4499228b1a1df25b6d252bcc01
-+       and decodes that with the type's `Tel.Decodable`. The type needs a `Tels.Schematic` (every
-
-@ 0 1 0 1fc916d18a8750af052a074c70f900ee
-+   entry .identityOf   the macro behind `Tels.Schematic.Identity`: a type's simple name and its enclosing scopes, innermost first
-
-@ 0 1 0 1ddcc60d3de8a3f7183f85486cd6aeaa
-+       inline into one flat parser over the `Tel.Reader`, with no runtime dispatch, no instance
-
-@ 1 1 0 0d2182d500ca7efb00774ed850facb7d
-+   refer stratiform.Tel.Reader
-
-@ 0 1 0 071a84fb9d6f21290447d140359edefc
-+       need a `Tels.Schematic`, `inbound` a `Tel.Decodable` and `outbound` a `Tel.Encodable`. The
+@ 0 93 0 1d97d34f6c338af118754e20d3e6f298

@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 1 0 071e4a82030ddc44049226ad9fe76bc3
++   entry .Builder   el `Builder` para `Writing`
+
+% 1 1 0 1c2283477ddfb841066dea9d9aeb4bbd
+
+@ 0 4 0 02a2680277501d5915a2abc08142e4bf
++         Acumula el texto de cada `Writing` añadido y vuelve a calcular los límites de los grafemas
++         del conjunto cuando se lee el resultado, así que `#length` cuenta caracteres durante la
++         construcción, no grafemas.
++     entry #length   el número de caracteres añadidos hasta el momento
+
+@ 0 3 0 0464d643669cbd8d0074b9b2a2f10e33
++       Los miembros de su objeto compañero —`apply`, su `Builder`, los givens `showable`, `inspectable`,
++       `concatenable` y `textual`, y la extensión `bytes`— se declaran en
++       `internal.opaques.Ascii`, desde donde se exporta el tipo, y se documentan allí.
+
+@ 0 16 0 06b8dd34bf32bdd505496eee3b806840
++           El objeto compañero del tipo opaco `Ascii`, exportado con él al paquete `gossamer`.
++       entry .Builder   el `Builder` para `Ascii`, que acumula bytes
++         detail
++             Cada `Char` añadido se trunca a su byte bajo; un `Ascii` añadido aporta sus bytes. La
++             instancia de `Textual` de `Ascii` lo usa para todas las operaciones de construcción.
++         entry #put   añade un carácter como byte
++         entry #length   el número de bytes añadidos hasta el momento
++       entry .apply   envuelve un `Data` como `Ascii`, sin comprobar sus bytes
++       entry .showable   muestra un `Ascii` como el texto que codifican sus bytes
++       entry .inspectable   inspecciona un `Ascii` como `ascii"…"`, con los caracteres escapados como en un literal de texto
++       entry .concatenable   `left + right` sobre valores `Ascii`
++       entry .bytes   los bytes subyacentes, como `Data`
++       entry .textual   la instancia de `Textual` para `Ascii`, con elementos `Byte`
++           `apply(text)` codifica el texto en la página de códigos del sistema, `segment` y
++           `concat` copian bytes, y el builder es un `Ascii.Builder`.
++     entry .Grapheme   un grupo de grafemas; véase `gossamer.Grapheme`

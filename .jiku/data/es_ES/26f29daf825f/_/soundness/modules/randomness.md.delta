@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 11d6892e02710a2a1eb102ad4ab6ae77
++ column  Distribución
++ column  Parámetros
++ column  Extrae de
++ row  `Gaussian`  `mean`, que vale por defecto `0.0`, y `std`, `1.0`  una [distribución normal](https://en.wikipedia.org/wiki/Normal_distribution)
++ row  `Distribution.Uniform`  `start` y `end`  un intervalo plano
++ row  `Gamma`  `shape` y `scale`  una [distribución gamma](https://en.wikipedia.org/wiki/Gamma_distribution)

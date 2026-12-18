@@ -1,0 +1,40 @@
+jiku 2 language
+
+@ 0 5 0 05da7140a1c4c9a01d6e945a81788fb7
++ entry .Chain   opak tembel dizi `proscenium.Chain`, companion nesnesi kararlı bir değer olarak
++     `type Chain[+element] = proscenium.Chain[element]` ve `val Chain = proscenium.Chain`:
++     Proscenium'un kendi tembel dizisi; `List` ile aynı nedenlerle bir takma ad ve kararlı bir `val` olarak
++     yönlendirilir. Tembel `keep` ve `skip`'i companion nesnesinde yaşar ve şemsiye modülün
++     kendi `keep` ve `skip`'i, bir `Chain` alıcısı yine onlara ulaşacak şekilde biçimlendirilmiştir.
+
+@ 0 6 0 18d85e4c9a2701d01bbadc158cc24813
++ entry .dispose   `handle.dispose()`: Wasm'a derlenmiş kodda bir WIT kaynak tanıtıcısını serbest bırakır
++     `xenophile.Wasm.Handle` üzerinde, yalnızca xenophile'ın `wasm` bileşeninde bulunan inline bir genişletme.
++     Kaynağın `[resource-drop]` Component Model içe aktarmasını yayan `Wasm.Invoke.dispose`'a
++     açılır; `invoke` gibi düz `inline`'dır, böylece içe aktarma aşağı akışta Wasm'a bağlanan
++     çağrı yerinde somutlaşır. Bir program edindiği her tanıtıcıyı işi bittiğinde, genellikle
++     bir `finally` içinde, serbest bırakmalıdır.
+
+@ 0 4 0 0a3ae6cc5638d11c08f5173574663657
++ entry .supervisors   parasite'in genel gözetmeni, adıyla içe aktarılacak bir given olarak
++     `parasite.supervisors.globalSupervisor`'ı, yani `Supervisor.Platform`'ı bir `Supervisor` given'ı
++     olarak yönlendiren bir nesne; bir `Threading` yerine doğrudan bir gözetmene gereksinim duyan
++     kod içindir.
+
+@ 0 7 0 0d5030394dd93d971bc69174dfedaa2a
++   entry .throwUnsafely   hiçbir yetenek gerektirmeden her hatayı sıradan bir istisna olarak fırlatır
++       `contingency.strategies.throwUnsafely`'ye devreden saf bir `Tactic.Throw[Hazard]^{}`;
++       kontravaryans sayesinde her `Tactic[error]`'ı aynı anda karşılar. Bir dışa aktarma yönlendiricisi
++       değil, devreden bir given'dır: bir yönlendirici bir metottur ve bir değer given'ının şemsiye modüldeki adı,
++       onun üzerinden celbedilen her `^{tactic}` örneğinin yakalama kümesine düşerdi; oysa bir metot
++       geçerli bir yakalama başvurusu değildir. Betiklere ve bir programın en dış katmanına
++       uygundur; bir kütüphane bunun yerine neyi bildirdiğini belirtmelidir.
+
+@ 0 7 0 0e529c752dbfa2b302115fbaf9ec4254
++       Şemsiye modülün `httpServers` seçim paketi: `tcp"8080".serve[Http]`'ye hangi sunucunun yanıt vereceği,
++       bunlardan biri adıyla içe aktarılarak seçilir. Dördü de burada
++       `scintillate.httpServers`'a elle yazılmış yönlendiriciler olarak bildirilir, çünkü sentezlenmiş bir dışa aktarma
++       yönlendiricisi given'ların yakalama ek açıklamalı inceltilmiş türlerini yitirir. Her biri 80, 443, 8080 ya da 8000 portu için
++       `scintillate.httpServers.HttpdFor[port]` olarak türlendirilir, kendisine verilen
++       `Tactic[Httpd.Error]` ve `Monitor`'ı yakalar ve kapsamda bir `Probate`, bir
++       `Httpd.Event is Loggable` ve bir `Httpd.ErrorPage` gerektirir.

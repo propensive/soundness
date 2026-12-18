@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 1499814d37b32bc40c4cfb0b34f9b755
++         `Api.Body` は二つのケースを持つ enum である。
++         `Empty` は本文のないリクエストで、`Api.Request` のデフォルトである。
++         `Content(mediaType, spring)` は、仕様が宣言する `MediaType` と `Stream.Source[Data]` からなる本文である。
++         `Stream.Source[Data]` はリクエストを送るたびにバイト列を新たに生み出すので、再試行したリクエストが読み尽くされたストリームから送られることはない。

@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 3 0 03baf52490cb748117ac05d936b5e585
++ `createElement`, que devolve um `Element`. O resultado é, portanto, navegado adiante, até
++ os membros de `Element`, como `setAttribute` e `remove`. A herança é achatada, de modo que
++ um `Element` também oferece tudo o que `Node` e `EventTarget` declaram:
+
+% 0 2 0 190decb14397906a13a7a0c813041444

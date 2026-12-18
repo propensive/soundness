@@ -1,0 +1,70 @@
+jiku 2 language
+
+@ 0 3 0 144b552fe0e7981b02f7449a8b4705ff
++     - `revolution.core` — `Manifest`, suas classes de tipos `Manifest.Encodable` e
++       `Manifest.Decodable`, e o pacote `manifestAttributes`;
++     - `revolution.semver` — `Semver`, `Compatibility` e o interpolador `v"…"`.
+
+% 0 2 0 1041ce2196b935d01673f5acd19743f7
+
+% 0 2 0 08ac1bd720753a770e2d69ee31655aeb
+
+@ 0 5 0 1b999ba36c0fa3f6065aa6899c315239
++     entry #key   o nome do atributo, tal como aparece no manifesto
++     entry #parse   decodifica texto como o valor deste atributo, por meio de seu `Manifest.Decodable`
++         `MainClass.parse(t"com.example.Main")` é um `Fqcn`. Precisa da instância de
++         `Manifest.Decodable` para o tipo do valor, e do que quer que ela precise (um
++         `Tactic[Fqcn.Error]` para um `Fqcn`).
+
+@ 0 9 0 1d7444a4ea0f27bd00b205e86f66b62f
++         Criada por `Manifest.Attribute#apply`, como `MainClass(fqcn"com.example.Main")`, e
++         reunida por `Manifest(entries*)` ou acrescentada com `+`.
++     entry #key     o nome do atributo
++     entry #value   o valor do atributo, codificado como texto
++   entry #entries   o nome e o texto de cada atributo, como um mapa
++   entry #apply   o valor de um atributo, decodificado para seu tipo, ou `Unset` se o manifesto não o tiver
++       `manifest(MainClass)` é um `Optional[Fqcn]`. Precisa da instância de `Manifest.Decodable`
++       para o tipo do valor.
++   entry #serialize   o manifesto como os bytes de um arquivo `MANIFEST.MF`, com a quebra de linha que o formato exige
+
+@ 0 4 0 0efffa75817a9c0a120373c98b372266
++   entry .Encodable   uma classe de tipos para escrever o valor de um atributo de manifesto como texto, indexada pelo nome do atributo
++     detail
++         Uma instância é escrita `"Main-Class" is Manifest.Encodable of Fqcn`: `Self` é o nome do
++         atributo como um tipo literal, e `Topic` é o tipo que seu valor tem.
+
+@ 0 12 0 0d6a324634f17ef1113e912cc78de703
++         O objeto companheiro tem uma instância para todo nome de atributo, para cada um dos tipos
++         `Text`, `Fqcn`, `Semver`, `Boolean` e `List[Text]`, e uma só para `Manifest-Version`
++         (`Unit`, sempre escrito como `1.0`). Elas cobrem todos os atributos de
++         `manifestAttributes`.
++     refer revolution.Manifest.Attribute
++     refer revolution.Manifest.Decodable
++     entry .manifestVersion   escreve `Manifest-Version`, sempre como `1.0`
++     entry .text   escreve um atributo cujo valor é texto
++     entry .fqcn   escreve um atributo cujo valor é um `Fqcn`
++     entry .texts   escreve um atributo cujo valor é uma lista de textos, com um espaço entre seus elementos
++     entry .semver   escreve um atributo cujo valor é uma `Semver`, como seu texto SemVer
++     entry .boolean   escreve um atributo cujo valor é um `Boolean`, como `true` ou `false`
++     entry #encode   escreve um valor como o texto do atributo
+
+@ 0 4 0 0dc4e445e51015df1a9435cedfaa6e5e
++   entry .Decodable   uma classe de tipos para ler o texto de um atributo de manifesto como um valor tipado, indexada pelo nome do atributo
++     detail
++         Uma instância é escrita `"Main-Class" is Manifest.Decodable of Fqcn`: `Self` é o nome do
++         atributo como um tipo literal, e `Topic` é o tipo para o qual seu texto é decodificado.
+
+@ 0 12 0 01316baed792374e0aab94449d772210
++         O objeto companheiro tem uma instância para todo nome de atributo, para cada um dos tipos
++         `Text`, `Fqcn` (que precisa de um `Tactic[Fqcn.Error]`), `Semver` (que precisa de um
++         `Tactic[Semver.Error]`), `Boolean` e `List[Text]`. `Manifest-Version` não tem nenhuma, de
++         modo que lê-lo por meio de `Manifest#apply` não compila; `Manifest#entries` guarda o texto
++         dele de qualquer forma.
++     refer revolution.Manifest.Attribute
++     refer revolution.Manifest.Encodable
++     entry .text   lê um atributo cujo valor é texto
++     entry .fqcn   lê um atributo como um `Fqcn`, lançando `Fqcn.Error` se não for um nome de classe válido
++     entry .semver   lê um atributo como uma `Semver`, lançando `Semver.Error` se não for uma versão semântica
++     entry .boolean   lê um atributo como um `Boolean`: `true`, com qualquer combinação de maiúsculas e minúsculas, e `false` nos demais casos
++     entry .texts   lê um atributo como uma lista de textos, dividida em seus espaços
++     entry #decoded   decodifica o texto do atributo para seu valor

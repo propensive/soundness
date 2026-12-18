@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 20 0 1a257ab969ee65d11bdc6c4c7adb203b
++       O que é rejeitado, e por quê: uma referência retroativa `\1` ou `\k<name>`
++       (`Backreference`), lookaround `(?=…)`, `(?!…)`, `(?<=…)`, `(?<!…)` (`Lookaround`), um
++       possessivo `*+` (`PossessiveQuantifier`), um grupo atômico `(?>…)` (`AtomicGroup`), uma
++       letra de flag que não seja `i`, `m`, `s`, `U` (`Flag`), uma contagem de repetições acima de
++       1000 (`RepetitionTooLarge`), um escape de uma letra sem significado (`InvalidEscape`), e as
++       falhas estruturais: um grupo, uma classe ou uma repetição não fechados, um `)` solto, um `[]`
++       vazio ou um `[z-a]` invertido. Um `{` não seguido de dígito é um literal, como o RE2 o lê, de
++       modo que `a{x}` casa com esses quatro caracteres.
++   entry .apply   `Motif(text)`: o mesmo que `.parse`
++   entry .staged   reconstrói um motif compilado em tempo de compilação, no máximo uma vez por padrão
++       `Motif.staged(pattern, captures, program)` é aquilo para o qual um motif em estágios se expande:
++       o programa é por nome e só é materializado na primeira chamada para um padrão, depois
++       servido de um cache indexado pelo texto do padrão. Um `case r"…" =>` sob `regexBackends.re2`
++       constrói seu extrator a cada casamento, de modo que, sem o cache, as tabelas em estágios
++       seriam reconstruídas a cada vez. O `node` de um motif em estágios é `Node.Empty`.
++   entry .quotable   `Motif is Quotable`: uma chamada a `Motif.staged(pattern, captures, program)`, em cache pelo padrão
++   entry .maxRepetition   a maior contagem que um quantificador `{n,m}` pode nomear: 1000, como o RE2 a fixa
++       Repetições limitadas são compiladas por expansão, de modo que o teto limita o tamanho do
++       programa; excedê-lo é `Motif.Error.Reason.RepetitionTooLarge`.
++   entry .Node   a forma estrutural de um padrão analisado
+
+@ 0 1 0 05508330437cf8b71ad04456e445ab86
++ entry .internal   o gerador de casadores estáticos, que compila um programa para um `Fsa` enquanto o código compila
+
+@ 0 10 0 04c8aba91dd5abd81bf4983fd280e426
++       Não é para uso direto: `matcher`, que compila um programa por construção de subconjuntos para
++       o `Fsa` que um literal sem capturas usa. As instâncias `Quotable` que permitem à macro
++       `r"…"` do kaleidoscope inserir um `Motif` no extrator que ela emite estão nos companheiros:
++       `Motif.quotable`, e as que `Motif.Program`, `Motif.Program.Op` e
++       `Motif.Node.Anchor` derivam.
++   entry .maxStates   o teto de um autômato gerado: 512 estados, acima do qual `.matcher` desiste
++   entry .matcher   gera uma expressão `Fsa` para um programa, ou `Unset`
++       Construção de subconjuntos para uma tabela densa sobre as classes de equivalência do alfabeto, com um
++       mapa de classes de indexação direta para ASCII e uma busca binária acima disso; `Unset` para um programa
++       com fronteira de palavra ou de linha, ou para um cujo número de estados exceda `.maxStates`.

@@ -71,36 +71,36 @@ jiku 2 language
 +       media, dan stream byte. Email bersifat imutabel, sehingga `attach` mengembalikan email
 +       baru.
 
-@ 0 1 0 1363c756358eb6401649ab0fe85678a0
+@ 2 1 0 01a599023ef4a80d082b150d38abc534
 +   entry .Courier   layanan pengiriman email, yang dipilih sebagai nilai kontekstual
 
-% 1 1 0 0592da70460a6ea40ef304542349d156
+% 3 1 0 19f160e226d16c6508f25733250d5460
 
-@ 0 3 0 0119c23e2cf4c53c01c3d62cf5211f85
+@ 4 3 0 0eeb744aae2d305c073f367fd13d8826
 +         Sebuah `Email.Courier` mengirimkan `Document[Email]` — email beserta `Email.Envelope`-nya — dan
 +         mengembalikan `Result` pilihannya sendiri. Tidak ada yang disediakan; sebuah layanan
 +         pengiriman dipasang dengan mengimplementasikan satu metode ini:
 
-% 2 2 0 177ae985143eaced09c361d80643505f
+% 8 2 0 0417660df9bc118711f5bc86da052f44
 
-% 0 1 0 1ab775028c7114f305edbd4cd41304dd
+% 11 1 0 1645935e918827a70bb48b81f600f0f8
 
-% 0 1 0 0618dc16b05a84421b6d0431ac16a111
+% 12 1 0 1d50cdef2bdeaa8b05b7e8483e104340
 
-% 0 1 0 11551d8e5bc712291ae73c1dbc04effa
+% 14 1 0 17ac40a68af38e391b93110092dc9ee7
 
-% 0 1 0 1bb760f431a02a36121a455e89612c32
+% 15 1 0 062fcd89e34bc37c0745ed18e36d5e29
 
-% 1 1 0 0c23a731d44f230e1c3d5a7613e2d697
+% 16 1 0 0042e1ed72d4034b10cd4d7d56e84523
 
-@ 0 3 0 18e4b375e996835814ab54e5bd400e14
+@ 18 3 0 14a4721ad83a58020219930de38ec7aa
 +         Sebuah kurir adalah kapabilitas: kurir dibangun dari kapabilitas-kapabilitas lain (klien
 +         HTTP, sebuah `Tactic`) dan menyimpannya.
 +     entry .Error   dimunculkan ketika sebuah kurir tidak dapat mengirimkan email
 
-% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+% 21 1 0 177a254404bc7e2a1c722238fa6f49a8
 
-@ 0 7 0 1e3dcfe4f111f4e20a0f23eb62780f80
+@ 22 7 0 1c518d0bc2baca1112e4c655fee46122
 +           Galat `↯/s.107.1`: _unable to send email from `from` to `to` with subject `subject`_.
 +           Memunculkannya adalah urusan kurir, untuk kegagalan koneksi ke layanannya atau respons
 +           yang tidak dapat dibacanya. Galat ini menyebutkan satu penerima, misalnya yang pertama
@@ -110,12 +110,12 @@ jiku 2 language
 +       entry #subject   subjek email
 +     entry #send   mengirimkan email beserta amplopnya, dan mengembalikan `Result` milik kurir
 
-@ 0 1 0 19f34625fb332d4f144f2205951b5731
+@ 30 1 0 106b8a4748bec7570ef4b0502e4c7f00
 +   entry .Envelope   dari siapa dan kepada siapa sebuah email, serta subjeknya: apa yang dibutuhkan kurir selain pesannya
 
-% 1 1 0 0160ac0271d5034803f9aa0bcbc9843a
+% 31 1 0 0d8d6af8bc624d6a127196d07d00308e
 
-@ 0 12 0 13d9bfceb6d0e657075af26c538b6401
+@ 32 12 0 12c89f49c09d2c0611ed7f7874880514
 +         Metadata dari `Document[Email]`: pengirim, penerima `to`, `cc`, `bcc`, dan `replyTo`, serta
 +         subjek. `send` membangunnya dari argumen-argumennya dan `Email.Sender` dalam cakupan; `Email.Courier`
 +         membacanya dari `metadata` dokumen.
@@ -129,12 +129,12 @@ jiku 2 language
 +     entry #replyTo   alamat tujuan balasan, jika bukan pengirim
 +     entry #subject   baris subjek
 
-@ 0 1 0 1d74a4581100490a001487f7a66b8c2e
+@ 45 1 0 075cb172d53ea48a1807937bf3c8ff0c
 +   entry .Sender   alamat asal pengiriman email, sebagai nilai kontekstual
 
-% 1 1 0 0d70f3da7a9a07ae12febe3ad8292da4
+% 46 1 0 1a8e63b1ba1707ec123a5ca8321758ef
 
-@ 0 4 0 0ebf9f23126ea0490c66bced6fbcc037
+@ 47 4 0 168d91d22579bc4113bfd7defc9a69b0
 +         `given Email.Sender = Email.Sender(email"noreply@example.com")`: `send` mengambil alamat `from` amplop
 +         dari `Email.Sender` dalam cakupan, sehingga alamat itu dipilih sekali untuk sebuah program atau
 +         cakupan alih-alih diulang di setiap pengiriman.

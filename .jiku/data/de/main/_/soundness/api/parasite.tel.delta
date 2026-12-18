@@ -83,14 +83,14 @@ jiku 2 language
 +   entry #sleep   hält den aufrufenden Strang für eine Anzahl von Nanosekunden an, ohne Weckkanal
 +   entry #interrupted   prüft und löscht den Abbruch-Unterbrechungsstatus des aufrufenden Strangs
 
-@ 0 5 0 19a5ca837d97ca9d0545c30da7f4627e
+@ 2 5 0 118a3ddd313388261b2bf0a29b8d0197
 +   entry .Platform   führt jede Aufgabe auf einem neuen Plattform-Thread aus
 +       `Supervisor.Platform.fork` startet einen `java.lang.Thread` pro Aufgabe, benannt nach dem
 +       Stack des Workers. Heißt `platform`; gewählt durch `threads.platformThreads`, und der
 +       Supervisor hinter `supervisors.globalSupervisor` und `unsupervised.orphanMonitor`. Unter
 +       Scala Native forken auch `Supervisor.Virtual` und `Supervisor.Adaptive` über ihn.
 
-@ 0 7 0 0f0f609b4446864c0c53e9e2b751441a
+@ 8 7 0 19757ebb2009eeea1a871656693eb859
 +   entry .Pooling   ein Supervisor, der Aufgaben an untätige Trägerthreads übergibt, statt pro Aufgabe einen zu starten
 +     detail
 +         `fork` übergibt die Aufgabe an einen untätigen Träger, wenn einer wartet, und startet nur
@@ -100,7 +100,7 @@ jiku 2 language
 +         feingranulare Auffächerung — eine Aufgabe pro Element, ein Starten und Warten in einer
 +         Schleife — nicht länger von der Threaderzeugung beherrscht wird.
 
-@ 0 5 0 1e54ef6f06e64b93037e940aca0125bd
+@ 16 5 0 0aef7fe4818e8c3d0ccf9a8d3bf00152
 +         Der Pool verhungert nie: Eine Aufgabe, die blockiert, durch `park` oder auf jede andere
 +         Weise (JDK-I/O, `Thread.sleep`, ein `synchronized`-Block), behält ihren Träger, und das
 +         nächste `fork` startet einen weiteren, sodass der schlimmste Fall genau ein Thread pro
@@ -108,7 +108,7 @@ jiku 2 language
 +         Ausgleichslogik. Untätige Träger über `idleLimit` (standardmäßig 256) treten in den
 +         Ruhestand, was den Speicher des Pools nach einem Schub begrenzt.
 
-@ 0 8 0 066f4a1f306e6c3d0e4f059a7c80fc44
+@ 22 8 0 133ac83457c6a5eb12d76462bf9389f2
 +         Abbruch ist ein Handshake: Jeder Aufgabeneintrag führt eine kleine Zustandsmaschine aus,
 +         sodass eine auf eine Aufgabe gerichtete Unterbrechung zugestellt wird, während sie
 +         eingehängt ist, oder bis zu ihrem Einhängen aufgeschoben wird, und nie an die Aufgabe
@@ -120,7 +120,7 @@ jiku 2 language
 +         bekannten Classloader statt von dem des Threads ausgehen. `Thread.currentThread` einer
 +         Aufgabe ist für ihre Dauer stabil.
 
-@ 0 11 0 10f63996fd161bd40f46c789c7f6346c
+@ 31 11 0 13efd54ad77ccd9a04666b6cafad4694
 +         Unterklassen liefern `spawn` (wie ein Trägerthread gestartet wird) und können
 +         `idleLimit` überschreiben; `Supervisor.Pooled` ist die Instanz für jede Plattform.
 +     refer parasite.PlatformSupervisors#Pooled
@@ -133,7 +133,7 @@ jiku 2 language
 +     entry #strand   der Strang des aufrufenden Trägers, wenn der Aufrufer ein Träger ist, sonst der des aktuellen Threads
 +     entry #park   wartet kurz aktiv und parkt dann den aufrufenden Träger, unter Beachtung einer Erlaubnis, die ein früheres Unpark hinterlassen hat
 
-@ 0 9 0 0e9bf27219c7575c12668850bc28e033
+@ 43 9 0 038b938621c42f2a1c096bd16dd65b9c
 +   entry .Javascript   das einthreadige, eager Modell für die Event-Loop von JavaScript
 +       Jede geforkte Aufgabe läuft zur `fork`-Zeit bis zum Ende, auf dem aufrufenden Strang,
 +       sodass jedes Promise, das eine solche Aufgabe erfüllt, bereits vollständig ist, bevor
@@ -148,6 +148,17 @@ jiku 2 language
 % 0 5 0 17a771a226aab7a202c2eb765d82b8a9
 
 % 0 5 0 18b0644a9a5d3c821b9ea4fb39b8bc7f
+
+@ 0 8 0 14fd26704ec6ad2c11235ba8a2f37297
++ entry .ThreadSupervisor   die threadbasierten Anhalte-Primitive, die jeder JVM- und Native-Supervisor teilt
++     Ein `Supervisor`, dessen `strand()` der aktuelle `Thread`, als `Strand.Threaded` umhüllt,
++     ist, dessen `park` `LockSupport.park` und `parkNanos` ist, dessen `interrupted()`
++     `Thread.interrupted()` ist und dessen `sleep` wiederholt bis zu seiner Frist parkt — da
++     `parkNanos` früh zurückkehren kann, unecht oder wegen einer Erlaubnis, die ein früheres
++     `unpark` hinterlassen hat — und nur dann früher aufhört, wenn der Thread unterbrochen
++     wird. Nur `name` und `fork` bleiben einer Unterklasse überlassen. Nicht in das
++     `soundness`-Umbrella exportiert: Ein eigener threadbasierter Supervisor erweitert
++     `parasite.ThreadSupervisor`.
 
 @ 0 2 0 1a67f8494c30538804e12aee3ad50ee7
 + entry .PlatformSupervisors   die Supervisoren, die sich je nach Plattform unterscheiden, in das Begleitobjekt von `Supervisor` eingemischt

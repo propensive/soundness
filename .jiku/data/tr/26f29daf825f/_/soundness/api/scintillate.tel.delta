@@ -1,0 +1,93 @@
+jiku 2 language
+
+@ 0 8 0 0f5bdfdff041791a11b7d9771af320ca
++     `handle` bağlantı noktasını bağlar ve `cancel()`'ı sunucuyu durduran ve `port`'u bağlanan
++     bağlantı noktası olan (`0` istendiğinde sistemin seçimi) bir `Service` döndürür. Sunucu,
++     çevreleyen `supervise`'ın görevleri üzerinde çalışır, bu yüzden blok sunucu sürdükçe
++     sürer; bir `Monitor`, bir `Probate`, bir `Httpd.Event is Loggable` (örneğin
++     `logging.silentLogging`), bağlanamayan bir bağlantı noktası için bir `Tactic[Httpd.Error]` ve
++     istisna fırlatan bir işleyici için bir `Httpd.ErrorPage` gerektirir. Bir işleyicinin içinde `request`,
++     sunulan `Http.Connection`'dır — yöntemi, hedefi, başlıkları, çerezleri ve gövdesi — ve
++     `cookie`, `basicAuth` ve `as[Multipart]` ondan okur.
+
+@ 0 6 0 0f778a9e296ae0c912a45a1394d49520
++       `Http2Session`, yanıt sarmalayıcıları `Redirect`, `NotFound`, `NoCache` ve
++       `Unfulfilled`, `Acceptable`, `Httpd.ErrorPage`, işleyici yardımcıları `request`,
++       `cookie`, `basicAuth` ve `as` ile seçim paketleri `frontends`, `httpServers`
++       ve `webserverErrorPages`.
++     - `scintillate.servlet` (JVM) — bir servlet kapsayıcısı için `JavaServlet` ve `@servlet`
++       ek açıklaması.
+
+% 0 1 0 104a37fecb2f33f5040d68578e8fdd1c
+
+@ 0 7 0 000c1917201d1e300b738d1dc6a88fc5
++       `SocketServer(port, local, tls)`, JDK'nın `httpserver`'ından bağımsız, bir
++       `java.net.ServerSocket` üzerinden bir HTTP sunucusudur. `port` bağlanacak bağlantı noktası ya da sistemin seçtiği
++       boş bir bağlantı noktası için `0`'dır; `local` (varsayılan `true`) yalnızca `localhost`'u bağlar, `false` ise
++       her arayüzü bağlar; `tls` bir `Optional[Tls]`'tir; mevcut olduğunda
++       TLS sunar ve ALPN ile önce `h2` sonra `http/1.1` önerir, böylece HTTP/2 konuşan bir istemci
++       el sıkışma sırasında onu müzakere eder. İstisna fırlatan bir işleyiciyi bir yanıta dönüştüren
++       bir `Httpd.ErrorPage` given'ı gerektirir.
+
+% 0 1 0 192caaf4be7a4c8811c6c6bc6d1ac158
+
+@ 0 1 0 171ee6ce21b5953109d907947ae5942a
++   entry .ErrorPage   bir işleyicinin istisnasının bir yanıta nasıl dönüştüğü
+
+% 1 1 0 17d01109f0f796d40eaebbd340a63712
+
+@ 0 5 0 094c3253d8d64c25199992bb2421c1e2
++         Bir `Httpd.ErrorPage`, bir işleyicinin fırlattığı `Throwable`'dan ve sunmakta olduğu
++         `Http.Request`'ten istemcinin aldığı `Http.Response`'a giden bir fonksiyondur. Her
++         arka uç oluşturulurken bir given olarak buna ihtiyaç duyar (`SocketServer`, `Httpd`,
++         `Reactor`) ve `webserverErrorPages` içindeki üç tanesi — minimal, stilli ve yığın
++         iziyle — adlarıyla içe aktarılır; bir programın kendisininki bir lambdadır:
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 178cf4d445907c1819a0a7c7fac78ac8
+
+% 0 1 0 1971a131a7a8c44113e0b73440baaf6b
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 3 0 1017711af2f6bc561f6d75c4a7ea03b6
++         Bir işleyicinin istisnası hata sayfasına yalnızca işleyiciden fırlatılmış bir istisna olarak
++         kaçtığında ulaşır; işleyicinin sağladığı bir `Tactic` aracılığıyla bildirilen bir hata
++         işleyicinin kendi işidir.
+
+% 0 1 0 089d494aa61f0d1605cc6a88963121cb
+
+% 0 1 0 072cc7d931cb36d41644b9c1711a167e
+
+@ 0 1 0 07f17f23fc28703717e31d8cdc9e7549
++     entry #handle   bir throwable ve kesintiye uğrattığı istek için yanıt
+
+@ 0 4 0 08e4e96f02d7f3400d15da5d3a53a82d
++       `SocketServer.handle`, kapsamda `frontends.reactiveFrontend` olduğunda bir tane oluşturur;
++       doğrudan da kullanılabilir: bir `#port` ve bir `#stop()` içeren bir değer olarak; bir test onu
++       bir `Monitor` olmadan böyle çalıştırır. Bir `Httpd.ErrorPage` ve bir
++       `Httpd.Event is Loggable` gerektirir.
+
+@ 0 6 0 066ea86a6863b12517c30e57c83cd7f4
++       Her sunucu bir `Httpd.ErrorPage` gerektirir; hiçbiri varsayılan olarak seçilmez.
++       `minimalErrorPage`, bağımlılığı olmayan tek satırlık bir metin yanıtıdır.
++       `styledErrorPage` ve `stackTracesErrorPage`, scintillate'in jar'ında paketlenmiş şablonlardan
++       kurulan HTML sayfalarıdır; şablonlar kapsamdaki `Classloader` given'ı (örneğin
++       `classloaders.threadContextClassloader`) aracılığıyla okunur; ikincisi istisnanın
++       yığın izini içerir; bu da üretime değil geliştirmeye uygundur.
+
+% 0 1 0 00213aaa070f8f080cc52bc4cfb423d4
+
+@ 0 9 0 1c96810512698900190cf0cc84769acf
++       Urticose'un `port.serve[protocol](handler)`'ı bir protokolü bir bağlantı noktasında bir
++       `protocol is Protocolic over port` given'ı aracılığıyla sunar ve bu dört given, `Http`'yi `80`, `443`, `8080` ve `8000`
++       `Tcp.Port`'ları üzerinde böyle bir protokol yapar: `jdkHttpserver` ve
++       `jdkHttpserverPublic` `Httpd` üzerinden, `soundnessHttpd` ve
++       `soundnessHttpdPublic` `SocketServer` üzerinden sunar; `Public` varyantlar yalnızca `localhost` yerine
++       her arayüzü bağlar. Biri adıyla içe aktarılır ve işleyici
++       `handle`'ın aldığı aynı bağlam fonksiyonudur. Her given, kurulduğu `Tactic[Httpd.Error]`,
++       `Monitor`, `Probate`, `Httpd.Event is Loggable` ve `Httpd.ErrorPage`'i tutar,
++       bu yüzden `SocketServer#handle` için gerekenlerle aynı bağlamsal değerler gerekir.

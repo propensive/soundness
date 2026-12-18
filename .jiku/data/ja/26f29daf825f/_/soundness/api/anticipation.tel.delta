@@ -1,0 +1,46 @@
+jiku 2 language
+
+@ 0 6 0 005118516223a713083934f4e4619d25
++     `Text` が期待されるところでは `String` が暗黙に変換され（`Text.conversion`）、`tt` と `s` は明示的に変換する。
++     そのコンパニオンは、`Text` や `String` との `+`、`Int` による `*`、`Zeroic` としての空のテキスト、コレクションの型クラス（`Traversable by Char`、`Reshapable`、`Inclusive`、`Reversible`）、自身および `String` との等価性、そして `case text: Text` が `String` にマッチするための `Typeable` を提供する。
++     すべては暗黙のスコープにあり、どれもインポートを必要としない。
+
+@ 0 1 0 1b9ba37c66e5719313430a47e684ef95
++ entry .Builder   追加された断片からテキスト値を組み立てる可変のアキュムレータ
+
+@ 0 6 0 1161a3c4efaade530f1af83de383b353
++       `Builder[textual]` は、`TextBuilder` や、Gossamer の `Ascii.Builder`、`Writing.Builder`、その他のテキスト型のビルダーの背後にある抽象クラスであり、それぞれはその型の `Textual#builder` から得られる。
++       断片は `#append`（その型の値、または一つの `Char`）で追加し、結果は `#apply` で読む。
++       Gossamer の `build` はブロックを実行し、その中ではパッケージレベルの `append` と `appendln` が、コンテキストの値としてのビルダーに書き込む。
+
+@ 0 2 0 1705c730f54a173a17c6809faa84144d
++       ビルダーは可変状態であり、スレッド間で共有するのは安全ではない。テキストには、ビルダーをブロックに
++       スコープする `Text.build` を使うほうがよい。
+
+@ 0 1 0 00eef8e649f60e140618cb5a066eced1
++ entry .TextBuilder   `Text` のための `Builder`。`StringBuilder` の上に構築される
+
+@ 0 5 0 11f40bf655cd88561068909eb533ec9e
++       `TextBuilder(size)` は最初に `size` 文字分の領域を確保し、`TextBuilder()` は 16 文字分を確保する。
++       Gossamer の `Textual.text.builder` はこれを返し、`Text.build` はこれをブロックにスコープする。
++   entry #put   一文字を追加する
++   entry #length   これまでに追加された文字数
+
+@ 0 17 0 027b0034a788f5710fd8dd308da0b345
++         不透明型 `Text <: Matchable & caps.Pure` であり、実行時には `String` である。
++         そのコンパニオンは、これを第一級のテキストの型にするインスタンスを保持する。
++     entry .apply   `String`、文字の配列、ASCII のバイトの配列から `Text` を作る
++         バイトは US-ASCII としてデコードされる。他の文字セットにはデコーダーを使うこと。
++     entry .s   `String` としての `Text`：`text.s`
++     entry .zeroic   `Text` のゼロとしての空のテキスト
++     entry .concatenable   `text+text`。二つの `Text` を連結する
++     entry .addableString   `text+string`。`Text` に `String` を付け加える
++     entry .multiplicable   `text*n`。`Text` を `n` 回繰り返す。負の回数は空のテキストを与える
++     entry .fromString   `@main` メソッドがコマンドラインから `Text` のパラメーターを受け取れるようにする
++     entry .traversable   `Text` をその `Char` として走査する
++     entry .reshapable   `Char` の走査から `Text` を組み立て直す
++     entry .inclusive   `Text` が `Char` を含むかどうか
++     entry .convertible   `Char` の任意の走査を `Text` に集める
++     entry .reversible   サロゲートペアを壊さずに `Text` を反転する
++     entry .conversion   `Text` が期待されるところではどこでも `String` を `Text` に変換する
++     entry .typeable   パターン `case text: Text` が任意の `String` にマッチするようにする

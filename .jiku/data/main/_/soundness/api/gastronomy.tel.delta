@@ -1,37 +1,17 @@
 jiku 2 release
 
-@ 0 1 0 08d9fdf53a4de02a08916fe748993977
-+     `Permit`, `Permit.Processing` and the `cryptoPermits` package — which enigmatic (ciphers,
+% 0 1 0 08fb5e7b9b5d14031fcc079fcf4accc2
 
-@ 0 1 0 010082edbe2126530adc72078214fcf9
-+       `Permit.Processing` too, so it also covers verifying and decrypting.
+% 0 1 0 13fe401505ba33c412bf99276f917a70
 
-@ 0 1 0 0ed11a9a5dc880a204dde93e8e746cba
-+   refer gastronomy.Permit.Processing
+% 0 1 0 018590edee33b75406df6b5390ad9fc1
 
-@ 0 8 0 1bf12766a2290f691357dccbb8bb52c2
-+   entry .Processing   erased evidence that already-protected data may be *processed* with a weak algorithm
-+     detail
-+         NIST SP 800-131A distinguishes *applying* protection (encrypt, sign, hash) from
-+         *processing* data already protected (decrypt, verify), and allows the latter for longer:
-+         "legacy use". A `Permit.Processing[concession]` grants only processing; `Permit` extends
-+         it and grants both. `cryptoPermits.permitLegacyCrypto` is the one purely processing
-+         permit, for Triple-DES and DSA, used by enigmatic's `decrypt` and `verify`; gastronomy's
-+         own operations all apply protection and need a full `Permit`.
+% 0 8 0 16b4ca942ad8d3270e29d230f402e46e
 
-@ 0 6 0 0ebd6ff578aa87c715d689bbc9c97be9
-+         Without one, the compile error reads _this operation uses an algorithm whose status is
-+         "legacy use" or worse; import a permit (e.g. `cryptoPermits.permitLegacyCrypto` to
-+         process existing data, or `cryptoPermits.permitDisallowedCrypto`) to allow it_.
-+     refer gastronomy.Permit
-+     refer gastronomy.cryptoPermits
-+     entry .acceptable   `Permit.Processing[Concession.Acceptable]`, always in scope
+% 0 6 0 13e6f9fc1b19077b1b855a0a6b44e0d0
 
-@ 0 1 0 19f528493c8598f90a6817385bb7ff80
-+       `Permit.Processing`; all of them live here, in the lowest crypto library, so gastronomy's
+% 0 1 0 06a5560f013e9bf8139a3b8c91fa803a
 
-@ 0 1 0 0cb01ee3a7c037061ff6c8779ddd3e85
-+       Each given is an erased intersection of fine-grained `Permit`s (or `Permit.Processing`s),
+% 0 1 0 005951b2e2344fdf0033825154f7310d
 
-@ 0 1 0 0563e57b4232dc5f175aedc9f5fdf3bc
-+       `Permit.Processing[Concession.TripleDes] & Permit.Processing[Concession.Dsa]`: NIST's
+% 0 1 0 12644c4aa40b396a0ac852d692e67d1b

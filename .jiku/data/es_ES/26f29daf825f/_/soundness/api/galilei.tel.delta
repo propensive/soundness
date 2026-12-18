@@ -1,0 +1,46 @@
+jiku 2 language
+
+@ 0 4 0 1bf108e678b89de10ffca3c11d99bf73
++       `Drive('C')` es la raíz `C:\`. Es una `Root` de serpentine cuyo plano es `Windows`, así
++       que `Drive('C') / "Windows"` es una ruta de Windows, y es lo que `Windows.eradicable`
++       decodifica del principio de `C:\…`. Dos unidades son iguales cuando lo son sus letras. El
++       objeto compañero define `Drive.C` y `Drive.D` como las dos unidades más habituales.
+
+% 0 1 0 18c51b9aaf7727501529846b3ae6f6e0
+
+@ 0 8 0 0e152725f4e95fba1d0cf9335cb1af02
++   entry .apply   `Drive(letter)`: la unidad con esa letra
++   entry .unapply   reconoce una unidad, extrayendo su letra
++   entry .C   la unidad `C:\`, como `Drive('C')`
++       La unidad de sistema habitual, de modo que `Drive.C / "Windows"` se lee como una ruta de Windows.
++   entry .D   la unidad `D:\`, como `Drive('D')`
++   entry .submissible   permite que un `Drive` sea la raíz de un `Path on Windows` construido con `/`
++   entry #letter   la letra de la unidad
++   entry #Plane   el plano del que una unidad es raíz: `Windows`
+
+% 0 1 0 0a08aca33d82473b0d306aecadd3786d
+
+@ 0 3 0 01343dfbe92c82c91b72379a1f67a9ce
++       `path.create[Ram](Ram.Flag.Size(n))` crea un fichero nuevo de exactamente ese tamaño,
++       proyectado para lectura y escritura durante el ámbito y eliminado si el ámbito falla; el
++       tamaño es obligatorio, ya que una proyección vacía no sirve de nada.
+
+% 0 1 0 1c876974c2af61841657bde06dcd5443
+
+@ 0 6 0 035b9acfded0dd5213900a822a0f2fd9
++         Una clase con nombre que instancia `.openable`. Un modo `Exclusive` implica un canal
++         en el que se puede escribir (los bloqueos exclusivos del sistema operativo lo
++         requieren) y un bloqueo mantenido durante el ámbito; un conflicto lanza `Io.Error` con
++         `Busy`.
++     entry #open   proyecta el fichero durante el ámbito y ejecuta el bloque con un `RamHandle`
++   entry .openable   `path.open[Ram](…)` para cualquier ruta de una plataforma; necesita una `Tactic[Io.Error]`
++   entry .RamCreatable   la instancia de `Creatable` tras `path.create[Ram](Ram.Flag.Size(n), flags*)`
+
+@ 0 6 0 0bb9632ae7ffbca01bddb3141bc0530e
++   entry .Flag   los indicadores de `create[Ram]`: `Size(bytes)`, el tamaño del fichero proyectado, que es obligatorio
++     detail
++         Crear un fichero proyectado exige conocer su tamaño de antemano, así que
++         `Ram.Flag.Size(n)` debe estar entre los indicadores, junto a cualquier `CreateFlag`. En
++         `galilei.jvm`.
++     entry .Size   `Ram.Flag.Size(bytes)`: el tamaño del fichero que se crea y se proyecta
++       entry #bytes   el tamaño en bytes

@@ -68,7 +68,7 @@ jiku 2 language
 +       `Index(target, index)`는 배열 타입 값에 대한 인덱스 접근, `Literal(value)`는
 +       `.converter`가 만드는 대로 그대로 실린 Scala 피연산자입니다.
 
-@ 0 3 0 00f4b00505f39e341d769fcdd35f97ec
+@ 1 3 0 0dce5867e9f6374905d02e06a2c8d297
 +       `Construct(name, arguments)`는 이름이 지정된 외부 타입의 새 값이고,
 +       `Record(names, values)`는 이름 있는 값들의 딕셔너리입니다. 없을 수도 있는 값에 대해
 +       하는 일은 owner가 `Optional`인 `Select`입니다.
@@ -82,7 +82,7 @@ jiku 2 language
 +   entry .recall   보관된 외부 값을, 그것을 만든 탐색의 외부 타입으로
 +   entry .Type   방언이 보고하는 외부 타입: 이름 있는 타입, 유니언, 또는 제네릭 적용
 
-@ 0 25 0 1dc00415b1df710a177e8850fc8149c1
+@ 1 25 0 061d5755681e20b21daa589b7d8ffc68
 +   entry #updateDynamic   `foreign.member = value`: 외부 값의 속성에 대입함
 +       호출될 때 수행되는 탐색과 달리, 대입은 즉시 수행됩니다. 멤버는 정의가 읽기 전용으로
 +       만들지 않은 속성이어야 하며, 값은 인자처럼 그 타입에 대해
@@ -149,44 +149,44 @@ jiku 2 language
 +       `constructor`는 `[constructor]resource`로, 그 밖의 static은
 +       `[static]resource.name`으로 임포트됩니다.
 
-@ 0 3 0 155a1fd4fc3a09bc173813f080b43306
+@ 1 3 0 05c2b3ba09346b4514aad7cce639345c
 +   entry #writable   필드에 대입할 수 있는지 여부: `readonly`가 아닌 WebIDL 속성
 +   entry #optional   마지막 매개변수 중 몇 개를 생략할 수 있는지
 +   entry #alternatives   오버로드된 멤버의 다른 시그니처들
 
-@ 0 1 0 0aacf57a4bda61ea184ddeaa2c1dbe86
+@ 2 1 0 19b51f0801d036160b6aeb4afb23fd3f
 + entry .Constructible   외부 값이 그 타입의 생성자로 Scala 값에서 만들어진다는 것을 기록함
 
-% 1 1 0 1504c3cc0b632e04093e99086b716639
+% 3 1 0 154431217f9b479f0bdf47ff39032156
 
-@ 0 5 0 02d7e7001046ba8d0d146cd13e9bdf70
+@ 4 5 0 0d1799e9ea9dcd151fda34d7beab2481
 +       `Cue is Constructible in Browser of "Event" by Text`는 `Cue`가 `Text`로부터 생성된 새
 +       `Event`로 브라우저에 주어진다는 것을 알려 줍니다. 매개변수가 그 외부 타입을 원하는
 +       곳에서는 값이 생성으로 전달되며, 이는 정의가 선언하는 생성자에 대해
 +       검사됩니다. 매개변수가 그 대신 피연산자와 같은 것을 원하는 곳에서는 값이 그
 +       피연산자로 전달됩니다.
 
-% 2 1 0 0d5c0090fc4ddcc2170bdddbf2c78603
+% 10 1 0 09c6a36f6e49a9480f1c2de9819f32a9
 
-% 3 1 0 0455d4ee55da2a42039218cf6ce00a86
+% 11 1 0 0d01a27e0848a6480c580d137933c025
 
-% 0 1 0 0f44b125dfff97020c4167d04503d532
+% 13 1 0 1ae075579f91d699181feb34c76f53c4
 
-% 0 1 0 1417a84c7be727b81f5c231702651f1d
+% 15 1 0 106beb1efd53ee19150265434fe586d6
 
-% 0 1 0 1ad86e331aef86aa0dd83c9c8ba7bfbd
+% 17 1 0 1ce9d60063e3646e0a2647332f2af594
 
-% 0 1 0 0c1730e50ab68331032b05b6cde6e4cd
+% 18 1 0 0bf78f7e092b2f5d114981ab20fa8c9a
 
-% 1 1 0 037f37c3254cc70a16f206419ca76e07
+% 19 1 0 0c5e975e72fe58d31a910ad55ede0ae0
 
-@ 0 2 0 10796aef47301e2707f69a598dfdc13d
+@ 21 2 0 1e2a7026dcfdba0807197c1884810385
 +       매개변수에 맞는 `Interoperable` 인스턴스가 있는 값은 직접 전달되며, 그것이 맞지 않는
 +       곳에서만 생성됩니다.
 
-% 1 1 0 0635dedf619958031418842487bbcb2d
+% 23 1 0 1abd9d35107e6e1411fa07237e518910
 
-@ 0 3 0 1612f5455cfb526503d6fff8c540ae8e
+@ 24 3 0 0691a75f85cc003e1b007dfc4607ca5f
 +   entry .apply   `Constructible(_.name)`: 값의 피연산자를 주는 함수로 만든 인스턴스
 +   entry #Self   인스턴스가 다루는 Scala 타입
 +   entry #operand   외부 값이 무엇으로부터 생성되는지
@@ -201,7 +201,7 @@ jiku 2 language
 +       자신을 지원하는 것들을 `Emission`에 지정하며, `call`은 빌드가 클래스패스에 둔 쪽을
 +       로드합니다.
 
-@ 0 18 0 05c5dbdc84b3fdf11598678b39ea3598
+@ 1 18 0 0e5d4866147b19931159bc4dc418bdf2
 +   entry .update   `Foreign#updateDynamic` 뒤에 있는 매크로
 +   entry .narrowed   `Foreign#narrow` 뒤에 있는 매크로
 +   entry .presence   `Foreign#present`와 `Foreign#absent` 뒤에 있는 매크로

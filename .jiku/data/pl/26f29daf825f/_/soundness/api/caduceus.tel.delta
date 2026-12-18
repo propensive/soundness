@@ -1,0 +1,140 @@
+jiku 2 language
+
+@ 0 6 0 1f727263ac7a2bd30de4d28ed3c1b832
++     _Caduceus_ składa e-mail z typowanych części – treści tekstowej, HTML lub obu, treści
++     osadzonej i załączników – i wysyła go przez `Email.Courier`, usługę doręczania, która jest
++     wartością kontekstową. Struktura MIME wynika z zawartości (`multipart/alternative` dla
++     tekstu z HTML, `multipart/related` z treścią osadzoną, `multipart/mixed` z załącznikami),
++     a adresy to `EmailAddress` z urticose, sprawdzane podczas kompilacji kodu, gdy są zapisane
++     jako literały `email"…"`.
+
+@ 0 3 0 186bfbe6be58ac6e0f7852b7a656b2fd
++     Wszystko, co jest `Sendable` – `Text`, dokument z typem mediów, taki jak strona HTML, albo
++     złożony `Email` – wysyła się za pomocą `send`, które przyjmuje temat i odbiorców oraz
++     wymaga w zasięgu `Email.Courier` i `Email.Sender`:
+
+% 8 7 0 055225db7833883d15da289f499e193d
+
+% 0 1 0 0a542794ff250848142365e4974178f7
+
+@ 0 4 0 0491553493881d961fecd3367ab9df8c
++     Biblioteka ma jeden zbiór źródeł, `caduceus.core`: `Email`, `Email.Envelope`, `Email.Sender`, `Email.Courier`,
++     klasy typów `Sendable` i `Attachable` oraz rozszerzenie `send`, wszystkie eksportowane do
++     parasola `soundness`. Nie dostarcza żadnego kuriera: program dostarcza go sam, jako given, dla
++     usługi doręczania, z której korzysta.
+
+% 0 1 0 182be68f26ddaae91c6ae484b105b606
+
+@ 0 5 0 0f37065faf5f17ed0d5bf5198f08fe5e
++ entry .send   wysyła dowolną wartość `Sendable` jako e-mail, z tematem i odbiorcami, przez `Email.Courier` w zasięgu
++     `value.send(subject, to, cc, bcc, replyTo)` zamienia wartość w `Email` za pomocą jej
++     `Sendable`, buduje `Email.Envelope` z `Email.Sender` w zasięgu i z argumentów, po czym przekazuje oba
++     `Email.Courier` w zasięgu. Każdy z `to`, `cc`, `bcc` i `replyTo` przyjmuje albo jeden
++     `EmailAddress`, albo ich `List`; wszystkie oprócz `to` domyślnie są puste.
+
+% 8 7 0 08815abf20859439055651348ce32792
+
+% 0 1 0 1337494b6fe7f2a91187dfdacb518c6a
+
+@ 0 2 0 159d9c5d1f7525f119edddd9a8ee0534
++     Typem wyniku jest `Result` kuriera, a zgłaszanie niepowodzeń należy do kuriera: taki, który nie
++     może doręczyć, może zgłosić `Email.Courier.Error`.
+
+@ 0 5 0 173c7a96e3d2ceb70afbcb9e52cd38e1
++       `Email` to mapa dodatkowych nagłówków i `Email.Message`, która zagnieżdża
++       `Email.Content` (`Email.Body` i ewentualne `Email.Inline`) wewnątrz listy załączników,
++       z których każdy jest `Asset`. Każda warstwa podaje własny typ zawartości MIME,
++       wyprowadzony z tego, co zawiera. E-mail jest `Documentary` z `Email.Envelope` jako
++       metadanymi, więc kurier otrzymuje `Document[Email]`.
+
+% 0 1 0 04e5f5a4860a091c10df6e4641b7055b
+
+@ 0 18 0 119158200ee8cc2710f282c8859da959
++     entry #body   treść tekstowa lub HTML
++     entry #inlines   części osadzone, do których odwołuje się treść
++     entry #contentType   `multipart/related`, jeśli są części osadzone, a w przeciwnym razie typ treści
++   entry .Message   zawartość e-maila wraz z załącznikami
++     entry #content   treść i jej części osadzone
++     entry #attachments   załączone pliki, w kolejności
++     entry #contentType   `multipart/mixed`, jeśli są załączniki, a w przeciwnym razie typ zawartości
++   entry #headers   dodatkowe nagłówki, według nazwy
++   entry #message   treść, zawartość osadzona i załączniki
++   entry #Self   typ dokumentowy, sam `Email`
++   entry #Metadata   metadane dokumentu e-mail: `Email.Envelope`
++   entry #html   wersja HTML treści albo `Unset`, jeśli jej nie ma
++   entry #text   wersja tekstowa treści albo `Unset`, jeśli jej nie ma
++   entry #inlines   części osadzone zawartości
++   entry #attachments   załączone pliki, w kolejności załączenia
++   entry #attach   e-mail z załącznikiem dodanym na końcu
++       Przyjmuje dowolną wartość `Attachable`: `Asset` albo cokolwiek, co ma nazwę, typ mediów
++       i strumień bajtów. E-mail jest niemutowalny, więc `attach` zwraca nowy.
+
+@ 0 1 0 1363c756358eb6401649ab0fe85678a0
++   entry .Courier   usługa doręczania e-maili, wybierana jako wartość kontekstowa
+
+% 1 1 0 0592da70460a6ea40ef304542349d156
+
+@ 0 3 0 0119c23e2cf4c53c01c3d62cf5211f85
++         `Email.Courier` wysyła `Document[Email]` – e-mail i jego `Email.Envelope` – i zwraca `Result` własnego
++         wyboru. Żaden nie jest dostarczany; usługę doręczania podłącza się, implementując jedną
++         metodę:
+
+% 2 1 0 087f6403c2e1d879194e071a77d643c5
+
+% 3 1 0 177ae985143eaced09c361d80643505f
+
+% 0 1 0 1ab775028c7114f305edbd4cd41304dd
+
+% 0 1 0 0618dc16b05a84421b6d0431ac16a111
+
+% 0 1 0 11551d8e5bc712291ae73c1dbc04effa
+
+% 0 1 0 1bb760f431a02a36121a455e89612c32
+
+% 1 1 0 0c23a731d44f230e1c3d5a7613e2d697
+
+@ 0 3 0 18e4b375e996835814ab54e5bd400e14
++         Kurier jest zdolnością: jest zbudowany z innych zdolności (klienta HTTP, `Tactic`)
++         i je zachowuje.
++     entry .Error   zgłaszany, gdy kurier nie może doręczyć e-maila
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 7 0 1e3dcfe4f111f4e20a0f23eb62780f80
++           Błąd `↯/s.107.1`: _unable to send email from `from` to `to` with subject `subject`_. Zgłasza
++           go kurier, przy niepowodzeniu połączenia ze swoją usługą lub odpowiedzi, której nie potrafi
++           odczytać. Wskazuje jednego odbiorcę, na przykład pierwszego z `to` koperty.
++       entry #from   adres nadawcy
++       entry #to   adres pierwszego głównego odbiorcy
++       entry #subject   temat e-maila
++     entry #send   doręcza e-mail wraz z kopertą, zwracając `Result` kuriera
+
+@ 0 1 0 19f34625fb332d4f144f2205951b5731
++   entry .Envelope   od kogo i do kogo jest e-mail oraz jego temat: to, czego kurier potrzebuje oprócz wiadomości
+
+% 1 1 0 0160ac0271d5034803f9aa0bcbc9843a
+
+@ 0 12 0 13d9bfceb6d0e657075af26c538b6401
++         Metadane `Document[Email]`: nadawca, odbiorcy `to`, `cc`, `bcc` i `replyTo` oraz temat.
++         `send` buduje ją ze swoich argumentów i `Email.Sender` w zasięgu; `Email.Courier` odczytuje ją
++         z `metadata` dokumentu.
++     entry .many   jedna wartość albo ich lista, jako lista
++         `Email.Envelope.many(address)` to `List(address)`, a `Email.Envelope.many(addresses)` to sama lista.
++         W ten sposób `send` przyjmuje każdą z tych postaci dla każdego pola odbiorców.
++     entry #from   adres nadawcy
++     entry #to   główni odbiorcy
++     entry #cc   odbiorcy kopii
++     entry #bcc   odbiorcy ukrytej kopii, niewidoczni dla pozostałych
++     entry #replyTo   adresy, na które należy wysłać odpowiedź, jeśli nie jest to nadawca
++     entry #subject   wiersz tematu
+
+@ 0 1 0 1d74a4581100490a001487f7a66b8c2e
++   entry .Sender   adres, z którego wysyłane są e-maile, jako wartość kontekstowa
+
+% 1 1 0 0d70f3da7a9a07ae12febe3ad8292da4
+
+@ 0 4 0 0ebf9f23126ea0490c66bced6fbcc037
++         `given Email.Sender = Email.Sender(email"noreply@example.com")`: `send` bierze adres `from` koperty
++         z `Email.Sender` w zasięgu, więc wybiera się go raz dla programu lub zasięgu, zamiast
++         powtarzać przy każdym wysłaniu.
++     entry #email   adres nadawcy

@@ -1,0 +1,90 @@
+jiku 2 language
+
+@ 0 8 0 0e994b42f446c46f1a8068b93e9c5420
++         `Parse.Format.Position` yang `Span`-nya berada dalam mode offset — indeks karakter ke dalam
++         ekspresi, karena XPath tidak memiliki baris — dan berpanjang nol, karena parser
++         mendeteksi kesalahan pada sebuah titik, bukan pada sebuah rentang. Interpolator `xp"…"`
++         memetakannya kembali menjadi caret di berkas sumber.
++     entry .at   posisi pada sebuah offset karakter, sebagai rentang berpanjang nol
++     entry #span   rentangnya, dalam mode offset dan berpanjang nol
++     entry #describe   posisi sebagai teks: `character 7`, atau `an unknown position`
++   entry .Axis   ketiga belas sumbu XPath 1.0, masing-masing dengan kata kuncinya
+
+@ 0 11 0 185747d842867e6c1c3aa34f2306a0c6
++         `UnexpectedCharacter`, `UnterminatedLiteral`, `UnknownAxis` (bukan salah satu dari
++         ketiga belas sumbu), `ExpectedNodeTest`, `ExpectedExpression`, `ExpectedCloseParen`,
++         `ExpectedCloseBracket`, `UnexpectedEnd` dan `UnexpectedToken`. Masing-masing adalah
++         `Parse.Format.Issue` dengan pesan `describe`; posisinya adalah `XPath.Position` tempat parser
++         mendeteksinya.
++     entry #describe   masalah itu sebagai pesan, seperti _the string literal is not terminated_
++   entry #expression   pohon ekspresi; path absolut kosong, `/`, bila tidak ada yang diberikan
++   entry #scope   `Xml.Scope` yang mengikat prefiks-prefiks yang dipakai name test path itu
++       Bawaannya `Xml.Scope.xml`, yang hanya mengikat prefiks `xml` yang dicadangkan. Name test
++       berprefiks cocok menurut nama yang di-resolve bila prefiksnya diikat di sini, dan menurut
++       label mentah bila tidak.
++   entry #in   path yang sama dengan prefiks-prefiksnya diikat ulang ke scope lain
+
+@ 0 32 0 1f358677f7efaaf30f335e4bbb4b91db
++         Tipe opaque di atas array beku yang berselang-seling, diekspor ke paket `xylophone`,
++         yang halamannya memuat penjelasan lengkapnya.
++     entry .empty   tanpa atribut
++     entry .traversable   pasangan-pasangan dalam urutan dokumen, sehingga `attributes.to[List]` tidak memerlukan konversi
++     entry .inspectable   menampilkan atribut sebagai `xml{id="x", class="y"}`
++     entry .indexable   given `Applicable`: `attributes.at(key)` sebagai `Optional`, dan `contains`
++     entry .apply   `Attributes(pairs*)` membangun dari pasangan; `attributes(key)` adalah nilai, melempar eksepsi bila tidak ada
++         Konstruktornya mempertahankan urutan pasangan. Pencarian melempar `NoSuchElementException`
++         untuk kunci yang tidak ada; `fetch` atau `at` memberikan `Unset` sebagai gantinya.
++     entry .from   membangun dari `Map[Text, Text]`, dalam urutan iterasi map itu
++     entry .countable   given `Countable`: `attributes.size` adalah jumlah atribut, dan `attributes.nil` apakah tidak ada atribut sama sekali
++     entry .fetch   nilai untuk sebuah kunci, atau `Unset`
++         Pencarian yang dipakai langkah-langkah `@attribute` parser staged: `at` tanpa jalan
++         memutar melalui `Applicable`.
++     entry .declaresNamespace   apakah ada atribut yang merupakan deklarasi `xmlns` atau `xmlns:prefix`
++     entry .contains   apakah sebuah kunci ada
++     entry .keys   kunci-kunci, dalam urutan dokumen
++     entry .values   nilai-nilai, dalam urutan dokumen
++     entry .iterator   pasangan-pasangan `(key, value)`, dalam urutan dokumen
++     entry .toMap   atribut sebagai `Map[Text, Text]` yang tetap beriterasi dalam urutan dokumen
++     entry .eachPair   menerapkan sebuah aksi pada setiap pasangan `(key, value)`, berurutan
++         Dinamai `eachPair`, bukan `each`: bila tidak, `each` generik berparameter satu akan
++         memenangi resolusi dan menolak lambda berparameter dua.
++     entry .map   memetakan setiap pasangan `(key, value)` menjadi sebuah nilai, berurutan
++     entry .removed   atribut tanpa sebuah kunci; nilai yang sama bila kunci itu tidak ada
++     entry .-   `attributes - key`, sama dengan `removed`
++     entry .--   atribut tanpa masing-masing dari beberapa kunci
++     entry .updated   atribut dengan sebuah kunci disetel ke suatu nilai, di tempat bila ada, ditambahkan di akhir bila tidak
++     entry .++   atribut yang digabungkan dengan `Attributes` lain atau sebuah `Map`, dengan sisi kanan yang menang
++         Kunci-kunci di kiri mempertahankan posisinya, dengan nilai dari kanan bila keduanya
++         memiliki kunci itu, dan kunci-kunci baru dari kanan menyusul dalam urutannya.
++   entry .Scope   ikatan namespace yang berlaku pada sebuah elemen; lihat `xylophone.Scope`
+
+@ 0 23 0 05a0dac6f5c8be981249903ae6398dbd
++         Tipe opaque di atas array beku yang berselang-seling, diekspor ke paket `xylophone` dan
++         diekspor ulang sebagai `Xml.Scope`, yang halamannya memuat penjelasan lengkapnya.
++     entry .xmlNamespace   `http://www.w3.org/XML/1998/namespace`, URI dari prefiks `xml` yang dicadangkan
++     entry .xmlnsNamespace   `http://www.w3.org/2000/xmlns/`, URI dari prefiks `xmlns`
++     entry .empty   tanpa ikatan sama sekali, bahkan tanpa `xml`
++     entry .xml   prefiks `xml` yang dicadangkan saja: scope tempat dokumen diurai kecuali diberikan yang lain
++     entry .default   scope given, `xml`, dalam cakupan implisit melalui objek pendamping
++     entry .inspectable   menampilkan scope sebagai `xmlns{"" ="urn:d", p="urn:p"}`
++     entry .apply   `Scope(pairs*)` dari pasangan prefiks–URI; `Scope[prefixes]` dari given `Namespace`
++         `Xml.Scope(t"svg" -> t"http://www.w3.org/2000/svg")` mengikat pasangan-pasangan itu
++         secara berurutan, dengan teks kosong sebagai prefiks namespace bawaan. Bentuk tingkat
++         tipe menerima tipe tuple berisi prefiks dan mengikat masing-masing melalui given
++         `Namespace` miliknya, di atas ikatan `xml` yang dicadangkan.
++     entry .countable   given `Countable`: `scope.size` adalah jumlah ikatan, dan `scope.nil` apakah tidak ada ikatan sama sekali
++     entry .resolve   URI yang diikat ke sebuah prefiks, `Unset` untuk namespace bawaan; `Unset` bila tidak terikat atau tidak dideklarasikan
++     entry .binds   apakah sebuah prefiks memiliki ikatan, termasuk ikatan yang membatalkan deklarasi
++     entry .prefixOf   prefiks yang paling baru diikat untuk sebuah URI, atau `Unset` bila tidak ada yang mengikatnya
++         Hasilnya opsional ganda: `Optional(Unset)` berarti URI itu adalah namespace bawaan, dan
++         `Unset` berarti tidak ada prefiks yang diikat kepadanya. Serializer memakainya untuk
++         menulis sebuah nama dalam sebuah namespace.
++     entry .bind   scope dengan satu ikatan lagi ditambahkan, membayangi ikatan prefiks itu yang lebih awal
++     entry .++   scope ini dengan ikatan-ikatan scope lain ditambahkan, sehingga ikatan scope lain membayangi milik scope ini
++     entry .bindings   ikatan-ikatan secara berurutan, sebagai pasangan `(prefix, uri)`, `Unset` untuk namespace bawaan
+
+@ 0 4 0 0400eac90bba528517f0210667e4bb3e
++       Dua `Xml.Element` setara apa pun urutan penulisan atribut-atributnya; iterasi (`keys`,
++       `values`, `iterator`, `eachPair`, `to[List]`) berjalan dalam urutan dokumen. Sebuah
++       `Attributes` diinspeksi sebagai `xml{id="x", class="y"}`, sebagaimana atribut-atribut itu
++       akan tampak dalam tag pembuka.

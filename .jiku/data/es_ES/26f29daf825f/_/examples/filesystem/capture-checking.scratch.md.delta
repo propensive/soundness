@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 19970c734daf89b600ba347defbf3e09
++ Un directorio abierto como `Scratch` se crea para un bloque y se borra cuando el bloque termina. Su
++ descriptor es el medio por el que el bloque lee y escribe lo que contiene, y el descriptor no puede
++ devolverse, así que ninguna parte del programa se queda con un directorio abierto que ya no existe.
++ Una ruta no es más que un valor: la que devuelve el bloque no nombra nada una vez borrado el
++ directorio.

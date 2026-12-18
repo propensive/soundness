@@ -30,7 +30,7 @@ jiku 2 language
 
 % 0 1 0 04c9d2b4b690ea8100d3dcf64c26124b
 
-@ 0 1 0 0bef3f5a8c93dd4105fda3e85f3116ef
+@ 1 1 0 17f076bb4f6569b5122e3fe41df35960
 +         row  `MalformedDigest(text)`  10  _`text` nie jest skrótem, czyli algorytmem i zakodowaną wartością, jak sha256:<hex>_
 
 @ 0 12 0 061d35b78f9675da1c2f059cdce20f2b

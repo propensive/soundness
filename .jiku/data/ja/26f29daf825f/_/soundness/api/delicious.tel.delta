@@ -1,0 +1,87 @@
+jiku 2 language
+
+% 1 1 0 1fd4e29740a6581e1cc3a4047f3c615e
+
+@ 0 9 0 1783d888d4ef82d20077da757dee58fe
++     - `delicious.core` — `Markup`、`SemanticMessage`、`Placeholder`、`Placeholder.Kind`、`Rendition`。テキスト以外の何にも依存しない純粋なパースであり、すべてのプラットフォームで使える。
++     - `delicious.scala` — `Reifier` と `render` 拡張。これらは TASTy をアンピクルするために Scala コンパイラを埋め込むので、JVM 専用である。
++     - `delicious.ansi` — `teletype` 拡張。harlequin の構文ハイライトでメッセージを描画する。JVM 専用である。
++     - `delicious.compiler` — Scala 3.9 と 3.10 の系統で異なる、コンパイラ内部のコンストラクター一つを覆う `Shim`。直接使うためのものではない。
+
+% 0 1 0 040f3a239ea175d9021499bfdf9d68c3
+
+% 0 1 0 18594cac9c88e14b0fbe9f04fde23331
+
+@ 0 19 0 154c849d664811f513ae63a2abda3102
++   entry .Prefix   プレースホルダーの番兵の予約された接頭辞、`⟨scala-diag:`
++       本物の文字列リテラル型がたまたまこれで始まる場合、コンパイラは `esc:` 形式でエスケープし、`escaped` がそれを読み戻す。
++   entry .text   プレースホルダー番号に対する番兵のテキスト。`⟨scala-diag:N⟩`
++   entry .reference   テキストが番兵の参照であれば、そのプレースホルダー番号
++       エスケープされたリテラルを含め、それ以外のテキストでは `Unset` である。
++   entry .escaped   テキストがエスケープされた本物の文字列リテラルであれば、元のリテラル
++       `⟨scala-diag:esc:…⟩` は `…` を返す。
++   entry .decode   `|` で区切られた六つのフィールドから得たプレースホルダー、または `Unset`
++       フィールドは、番号、種類、名前、アリティ、定義された場所（空でもよい）、表示されたテキストであり、それぞれ `|` を含むことになる場合はパーセントエンコードされる。
++       番号が数値でない場合や、フィールドが少なすぎたり多すぎたりする場合は `Unset` になる。未知の種類は `Placeholder.Kind.Other` として保持される。
++   entry #id   番兵が参照する、プレースホルダーの番号
++   entry #kind   置き換えられたもの。ローカルな型や項、エラー、型変数、またはスコーレム
++   entry #name   置き換えられたものの名前
++   entry #arity   置き換えられたものの型パラメーターの数
++   entry #definedAt   コンパイラが記録した、定義された場所、または `Unset`
++   entry #printed   コンパイラがそれに対して表示したテキスト。描画の際にその代わりに使われる
+
+@ 0 3 0 080cb1e49d7c118a0e445511de2c583e
++   entry .Kind   プレースホルダーが置き換えたものの種類
++     detail
++         `Placeholder.Kind(text)` は、ワイヤ上の名前から種類を読む。
+
+@ 0 12 0 0631e5f58ba7336616d88439dacf0e90
++         ```tabular
++         column  ケース
++         column  ワイヤ上の名前
++         column  置き換えられたもの
++         row  `LocalType`  `local-type`  コンパイル単位にローカルな型定義
++         row  `LocalTerm`  `local-term`  コンパイル単位にローカルな項定義
++         row  `Error`  `error`  エラー型
++         row  `Typevar`  `typevar`  インスタンス化されていない型変数
++         row  `Skolem`  `skolem`  スコーレム
++         row  `Other(kind)`  その他すべて  このライブラリが知らない種類。コンパイラのテキストを保持する
++         ```
++     entry .apply   ワイヤ上の名前から得た種類。未知の名前は `Other` として保持される
+
+% 0 1 0 0ebb1a1174b102f219fdf694eb81b501
+
+@ 0 3 0 033ff23eb15f81fe118ad37fd409ce24
++       リファイアーは、メッセージごとに作るものではなく、保持しておく値である。そのコンテキストはクラスパスのシンボルテーブルを一度だけ読み込む。
++       `render` と `teletype` はこれを一つ取り、`#imports` は描画が省略の基準とする `Syntax.Imports` を組み立てる。
++       `delicious.scala` にある。
+
+% 0 2 0 01467ec9db84937c036f980621d92cfb
+
+@ 0 10 0 034d83c47f6019c118539171123e9940
++   entry #imports   このクラスパスに対して描画するための `Syntax.Imports`。`export` は解決される
++       `reifier.imports(designators, direct)` は、リファイアーのコンテキストのもとでの `Syntax.Imports.resolve` である。これは、ワイルドカードのスコープが `designators` で、直接インポートされた名前が `direct` である `Syntax.Imports` を、`designators` のそれぞれで宣言されたすべての `export` エイリアスのターゲット（型とコンパニオン）で拡張したものである。
++       これにより、ワイルドカードでインポートされたプレリュードを通じて届く型（`import soundness.*` のもとでの `jacinta.Json`）が、ユーザーが書くとおりに末端の名前 `Json` で描画される。手で組み立てた `Syntax.Imports` では修飾された形で描画される。
++       export を宣言しないスコープや、解決できないスコープは何も加えず、例外も投げない。
++       どちらの集合も、`Syntax.Imports` 自身が保持するとおり、標準ライブラリの `scala.collection.immutable.Set[Syntax.Designator]` である。
+
+% 0 3 0 1333f330ad51e11c0b4aab8ce02059b4
+
+@ 0 8 0 0c53a056c52b50391ac05e74d172a0be
++ entry .render   すべての型を stenography で描画し直した、テキストとしての意味論的なメッセージ
++     `delicious.scala` にある、`SemanticMessage` に対する拡張である。
++     `message.render(reifier)(using Syntax.Imports)` はメッセージのノードを連結する。各 `Markup.Typed` ノードは `reifier.syntax(node)` の `Syntax#text` として描画され、スコープ内の `Syntax.Imports` に従って省略される。そのため `List[Int]` は、`scala.*` のインポートのもとでは `List[Int]` と、`Syntax.Imports.empty` のもとでは `scala.collection.immutable.List[scala.Int]` と読める。それ以外のノードは見えるテキストとして描画される。
++     実体化できない型はコンパイラが表示したテキストに代替されるので、結果が `SemanticMessage#plain` より悪くなることはない。
+
+% 0 1 0 19aca85d9069c66d0e3fd18c7a0ef55e
+
+% 0 1 0 0352cae5b6e968b11237b360ea570d5b
+
+@ 0 10 0 0883a4a87972fac81cac8e446b89ce11
++ entry .teletype   コードと型を構文ハイライトした、スタイル付きの端末テキストとしての意味論的なメッセージ
++     `delicious.ansi` にある `SemanticMessage` に対する拡張で、`delicious.teletype(message)(reifier)` として呼ぶ。アンブレラにはエクスポートされない。そこでは `teletype` は escapade の `Teletypeable` による描画だからである。
++     スコープ内に `Syntax.Imports`、`ScalaSyntaxPalette`、`Highlight` を必要とする（トークン化された `Highlight.default` はインポートなしで見つかる）。
++     各 `Markup.Code` ノードは harlequin によって Scala の項としてハイライトされ、各 `Markup.Typed` ノードは `Reifier` を通じて実体化され、`Syntax.Imports` に対して描画され、型の位置でハイライトされる。実体化できない型は、代わりにコンパイラが表示したテキストからハイライトされる。
++     コンパイラ自身がテキストに付けた ANSI のスタイルは先に取り除かれるので、ハイライトは一から行われる。
+
+% 1 1 0 0bd0d87dd714da6113726634e3a3e6b9

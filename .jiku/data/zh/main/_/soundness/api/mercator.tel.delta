@@ -6,7 +6,7 @@ jiku 2 language
 +       `Monad` 是 `Findable`。
 +       `sequence` 和 `traverse` 是每个 `Monad` 都为集合提供的操作。
 
-@ 0 4 0 08f17179a0e85135155d509ebf6a9bbf
+@ 1 4 0 0649dcfc904cb8171ef5b83f890a38f2
 +   entry .Tracked   证明某个类型构造器的值是能力，因而它没有 `Monad` 的证据
 +       在类型的伴生对象中写 `given tracked: Monad.Tracked[Task] = Monad.Tracked()`，会使对其 `Monad` 的搜索因缺少实例而失败，从而改为尝试该类型自己的扩展方法，而不是 `sequence` 或 `traverse`。
 

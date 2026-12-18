@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 100a258910a5a7f21ae25d6a74be12aa
++ `log` memberikan commit-commit sebagai list, yang terbaru lebih dulu. Masing-masing adalah
++ `Git.Commit` dengan hash, penulis, induk, dan pesannya. List itu bersifat `Stale`, karena branch yang
++ diikutinya dapat berpindah:
+
+% 0 1 0 121393594c97df22190214b83e6ef500

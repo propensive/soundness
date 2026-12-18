@@ -1,20 +1,20 @@
 jiku 2 language
 
-@ 0 1 0 011307cad34e59010dac1b597e05e0b5
+@ 2 1 0 0ac8782df9dc44440048060c3a01a370
 +   entry .Sanitizer   o que um `Codepage` faz com um caractere que a sua codificação não consegue representar
 
-% 1 1 0 1e86ad52f676eb830bc5bad400df8487
+% 3 1 0 081b061830352bba1bcea8fab4f50853
 
-@ 0 5 0 02e3b3666a99c8311d47bc183d44e5bd
+@ 4 5 0 0805ce73b584cb8005c81d7dad97247c
 +         A contrapartida de `TextSanitizer` para a codificação. O codepage chama `#unmappable`
 +         com cada caractere que não consegue codificar; se essa chamada retorna, o substituto da
 +         codificação é escrito no lugar do caractere. Uma instância cujo `#substitutes` é `true`
 +         nunca é chamada, e a substituição fica a cargo do codificador do JDK, que é o caminho
 +         rápido que o padrão toma.
 
-% 0 1 0 02c1d38ba1f4f3bc10a1cce6b6ed3801
+% 9 1 0 1697c9e2ae6ea4f9089e1a04a5af56c9
 
-@ 0 3 0 16622c8c1dc7ef9b0117131951c406cf
+@ 10 3 0 13ee075480a4923000618ae66aa1ca17
 +     entry .substitute   o padrão: substituir silenciosamente
 +     entry #substitutes   se os caracteres não codificáveis são substituídos sem que `#unmappable` seja chamado
 +     entry #unmappable   chamado com cada caractere que não pode ser codificado, e a codificação

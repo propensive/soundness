@@ -1,47 +1,34 @@
 jiku 2 release
 
-@ 0 1 0 186e3b3d3a79d08e1a42fb799fbb897f
-+ row  `frequency`  `Rrule.Frequency`  none  `Secondly`, `Minutely`, `Hourly`, `Daily`, `Weekly`, `Monthly` or `Yearly`
+% 0 1 0 06d006fbc8b3aaec0a57038ac6108e1b
 
-@ 0 1 0 13115428c0588fc2167c60d5dd9cbb19
-+ Out.println(dates(Rrule(2024-Jan-15, Rrule.Frequency.Monthly, count = 4).occurrences))
+% 0 1 0 11602445c6d9f26d13e85bfb67d5d822
 
-@ 0 2 0 0eee7ddcbd87eba113ed7b1c42baeae4
-+ Out.println(dates(Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byDay = List(WeekdayOrdinal(Mon, 3)), count = 2).occurrences))
-+ Out.println(dates(Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byDay = List(WeekdayOrdinal(Fri, -1)), count = 2).occurrences))
+% 0 2 0 048f64f1a553fd011789ec5987177d2c
 
-@ 0 1 0 091253814e42575a1cce73a9ea336ac1
-+ Out.println(dates(Rrule(2024-Jan-1, Rrule.Frequency.Yearly, byMonth = List(Nov),
+% 0 1 0 0ac1e04f073776b60f027ce89eb43e53
 
-@ 0 1 0 16b92328655fa4ad108c33df9d0800b1
-+ Out.println(dates(Rrule(2024-Jan-1, Rrule.Frequency.Weekly, interval = 2, count = 3).occurrences))
+% 0 1 0 1c04ba4b729a15981a22f6c4a879b6f2
 
-@ 0 1 0 1bafb80fa9f4c5191f09f62860c6ba89
-+ Out.println(dates(Rrule(2024-Jan-1, Rrule.Frequency.Weekly, byDay = List(WeekdayOrdinal(Mon),
+% 0 1 0 18430c9fa82740740522d43d155554d9
 
-@ 0 1 0 1d08d2c3ff2564971659cb069216dbd5
-+ Out.println(dates(Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byDay = List(WeekdayOrdinal(Mon),
+% 0 1 0 04b0f130cfc6ee620b0db1a4d45b5b15
 
-@ 0 1 0 06e0ed91831a6acb02ff42985c41d815
-+ val shifts = Rrule(Timestamp(2024-Jan-1, Clockface(0, 0, 0)), Rrule.Frequency.Daily,
+% 0 1 0 152e5e5dab655d310dcbca56c2423ad4
 
-@ 0 1 0 0c4711813e9a305d0406f7297ccd60e3
-+ Out.println(Rrule(2024-Jan-1, Rrule.Frequency.Monthly, interval = 2, count = 10,
+% 0 1 0 0e5613b28ee3877b150dfd080de781d7
 
-@ 0 1 0 1899497867a2ec0a0de1491fbd73026d
-+ val weekly = Rrule(2024-Jan-1, Rrule.Frequency.Weekly, count = 4)
+% 0 1 0 165b8aae43bea5c11381a1aaf2de0aad
 
 @ 1 0 0 095eb669bfc8ca50123212d0144f482b
 +   import languages.en
 
-@ 0 1 0 0f0ae6922e39a63b13fc9c1bac1a7066
-+   Rrule(2024-Jan-1, Rrule.Frequency.Yearly, byMonth = List(Nov),
+% 0 1 0 144d251fd7e65bc702143bb8961baa9c
 
 @ 1 0 0 1f8b308c6cb4738311c301e80d78cb4a
 +   import languages.fr
 
-@ 0 1 0 10b3a3f91b9d14060c19927bb956beff
-+   Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byDay = List(WeekdayOrdinal(Mon, 3))).show
+% 0 1 0 073c06c79e0fd6710215864f99656440
 
 @ 1 0 0 1110cb7626b1e1270bc6c811075867e6
 +   import languages.en

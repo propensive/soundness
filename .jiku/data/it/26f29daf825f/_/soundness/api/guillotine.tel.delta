@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 11 0 18ec833964d24aaf16febae730604a08
++   entry .showable   rende un pid come `↯` seguito dal suo numero
++   entry .encodable   codifica un pid nel testo, come `↯1234`
++   entry .inspectable   la resa di debug, lo stesso `↯1234`
++   entry .decodable   legge un pid da un numero decimale nel testo, altrimenti solleva `Number.Error`
++       `t"42".as[Pid]` è `Pid(42L)`; il testo viene analizzato come `Long`, e un valore malformato
++       solleva `Number.Error(text, Long, Unparseable)` tramite una `Tactic[Number.Error]`.
++   entry .sshAgentPid   la variabile d'ambiente `SSH_AGENT_PID`, letta come `Pid`
++       Una `Environment.Variable["sshAgentPid", Pid]` di ambience, quindi `Environment.sshAgentPid` (con un
++       `Environment` nell'ambito) è il pid dell'agente SSH in esecuzione; solleva `Number.Error` se
++       la variabile non è un numero. Richiede una `Tactic[Number.Error]`.
++   entry .Error   sollevato quando nessun processo con un dato pid è in esecuzione

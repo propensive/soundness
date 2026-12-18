@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 3 0 123b7f83a4740d001fbced37cbe1e699
++ Une fonctionnalité qui contribue au `<head>` prend sa valeur sous forme de paramètre de trait,
++ et n'ajoute rien au corps. Ces fonctionnalités sont imbriquées dans `Archetype` :
++ `Archetype.StandardMetadata` fournit ce que veut presque toute page, et les autres ajoutent
++ chacune un élément de plus :
+
+@ 0 10 0 070477ab17fd9ea21b9a5ca9e9b72806
++ column  Fonctionnalité
++ column  Ajoute à l'en-tête
++ row  `Archetype.StandardMetadata(description)`  une description et une zone d'affichage adaptative
++ row  `Archetype.Description(text)`  `<meta name="description">`
++ row  `Archetype.Viewport`  `<meta name="viewport">`, à partir de `viewport`
++ row  `Archetype.Author(name)`  `<meta name="author">`
++ row  `Archetype.Keywords(keywords*)`  `<meta name="keywords">`, les mots-clés séparés par des virgules
++ row  `Archetype.Favicon(href)`  `<link rel="icon">`
++ row  `Archetype.Canonical(href)`  `<link rel="canonical">`
++ row  `Archetype.ThemeColor(color)`  `<meta name="theme-color">`
+
+% 0 4 0 0c3bf76b2dac46bc1bf5ae92b6bb4890

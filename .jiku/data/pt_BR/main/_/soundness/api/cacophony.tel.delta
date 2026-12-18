@@ -31,32 +31,32 @@ jiku 2 language
 +         linha mantida por exatamente um bloco, `feed.open[Pcm across Stereo](Read,
 +         Pcm.Flag.Rate(48000))` empresta em vez disso um `Pcm.PcmInput` (veja `Pcm`).
 
-@ 0 1 0 039fde52161d3eaa03b7edf092b4e7cc
+@ 2 1 0 1a54c7e83d5ebb8411d4078af3a9224f
 +   entry .ChannelLayout   um layout de canais carregado no tipo: quantos canais, conhecido estaticamente
 
-% 1 1 0 06b54fa3fc444bfa1679d59e90c6ec98
+% 3 1 0 137e22b02d7066e60e07c3906fed7255
 
-@ 0 4 0 14e89d48e503183e1fbe49fff61f4186
+@ 4 4 0 1bfa5841396849ba101616c0472ac85a
 +         A classe de tipos por trás de `Audio across layout`, `Recording across layout` e `Pcm
 +         across layout`: `Monaural` tem um canal, `Stereo` dois, e `Surround[n]` o literal `n`. Um
 +         feed grava em um layout — `feed.record[Stereo](…)` — de modo que o número de canais do que
 +         ele produz está no tipo, e não é um número a ser verificado.
 
-% 2 2 0 0dc13db31dba4bf017e938facba1ecd5
+% 9 2 0 0d8c452440cf044909d5ee3dd7b83148
 
-% 0 1 0 06f70633885f487f09bae8a5e960c7e8
+% 12 1 0 013ea8033cc30e821661262289be2512
 
-% 0 1 0 16faf74c6abfc02411e25b0e3484cb0e
+% 13 1 0 1e98a11a96788abd158652e367220e69
 
-% 0 1 0 1f707f418008e3e7033cabdddf0939d5
+% 14 1 0 16c2e895ab19a5b41a1e0f73e38fb231
 
-% 1 1 0 132422b060fa3850093cfff51f14fb30
+% 15 1 0 182aa41ce0aac08809832bc69c35b130
 
-% 0 1 0 1eb15c2b0b634700126376a9752e72d5
+% 16 1 0 114aba7bd1960934168b9c0cc126c5a0
 
-% 0 1 0 1a43ba628aac089e0eacf0c5b415dcd0
+% 17 1 0 09181154c0e4c1b507b30457175a39cb
 
-@ 0 1 0 02c86c687a98c643042149b1b024aabe
+@ 18 1 0 05741e3895a276701b48422b5fc97f20
 +     entry #channels   o número de canais no layout
 
 @ 0 3 0 1ee347a5264f0c5807ec01a366825794

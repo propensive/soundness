@@ -1,0 +1,45 @@
+jiku 2 language
+
+@ 0 4 0 04705832867b87da09ea4dba772a9c69
++   detail
++       `type Chain[+element] = proscenium.Chain[element]` et `val Chain = proscenium.Chain` : la
++       séquence paresseuse propre à Proscenium, relayée sous forme d'alias et de `val` stable pour
++       les mêmes raisons que `List`. Ses `keep` et `skip` paresseux résident dans son compagnon, et
++       les `keep` et `skip` propres au package parapluie sont conçus de sorte qu'un receveur
++       `Chain` les atteigne malgré tout.
+
+@ 0 5 0 078ba13f4d1280251c3fe821d5a33133
++   detail
++       Une extension inline sur `xenophile.Wasm.Handle`, uniquement dans le composant `wasm` de
++       xenophile. Elle se développe en `Wasm.Invoke.dispose`, qui émet l'import
++       `[resource-drop]` du Component Model pour la ressource ; comme `invoke`, elle est
++       simplement `inline`, de sorte que l'import se matérialise au site d'appel lié en Wasm, en
++       aval. Un programme devrait libérer chaque poignée qu'il obtient une fois qu'il en a fini
++       avec elle, généralement dans un `finally`.
+
+@ 0 3 0 1a83a3b06abe8f6e0452c33c921340e7
++   detail
++       Un objet qui relaie `parasite.supervisors.globalSupervisor`, le `Supervisor.Platform` sous
++       forme de given `Supervisor`, pour le code qui a besoin directement d'un superviseur plutôt
++       que d'un `Threading`.
+
+@ 0 6 0 0e7510393446417712c46938ca89cab8
++     detail
++         Une `Tactic.Throw[Hazard]^{}` pure qui délègue à `contingency.strategies.throwUnsafely` ;
++         par contravariance, elle satisfait donc toutes les `Tactic[error]` à la fois. C'est un
++         given délégant plutôt qu'un redirecteur d'export : un redirecteur est une méthode, et le
++         nom, dans le package parapluie, d'un given valeur aboutirait dans l'ensemble de captures
++         de chaque instance `^{tactic}` invoquée par son intermédiaire, où une méthode n'est pas
++         une référence de capture légale. Convient aux scripts et à la couche la plus externe d'un
++         programme ; une bibliothèque devrait plutôt indiquer ce qu'elle lève.
+
+@ 0 8 0 12d2edd250f6371b1290340291dbb63d
++   detail
++       Le package de choix `httpServers` du package parapluie : le serveur qui répond à
++       `tcp"8080".serve[Http]` se choisit en important l'un de ces givens par son nom. Les quatre
++       sont déclarés ici sous forme de redirecteurs écrits à la main vers
++       `scintillate.httpServers`, car un redirecteur d'export synthétisé perd les types raffinés
++       annotés de captures des givens. Chacun est typé `scintillate.httpServers.HttpdFor[port]`
++       pour un port 80, 443, 8080 ou 8000, capture la `Tactic[Httpd.Error]` et le `Monitor` qui lui
++       sont donnés, et requiert un `Probate`, un `Httpd.Event is Loggable` et une
++       `Httpd.ErrorPage` dans la portée.

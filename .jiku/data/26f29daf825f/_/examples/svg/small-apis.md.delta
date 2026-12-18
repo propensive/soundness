@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 3 1 0 0f4251c074b39b32103f8d3e99c55ed2
++       import Svg.{Circle, Group, Rectangle}
+
+@ 3 1 0 0c2d88e4a487dca70ae31173d9902f44
++       import Svg.{Circle, Group, Rectangle}
+
+@ 3 1 0 14eaa8a9015f72f2142ca2c59fb28731
++       import Svg.{Circle, Group, Rectangle}

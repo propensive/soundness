@@ -1,6 +1,6 @@
 jiku 2 release
 
-@ 2 0 0 0960c596329e4eb20a0b442aaa85c43a
+@ 3 0 0 19f5251a2671572f1b2f98d08599bcf9
 +       import languages.{de, en, fr}
 +
 
@@ -16,6 +16,8 @@ jiku 2 release
 +
 +       val german: Text = welcome(using Locale(de))
 + frame
+
+@ 0 9 0 0fa5e1afb3a290891e9627983b4f7883
 
 @ 2 0 0 0dd4efe38ffea1370ce7e9a046174fe6
 +       import languages.{en, fr}

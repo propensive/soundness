@@ -1,0 +1,57 @@
+jiku 2 language
+
+@ 0 7 0 105f25321f2e1fbf1e8fc8cf06ad6054
++ column  Verbindung
++ column  Protokoll
++ row  Klartext, zu einem `SocketServer`, die mit der HTTP/2-Preface beginnt  HTTP/2
++ row  jeder andere Klartext, zu einem `SocketServer`  HTTP/1.1
++ row  TLS, mit Aushandlung von `h2`  HTTP/2
++ row  TLS, mit Aushandlung von `http/1.1` oder nichts  HTTP/1.1
++ row  Klartext-h2c mit Vorwissen, über einen `Http2.Endpoint`  HTTP/2
+
+@ 0 10 0 1f7c5d2a8d802a4c0810bd8b02282719
++ Auf dem Standard-[Frontend](#front-ends) wird jeder Stream, den ein Client eröffnet, auf einem
++ eigenen virtuellen Thread behandelt, sodass die Requests, die sich eine Verbindung teilen,
++ nebenläufig laufen. Die Engine implementiert Flusskontrolle, Trailer und
++ [HPACK](https://datatracker.ietf.org/doc/html/rfc7541): Sie dekodiert alles, was ein Client senden
++ darf, und kodiert ihre eigenen Header aus der statischen Tabelle, was keinen Zustand erfordert.
++ Sie toleriert die Frame-Typen, auf die sie nicht reagiert, etwa `PRIORITY`, `PUSH_PROMISE` und
++ Erweiterungen, und lässt die Verbindung nicht fehlschlagen. Ein fehlerhaft geformter Request wird
++ durch Zurücksetzen seines Streams beantwortet, und ein Handler, der fehlschlägt, mit der
++ Fehlerseite.
++ [Streams](streams.md#tuning-backpressure) beschreibt, wie ihre Flusskontrolle Backpressure ausübt.
+
+@ 0 5 0 08d664369d7e32850cd442ee02a9158b
++ Klartext-h2c mit Vorwissen ist die Variante, die zwischen Diensten verwendet wird. Ein
++ `SocketServer` ohne TLS erkennt es an der Preface, mit der ein HTTP/2-Client seine Verbindung
++ eröffnet, und bedient es auf demselben Port wie HTTP/1.1. Es wird außerdem über einen
++ `Http2.Endpoint` gesprochen, der auch ein Transportmittel für den [HTTP-Client](http-client.md)
++ ist und die darauf aufbauende Unterstützung für [gRPC](rpc.md) trägt.
+
+@ 0 2 0 14dde13095d3b4e70aa33253ed9538fa
++ Verbindungen werden von einem von zwei Frontends bedient, gleich welches Protokoll sie sprechen,
++ und mit TLS oder ohne. Die Wahl trifft ein `Frontend`-Given, das im Geltungsbereich ist, wenn
++ `handle` aufgerufen wird:
+
+@ 0 5 0 184234c1891c7ea216e38bb10502bd5a
++ HTTP/2 gewinnt mehr. Auf dem reaktiven Frontend werden die Streams einer Verbindung inline
++ bedient, einer nach dem anderen, während die Frames gelesen werden, die sie tragen, und die
++ Responses auf alles, was ein Lesevorgang gebracht hat, werden zusammen geschrieben: über TLS in so
++ wenigen Records, wie nötig sind, um sie zu fassen. Auch der TLS-Handshake und seine Records sind
++ Arbeit des Selector-Threads. Für einen Stream wird nichts eingeplant, während das Standard-Frontend
++ für jeden einen virtuellen Thread startet.
+
+@ 0 8 0 11ec227fc463a85e1781974fce4d5c9d
++ Der Preis ist sein Vertrag. Ein Handler, der blockiert, blockiert jede Verbindung dieser Schleife.
++ Das reaktive Frontend eignet sich daher für Handler, die ihre Response aus dem berechnen, was sie
++ bereits haben, oder die an andere Aufgaben übergeben und aus dem Speicher antworten. Requests, die
++ die Schleife nicht inline bedienen kann, werden an einen virtuellen Thread übergeben und über den
++ Standardweg bedient: Chunked- oder übergroße Bodies, `Expect: 100-continue` und
++ Protokoll-Upgrades. Ein WebSocket-Handler funktioniert daher unter beiden Frontends. Ein
++ HTTP/2-Request, dessen Body größer als 64 KiB ist oder keine deklarierte Länge hat, wird ebenso
++ auf einem eigenen virtuellen Thread behandelt, der den Body liest, während er eintrifft; die
++ übrigen Streams seiner Verbindung bleiben auf der Schleife.
+
+@ 0 2 0 04a553bde7f87789052378f5fa269817
++ `handleSession` wird immer vom Standard-Frontend bedient, da der Zustand einer Sitzung zum Thread
++ ihrer Verbindung gehört.

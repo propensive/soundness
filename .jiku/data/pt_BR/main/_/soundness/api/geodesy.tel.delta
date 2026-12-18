@@ -30,7 +30,7 @@ jiku 2 language
 +         verificada, de modo que uma latitude além de ±90° dá uma posição sem sentido, e não um
 +         erro.
 
-@ 0 4 0 1fe4b01ea98072fd1807b46f859b90c9
+@ 1 4 0 0abc2c09c0640fe11a2c7a73346c1c8d
 +     entry .microdegrees   uma localização a partir de uma latitude e uma longitude em milionésimos de grau
 +         Uma forma compacta para tabelas de coordenadas: `Location.microdegrees(51500000, -130000)`
 +         é 51,5° N, 0,13° W. Tem nome próprio e não é uma sobrecarga de `apply`, de modo que

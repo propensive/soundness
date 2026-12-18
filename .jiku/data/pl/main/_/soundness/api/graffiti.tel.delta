@@ -13,62 +13,62 @@ jiku 2 language
 
 % 0 1 0 0381a0669c1fa5cc19e74a6eb14cece3
 
-@ 0 4 0 0dafd9cb1b57b2eb0ed3d30b62d760aa
+@ 2 4 0 02f8be7fe31722ae0030a7cdb82c26de
 +   entry .StandardMetadata   metadane, których potrzebuje niemal każda strona: opis i responsywny viewport
 +       `Archetype.StandardMetadata(description)` rozszerza `Archetype.Viewport` i dodaje `<meta name="description">`
 +       ze swojego parametru, więc strona wmiesza jeden trait zamiast podłączać każdy element.
 +       W razie potrzeby dodaje się obok niego `Archetype.Keywords`, `Archetype.Author`, `Archetype.Favicon`, `Archetype.Canonical` i
 +       `Archetype.ThemeColor`.
 
-% 2 2 0 1e91190b2919e0d113101bd4f8d50313
+% 7 2 0 112f81f999c59d6b12429ad8aa99209a
 
-% 4 1 0 1b69aac3d1e6418205e0307272ecedbb
+% 9 1 0 1a22ba9549dd47bd17d17d9af072dfb6
 
-% 0 1 0 1305a4f310dacee716b212ecdd8c816f
+% 11 1 0 068d4ae253455edf13026dec35ed0296
 
-% 0 3 0 06eab23cbd21b32a107f9f3a7db87485
+% 12 3 0 1136bae33c11e53c11da79c12f43a44f
 
-% 0 1 0 0375cb5870301b1e1072deae7fcc9c7f
+% 15 1 0 1741ae37c6e1f64c1b8bd24db2b652fe
 
-% 1 1 0 00e7d5c5ab6a366c07e55a3abfffbbd2
+% 16 1 0 05449bef4f8052c9191cc4704019c07e
 
-% 0 1 0 00c29b4c29abbca50bbfb00c4955e600
+% 18 1 0 1cfe915adc9be5881b4bf84a76eaff93
 
-% 1 1 0 0cee1406320ecb981ca376c58f1a203e
+% 19 1 0 11ea21396a894197120c5509cfcd3b8f
 
-@ 0 3 0 0b5bdc23401d8baf1e731658a2464222
+@ 21 3 0 1758ffa7bb9c80a31efc3554c53655bb
 +   entry .Favicon   dodaje do nagłówka dokumentu `<link rel="icon">`
 +       `Archetype.Favicon(href)` przyjmuje adres ikony jako `Text` – ścieżkę taką jak `t"/icon.png"` równie
 +       chętnie jak URL – przez given `urlText`.
 
-@ 0 2 0 0609d39b492f29bd1c9ba9cf52f32bfc
+@ 25 2 0 1208181d391e0fad1e9e2aa8acb50e86
 +   entry .ThemeColor   dodaje do nagłówka dokumentu `<meta name="theme-color">`
 +       `Archetype.ThemeColor(color)` przyjmuje kolor jako tekst koloru CSS, na przykład `t"#336699"`.
 
-@ 0 1 0 1bb4ef24158b7a9108f76620212a9426
+@ 28 1 0 03a374c72c85de86131705269c49b071
 +   entry .Viewport   dodaje do nagłówka dokumentu responsywny `<meta name="viewport">`
 
-% 0 1 0 0eb601d2d8703d0a0cbc3f0c257d69cf
+% 29 1 0 185573b4fc601a600750bcb8eeec4391
 
-@ 0 3 0 0b3882040c2ae8540fdabda933af6bc1
+@ 30 3 0 07a32cd65c7ef3da0f711bca9ab409c9
 +         Dyrektywą jest `#viewport`, `width=device-width, initial-scale=1`, chyba że zostanie
 +         nadpisana. `Archetype.StandardMetadata` rozszerza ten trait.
 +     entry #viewport   dyrektywa viewportu, domyślnie `width=device-width, initial-scale=1`
 
-@ 0 2 0 0111ed7c805ce21c1db9a61329f8efb3
+@ 34 2 0 1dd50830644e423410c68264b6bf357c
 +   entry .Canonical   dodaje do nagłówka dokumentu `<link rel="canonical">`
 +       `Archetype.Canonical(href)` przyjmuje adres kanoniczny jako `Text`, przez given `urlText`.
 
-@ 0 2 0 1dcdda475db2e8aa01a2efcaf8f6c32f
+@ 37 2 0 18bd6707752accc71321cea0c9d83ee3
 +   entry .Keywords   dodaje do nagłówka dokumentu `<meta name="keywords">`, z parametrów traitu
 +       `Archetype.Keywords(words*)` łączy słowa przez `, ` jako zawartość elementu.
 
-@ 0 3 0 1e6e52cf9a4c882817a71b7ce53696e6
+@ 40 3 0 0c4a4c32f93c057b1059fd9eed1502a6
 +   entry .Description   dodaje do nagłówka dokumentu `<meta name="description">`
 +       `Archetype.Description(text)` wnosi element opisu i nic do treści strony. `Archetype.StandardMetadata`
 +       dostarcza to samo wraz z viewportem.
 
-@ 0 2 0 162064b017fc5906160e3b4383bdddac
+@ 44 2 0 1a2d6d871add34e904252bd8d09eec74
 +   entry .Author   dodaje do nagłówka dokumentu `<meta name="author">`
 +       `Archetype.Author(name)` wnosi element autora i nic do treści strony.
 

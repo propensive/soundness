@@ -1,0 +1,84 @@
+jiku 2 language
+
+@ 0 8 0 0e994b42f446c46f1a8068b93e9c5420
++         一个 `Parse.Format.Position`，它的 `Span` 处于偏移量模式（即表达式中的字符索引，因为 XPath 没有行），且长度为零，因为解析器是在一个点上而不是在一个范围上发现错误的。
++         `xp"…"` 插值器把它映射回源文件中的一个插入符位置。
++     entry .at   位于某个字符偏移量处的位置，作为零长度的跨度
++     entry #span   跨度，处于偏移量模式，长度为零
++     entry #describe   作为文本的位置：`character 7`，或 `an unknown position`
++   entry .Axis   XPath 1.0 的十三个轴，每个都有自己的关键字
+
+@ 0 11 0 185747d842867e6c1c3aa34f2306a0c6
++         `UnexpectedCharacter`、`UnterminatedLiteral`、`UnknownAxis`（不是十三个轴之一）、`ExpectedNodeTest`、`ExpectedExpression`、`ExpectedCloseParen`、`ExpectedCloseBracket`、`UnexpectedEnd` 和 `UnexpectedToken`。
++         每一个都是带有 `describe` 消息的 `Parse.Format.Issue`；位置是解析器发现它时所在的 `XPath.Position`。
++     entry #describe   作为消息的问题，例如 _the string literal is not terminated_
++   entry #expression   表达式树；未给出时为一个空的绝对路径 `/`
++   entry #scope   绑定路径的名称测试所用前缀的 `Xml.Scope`
++       默认为 `Xml.Scope.xml`，它只绑定保留的 `xml` 前缀。
++       带前缀的名称测试在其前缀于此绑定时按解析后的名称匹配，否则按原始标注匹配。
++   entry #in   同一个路径，其前缀被重新绑定到另一个作用域
+
+@ 0 32 0 1f358677f7efaaf30f335e4bbb4b91db
++         基于冻结交错数组的不透明类型，导出到
++         `xylophone` 包，那里的页面有完整的说明。
++     entry .empty   没有属性
++     entry .traversable   按文档顺序排列的键值对，因此 `attributes.to[List]` 无需转换
++     entry .inspectable   将属性渲染为 `xml{id="x", class="y"}`
++     entry .indexable   `Applicable` given：以 `Optional` 表示的 `attributes.at(key)`，以及 `contains`
++     entry .apply   `Attributes(pairs*)` 由键值对构建；`attributes(key)` 是一个值，缺失时抛出异常
++         构造器保持键值对的顺序。
++         对于不存在的键，查找会抛出 `NoSuchElementException`；`fetch` 或 `at` 则给出 `Unset`。
++     entry .from   由 `Map[Text, Text]` 构建，按映射的迭代顺序
++     entry .countable   `Countable` given：`attributes.size` 是属性的数量，`attributes.nil` 表示是否没有属性
++     entry .fetch   键对应的值，或 `Unset`
++         分阶段解析器的 `@attribute` 步骤所用的查找：
++         不绕经 `Applicable` 的 `at`。
++     entry .declaresNamespace   是否有任何属性是 `xmlns` 或 `xmlns:prefix` 声明
++     entry .contains   某个键是否存在
++     entry .keys   键，按文档顺序
++     entry .values   值，按文档顺序
++     entry .iterator   `(key, value)` 对，按文档顺序
++     entry .toMap   作为 `Map[Text, Text]` 的属性，它仍按文档顺序迭代
++     entry .eachPair   按顺序对每个 `(key, value)` 对执行一个操作
++         命名为 `eachPair` 而非 `each`：否则通用的单参数
++         `each` 会在解析中胜出，并拒绝双参数的 lambda。
++     entry .map   按顺序将每个 `(key, value)` 对映射为一个值
++     entry .removed   去掉某个键后的属性；若该键不存在，则为同一个值
++     entry .-   `attributes - key`，与 `removed` 相同
++     entry .--   去掉多个键中每一个后的属性
++     entry .updated   将某个键设为某个值后的属性，若存在则就地修改，否则追加
++     entry .++   与另一个 `Attributes` 或 `Map` 合并后的属性，右侧优先
++         左侧的键保持其位置，两侧都有的键取右侧的值，
++         右侧的新键按其顺序跟在后面。
++   entry .Scope   在某个元素处生效的命名空间绑定；参见 `xylophone.Scope`
+
+@ 0 23 0 05a0dac6f5c8be981249903ae6398dbd
++         基于冻结交错数组的不透明类型，导出到 `xylophone`
++         包并重新导出为 `Xml.Scope`，那里的页面有完整的说明。
++     entry .xmlNamespace   `http://www.w3.org/XML/1998/namespace`，保留前缀 `xml` 的 URI
++     entry .xmlnsNamespace   `http://www.w3.org/2000/xmlns/`，`xmlns` 前缀的 URI
++     entry .empty   完全没有绑定，连 `xml` 也没有
++     entry .xml   只有保留前缀 `xml`：除非给出其他作用域，否则文档在此作用域中解析
++     entry .default   给定的作用域 `xml`，通过伴生对象位于隐式作用域中
++     entry .inspectable   将作用域渲染为 `xmlns{"" ="urn:d", p="urn:p"}`
++     entry .apply   `Scope(pairs*)` 由前缀–URI 对构建；`Scope[prefixes]` 由 `Namespace` given 构建
++         `Xml.Scope(t"svg" -> t"http://www.w3.org/2000/svg")`
++         按顺序绑定这些对，空文本作为默认命名空间的前缀。
++         类型层面的形式以前缀组成的元组类型为参数，在保留的 `xml`
++         绑定之上，通过各前缀对应的 `Namespace` given 绑定每一个。
++     entry .countable   `Countable` given：`scope.size` 是绑定的数量，`scope.nil` 表示是否没有绑定
++     entry .resolve   绑定到某个前缀的 URI，默认命名空间为 `Unset`；未绑定或已取消声明时为 `Unset`
++     entry .binds   某个前缀是否有绑定，取消声明的绑定也算在内
++     entry .prefixOf   某个 URI 最近绑定的前缀，若没有前缀绑定它则为 `Unset`
++         结果是双重可选的：`Optional(Unset)` 表示该 URI
++         是默认命名空间，`Unset` 表示没有前缀绑定到它。
++         序列化器用它来写出某个命名空间中的名称。
++     entry .bind   追加一个绑定后的作用域，遮蔽该前缀先前的任何绑定
++     entry .++   追加了另一个作用域绑定的本作用域，因此另一个的绑定会遮蔽本作用域的绑定
++     entry .bindings   按顺序排列的绑定，作为 `(prefix, uri)` 对，默认命名空间为 `Unset`
+
+@ 0 4 0 0400eac90bba528517f0210667e4bb3e
++       两个 `Xml.Element` 无论其属性以什么顺序写出都相等；
++       迭代（`keys`、`values`、`iterator`、`eachPair`、`to[List]`）
++       按文档顺序进行。`Attributes` 检视为
++       `xml{id="x", class="y"}`，即属性在开始标签中呈现的样子。

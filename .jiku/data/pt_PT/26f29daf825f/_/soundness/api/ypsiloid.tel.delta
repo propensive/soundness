@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 1223e5822db86e52166ee5b22dfaeff7
++         Um laço de caminho quente para descodificadores de coleções, sem iterador e sem boxing do índice.
+
+@ 0 2 0 00d380947f995a7b08c9612aceaaaa7b
++           O `Parse.Format.Position` de uma análise de YAML, carregado por cada `Parse.Error` e
++           devolvido por `locate`. `line` e `column` começam em 1, como um editor os mostra;

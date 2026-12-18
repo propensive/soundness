@@ -1,0 +1,49 @@
+jiku 2 release
+
+@ 0 1 0 173357b9f1610963165d4d960c31aa01
++     `Websocket`, `webSocket` and `Websocket.Sessional` are exported to the `soundness` umbrella.
+
+@ 0 1 0 171cccb58fe39f9c099ef8294cb58ea9
++         `Stream.Source[Data]`, re-lent each time the chain is forced): data frames are accumulated
+
+@ 0 1 0 0ca61226e24684501b6469c496d9a286
++         val spring: Stream.Source[Data] = new Stream.Source[Data]:
+
+@ 2 0 0 0b4f6671c2d632db0ae8cd24d25f77f1
++   entry .Sessional   lends a connected `Websocket.Connection` to a scope: `url.session { connection ?=> … }`
++     detail
++         The `Sessional` instance for `Websocket.Url`, behind the given `wsSessional`. `#session`
++         connects through `wsClient`, lends the `Websocket.Connection` — handshake done, pump
++         running — to the lambda, and closes it with a `1000` close frame when the lambda ends,
++         whether it returns or throws. The connection is a fresh capability, so neither it nor
++         a stream borrowed from it can leave the block. For state-machine consumption
++         `url.react` and `url.exchange` are the natural forms; a session serves an interaction
++         which does not fit a per-message handler.
++
++         ```scala fuel
++         typecheck
++         ##
++         import soundness.*
++         import perihelion.{wsClient, wsSessional}
++         import internetAccess.online
++         import logging.silentLogging
++         import strategies.throwUnsafely
++         import threads.virtualThreads
++         import probates.awaitProbate
++
++         def main(): Unit = supervise:
++           t"ws://localhost:8080/".as[Websocket.Url].session: connection ?=>
++             connection.send(t"hello".in[Data].stream)
++         ```
++
++         It needs the `wsClient` given (as a capturing parameter), a `Monitor` and a
++         `Tactic[Socket.Error]` for the connection's failure.
++     refer perihelion.wsSessional
++     refer perihelion.wsClient
++     entry #session   connects to the URL, lends the connection to the lambda and closes it afterwards
++     entry #Result   the lent handle: a fresh `Websocket.Connection^`
++     entry #Self   the subject: `Websocket.Url`
++
+
+@ 0 35 0 1b70f3961201a32813a5b997b92e82af
++ entry .wsSessional   the `Websocket.Sessional` given: imported by name, `import perihelion.wsSessional`

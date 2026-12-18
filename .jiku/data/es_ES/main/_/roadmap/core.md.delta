@@ -8,10 +8,10 @@ jiku 2 language
 + El tema está completo cuando las bibliotecas estándar quedan fuera de la vista en todas las demás
 + partes: en las signaturas, en las trazas de pila y en los valores impresos.
 
-@ 0 1 0 045df122d10e74481bd1ec326d652aa2
+@ 2 1 0 044b9610eb2bfe271e7cc722334f28e7
 + ## Colecciones propias de la plataforma
 
-@ 0 6 0 03eb8a22875073670c81387e39761d42
+@ 4 6 0 1fe06a91a03e5c45016aa528ccb32873
 + Soundness no depende de ninguna colección de las bibliotecas estándar de Java o de Scala, salvo
 + en una frontera. Una frontera es un lugar donde se entrega un valor a código que no es de
 + Soundness, o donde se recibe de él: una API del JDK o del compilador, una biblioteca de terceros,
@@ -19,10 +19,10 @@ jiku 2 language
 + encontrarse por su nombre, y en ningún otro sitio una biblioteca guarda, construye o devuelve una
 + colección estándar, ni en sus signaturas ni en su almacenamiento de trabajo.
 
-@ 0 1 0 09cd0aada03c929e1541c3a0ffa87810
+@ 11 1 0 093461fba4b162980dc6ea38875553dc
 + De ahí se siguen tres condiciones, y cada una es un compromiso de este tema.
 
-@ 0 16 0 19aaacf261e5bd9417ee25052b4b1a05
+@ 13 16 0 14be1be11865f5bd0977c8213916c428
 + - **Todo uso está cubierto.** Una biblioteca que necesita una estructura que la plataforma no
 +   tiene no puede usar más que una estándar, así que la plataforma proporciona todos los tipos que
 +   necesitan sus bibliotecas: listas enlazadas y perezosas, secuencias indexadas, búferes
@@ -46,7 +46,7 @@ jiku 2 language
 + que permitía que el código antiguo siguiera compilando durante la transición se ha vaciado y
 + borrado.
 
-@ 0 7 0 1dd4d9f77239c60e16e4b46574c38297
+@ 2 7 0 16ed688b8f35b6241cc46d19e410739c
 + La lista enlazada, la lista perezosa, el mapa, el conjunto y el mapa ordenado por inserción son
 + estructuras propias de la plataforma, y también lo son el mapa, el conjunto y el mapa ordenado
 + mutables a partir de los que se congela cada uno de los tres últimos. Un mapa construido en un
@@ -55,7 +55,7 @@ jiku 2 language
 + mutable puede compartirse entre hilos en una celda que lo presta bajo un bloqueo. La secuencia
 + indexada es la última de las colecciones de la plataforma que por debajo es una estándar.
 
-@ 0 5 0 17181bfaa265042e12f180b0715d9b8a
+@ 10 5 0 141da82ce2284ff6043658ec42d47ba5
 + Dentro de las bibliotecas, las colecciones estándar siguen siendo habituales como almacenamiento
 + de trabajo. Unos doscientos ficheros fuente importan directamente una colección de Scala, unos
 + ciento cincuenta usan un búfer ampliable de las bibliotecas de Scala o de Java, unos cincuenta
@@ -71,14 +71,14 @@ jiku 2 language
 + mapa y el conjunto ordenados (`core-1`), y después la cola, la cola de doble extremo, el conjunto
 + de bits y las tablas indexadas por identidad o mantenidas de forma débil (`core-8`).
 
-@ 0 5 0 011e58c64f337a8208e9d7ba5cf83b13
+@ 2 5 0 11c52cc23faac41c06a5dcde05a223a1
 + El código concurrente va a continuación (`core-9`). La celda que presta un mapa o un conjunto
 + mutable a un hilo cada vez pasa a ser una sola celda para cualquier colección exclusiva, y un
 + canal lleva valores entre tareas donde hoy lo hace una cola bloqueante. Con eso, a las colecciones
 + concurrentes de las bibliotecas estándar no les queda nada que hacer, y una tabla sin bloqueos
 + propia de la plataforma solo se escribe donde un benchmark muestre que el bloqueo es el límite.
 
-@ 0 5 0 147d4922b959d3130cca10d5c37eb678
+@ 8 5 0 0df4d9057d14d5531427f7fef15af52e
 + Cada sustitución se mide a medida que se hace (`core-10`): cada colección tiene un benchmark
 + frente a la colección estándar que sustituye, que se conserva con cada commit, y ninguna es más
 + lenta. Con las estructuras en su sitio y medidas, se eliminan los usos que quedan (`core-3`),

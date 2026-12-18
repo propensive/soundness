@@ -1,27 +1,6 @@
 jiku 2 release
 
-@ 0 1 0 0d76c2500fd125940475ce46f58f45d1
-+     val heading: Foreign of "Element" from Browser = document.createElement(t"h1")
-
-@ 0 2 0 1821461cb171d2fd12edb2a0f6153dbc
-+     Javascript.serialize(heading.remove().expr)
-+     // t"document.createElement('h1').remove()"
-
-@ 0 2 0 1e8c74c3196d346d12b1826050ee07a8
-+     Button(onclick = heading.remove()).show
-+     // <button onclick="document.createElement('h1').remove()"></button>
-
-@ 0 3 0 1cacc92b310343631b6449de39c94458
-+     foreign interfaces; querencia supplies the `Browser` ecosystem, the browser's own
-+     definitions (the WebIDL of the DOM, HTML, Fetch, URL and Service Workers specifications,
-+     bundled as `/querencia/web.idl` on the classpath), the conversions of Scala values to
-+     WebIDL types, the globals and the JavaScript renderer. Every given lives in the
-
-@ 0 2 0 0c8606ed7aac08f609eb79db9a0e1c6b
-+     Everything is exported to the `soundness` umbrella, where `document`, `window`, `worker`
-+     and `promise` are exported as top-level names.
-
-@ 2 0 0 065b7dd5f428d91b08bc5505849c215f
+@ 2 0 0 1c15cbabe0cda81408b7f9254d31308d
 +     A whole script is written as a quoted block of Scala, which `Javascript.script` compiles
 +     with Scala.js while the code around it is compiled. In it a navigation is code which runs
 +     where it is written, a Scala function is a callback, `promise` and `await()` wait for the
@@ -34,20 +13,14 @@ jiku 2 release
 +     served by one method.
 +
 
+@ 0 11 0 002b22bd3b44c47f05b5c4cae61fca44
+
 @ 1 0 0 03765ca51188275c0434dd784d55bdc8
 + refer querencia.Pwa
 
-@ 0 1 0 1a6282155574875f060e9a4c13466b60
-+       `Browser` is a xenophile `Ecosystem` whose grammar is the `WebIdl.Dialect`, and whose
+@ 0 1 0 15f084ea97f499ee0cb6da6c1cb32ab5
 
-@ 0 1 0 0c7a0e4a114a39de08c600cafabee35a
-+       interface definitions are the browser's, read from the bundled `/querencia/web.idl`. A
-
-@ 0 2 0 04a2a1327b5a654f17414e3812467c3c
-+       val first: Foreign of Optional["Node"] from Browser = document.querySelectorAll(t".btn")(0)
-+       window.document.createElement(t"p").remove()
-
-@ 2 0 0 1a25f9ed7b3e13491bdff05c8e31a8ee
+@ 3 0 0 19b8f94e3277304802b66e59f107f841
 +       A result which WebIDL declares nullable, such as that of `getElementById`, has the
 +       topic `Optional["Element"]`. It has no members of `Element` until `or`, `let` or `lay`
 +       says what is done when it is absent.
@@ -58,43 +31,13 @@ jiku 2 release
 +       object which has the type's static members: `Browser.URL.canParse(t"/lear")`.
 +
 
-@ 0 3 0 11cd0d956235694108c3a78aa06aa270
-+       WebIDL types of the same width, `Int` as a `long` and `Double` as a `double`, `Boolean`,
-+       `Text` as a string, a `List` as a `sequence`, and an `Optional` as a nullable type, with
-+       `Unset` crossing as `null`. A value with a `Constructible in Browser` instance is passed
-+       as the foreign value made of it.
-
-@ 0 1 0 038cae7c4042851a01160904cdb7f80d
-+   entry #Grammar   the ecosystem's grammar: xenophile's `WebIdl.Dialect`
-
-@ 0 1 0 00728bc2a8dd9780030ebb5fcbffe204
-+   entry .worker   a service worker's global, a foreign `ServiceWorkerGlobalScope`
-+       Rendering as the JavaScript identifier `self`. It is found only in a quote compiled
-+       with `Javascript.worker`, as `document` and `window` are found only in one compiled for
-+       a page: WebIDL says where each interface is exposed, and a mention of a global in a
-+       script for another place is a compile error. It is exported to the `soundness` package
-+       as a top-level name.
-+   entry .promise   a promise of the value of a block, in which other promises may be waited for
-+       JavaScript's `async` function, called at once: the block runs as far as the first
-+       promise it waits for with `await()`, and the result is a foreign `Promise` of its last
-+       value. `await()` may be written in the block, but not in a function written in it. It
-+       is exported to the `soundness` package as a top-level name.
-+
-+       ```scala
-+       promise:
-+         val response = window.fetch(t"/hamlet").await()
-+         val words: Text = response.text().await().call()
-+         window.alert(words)
-+       ```
-+   entry .applyDynamic   `Browser.Event(t"exit")`: a new foreign value, made by its type's constructor
-+       The arguments are checked against the constructor the type declares, as a method's are.
-+       A type which is not defined, or which declares no constructor, is a compile error.
-+   entry .selectDynamic   `Browser.URL`: the object of a type's name, which has its static members
-+   entry .interface   the browser's WebIDL definitions, read from `/querencia/web.idl` on the classpath
+@ 0 9 0 078a360b15709fc81b20ff838cc21dcf
 
 @ 1 0 0 0811bb809957c6e71c293e9a8a189866
 +   entry .int   passes an `Int` as the WebIDL type `s32` (`long`)
 +   entry .double   passes a `Double` as the WebIDL type `f64` (`double`)
+
+@ 0 2 0 12cc55be7d9b868a026dcc123b0c2675
 
 @ 1 0 0 07c223aa23cc143b0c21fd6ad1432c85
 +   entry .url   passes an address as the browser's `URL`, made of its text
@@ -103,13 +46,7 @@ jiku 2 release
 +       the address is passed as `new URL('…')`; where it wants a string, as the browser's own
 +       methods do, it is passed as its text.
 
-@ 0 1 0 0b01d0f04992a72b00c41fb54c84cb9f
-+ entry .Javascript   a JavaScript program: rendered from a DOM expression, or compiled from quoted Scala
-
-@ 0 1 0 0b091329288f40361c4a213f74308132
-+       A `Javascript` value is a script, as its `source` text and the `kind` which says how it
-+       is loaded. Its companion is the renderer behind querencia's event handlers, and the
-+       compiler of quoted Scala to whole scripts.
+@ 0 5 0 15de40414591152e01868df08e7541d7
 
 @ 1 0 0 078b2e8a491939e00522306181faed2e
 +   entry .script   compiles a quoted block of Scala to a classic script, at compiletime
@@ -144,17 +81,7 @@ jiku 2 release
 +       With `streamable`, it lets an HTTP server respond with a script directly.
 +   entry .streamable   streams a script's source as text
 
-@ 0 1 0 1ec0a68cf9dc50b40c9e6d4373157330
-+       `target(arguments)`, an `Index` as `target[index]`, a `Construct` as
-+       `new Name(arguments)`, a `Record` as an object literal, and a `Literal` as JavaScript:
-
-@ 0 1 0 11c61961048d6f3d179660d2a31ff32e
-+       numbers verbatim. What is done with a value which may be absent renders as a test for
-+       `null`: `or` as `??`, `present` as `!= null`.
-
-@ 0 2 0 093cd3265e3070d7093056930efbbccb
-+       Javascript.serialize(document.querySelectorAll(t".btn")(0).present.expr)
-+       // t"(document.querySelectorAll('.btn')[0] != null)"
+@ 0 31 0 113dd09d755f396404f5ebdecc24b011
 
 @ 2 0 0 12445222178d1c500d9f1a56cdf1f798
 +
@@ -225,3 +152,5 @@ jiku 2 release
 +           case t"/" => Http.Response(Http.Ok)(page)
 +           case _    => Http.Response(Http.NotFound)(t"No such page")
 +       ```
+
+@ 0 68 0 0f254eef6b67f64a04805f08db119e48

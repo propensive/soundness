@@ -29,7 +29,7 @@ jiku 2 language
 +         si controlla l'intervallo, quindi una latitudine oltre ±90° dà una posizione priva di
 +         senso anziché un errore.
 
-@ 0 4 0 1fe4b01ea98072fd1807b46f859b90c9
+@ 1 4 0 0abc2c09c0640fe11a2c7a73346c1c8d
 +     entry .microdegrees   una posizione da una latitudine e una longitudine in milionesimi di grado
 +         Una forma compatta per tabelle di coordinate: `Location.microdegrees(51500000, -130000)`
 +         è 51,5° N, 0,13° O. È nominata, e non è un overload di `apply`, così che

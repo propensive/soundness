@@ -1,82 +1,6 @@
 jiku 2 release
 
-@ 0 1 0 174aad4331ae31a61f4f2fbd39dea1f0
-+     back as values (`Git.Commit`, `Git.Delta`, `Git.Head`, `Git.Merge.Outcome`) rather than as text to
-
-@ 0 2 0 17ac9fc40e778629141f4bc1a9658e95
-+     - `octogenarian.core` — the model (`Git` and everything nested in it, `Git.Delta`,
-+       `Git.Hunk`, `Git.Patch`, `Git.Remote`, `Git.Reflog.Entry`, `Notes` and `NoteRef`), the `Git.Repo` and
-
-@ 0 1 0 0d4ae720e749ca6e0e94b1c81247ff9b
-+ refer octogenarian.Git.Commit
-
-@ 0 1 0 0f6d58b8716105ff16549442ed8ca3d5
-+   refer octogenarian.Git.Commit
-
-@ 0 1 0 14dbe78f047cf4280eaa124fed13e19f
-+         A `Git.Identity` with a `Git.Timestamp`, as `Git.Commit#author`, `Git.Commit#committer` and
-
-@ 0 1 0 1ae02df18a062b421d6209fa554df524
-+         `Merge` merges `FETCH_HEAD` as `Git.FastForward.Auto` would; `FastForwardOnly` refuses
-
-@ 0 1 0 165e722ca9f311f8189aab384b219e6c
-+     entry #readTree   brings the index (and, for `Hard`, the working files) into line with HEAD, as a `Git.Reset.Mode` says
-
-@ 0 1 0 198c6be2f25c4ba01a46ba7025bb1f06
-+       entry .log   the commits reachable from a revision, newest first, as a `Stale[List[Git.Commit]]`
-
-@ 0 1 0 1bce2b3fc96ad9d50db854853bb58ea6
-+       entry .reflog   the local history of where a ref has pointed, newest first, as a `Stale[List[Git.Reflog.Entry]]`
-
-@ 0 1 0 19025cdc617ffd501465348074e9dd5f
-+       entry .commitAt   the commit with a hash, as a `Git.Commit`; raises `NoSuchObject` for any other object
-
-@ 0 1 0 0c7cda07d01d07f0113cab231a3ab9f3
-+       entry .reset   moves HEAD to a revision under a `Git.Reset.Mode`, conditional on a reading of HEAD
-
-@ 0 1 0 03cbdc1c900e01271817455c0b99c24c
-+           `merge(revision, head, ff, message, sign)`: `Git.FastForward.Auto` fast-forwards when it
-
-@ 0 6 0 08660fd1b7313d20031d865e3dc093d5
-
-@ 2 8 0 19ac930280e79ca9080229c4e71eecd4
-+   entry .FastForward   whether a merge may, must or must not fast-forward: `Auto`, `Only` or `Never`
-+       The policy `merge` takes, so that whether a merge commit is created is stated rather than
-+       inherited from configuration. `Auto` fast-forwards when it can; `Only` refuses anything
-+       else, raising `NotFastForward`; `Never` always makes a merge commit.
-
-@ 11 1 0 0a0fcf02c66baba003ccf346fca01f3b
-+   entry .Reflog   a ref's log of moves, as read by `reflog()`
-+     entry .Entry   one line of a reflog: where a ref pointed, when, and why it moved
-+       detail
-+           What `reflog()` lists, newest first: the hash the ref held after the move, the selector
-+           (`HEAD@{0}`), the time of the move in seconds since the epoch, and the message the
-+           operation recorded (`commit: Add notes`, `branch: Created from …`, `reset: moving to
-+           main`).
-+       entry #hash   the hash the ref held after the move
-+       entry #selector   the entry's selector, `HEAD@{0}`
-+       entry #timestamp   when the ref moved, in seconds since the epoch
-+       entry #message   why it moved, as the operation recorded it
-
-@ 0 12 0 177a5aa7f7d4374101e8798275cdafa9
-+   entry .Reset   the namespace of `reset`'s modes
-+     entry .Mode   what `reset` moves besides HEAD: `Soft`, `Mixed`, `Hard`, `Merge` or `Keep`
-+       detail
-+           `Soft` moves HEAD alone, leaving the index and working files as they are; `Mixed` resets
-+           the index too; `Hard` resets the working files as well, discarding local changes;
-+           `Merge` and `Keep` are git's variants which refuse to discard uncommitted changes.
-+           `#flag` is the command-line spelling.
-+       entry #flag   the flag git knows the mode by: `--soft`, `--mixed`, `--hard`, `--merge`, `--keep`
-
-@ 0 4 0 0052efc7c3fe702e07383ce3738a5c53
-+   entry .Commit   a commit as stored: its hash, tree, parents, author, committer, signature and message
-+     detail
-+         What `log()` lists and `commitAt(hash)` reads: the commit's own hash, the tree it
-+         snapshots, its parents (none for a root commit, two for a merge), who wrote it and who
-+         committed it (each a `Git.Signature`, with a timestamp), the armored signature block if
-+         it carries a `gpgsig` header, and its message without the trailing newline git appends.
-
-@ 2 0 0 012a530094272e3d13cf2563048becae
+@ 2 0 0 0105e2bd331ffb85061f4d53b0654544
 +         ```scala
 +         import soundness.*
 +         import gitBackends.commandlineGit
@@ -102,10 +26,4 @@ jiku 2 release
 +     entry #message   the message, without the trailing newline git stores
 +
 
-@ 0 19 0 15ba66f49f57f731160e883431cc14a3
-
-@ 0 1 0 1244cf92940b1d4818e7a47450649837
-+   entry #readTree   resets the index, and for `Git.Reset.Mode.Hard` the working files, to `HEAD`
-
-@ 0 1 0 1e2c3471c42692f50dc5ba56db412603
-+       Honors the `Git.FastForward` policy, writes conflict markers from a diff3 merge of the two
+@ 0 24 0 14f7d7fadd60915e151a07e1d67835a5

@@ -1,0 +1,175 @@
+jiku 2 language
+
+@ 0 7 0 131dda5f5e6fc0b80e255d9209d44c60
++     detail
++         Un `Long` opaque : la position absolue dans le flux à laquelle `Cursor#mark` a été
++         appelée. Les marques survivent au compactage, puisque ce sont des positions dans le flux
++         et non des indices dans le tampon, mais une marque ne peut être prise qu'à l'intérieur de
++         `Cursor#hold`, qui garde sa région en tampon. Deux marques délimitent un `grab`, un
++         `clone` ou un `slice`, et `cue` revient à l'une d'elles. `Mark.Initial` est la position
++         zéro. Les marques se comparent par leur position. `Mark` est aussi exporté au niveau du
++         package, sous le nom `zephyrine.Mark`.
+
+@ 0 3 0 09d73e0615bfcc330da768756bfc1b7a
++     entry .unsafeAt
++       info
++           une marque à une position absolue dans le flux, qu'aucun appel à `mark` n'a donnée
++       detail
++           Prend `using Unsafe` : une position calculée à partir d'une marque ne se trouve dans la
++           région retenue que sur la parole de son appelant.
+
+@ 0 7 0 13da1128e8098148199943e85bae163e
++     detail
++         Un jeton sans état : `Cursor#mark` prend un `using Cursor.Held`, que seuls `Cursor#hold`
++         (et `.lookahead`) fournissent, si bien qu'une marque ne peut être prise que là où le
++         compactage ne peut pas abandonner la région marquée. Une seule instance sert à
++         tous les holds, et elle n'est pas publique.
++   entry .unsafeHeld
++     info
++         le jeton `Cursor.Held` sans hold, pour un analyseur qui garde son propre hold ouvert
++     detail
++         Prend `using Unsafe`. Un analyseur qui ouvre un seul hold et qui marque, revient aux
++         marques et extrait depuis ses propres méthodes ne peut pas passer le jeton à chacune en
++         paramètre ; quiconque appelle cette méthode garantit qu'un hold est ouvert sur le curseur
++         avec lequel le jeton est utilisé.
+
+@ 0 4 0 1372c0b88850a2ca122d116f822d1d78
++   entry #skip
++     info
++         consomme un certain nombre des éléments que `lend` vient de montrer, en gardant la ligne
++         et la colonne justes
++     detail
++         Jamais plus que ce que `lend` a montré, et jamais de rechargement ; elle peut donc
++         consommer le dernier élément d'un message sur un flux vivant. C'est la façon sûre de
++         prendre ce dont un parcours de la région prêtée s'est occupé.
+
+@ 0 6 0 1ead5bda9eae810f1ab948f737db94b9
++     detail
++         Exige un `Cursor.Held`, que seuls `#hold` et `.lookahead` fournissent. La marque est
++         estampillée de ce jeton, sous la forme `Cursor.Mark in held.type`, et `#cue`, `#grab`,
++         `#slice`, `#clone` et `#offset` n'acceptent qu'une marque du hold qu'ils reçoivent : une
++         marque conservée d'un hold est une erreur de type dans un autre. Quand la lineation est
++         active, la ligne et la colonne sont enregistrées à côté de la marque, dans des tableaux
++         parallèles non boxés, afin que `#cue` puisse les restaurer.
++   entry #offset
++     info
++         la ligne et la colonne enregistrées au moment où une marque a été prise, lues à l'intérieur
++         d'un hold
+
+@ 0 3 0 16030d81373de63615bdd135fc17f134
++     detail
++         La marque doit être une marque du hold courant, ce que dit son type, puisque seule une
++         région retenue est garantie d'être encore en tampon. Une méthode à laquelle on passe une
++         marque prend le jeton avant elle :
++         `def rewind(using held: Cursor.Held)(mark: Cursor.Mark in held.type)`.
+
+@ 0 2 0 025300221112ae0604c0b3dcca0e4293
++     detail
++         La lambda ne doit pas retenir la référence au stockage, que le compactage peut invalider
++         après l'appel. Exige un `Cursor.Held`, comme `#grab`.
+
+@ 0 1 0 165b8c1120e025cc11a4709862b033e9
++         Exige un `Cursor.Held`, comme `#grab`.
+
+@ 0 6 0 189400afd5586a28143f4b76caa3da94
++   detail
++       Un `Int` opaque, exporté depuis `internal` : un octet non signé (`0..255`), le code d'un caractère, ou la
++       sentinelle `Datum.End` (`-1`) pour un curseur épuisé — le seul datum qui ne puisse pas être dérivé d'un
++       octet ou d'un caractère. Il est distinct d'un `Int` brut afin que l'arithmétique ou la confusion entre
++       octet et caractère ne puissent pas se produire silencieusement ; c'est un sous-type d'`Int` : la
++       comparaison avec un `Byte` ou un `Char` est donc celle des entiers, et se compile en un seul `int == int`.
+
+@ 0 6 0 06775a759307618d173ce22d67fbf5c2
++   detail
++       `Json is Positionable by JsonPointer to Json.Ast.Position`, par exemple : `Operand` est le
++       type de chemin, `Result` la `Parse.Format.Position` concrète. Les extensions uniformes `locate`
++       et `locateKey` passent par elle, si bien que chaque format sensible au suivi expose la
++       recherche de position de la même manière. Une valeur analysée sans
++       `parsing.trackPositions` dans la portée ne porte aucune position, et toute recherche donne
++       `Unset`.
+
+@ 0 3 0 0a2ea04a9e5ed8bb162a85b082f40b26
++   entry #Result   le type de position vers lequel se résout le format, une `Parse.Format.Position`
++   entry #locate   la position du nœud qu'adresse un chemin, ou `Unset`
++   entry #locateKey   la position de la clé qui correspond au dernier segment du chemin, ou `Unset`
+
+@ 0 1 0 0e315ac86f4f7fe81c7d349422349973
++   entry .Format   le nom d'un format analysé et les types de position et de problème que portent ses erreurs d'analyse
+
+% 1 1 0 12fcfec835a9df48119f54c056c89ec6
+
+@ 0 3 0 1e492b79e9131cc817c41ca34a61f406
++         Chaque objet de format (le `Json` de jacinta, le `Tel` de stratiform, …) est un `Parse.Format`,
++         qui nomme ses types `Position` (où dans le code source) et `Issue` (ce qui n'allait pas)
++         afin que `Parse.Error` puisse signaler
++         `the JSON was not valid at line 3, column 7 because …` de façon uniforme.
+
+% 0 1 0 052eb116e7e9eb700bee67bba0d6c0fa
+
+@ 0 1 0 1ecaf006a4218fc517c4095324bc80f8
++     entry .Position   où dans le code source une erreur a été trouvée
+
+% 1 1 0 1a010fafe5a79f5c1b6b46211d5e93da
+
+@ 0 12 0 0cf82bf3318e96ba14d080ffd2dab285
++           `describe` rend la position ; `offset` et `length`, tous deux `Unset` par défaut, donnent
++           une plage de caractères ; et `span` est le `Span` uniforme qu'expose l'API publique des
++           erreurs, construit à partir de la position et de la longueur sauf si un implémenteur qui
++           suit les lignes le redéfinit.
++       entry #describe   la position, rendue sous forme de texte
++       entry #offset   la position en caractères, si elle est connue
++       entry #length   la longueur de la plage concernée, si elle est connue
++       entry #span   la position sous forme de `Span`
++     entry .Issue   ce qui n'allait pas dans l'entrée
++       entry #describe   le problème, sous forme de message
++     entry #name   le nom du format, tel qu'il apparaît dans un message d'erreur
++     entry #Position   le type de position du format
++     entry #Issue   le type de problème du format
+
+@ 0 5 0 0fc28968586426000405d484d0788174
++   detail
++       Nommée d'après l'état des données plutôt que d'après ce qui la lève : le pull d'un `Stream.Source`
++       et les `Streamable`, `Writable` et `Sink` de turbulence la signalent tous, elle se trouve
++       donc avec `Stream` et `Stream.Source`. turbulence la réexporte, si bien que `Truncation` se résout
++       aussi bien via `import soundness.*` que via `import turbulence.*`.
+
+@ 0 1 0 1e41e63f1f5da1b2110f380520d96945
++   entry .Source   une source de flux rematérialisable : chaque pull crée un nouvel endpoint exclusif sur le même contenu
+
+% 1 1 0 1f6f023275ff45b50e028f625cc7a3ae
+
+@ 0 8 0 0a5ecbddc485e548023b88ed438f314c
++         Un `Stream` se lit une seule fois ; un `Stream.Source[medium]` peut être tiré un nombre
++         quelconque de fois, chaque `apply()` donnant un nouveau flux sur le même contenu. C'est un
++         trait plutôt qu'un type fonction, car une lambda ne peut pas créer une nouvelle capacité à
++         portée comme résultat, alors que le résultat d'une méthode est réajusté à chaque site
++         d'appel ; et comme `apply` prend une `Tactic[Truncation.Error]` (le pull est l'endroit où
++         une source coupée trop tôt est signalée), une lambda ne s'y convertit pas.
++         `Stream.Source(expression)` crée une source qui évalue à nouveau l'expression à chaque
++         `apply()` ; donnez l'argument de type, comme `Stream.Source[Data](…)`, là où le type
++         attendu ne suffit pas à le fixer. Une classe anonyme convient aussi.
+
+% 2 1 0 109876e9a5404c00061a75d3d8a7d74b
+
+% 3 1 0 0d1655580824a46c1748ea7e9c7633f0
+
+% 4 1 0 0b08014efb2469c808296e31217f6f63
+
+% 0 1 0 05163ffe2d75ef6516d44825e935aaec
+
+% 0 1 0 1b1d71d63ed431761c1ef04ec38c40f7
+
+% 1 1 0 0c7bb8203f27cdb71d7e34b3713428af
+
+@ 0 2 0 0901233f44361c160bcf551b7f99bd9e
++     entry .apply   `Stream.Source(expression)` : une source dont chaque tirage évalue l'expression pour obtenir un nouveau flux
++     entry #apply   un nouveau flux sur le contenu, levant `Truncation.Error` s'il est coupé trop tôt
+
+@ 0 4 0 068dacff5ca3a778158290949fde6cac
++   entry .spanning
++     info
++         prête une région sur la totalité d'un tableau d'un type primitif qui peut être lu
++     detail
++         Pour un consommateur qui détient un tableau, et non un flux ou un curseur, comme le fait
++         une boucle SIMD sur des `Data` ou sur un tableau de nombres. Rien du tableau n'est
++         conservé une fois que la lambda a retourné.

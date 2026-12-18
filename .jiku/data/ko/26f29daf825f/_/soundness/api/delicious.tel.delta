@@ -1,0 +1,107 @@
+jiku 2 language
+
+% 1 1 0 1fd4e29740a6581e1cc3a4047f3c615e
+
+@ 0 9 0 1783d888d4ef82d20077da757dee58fe
++     - `delicious.core`: `Markup`, `SemanticMessage`, `Placeholder`, `Placeholder.Kind`,
++       `Rendition`. 텍스트 외에는 아무것에도 의존하지 않는 순수 파싱이며, 모든 플랫폼에서
++       쓸 수 있습니다.
++     - `delicious.scala`: `Reifier`와 `render` 확장으로, TASTy를 언피클하기 위해 Scala
++       컴파일러를 내장하므로 JVM 전용입니다.
++     - `delicious.ansi`: harlequin의 구문 강조로 메시지를 렌더링하는 `teletype` 확장이며, JVM
++       전용입니다.
++     - `delicious.compiler`: Scala 3.9와 3.10 스트림 사이에서 달라지는 컴파일러 내부 생성자
++       하나를 감싸는 `Shim`이며, 직접 사용하기 위한 것이 아닙니다.
+
+% 0 1 0 040f3a239ea175d9021499bfdf9d68c3
+
+% 0 1 0 18594cac9c88e14b0fbe9f04fde23331
+
+@ 0 19 0 154c849d664811f513ae63a2abda3102
++   entry .Prefix   자리표시자 센티널의 예약된 접두사, `⟨scala-diag:`
++       우연히 이것으로 시작하는 진짜 문자열 리터럴 타입은 컴파일러가 `esc:` 형태로
++       이스케이프하며, `escaped`가 이를 다시 읽어 냅니다.
++   entry .text   자리표시자 번호에 대한 센티널 텍스트: `⟨scala-diag:N⟩`
++   entry .reference   텍스트가 센티널 참조라면 자리표시자 번호
++       이스케이프된 리터럴을 포함해 그 밖의 텍스트에는 `Unset`입니다.
++   entry .escaped   텍스트가 이스케이프된 진짜 문자열 리터럴이라면 원래 리터럴
++       `⟨scala-diag:esc:…⟩`는 `…`를 돌려줍니다.
++   entry .decode   `|`로 구분된 여섯 필드로 만든 자리표시자, 또는 `Unset`
++       필드는 번호, 종류, 이름, 인자 개수, 정의된 곳(비어 있을 수 있음), 출력된 텍스트이며,
++       각각 `|`를 담게 될 경우 퍼센트 인코딩됩니다. 숫자가 아닌 번호, 또는 너무 적거나 많은
++       필드는 `Unset`을 주며, 알 수 없는 종류는 `Placeholder.Kind.Other`로 보존됩니다.
++   entry #id   센티널이 참조하는 자리표시자의 번호
++   entry #kind   대체된 것: 지역 타입이나 텀, 오류, 타입 변수, 또는 스콜렘
++   entry #name   대체된 것의 이름
++   entry #arity   대체된 것의 타입 매개변수 개수
++   entry #definedAt   컴파일러가 기록한 대로의 정의된 곳, 또는 `Unset`
++   entry #printed   컴파일러가 그것에 대해 출력한 텍스트, 렌더링할 때 그 자리에 쓰임
+
+@ 0 3 0 080cb1e49d7c118a0e445511de2c583e
++   entry .Kind   자리표시자가 대체한 것의 종류
++     detail
++         `Placeholder.Kind(text)`는 전송 이름에서 종류를 읽습니다:
+
+@ 0 12 0 0631e5f58ba7336616d88439dacf0e90
++         ```tabular
++         column  케이스
++         column  전송 이름
++         column  대체된 것
++         row  `LocalType`  `local-type`  컴파일 단위에 지역적인 타입 정의
++         row  `LocalTerm`  `local-term`  컴파일 단위에 지역적인 텀 정의
++         row  `Error`  `error`  오류 타입
++         row  `Typevar`  `typevar`  인스턴스화되지 않은 타입 변수
++         row  `Skolem`  `skolem`  스콜렘
++         row  `Other(kind)`  그 밖의 모든 것  이 라이브러리가 모르는 종류, 컴파일러의 텍스트를 보존함
++         ```
++     entry .apply   전송 이름으로부터 만든 종류, 알 수 없는 이름은 `Other`로 보존함
+
+% 0 1 0 0ebb1a1174b102f219fdf694eb81b501
+
+@ 0 3 0 033ff23eb15f81fe118ad37fd409ce24
++       리파이어는 메시지마다 만들 것이 아니라 보관해 둘 값입니다. 그 컨텍스트는 클래스패스의
++       심볼 테이블을 한 번 로드합니다. `render`와 `teletype`은 이것을 하나 받으며, `#imports`는
++       렌더링이 축약할 때 기준으로 삼는 `Syntax.Imports`를 만듭니다. `delicious.scala`에 있습니다.
+
+% 0 2 0 01467ec9db84937c036f980621d92cfb
+
+@ 0 10 0 034d83c47f6019c118539171123e9940
++   entry #imports   이 클래스패스에 대해 렌더링하기 위한 `Syntax.Imports`, `export`를 해석한 것
++       `reifier.imports(designators, direct)`는 리파이어의 컨텍스트 아래에서의
++       `Syntax.Imports.resolve`입니다. 와일드카드 스코프가 `designators`이고 직접 임포트된 이름이
++       `direct`인 `Syntax.Imports`이며, `designators` 각각에 선언된 모든 `export` 별칭의 대상(타입과
++       컴패니언)으로 확장됩니다. 와일드카드로 임포트한 프렐류드를 통해 닿는 타입(`import
++       soundness.*` 아래의 `jacinta.Json`)이 사용자가 쓸 법한 대로 말단 이름 `Json`으로
++       렌더링되는 것은 이 덕분이며, 손으로 만든 `Syntax.Imports`는 그것을 한정된 이름으로
++       렌더링합니다. export를 선언하지 않거나 해석할 수 없는 스코프는 아무것도 추가하지 않으며
++       예외를 던지지 않습니다. 두 집합 모두 `Syntax.Imports` 자체가 담는 대로 표준 라이브러리의
++       `scala.collection.immutable.Set[Syntax.Designator]`입니다.
+
+% 0 3 0 1333f330ad51e11c0b4aab8ce02059b4
+
+@ 0 8 0 0c53a056c52b50391ac05e74d172a0be
++ entry .render   모든 타입을 stenography로 다시 렌더링한 텍스트로서의 의미 메시지
++     `delicious.scala`에 있는 `SemanticMessage`의 확장입니다.
++     `message.render(reifier)(using Syntax.Imports)`는 메시지의 노드들을 이어 붙이는데, 각
++     `Markup.Typed` 노드는 `reifier.syntax(node)`의 `Syntax#text`로 렌더링하고(스코프에 있는
++     `Syntax.Imports`에 따라 축약되므로, `List[Int]`는 `scala.*`를 임포트한 경우 `List[Int]`로,
++     `Syntax.Imports.empty` 아래에서는 `scala.collection.immutable.List[scala.Int]`로 읽힙니다), 그 밖의
++     모든 노드는 보이는 텍스트로 렌더링합니다. 실체화할 수 없는 타입은 컴파일러가 출력한
++     텍스트로 대체되므로, 결과가 `SemanticMessage#plain`보다 나빠지는 일은 결코 없습니다.
+
+% 0 1 0 19aca85d9069c66d0e3fd18c7a0ef55e
+
+% 0 1 0 0352cae5b6e968b11237b360ea570d5b
+
+@ 0 10 0 0883a4a87972fac81cac8e446b89ce11
++ entry .teletype   코드와 타입을 구문 강조한, 스타일 있는 터미널 텍스트로서의 의미 메시지
++     `delicious.ansi`에 있는 `SemanticMessage`의 확장으로, `delicious.teletype(message)(reifier)`로
++     호출합니다. `teletype`이 escapade의 `Teletypeable` 렌더링인 우산 패키지로는 내보내지지
++     않습니다. 스코프에 `Syntax.Imports`, `ScalaSyntaxPalette`, `Highlight`가 필요합니다(토큰화된
++     `Highlight.default`는 임포트 없이 찾아집니다). 각 `Markup.Code` 노드는 harlequin이 Scala
++     텀으로 강조하고, 각 `Markup.Typed` 노드는 `Reifier`를 통해 실체화되어 `Syntax.Imports`에 맞춰
++     렌더링된 뒤 타입 위치에서 강조됩니다. 실체화할 수 없는 타입은 대신 컴파일러가 출력한
++     텍스트에서 강조됩니다. 컴파일러 자신이 텍스트에 넣은 ANSI 스타일은 먼저 제거되므로, 강조는
++     처음부터 새로 이루어집니다.
+
+% 1 1 0 0bd0d87dd714da6113726634e3a3e6b9

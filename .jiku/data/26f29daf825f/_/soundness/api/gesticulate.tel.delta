@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 16892e6ebad2c6df11ad5010ab32ac14
++         header, all of its `#headers` by name, and its `#body`, a `Stream.Source[Data]` lent from the
+
+@ 0 1 0 1d1bab41c6d2bcb20b0149a8ad663bf9
++         A `Stream.Source[Data]`: `body()` gives the `Stream[Data] over Credit` from wherever the

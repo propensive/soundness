@@ -31,7 +31,7 @@ jiku 2 language
 +       `Select(target, member, owner)` 是成员选择，记录它从中选择的外来类型 `owner`，需要该类型布局的后端（C 求值器）会使用它，而自描述的后端会忽略它。
 +       `Apply(target, arguments)` 是函数应用；`Index(target, index)` 是对数组类型值的索引访问；`Literal(value)` 是原样携带的 Scala 操作数，由 `.converter` 创建。
 
-@ 0 3 0 00f4b00505f39e341d769fcdd35f97ec
+@ 1 3 0 0dce5867e9f6374905d02e06a2c8d297
 +       `Construct(name, arguments)` 是所指名的外来类型的新值，
 +       `Record(names, values)` 是由具名值组成的字典。
 +       对可能缺失的值所做的处理是一个 owner 为 `Optional` 的 `Select`。
@@ -44,7 +44,7 @@ jiku 2 language
 +   entry .recall   一个被持有的外来值，具有产生它的导航的外来类型
 +   entry .Type   方言所报告的外来类型：具名类型、联合或泛型应用
 
-@ 0 25 0 1dc00415b1df710a177e8850fc8149c1
+@ 1 25 0 061d5755681e20b21daa589b7d8ffc68
 +   entry #updateDynamic   `foreign.member = value`：对外来值的属性赋值
 +       导航在被调用时才执行，赋值则不同，它立即执行。
 +       该成员必须是定义未设为只读的属性，
@@ -101,44 +101,44 @@ jiku 2 language
 +   entry #static   资源成员是否不接收接收者：WIT 的 `static` 函数或 `constructor`
 +       `constructor` 导入为 `[constructor]resource`，其他静态成员导入为 `[static]resource.name`。
 
-@ 0 3 0 155a1fd4fc3a09bc173813f080b43306
+@ 1 3 0 05c2b3ba09346b4514aad7cce639345c
 +   entry #writable   字段是否可以赋值：不是 `readonly` 的 WebIDL 属性
 +   entry #optional   末尾有多少个参数可以省略
 +   entry #alternatives   重载成员的其他签名
 
-@ 0 1 0 0aacf57a4bda61ea184ddeaa2c1dbe86
+@ 2 1 0 19b51f0801d036160b6aeb4afb23fd3f
 + entry .Constructible   记录外来值由 Scala 值经其类型的构造器构造而来
 
-% 1 1 0 1504c3cc0b632e04093e99086b716639
+% 3 1 0 154431217f9b479f0bdf47ff39032156
 
-@ 0 5 0 02d7e7001046ba8d0d146cd13e9bdf70
+@ 4 5 0 0d1799e9ea9dcd151fda34d7beab2481
 +       `Cue is Constructible in Browser of "Event" by Text` 说明，
 +       `Cue` 作为一个新的 `Event` 交给浏览器，它由一个 `Text` 构造。
 +       在形参需要该外来类型的地方，值以这一构造传递，
 +       该构造依据定义所声明的构造器进行检查。
 +       而在形参需要的是操作数本身的类型的地方，值以其操作数传递。
 
-% 2 1 0 0d5c0090fc4ddcc2170bdddbf2c78603
+% 10 1 0 09c6a36f6e49a9480f1c2de9819f32a9
 
-% 3 1 0 0455d4ee55da2a42039218cf6ce00a86
+% 11 1 0 0d01a27e0848a6480c580d137933c025
 
-% 0 1 0 0f44b125dfff97020c4167d04503d532
+% 13 1 0 1ae075579f91d699181feb34c76f53c4
 
-% 0 1 0 1417a84c7be727b81f5c231702651f1d
+% 15 1 0 106beb1efd53ee19150265434fe586d6
 
-% 0 1 0 1ad86e331aef86aa0dd83c9c8ba7bfbd
+% 17 1 0 1ce9d60063e3646e0a2647332f2af594
 
-% 0 1 0 0c1730e50ab68331032b05b6cde6e4cd
+% 18 1 0 0bf78f7e092b2f5d114981ab20fa8c9a
 
-% 1 1 0 037f37c3254cc70a16f206419ca76e07
+% 19 1 0 0c5e975e72fe58d31a910ad55ede0ae0
 
-@ 0 2 0 10796aef47301e2707f69a598dfdc13d
+@ 21 2 0 1e2a7026dcfdba0807197c1884810385
 +       拥有符合该形参的 `Interoperable` 实例的值会直接传递，
 +       只有在不符合时才进行构造。
 
-% 1 1 0 0635dedf619958031418842487bbcb2d
+% 23 1 0 1abd9d35107e6e1411fa07237e518910
 
-@ 0 3 0 1612f5455cfb526503d6fff8c540ae8e
+@ 24 3 0 0691a75f85cc003e1b007dfc4607ca5f
 +   entry .apply   `Constructible(_.name)`：由给出值的操作数的函数创建的实例
 +   entry #Self   该实例所针对的 Scala 类型
 +   entry #operand   构造外来值所用的东西
@@ -149,7 +149,7 @@ jiku 2 language
 +       每个后端一个：`PanamaInvoke`（JVM Panama 下行调用）、`NativeInvoke`（Scala Native `dlsym`/`CFuncPtr` 调用）、`Wasm.Invoke`（组件模型导入）、`Js.Invoke`（Scala.js 动态调用）和 `Kotlin.Invoke`（直接 JVM 调用）。
 +       `Ecosystem` 在它的 `Emission` 中指明为它服务的那些物化器，`call` 加载构建放在类路径上的那一个。
 
-@ 0 18 0 05c5dbdc84b3fdf11598678b39ea3598
+@ 1 18 0 0e5d4866147b19931159bc4dc418bdf2
 +   entry .update   `Foreign#updateDynamic` 背后的宏
 +   entry .narrowed   `Foreign#narrow` 背后的宏
 +   entry .presence   `Foreign#present` 和 `Foreign#absent` 背后的宏

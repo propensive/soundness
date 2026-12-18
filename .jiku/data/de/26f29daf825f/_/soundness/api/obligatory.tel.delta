@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 8 0 02ef0bc855e58cb70920dc9d099b467d
++     - `obligatory.core` — die Framing-Typklasse `Framable`, die Erweiterung `frames`, die
++       Framer `CarriageReturn`, `Linefeed`, `CrLf`, `ContentLength` und `LengthPrefix`,
++       `Framing.Error`, die Annotationen `@rpc` und `@bare` und `Rpc.Error`. Es kompiliert für
++       die JVM, Scala.js und Scala Native.
++     - `obligatory.json` — `JsonRpc`, `remote` und `Sse`. Nur JVM, da es HTTP über
++       `telekinesis` und `jacinta.http` erreicht.
++     - `obligatory.grpc` — `Grpc` und `Grpc.Sessional`, über dem HTTP/2-Client von
++       `telekinesis` und den Protocol Buffers von `locomotion`. Nur JVM.
+
+% 0 1 0 13467cdd4a9c9ec918280179aea964cb
+
+@ 0 16 0 1cde21e94b74f20c158b7bb500bc29b7
++         Der Kanal ist eine frische Capability des Blocks: Ihn oder etwas, das ihn einfängt, aus
++         dem Block zurückzugeben, weist der Capture-Checker zurück.
++     entry .sessional   das Given, das einen `Grpc.Endpoint` zum Gegenstand einer beschränkten Kanalsitzung macht
++         Ein `Grpc.Sessional[endpoint]` im impliziten Geltungsbereich, für jeden `Connectable`,
++         `Showable` Endpunkttyp. Es braucht einen `Monitor`, eine `Probate`, eine
++         `Tactic[Async.Error]`, eine `Tactic[Socket.Error]` und ein `Socket.Event is Loggable` im
++         Geltungsbereich und fängt sie ein, da die Lese- und Schreib-Daemons der Verbindung unter
++         ihnen laufen.
++     entry #endpoint   der HTTP/2-Endpunkt, zu dem verbunden wird
++     entry #defaults   die Metadaten, die mit jedem Aufruf auf dem Kanal gesendet werden
++   entry .remote   `Grpc.remote[Interface](channel, service)`: ein typisierter Client-Stub über einen Kanal
++       Ein Makro, das aus den `@rpc`-Methoden von `Interface` ein Objekt baut, das diese
++       Schnittstelle implementiert; jede muss genau eine Request-Nachricht nehmen. Eine Methode,
++       die einen Wert zurückgibt, macht einen `Channel#unary`-Aufruf; eine, die eine
++       `Chain[Response]` zurückgibt, einen `Channel#serverStreaming`-Aufruf. Der `:path` jeder
++       Methode ist `/service/method`, aus dem angegebenen vollqualifizierten Proto-Service-Namen
++       und dem eigenen Namen der Methode, sodass `Grpc.remote[Echo](channel, t"echo.Echo")`
++       `call` an `/echo.Echo/call` sendet.
+
+@ 0 10 0 10f801213ed66f4d10941525bc4f2100
++   entry .Sessional   die `Sessional`-Instanz, die für einen `Grpc.Endpoint` einen beschränkten `Grpc.Channel` verleiht
++     detail
++         `Grpc.Sessional[endpoint]` ist die Klasse hinter `Grpc.Endpoint.sessional`: Ihr `Self` ist
++         `Grpc.Endpoint[endpoint]` und ihr `Result` ein frischer `Grpc.Channel^`. `session(target)`
++         öffnet die HTTP/2-Verbindung des Endpunkts über `Http2.EndpointSessional`, schließt den
++         Handshake ab, verleiht dem Block einen Kanal darüber und baut die Verbindung samt ihren
++         Lese- und Schreib-Daemons ab, wenn der Block endet — anders als bei
++         `Grpc.Channel.apply`, dessen Verbindung ein geparkter Daemon offen hält, bis der
++         umschließende `supervise`-Geltungsbereich endet. Sie ist eine benannte Klasse statt eines
++         anonymen Givens, weil eine anonyme Instanz die Capability-Typen in ihrem inferierten
++         `Result` auffrischen würde.
+
+@ 0 12 0 17b475e48352266502ebbb5e018b080b
++         Sie wird mit einem `Monitor`, einer `Probate`, einer `Tactic[Async.Error]`, einer
++         `Tactic[Socket.Error]` und einem `Socket.Event is Loggable` konstruiert, die alle
++         `Grpc.Endpoint.sessional` aus dem Geltungsbereich nimmt; ein Benutzer schreibt
++         `Grpc.Endpoint(endpoint).session: channel ?=> …` und nennt die Klasse nie.
++     refer obligatory.Grpc
++     entry #Self   der Gegenstandstyp, `Grpc.Endpoint[endpoint]`
++     entry #Result   der verliehene Wert, ein frischer `Grpc.Channel^`, der dem Block nicht entkommen darf
++     entry #session   öffnet die Verbindung, verleiht dem Block einen Kanal und schließt sie danach
++         `session(target)(lambda)`: Der Block erhält den `Grpc.Channel^` als Kontextwert, sodass
++         ein Aufruf darin `channel.unary[…](…)` ist, mit `channel` als dem Kontextparameter, den
++         der Block benennt. Eine Verbindung, die sich nicht herstellen lässt, löst `Socket.Error`
++         oder `Async.Error` über die Taktiken aus, die die Instanz eingefangen hat.

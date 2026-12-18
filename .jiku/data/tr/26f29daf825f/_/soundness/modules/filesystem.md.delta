@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1594c7ec360443fe1d66f6f29662e537
++ Bir *geçici* dizin, kapsam başarılı da olsa başarısız da olsa, kapsamı tarafından oluşturulur ve
++ kaldırılır. Bir geçici *dosya* da, atılacak bir dizin ya da bir test fikstürü için, aynı şekildedir. Tanıtıcısı
++ ayrıca kendi `path` değerini de bilir; dosyanın nerede olduğunun söylenmesi gereken her şey için. Tanıtıcı
++ kapsamdan çıkamaz, ama yol bir değerdir ve çıkabilir. Kapsam sona erdikten sonra, silinmiş bir dosyayı
++ adlandırır:

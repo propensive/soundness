@@ -1,0 +1,86 @@
+jiku 2 release
+
+@ 0 2 0 071bb97a5df18efd192d793ad1c187fc
++     widget renders inline at the cursor (`Board.Inline`), across the whole terminal
++     (`Board.Terminal`) or inside a panel of a larger layout.
+
+@ 0 1 0 1583ae463b8171251ecb8d4eb5b4c62e
++       A `PartialFunction[Signal, Signal.Response]`. A `Terminal` registers one for `WINCH`
+
+@ 0 1 0 146eededabc61f2619f47f9671fecc21
++       (`Board.Inline`), across the whole terminal (`Board.Terminal`) or into a clipped region of
+
+@ 0 2 0 0d605199159042dc1f8f4ab1312956d9
++       With a `Terminal` in context, `.inlineBoard`, in the companion, supplies a
++       `Board.Inline` over it; a panel supplies its own board in a nearer scope, which takes
+
+@ 0 2 0 03610ad4c3c4ffd615317a9680aae8d4
++   refer profanity.Board.Inline
++   refer profanity.Board.Terminal
+
+@ 0 1 0 0d8bba8c5411d1dc1716ad305ea35636
++   entry .inlineBoard   with a `Terminal` in context, a `Board.Inline` at its cursor
+
+@ 0 8 0 03eba096cb0e33650a6a4c7f7466a332
++   entry .Inline   a `Board` at the terminal's cursor, drawn with relative motion so it stays at the prompt
++     detail
++         A `Board.Inline` draws a widget in place, where the cursor was when it began: row 0 is
++         that line and column 0 its left edge, and each `#move` becomes relative vertical motion
++         and an absolute column, so the widget redraws over itself rather than at the top of the
++         screen, and the scrollback above it is left alone. It keeps track of its own cursor,
++         counting a newline or a wrap at `#width` as a move to the next row. `put` of a
++         `Teletype` writes its plain text.
+
+@ 0 6 0 017ec69a1e561d601953c76d707c3fba
++         With a `Terminal` in context, `Board.inlineBoard` supplies one over it, so this is the
++         board `LineEditor` and `SelectMenu` use in an `interactive` block.
++     refer profanity.Board
++     entry .apply   an inline board over a terminal, at its known width and height
++     entry #width   the width at which text wraps
++     entry #height   the height the board was made with
+
+@ 0 6 0 05e780519d507a9a02fb95e97aa97758
++   entry .Terminal   a `Board` over the whole terminal, with absolute positioning and the live size
++     detail
++         Every `#move` is an absolute cursor position, so the board is the whole screen, as a
++         full-screen interface on the alternate screen wants. It keeps no cursor of its own,
++         letting the terminal advance it as text is written, and reads its size when asked, so
++         it follows a resize.
+
+@ 0 4 0 0a1079e49548d4ba0f81e501fa7b6df9
++         ```scala fuel
++         typecheck
++         ##
++         import terminalFeatures.alternateScreenFeature
+
+@ 0 6 0 07c4224f9bfeaa36187f5a8e62d5c6a4
++         interactive: terminal ?=>
++           val board = Board.Terminal(terminal)
++           board.clear()
++           board.move(Prim, Prim)
++           board.put(t"Full screen")
++         ```
+
+@ 0 8 0 0768d63130f929f40d004fbf6b124779
++         The board captures its terminal only to read its size, so its capture set is
++         `{terminal.rd, caps.any}`: the size thunks given to the constructor may only read.
++     refer profanity.Board
++     entry .apply   a board over a terminal, sized live, or one of a fixed size over the `Stdio` in scope
++         `Board.Terminal(terminal)` reads `Terminal#knownColumns` and `Terminal#knownRows` each
++         time it is asked its size, and writes through the terminal's `Stdio`.
++         `Board.Terminal(width, height)` has a fixed size and writes through the `Stdio` in
++         context.
+
+@ 0 3 0 02eacd27fab810b60e9bfd808ff5f32c
++       def handler: PartialFunction[Signal, Signal.Response] =
++         case Signal(Interrupt.Winch, columns, rows, _) => Signal.Response.Accept
++         case Signal(_: WindowsSignal, _, _, deadline)  => Signal.Response.Accept
+
+@ 0 1 0 006c10eff367ede31dfbc661ab814e13
++   refer profanity.Signal.Response
+
+@ 0 4 0 185ed17237b17e9b02a993bdfe784151
++   entry .Response   how a signal handler answers: `Accept`, `Reject` or `Defer`
++       `Accept` says the handler has dealt with the signal; `Reject` that it has not, so the
++       signal's default action applies (a launcher dispatching to no handler answers `Reject`);
++       `Defer` that it will be dealt with later.

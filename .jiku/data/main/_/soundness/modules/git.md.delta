@@ -1,7 +1,5 @@
 jiku 2 release
 
-@ 0 1 0 085e33a7bf32c4770c962360847512ee
-+ `log` gives the commits as a list, newest first. Each is a `Git.Commit` with its hash, author,
+% 0 1 0 087978fb871a8ac209d0ae1fa5a95d6b
 
-@ 0 1 0 0f84cfb6b03f0dcd1f6846a60cb2746d
-+   Out.println(worktree.merge(Git.Branch(t"feature"), worktree.head(), ff = Git.FastForward.Only).inspect)
+% 0 1 0 121393594c97df22190214b83e6ef500

@@ -1,0 +1,85 @@
+jiku 2 language
+
+% 0 1 0 1dd593a934dc98bb1a942a59a3f76b7c
+
+@ 0 7 0 19348d214a9ab58b183e0739500bd495
++     Le figure sono `Svg.Rectangle`, `Svg.Ellipse` (e `Svg.Circle`, che ne crea una),
++     `Svg.Outline`, `Svg.Polyline`, `Svg.Lettering` e `Svg.Group`, tutte `Svg.Figure`; ciascuna
++     può portare un `id` (un `Svg.Id`), uno `style` CSS tipizzato e una lista di `transforms`. Il
++     `font` di un `Svg.Lettering` è un `Font in Web`, che esiste solo per un carattere tipografico
++     con una fornitura nell'ambito, così l'`Svg` che porta il testo porta anche il `@font-face`
++     che rende disponibile il carattere tipografico. Le definizioni sono `Svg.Def` — un
++     `Svg.LinearGradient` di `Svg.Stop` — e un `Svg` assembla definizioni e figure con una
++     dimensione, una `unit` e un `viewBox`.
+
+% 0 1 0 03f46493a56dc5c6025b5b7bd4b91522
+
+@ 0 2 0 129ff604f4126afd0f54ad29d9174b4c
++         `Svg.LinearGradient(id, stops*)`, dove ogni `Svg.Stop` è un offset in `[0, 1]` e un colore di
++         qualsiasi tipo `Chromatic`. I gradienti analizzati hanno stop `Color in Srgb`.
+
+% 0 1 0 1efdf46a77b43ce0183233369fd6b3a5
+
+% 0 1 0 19e587a7f1c6d8910b3282c007398da0
+
+@ 0 3 0 0fd063b6c5c69a490d0631b040725757
++         L'`angle` è conservato nel valore ma non ancora scritto nell'elemento: un'ellisse si rende
++         con `cx`, `cy`, `rx` e `ry` (o `r`, come `<circle>`, quando `#circle` è vero). `Svg.Circle` ne
++         crea una con raggi uguali e angolo nullo, e anche un `<circle>` analizzato è un `Ellipse`.
+
+% 0 1 0 1e2e637ec21b47330c1f2af10273408f
+
+% 0 1 0 11c8b22c4a41cfe50d980b184d2b512d
+
+@ 0 5 0 07c2cf2c968aa4490ff114764b6e03f4
++   entry .Circle   crea un `Ellipse` con raggi uguali: un `<circle>`
++     detail
++         `Svg.Circle(center, radius, transforms = Nil, style = Unset, id = Unset)` è uno
++         `Svg.Ellipse` con entrambi i raggi pari al raggio e angolo nullo. Non esiste un tipo
++         `Svg.Circle`: un match sulle figure vede uno `Svg.Ellipse` il cui `circle` è vero.
+
+% 2 2 0 03020d4bb7a43a910549ec750cb4e5d7
+
+@ 0 4 0 1fd02dc8bf1abde11a17e159faf6a1dc
++         Svg.Circle((10, 20), 3).in[Xml].show                                        // <circle cx="10.0" cy="20.0" r="3.0"/>
++         Svg.Circle((0, 0), 1, style = Css.Style(stroke = Srgb(0, 0, 1))).in[Xml].show
++         ```
++     entry .apply   `Svg.Circle(center, radius, transforms, style, id)`: l'ellisse di quel raggio
+
+@ 0 1 0 041f6ee14b254fcc09baa47bc1128793
++   entry .Stop   uno stop di colore di un gradiente: un offset in `[0, 1]` e un colore di qualsiasi tipo `Chromatic`
+
+% 1 1 0 028a353d0849c6ce0501623f21fa9d39
+
+@ 0 4 0 0770b2438995153c10af3c584ed87204
++         `Svg.Stop(offset, color)`, dove l'offset è un `0.0 ~ 1.0` di cardinality — un numero limitato,
++         così un offset fuori dall'intervallo non compila — e il colore è di qualsiasi tipo con
++         un'istanza di `Chromatic`, come un valore di `WebColors` o un `Srgb`. Reso come
++         `stop.in[Xml]`, il colore è di sei cifre esadecimali.
+
+% 2 1 0 079f2d65e028f65d1755020467ac863c
+
+% 3 1 0 105e74a827aac3ff16bb78bdff518868
+
+% 0 1 0 00e4d92fb138a71e17484b0c773c2f01
+
+% 1 1 0 17d5b2409cb8aac913d51140650f3ef1
+
+% 0 1 0 06e140bf460ac1bb139f3ae05a9657cf
+
+@ 0 6 0 1e69b519f5b7e88e0a88430b57586c02
++     entry .encodable   un elemento `<stop>` con il suo colore come `#rrggbb`, come `stop.in[Xml]`
++         Limitato come `stop <: Stop[color]` anziché su un parametro nudo, così è più specifico del
++         codificatore XML catch-all di xylophone.
++     entry #offset   dove si trova lo stop lungo il gradiente, da `0.0` a `1.0`
++     entry #color   il colore
++     entry #chromatic   l'istanza `Chromatic` del tipo del colore, catturata alla costruzione
+
+% 0 1 0 031749472f72ae93052a180a7d46a2c3
+
+% 0 1 0 158513f4f1642e8501fc97d92efc7755
+
+@ 0 2 0 0fca1c8b7891541e1c5e252726916611
++   entry .Sweep   la direzione di un arco: `Clockwise` o `Counterclockwise`
++       Il flag di sweep di `Stroke.ArcTo` e `Stroke.Arc`: `Clockwise` è il flag di sweep `1` di
++       SVG.

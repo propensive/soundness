@@ -1,0 +1,33 @@
+jiku 2 language
+
+@ 0 1 0 071e4a82030ddc44049226ad9fe76bc3
++   entry .Builder   le `Builder` pour `Writing`
+
+% 1 1 0 1c2283477ddfb841066dea9d9aeb4bbd
+
+@ 0 4 0 02a2680277501d5915a2abc08142e4bf
++         Accumule le texte de chaque `Writing` ajouté et recalcule les limites des graphèmes de
++         l'ensemble quand le résultat est lu ; `#length` compte donc des caractères pendant la
++         construction, et non des graphèmes.
++     entry #length   le nombre de caractères ajoutés jusqu'ici
+
+@ 0 3 0 0464d643669cbd8d0074b9b2a2f10e33
++       Les membres de son compagnon — `apply`, son `Builder`, les givens `showable`, `inspectable`,
++       `concatenable` et `textual`, et l'extension `bytes` — sont déclarés dans
++       `internal.opaques.Ascii`, d'où le type est exporté, et documentés là.
+
+@ 0 1 0 0bd7abdb9a016f4515d7040fbd2c4945
++       entry .Builder   le `Builder` pour `Ascii`, qui accumule des octets
+
+% 0 1 0 1fa5966119e8ae1109b0dcda52a971aa
+
+@ 0 4 0 0869d7826a6f88631eeef4cfa811db35
++             Chaque `Char` ajouté est tronqué à son octet de poids faible ; un `Ascii` ajouté apporte
++             ses octets. L'instance de `Textual` d'`Ascii` l'utilise pour chaque opération de construction.
++         entry #put   ajoute un caractère sous forme d'octet
++         entry #length   le nombre d'octets ajoutés jusqu'ici
+
+@ 0 2 0 14ba64dad7d82144143841dd2e0267e1
++         detail
++             `apply(text)` encode le texte dans la page de codes du système, `segment` et `concat`
++             copient des octets, et le builder est un `Ascii.Builder`.

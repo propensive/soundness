@@ -1,0 +1,19 @@
+jiku 2 language
+
+% 0 1 0 1fdde057707a701f1a69c696223938bc
+
+@ 0 8 0 12c7e42c1fee7f6d022bf1e97641d036
++ column  属性
++ column  取值
++ column  设置方式
++ row  字重  1–1000，CSS 和 OpenType 共用的刻度，从 `Face.Weight.Thin` 到 `Face.Weight.Black`  `thin` … `black`、`weighing(weight)`
++ row  倾斜  `Upright`、`Italic`，或带角度的 `Oblique`  `upright`、`italic`、`oblique(angle)`、`slanted(slant)`
++ row  字宽  正常宽度的百分比  `condensed`、`expanded`、`stretched(stretch)`
++ row  变化  可变字体某个轴上的位置  `varying(axis, value)`
++ row  特性  OpenType 布局特性，开启或关闭  `enabling`、`disabling`、`featuring`
+
+@ 0 5 0 03ff42507a1edf1915b167a158367fb0
++ 可变字体中已注册的字重、字宽和斜体轴通过前三项设置，因此请求静态字体和可变字体的方式相同。
++ `Face.Variation` 用于光学尺寸和字体自有的轴。
++ 特性以其 OpenType 标签命名。
++ 风格集 `Face.Feature.stylisticSet(n)` 和字符变体 `Face.Feature.characterVariant(n)` 带编号：

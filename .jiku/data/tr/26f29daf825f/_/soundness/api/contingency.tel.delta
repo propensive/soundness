@@ -1,0 +1,452 @@
+jiku 2 language
+
+@ 0 5 0 0e8d0048e9cd190e0a0fa63f3e8cebb9
++     Kütüphane, `fulminate` (`Error`,
++     `Message` ve `Diagnostics` için) ve `vacuous` (`Optional` için) üzerine kurulu tek bir kaynak kümesi olan `contingency.core` kümesidir ve JVM,
++     Scala.js ve Scala Native için aynı şekilde derlenir. `raising` ve `Tactic.Fatal` dışındaki her şey
++     `soundness` şemsiyesine dışa aktarılır ve `strategies`, şemsiyenin aynı adlı kendi paketiyle
++     birleşir.
+
+@ 0 6 0 1f2bb69661e0a8fe0936b39957c087f7
++       Bir `Tactic[error]`, ek olarak `abort` edebilen bir `Emit[error]` değeridir: değerin yerini alan
++       olağan dışı bir çıkış. `success raises error`, `Tactic[error]^ ?=> success` olduğundan başarısız olabilen her
++       metot bağlamsal bir parametre olarak bir taktik alır; `raise` onun `record` metodunu, `abort`
++       ise `abort` metodunu çağırır. Her birinin ne yaptığı taktiğin seçimidir: bir `Tactic.Throw` fırlatır, bir
++       `Tactic.Optional` `safely` bloğundan `Unset` ile çıkar, bir `AccrueTactic` hatayı
++       bir birikime katar ve devam eder.
+
+@ 0 5 0 0a1980aac96bbdf8195cf65639d75bfc
++       Tür `error` parametresinde kontravaryanttır; ortamdaki
++       `Tactic.Throw[Hazard]` değerinin bir `Tactic[PortError]` gereksinimini karşılamasını sağlayan budur. Bir taktik nadiren elle kurulur:
++       işleyiciler (`safely`, `attempt`, `recover`…) ve `strategies` given örnekleri bir tane sağlar
++       ve `summon[Tactic[PortError]]`, bir metot gövdesinin `#tolerate` çağırırken yaptığı gibi
++       kapsamdakine ulaşır.
+
+@ 0 29 0 12cacd28f957dd4e1e8afcecc79c2ef7
++   entry #abort   bir hata bildirir ve geri dönmez
++       Değerin yerini alan çıkış. Hızlı başarısız olan bir taktik altında hata hemen kaçar;
++       biriktiren bir taktik altında birikime katılır ve çevreleyen toplama kapsamından vazgeçilir;
++       bir `Tactic.Venture` altında ise yalnızca girişimden vazgeçilir.
++   entry #certify   bir toplama kapsamının boşaltma noktası: herhangi bir şey kaydedildiyse kapsamdan vazgeçer
++       Taktik `#tainted` ise `certify` geri dönmez — kapsam biriktirdiği
++       hatalarla kaçar; aksi hâlde etkisizdir. Hızlı başarısız olan her taktikte her zaman
++       etkisizdir, çünkü kaydedilmiş bir hata zaten kaçmış olurdu. `guard`, lekelenmiş bir taktik altında bir
++       bloğu atlamak için onu çağırır; paket düzeyindeki `certify[error]()` ise onu kapsamdaki
++       taktik üzerinde çağırır.
++   entry #tainted   bu taktiğin toplama kapsamında herhangi bir hatanın kaydedilip kaydedilmediği
++       `record` metodunun asla geri dönmediği hızlı başarısız olan her taktikte doğru olarak `false` değeridir ve
++       `#contramap` üzerinden iletilir; böylece leke `mitigate` uygulanmış bir kütüphane sınırını geçer: bir
++       kütüphane içindeki bir `guard`, çağıranın kapsamı zaten lekelenmişse atlanır.
++   entry #tolerate   bir bloğu çalıştırır ve bildirdiği her şeyi atar: değerini ya da `Unset`
++       Bloğun sonucu ya da bir hata kaydedildiğinde veya blok durduğunda `Unset` —
++       `safely` gibi yeni bir taktik kurmadan, ortamdaki taktik içinde. Varsayılan gerçekleştirim
++       hızlı başarısız olan bir taktiğin yaptığı kaçışı yakalar; biriktiren bir taktik (`AccrueTactic`,
++       `Tactic.Track`, `Tactic.Venture`) ayrıca birikimini bloktan önceki hâline geri sarar;
++       böylece hoş görülen bir hata iz bırakmaz. Bu, isteğe bağlı bir alanın kodunu hoşgörülü biçimde çözen bir kodek için
++       kullanılan kaldıraçtır: alanın kod çözücüsü çözümlendiğinde ortamdaki taktiğe bağlanmıştır,
++       bu yüzden hatasının yakalanabileceği tek yer taktiktir.
++   entry #contramap   her hatayı buna çevirerek başka bir hata türü için bir taktik
++       `tactic.contramap(lambda)`, `record`, `abort`,
++       `certify`, `tainted` ve `tolerate` metotlarının tümünü, her hatayı önce `lambda` üzerinden geçirerek
++       `tactic` değerine ileten bir `Tactic[error2]^{tactic}` değeridir. Lambda saf bir `->` fonksiyonudur: paylaşılan bir yetenek
++       yalnızca paylaşılan yetenekleri ve saf değerleri tutabilir; bir hata dönüştürücüsünün de başka bir şey
++       yakalamasının anlamı yoktur. `strategies.mitigation` ve `mitigate` bunun üzerine
++       kuruludur.
+
+@ 0 1 0 0b4402e0f87e1fe10a870c7211729678
++   entry .Track   `track` ve `validate` yapılarının enjekte ettiği taktik: her hatayı odaklara kaydeder ve devam eder
+
+% 1 1 0 081a24bfb30ccd5c0a54ba0414a4592c
+
+@ 0 12 0 074eb6a3725d206d0bd4304bd45b22ef
++         Bir `boundary` etiketi, bir başlangıç birikimi ve kaydedilecek `Foci` üzerinde,
++         hataları kurduğu `Diagnostics` ile birlikte bir `Tactic[error]`. `record` hatayı kaydeder
++         ve döner; `abort` hatayı kaydeder ve bloğun dışına çıkar; `certify` odaklar lekelenmişse
++         dışarı çıkar; `tolerate` ise odakları bloğundan önceki konumlarına
++         geri keser.
++     entry #diagnostics   hataların kurulduğu `Diagnostics`
++     entry #record   hatayı odaklara kaydeder ve döner
++     entry #finish   etkisiz; taktiğin biçimi için korunur
++     entry #certify   herhangi bir hata kaydedildiyse izlenen bloğun dışına çıkar
++     entry #tainted   odakların herhangi bir hata tutup tutmadığı
++     entry #tolerate   bir bloğun değeri ya da kaydettiği hatalar odaklardan atılmış olarak `Unset`
++     entry #abort   hatayı kaydeder ve izlenen bloğun dışına çıkar
+
+@ 0 1 0 0835e89119d1d4be0b5ccc82e2aceb7a
++   entry .Venture   `venture` yapısının araya yerleştirdiği taktik: ortam kapsamına kaydeder, yalnızca girişimi durdurur
+
+% 1 1 0 03674ded33a3e4fe17fa386e9dce2f27
+
+@ 0 16 0 1c19699a6e2a897c1f96cb299239067a
++         Ortamdaki taktik ve girişimin `boundary` etiketi üzerinde bir `Tactic[error]` ve
++         `Guard`. `record` hatayı sayar ve ortamdaki taktiğe iletir; `abort` aynısını yapar ve
++         `Venture.failed` ile girişimin dışına çıkar; `certify` bir şey kaydetmişse girişimi
++         başarısız kılar; `tolerate` ortamdaki taktiğin `tolerate` metoduna devreder ve
++         girişimin kendi sayısını geri yükler; `escape` girişimi başarısız kılar. Hızlı başarısız olan bir ortam
++         taktiği altında iletilen `record` asla geri dönmez.
++     entry #diagnostics   ortamdaki taktiğin `Diagnostics` değeri
++     entry #failed   bu girişimin değerlendirilmesi sırasında bir hatanın kaydedilip kaydedilmediği
++         Ortam kapsamını da yansıtan `tainted` değerinden farklıdır: daha önceki bir girişimin
++         başarısızlığı bunu başarısız kılmamalıdır.
++     entry #tainted   bu girişimin ya da ortam kapsamının bir hata kaydedip kaydetmediği
++     entry #record   hatayı sayar ve ortamdaki taktiğe iletir
++     entry #abort   hatayı sayar ve iletir, ardından girişimden vazgeçer
++     entry #certify   bir şey kaydetmişse girişimden vazgeçer
++     entry #tolerate   ortamdaki taktiğin `tolerate` metodu; ardından bu girişimin sayısı geri yüklenir
++     entry #escape   girişimden vazgeçer, başka hiçbir şey kaydetmez
+
+@ 0 1 0 1bac5d253df9f6041ec146e2c1ae1412
++   entry .Throw   fırlatan taktik: `throwUnsafely`, `throwSafely`, `unsafely` ve `throwErrors` ardında
+
+% 1 1 0 1c4968ca8476383901c54cbd7af4b720
+
+@ 0 7 0 0d255ac6c34a2d7c1deefde6a5014a1a
++         `record` ve `abort` metotlarının ikisi de hatayı denetimsiz bir istisna olarak fırlatan,
++         bir yığın izi taşıması için `Diagnostics.capture` ile kurulan bir `Tactic[error]`. Fırlatan bir
++         taktik hiçbir şey yakalamaz (`CanThrow` silinir); bu da onu doğal ortam
++         stratejisi yapar: `.ambient`, `strategies.throwUnsafely` tarafından sağlanan saf örnektir ve
++         kapsamlı biçimler kendi örneklerini üretir. `error` parametresinde kontravaryanttır, bu yüzden tek bir `Tactic.Throw[Hazard]`
++         her `Tactic[error]` gereksinimini karşılar. Yerel bir `given tactic: Tactic[Json.Error] = Tactic.Throw()`,
++         bir strateji içe aktarmadan tek bir metoda fırlatan bir taktik sağlamanın yoludur.
+
+% 0 1 0 0f6608a47b4a997f1aba97026390ea6f
+
+@ 0 8 0 19724030fd7e89671a8bd232dcf34360
++     entry .ambient   `strategies.throwUnsafely` ardındaki saf `Tactic.Throw[Hazard]^{}`
++         `unsafeExceptions.canThrowAny` gibi saf bir değerdir: kapsamsız bir fırlatma hiçbir dönüş
++         noktası tutmaz ve izlenen bir ortam taktiği ne bir türetmenin sentezlenmiş thunk'ını
++         ne de onun üzerinden hata bildiren bir lambdayı karşılayabilirdi.
++     entry #diagnostics   `Diagnostics.capture`: fırlatılan bir hata yığın izini taşır
++     entry #record   hatayı fırlatır
++     entry #abort   hatayı fırlatır
++     entry #certify   etkisiz: fırlatılan bir hata zaten kaçmıştır
+
+@ 0 1 0 07c50479bdf8189d10f9b1b52e90d241
++   entry .Optional   `safely` ve `dare` yapılarının kurduğu taktik: `Unset` ile dışarı çıkar
+
+% 1 1 0 0e842595aa7e9d030ccc237fc155308c
+
+@ 0 3 0 08b4cbd295a4153801eaccb26ee1200b
++         Bir `boundary.Label[Optional[success]]` üzerinde bir `Tactic[error]`: `record` ve `abort` ikisi de
++         bloğun dışına `Unset` ile çıkar ve hata asla somutlaştırılmaz; bu yüzden
++         `Diagnostics.omit` ile kurulur.
+
+% 0 1 0 0e12e689ad35ce2f18f3789374f9f6a0
+
+% 0 1 0 1288b2d26b462cb20d6e2542cdef4dc4
+
+% 0 1 0 1a11a6986c72f1291a302af024d914d8
+
+@ 0 4 0 1ac452bdb8beb16714106342d2feade1
++     entry #diagnostics   `Diagnostics.omit`: hata atılır, bu yüzden hiçbir iz yakalanmaz
++     entry #record   bloğun dışına `Unset` ile çıkar
++     entry #abort   bloğun dışına `Unset` ile çıkar
++     entry #certify   etkisiz
+
+@ 0 1 0 0519dc7afbaee8ef0827acdc323f473c
++   entry .Attempt   `attempt` yapısının kurduğu taktik: `Attempt.Failure(error)` ile dışarı çıkar
+
+% 1 1 0 06d8f062da94e295004f12c537eddb64
+
+@ 0 3 0 18bf39036da9168d07ba76585273bda1
++         `attempt` noktasında kapsamda bulunan `Diagnostics` ile, bir `boundary.Label[Attempt[success, error]]` üzerinde bir
++         `Tactic[error]`: `record` ve `abort`, hatayı bir `Failure` olarak sarılmış hâlde
++         alarak dışarı çıkar.
+
+% 0 1 0 1ea6b1be593bad47191452526e5424db
+
+% 0 1 0 199bc2f5accf85ea16d9d6bc654dbbbf
+
+% 0 1 0 0ed7269b6171be951f366bc0019ebf9b
+
+@ 0 4 0 1cbcb9636c8dadbc10ac4f3c4193ae40
++     entry #diagnostics   `attempt` noktasında verilen `Diagnostics`
++     entry #record   `Attempt.Failure(error)` ile dışarı çıkar
++     entry #abort   `Attempt.Failure(error)` ile dışarı çıkar
++     entry #certify   etkisiz
+
+@ 0 1 0 0cb8d3181953d4200843708d7db9c6e5
++   entry .Either   `capture` yapısının kurduğu taktik: `Left(error)` ile dışarı çıkar
+
+% 1 1 0 07933b39c04edfad011f75880b1847f1
+
+@ 0 4 0 1b63e4553303b546180e85a37dbcb5da
++         Kapsamdaki `Diagnostics` ile, bir `boundary.Label[Either[error, success]]` üzerinde bir
++         `Tactic[error]`: `record` ve `abort`, `Left(error)` ile dışarı çıkar. `capture`
++         hatayı döndürmek için `Either` değerini açar ya da bir `Right` durumunda
++         `Expectation.Error` ile durur.
+
+% 0 1 0 158d97499d1b73a41a23e9ed7856e25c
+
+@ 0 4 0 1f4538813ee508140050eab9be02dba6
++     entry #diagnostics   `capture` noktasında verilen `Diagnostics`
++     entry #record   `Left(error)` ile dışarı çıkar
++     entry #abort   `Left(error)` ile dışarı çıkar
++     entry #certify   etkisiz
+
+@ 0 1 0 08ee6932cf7d22bf0126dfd561a9eefc
++   entry .Amalgamate   `amalgamate` yapısının kurduğu taktik: hatanın kendisiyle dışarı çıkar
+
+% 1 1 0 1067e3583ea49d261bdfde048c0b44b0
+
+@ 0 3 0 04059f07c3aace121b8b5b2931ad916c
++         Kapsamdaki `Diagnostics` ile, bir `boundary.Label[success | error]` üzerinde bir `Tactic[error]`:
++         `record` ve `abort`, çağıranın bir değerden bir tür eşlemesiyle
++         ayırt ettiği yalın hatayla dışarı çıkar.
+
+% 0 1 0 03209ad0a0ceec2d0159e5ede0f2a2ee
+
+% 0 1 0 0501106a84b5b87700ee931a1d7340c3
+
+% 0 1 0 01ca89ff63ba02df1a16f4e38d21dcf2
+
+@ 0 4 0 05d013e5526b0e7e0e3f97a29cb8e4d5
++     entry #diagnostics   `amalgamate` noktasında verilen `Diagnostics`
++     entry #record   hatayla dışarı çıkar
++     entry #abort   hatayla dışarı çıkar
++     entry #certify   etkisiz
+
+@ 0 1 0 1e28ebda6bfd03801086f5474373d667
++   entry .Halt   makrolar için bir taktik: bir hata, etiketli iletisiyle derlemeyi durdurur
+
+% 1 1 0 10bb4e90228fe2271138cd7e22f42a77
+
+@ 0 5 0 17f0cc39154ec44d0582db62e1b809ef
++         `error <: Error` için, `Quotes` alan bir `open class`: `record` ve `abort` ikisi de
++         hatanın `labelled` iletisiyle (cıvata kodu ve metni) `halt` çağırır; böylece açılım sırasında
++         başarısız olan bir ayrıştırma bir derleme hatası olarak bildirilir. `abortive` bir tane kurar; hatanın
++         belirli bir ağaçta konumlanmasını isteyen bir makro ondan alt sınıf türetir ve konumu geçirmek için
++         `record`/`abort` metotlarını geçersiz kılar.
+
+% 0 1 0 02a58048335ca4d6067d5898a64ba29f
+
+@ 0 4 0 082310e234d425b910ff4667ae2c8726
++     entry #diagnostics   bir given olarak `Diagnostics.omit`: derleme zamanı hatası yığın izi gerektirmez
++     entry #record   derlemeyi hatanın iletisiyle durdurur
++     entry #abort   derlemeyi hatanın iletisiyle durdurur
++     entry #certify   etkisiz
+
+@ 0 1 0 0d34612157b843df08cb77509d69f1f5
++   entry .Unchecked   `Unchecked` olarak sınıflandırılmış bir hatayı fırlatan taktik
+
+% 1 1 0 107172ac80cc1fbc15196f95f0b4b126
+
+@ 0 4 0 14c5dea7a7239a4a067bb35d632648e4
++         `record` ve `abort` metotları fırlatan, `errorDiagnostics.stackTracesDiagnostics` ile kurulmuş
++         bir `Tactic[error]`. `error is Unchecked` kanıtı taktik tarafından tutulmaz,
++         saf `.ambient` örneğini sağlayan `strategies.uncheckedErrors` tarafından
++         celbetme noktasında denetlenir.
+
+% 0 1 0 139f061b30864a8c11e5dec6e17c3707
+
+@ 0 5 0 003befbc0f5c80a60df59aea0f6e6ee9
++     entry .ambient   `strategies.uncheckedErrors` ardındaki saf `Tactic.Unchecked[Hazard]^{}`
++     entry #diagnostics   bir given olarak, yığın izleri yakalanır
++     entry #record   hatayı fırlatır
++     entry #abort   hatayı fırlatır
++     entry #certify   etkisiz
+
+@ 0 1 0 0ae8f0235096ff930016c5faef922e4f
++   entry .Fatal   süreci hatanın `Exit` durumuyla sonlandıran taktik
+
+% 1 1 0 154879d9bf473e8405fe4878a27d774f
+
+@ 0 4 0 048f4c9bd7312ad60828b08e53cd95ea
++         `is Fatal` given örneğine sahip bir hata türü için bir `Tactic[exception]`: `record` ve `abort`
++         ikisi de `Fatal` örneğinden hatanın `Exit` durumunu ister ve süreci onunla `terminate()`
++         eder. Saf örneği `strategies.fatalErrors` sağlar.
++         `soundness` şemsiyesine dışa aktarılmaz: doğrudan adlandırılmaz, strateji üzerinden ulaşılır.
+
+% 0 1 0 091716c8d3ea8fa404a0b22558327cee
+
+@ 0 4 0 1d6212fbf19f8cef07036730083f15e9
++     entry #diagnostics   bir given olarak, yığın izleri yakalanır
++     entry #record   süreci hatanın durumuyla sonlandırır
++     entry #abort   süreci hatanın durumuyla sonlandırır
++     entry #certify   etkisiz
+
+@ 0 15 0 1ee09d05cb21be5407a62469f399c029
++   entry .apply   yayma noktasında bir işleyici çalıştıran bir yayıcı
++       `Emit(handler)` (kapsamda bir `Diagnostics` ile), `record` metodu hata üzerinde
++       `handler` çağırıp geri dönen bir `Emit[error]^` değeridir. İşleyici, yalnızca
++       `caps.Control` yeteneklerini — hata bildirdiği dıştaki bir taktiği — yakalayabilen `consume` edilmiş bir fonksiyondur,
++       çünkü dönüştüğü yayıcının kendisi sınıflandırılmış bir yetenektir. `handle { … }.protect`
++       yapısının kapsanan her hata türü için kurduğu budur.
++   entry #diagnostics   bu yayıcı üzerinden bildirilen hataların kurulduğu `Diagnostics`
++       Her `record` ve `abort` hatasını bir `Diagnostics ?=> error` thunk'ı olarak alır ve
++       bununla değerlendirir; böylece bir yığın izinin yakalanıp yakalanmayacağına hata bildiren kod değil,
++       taktik karar verir. `Tactic.Throw` bir tane yakalar; `Tactic.Optional` ise hata
++       atıldığından onu atlar.
++   entry #record   bir hata bildirir; denetimin devam edip etmeyeceği gerçekleştirimin seçimidir
++   entry #contramap   her hatayı buna çevirerek başka bir hata türü için bir yayıcı
++       `emit.contramap(lambda)`, her kaydı saf `lambda` üzerinden ileten bir
++       `Emit[error2]^{emit}` değeridir.
+
+% 0 1 0 15733694b8ec8e281774c9c9ce30234f
+
+@ 0 17 0 06e6028a50cf6eb513aa908af82d10bd
++   entry .throwUnsafely   her hatayı hiçbir yetenek gerektirmeden sıradan bir istisna olarak fırlatır
++       Saf bir `Tactic.Throw[Hazard]^{}`; kontravaryans sayesinde her `Tactic[error]` gereksinimini
++       bir anda karşılar. Hata `Diagnostics.capture` ile kurulur, dolayısıyla bir yığın izi taşır.
++       Betiklere, prototiplere ve bir programın en dış katmanına uygundur; bir kütüphane bunun yerine
++       ne yaptığını söylemeli, bir yükümlülüğün tetiklenemeyeceği yerde gerekçesiyle birlikte `unsafely`
++       kullanmalıdır.
++   entry .throwSafely   fırlatır, ama yalnızca kapsamda bir `CanThrow[error]` yeteneği bulunan yerlerde
++       `throwSafely[error]` bir `Tactic.Throw[error]^{canThrow}` değeridir: tıpkı
++       `throwUnsafely` gibi fırlatır, ama (silinmiş) bir `CanThrow[error]` given örneği gerektirir; böylece
++       fırlatma olasılığı `saferExceptions` altında türlerde görünür kalır. Yakalama
++       kümesi, bir `caps.Control` yeteneği olan `CanThrow` kanıtıdır; bu da onu başka bir iş parçacığında çalışan
++       bir gövdenin dışında tutar.
++   entry .mitigation   zaten işlenmekte olan bir hataya `Mitigable to` olan her hata için bir taktik
++       Kapsamda bir `Tactic[error]^` ve bir `error2 is Mitigable to error` verildiğinde,
++       her `error2` hatasını `mitigate` ile çevirip dıştaki taktiğe bildiren bir
++       `Tactic[error2]^` sağlar. Böylece düşük düzeyli bir başarısızlık, bir API sınırına
++       o sınırın sözcük dağarcığına çevrilmiş olarak, her çağrı noktası çeviriyi yinelemeden ulaşır.
+
+@ 0 9 0 130cb923e1abc54306704901b3e98dbc
++   entry .fatalErrors   `Fatal` olarak işaretlenmiş hatalar için süreci hatanın `Exit` durumuyla sonlandırır
++       Hangi durumla çıkılacağını söyleyen bir `is Fatal` given örneğine sahip her hata türü için saf bir
++       `Tactic.Fatal[exception]^{}`. Devam etmenin anlamlı bir yolu olmayan
++       başlatma sırasındaki başarısızlıklara uygundur.
++   entry .uncheckedErrors   `Unchecked` olarak işaretlenmiş her hatayı işlenmeden fırlatır
++       Silinmiş bir `error is Unchecked` given örneğine sahip her hata için saf bir `Tactic.Unchecked[error]^{}`.
++       Hata bir yığın iziyle (`Diagnostics.capture`) fırlatılır. Hataları işlenmeye değmeyen
++       — pratikte imkânsız bir başarısızlık — bir türün, yine de bildirilmiş olarak,
++       her noktada bir işleyici olmadan bildirilmesini sağlar.
+
+@ 0 7 0 1d766c6982a9566a1b84ff14609a17fc
++ entry .safely   bir bloğu çalıştırır ve başarısızlığını yok sayar: değer ya da `Unset`
++     `safely(block)`, bloğu kapsamda bir `Tactic.Optional` ile değerlendirir ve
++     `Optional[success]` döndürür: bloğun değeri ya da kaydedilen veya durdurulan ilk hatada `Unset`.
++     Hatanın kendisi atılır, bu yüzden `Diagnostics.omit` ile kurulur — hiçbir yığın izi
++     yakalanmaz — ve `safely` kendine ait bir `Diagnostics` gerektirmez. Blok tarafından fırlatılan bir istisna
++     (blok ayrıca bir `CanThrow[Exception]` de alır) aynı şekilde yakalanır ve
++     `Unset` olur.
+
+@ 0 8 0 0bee6c991c29e2170a78907e2a06ec4e
++ entry .unsafely   hatasının gerçekleşmeyeceği öne sürülen bir bloğu çalıştırır: değer ya da bir fırlatma
++     `unsafely(block)`, bloğu bir `Tactic.Throw` altında değerlendirir; bu yüzden gerçekleşen bir hata
++     yığın iziyle birlikte sıradan, denetimsiz bir istisna olarak fırlatılır. Yükümlülüğü
++     işlemeden yerine getirir — bir programın sınırında, değerin uygun olduğunu zaten saptamış
++     bir testte ya da hatayı az önce imkânsız olarak kanıtlamış bir denetimin yanında meşrudur — ve
++     güvencenin bittiği yerlerin aranabilir bir işaretidir. Blok
++     ayrıca bir `Unsafe` belirteci de alır, böylece `(using Unsafe)` ile korunan bir metot içinde
++     çağrılabilir.
+
+@ 0 5 0 14f43e5174ab0386018d06203d2540e1
++ entry .throwErrors   bir `CanThrow[error]` verildiğinde bir bloğu bir `Tactic.Throw` altında çalıştırır
++     `throwErrors[error](block)`, bloğa bir `Tactic.Throw[error]` sağlar; böylece bir hata
++     fırlatılır; `unsafely` aksine, kapsamda bir `CanThrow[error]` yeteneği gerektirir; böylece
++     fırlatma `saferExceptions` altında denetimli kalır.
++     `strategies.throwSafely` stratejisinin blok biçimidir.
+
+@ 0 8 0 10b2c07e9ac220dd1bb4a47cc20bb14c
++ entry .capture   başarısız olması beklenen bir bloğu çalıştırır ve bildirdiği hatayı döndürür
++     `capture[error](block)`, bloğu bir `Tactic.Either` ile değerlendirir ve kaydettiği ya da
++     onunla durdurduğu `error`'ı döndürür. Başarılı olan bir blok kendi başına bir başarısızlıktır — test
++     yanlış şeyi denetliyordu — ve üretilen değeri taşıyan `Expectation.Error` ile durdurur:
++     varsa kapsamdaki `Tactic[Expectation.Error[success]]` aracılığıyla, yoksa onu
++     fırlatarak. `capture`'ın kendisi için hiçbir şeyin içe aktarılması gerekmez: kapsamda hiçbir
++     `Diagnostics` yoksa hatalarının yığın izi olmaz. Yakalanan türden olup bildirilmek yerine
++     fırlatılan bir istisna da yakalanır; diğer her istisna yayılır.
+
+@ 0 5 0 127d8fbd7538d0731b86927ce9fd13fa
++ entry .attempt   bir bloğu çalıştırır ve bir `Attempt` döndürür: değerini ya da başarısız olduğu hatayı
++     `attempt[error](block)`, bloğu bir `Tactic.Attempt` ile değerlendirir ve her iki sonuca göre dallanması gereken kod için
++     `Attempt.Success(value)` ya da kaydedilen veya durdurulan ilk hatada `Attempt.Failure(error)`
++     döndürür. Hata saklandığından kapsamda bir `Diagnostics`
++     gerektirir.
+
+@ 0 4 0 117244f9b12ac0aa1f5be6eb32d8ddbf
++ entry .amalgamate   bir bloğu çalıştırır ve değerini ya da hatasını bir birleşim olarak döndürür
++     `amalgamate[error](block)`, bloğu bir `Tactic.Amalgamate` ile değerlendirir ve
++     `success | error` döndürür: değeri ya da kaydedilen veya durdurulan ilk hatayı. Sonuç üzerinde bir eşleme
++     onları sarmalayıcı olmadan ayırır. Bir `Diagnostics` gerektirir.
+
+@ 0 6 0 16ef49cb534a1d870036f5cb721346e0
++ entry .abortive   bir makronun bloğunu bir `Tactic.Halt` altında çalıştırır: bir hata bir derleme hatasına dönüşür
++     Kapsamda `Quotes` bulunan makro gerçekleştirimleri için. `abortive[error](block)`, bir
++     `Tactic.Halt[error, success]` ve `Diagnostics.omit` sağlar; böylece blokta kaydedilen ya da durdurulan bir hata,
++     hatanın `labelled` iletisini (cıvata kodu ve metni) tanı iletisi olarak kullanarak derlemeyi
++     durdurur. Açılım sırasında bir sabiti ayrıştıran bir makro, hatalı bir sabiti yazıldığı yerde bildirmek için
++     ayrıştırmayı `abortive` ile sarar.
+
+@ 0 9 0 0d407726ebfe5af51d9b65ee53948a8b
++ entry .track   seçilen hataları, her birini bildirildiği odakla birlikte, tek bir birikmiş hatada toplar
++     `track[focus](initial) { cases }.protect(block)`, konumlu bir `accrue` yapısıdır. Blok,
++     durumların kapsadığı her hata türü için bir `Foci[focus]` ve bir `Tactic.Track` ile çalışır; kapsanan
++     her hata, o andaki odakla (`focus` ile belirlenen) birlikte odaklara
++     kaydedilir ve blok devam eder. Blok bittiğinde, bir şey kaydedilmişse
++     hatalar katlanır — her durum, hatayı, adlandırılmış bağlamsal değerler olarak `prior` (bildirildiği
++     `Optional[focus]`) ve `accrual` (şimdiye kadarki birikim) ile birlikte
++     alır — ve sonuç çevreleyen `Tactic[accrual]` taktiğine karşı durdurulur.
++     Her durum yeni birikimi döndürür.
+
+@ 0 6 0 1281a59336a716d11f6bd564c792f0f8
++       `track[focus](initial) { cases }`, başlangıç birikimini ve katlamayı tutan bir
++       `Tracking[accrual, lambda, focus]` değeridir; `.protect(block)` bloğu yeni bir
++       `TrackFoci` ve kapsanan her hata türü için bir `Tactic.Track` ile çalıştırır ve kapsamda bir `Tactic[accrual]^`
++       ile bir `Diagnostics` gerektirir. Yalnızca `track[…](…) { … }.protect { … }` biçiminde kullanılır. `… raises E tracks F`
++       türünde bir fonksiyon *değeri* yakalama denetimi altında yazılamaz; bu yüzden `track` sarmalayan bir
++       yardımcı, gövdesi `protect` içine yerleştirilen bir `inline def` olmalıdır.
+
+@ 0 7 0 1cf8a1ba5b22f4e81af5db42b63c2aa5
++ entry .validate   seçilen hataları odaklarıyla birlikte bildirilmeyen, döndürülen bir değerde toplar
++     `validate[focus](initial) { cases }.protect(block)`, sonucu birikimin kendisi olan bir
++     `track` yapısıdır: blok, kapsanan her hata türü için bir `Foci[focus]` ve bir `Tactic.Track` ile
++     çalışır ve bloğun döndürdüğü her şey atılır; kaydedilen hatalar üzerindeki katlama
++     (her durum, kapsamda `prior` ve `accrual` ile) tüm ifadenin
++     değeridir. Birikimin bir hata olması gerekmez — bir `Count` ya da bir ileti listesi toplayan
++     bir `validate` yalnızca döndürülür. Bir `Diagnostics` gerektirir.
+
+@ 0 5 0 143eea7019082a971b143f701ece4398
++       `validate[focus](initial) { cases }` bir `Validate[accrual, lambda, focus]` değeridir; `.protect
++       (block)` bloğu yeni bir `TrackFoci` ve kapsanan her tür için bir `Tactic.Track` ile çalıştırır,
++       ardından katlamayı döndürür. Bir yardımcının kapsanan türleri kendisinin adlandırması gereken yerlerde
++       doğrudan kurulabilir — `Validate[Tally, [r] =>> r
++       raises CErrorA, Pointer](initial, cases)`.
+
+@ 0 6 0 1cf8d335036dc37a06e53c6947656ac4
++       Bir `Foci[focus]`, bir `Tactic.Track` taktiğinin bildirimde bulunduğu değişebilir kayıttır: her hata,
++       bir yapının neresinde ortaya çıktığını söyleyen ve dolaşma geri sarılırken `focus` tarafından doldurulan
++       bir `Optional[focus]` ile birlikte. `TrackFoci`, `track` ve
++       `validate` yapılarının kurduğu kaydeden gerçekleştirimdir; `Foci.default` ise başka her yerde örtük kapsamda bulunan etkisiz gerçekleştirimdir;
++       böylece `tracks focus` olarak bildirilmiş bir metot her zaman çağrılabilir ve konumları yalnızca çevreleyen bir
++       `track` ya da `validate` gözlemler.
+
+@ 0 19 0 19b565d5b1f4a8d21f18e57ce7150f09
++   entry .default   örtük kapsamdaki etkisiz `Foci`: hiçbir şey kaydetmez, hiçbir başarı bildirmez
++       `active` değeri `false`, `length` değeri 0'dır; `register` ve `supplement` her şeyi
++       atar, `fold` başlangıç değerini döndürür ve `success` değeri `false` olur (hiçbir hata
++       kaydedilmedi, ama hiçbir şey izlenmedi de).
++   entry #active   kaydedilen hataların tutulup tutulmadığı; yalnızca `Foci.default` için `false`
++       Sıcak bir kod çözme döngüsü, hiçbir odak gözlemlenmeyecekse alan başına `focus` sarmalamasını
++       ve her sarmalamanın ayırdığı kapanışı atlamak için bunu denetler.
++   entry #length   kaç hatanın kaydedildiği
++   entry #success   izlemenin çalışıp çalışmadığı ve hiçbir hatanın kaydedilmediği
++   entry #register   bir hatayı, henüz odaksız olarak kaydeder
++   entry #fold   kaydedilen hataları, her birini odağıyla birlikte bir birikime katlar
++       `fold(initial)((focus, accumulation) => { case error => … })`: lambda odağı ve
++       birikimi alır ve hata üzerinde kısmi bir fonksiyon döndürür.
++   entry #supplement   kaydedilen son `count` hatanın odağına bir dönüşüm uygular
++       `focus` bir konumu böyle ekler: dönüşüm orada zaten bulunan `Optional[focus]` değerini alır
++       ve yenisini döndürür.
++   entry #truncate   ilk `length` hatadan sonra kaydedilen her hatayı atar
++       Bir `Tactic.Track#tolerate` bloğunun kaydettiğini böyle geri sarar.
++   entry #tainted   herhangi bir hatanın kaydedilip kaydedilmediği
+
+@ 0 8 0 125231af6071e3fb1c4ba8ab2b1998ab
++ entry .venture   bir bloğu hemen değerlendirir ve herhangi bir hata kaydedip kaydetmediğini hatırlar
++     `venture(block)` bloğu hemen, ortamdaki `Tactic[error]` önüne yerleştirilen bir `Tactic.Venture` altında
++     çalıştırır: bildirdiği her hata, ortam kapsamına tıpkı dışarıda olacağı gibi
++     kaydedilir, ama sonuç bir `Venture[value]` olur — blok hiçbir şey kaydetmediyse
++     değer, kaydettiyse `Failed` işareti. Bir girişim içindeki `abort`
++     *sınırlandırılmıştır*: hatasını kaydeder ve yalnızca girişimden vazgeçer; böylece kardeş girişimlerin her biri
++     tam hata kümelerine katkıda bulunur ve başarısız bir girişimi daha sonra
++     `venture()` ile zorlayan kod, bir yer tutucuyla beslenmek yerine atlanır.
+
+@ 0 4 0 0a9c45607d909c7b0ae10da0b37eb644
++ entry .dare   `optional.dare(block)`: mevcut bir değere başarısız olabilen bir blok uygular, başarısızlıkta yok
++     `Optional[value]` üzerinde bir genişletme: `optional.dare[error](value => …)`, isteğe bağlı değer
++     yoksa `Unset`, aksi hâlde bloğun sonucu, blok hata bildirirse de `Unset` olur — aynı `Tactic.Optional` ile
++     ve yığın izi yakalanmadan `safely` ile birleştirilmiş bir `let`.

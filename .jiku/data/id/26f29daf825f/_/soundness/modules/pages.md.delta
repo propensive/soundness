@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 3 0 123b7f83a4740d001fbced37cbe1e699
++ Fitur yang berkontribusi pada `<head>` menerima nilainya sebagai parameter trait, dan tidak
++ menambahkan apa pun ke body. Fitur-fitur ini bersarang di dalam `Archetype`:
++ `Archetype.StandardMetadata` menyediakan apa yang diinginkan hampir setiap halaman, dan
++ fitur-fitur lainnya masing-masing menambahkan satu elemen lagi:
+
+@ 0 10 0 070477ab17fd9ea21b9a5ca9e9b72806
++ column  Fitur
++ column  Menambahkan ke head
++ row  `Archetype.StandardMetadata(description)`  deskripsi dan viewport responsif
++ row  `Archetype.Description(text)`  `<meta name="description">`
++ row  `Archetype.Viewport`  `<meta name="viewport">`, dari `viewport`
++ row  `Archetype.Author(name)`  `<meta name="author">`
++ row  `Archetype.Keywords(keywords*)`  `<meta name="keywords">`, kata kunci dipisahkan dengan koma
++ row  `Archetype.Favicon(href)`  `<link rel="icon">`
++ row  `Archetype.Canonical(href)`  `<link rel="canonical">`
++ row  `Archetype.ThemeColor(color)`  `<meta name="theme-color">`
+
+% 0 4 0 0c3bf76b2dac46bc1bf5ae92b6bb4890

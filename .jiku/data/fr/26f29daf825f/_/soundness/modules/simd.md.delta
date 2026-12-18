@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 3 0 1de0abbd3492ba100c5362bbc7ca9d47
++ Un backend doit être connu là où sa boucle est écrite, puisqu'il décide du code qui est
++ généré. Une méthode qui prend un `Simd.Backend` comme paramètre `using` ne peut pas transmettre le choix
++ à une boucle de son corps.
+
+@ 0 9 0 1d5c6a3195192ba514d6234e1e1778c9
++ Il y a deux boucles qu'`adaptiveSimd` exécute le plus souvent comme une boucle ordinaire. L'une est le balayage
++ d'une voie filtrée. Rassembler les éléments d'un registre qui sont conservés est une seule
++ instruction sur certains processeurs et une lente imitation d'instruction sur d'autres, et la boucle ordinaire
++ est plus rapide que l'imitation.
++ Là où un registre fait 128 bits, les éléments conservés peuvent plutôt être déplacés par
++ une permutation choisie d'après le motif de ceux qui sont conservés, et `adaptiveSimd` le
++ fait pour le balayage d'éléments de 8 ou 16 bits, où c'est plus rapide que la boucle
++ ordinaire.
++ L'autre est une boucle qui tient un total cumulé : chaque total
++ dépend du précédent, si bien qu'un registre de totaux demande plusieurs instructions, et
++ un élément à la fois est plus rapide. `jdkIncubatorVector` utilise malgré tout la Vector API pour les deux
++ cas.

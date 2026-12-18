@@ -1,0 +1,6 @@
+jiku 2 release
+
+@ 0 1 0 17047b08f1770eb202b6e53654d42744
++ val globe =
++   WebAuthn.RelyingParty
++     ( host"globe.example", t"The Globe", List(url"https://globe.example".origin) )

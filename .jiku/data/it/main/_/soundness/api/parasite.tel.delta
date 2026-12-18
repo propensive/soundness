@@ -78,14 +78,14 @@ jiku 2 language
 +   entry #sleep   sospende il trefolo chiamante per un numero di nanosecondi, senza alcun canale di risveglio
 +   entry #interrupted   controlla e azzera lo stato di interruzione per cancellazione del trefolo chiamante
 
-@ 0 5 0 19a5ca837d97ca9d0545c30da7f4627e
+@ 2 5 0 118a3ddd313388261b2bf0a29b8d0197
 +   entry .Platform   esegue ogni task su un nuovo platform thread
 +       `Supervisor.Platform.fork` avvia un `java.lang.Thread` per task, con il nome preso dallo
 +       stack del worker. Si chiama `platform`; è selezionato da `threads.platformThreads`, ed è il
 +       supervisore dietro `supervisors.globalSupervisor` e `unsupervised.orphanMonitor`. Su Scala
 +       Native è anche ciò tramite cui creano thread `Supervisor.Virtual` e `Supervisor.Adaptive`.
 
-@ 0 7 0 0f0f609b4446864c0c53e9e2b751441a
+@ 8 7 0 19757ebb2009eeea1a871656693eb859
 +   entry .Pooling   un supervisore che consegna i task a thread portatori inattivi invece di avviarne uno per task
 +     detail
 +         `fork` consegna il task a un portatore inattivo quando ce n'è uno in attesa, e avvia un
@@ -95,7 +95,7 @@ jiku 2 language
 +         microsecondo, quindi un fan-out a grana fine — un task per elemento, un avvio e un'attesa
 +         in un ciclo — smette di essere dominato dalla creazione dei thread.
 
-@ 0 5 0 1e54ef6f06e64b93037e940aca0125bd
+@ 16 5 0 0aef7fe4818e8c3d0ccf9a8d3bf00152
 +         Il pool non va mai in starvation: un task che si blocca, con `park` o in qualsiasi altro
 +         modo (I/O del JDK, `Thread.sleep`, un blocco `synchronized`), tiene il suo portatore e il
 +         `fork` successivo ne avvia un altro, quindi il caso peggiore è esattamente un thread per
@@ -103,7 +103,7 @@ jiku 2 language
 +         compensazione. I portatori inattivi oltre `idleLimit` (256 per impostazione predefinita)
 +         si ritirano, il che limita la memoria del pool dopo un picco.
 
-@ 0 8 0 066f4a1f306e6c3d0e4f059a7c80fc44
+@ 22 8 0 133ac83457c6a5eb12d76462bf9389f2
 +         La cancellazione è una stretta di mano: ogni voce di task esegue una piccola macchina a
 +         stati, quindi un'interruzione diretta a un task viene consegnata mentre esso è montato o
 +         rimandata al suo montaggio, e non trapela mai al task che viene eseguito subito dopo sullo
@@ -114,7 +114,7 @@ jiku 2 language
 +         dovrebbe partire da un classloader noto anziché da quello del thread. Il
 +         `Thread.currentThread` di un task è stabile per tutta la sua durata.
 
-@ 0 11 0 10f63996fd161bd40f46c789c7f6346c
+@ 31 11 0 13efd54ad77ccd9a04666b6cafad4694
 +         Le sottoclassi forniscono `spawn` (come viene avviato un thread portatore) e possono
 +         sovrascrivere `idleLimit`; `Supervisor.Pooled` è l'istanza per ciascuna piattaforma.
 +     refer parasite.PlatformSupervisors#Pooled
@@ -127,7 +127,7 @@ jiku 2 language
 +     entry #strand   il trefolo del portatore chiamante se chi chiama è un portatore, altrimenti quello del thread corrente
 +     entry #park   gira brevemente a vuoto e poi parcheggia il portatore chiamante, rispettando un permesso lasciato da un unpark precedente
 
-@ 0 9 0 0e9bf27219c7575c12668850bc28e033
+@ 43 9 0 038b938621c42f2a1c096bd16dd65b9c
 +   entry .Javascript   il modello eager a thread singolo per l'event loop di JavaScript
 +       Ogni task creato viene eseguito fino al completamento al momento del `fork`, sul trefolo
 +       chiamante, quindi ogni promessa che un tale task risolve è già completa prima che chiunque
@@ -142,6 +142,17 @@ jiku 2 language
 % 0 5 0 17a771a226aab7a202c2eb765d82b8a9
 
 % 0 5 0 18b0644a9a5d3c821b9ea4fb39b8bc7f
+
+@ 0 8 0 14fd26704ec6ad2c11235ba8a2f37297
++ entry .ThreadSupervisor   le primitive di sospensione basate sui thread condivise da ogni supervisore JVM e Native
++     Un `Supervisor` il cui `strand()` è il `Thread` corrente avvolto come `Strand.Threaded`, il
++     cui `park` è `LockSupport.park` e `parkNanos`, il cui `interrupted()` è
++     `Thread.interrupted()`, e il cui `sleep` parcheggia ripetutamente fino alla sua scadenza —
++     poiché `parkNanos` può ritornare in anticipo, in modo spurio o per un permesso lasciato da
++     un `unpark` precedente — e si ferma in anticipo solo se il thread viene interrotto. Solo
++     `name` e `fork` sono lasciati a una sottoclasse. Non è esportato nel modulo ombrello
++     `soundness`: un supervisore personalizzato basato sui thread estende
++     `parasite.ThreadSupervisor`.
 
 @ 0 2 0 1a67f8494c30538804e12aee3ad50ee7
 + entry .PlatformSupervisors   i supervisori che differiscono per piattaforma, incorporati nell'oggetto compagno di `Supervisor`

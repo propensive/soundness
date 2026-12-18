@@ -1,9 +1,5 @@
 jiku 2 release
 
-@ 0 1 0 1c0379c1d902687316e59e6ed4eb923a
-+ row  TypeScript declarations  `Typescript`  `Typescript.Dialect`
+% 0 1 0 1df587baddf73a461cb4a664dd76a372
 
-@ 0 3 0 0a9beba52ba796a0051b4bd56b5c3f7e
-+ row  WebIDL  `WebIdl`  `WebIdl.Dialect`
-+ row  WIT  `Wit`  `Wit.Dialect`
-+ row  Kotlin `@Metadata` in classfiles  `Kotlin`  `Kotlin.Dialect`
+% 0 3 0 0fa562f02900bae70529606133a739f6

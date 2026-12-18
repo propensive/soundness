@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1594c7ec360443fe1d66f6f29662e537
++ Direktori *sementara* dibuat dan dihapus oleh cakupannya, baik cakupan itu berhasil maupun gagal.
++ *Berkas* sementara pun demikian, untuk indeks sekali pakai atau fixture tes. Handle-nya juga
++ mengetahui `path`-nya, untuk apa pun yang perlu diberi tahu di mana berkas itu berada. Handle itu
++ tidak dapat meninggalkan cakupan, tetapi path adalah sebuah nilai dan dapat. Setelah cakupan
++ berakhir, path itu menamai berkas yang sudah dihapus:

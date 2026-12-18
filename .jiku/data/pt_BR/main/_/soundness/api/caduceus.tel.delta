@@ -69,36 +69,36 @@ jiku 2 language
 +       Recebe qualquer valor `Attachable`: um `Asset`, ou qualquer coisa com um nome, um tipo de
 +       mídia e um stream de bytes. O e-mail é imutável, de modo que `attach` devolve um novo.
 
-@ 0 1 0 1363c756358eb6401649ab0fe85678a0
+@ 2 1 0 01a599023ef4a80d082b150d38abc534
 +   entry .Courier   um serviço de entrega de e-mail, escolhido como valor contextual
 
-% 1 1 0 0592da70460a6ea40ef304542349d156
+% 3 1 0 19f160e226d16c6508f25733250d5460
 
-@ 0 3 0 0119c23e2cf4c53c01c3d62cf5211f85
+@ 4 3 0 0eeb744aae2d305c073f367fd13d8826
 +         Um `Email.Courier` envia um `Document[Email]` — o e-mail e seu `Email.Envelope` — e devolve um `Result` da
 +         sua própria escolha. Nenhum é fornecido; um serviço de entrega se encaixa implementando o
 +         único método:
 
-% 2 2 0 177ae985143eaced09c361d80643505f
+% 8 2 0 0417660df9bc118711f5bc86da052f44
 
-% 0 1 0 1ab775028c7114f305edbd4cd41304dd
+% 11 1 0 1645935e918827a70bb48b81f600f0f8
 
-% 0 1 0 0618dc16b05a84421b6d0431ac16a111
+% 12 1 0 1d50cdef2bdeaa8b05b7e8483e104340
 
-% 0 1 0 11551d8e5bc712291ae73c1dbc04effa
+% 14 1 0 17ac40a68af38e391b93110092dc9ee7
 
-% 0 1 0 1bb760f431a02a36121a455e89612c32
+% 15 1 0 062fcd89e34bc37c0745ed18e36d5e29
 
-% 1 1 0 0c23a731d44f230e1c3d5a7613e2d697
+% 16 1 0 0042e1ed72d4034b10cd4d7d56e84523
 
-@ 0 3 0 18e4b375e996835814ab54e5bd400e14
+@ 18 3 0 14a4721ad83a58020219930de38ec7aa
 +         Um courier é uma capability: ele é construído a partir de outras capabilities (um cliente
 +         HTTP, uma `Tactic`) e as retém.
 +     entry .Error   lançado quando um courier não consegue entregar um e-mail
 
-% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+% 21 1 0 177a254404bc7e2a1c722238fa6f49a8
 
-@ 0 7 0 1e3dcfe4f111f4e20a0f23eb62780f80
+@ 22 7 0 1c518d0bc2baca1112e4c655fee46122
 +           Erro `↯/s.107.1`: _unable to send email from `from` to `to` with subject `subject`_. Cabe a
 +           um courier lançá-lo, para uma falha de conexão com o seu serviço ou uma resposta que não
 +           consegue ler. Ele nomeia um destinatário, como o primeiro dos `to` do envelope.
@@ -107,12 +107,12 @@ jiku 2 language
 +       entry #subject   o assunto do e-mail
 +     entry #send   entrega um e-mail com seu envelope, devolvendo o `Result` do courier
 
-@ 0 1 0 19f34625fb332d4f144f2205951b5731
+@ 30 1 0 106b8a4748bec7570ef4b0502e4c7f00
 +   entry .Envelope   de quem e para quem é um e-mail, e seu assunto: o que um courier precisa além da mensagem
 
-% 1 1 0 0160ac0271d5034803f9aa0bcbc9843a
+% 31 1 0 0d8d6af8bc624d6a127196d07d00308e
 
-@ 0 12 0 13d9bfceb6d0e657075af26c538b6401
+@ 32 12 0 12c89f49c09d2c0611ed7f7874880514
 +         Os metadados de um `Document[Email]`: o remetente, os destinatários `to`, `cc`, `bcc` e
 +         `replyTo`, e o assunto. `send` o constrói a partir dos seus argumentos e do `Email.Sender` no
 +         escopo; um `Email.Courier` o lê do `metadata` do documento.
@@ -126,12 +126,12 @@ jiku 2 language
 +     entry #replyTo   os endereços para os quais uma resposta deve ir, se não for o remetente
 +     entry #subject   a linha de assunto
 
-@ 0 1 0 1d74a4581100490a001487f7a66b8c2e
+@ 45 1 0 075cb172d53ea48a1807937bf3c8ff0c
 +   entry .Sender   o endereço do qual os e-mails são enviados, como valor contextual
 
-% 1 1 0 0d70f3da7a9a07ae12febe3ad8292da4
+% 46 1 0 1a8e63b1ba1707ec123a5ca8321758ef
 
-@ 0 4 0 0ebf9f23126ea0490c66bced6fbcc037
+@ 47 4 0 168d91d22579bc4113bfd7defc9a69b0
 +         `given Email.Sender = Email.Sender(email"noreply@example.com")`: `send` toma o endereço `from` do
 +         envelope do `Email.Sender` no escopo, de modo que ele é escolhido uma vez para um programa ou
 +         para um escopo, em vez de repetido a cada envio.

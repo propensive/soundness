@@ -139,12 +139,12 @@ jiku 2 language
 +         sesión `https` lo notifica como un `Connect.Error`.
 +     entry .Reason   por qué falló una operación HTTP/2
 
-@ 0 1 0 11a6b036de3b81b209fa87cbf7ae8608
+@ 2 1 0 11db7d113b15813e09cae1b96a84a052
 +   entry .FrameReader   reensambla tramas HTTP/2 completas a partir de un flujo de bytes que llega en fragmentos arbitrarios
 
-% 1 1 0 0b4d532ed3d1414d1413ff68b09cd659
+% 3 1 0 16b55f1caab083f21ac659dd2fb915c6
 
-@ 0 6 0 02144de27d18ad9f012572d78bc15d42
+@ 4 6 0 1fc8abf57fc0c53b1f4d201d559f8ca0
 +         Un socket entrega los bytes en los fragmentos que produzca la red, y una trama puede
 +         abarcar varios o compartir uno. `Http2.FrameReader(source)` toma posesión de un
 +         `Stream[Data] over Credit` —el `source` de un `Duplex`—, almacena en un búfer lo que ha
@@ -153,35 +153,35 @@ jiku 2 language
 +         cada vez y `Unset` al final limpio del flujo. Es el único lector de la conexión: una
 +         capacidad exclusiva y con estado que consume el extremo que recibe, como un analizador.
 
-% 2 5 0 13dcfa7f6a5687a31dcb824b9d179af4
+% 11 5 0 0ee3d740ae3470a21c49c6cf87a2df94
 
-% 0 1 0 1af377cf427d04a01bf539b3a1d5240d
+% 17 1 0 1a271d160e33dafb0f3ad9408465ad72
 
-% 0 1 0 0292c6a24cb5b4791c166199934b71ba
+% 18 1 0 14ce2b66471addfa081351b83abc6b67
 
-% 0 1 0 00c5c1b28c6eb62517d4c9fc52c923d3
+% 19 1 0 1f0afec15ebe08121441e15ff9a956c7
 
-% 0 1 0 07dd5f9f0580c3350c898747079b734c
+% 20 1 0 0962faf878bcc2e7047fe066701deab5
 
-% 0 1 0 090d55d0796e0e8906802d8324516041
+% 22 1 0 187a2a39def5246c01fcb1f7c3be6da9
 
-% 0 1 0 1f252264b56b93b614cef38cfdbd3ce4
+% 23 1 0 1a8c0b18bb539fd60f18267bbcd9b6d1
 
-% 0 1 0 06458c105182e47b14eadb104267ed4b
+% 24 1 0 067c3b50b4146d560816be759ba36ed6
 
-% 0 1 0 15b6057fd5925005132ffe8f9debfe0d
+% 26 1 0 0244ca409d5100cd0d443432d0bf8584
 
-% 1 1 0 067815a0f753711417dfe433d921bcd8
+% 27 1 0 146deb731c39fce50ba6f00fc25bae7f
 
-@ 0 2 0 0b109665791f4ebe03f5840038b38ec5
+@ 29 2 0 045c04409a4289020245ce899dcbb47e
 +         Un servidor lee el prefacio de conexión de 24 bytes del cliente con `#expectPreface` antes
 +         de su primer `#next`. Debe haber un `Buffering` en el ámbito, que dimensiona las lecturas.
 
-% 0 1 0 0d325f06f672279e04294c56eb832569
+% 31 1 0 16080ca2674db71e187bc19afb463a52
 
-% 1 1 0 18b699073af7832707a24e648a960123
+% 32 1 0 1656fa92347cff6617d0d285597698ac
 
-@ 0 14 0 050adbc9209f707b03ba2bae341f6a95
+@ 33 14 0 1fb6b442402447521e48cd8bef2f8060
 +     entry .apply   un lector sobre un extremo de extracción, al que consume: `Http2.FrameReader(duplex.source)`
 +         Toma el extremo mediante `consume`, así que el llamante renuncia a su propio uso de él:
 +         el lector pasa a ser su único lector. Necesita un `Buffering` en el ámbito. El resultado

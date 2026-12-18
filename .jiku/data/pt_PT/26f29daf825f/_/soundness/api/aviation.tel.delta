@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 1 0 15824854053ce64e0479cacb9da8ee63
++     Um aniversário é exibido com os `Date.Endianness`, `Months` e `Date.Separation` no âmbito
+
+@ 0 1 0 03a11431d029eecf1f9ead07047f570f
++       `Date.Endianness`, um `Date.Numerics`, um `Date.Separation` e um `Years` numa convenção. Para
+
+@ 0 1 0 010cfccf9c78fed40e9dd1d5e5b4b77f
++     entry .showable   `14 March` ou `March 14`, a partir do `Date.Endianness`, dos `Months` e do `Date.Separation` em âmbito
+
+@ 0 4 0 10a6feb5cb8fe4f911bb4c8929da6f13
++     entry .dateShowable   `date.show` a partir do `Date.Endianness`, do `Date.Numerics`, do `Date.Separation` e dos `Years` em âmbito
++         Lê os campos no calendário gregoriano, qualquer que seja o calendário em âmbito,
++         ordena-os pelo endianness, preenche o mês e o dia com `FixedWidth` e o ano com dois dígitos
++         com `TwoDigitYear`, e une-os com o separador. Os givens de `dateFormats` reúnem os quatro.
+
+@ 0 1 0 08d192d2f28b37f90c673a22a37f41ae
++     entry .monthShowable   `monthstamp.show`: o mês e o ano a partir dos `Months`, do `Date.Separation`, do `Date.Endianness` e dos `Years` em âmbito
+
+@ 0 2 0 0ce56e3af4598698112f54b9a5a17ccd
++       `Date.Endianness` e um `Years` em âmbito) como `Mar.2024` ou `2024.Mar`, conforme o endianness.
++       Esses givens vivem com os de `Timestamp`, no âmbito implícito do tipo subjacente.
+
+@ 0 1 0 1abe6b229f4c9cd60495156ee645842e
++     outro (com um `Months`, um `Date.Separation` e um `Date.Endianness` também no âmbito).

@@ -1,0 +1,87 @@
+jiku 2 language
+
+@ 0 8 0 196f9e83dc71131d144cb9776894eb44
++     라이브러리는 scintillate의 서버와 coaxial의 소켓 위에 놓인 하나의 컴포넌트
++     `perihelion.core`(JVM)입니다. `Websocket.Masking`, `over`, `overIngressive`,
++     `overTransmissible`, `Websocket`, `webSocket`, `Websocket.Sessional`은 `soundness` 우산 패키지로
++     익스포트됩니다. 세 이름은 그렇지 않습니다. `Message`는 우산 패키지에서 fulminate의
++     `Message`가 이미 그 이름을 차지하고 있기 때문이고(`import perihelion.Websocket.Message`),
++     클라이언트 given인 `wsClient`와 `wsSessional`은 합성된 익스포트 포워더가 캡처 애너테이션이
++     붙은 세분화 타입을 잃기 때문입니다(`import perihelion.wsClient`,
++     `import perihelion.wsSessional`). `Channel`과 `Reader`는 패키지 안에서 공개되어 있지만
++     익스포트되지 않습니다.
+
+@ 0 14 0 1d40f70186b5c07211e8812be6c4fdb1
++   entry .Reader   상대의 프레임을 메시지로 읽음: 재조립, `Ping`/`Pong`, `Close`, UTF-8 검증
++     detail
++         `Reader(body, channel)`은 서버와 클라이언트가 공유하는 들어오는 쪽 절반입니다. 그
++         `#messages`는 `body`(체인이 강제될 때마다 다시 대여되는 `Stream.Source[Data]`)에서 파싱한 프레임에
++         대한 지연 `Chain[Message]`입니다. 데이터 프레임은 FIN이 있는 프레임까지 누적되고, 텍스트
++         메시지는 잘못된 바이트가 즉시 연결을 실패시키도록 점진적으로 UTF-8 검증되며, `Ping`에는
++         채널을 통해 `Pong`으로 응답하고, `Pong`은 버리며, `Close`는 (코드가 없으면 `1000`으로)
++         되돌려 보내고 채널을 멈추고 체인을 끝냅니다. 위반은 `Websocket.Error`를 발생시키며, 본문이
++         중간에 잘리면 `Truncated`입니다. `Tactic[Websocket.Error]`와 자기 쪽의 `Websocket.Masking`이
++         필요합니다. 본문에 대한 커서는 첫 메시지가 강제될 때에야 만들어지므로, 서버는 `101`을,
++         클라이언트는 첫 프레임을 어떤 읽기가 블록되기 전에 보낼 수 있습니다. 패키지 안에서
++         공개되어 있으며 `soundness`로는 내보내지지 않습니다.
+
+% 0 4 0 13b3264492a729a400455702b3810774
+
+@ 0 1 0 14ca69cba5e2d346150d5569062af815
++   entry .Sessional   연결된 `Websocket.Connection`을 스코프에 대여함: `url.session { connection ?=> … }`
+
+% 1 1 0 12e5f7ad1ae8de730986cc7f541ec5b1
+
+@ 0 7 0 10d96f16172b8959104e972b0477cf12
++         `Websocket.Url`에 대한 `Sessional` 인스턴스로, given `wsSessional` 뒤에 있습니다.
++         `#session`은 `wsClient`를 통해 연결하고, 핸드셰이크가 끝나고 펌프가 돌고 있는
++         `Websocket.Connection`을 람다에 대여하며, 람다가 끝나면 반환하든 예외를 던지든 `1000` 닫기
++         프레임으로 연결을 닫습니다. 연결은 새 케이퍼빌리티이므로, 연결도 그것에서 빌린 스트림도
++         블록을 벗어날 수 없습니다. 상태 기계 방식의 소비에는 `url.react`와 `url.exchange`가
++         자연스러운 형태이고, 세션은 메시지별 핸들러에 맞지 않는 상호작용에 쓰입니다.
+
+% 2 1 0 055747e411835ca91f229da73effdd06
+
+% 3 1 0 0d6be87fc1b6317e0ca2406ddc8f7de4
+
+% 4 1 0 1f33b5bdf563ff841e6fed479a92cb81
+
+% 5 1 0 1e71d7c8191fa497155f2f515870e049
+
+% 6 1 0 0407395c8214cbbe1ad7e2f286085ef1
+
+% 7 1 0 18d6444c3630b6f21fd2ef78b8ee1563
+
+% 8 1 0 021267410e5fcf1c08f27f53e710be6a
+
+% 9 1 0 1830ac21097182d01aaf22d211132523
+
+% 10 1 0 1217fdc4cda5c3ac0bdc93e0da82aa82
+
+% 11 1 0 167ea8671d31c07e09dbac779b1d595c
+
+% 13 1 0 0bdd85b4e0032f980beb8c3584ddfea9
+
+% 14 1 0 141d52c00fbffcda01ac0b82b0e85498
+
+% 15 1 0 165e51f12c2f869d109bf39438d82278
+
+% 1 1 0 0dcc460c638b2b8b1e52ee053aeeed6f
+
+@ 0 2 0 0642a24cf0fa5f640eee009a5bdd1f98
++         `wsClient` given(캡처하는 매개변수로서), `Monitor`, 그리고 연결 실패를 위한
++         `Tactic[Socket.Error]`가 필요합니다.
+
+% 0 1 0 032c319838c5ac661bf0a0eb9606278a
+
+% 0 1 0 1eb6377a49268cd01ef321094511db01
+
+@ 0 3 0 1331886739e12a9c12a9c0dc4deff7c6
++     entry #session   URL에 연결하고, 연결을 람다에 대여한 뒤, 이후에 닫음
++     entry #Result   대여되는 핸들: 새 `Websocket.Connection^`
++     entry #Self   대상: `Websocket.Url`
+
+@ 0 4 0 11c046050d1faf22076ade5c03d02978
++ entry .wsSessional   `Websocket.Sessional` given: 이름으로 임포트함, `import perihelion.wsSessional`
++     `wsClient` given, `Monitor`, `Tactic[Socket.Error]`로 만들어지며 이것들을 보유합니다.
++     합성된 포워더는 캡처 애너테이션이 붙은 타입을 잃으므로 `soundness`로는 내보내지지 않습니다.

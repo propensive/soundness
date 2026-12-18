@@ -1,7 +1,5 @@
 jiku 2 release
 
-@ 0 1 0 16a187fc427947681f728c2e604651f9
-+ # `↯/s.107.1` — `Email.Courier.Error`
+% 0 1 0 0aca951ff20c97b3063b1ea206f5b5fe
 
-@ 0 1 0 1ec076299accfda51d4a4106dd6258c5
-+ - Source: `lib/caduceus/src/core/caduceus.Email.scala`
+% 0 1 0 02eedf77029bac681e90ad87d70355f1

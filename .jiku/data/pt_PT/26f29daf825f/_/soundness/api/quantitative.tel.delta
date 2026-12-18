@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 2 0 174051c0f47565e7020c022e4c32a665
++         O `Map[Text, Int]` dos símbolos de unidade de uma medida e das suas potências, calculado em tempo
++         de compilação a partir dos givens `Designation`; `expressUnits` renderiza-o como texto.
+
+@ 0 2 0 1871f1d83ba541c4056ea67298dade11
++     entry .showable   renderiza uma temperatura na `Temperature.Scale` em âmbito: `30.0 °C`
++         Precisa de um given `Temperature.Scale` — um dos `temperatureScales` — e de um

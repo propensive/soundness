@@ -1,19 +1,19 @@
 jiku 2 language
 
-@ 0 1 0 011307cad34e59010dac1b597e05e0b5
+@ 2 1 0 0ac8782df9dc44440048060c3a01a370
 +   entry .Sanitizer   `Codepage`가 그 인코딩이 표현할 수 없는 문자로 하는 일
 
-% 1 1 0 1e86ad52f676eb830bc5bad400df8487
+% 3 1 0 081b061830352bba1bcea8fab4f50853
 
-@ 0 5 0 02e3b3666a99c8311d47bc183d44e5bd
+@ 4 5 0 0805ce73b584cb8005c81d7dad97247c
 +         `TextSanitizer`의 인코딩 쪽 짝입니다. 코드페이지는 인코딩할 수 없는 문자마다
 +         `#unmappable`을 호출하며, 그것이 반환하면 그 문자 자리에 인코딩의 대체 문자를 씁니다.
 +         `#substitutes`가 `true`인 인스턴스는 결코 호출되지 않고, 대체는 JDK의 인코더에
 +         맡겨집니다. 기본값이 택하는 빠른 경로가 이것입니다.
 
-% 0 1 0 02c1d38ba1f4f3bc10a1cce6b6ed3801
+% 9 1 0 1697c9e2ae6ea4f9089e1a04a5af56c9
 
-@ 0 3 0 16622c8c1dc7ef9b0117131951c406cf
+@ 10 3 0 13ee075480a4923000618ae66aa1ca17
 +     entry .substitute   기본값: 조용히 대체함
 +     entry #substitutes   `#unmappable`을 호출하지 않고 인코딩할 수 없는 문자를 대체하는지 여부
 +     entry #unmappable   인코딩할 수 없는 각 문자와 인코딩으로 호출됨

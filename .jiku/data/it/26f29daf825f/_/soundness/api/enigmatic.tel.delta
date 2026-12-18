@@ -1,0 +1,105 @@
+jiku 2 language
+
+% 3 1 0 11a8c82b007f55e31278078abf763cf2
+
+% 0 2 0 0406e1181253f825106db0ec478c5edf
+
+@ 0 12 0 12d627fccf7abda20fc4ac4fe8264a24
++   entry .apply   una password da `Text`, o da un `Array[Char]` mutabile che viene azzerato
++       L'overload con `Text` ha già fissato il testo in chiaro nello heap come `String`
++       immutabile, dove non si può azzerare, quindi il cloak protegge solo la copia che
++       conserva. Si preferisca l'overload con `scala.Array[Char]` quando la password proviene da
++       un input mutabile, come una lettura dalla console: codifica i char in UTF-8, poi azzera
++       sia l'array di input sia il buffer della codifica, lasciando la copia nel cloak come
++       unico testo in chiaro.
++   entry .showable   rende ogni password come `Password(•••)`
++   entry .inspectable   rende ogni password come `Password(•••)`, così un debugger o un rapporto di test non vede nulla
++   entry #uncloak   esegue un blocco con il testo in chiaro prestato come capability `Cleartext`
++       Il blocco è una funzione di contesto su `Cleartext^`, raggiunta come `cleartext`;
++       restituire la capability, o una closure su di essa, è un errore di compilazione. I char
++       vengono azzerati quando il blocco termina.
+
+@ 0 9 0 1040c3990a2de5eb0a25a84637be91f2
++       Una capability condivisa su un array di char mutabile, liberamente condivisibile dentro
++       il blocco `uncloak` ma non oltre. Di proposito non esiste un accessor `Text`: una copia
++       `String` immutabile non potrebbe essere né confinata nel blocco né azzerata dopo di esso.
++       Si raggiunge come `cleartext`.
++   entry #length   il numero di char nel testo in chiaro
++   entry #apply   il char a un indice del testo in chiaro
++   entry #unsafeChars   il testo in chiaro come `scala.Array[Char]` mutabile, azzerato quando il blocco termina
++       Nessun tipo di array può essere confinato nel blocco, quindi l'array si può conservare
++       dopo di esso, e allora vi si leggono zeri. Serve per un metodo a cui si deve passare un
++       `char[]` e che non ne conserva alcun riferimento, come `KeyStore.load`, e richiede
++       `Unsafe`.
+
+@ 0 3 0 08bfd8e07eb508fd1168480df87b73c6
++ entry .cleartext   il `Cleartext` prestato dal `Password#uncloak` che lo racchiude, raggiunto in modo contestuale
++     `cleartext.length` anziché `summon[Cleartext].length`, alla maniera di `monitor` di
++     parasite. Ha senso solo dentro un blocco `Password#uncloak`.
+
+@ 0 3 0 0bb535be29cf03d10739cd5968e76ce2
++     `encrypt` e `sign` richiedono un `Permit[Weakness[cipher]]`; `decrypt` e `verify` il più
++     debole `Permit.Processing`, quindi `cryptoPermits.permitLegacyCrypto` permette di leggere
++     vecchi dati senza scriverne altri.
+
+@ 0 14 0 01315374b34da3670ba80757901ac51f
++   entry .generate   una nuova chiave casuale per un cifrario `Symmetric`, dal provider nell'ambito
++       Richiede il given del cifrario (e quindi un `Crypto`, e per un cifrario a blocchi una
++       modalità e un padding) e un `Cloak^`. Il risultato cattura il cloak.
++   entry .apply   adotta materiale di chiave esistente — una chiave derivata, un vettore di test — come chiave simmetrica
++       Accetta `Data`, o uno `scala.Array[Byte]` mutabile che viene azzerato mentre viene messo
++       nel cloak, lasciando la copia nel cloak come unico materiale di chiave; si preferisca
++       l'overload con l'array dove il materiale è mutabile. I byte devono avere una lunghezza di
++       chiave valida per il cifrario — una lunghezza non valida emerge quando la chiave viene
++       usata, come `Crypto.Error` con motivo `InvalidKey` — e il tipo è un'affermazione del
++       chiamante: `SymmetricKey[AesGcm[128]](bytes)`.
++   entry #verify   verifica una firma fatta con questa chiave, per un cifrario simmetrico `Signing` come `HmacCipher`
++       `key.public.verify(value, signature)`; richiede un `Permit.Processing[Weakness[cipher]]`.
++   entry #data   i byte grezzi della chiave, dietro presentazione del token `Divulgence`
++       I `Data` immutabili sopravvivono all'azzeramento del cloak, ed è per questo che
++       ottenerli richiede l'argomento esplicito `Divulgence`.
+
+@ 0 10 0 084612e252e5a37111c6cbaa49f88267
++     entry #reason   perché il documento è stato rifiutato
++   entry #bytes   il `SubjectPublicKeyInfo` X.509, codificato in DER
++   entry #verify   se una firma è valida su un valore, per un cifrario `Signing`
++       Richiede il given del cifrario e una `Permit.Processing[Weakness[cipher]]`. `false` per una
++       firma su un contenuto diverso, da una chiave diversa, sotto un `Signature.Digest` diverso
++       da quello nell'ambito, o troppo corrotta per essere decodificata. Il valore viene
++       codificato con il suo `Encodable in Data`, come lo ha codificato `PrivateKey#sign`.
++   entry #pem   la chiave come blocco PEM `PUBLIC KEY`
++   entry #raw   la chiave grezza, il contenuto della stringa di bit, o `Unset` se i byte non sono un `SubjectPublicKeyInfo`
++       32 byte per X25519 o Ed25519, un punto non compresso per una chiave EC; l'inverso di
+
+@ 0 9 0 1164862db13996a41d5cc1d8e638ed2a
++       Due estensioni che condividono un nome. Su `Data`, `data.decrypt[T]` decifra l'intero
++       valore (leggendo l'IV iniziale quando la modalità ne usa uno) e decodifica il testo in
++       chiaro come qualsiasi tipo `Decodable in Data` — `decrypt.as[Text]`, con un decoder di
++       `Text` nell'ambito — per qualsiasi cifrario `Encryption`. Su un
++       `(Stream[Data] over Credit)^` è la decifratura lazy del framing IV-poi-testo-cifrato per
++       un `BlockCipher`, che produce testo in chiaro man mano che diventa disponibile; richiede
++       un `Buffering`. Ciascuna prende il `Decryptor[cipher]` dall'`uncloak` che la racchiude, il
++       given del cifrario e una `Permit.Processing` per la `Weakness` e l'`Authentication` del
++       cifrario, quindi leggere dati vecchi richiede solo `cryptoPermits.permitLegacyCrypto` per
++       l'algoritmo e l'autorizzazione per crittografia non autenticata per la modalità.
+
+@ 0 18 0 017c7b89c6aeb33c1f757d1844ef8a5c
++     entry .communicable   rende ogni motivo come messaggio
++     entry .Reason   `UnknownAlgorithm(digest)`, `BadPublicKey`, `BadSerialNumber` o `BadValidity`, numerati da 1 a 4
++     entry #reason   il `Certificate.Error.Reason` del fallimento
++   entry #asn1   il certificato come valore `Asn1`: `Sequence(List(tbsCertificate, algorithm, BitString(signature, 0)))`
++       Ogni campo è raggiungibile facendo il match su questa struttura; il primo elemento è il
++       `TBSCertificate` coperto dalla firma, e si ricodifica esattamente nei byte firmati.
++   entry #pem   il certificato con armatura PEM, sotto l'etichetta `CERTIFICATE`
++       `Pem(Pem.Label.Certificate, asn1.in[Der])`; `pem.serialize` è il testo che mostra la
++       configurazione di un server o un `cat` di un file `.crt`.
++   entry #verify   se la firma è stata fatta su questo certificato dalla metà privata di una chiave pubblica
++       `certificate.verify(issuer)` ricodifica il `TBSCertificate` e controlla la stringa di bit
++       della firma rispetto a `issuer` con il `verify` del cifrario; per un certificato
++       autofirmato l'emittente è la sua stessa chiave. Ha bisogno del given `cipher & Signing` e
++       di un `Permit.Processing[Weakness[cipher]]`. Per uno schema che prende un digest (RSA,
++       ECDSA) il digest usato è il `Signature.Digest` nell'ambito, non quello nominato
++       dall'identificatore dell'algoritmo del certificato, quindi i due devono coincidere; ML-DSA
++       ed Ed25519 non hanno un digest su cui coincidere. Un certificato che non è la struttura a
++       tre elementi di un certificato firmato, uno manomesso, o uno firmato da un'altra chiave,
++       dà `false`.

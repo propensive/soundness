@@ -1,0 +1,94 @@
+jiku 2 language
+
+@ 0 1 0 011307cad34e59010dac1b597e05e0b5
++   entry .Sanitizer   ce que fait une `Codepage` d'un caractère que son encodage ne peut représenter
+
+% 1 1 0 1e86ad52f676eb830bc5bad400df8487
+
+@ 0 5 0 02e3b3666a99c8311d47bc183d44e5bd
++         Le pendant, pour l'encodage, de `TextSanitizer`. La page de codes appelle `#unmappable`
++         avec chaque caractère qu'elle ne peut encoder ; si l'appel retourne, le caractère de
++         substitution de l'encodage est écrit à la place du caractère. Une instance dont
++         `#substitutes` vaut `true` n'est jamais appelée, et la substitution est laissée à
++         l'encodeur du JDK : c'est la voie rapide qu'emprunte le défaut.
+
+% 0 1 0 02c1d38ba1f4f3bc10a1cce6b6ed3801
+
+@ 0 3 0 16622c8c1dc7ef9b0117131951c406cf
++     entry .substitute   le défaut : substituer sans rien dire
++     entry #substitutes   si les caractères non encodables sont remplacés sans que `#unmappable` soit appelé
++     entry #unmappable   appelé avec chaque caractère qui ne peut être encodé, et l'encodage
+
+@ 0 6 0 1705e0c4415a78321bba27f26afcdf28
++       Un caractère que l'encodage ne peut représenter est remplacé (par le caractère de
++       substitution de l'encodage, `?` pour ASCII) par défaut. Sous
++       `encodingSanitizers.strictEncodingSanitizer`, il lève plutôt `Codepage.Error` ; c'est
++       l'`Encoding.Sanitizer` dans la portée là où la page de codes est invoquée qui en décide.
++       L'encodage d'un flux est incrémental et fait transiter les caractères par un
++       tampon ; une paire de substitution coupée entre deux morceaux est donc encodée comme un seul
++       caractère astral, là où encoder chaque morceau isolément la corromprait.
+
+@ 0 28 0 184122e7f4e4b7df142d4185bd54897a
++     detail
++         Erreur `↯/s.35.1` : _character `char` cannot be encoded with the encoding `encoding`_. Le
++         type d'erreur d'un caractère hors du répertoire d'un encodage. `Codepage#encoded` la
++         lève sous `encodingSanitizers.strictEncodingSanitizer` ; par défaut, un caractère non
++         représentable est remplacé, comme le remplace `String#getBytes`.
++     entry #char   le caractère qui n'a pas pu être encodé
++     entry #encoding   l'encodage qui n'a pas pu l'encoder
++   entry #encoding   l'encodage avec lequel encode cette page de codes, dont on sait qu'il sait encoder
++       Typé `Encoding { type CanEncode = true }`.
++   entry #sanitizer   l'`Encoding.Sanitizer` consulté à chaque caractère qui ne peut être encodé
++   entry #sanitized   la même page de codes sous un autre `Encoding.Sanitizer`
++   entry #Self   ce que consomme cette page de codes : `Text`
++   entry #Form   ce que produit cette page de codes : `Data`
++   entry #encoded   les octets d'un texte, ou un flux d'octets à partir d'un flux de texte
++       `encoded(text)` encode un `Text` entier en des `Data` uniques, par `String#getBytes` avec
++       le charset résolu. `encoded(stream)` prend une `Chain[Text]` et donne une `Chain[Data]`,
++       en encodant tampon par tampon : une paire de substitution dont les moitiés tombent dans
++       des morceaux différents est reportée et encodée en entier, un encodage à état est vidé une
++       fois à la fin, et les morceaux vides sont retirés de la sortie. Une entrée malformée ou
++       non représentable est remplacée, ou signalée à l'`Encoding.Sanitizer` de la page de codes,
++       que l'assainisseur strict lève sous forme de `Codepage.Error`.
+
+@ 0 2 0 0deb70bf90a03458086dd247014176d4
+
+@ 0 26 0 077a2214471ab70b1fecdbe8fc16873f
++   entry .utf8Codepage   UTF-8
++   entry .utf16Codepage   UTF-16, écrit en gros-boutiste avec une marque d'ordre des octets
++   entry .utf16LeCodepage   UTF-16 petit-boutiste, sans marque d'ordre des octets
++   entry .utf16BeCodepage   UTF-16 gros-boutiste, sans marque d'ordre des octets
++   entry .asciiCodepage   US-ASCII ; un caractère au-dessus de `0x7f` s'écrit `?`
++   entry .iso88591Codepage   ISO-8859-1 (Latin-1) ; un caractère au-dessus de `0xff` s'écrit `?`
++
+
+@ 0 1 0 0f4b3c8fe332f2750e6d85394810fdd5
++ entry .encodingSanitizers   les politiques pour les caractères non encodables, chacune un given `Encoding.Sanitizer` à importer par son nom
+
+@ 0 6 0 03b17857fd7970fd1ce98ab9847ee81a
++   detail
++       Une `Codepage` consulte, pour chaque caractère que son encodage ne peut représenter,
++       l'`Encoding.Sanitizer` dans la portée là où elle est invoquée. Contrairement à un
++       `TextSanitizer`, il y en a toujours un de disponible : celui par défaut, dans le compagnon
++       d'`Encoding.Sanitizer`, substitue sans rien dire ; on n'importe donc d'ici que pour être
++       strict.
++
++       ```scala
++       import soundness.*
++       import strategies.throwUnsafely
++       import encodingSanitizers.strictEncodingSanitizer
++
++       codepages.asciiCodepage.encoded(t"café")   // raises Codepage.Error('é', ASCII)
++       ```
++   refer hieroglyph.Encoding.Sanitizer
++   refer hieroglyph.Codepage
++   entry .strictEncodingSanitizer   un caractère non encodable lève `Codepage.Error` ; nécessite une `Tactic[Codepage.Error]`
++   entry .substituteEncodingSanitizer   un caractère non encodable s'écrit comme le caractère de substitution de l'encodage : le défaut, par son nom
++
++ entry .textSanitizers   les politiques pour les octets indécodables, chacune un given `TextSanitizer` à importer par son nom
++   detail
++       Un `Charset` consulte le `TextSanitizer` dans la portée à chaque séquence d'octets que son
++       encodage ne peut décoder, et `import soundness.*` n'en amène aucun : le code qui décode dit
++       lequel il veut, à son import. La rigueur convient à une entrée à laquelle on doit pouvoir se
++       fier absolument ; la tolérance convient à un texte récupéré d'une source avec pertes ;
++       l'accumulation donne à la fois le texte et la liste des endroits où il était fautif.

@@ -1,0 +1,49 @@
+jiku 2 language
+
+@ 0 1 0 011307cad34e59010dac1b597e05e0b5
++   entry .Sanitizer   `Codepage` 如何处理其编码无法表示的字符
+
+% 1 1 0 1e86ad52f676eb830bc5bad400df8487
+
+@ 0 5 0 02e3b3666a99c8311d47bc183d44e5bd
++         `TextSanitizer` 在编码方向上的对应物。
++         codepage 对每个无法编码的字符调用 `#unmappable`；如果它正常返回，就在该字符的位置写入编码的替代字符。
++         `#substitutes` 为 `true` 的实例从不被调用，替换交给 JDK 的编码器完成，这就是默认实例所走的快速路径。
+
+% 0 1 0 02c1d38ba1f4f3bc10a1cce6b6ed3801
+
+@ 0 3 0 16622c8c1dc7ef9b0117131951c406cf
++     entry .substitute   默认实例：静默替换
++     entry #substitutes   是否在不调用 `#unmappable` 的情况下替换无法编码的字符
++     entry #unmappable   以每个无法编码的字符及编码为参数调用
+
+@ 0 6 0 1705e0c4415a78321bba27f26afcdf28
++       编码无法表示的字符默认会被替换（用编码的替代字符，ASCII 为 `?`）。
++       在 `encodingSanitizers.strictEncodingSanitizer` 下，它改为抛出 `Codepage.Error`；由召唤 codepage 处作用域中的 `Encoding.Sanitizer` 决定。
++       编码流是增量的，并通过缓冲区暂存字符，因此跨两个数据块分开的代理对会被编码为一个星界字符，而逐块单独编码则会损坏它。
+
+@ 0 20 0 0d231fc6d48da00709a7539bd1678da5
++         错误 `↯/s.35.1`：_character `char` cannot be encoded with the encoding `encoding`_。
++         超出编码字符集范围的字符的错误类型。
++         `Codepage#encoded` 在 `encodingSanitizers.strictEncodingSanitizer` 下抛出它；默认情况下，无法映射的字符会被替换，就像 `String#getBytes` 那样。
++     entry #char   无法编码的字符
++     entry #encoding   无法编码它的编码
++   entry #encoding   此 codepage 编码所用的编码，已知能够编码
++       类型为 `Encoding { type CanEncode = true }`。
++   entry #sanitizer   在每个无法编码的字符处咨询的 `Encoding.Sanitizer`
++   entry #sanitized   同一个 codepage，但使用另一个 `Encoding.Sanitizer`
++   entry #Self   此 codepage 消费的类型：`Text`
++   entry #Form   此 codepage 产出的类型：`Data`
++   entry #encoded   一段文本的字节，或由文本流得到的字节流
++       `encoded(text)` 通过使用已解析 charset 的 `String#getBytes`，把整个 `Text` 编码为一个 `Data`。
++       `encoded(stream)` 接受 `Chain[Text]` 并给出 `Chain[Data]`，逐批缓冲数据地编码：两半落在不同数据块中的代理对会被带过去并整体编码，有状态的编码在末尾刷新一次，空数据块会从输出中删去。
++       格式错误或无法映射的输入会被替换，或报告给该 codepage 的 `Encoding.Sanitizer`，严格的清理器会将其作为 `Codepage.Error` 抛出。
+
+@ 0 1 0 1ba2a3251b47a1a2067d2b96d40a69bd
++ entry .encodingSanitizers   处理无法编码的字符的方针，每个都是按名导入的 `Encoding.Sanitizer` given
+
+@ 0 4 0 0dedfe2103f394711b1d65ef4f0c0fcc
++       `Codepage` 在其编码无法表示的每个字符处，咨询召唤它之处作用域中的 `Encoding.Sanitizer`。
++       与 `TextSanitizer` 不同，它总是可用的：默认实例位于 `Encoding.Sanitizer` 的伴生对象中，会静默替换，因此只有要求严格时才需要从这里导入。
+
+% 0 1 0 0b9491a8a51a26591eada53a293c3d1a

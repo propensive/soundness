@@ -1,0 +1,287 @@
+jiku 2 language
+
+% 0 1 0 10010ee03f5b42cf1595bd57243a780e
+
+% 0 2 0 0931149f36c8d8d8067e4c31cfef37d9
+
+% 0 2 0 16307cfdfe3c5c2b12f4f9f312d1bc4e
+
+@ 0 8 0 17b2f189abe885ab075c63167a583bcd
++     Ein Member, den die WebIDL-Schnittstelle nicht deklariert, oder ein Argument ohne Gegenstück im
++     fremden Typsystem ist ein Kompilierfehler. Die Mechanik ist die allgemeine von xenophile für
++     Fremdschnittstellen; querencia liefert das Ökosystem `Browser`, die eigenen Definitionen des
++     Browsers (das WebIDL der Spezifikationen DOM, HTML, Fetch, URL und Service Workers,
++     mitgeliefert als `/querencia/web.idl` auf dem Klassenpfad), die Umwandlungen von Scala-Werten
++     in WebIDL-Typen, die Globalen und den JavaScript-Renderer. Jedes Given lebt im
++     Begleitobjekt `Browser`, das überall im impliziten Geltungsbereich ist, wo ein Typ `Browser`
++     erwähnt, sodass nichts importiert werden muss, um das DOM zu navigieren oder einen Handler zu
++     verwenden.
+
+@ 0 4 0 0b052a2244e9e60f0e33c4e6b1c40261
++     Die Bibliothek hat ein einziges Source-Set, `querencia.core`, für die JVM und Scala.js (nicht
++     Scala Native, da die HTML-Bibliotheken, auf denen sie aufbaut, zur Laufzeit
++     Klassenpfad-Ressourcen laden). Alles wird in das Umbrella `soundness` exportiert, wo
++     `document`, `window`, `worker` und `promise` als Namen auf oberster Ebene exportiert werden.
+
+@ 0 6 0 14fd64b841e58f030c581f692ed5746b
++     Ein ganzes Skript wird als quotierter Scala-Block geschrieben, den `Javascript.script` mit
++     Scala.js kompiliert, während der Code um ihn herum kompiliert wird. Darin ist eine Navigation
++     Code, der dort läuft, wo er geschrieben ist, eine Scala-Funktion ist ein Callback, `promise`
++     und `await()` warten auf die Promises des Browsers, `Browser.Event(…)` erzeugt einen neuen
++     Wert, und ein benanntes Tupel ist ein Dictionary. `Javascript.worker` leistet dasselbe für
++     einen Service Worker, dessen globaler Wert `worker` ist.
+
+@ 0 3 0 0a2aa4ccf0062f4106f18f88a754fc47
++     Die Komponente `querencia.pwa`, nur für die JVM, enthält `Pwa`: Manifest, Icons, Service
++     Worker und Registrierungsskript einer Progressive Web App, in einem Wert definiert und
++     von einer Methode ausgeliefert.
+
+% 0 1 0 15f084ea97f499ee0cb6da6c1cb32ab5
+
+@ 0 6 0 1d7ad5719aea43ef0b40412fe03cf451
++       `Browser` ist ein xenophile-`Ecosystem`, dessen Grammatik der `WebIdl.Dialect` ist und
++       dessen Schnittstellendefinitionen die des Browsers sind, gelesen aus der mitgelieferten
++       `/querencia/web.idl`. Ein Wert vom Typ `Foreign of "HTMLElement" from Browser` ist eine
++       Referenz auf ein DOM-Objekt, dessen WebIDL-Schnittstelle `HTMLElement` ist; das Auswählen
++       seiner Member liefert weitere fremde Werte der deklarierten Typen, mit abgeflachter
++       Vererbung, sodass ein `HTMLElement` auch anbietet, was `Element` und `Node` deklarieren.
+
+% 0 2 0 028163981d81e6821b6a4fd45281d18f
+
+@ 0 3 0 19fd2184f5ca3efc0e2b717630d6485f
++       Ein Ergebnis, das WebIDL als nullbar deklariert, etwa das von `getElementById`, hat das
++       Topic `Optional["Element"]`. Es hat keine Member von `Element`, bis `or`, `let` oder `lay`
++       sagt, was geschieht, wenn es fehlt.
+
+@ 0 4 0 11f9accb0dcb97931af6aba409971544
++       Die Anwendung von `Browser` auf den Namen eines Typs erzeugt einen neuen Wert davon, wie das
++       `new` von JavaScript: `Browser.Event(t"exit", (bubbles = true))` ist `new Event('exit', {'bubbles': true})`,
++       geprüft gegen den Konstruktor, den `Event` deklariert. Die Auswahl des Namens allein liefert
++       das Objekt, das die statischen Member des Typs hat: `Browser.URL.canParse(t"/lear")`.
+
+@ 0 6 0 1d9d483e6db31ec50f95e23b7ee0c1a3
++       Ein Scala-Wert wird nur dort als Argument übergeben, wo eine `Interoperable in Browser`-Instanz
++       seinen fremden Typ angibt: die Zahlen fester Größe `S8`–`S64`, `U8`–`U64`, `F32` und `F64`
++       als die WebIDL-Typen gleicher Breite, `Int` als `long` und `Double` als `double`,
++       `Boolean`, `Text` als String, eine `List` als `sequence` und ein `Optional` als
++       nullbarer Typ, wobei `Unset` als `null` übergeht. Ein Wert mit einer
++       `Constructible in Browser`-Instanz wird als der daraus erzeugte fremde Wert übergeben.
+
+@ 0 4 0 15fb30a2a6a3d2930bf50818fc5d73f6
++   entry #Grammar   die Grammatik des Ökosystems: der `WebIdl.Dialect` von xenophile
++   entry .document   das globale `document` der Seite, ein fremdes `Document`
++       `Foreign of "Document" from Browser`, ausgegeben als JavaScript-Bezeichner `document`. Es
++       wird als Name auf oberster Ebene in das Paket `soundness` exportiert.
+
+@ 0 50 0 1121edb08dff611d1b86f5f2225186e3
++   entry .worker   der globale Wert eines Service Workers, ein fremder `ServiceWorkerGlobalScope`
++       Ausgegeben als JavaScript-Bezeichner `self`. Er ist nur in einem Quote zu finden, das mit
++       `Javascript.worker` kompiliert wird, so wie `document` und `window` nur in einem für eine
++       Seite kompilierten zu finden sind: WebIDL legt fest, wo jede Schnittstelle bereitgestellt
++       wird, und die Erwähnung eines globalen Werts in einem Skript für einen anderen Ort ist ein
++       Kompilierfehler. Er wird als Name auf oberster Ebene in das Paket `soundness` exportiert.
++   entry .promise   ein Promise des Werts eines Blocks, in dem auf andere Promises gewartet werden kann
++       Die `async`-Funktion von JavaScript, sofort aufgerufen: Der Block läuft bis zum ersten
++       Promise, auf das er mit `await()` wartet, und das Ergebnis ist ein fremdes `Promise` seines
++       letzten Werts. `await()` darf im Block geschrieben werden, aber nicht in einer darin
++       geschriebenen Funktion. Es wird als Name auf oberster Ebene in das Paket `soundness`
++       exportiert.
++
++       ```scala
++       promise:
++         val response = window.fetch(t"/hamlet").await()
++         val words: Text = response.text().await().call()
++         window.alert(words)
++       ```
++   entry .applyDynamic   `Browser.Event(t"exit")`: ein neuer fremder Wert, erzeugt vom Konstruktor seines Typs
++       Die Argumente werden gegen den Konstruktor geprüft, den der Typ deklariert, wie die einer
++       Methode. Ein Typ, der nicht definiert ist oder keinen Konstruktor deklariert, ist ein
++       Kompilierfehler.
++   entry .selectDynamic   `Browser.URL`: das Objekt des Namens eines Typs, das dessen statische Member hat
++   entry .interface   die WebIDL-Definitionen des Browsers, gelesen aus `/querencia/web.idl` auf dem Klassenpfad
++       Das `Interface in Browser`, das das Navigationsmakro herbeiruft, um die Member jedes
++       fremden Typs zu finden. Es wird über hellenism aus dem eigenen JAR von querencia gelesen.
++   entry .scripting   lässt ein `Foreign from Browser` den Wert eines HTML-Scripting-Attributs sein
++       Die `Attributive to Whatwg.Scripting`-Instanz, die einen DOM-Ausdruck zu einem gültigen
++       Wert für `onclick`, `onchange` und die übrigen Event-Handler-Attribute der HTML-Elemente
++       von honeycomb macht, ausgegeben mit `Javascript.serialize`, wenn die Seite angezeigt wird.
++       Einfacher Text ist kein Skript, daher kompiliert `Button(onclick = t"…")` nicht.
++   entry .s8   übergibt ein `S8` als WebIDL-Typ `s8` (`byte`)
++   entry .s16   übergibt ein `S16` als WebIDL-Typ `s16` (`short`)
++   entry .s32   übergibt ein `S32` als WebIDL-Typ `s32` (`long`)
++   entry .s64   übergibt ein `S64` als WebIDL-Typ `s64` (`long long`)
++   entry .u8   übergibt ein `U8` als WebIDL-Typ `u8` (`octet`)
++   entry .u16   übergibt ein `U16` als WebIDL-Typ `u16` (`unsigned short`)
++   entry .u32   übergibt ein `U32` als WebIDL-Typ `u32` (`unsigned long`)
++   entry .u64   übergibt ein `U64` als WebIDL-Typ `u64` (`unsigned long long`)
++   entry .f32   übergibt ein `F32` als WebIDL-Typ `f32` (`float`)
++   entry .f64   übergibt ein `F64` als WebIDL-Typ `f64` (`double`)
++   entry .int   übergibt ein `Int` als WebIDL-Typ `s32` (`long`)
++   entry .double   übergibt ein `Double` als WebIDL-Typ `f64` (`double`)
++   entry .boolean   übergibt ein `Boolean` als WebIDL-Typ `boolean`
++   entry .string   übergibt `Text` als WebIDL-String: `DOMString`, `USVString` oder `ByteString`
++   entry .sequence   übergibt eine `List` interoperabler Werte als WebIDL-`sequence`
++   entry .nullable   übergibt `Unset` als WebIDL-`null`
++   entry .optional   übergibt ein `Optional` eines interoperablen Typs als nullbaren WebIDL-Typ
++       `Optional[T]` entspricht `T?`, wobei `Unset` als `null` übergeht. Die Instanz gilt nur für
++       Typen mit einer `Mandatable`-Form, sodass sie nie mit der Instanz für `T` selbst
++       konkurriert.
+
+@ 0 5 0 15de40414591152e01868df08e7541d7
++   entry .url   übergibt eine Adresse als die `URL` des Browsers, erzeugt aus ihrem Text
++       Eine `Constructible in Browser of "URL" by Text`-Instanz für jeden Typ, der
++       `Abstractable across Urls to Text` ist, etwa `HttpUrl`. Wo ein Parameter eine `URL` will,
++       wird die Adresse als `new URL('…')` übergeben; wo er einen String will, wie die eigenen
++       Methoden des Browsers, wird sie als ihr Text übergeben.
+
+@ 0 1 0 0909829a3928256302bdc3191429d679
++ entry .Javascript   ein JavaScript-Programm: aus einem DOM-Ausdruck ausgegeben oder aus quotiertem Scala kompiliert
+
+@ 0 3 0 03e6dcfac4c2e2d40eace5ae3ce53ec2
++       Ein `Javascript`-Wert ist ein Skript, als sein `source`-Text und die `kind`, die angibt, wie
++       es geladen wird. Sein Begleitobjekt ist der Renderer hinter den Event-Handlern von querencia
++       und der Compiler von quotiertem Scala zu ganzen Skripten.
+
+@ 0 4 0 18e7b20980589cb10d9805b1cd1864d5
++   entry .script   kompiliert einen quotierten Scala-Block zur Kompilierzeit zu einem klassischen Skript
++       Das Quote wird mit Scala.js kompiliert und mit allem, was es verwendet, gelinkt, während der
++       Code um es herum kompiliert wird, sodass das Skript eine Konstante des kompilierten Programms
++       ist. Ein Quote, das sich für JavaScript nicht kompilieren oder linken lässt, ist ein Kompilierfehler.
+
+% 2 1 0 194ff8760b9ddbe30b15824273c533f4
+
+% 3 1 0 19d47478e4185f121cf6f61ac2e226a9
+
+% 0 1 0 17e90351e56c0ee51636cda43145ed20
+
+% 0 1 0 1cbe2b43e9d0e7511e7b98c71b094d50
+
+% 1 1 0 026090b20b93209716330da184293168
+
+@ 0 19 0 1034040e57e76b5c118de3513cce6d61
++       Das Quote darf seine eigenen Definitionen und die von Bibliotheken erwähnen, die für Scala.js
++       kompiliert sind, aber keinen Wert von außerhalb und keine Definition des Moduls, in dem es
++       geschrieben ist. Ein Wert wird mit `embed` in es eingesetzt. Dem Compiler muss der
++       Scala.js-Klassenpfad der Abhängigkeiten des Moduls übergeben werden, als
++       `-Xmacro-settings:querencia.manifest=…`; ohne ihn ist `script` ein Kompilierfehler.
++   entry .module   kompiliert einen quotierten Scala-Block zur Kompilierzeit zu einem ECMAScript-Modul
++       Wie `script`, für ein Skript, das als Modul geladen wird.
++   entry .worker   kompiliert einen quotierten Scala-Block zur Kompilierzeit zum Skript eines Service Workers
++       Ein klassisches Skript, wie `script` es erzeugt, geprüft gegen das, was ein Service Worker
++       hat: Der globale Wert ist `worker`, und `document` und `window` sind Kompilierfehler.
++   entry .embed   setzt einen Wert des umgebenden Codes in ein Quote ein, das zu JavaScript kompiliert wird
++       Im Quote `${Javascript.embed(value)}` geschrieben. Der Wert wird kodiert, wenn das Skript
++       erzeugt wird, und dem kompilierten Skript als JSON vorangestellt, das der Browser parst; das
++       Skript liest ihn über die `Decodable in Js`-Instanz des Werts. Es braucht auch eine
++       `Encodable in Js`-Instanz und wird außerhalb eines solchen Quotes nie aufgerufen.
++   entry .Kind   wie ein Skript geladen wird: als klassisches `Script` oder als `Module`
++   entry .media   gibt einem `Javascript`-Wert den Medientyp `text/javascript`
++       Zusammen mit `streamable` lässt es einen HTTP-Server direkt mit einem Skript antworten.
++   entry .streamable   streamt den Quelltext eines Skripts als Text
+
+@ 0 8 0 0d008a158983604f1d8d6be0bc07bf05
++   entry .serialize   gibt einen `Foreign.Expression` als JavaScript-Quelltext aus
++       Eine `Reference` wird als ihr Name ausgegeben, ein `Select` als `target.member`, ein
++       `Apply` als `target(arguments)`, ein `Index` als `target[index]`, ein `Construct` als
++       `new Name(arguments)`, ein `Record` als Objektliteral und ein `Literal` als
++       JavaScript: Text in einfachen Anführungszeichen, mit maskierten Backslashes,
++       Anführungszeichen und Zeilenumbrüchen, sodass die Ausgabe sich in die doppelten
++       Anführungszeichen eines HTML-Attributs einfügt; Booleans als `true` und `false`; Zahlen
++       unverändert. Was mit einem Wert geschieht, der fehlen kann, wird als Test auf `null`
++       ausgegeben: `or` als `??`, `present` als `!= null`.
+
+% 0 2 0 1a54a1e0416a4e97019b366f53aa7348
+
+@ 0 3 0 1b0e1d168d71b570182b3c78ae61976c
++ entry .embeddings   das Paket der Konversion, mit der ein Wert als `$name` eingesetzt werden kann
++   entry .scriptEmbedding   konvertiert einen Wert in den Splice, den `Javascript.embed` daraus machen würde
++       Mit `import embeddings.scriptEmbedding` ist `$name` in einem zu JavaScript kompilierten Quote
+
+% 0 1 0 037efa15d011134d1c8d9e6f67999773
+
+@ 0 1 0 10aff533caa0c1391cb74255cedc54d3
++ entry .Pwa   eine Progressive Web App: ihr Manifest, ihre Icons, ihr Service Worker und ihre Registrierung, in einem Wert
+
+% 1 1 0 05a59a18a46a43c31eebe3da51924e9a
+
+@ 0 3 0 08e1bfe5b1c46f6e05957b11e7dcdf1e
++       Ein `Pwa` hält alles, was ein Browser neben den eigenen Seiten einer Anwendung braucht, um
++       sie zu installieren und offline auszuführen, und `#serve` beantwortet die Anfragen nach jedem
++       Teil. Es liegt in der Komponente `querencia.pwa`, für die JVM.
+
+% 2 1 0 1aa3bbeb38b910e4109e60fc2ac19a4c
+
+% 3 1 0 12b62d2673565f4b097bfbf6d1b402e2
+
+% 0 1 0 1e70c3c86ce90c9c1b9c1262da7a85fb
+
+% 0 1 0 141f1f0d8777b1031bc16caa4d12ac59
+
+% 0 1 0 1870b0ed28aa435411ba8c0ab4905558
+
+% 0 1 0 10851959b5e1c8411bb6d3e9d15028c2
+
+% 0 1 0 0af47444ec37738c17dc69f171b63cae
+
+% 0 1 0 1ef08064f99d0d5d1e3921a733f4046d
+
+% 0 1 0 124b3e356f9a7fa31d3240456f101dfd
+
+% 0 1 0 1092208e649e081812dc7b75ee94f976
+
+% 1 1 0 07581db88b0b019a16ddd13013a7fd36
+
+@ 0 3 0 1c1d5d055b8a429b09ce2dadd31d52a5
++       Nur der Name ist erforderlich. Ein Browser bietet an, eine Anwendung zu installieren, die ein
++       quadratisches Icon von 192 Pixeln und eines von 512 hat, und nur von einem sicheren Ursprung:
++       HTTPS oder `localhost`.
+
+% 1 1 0 1c9a5a866429d99909d3192bc43756fc
+
+@ 0 1 0 0ccec488d6f68e030804d13611451861
++   entry .Display   wie viel von der eigenen Oberfläche des Browsers um die Anwendung herum gezeigt wird
+
+% 0 1 0 0eb601d2d8703d0a0cbc3f0c257d69cf
+
+@ 0 29 0 0cbe54828f48c059088de1c87ae75ccb
++         `Fullscreen`, `Standalone`, `MinimalUi` oder `Browser`, im Manifest geschrieben als
++         `fullscreen`, `standalone`, `minimal-ui` und `browser`.
++     entry .showable   zeigt ein `Display` so, wie das Manifest es schreibt
++   entry .manifestPath   wo das Manifest ausgeliefert wird: `/manifest.webmanifest`
++   entry .workerPath   wo der Service Worker ausgeliefert wird: `/worker.js`
++       Die Wurzel, weil ein Worker nur die Seiten unterhalb des Pfads kontrolliert, von dem er geladen wird.
++   entry .registrationPath   wo das Skript ausgeliefert wird, das den Worker registriert: `/register.js`
++   entry .iconPath   wo ein Icon ausgeliefert wird: `/icon-<width>.png`
++   entry #name   der Name der Anwendung
++   entry #short   ein kürzerer Name, für Stellen, an denen der Platz knapp ist
++   entry #description   wozu die Anwendung dient
++   entry #start   die Seite, mit der sich die installierte Anwendung öffnet
++   entry #display   wie viel von der Oberfläche des Browsers gezeigt wird; `Standalone`, sofern nicht angegeben
++   entry #theme   die Farbe der Oberfläche des Browsers um die Anwendung herum
++   entry #background   die Farbe, die gezeigt wird, während die Anwendung lädt
++   entry #icons   die Icons der Anwendung, jedes ein PNG-Bild, nach der Breite unterschieden
++   entry #offline   die Seiten, die der Worker aufbewahrt, um mit ihnen zu antworten, wenn kein Netzwerk da ist
++   entry #version   die Version der Anwendung: eine neue Version hat einen neuen Cache
++   entry #manifest   das Web-App-Manifest, als das JSON, das der Browser liest
++   entry #registration   das Skript, das eine Seite ausführt, um den Service Worker zu registrieren
++   entry #worker   der Service Worker
++       Wenn er installiert wird, speichert er das Manifest, die Icons und die `#offline`-Seiten in
++       einem Cache, der nach der Anwendung und ihrer Version benannt ist. Danach beantwortet er jede
++       Anfrage aus dem Cache oder aus dem Netzwerk, wenn der Cache keine Antwort hat.
++   entry #head   was eine Seite in ihren Head aufnimmt, um der Anwendung beizutreten
++       Ein Link zum Manifest und das Registrierungsskript.
++   entry #serve   beantwortet eine Anfrage nach einem Teil der Anwendung und überlässt jede andere seinem Argument
++       Das Manifest wird als `application/manifest+json` ausgeliefert, die beiden Skripte als
++       `text/javascript` und jedes Icon als `image/png`.
+
+% 2 1 0 14c3fb43a92cc9ef14387281ee579107
+
+% 0 1 0 1ecdcd0df238b7e31084458010c47df0
+
+% 0 1 0 0c4aef453432a46d1dfb372e1fe0c1fd
+
+% 0 1 0 0a07572909161af007ff0641868e21df
+
+% 0 1 0 144b1fb1bc554f5c1d0966999375f6b2
+
+% 1 1 0 06478cf4f0a0fc411d3b757d2d29aca1

@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 11 0 018a5680e45f939d1349dd19e337c6d0
++   entry #fullClass   nama lengkap kelas galat, sebagai segmen-segmennya
++   entry #className   nama sederhana kelas galat
++   entry #component   segmen pertama nama kelas: pustaka yang mendefinisikannya
++       Segmen pertama nama lengkap kelas, yang bagi galat Soundness adalah paket tingkat atas.
++       Stack trace menyebutkannya bersama kelas galat, untuk menyatakan dari mana galat itu
++       berasal; tidak ada pesan yang diberi awalan dengannya.
++   entry #errorCode   kode sebagai teks, `↯/s.25.1` atau `↯/s.25.1.2`; kosong untuk galat tanpa nomor
++   entry #colourCode   kode sebagai `↯/s.25.1.2`, dengan warna ANSI; kosong untuk galat tanpa nomor
++   entry #labelled   pesan dengan awalan kodenya: `↯/s.25.1.2 message`
++       Hanya pesannya ketika galat tidak memiliki nomor. Inilah yang dilaporkan `Tactic.Halt`
++       ketika sebuah galat menjadi galat kompilasi.
+
+@ 0 2 0 1eeaa7f8b159517c10d45aeb22289d6c
++     `Tactic.Halt`, dari `contingency`, mengubah `Error` yang dimunculkan menjadi `halt` atas pesan
++     `labelled`-nya, sehingga parser yang memunculkan galat pada waktu eksekusi melaporkan galat
++     yang sama pada waktu kompilasi.

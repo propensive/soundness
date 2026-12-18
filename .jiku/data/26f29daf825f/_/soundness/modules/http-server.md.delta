@@ -1,0 +1,44 @@
+jiku 2 release
+
+@ 0 1 0 1436a66b6582e83d02eba434da2bca37
++ row  cleartext, to a `SocketServer`, which opens with the HTTP/2 preface  HTTP/2
++ row  any other cleartext, to a `SocketServer`  HTTP/1.1
+
+@ 0 5 0 1c001070beb0bb1d00475c8820216b47
++ On the default [front-end](#front-ends), each stream which a client initiates is handled on a
++ virtual thread of its own, so the requests which share one connection run concurrently. The
++ engine implements flow control, trailers, and
++ [HPACK](https://datatracker.ietf.org/doc/html/rfc7541): it decodes everything a client may
++ send, and encodes its own headers from the static table, which needs no state. It tolerates
++ the types of frame which it does not act on, such as `PRIORITY`, `PUSH_PROMISE` and
++ extensions, and does not fail the connection. A request which is malformed is answered by
++ resetting its stream, and a handler which fails by the error page.
+
+@ 0 3 0 066e3a20059edbd70099f0f12eb45edd
++ Cleartext h2c with prior knowledge is the flavor used between services. A `SocketServer`
++ without TLS recognizes it by the preface with which an HTTP/2 client opens its connection,
++ and serves it on the same port as HTTP/1.1. It is also spoken over an `Http2.Endpoint`, which
++ is a transport for the [HTTP client](http-client.md) too, and which carries the
++ [gRPC](rpc.md) support built on top of it.
+
+@ 0 2 0 18f975cd7a965f3a0e4ed6db02cdf982
++ Connections are served by one of two front-ends, whatever their protocol, and with TLS or
++ without. The choice is made by a `Frontend` given, in scope when `handle` is called:
+
+@ 2 0 0 17a446bcc43288be05b6c93016d5f5df
++ HTTP/2 gains more. On the reactive front-end a connection's streams are served inline, one
++ after another, as the frames which carry them are read, and the responses to everything which
++ one read brought are written together: over TLS, in as few records as will hold them. The TLS
++ handshake and its records are the work of the selector thread too. Nothing is scheduled for a
++ stream, where the default front-end starts a virtual thread for each.
++
+
+@ 0 1 0 029d6a3eac41e8d10cd77ec256ad27c8
++ therefore works under either front-end. An HTTP/2 request whose body is larger than 64 KiB,
++ or of no declared length, is likewise handled on a virtual thread of its own, which reads the
++ body as it arrives; the other streams of its connection stay on the loop.
+
+@ 2 0 0 071bef03a1aa1cd908cc84c7a827acd5
++ `handleSession` is always served by the default front-end, since the state of a session
++ belongs to its connection's thread.
++

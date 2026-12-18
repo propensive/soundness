@@ -1,0 +1,103 @@
+jiku 2 language
+
+% 3 1 0 11a8c82b007f55e31278078abf763cf2
+
+% 0 2 0 0406e1181253f825106db0ec478c5edf
+
+@ 0 12 0 12d627fccf7abda20fc4ac4fe8264a24
++   entry .apply   hasło z `Text` lub z mutowalnej `Array[Char]`, która jest zerowana
++       Przeciążenie dla `Text` już przypięło tekst jawny na stercie jako niemutowalny
++       `String`, którego nie da się wyzerować, więc osłona chroni tylko przechowywaną przez
++       siebie kopię. Gdy hasło pochodzi z mutowalnego wejścia, na przykład z odczytu
++       z konsoli, należy preferować przeciążenie dla `scala.Array[Char]`: koduje ono znaki do
++       UTF-8, a następnie zeruje zarówno tablicę wejściową, jak i bufor kodowania, tak że
++       jedynym tekstem jawnym pozostaje kopia w osłonie.
++   entry .showable   przedstawia każde hasło jako `Password(•••)`
++   entry .inspectable   przedstawia każde hasło jako `Password(•••)`, więc debugger ani raport z testów nic nie widzą
++   entry #uncloak   uruchamia blok z tekstem jawnym pożyczonym jako zdolność `Cleartext`
++       Blok jest funkcją kontekstową nad `Cleartext^`, dostępną jako `cleartext`; zwrócenie
++       zdolności lub domknięcia nad nią jest błędem kompilacji. Znaki są zerowane po wyjściu
++       z bloku.
+
+@ 0 9 0 1040c3990a2de5eb0a25a84637be91f2
++       Współdzielona zdolność nad mutowalną tablicą znaków, swobodnie aliasowalna w bloku
++       `uncloak`, ale nie poza nim. Celowo nie ma akcesora `Text`: niemutowalnej kopii
++       `String` nie dałoby się ani ograniczyć do bloku, ani wyzerować po nim. Dostępna jako
++       `cleartext`.
++   entry #length   liczba znaków w tekście jawnym
++   entry #apply   znak pod danym indeksem tekstu jawnego
++   entry #unsafeChars   tekst jawny jako mutowalna `scala.Array[Char]`, zerowana po wyjściu z bloku
++       Żadnego typu tablicowego nie da się ograniczyć do bloku, więc tablicę można zatrzymać po
++       nim, a wtedy odczytuje się z niej zera. Służy metodzie, której trzeba podać `char[]` i
++       która nie zachowuje do niej referencji, takiej jak `KeyStore.load`, i przyjmuje `Unsafe`.
+
+@ 0 3 0 08bfd8e07eb508fd1168480df87b73c6
++ entry .cleartext   `Cleartext` pożyczony przez otaczający `Password#uncloak`, dostępny kontekstowo
++     `cleartext.length` zamiast `summon[Cleartext].length`, na wzór `monitor` z parasite. Ma
++     znaczenie tylko wewnątrz bloku `Password#uncloak`.
+
+@ 0 3 0 0bb535be29cf03d10739cd5968e76ce2
++     `encrypt` i `sign` wymagają `Permit[Weakness[cipher]]`; `decrypt` i `verify` – słabszego
++     `Permit.Processing`, więc `cryptoPermits.permitLegacyCrypto` pozwala odczytywać stare
++     dane bez zapisywania nowych.
+
+@ 0 14 0 01315374b34da3670ba80757901ac51f
++   entry .generate   świeży losowy klucz dla szyfru `Symmetric`, od dostawcy w zasięgu
++       Wymaga givena szyfru (a więc `Crypto`, a dla szyfru blokowego trybu i dopełnienia) oraz
++       `Cloak^`. Wynik przechwytuje osłonę.
++   entry .apply   przyjmuje istniejący materiał klucza – klucz wyprowadzony, wektor testowy – jako klucz symetryczny
++       Przyjmuje `Data` lub mutowalną `scala.Array[Byte]`, która jest zerowana przy
++       umieszczaniu w osłonie, tak że jedynym materiałem klucza pozostaje kopia w osłonie;
++       gdy materiał jest mutowalny, należy preferować przeciążenie dla tablicy. Bajty muszą
++       mieć długość poprawną dla klucza szyfru – niepoprawna długość ujawnia się przy użyciu
++       klucza jako `Crypto.Error` z przyczyną `InvalidKey` – a typ jest deklaracją
++       wywołującego: `SymmetricKey[AesGcm[128]](bytes)`.
++   entry #verify   sprawdza podpis utworzony tym kluczem, dla symetrycznego szyfru `Signing`, takiego jak `HmacCipher`
++       `key.public.verify(value, signature)`; wymaga `Permit.Processing[Weakness[cipher]]`.
++   entry #data   surowe bajty klucza, po okazaniu tokenu `Divulgence`
++       Niemutowalne `Data` przeżywa zerowanie przez osłonę, dlatego jego uzyskanie wymaga
++       jawnego argumentu `Divulgence`.
+
+@ 0 10 0 084612e252e5a37111c6cbaa49f88267
++     entry #reason   dlaczego dokument został odrzucony
++   entry #bytes   X.509 `SubjectPublicKeyInfo`, zakodowane w DER
++   entry #verify   czy podpis nad wartością jest prawidłowy, dla szyfru `Signing`
++       Wymaga givena szyfru i `Permit.Processing[Weakness[cipher]]`. `false` dla podpisu nad
++       inną treścią, złożonego innym kluczem, pod innym `Signature.Digest` niż ten w zasięgu,
++       albo zbyt uszkodzonego, by go zdekodować. Wartość jest kodowana swoim
++       `Encodable in Data`, tak jak zakodowało ją `PrivateKey#sign`.
++   entry #pem   klucz jako blok PEM `PUBLIC KEY`
++   entry #raw   surowy klucz, zawartość ciągu bitów, lub `Unset`, jeśli bajty nie są `SubjectPublicKeyInfo`
++       32 bajty dla X25519 lub Ed25519, nieskompresowany punkt dla klucza EC; odwrotność
+
+@ 0 9 0 1164862db13996a41d5cc1d8e638ed2a
++       Dwa rozszerzenia o wspólnej nazwie. Dla `Data` `data.decrypt[T]` deszyfruje całą
++       wartość (odczytując początkowy IV, gdy tryb go używa) i dekoduje tekst jawny jako
++       dowolny typ `Decodable in Data` – `decrypt.as[Text]`, z dekoderem `Text` w zasięgu – dla
++       dowolnego szyfru `Encryption`. Dla `(Stream[Data] over Credit)^` jest to leniwe
++       deszyfrowanie ramkowania „IV, potem szyfrogram” dla `BlockCipher`, zwracające tekst
++       jawny, gdy tylko staje się dostępny; wymaga `Buffering`. Każde przyjmuje
++       `Decryptor[cipher]` z otaczającego `uncloak`, given szyfru i `Permit.Processing` dla
++       `Weakness` i `Authentication` szyfru, więc odczyt starych danych wymaga jedynie
++       `cryptoPermits.permitLegacyCrypto` dla algorytmu i zezwolenia na brak uwierzytelnienia
++       dla trybu.
+
+@ 0 18 0 017c7b89c6aeb33c1f757d1844ef8a5c
++     entry .communicable   przedstawia każdą przyczynę jako komunikat
++     entry .Reason   `UnknownAlgorithm(digest)`, `BadPublicKey`, `BadSerialNumber` lub `BadValidity`, numerowane od 1 do 4
++     entry #reason   `Certificate.Error.Reason` dla niepowodzenia
++   entry #asn1   certyfikat jako wartość `Asn1`: `Sequence(List(tbsCertificate, algorithm, BitString(signature, 0)))`
++       Każde pole jest osiągalne przez dopasowanie tej struktury; pierwszym elementem jest
++       `TBSCertificate`, który obejmuje podpis, i koduje się on ponownie dokładnie do podpisanych bajtów.
++   entry #pem   certyfikat w opakowaniu ASCII jako PEM, pod etykietą `CERTIFICATE`
++       `Pem(Pem.Label.Certificate, asn1.in[Der])`; `pem.serialize` to tekst, który pokazuje konfiguracja
++       serwera albo `cat` pliku `.crt`.
++   entry #verify   czy podpis nad tym certyfikatem złożyła prywatna połowa klucza publicznego
++       `certificate.verify(issuer)` ponownie koduje `TBSCertificate` i sprawdza ciąg bitów podpisu
++       względem `issuer` za pomocą `verify` szyfru; dla certyfikatu samopodpisanego
++       wystawcą jest jego własny klucz. Wymaga givena `cipher & Signing` i
++       `Permit.Processing[Weakness[cipher]]`. Dla schematu przyjmującego skrót (RSA, ECDSA)
++       używany skrót to `Signature.Digest` w zasięgu, a nie ten, który nazywa identyfikator algorytmu
++       certyfikatu, więc oba muszą się zgadzać; ML-DSA i Ed25519 nie mają skrótu,
++       co do którego miałyby się zgadzać. Certyfikat, który nie jest trójelementową strukturą podpisanego
++       certyfikatu, certyfikat zmodyfikowany albo podpisany innym kluczem daje `false`.

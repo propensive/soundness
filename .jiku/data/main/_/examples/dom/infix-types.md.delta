@@ -1,8 +1,5 @@
 jiku 2 release
 
-@ 0 2 0 015f34961782dae00db6fbc4672948b9
-+   label An element which may be found in it
-+   highlight Optional["Element"]  what `getElementById` is declared to return
+% 0 2 0 05a3204c0a0683831e3959565e6ffbb2
 
-@ 0 1 0 04c6de69d134b4a9122c7e978d759feb
-+       val title: Foreign of Optional["Element"] from Browser = page.getElementById(t"title")
+% 0 1 0 04125ca98cbb0486170ec3d14ffd7702

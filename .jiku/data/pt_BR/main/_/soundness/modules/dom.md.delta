@@ -13,41 +13,41 @@ jiku 2 language
 + `Window` declara um atributo `document`, então a mesma página pode ser alcançada por qualquer um
 + dos caminhos.
 
-@ 0 3 0 0d89ef23b47d24300106ece32014c4dc
+@ 3 3 0 155c131320c1f6b109a553074023765a
 + As definições são as do próprio navegador. São o WebIDL das especificações do W3C e do WHATWG
 + para o DOM, o HTML, o Fetch, as URLs e os service workers, e vêm empacotadas com a
 + biblioteca.
 
-@ 0 1 0 15e44d813a26a1f50c1feed8fbec04cc
+@ 7 1 0 1d25fe512a194a3e18cbbdf760878205
 + ### Valores que podem estar ausentes
 
-@ 0 5 0 1254ee982dc71cd4106f349896fd2c87
+@ 9 5 0 0ea478cecced5bbd022a1a850da22497
 + `getElementById` nem sempre encontra um elemento, e sua declaração diz isso: ele retorna
 + `Element?`, que é um `Element` ou `null`. O tipo estrangeiro de um resultado assim é
 + `Optional["Element"]`, e ele não tem nenhum dos membros de `Element`. Uma chamada sobre ele é o
 + engano que um navegador relata como `Cannot read properties of null`, e ela não
 + compila:
 
-% 2 1 0 0de3aac86eb97922073bc5a5b588d48e
+% 15 1 0 1beab0ac2605b66609c2ca9750ac5200
 
-% 3 1 0 168f34baf5fa13fd1646af1ad5aa1fca
+% 16 1 0 13de9058cfda7f5603f5851d920939f8
 
-% 4 1 0 1caee222f77facb409b4ac55b5fe7e64
+% 17 1 0 1db5ab8b6071230f10a8b513b823eb46
 
-% 5 1 0 0055039d0e25cf320edbff5bfdbdbbf9
+% 18 1 0 0a57436e4b009acc03f48f5a430b8c23
 
-% 0 1 0 0eea0de51d76097c00ad71246834bd9f
+% 19 1 0 0fa7b43c7cd9ef470b59a496487e2f46
 
-% 1 1 0 178d3978b03e5e5a006533a838d0fd0e
+% 20 1 0 12ca30f5ee898f7a0f0c1a818f6631e9
 
-@ 0 3 0 0da5bb43ca5e88ff05f66f602787a379
+@ 22 3 0 1ba0388d10471a111a8db93e06dbff23
 + Um valor que pode estar ausente tem, em vez disso, o vocabulário de um
 + [`Optional`](optional-values.md), e cada operação diz o que é feito quando não há nada
 + ali:
 
-% 2 1 0 1309b83ea127d4b20259703e39c90842
+% 26 1 0 142cf3d10cd2f2140d09935d4437085c
 
-@ 0 7 0 041167d84d4b09151edd463c0bd38d5a
+@ 27 7 0 1a3bf7647f37921d012e550a79d9e6e2
 + column  Operação
 + column  Dá
 + column  É renderizado como
@@ -56,58 +56,58 @@ jiku 2 language
 + row  `let(function)`  o que a função faz do valor, se ele estiver lá  um teste de `null` em torno da chamada
 + row  `lay(other)(function)`  o que a função faz do valor, ou outro valor  o mesmo, com o outro valor para `null`
 
-% 1 1 0 184025e82ea6f31f1aafb7b0a329a6ef
+% 34 1 0 093fe63ad40f27e21468bf902990b8f4
 
-% 3 1 0 18fd582a831931701f0affdc154cecbd
+% 36 1 0 13e815a65fa23edb182d87ec707edbd0
 
-% 3 1 0 1ba4ca4d3f4f3c581e95b14aed4cf220
+% 37 1 0 056bbe6ead8b7f820bbd68c29fce5be3
 
-% 4 1 0 1ef3f9c56b399d0f1fcb7e5a6eea1603
+% 38 1 0 151e6c493f0601b61cd25acf6fba3cf1
 
-% 0 1 0 1dec434b4cdbf5ba04a12e86a78058ac
+% 39 1 0 0f304c2f43e0f0670e7b757c48e7bf03
 
-% 0 1 0 1d4a5c8a77abf93309b497118b796ba7
+% 40 1 0 00575d938d98537206cb3812fb1bad94
 
-% 0 1 0 1ee9c7ffc3c41ba61b65b44f47c8fe67
+% 41 1 0 16aa6ef81188dea3015b1e1421853dab
 
-% 1 1 0 1cf9812f09b9500c1893187b0a40e6e1
+% 42 1 0 0ec77470d8c560931958b8070a89e6b4
 
-@ 0 2 0 048385a60041043d05cb138f6d03dbe9
+@ 44 2 0 028ede3107fcfcb71951a6120701456d
 + O parâmetro da função é escrito com seu tipo, que é o tipo do valor quando ele está
 + presente.
 
-@ 0 5 0 0fb5b6173632e5860ab63ed612d8bb9b
+@ 47 5 0 088be2d6317c49b7024f43124630d148
 + `getElementById` promete um `Element`, embora o elemento encontrado seja geralmente algo
 + mais específico, como um `HTMLElement`, que pode receber o foco. `narrow` diz qual. Ele
 + só aceita um tipo que herde do tipo declarado, e nada verifica, quando a página roda, que o
 + elemento é desse tipo, não mais do que o JavaScript verificaria. Um valor que pode estar
 + ausente pode continuar ausente:
 
-% 2 1 0 1a0cc9781c28f8771d9fc9b8c6de0838
+% 53 1 0 0fe3b61a0c77b5881d7e8c2fd3fab5d7
 
-% 3 1 0 09dfcba07ca6b6700b7b5e94bb79df13
+% 54 1 0 1ffdafd80634a6e60935f4d752563671
 
-% 4 1 0 1299d0cebe8ddf6f1337f81f8c4fca3e
+% 55 1 0 077be554f8ea425f01488ce40496a04d
 
-% 0 1 0 04bcab8b026dc4dc02783dea354cf44d
+% 56 1 0 1bda9f9c7530823317947cd480b84d4d
 
-% 0 1 0 0ac590209fd0544515bf75e22dc3d87b
+% 58 1 0 1bdd4d16eb3dcbbc1759b76f571c494b
 
-% 1 1 0 1d8fff464e89b3d90b1a25a4092c946a
+% 59 1 0 0314d7088617ad9c05e5eec0e6660178
 
-@ 0 2 0 179c62682e509cc2190c91f389ae07dc
+@ 61 2 0 13bd71bb66ce57561eec6f9380754f3e
 + Uma sequência é indexada com um inteiro, para dar um elemento de seu tipo declarado. Um índice
 + pode estar além do fim, então o elemento também pode estar ausente:
 
-% 2 1 0 0f8819cd541f35bd0a1f2dfe0672ad41
+% 64 1 0 163aa6d61b2d7c961b68cee7e0757c32
 
-% 3 1 0 0d9367e62bcf91f911b9a4b48c498d58
+% 65 1 0 1dd7b8c2c554bc2109ba70003db8bef0
 
-% 4 1 0 1d831a3a1b7b5dac07cf9615b9af77e0
+% 66 1 0 1876477a28138450065b39a2f98f4253
 
-% 0 1 0 118d041dac34a8810285b7dd634c102b
+% 67 1 0 0c0e6516700424d10bbefec2c57181e8
 
-% 1 1 0 1cafa28209e1001700e599ef07eaa775
+% 68 1 0 1e1a7c61c96720821c73b2de0dda89f4
 
 % 0 1 0 1515e69df534e82a1caab8f3e3f707d0
 
@@ -125,56 +125,56 @@ jiku 2 language
 + sistema de tipos estrangeiro. Um método que é sobrecarregado, ou que tem parâmetros opcionais,
 + recebe tantos argumentos quantos uma de suas declarações permite.
 
-@ 0 4 0 1967451fa57659d41edf9c0dd6c902be
+@ 2 4 0 00959b5e04d39aa3180a4564dc36cdcd
 + Um valor de outro tipo é passado onde se sabe como o navegador cria um a partir dele. Uma
 + instância de `Constructible` diz que um valor estrangeiro de algum tipo é construído a partir
 + de um valor que já atravessa a fronteira, como aqui um `Cue` é entregue ao navegador como um
 + `Event` com seu nome:
 
-% 2 1 0 0d5ac9dd0a5c5cbb1f5a23602f388a7c
+% 7 1 0 0bd9562dbbd19111010d8eec6c4310ba
 
-% 3 1 0 05b5e4f3b40c71141cda150efcab33df
+% 8 1 0 1bc67b9200a2eef710faba28bc65027e
 
-% 4 1 0 158a3ef52a8157c2046f492cf9713d1b
+% 9 1 0 09b8663679dd813b19c8e59091ad0008
 
-% 0 1 0 00b0cdc7e1ff0ec11dadc20981759867
+% 10 1 0 036b5d2aa457dd9d1c296174b3df545b
 
-% 0 1 0 1891b983f35dcfd11f4bca7dbda8e878
+% 12 1 0 0a5bdbc0d60fc09d02db4740eca743a6
 
-% 0 1 0 187ca5a53938bf4c097327a2c6f68d7c
+% 14 1 0 1bc2a0869e228fbf0ea677438b7a0c3d
 
-% 1 1 0 1f9e728a32b3eb40011243b03e8edf03
+% 15 1 0 05c215a685a8d9d60f22ff87cda9e1e2
 
-@ 0 3 0 0cc3d6d9f3ce5ed10e675f6b88986bff
+@ 17 3 0 1191c31dcd95431b147e3f9a2147332c
 + `dispatchEvent` quer um `Event`, então a deixa é passada como `new Event('exit')`. A
 + construção é verificada contra o construtor que `Event` declara, como qualquer outra
 + chamada. Onde um parâmetro quer o próprio texto, a deixa é passada como esse texto.
 
-@ 0 2 0 1d6b9ebbc8d5701e05358bcbe4ef7022
+@ 21 2 0 07ed0de5f8e5e6f313a1ccc672179157
 + Um [endereço](network-addresses.md) já é `Constructible`, como a `URL` do navegador. Os métodos
 + do próprio navegador recebem um endereço como string, então uma `Url` é passada como seu texto:
 
-% 2 1 0 03f7b0b408bea31e1a7ba624896e9723
+% 24 1 0 062af49d92e4a5f612654ae91074d53c
 
-% 3 1 0 0865404d20973f5015270a377975f920
+% 25 1 0 1ac3b1035d4dfcea05d3d8110336baa0
 
-% 4 1 0 1b6c700c3c69dad017290c544c5dce73
+% 26 1 0 0b1dd6ed54275b2b163f3ed46227be49
 
-% 0 1 0 1adbe6fa26deeeb202effbbab654698d
+% 27 1 0 0434f96dc58f0b7a1eb77e831d83b7f6
 
-% 0 1 0 0e6d3be8ea50499e04b73affdda02f4b
+% 28 1 0 145b90418c55541d175c195a0a569722
 
-% 1 1 0 1a42bce6a4e911e70ea5797363d476fe
+% 29 1 0 19395895519eb2070a7c7e1f6b7edfd1
 
-@ 0 2 0 0768e51a0d5e12ae13e174fda4d81e10
+@ 1 2 0 02fa3e538211e67d18b2e35e0f54004a
 + row  `Construct(name, arguments)`  um novo valor  `new Event('exit')`
 + row  `Record(names, values)`  um dicionário  `{'bubbles': true}`
 
-% 0 1 0 19c51421ea56bbf8011b49015b3d1e20
+% 1 1 0 167c49fb898d49c60d09da148d8a3048
 
-% 0 1 0 1fd0e32247304893030f79698bcd474e
+% 2 1 0 0aeb54595fcb5fbd178cf44694d29089
 
-% 0 1 0 19599c56e331df051e1f9603928f9bb9
+% 1 1 0 09f6dc1d1e326aff09e7161a7c005ea6
 
 @ 0 3 0 074ff6f5911e31301928880878f5e054
 + A expressão em si é um dado simples, e pode ser inspecionada ou usada em um casamento de
@@ -184,84 +184,84 @@ jiku 2 language
 
 % 0 1 0 110e3ef94e3b7cbf06ab3fc12d9b2ad4
 
-@ 0 1 0 10d5dda33d95031917229fec2ba9303e
+@ 2 1 0 07fdb4cca33d87eb105d1f34a45acd91
 + ### Scripts inteiros
 
-@ 0 5 0 1e7725017cba5cb1043a7d2009fecae1
+@ 4 5 0 0678eb52adf6ce230cbdf38b33905c3c
 + Uma expressão sobre a página basta para um handler de evento. O programa da própria página, ou
 + o service worker que a mantém funcionando sem rede, é mais do que uma expressão, e é escrito
 + como um bloco citado de Scala. `Javascript.script` compila o bloco para JavaScript com o
 + [Scala.js](https://www.scala-js.org/), e o liga a tudo o que ele usa, enquanto o código em
 + torno dele é compilado:
 
-% 2 1 0 049e3a3d2d8b8fc60164cc9733b63885
+% 10 1 0 09112dfefcd51688035a528851c661f2
 
-% 3 1 0 10e80d155ecdbe930dba80e87ccdbdc8
+% 11 1 0 0128b4d954bf6ecf01f24339d562a3cf
 
-% 4 1 0 06bbe118992c52a8139cf7c45cafb83a
+% 12 1 0 19403c39c5340fb6092a96b71a953501
 
-% 0 1 0 184644feafa1286910cf121d41865b3f
+% 13 1 0 0d644897505cbd05175b2ceb75589c5d
 
-% 1 1 0 0aa42cf3daa5eb6e1d5cea844fcb2de9
+% 14 1 0 08c9a98da27069c319be78022e8f5734
 
-% 0 1 0 1ad600b0f78b3a2f1486578c09a5a0dc
+% 15 1 0 052735d810ca54251bddc8b40e2ae24d
 
-% 0 1 0 07240c35f99bf6a3079073c34bb22ff1
+% 16 1 0 0b6ba3d4cd8b9fe9094496b84932d69e
 
-% 1 1 0 04f6abbd9d58db130b1b9dfc5b678c93
+% 17 1 0 0d9a413562146ace1646f6a38529049f
 
-% 2 1 0 14fd3f2d4801214d050d423bd69532cf
+% 18 1 0 106bc656bff17441153187fdb12202f3
 
-@ 0 4 0 0c3eb6f1433e72a90cac18c3aaa2ac29
+@ 20 4 0 015314237c33f34f19694ccd81253952
 + O resultado é um valor `Javascript`, cujo `source` é o script inteiro como uma constante do
 + programa compilado. Nada é compilado nem ligado quando o programa roda, e uma citação que não
 + pode ser compilada ou ligada para o navegador é um erro de compilação onde ela é escrita.
 + `Javascript.module` é o mesmo, para um módulo ECMAScript em vez de um script clássico.
 
-@ 0 2 0 07868460be620b80196b2258d5ba0775
+@ 25 2 0 1ecdf6098360efec122f4c05631205e7
 + Um valor `Javascript` tem o tipo de mídia `text/javascript`, então um
 + [servidor HTTP](http-server.md) pode responder diretamente com um deles:
 
-% 2 1 0 0ac1ad24db5dcab519d2abc16ca79fa1
+% 28 1 0 09b703147cb151ee0d4e3f10b7c41331
 
-% 3 1 0 116cb17295f50584015688cc80b8027f
+% 29 1 0 066cc10c1d5f6da60e70b110dbbd94f7
 
-% 4 1 0 06f7aeea24b3cd680870df0f0dd91a41
+% 30 1 0 13c3ff87995ee93e0e6c0e494ec9aa10
 
-% 0 1 0 1cbcf755f06bd0730483c5aa48743aee
+% 31 1 0 0bfabb246e21712e0bb70bb30f737f4e
 
-% 0 1 0 18ff27120ec1e4f315d520cdbcec01ff
+% 32 1 0 0920d2ae5ba83f8f006fd4ce09d84809
 
-% 0 1 0 194c42a8a89cd63f1be430e81885cd3e
+% 33 1 0 06b1241df23b199715dc8a5a0a00b213
 
-% 1 1 0 024a4834cfa6cb4f04ad050779cb5096
+% 34 1 0 058b6e479683565804d0efe41c1554cb
 
-@ 0 2 0 0146893e02298dbd13d2a291c3a8501c
+@ 36 2 0 04eb2b6d9b0d1f171549e2d2ca535558
 + A citação é compilada uma segunda vez, para outra plataforma, e isso limita o que ela pode
 + mencionar:
 
-@ 0 5 0 19abd824439d9da708174b8af4d4a6db
+@ 39 5 0 13b68c26bbad25d60ef4c8689290a64d
 + - suas próprias definições;
 + - as definições de uma biblioteca que seja, ela mesma, compilada para o Scala.js, como é a maior
 +   parte do Soundness;
 + - mas não um valor do código em torno dela, a menos que seja inserido, nem qualquer definição do
 +   módulo em que ela é escrita, que não é compilado para o Scala.js antes dela.
 
-@ 0 2 0 07e116418411628f105959de7950f163
+@ 45 2 0 048af9e5c8d027a6104a5ad67b801507
 + O código que a página e o servidor compartilham pertence, portanto, a um módulo próprio, do
 + qual ambos dependem.
 
-@ 0 2 0 0a2a8e9b5cb75efc02259b2b206c7019
+@ 48 2 0 195d9c5e09d028d71dee69356cfa87ae
 + O compilador também precisa ser informado de onde estão as formas Scala.js das dependências do
 + módulo. O build as passa em um arquivo de manifesto, nomeado por uma opção do compilador:
 
-% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+% 51 1 0 09e85b0ee7efc73f0a6c446adb0a026e
 
-% 0 1 0 18ad2922082f87c01302935942c500cd
+% 52 1 0 103198f3e392829e050b77e78fc7e34e
 
-% 1 1 0 0c985ac25a7f44940e3165d805fec964
+% 53 1 0 03d67abe4ea135290a3e0d533fea92b0
 
-@ 0 6 0 1f2f081b862b2ef6112fdfe95819a7f3
+@ 55 6 0 116f2b021eabccba0e9720d8157b3700
 + Cada linha do manifesto é uma chave e um valor, separados por uma tabulação: uma linha
 + `classpath` para cada entrada do classpath do Scala.js, uma linha `option` para cada opção do
 + compilador de que as expansões inline da citação dependem, e uma linha `cache`, um diretório
@@ -269,24 +269,24 @@ jiku 2 language
 + estar no classpath do compilador. O próprio build do Soundness faz tudo isso para um módulo que
 + mistura seu trait `Scripted`. Sem a opção, `Javascript.script` é um erro de compilação que o diz.
 
-@ 0 3 0 056d599555efb6270e730a16fc5886ea
+@ 62 3 0 19c3cde12d64a47b09a6924b61574eef
 + Um valor do código em torno da citação é inserido nela com `Javascript.embed`. Ele é escrito
 + no script quando o script é criado, não quando é compilado, então um único script compilado
 + serve a qualquer número de valores:
 
-% 2 1 0 1d986cfb3730d2dc1e80f8c1625ab2df
+% 66 1 0 15441de60a2647bd054ad90e84819806
 
-% 3 1 0 19074e2b915c232d010c170253fbccda
+% 67 1 0 040d23304284a41d022187ca2ddcc9e7
 
-% 4 1 0 05d382fc860201cb03e5867c27abb186
+% 68 1 0 100050dc0bd140911304e268867ddf54
 
-% 0 1 0 0ea0f7bb8eefbc1d1dee6348eae2e0cb
+% 69 1 0 17f4949c6b636e681fae70a21e664ee8
 
-% 0 1 0 13c2b551abdf22131fd121c77ddba033
+% 70 1 0 1d4fe79a1fe58d6c1cb2ea0b7db8b409
 
-% 1 1 0 001e178ff1f2ffca1593acfd031c2dea
+% 71 1 0 1ab70863dc4f55360fc6ee3d6fb928db
 
-@ 0 7 0 1ebd12b18ddf390b03da2eda1f5e376e
+@ 73 7 0 0cc19eeebfe10017067ece062281fda8
 + Com `import embeddings.scriptEmbedding`, a inserção pode ser escrita como `$name`. Os valores são
 + postos antes do script como JSON, que o próprio navegador analisa, então o script não carrega
 + nenhum parser de JSON. Um valor pode ser inserido se tiver tanto uma instância de `Encodable in Js`
@@ -295,380 +295,380 @@ jiku 2 language
 + que o código de uma citação precisa, como `strategies.throwUnsafely`, deve ser escrito dentro da
 + citação: ela é compilada de novo sem os imports ao redor. Uma case class não pode ser definida nela.
 
-@ 0 1 0 1dd03ea634f19493106d345ed70b3d7d
+@ 81 1 0 17a04fda8f8d27ae0cbaa0b113b8477e
 + ### Chamando o navegador a partir de um script
 
-@ 0 4 0 1268d10a2bdceb7c04870718ad7b7c04
+@ 83 4 0 182d0df1e9a9b5ff17a1229ed0834a64
 + Em um handler de evento, uma navegação é uma expressão que a página avalia mais tarde. Em um
 + script ela é código, e roda onde é escrita. Uma navegação que é uma instrução é feita por seu
 + efeito. Uma que é vinculada a um nome é feita uma única vez, e o nome representa o que ela
 + produziu, para ser navegado adiante ou passado como argumento:
 
-% 2 1 0 0e821967ad4daba91c52c1aa3d749dd3
+% 88 1 0 0de396e4f8de0ede06da625739f965e8
 
-% 3 1 0 17bba3936a48b2631620862495ce3ce1
+% 89 1 0 118c6a7774932d0c0e81879f446eaa41
 
-% 4 1 0 196a6609d9dd5d7f10d4e95f7157b5a7
+% 90 1 0 12488a5eeb15b2f41519508aa2a81882
 
-% 0 1 0 17b6e3dbe6fb43a20688f7386263a5dc
+% 91 1 0 0ea7724a887f38ca0fbee2c8b18783ba
 
-% 1 1 0 06ab67baee8d35a706e6ff5f0dc4e63c
+% 92 1 0 126186a247e70dc21745a6cac2e998c4
 
-% 2 1 0 0cf6ff11edda32da0b05701d128f1275
+% 93 1 0 177c04c518099cfb06e001cd92887663
 
-% 0 1 0 11d8e6d3ec9f870614acbffb8fe0fc84
+% 94 1 0 0a30feb01379caa71737f49cc80c5d26
 
-% 0 1 0 01ead30af84daf3b055936fd55b393ad
+% 95 1 0 049d919afabe384b0ac01ae7f4dc74d2
 
-% 0 1 0 1f1a2b65247457650faca1ded4cddf26
+% 96 1 0 1a353f0b40867fff01b2f9ebeccb2b91
 
-% 0 1 0 0e3cc2f9f71c66560e34bd16a72c29a0
+% 97 1 0 1d05be33c57d715d1a442b77a5ff3cf4
 
-% 1 1 0 0908d32ef0655d7a1d164ff0a54b6758
+% 98 1 0 13c91c7c8d2cfcf10ac299947fd4b3a9
 
-% 2 1 0 194bdca903f674a012c376df21504a91
+% 99 1 0 0ecef7290195674c0055bc962a2e60de
 
-@ 0 2 0 13f262aa4e72a0ad1ccf792c776baf8d
+@ 101 2 0 101eb777b4ee998c124593dc1c37ce64
 + A última linha é uma atribuição a um atributo. Ela é verificada como um argumento: `title`
 + precisa ser um atributo de `HTMLElement`, não pode ser `readonly` e precisa receber uma string.
 
-@ 0 3 0 153ae8f9d93070f707ea7873a159a6d8
+@ 104 3 0 1fd5aa772d534de90cdf63dbabd1f1d9
 + `call` lê uma navegação como um valor Scala. O tipo é aquele que se espera dela, ou aquele que
 + é dado ao próprio `call`, e precisa ser um tipo que possa ser lido a partir do que a navegação
 + produz:
 
-% 2 1 0 027f1bb583c30aa30e3251ec2be21ee4
+% 108 1 0 056e560a15bc83bb0c5591469e4480b1
 
-% 3 1 0 0e12df8e7a07c7cb0a0485434f0a1178
+% 109 1 0 185a2775a4eb15df10e578b2f6a4d821
 
-% 4 1 0 0cba490cc57ac7fc04c3e7858f370edf
+% 110 1 0 151e9c7ca7d7ece51a685db807e8ca3a
 
-% 0 1 0 1235ff62e8d46dba18465bc826ca15a3
+% 111 1 0 108d4c7a21baa2c70be8bca7f6cdaaf2
 
-% 1 1 0 148faf1f2b3aa87010d0d5e4ca65b3a7
+% 112 1 0 06364c5d15a72d98168205dda3ebc5ee
 
-% 2 1 0 1c0b676dd6ea8a561224d890212c25d7
+% 113 1 0 17a71efd68ac65061c3937a2c5d2cd91
 
-% 0 1 0 1f932df5d9c34c1209304424136d7e3b
+% 114 1 0 0ea2eb4eb4d0b3651a6db6b7bc70d36c
 
-% 0 1 0 11fcc1c3cb86451f07ad4cec863dbe1f
+% 115 1 0 15993d0000d39b2218cc4083f9bccb82
 
-% 0 1 0 11e0356617126e5f0ab3014a791fd555
+% 116 1 0 1b2697f5719345881c329988941e6be7
 
-% 1 1 0 063842190b76ab330ec26758abf6cdae
+% 117 1 0 1e97a33527c0cdc70cfd918bd2edac79
 
-% 2 1 0 06404815aedd180a1112a7031e1cb84a
+% 118 1 0 0a02eb4bcc10911d1037fdb55cff6652
 
-@ 0 2 0 1116815fdae3500a14c1fd6291a940f9
+@ 120 2 0 0fd17e03649e93220cd1a616830b4d6c
 + Um valor que pode estar ausente é lido como um `Optional`, de um valor estrangeiro ou de um
 + valor Scala, e a partir daí é um `Optional` comum:
 
-% 2 1 0 071fabc2003aedd207478a1f5f4486e9
+% 123 1 0 11349b4dcf49c18c0b4b308784272a51
 
-% 3 1 0 1ea5aae52ee2ffbe10315d91ef54cefd
+% 124 1 0 16995d75cbbfe10a0df0ea97e534a0e7
 
-% 4 1 0 09b93e47f497556802ad4293af4d4924
+% 125 1 0 171f7fe8f69ca8bb0b853a1e4ef4561b
 
-% 0 1 0 01eb8c5c4ea28a460898fcdbe8384f28
+% 126 1 0 17643d6a511859d91e64e48160c9fd99
 
-% 1 1 0 02be9e87a264d8370ad598ed0d10a1da
+% 127 1 0 18b88d10546724e21afa4f5ae24cac9f
 
-% 0 1 0 10b440880745f64b1a5ca1f49332d203
+% 128 1 0 112475d785bfb6cd1bad06e476dfdf04
 
-% 0 1 0 1c7dd4c2d1a49e8113a1a92cdf3264f8
+% 129 1 0 10c5391abe5154b907d78af3a08acc0c
 
-% 0 1 0 0be1159251c298b001fad96709b87125
+% 131 1 0 11b8ebe403c79f7d0dcc109b33f0391a
 
-% 1 1 0 17743ff76936f4c8014ca64b13321f08
+% 132 1 0 0931cd998323b51403cd1ee959e9ce1a
 
-% 2 1 0 1cc1f78ace6947e31807bbd9f3e7cc87
+% 133 1 0 0917d72662530afa0efd40dbd1cabc76
 
-@ 0 1 0 04a9c578e25dd5bb1ca85d87ad84319d
+@ 135 1 0 04b24dabcca4807a118a9073bdd8cbb6
 + ### Funções e eventos
 
-@ 0 4 0 1122950fc6a6c1c90d65c4ace7645a88
+@ 137 4 0 0c3b6bff64a4c66e19ba1da9cee6c8bf
 + Onde o navegador espera um callback, como um listener de evento, passa-se uma função Scala.
 + Seus parâmetros são escritos com seus tipos estrangeiros, que são verificados contra aquilo com
 + que o navegador a chamará. Um listener pode declarar um tipo de evento mais específico do que
 + `Event`, assim como um listener JavaScript pode pressupor um:
 
-% 2 1 0 1aaa0b78e72a0d081444f30f991c6ab6
+% 142 1 0 180e6d37a2320fc20ec0b5ace611cbee
 
-% 3 1 0 06ee0e8d6aeecfd7016664451bab47a1
+% 143 1 0 187c464f9cd381761be4cfe9a7f87249
 
-% 4 1 0 17b2eca9acd59e551d2ffc28d610d151
+% 144 1 0 138f385d59c5a01a182ac91c7d429c66
 
-% 0 1 0 1c4eb3d8163470b814a644077fa507c6
+% 145 1 0 127843597e4b8204175621324a7f1896
 
-% 1 1 0 17d440135d6125c70b285d8764e10509
+% 146 1 0 12633eb4088a26e30e93a196395652f4
 
-% 0 1 0 17c15153606730ea097095ccee3b1fdd
+% 147 1 0 15bbad6cb6e138621b1453cd1c561fc6
 
-% 0 1 0 1de49879593872db080cf16480724f9c
+% 149 1 0 125c174cd01f3c2818d4de3b264001c8
 
-% 0 1 0 1f3f124d9c46f1fd00b357fdda8602e3
+% 150 1 0 099982ea5f226ca205afedb12fbac934
 
-% 0 1 0 1e16329068647872093163d4ecf622df
+% 151 1 0 0aead8dfb8467e4718cba7eb1be9c61f
 
-% 0 1 0 1c8d0f410ffe2c130f7a626c0c700f63
+% 152 1 0 0932a30badbf26521cddac3544d9dd4e
 
-% 0 1 0 0a799253788c14ef0de7edf877754727
+% 153 1 0 1db7d093e937fb6517c2bffe3072c998
 
-% 0 1 0 0c3d123397aa62ac0a86af6fbbf138df
+% 154 1 0 0374b05daab861061b44f40034b5e7c3
 
-% 1 1 0 00c8793df51f3af607be3d71e30ab320
+% 155 1 0 0bfc007634bf79310eaaa402207de191
 
-% 2 1 0 00557b5502b2edbd1332359b005ccf5b
+% 156 1 0 13972295ac2d8f5915640b684309f058
 
-@ 0 4 0 05478f2f7a6e72a9089211cb03ec358e
+@ 158 4 0 101b56b4096ec6671b9bfe3e50c78881
 + O corpo da função faz parte do script, e as navegações nele são feitas quando o navegador a
 + chama. Uma função pode ser atribuída a um atributo de handler de evento, como `onclick`, da
 + mesma maneira. O que uma função produz também é verificado: uma função da qual o navegador
 + espera um número precisa produzir um.
 
-% 0 1 0 01580e5910c0078a1da3f9225b44e8c2
+% 163 1 0 0802e7393a62b26b09536d2a487bb30a
 
-@ 0 2 0 1ca6af7cd8548b0a04e96e53349d8dd0
+@ 165 2 0 1b504b2f3f48570d0b50aad20828b973
 + Boa parte do navegador responde mais tarde, com uma `Promise`. Uma promise é um valor estrangeiro
 + como qualquer outro, do tipo `Promise<Response>`, digamos, e tem três operações próprias:
 
-% 2 1 0 1fce264c03046f7903f9b246f87d1cd3
+% 168 1 0 1ecd5afb3390b33e1ef5e6be7e3ce4c5
 
-@ 0 5 0 0c1d27a0d45e0e7606a1fcadfc5a6767
+@ 169 5 0 11c7964fe2fed14f17eb0307b4c6dadd
 + column  Operação
 + column  Dá
 + row  `map(function)`  uma promise do que a função faz do valor, quando ele chega
 + row  `recover(function)`  a mesma promise, ou o que a função faz de sua falha
 + row  `await()`  o próprio valor, em um bloco `promise`
 
-% 1 1 0 1e4df7e9bc9c0dba042b593b64f180d4
+% 174 1 0 01444e65b93ba75b06219dde85f32b4a
 
-@ 0 2 0 0c4f8d61c6b3376e17b98b27bddba46b
+@ 176 2 0 111aa42b835f886318d0cab8c6584861
 + `map` é o `then` do JavaScript. Uma função que produz, ela mesma, uma promise dá uma promise do
 + valor desta, e não uma promise de uma promise:
 
-% 2 1 0 0fb6cbc8435347f20e0d69d7b9b0cfc2
+% 179 1 0 10b1ec47a67ef58514aade47ba50e2de
 
-% 3 1 0 145bcb35e3bb9d3c1827d1c831793e52
+% 180 1 0 07af0d8ec1f039810cabe840cd51bd0c
 
-% 4 1 0 10543e2e43fa16f311c47f68d38fed1a
+% 181 1 0 1a753342ed57f8981523847d270f5cb5
 
-% 0 1 0 01932f993bd9c82a0c766c1c48df30ad
+% 182 1 0 02efafd3c973fb251e16e6e603e6f9ce
 
-% 1 1 0 09e00ae36cda862910316742f2400885
+% 183 1 0 1f3fb645916a16e10c3c06edf2cb6491
 
-% 0 1 0 0951d4b95ecf7d5f09e975f697bae597
+% 184 1 0 136ac609e330cd0507715056858b52b6
 
-% 0 1 0 0a79a062da045c9e08c2929cfaecec32
+% 185 1 0 1b9d9c8f7077039d17de4b46276f40c7
 
-% 0 1 0 1cfee1de108022da1c35c2d7b4df6523
+% 186 1 0 1eb8efa0e02a514516d5a1136a4f0f03
 
-% 0 1 0 10f9a4ddc64c43531b85ea9528fa7141
+% 187 1 0 009efece7a29c36b11b35ab63ec99820
 
-% 1 1 0 085967d1b03ee5f107b2583c3f9f9484
+% 188 1 0 046ff626eaa121a10c04b6ed3c24b949
 
-% 2 1 0 11ddce6cc754d4f81b99d0b62a16492c
+% 189 1 0 1984e111421c882207cffd50d15eea78
 
-@ 0 3 0 1c20427ce76d85aa11cff2ee46d29e67
+@ 191 3 0 19d875af10c5825d090540b5ecb1e9a3
 + Um bloco `promise` é a função `async` do JavaScript, chamada imediatamente. Dentro dele,
 + `await()` espera por uma promise, e dá o valor com que ela se resolve. O próprio bloco é uma
 + promise de seu último valor:
 
-% 2 1 0 12625616edbadb67022e90295e00c4b2
+% 195 1 0 15a3535e0d80d9a6020e535064816e6e
 
-% 3 1 0 02d20a7244fa605b0f2c35ba7c53fd90
+% 196 1 0 1fe77f055022b9ac1608d51e1a5d72f9
 
-% 4 1 0 1f7b0d98fc32dcc50998ac5e368ebc92
+% 197 1 0 0ac0f2f3fbc47b1903d8598ac7b5ad18
 
-% 0 1 0 0eef60114daac60c180bf29e781a37ca
+% 198 1 0 1753590fe6a6c4921f32b0d0dfb10645
 
-% 1 1 0 0b6878c204c4660419550be77442d8cb
+% 199 1 0 08d6eaeedc0f4ea30b459527ada85321
 
-% 0 1 0 106049475eac4e500859a54c4dc1af6d
+% 200 1 0 11a4878a8511296b09a0d1e4cf7113dd
 
-% 0 1 0 12a9e9b9fcbcc7c506c25599ca776b5d
+% 201 1 0 14f58169729d7a631e089799a342f841
 
-% 0 1 0 13de66829bb68dee099f5a598e7573a6
+% 202 1 0 04c5c6ac5524b7dd110de5c0ba7a86e3
 
-% 0 1 0 1cd84f288e7b3bf30ce1d7425cf6fde6
+% 203 1 0 19b456e8f9e7469b10812780bd2af1b4
 
-% 1 1 0 061d35def375d90a0ba3dc164aebbfc6
+% 204 1 0 1e47203d5e6fa40200526664c673b0ee
 
-% 2 1 0 1778e55ac7e4cd4518a9547618e12a3f
+% 205 1 0 0e813f9b28c4a81716b8aee7da43414d
 
-@ 0 2 0 0656f9c3933131760337c96072b9fc78
+@ 207 2 0 1a41f4474a850f7010783ef6a4c8d46f
 + `await()` só pode ser escrito em um bloco `promise`, e não em uma função dentro de um, que roda
 + em outro momento. Uma função que precisa esperar tem um bloco `promise` próprio.
 
-@ 0 1 0 1cb512d6f2ffb9ac0b1e8f48aa1a9b5c
+@ 210 1 0 0af8be9b5332a72819bce5efe01e4243
 + ### Novos valores e dicionários
 
-@ 0 2 0 0d6d8528fe5cf802194b4a1f2868a925
+@ 212 2 0 03849b6a4b5a663608e3f15703619aac
 + Um novo valor estrangeiro é criado aplicando `Browser` ao nome de seu tipo, como o JavaScript
 + aplica `new`. Os argumentos são verificados contra o construtor que o tipo declara:
 
-% 2 1 0 0c99b89a8eb92b721da215bf1dcc8028
+% 215 1 0 14eaa76fa5fc64661803493794af5c10
 
-% 3 1 0 0d284b3023a0cbd4190bd92b23af6d09
+% 216 1 0 00b7cc42ad4c744f18c7c0f7f9c14bbe
 
-% 4 1 0 0cb5709ccac1c34f0d40b463543bda31
+% 217 1 0 17fb7ea25176ef401ee971854e651274
 
-% 0 1 0 007c7b0c2d4184c417b1c923eefd592c
+% 218 1 0 085534d79a491458122ed144197133e6
 
-% 1 1 0 1e3b7ab5eae2e8c71ad33aea146898fa
+% 219 1 0 134c192728e49f2a1c809003fae39a2f
 
-% 0 1 0 0c55feb8639cf0fb105e529bf8c01795
+% 220 1 0 03f156d3b30422da09dec3fe2ea22798
 
-% 0 1 0 1b100bc6bade66200698b5aee609063c
+% 221 1 0 064294cbf7b6dd851eb6a70f4317c32d
 
-% 0 1 0 1d1f28b4f8fb813c056b5213c14e84e4
+% 222 1 0 0c43e0deac2cf6da08cc184959587109
 
-% 1 1 0 1261a468c76f20db1edbcc4a7f9f2761
+% 223 1 0 0dca63e877c459e81bc572eba0035bfe
 
-% 2 1 0 1d7f0394f85b494f03e36dcda64414bc
+% 224 1 0 177b68384bfeaae7107a434d7a79fc4e
 
-@ 0 3 0 14c4442ccfc902c1117de8d62e982884
+@ 226 3 0 03c65f9cfcdb68b5147559700097c488
 + Um tipo sem construtor, como `Document`, não pode ser criado. Os membros que pertencem ao
 + próprio tipo, e não a seus valores, são membros de mesmo nome. `Browser.URL.canParse` é o
 + `URL.canParse` do JavaScript.
 
-@ 0 3 0 1be9669b0323df7f104963c6ddadbeae
+@ 230 3 0 01314e93bd23a955197f9baef5f917ba
 + Muitos métodos recebem um *dicionário* de opções, que o JavaScript escreve como um literal de
 + objeto. Ele é escrito como uma tupla nomeada. Cada nome precisa ser um membro do dicionário, cada
 + valor precisa ser do tipo do membro, e um membro que o dicionário exige precisa estar lá:
 
-% 2 1 0 0829a0e4131993d60505681b5bc6f8da
+% 234 1 0 0d419bd538ac825701ba0adcd785c2c7
 
-% 3 1 0 100034dc9ee7ccc31575d092a170dae7
+% 235 1 0 0e2c7b9f30d4e8491609c9e0283b46bb
 
-% 4 1 0 1e2177439105b8371ce9a7f39aa6d84d
+% 236 1 0 06dbc8d8d3a0bb231ce359d2fd06f140
 
-% 0 1 0 088bf6613e901ee702706f13149c0adc
+% 237 1 0 0a81cb7554130bbb0626ffc0062621f9
 
-% 1 1 0 116db13461d861c106568382bb1426f1
+% 238 1 0 08c41d41b43210f40028ee3f447056d5
 
-% 0 1 0 15d08a68e7990f46020c072b55dfe86a
+% 239 1 0 1c777db1810b6c7300a4aa4c007ce82e
 
-% 0 1 0 13fc03188b8822ff0473a72b794f3c28
+% 240 1 0 15eaca0264ffe1b5155b09c6e6d97aaf
 
-% 0 1 0 1771ef769cb39ace1f20f750c941b194
+% 241 1 0 1a0678963802b5e4083bc9f7dade7f45
 
-% 1 1 0 14a1691334e7c5d21eed22daf68cdee7
+% 242 1 0 1098b9511778b6721036581c1acbabeb
 
-% 2 1 0 0e694ca0a2d3908817cd578f5c460f48
+% 243 1 0 1e6ffb9855b1e4fc0e29988add6cfdd5
 
-% 0 1 0 1d277e73c646ec361b1b1b40bfc0ece7
+% 245 1 0 17da5cfeabdd4bfe03d212eba9ce8e1d
 
-@ 0 4 0 00ebbd037aa104520df0ab4facdfdf5b
+@ 247 4 0 0e7d86ee1da25a5207e96d79fb7991b7
 + Um [service worker](https://en.wikipedia.org/wiki/Progressive_web_app#Service_workers) é um
 + script que o navegador executa à parte de qualquer página, para responder às requisições da
 + página, com ou sem rede. Ele não tem `document` nem `window`. Seu global é `worker`, que o
 + JavaScript chama de `self`, e seu script é compilado com `Javascript.worker`:
 
-% 2 1 0 1152841fb2d9bd371ef776325157c8ce
+% 252 1 0 0485f05e5589cd93176781d6fe6d3143
 
-% 3 1 0 1d78b4b720f4ab4408dbb7d279d75219
+% 253 1 0 1282ec7a81a62b1b15471502f157615b
 
-% 4 1 0 16aab7f5143204ba11f450d054804c28
+% 254 1 0 15310919bca4264609a0af5401dba549
 
-% 0 1 0 1e4b3e07625854e00dd87529cd9105e5
+% 255 1 0 0861a58744ed5c77138482c183689df1
 
-% 1 1 0 0e5ecf020d9b1f570626257d79a4fbbc
+% 256 1 0 1d1980ea7ba6021b1aeaea84deb24e36
 
-% 0 1 0 17ac8d21f4cf252d0c06987208c30a63
+% 257 1 0 1ca351ae17d14fc81f4bcd1c4d1cdd95
 
-% 0 1 0 1bcaf00902cd2ad7165acba800afcff0
+% 258 1 0 04f5f3c420034d9000779331ff906e0c
 
-% 0 1 0 1ed22a8a7f27bcc014a51b349363599d
+% 259 1 0 1e5926f729a6c2e707109fb45eeb95de
 
-% 0 1 0 1b58b56ddfedfe6d146e87359e22412a
+% 260 1 0 1a278edef44f44051c187fae6cea1db8
 
-% 0 1 0 0778db4c0494806b03c602af3bcd646d
+% 261 1 0 1071a7dcf06d1d070093a41dc702bbf1
 
-% 0 1 0 06466183db3ccc46002b01db2517c1d0
+% 262 1 0 18a4313084e5682b0f9040b6cc8b391a
 
-% 0 1 0 138e1bb130676db5158fd66accea7703
+% 263 1 0 06ab81fb34497a8500667674710d584d
 
-% 1 1 0 03ac09b688109cc3083180e44844029b
+% 264 1 0 173e181ef027f574116c005ccae8f56e
 
-% 2 1 0 0853fa5d348392fc055e065f288b5487
+% 265 1 0 0277738a469f392f15f35a99a5525855
 
-@ 0 3 0 09e492dc1e29af190e20a0b265ca0b2f
+@ 267 3 0 052ac7673000114c1e3b0d51e0482a6d
 + O worker responde a cada requisição a partir de seu cache, e só pede à rede aquilo que o
 + cache não tem. `match` dá uma `Response` que pode estar ausente, então a escolha entre os
 + dois é um `or`.
 
-@ 0 5 0 1eead3e522abea6012c5b531bc9fe4e0
+@ 271 5 0 073dcc6881b5a3c3002d16ddf1203284
 + O WebIDL diz onde cada interface é exposta, e um script é verificado contra o lugar para o qual
 + é compilado. Uma menção a `document` em uma citação de `Javascript.worker`, ou a `worker` em uma
 + citação de `Javascript.script`, é um erro de compilação. Uma página registra seu worker com
 + `window.navigator.serviceWorker.register`, dando o endereço a partir do qual o script do worker
 + é servido.
 
-@ 0 1 0 00e7074c950c0a3f07c70454fb9c94ff
+@ 277 1 0 1e1654b7c95171d80781af5f964f3a21
 + ### Aplicações web progressivas
 
-@ 0 4 0 11f18f54bf0a5d32037180c145427159
+@ 279 4 0 1a9bebba72e70e041845f798f084c157
 + Uma [aplicação web progressiva](https://en.wikipedia.org/wiki/Progressive_web_app) é um site
 + que o navegador pode instalar, e que roda offline. O navegador quer dela várias coisas além de
 + suas páginas: um manifesto que lhe dá nome, ícones, um service worker e um script que registra
 + o worker. Um valor `Pwa` define tudo isso em um só lugar:
 
-% 2 1 0 1d84c20895b30c7e16bd39fbd0ad2ef4
+% 284 1 0 1e4fa00d51919eff0098d95309b741b2
 
-% 3 1 0 00873211d8d0aaa41be88782b5d0048c
+% 285 1 0 0f2015e8a4be18db1b95568e323076b0
 
-% 4 1 0 1d07c01e9d109e3711e0c783775736ff
+% 286 1 0 0959a72f154935de03fae2beb1a940c4
 
-% 0 1 0 069c8935ed9e23230178135614d3ce65
+% 287 1 0 1e98f2a3072ff2550640747daa86b9d4
 
-% 0 1 0 1322e30bb97f65391ef8428301c0b9c9
+% 289 1 0 082116073a222dc8141a0341afe8386d
 
-% 0 1 0 1f724ba972b259bc0762328343f2caf5
+% 290 1 0 15f4771a5e065642189149fe7015a71a
 
-% 0 1 0 182f9aa37984c23c00dac7e2758e09e1
+% 291 1 0 1ed89cbb4611d8721babd428e8f4f31b
 
-% 0 1 0 114ab5ffd83b1a191b294e9c7309d3c0
+% 292 1 0 0b70ed155ff1f785179e304d45fbd9c1
 
-% 0 1 0 04b86d666dfd4f030563dba685b43c2c
+% 293 1 0 0fe4df2feb56045b0863cb06f5e468a5
 
-% 0 1 0 11a0a4cbacec57221a44a2e6195c2dac
+% 294 1 0 1d56c521e27c8b771dbb3d4d5c9da798
 
-% 0 1 0 05e4b63e262fa23706d512edca686d86
+% 295 1 0 0f60d6218928e01a05097a8068051ec4
 
-% 0 1 0 01fe3d30669d7fd70448d5af2b06bcac
+% 296 1 0 1ac25c665111059514a56a47605100d6
 
-% 1 1 0 102e3e1e013409f807ddc5b13b2b064b
+% 297 1 0 15f103b5465a74260dfedc65b31038ee
 
-@ 0 4 0 13013fa973a4bfa0070543bba8ab7c6b
+@ 299 4 0 17ca5b6c52f28e4b029ad537446f5562
 + Cada parte tem um tipo próprio. Um ícone é uma [imagem PNG](images.md), uma cor é uma
 + [cor](colors.md), a versão é uma [versão semântica](versioning.md), e cada página a manter
 + para uso offline é um [caminho](paths.md). Só o nome é obrigatório. Um navegador oferece a
 + instalação de uma aplicação que tenha um ícone quadrado de 192 pixels e outro de 512.
 
-@ 0 2 0 04158294cfb0555b0591f2dd37f1b94a
+@ 304 2 0 17a48e8591b8953114e6f49654715c48
 + `serve` responde a uma requisição de qualquer parte da aplicação, e deixa todas as outras
 + requisições para o handler que lhe é dado:
 
-% 2 1 0 052be89098cd9a8f08641e346b5524c3
+% 307 1 0 12c81bc0c9f0ebc11584af786bd1ca62
 
-% 3 1 0 1aa51f71098fe3560df7e0c02d5c0fc5
+% 308 1 0 171547c975cb3a21068663590cc74480
 
-% 4 1 0 140f782e74df6da51776b1e86ec942d3
+% 309 1 0 12b7d3cc0b513fe81c369b7f6c3cc312
 
-% 0 1 0 131dce4327833b3a19449953a6364e64
+% 310 1 0 19d898bc80f6a91013b90987114b0d98
 
-% 0 1 0 127339ad2c93dacf1c6db3861255e6af
+% 311 1 0 1ff77b44e476a46d0bc2f6939309612e
 
-% 0 1 0 0ee26608d2e5d8681c2e623870c4d702
+% 312 1 0 0a8677533da60a4613ccacfece01cdb9
 
-% 0 1 0 1a335795258fae951aab890611dae07e
+% 313 1 0 0df4a04820689f2b000316dc55b5002b
 
-% 1 1 0 02a7bc5bc13b2cdb060430f25da532da
+% 314 1 0 111f00f48910376e0e41c02be98b40cd
 
-% 2 1 0 0d319a2b6604f7aa00c8337e177f9257
+% 316 1 0 16b28dfe7dc32d310ed34232c8884448
 
-@ 0 6 0 068353a32500442e052d43f8e4fe4d1e
+@ 317 6 0 1732aefb00cb513011ba9fa1564a0906
 + column  Caminho
 + column  Serve
 + row  `/manifest.webmanifest`  o manifesto, como `application/manifest+json`
@@ -676,16 +676,16 @@ jiku 2 language
 + row  `/register.js`  o script que registra o worker
 + row  `/icon-192.png`  cada ícone, por sua largura
 
-% 1 1 0 1327417803f6826812fa27ad9378046f
+% 323 1 0 16c88338117866cd16c1a437123b32e4
 
-@ 0 5 0 12e922a728cb2b890a91d9b9fa6c0e9e
+@ 325 5 0 10f2dc8e385715ca19f414f7c48d0698
 + O worker é servido a partir da raiz, porque um worker só controla as páginas abaixo do caminho
 + de onde é carregado. Quando é instalado, ele armazena o manifesto, os ícones e as páginas
 + `offline` em um cache nomeado pela aplicação e por sua versão, de modo que uma nova versão
 + começa com um novo cache. Depois disso, ele responde a cada requisição a partir do cache, ou
 + da rede, se o cache não tiver resposta.
 
-@ 0 3 0 18e5c635ad6a817d01b743772ba7efc8
+@ 331 3 0 14ce231e5353beb5090edd38188b1daf
 + Uma página se junta à aplicação incluindo `globe.head` em seu próprio head: um link para o
 + manifesto, e o script de registro. O navegador só instala uma aplicação a partir de uma origem
 + segura, que é HTTPS ou `localhost`.

@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 9 0 044fa9e45fa31de21cb26560869a5b32
++ entry .Populated   컬렉션이 비어 있지 않다는, 타입 안의 증명
++     `Populated`는 `proscenium.Populated`, 즉 구조적 세분화 `Any { type Occupied =
++     true }`를 이전 코드가 쓰던 이름으로 여기에 다시 선언한 것이며, `concordance` 라이브러리에
++     들어 있습니다. `List[Int] & Populated`로 타입이 매겨진 값은 요소가 있음이 알려져 있으므로,
++     그 위에서 `head`, `last`, `lead`, `tail`, `reduce`는 항상 성공합니다. 이 증명은 컬렉션
++     컴패니언의 비어 있지 않은 리터럴 생성자(`List(1, 2, 3)`에는 있고, `List()`와
++     `List(xs*)`에는 없습니다), `occupied`, 그리고 `Text#cut`처럼 비어 있지 않다고 알려진
++     것을 반환하는 API가 발행합니다. 구조적이므로 소거되면 아무것도 남지 않습니다.
++     `Text & Populated`는 런타임에 여전히 `String`입니다.
+
+@ 0 12 0 041d59261c2f78281c34399b80fa2c72
++ entry .sort   요소 타입의 `Comparable`과 스코프에 있는 알고리즘에 따라, 요소들을 그 자체의 순서로
++     `xs.sort`는 `Reshapable.Stable` 수신자(`List`, `Sequence`, `Chain`, 동결된 배열이며,
++     `Map`은 그 쌍들을 `Ledger`로 정렬합니다)를 요소 타입의 `Comparable`(숫자에는 있고,
++     `Text`에는 `collationComparable`과 함께 쓰는 `collations.codepointCollation` 같은
++     콜레이션이 필요합니다)과 스코프에 있는 `SortAlgorithm` given에 따라 정렬하며, 이
++     given은 `sortingAlgorithms`에서 이름으로 고릅니다. `Set`에는 안정적인 인스턴스가 없으므로
++     정렬되지 않습니다. 순서를 조용히 버리는 것이 아니라 정직하게 거부하는 것입니다. 두 번째
++     오버로드 `array.sort()`는 가변 `Array^`를 제자리에서 정렬하고 아무것도 반환하지 않습니다.
++     표준 순서를 따르는 원시 타입의 배열은 스코프에 어떤 알고리즘이 있든 박싱 없이 JDK의 해당 원시
++     타입 정렬로 정렬됩니다.
++     임시 배열은 파일이 그 게이트를 열어 두었으면(`List`라면 `linearSize`) 수신자의
++     `Countable` 인스턴스로 크기를 정하고, 그렇지 않으면 이터레이터로부터 키워 갑니다.

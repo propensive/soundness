@@ -33,7 +33,7 @@ jiku 2 language
 +       `Select(target, member, owner)` はメンバーの選択であり、選択元の外部の型 `owner` を記録する。型のレイアウトを必要とするバックエンド（C の評価器）はそれを使い、自己記述的なバックエンドは無視する。
 +       `Apply(target, arguments)` は関数の適用、`Index(target, index)` は配列型の値へのインデックスアクセス、`Literal(value)` はそのまま運ばれる Scala のオペランドであり、`.converter` が作るものである。
 
-@ 0 3 0 00f4b00505f39e341d769fcdd35f97ec
+@ 1 3 0 0dce5867e9f6374905d02e06a2c8d297
 +       `Construct(name, arguments)` は名前を指定した外部の型の新しい値であり、
 +       `Record(names, values)` は名前付きの値の辞書である。存在しないかもしれない値に対して
 +       行われることは、owner が `Optional` である `Select` である。
@@ -46,7 +46,7 @@ jiku 2 language
 +   entry .recall   保持された外部の値を、それを作ったナビゲーションの外部の型として
 +   entry .Type   方言が報告する外部の型：名前付き、ユニオン、またはジェネリックの適用
 
-@ 0 25 0 1dc00415b1df710a177e8850fc8149c1
+@ 1 25 0 061d5755681e20b21daa589b7d8ffc68
 +   entry #updateDynamic   `foreign.member = value`：外部の値の属性に代入する
 +       呼び出されたときに行われるナビゲーションとは違って、代入はただちに行われる。
 +       メンバーは、定義が読み取り専用にしていない属性でなければならず、値は、
@@ -103,44 +103,44 @@ jiku 2 language
 +   entry #static   リソースのメンバーがレシーバを取らないかどうか：WIT の `static` 関数または `constructor`
 +       `constructor` は `[constructor]resource` として、それ以外の static は `[static]resource.name` としてインポートされる。
 
-@ 0 3 0 155a1fd4fc3a09bc173813f080b43306
+@ 1 3 0 05c2b3ba09346b4514aad7cce639345c
 +   entry #writable   フィールドに代入できるかどうか：`readonly` でない WebIDL の属性
 +   entry #optional   末尾のパラメーターのうち、いくつを省略できるか
 +   entry #alternatives   オーバーロードされたメンバーの他のシグネチャ
 
-@ 0 1 0 0aacf57a4bda61ea184ddeaa2c1dbe86
+@ 2 1 0 19b51f0801d036160b6aeb4afb23fd3f
 + entry .Constructible   外部の値が、その型のコンストラクターによって Scala の値から作られることを記録する
 
-% 1 1 0 1504c3cc0b632e04093e99086b716639
+% 3 1 0 154431217f9b479f0bdf47ff39032156
 
-@ 0 5 0 02d7e7001046ba8d0d146cd13e9bdf70
+@ 4 5 0 0d1799e9ea9dcd151fda34d7beab2481
 +       `Cue is Constructible in Browser of "Event" by Text` は、`Cue` が `Text` から構築される新しい `Event` として
 +       ブラウザに与えられることを述べる。パラメーターがその外部の型を求める場所では、
 +       値はその構築として渡され、それは定義が宣言するコンストラクターに照らして
 +       検査される。パラメーターがそうではなくオペランドの型を求める場所では、
 +       値はそのオペランドとして渡される。
 
-% 2 1 0 0d5c0090fc4ddcc2170bdddbf2c78603
+% 10 1 0 09c6a36f6e49a9480f1c2de9819f32a9
 
-% 3 1 0 0455d4ee55da2a42039218cf6ce00a86
+% 11 1 0 0d01a27e0848a6480c580d137933c025
 
-% 0 1 0 0f44b125dfff97020c4167d04503d532
+% 13 1 0 1ae075579f91d699181feb34c76f53c4
 
-% 0 1 0 1417a84c7be727b81f5c231702651f1d
+% 15 1 0 106beb1efd53ee19150265434fe586d6
 
-% 0 1 0 1ad86e331aef86aa0dd83c9c8ba7bfbd
+% 17 1 0 1ce9d60063e3646e0a2647332f2af594
 
-% 0 1 0 0c1730e50ab68331032b05b6cde6e4cd
+% 18 1 0 0bf78f7e092b2f5d114981ab20fa8c9a
 
-% 1 1 0 037f37c3254cc70a16f206419ca76e07
+% 19 1 0 0c5e975e72fe58d31a910ad55ede0ae0
 
-@ 0 2 0 10796aef47301e2707f69a598dfdc13d
+@ 21 2 0 1e2a7026dcfdba0807197c1884810385
 +       パラメーターに適合する `Interoperable` インスタンスを持つ値は直接渡され、
 +       それが適合しない場合にだけ構築される。
 
-% 1 1 0 0635dedf619958031418842487bbcb2d
+% 23 1 0 1abd9d35107e6e1411fa07237e518910
 
-@ 0 3 0 1612f5455cfb526503d6fff8c540ae8e
+@ 24 3 0 0691a75f85cc003e1b007dfc4607ca5f
 +   entry .apply   `Constructible(_.name)`：値のオペランドを与える関数からのインスタンス
 +   entry #Self   インスタンスが対象とする Scala の型
 +   entry #operand   外部の値が何から構築されるか
@@ -151,7 +151,7 @@ jiku 2 language
 +       バックエンドごとに一つあり、`PanamaInvoke`（JVM の Panama のダウンコール）、`NativeInvoke`（Scala Native の `dlsym`/`CFuncPtr` の呼び出し）、`Wasm.Invoke`（Component Model のインポート）、`Js.Invoke`（Scala.js の動的な呼び出し）、`Kotlin.Invoke`（JVM の直接の呼び出し）である。
 +       `Ecosystem` は自分に仕えるものを `Emission` で指し、`call` はビルドがクラスパスに置いた方を読み込む。
 
-@ 0 18 0 05c5dbdc84b3fdf11598678b39ea3598
+@ 1 18 0 0e5d4866147b19931159bc4dc418bdf2
 +   entry .update   `Foreign#updateDynamic` の背後にあるマクロ
 +   entry .narrowed   `Foreign#narrow` の背後にあるマクロ
 +   entry .presence   `Foreign#present` と `Foreign#absent` の背後にあるマクロ

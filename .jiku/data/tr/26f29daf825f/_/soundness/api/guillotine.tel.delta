@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 11 0 18ec833964d24aaf16febae730604a08
++   entry .showable   bir pid'i `↯` ardından numarası olarak işler
++   entry .encodable   bir pid'i metin içinde `↯1234` olarak kodlar
++   entry .inspectable   hata ayıklama gösterimi, aynı `↯1234`
++   entry .decodable   metindeki ondalık bir sayıdan bir pid okur, aksi halde `Number.Error` bildirir
++       `t"42".as[Pid]`, `Pid(42L)`'dir; metin bir `Long` olarak ayrıştırılır ve hatalı bir değer
++       bir `Tactic[Number.Error]` aracılığıyla `Number.Error(text, Long, Unparseable)` hatasını bildirir.
++   entry .sshAgentPid   `Pid` olarak okunan `SSH_AGENT_PID` ortam değişkeni
++       Bir ambience `Environment.Variable["sshAgentPid", Pid]`; böylece `Environment.sshAgentPid` (kapsamda bir
++       `Environment` ile) çalışan SSH ajanının pid'idir; değişken bir sayı değilse `Number.Error`
++       bildirir. Bir `Tactic[Number.Error]` gerektirir.
++   entry .Error   verilen pid'e sahip bir süreç çalışmadığında bildirilir

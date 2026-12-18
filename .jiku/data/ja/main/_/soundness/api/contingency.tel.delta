@@ -32,12 +32,12 @@ jiku 2 language
 +       ラムダは純粋な `->` 関数である：共有のケイパビリティが保持してよいのは共有のケイパビリティと純粋な値だけであり、エラーの変換子がそれ以外のものを捕捉する理由はない。
 +       `strategies.mitigation` と `mitigate` はこれの上に作られている。
 
-@ 0 1 0 0b4402e0f87e1fe10a870c7211729678
+@ 2 1 0 1f804189a0387bc40a67803bcfbed939
 +   entry .Track   `track` と `validate` が注入する戦術：各エラーを foci に登録して続行する
 
-% 1 1 0 081a24bfb30ccd5c0a54ba0414a4592c
+% 3 1 0 030a93c4cf6cf48a0a5021432dd54260
 
-@ 0 12 0 074eb6a3725d206d0bd4304bd45b22ef
+@ 4 12 0 0a58539ef7b76c0618cc07af2edc99f8
 +         `boundary` のラベル、初期の蓄積、登録先の `Foci` に対する `Tactic[error]` であり、エラーを構築するための `Diagnostics` を持つ。
 +         `record` はエラーを登録して戻る。`abort` はエラーを登録してブロックから抜け出す。`certify` は foci が汚染されていれば抜け出す。`tolerate` は foci を、そのブロックの前の状態まで切り詰める。
 +     entry #diagnostics   エラーの構築に使われる `Diagnostics`
@@ -48,12 +48,12 @@ jiku 2 language
 +     entry #tolerate   ブロックの値、またはそのブロックが登録したエラーを foci から捨てたうえでの `Unset`
 +     entry #abort   エラーを登録し、追跡されたブロックから抜け出す
 
-@ 0 1 0 0835e89119d1d4be0b5ccc82e2aceb7a
+@ 17 1 0 1ab0615fb383b6d31774b50d5d45eaef
 +   entry .Venture   `venture` が挟み込む戦術：アンビエントのスコープに記録し、venture だけを中断する
 
-% 1 1 0 03674ded33a3e4fe17fa386e9dce2f27
+% 18 1 0 131e34a5c360d1e71084270df069226b
 
-@ 0 16 0 1c19699a6e2a897c1f96cb299239067a
+@ 19 16 0 18ba4391c33ac59d1ed7c218f6a947ba
 +         アンビエントの戦術と venture の `boundary` ラベルに対する `Tactic[error]` かつ `Guard` である。
 +         `record` はエラーを数え、アンビエントの戦術に転送する。`abort` は同じことをしてから `Venture.failed` で venture から抜け出す。`certify` は venture が何かを記録していればそれを失敗させる。`tolerate` はアンビエントの戦術の `tolerate` に委譲し、venture 自身の件数を元に戻す。`escape` は venture を失敗させる。
 +         即座に失敗するアンビエントの戦術のもとでは、転送された `record` は決して戻らない。
@@ -67,20 +67,20 @@ jiku 2 language
 +     entry #tolerate   アンビエントの戦術の `tolerate`。その後でこの venture の件数を元に戻す
 +     entry #escape   それ以上何も記録せずに venture を断念する
 
-@ 0 1 0 1bac5d253df9f6041ec146e2c1ae1412
+@ 36 1 0 117b1ebf9555bfce0aa29297d9787efa
 +   entry .Throw   例外を投げる戦術：`throwUnsafely`、`throwSafely`、`unsafely`、`throwErrors` の背後にある
 
-% 1 1 0 1c4968ca8476383901c54cbd7af4b720
+% 37 1 0 0b551b8a6eade1c30983e3e52161404c
 
-@ 0 7 0 0d255ac6c34a2d7c1deefde6a5014a1a
+@ 38 7 0 0dc670cfdcae7a531ee0cb42d644e95e
 +         `record` と `abort` の両方がエラーを非検査例外として投げる `Tactic[error]` であり、`Diagnostics.capture` で構築されるので、スタックトレースを運ぶ。
 +         例外を投げる戦術は何もキャプチャしない（`CanThrow` は消去される）ので、アンビエントの戦略として自然である：`.ambient` は `strategies.throwUnsafely` が提供する純粋なインスタンスであり、スコープ付きの形式はそれぞれ自前のものを作る。
 +         `error` について反変なので、一つの `Tactic.Throw[Hazard]` があらゆる `Tactic[error]` を満たす。
 +         戦略をインポートせずに一つのメソッドに例外を投げる戦術を供給するには、ローカルな `given tactic: Tactic[Json.Error] = Tactic.Throw()` を使う。
 
-% 0 1 0 0f6608a47b4a997f1aba97026390ea6f
+% 45 1 0 0c41a9d4233f27540e4643e28cf3e250
 
-@ 0 8 0 19724030fd7e89671a8bd232dcf34360
+@ 46 8 0 02b39fc99b9d71e90e6a6d1c93e9d440
 +     entry .ambient   `strategies.throwUnsafely` の背後にある純粋な `Tactic.Throw[Hazard]^{}`
 +         `unsafeExceptions.canThrowAny` と同じく純粋な値である：スコープを持たない throw は戻り先を保持しない。また、追跡されたアンビエントの戦術では、導出が合成するサンクも、それを通じてエラーを発生させるラムダも満たすことができない。
 +     entry #diagnostics   `Diagnostics.capture`：投げられたエラーはスタックトレースを運ぶ
@@ -88,131 +88,131 @@ jiku 2 language
 +     entry #abort   エラーを投げる
 +     entry #certify   何もしない：投げられたエラーはすでに抜け出している
 
-@ 0 1 0 07c50479bdf8189d10f9b1b52e90d241
+@ 55 1 0 079086aa51cf73520a1e9887b054dfe7
 +   entry .Optional   `safely` と `dare` が置く戦術：`Unset` で抜け出す
 
-% 1 1 0 0e842595aa7e9d030ccc237fc155308c
+% 56 1 0 1e6a8ed2f12f84fc1a801ed710966a55
 
-@ 0 3 0 08b4cbd295a4153801eaccb26ee1200b
+@ 57 3 0 0f9b3a0869f418f8185a246ccba23f12
 +         `boundary.Label[Optional[success]]` に対する `Tactic[error]` である：`record` と `abort` の両方が `Unset` でブロックから抜け出し、エラーは決して実体化されないので、`Diagnostics.omit` で構築される。
 
-% 0 1 0 0e12e689ad35ce2f18f3789374f9f6a0
+% 60 1 0 1111077c64bec7bf12d1ca5cdcc60ee0
 
-% 0 1 0 1288b2d26b462cb20d6e2542cdef4dc4
+% 61 1 0 061912b01e1d92c1161420b29392ad94
 
-% 0 1 0 1a11a6986c72f1291a302af024d914d8
+% 62 1 0 10cf960b4502cf7b120c395aba5c3589
 
-@ 0 4 0 1ac452bdb8beb16714106342d2feade1
+@ 63 4 0 0bd0b1672661fbf01445f7a924c11492
 +     entry #diagnostics   `Diagnostics.omit`：エラーは捨てられるので、トレースはキャプチャされない
 +     entry #record   `Unset` でブロックから抜け出す
 +     entry #abort   `Unset` でブロックから抜け出す
 +     entry #certify   何もしない
 
-@ 0 1 0 0519dc7afbaee8ef0827acdc323f473c
+@ 68 1 0 18df43ef056788731935c41964bfa062
 +   entry .Attempt   `attempt` が置く戦術：`Attempt.Failure(error)` で抜け出す
 
-% 1 1 0 06d8f062da94e295004f12c537eddb64
+% 69 1 0 12373e687874d62d1e4fa34de0d47c52
 
-@ 0 3 0 18bf39036da9168d07ba76585273bda1
+@ 70 3 0 0bd8ad3a3d1b4c761717b85cb358da22
 +         `boundary.Label[Attempt[success, error]]` に対する `Tactic[error]` で、`attempt` の時点でスコープにある `Diagnostics` を持つ：`record` と `abort` は、エラーを `Failure` として包んで抜け出す。
 
-% 0 1 0 1ea6b1be593bad47191452526e5424db
+% 73 1 0 02cf61017121823501ec32f990e2b89a
 
-% 0 1 0 199bc2f5accf85ea16d9d6bc654dbbbf
+% 74 1 0 11d61adebe2dbe44086b6d72f4cafdc7
 
-% 0 1 0 0ed7269b6171be951f366bc0019ebf9b
+% 75 1 0 0b151bc3d863f5fc0dd6713901ec0a6f
 
-@ 0 4 0 1cbcb9636c8dadbc10ac4f3c4193ae40
+@ 76 4 0 0e70b3c378962c7d08c7ee409e738976
 +     entry #diagnostics   `attempt` の時点で与えられた `Diagnostics`
 +     entry #record   `Attempt.Failure(error)` で抜け出す
 +     entry #abort   `Attempt.Failure(error)` で抜け出す
 +     entry #certify   何もしない
 
-@ 0 1 0 0cb8d3181953d4200843708d7db9c6e5
+@ 81 1 0 19f962090799e6de0492433fa58badf1
 +   entry .Either   `capture` が置く戦術：`Left(error)` で抜け出す
 
-% 1 1 0 07933b39c04edfad011f75880b1847f1
+% 82 1 0 00f2a39e465c639e1aa832d0f0d09fae
 
-@ 0 4 0 1b63e4553303b546180e85a37dbcb5da
+@ 83 4 0 1efdd7002cbb66aa0cf23b40c17ee1aa
 +         `boundary.Label[Either[error, success]]` に対する `Tactic[error]` で、スコープにある `Diagnostics` を持つ：`record` と `abort` は `Left(error)` で抜け出す。
 +         `capture` は `Either` を開いてエラーを返すか、`Right` であれば `Expectation.Error` で中断する。
 
-% 0 1 0 158d97499d1b73a41a23e9ed7856e25c
+% 87 1 0 017497099d8390c104726f3fb0d0c7c3
 
-@ 0 4 0 1f4538813ee508140050eab9be02dba6
+@ 88 4 0 1af846bafdec637f06b30752cac0bbe1
 +     entry #diagnostics   `capture` の時点で与えられた `Diagnostics`
 +     entry #record   `Left(error)` で抜け出す
 +     entry #abort   `Left(error)` で抜け出す
 +     entry #certify   何もしない
 
-@ 0 1 0 08ee6932cf7d22bf0126dfd561a9eefc
+@ 93 1 0 0d7e21d9b501b9e50068f0e8d2a05d29
 +   entry .Amalgamate   `amalgamate` が置く戦術：エラーそのもので抜け出す
 
-% 1 1 0 1067e3583ea49d261bdfde048c0b44b0
+% 94 1 0 178650fd3f4feafe034d97e1060b9fe2
 
-@ 0 3 0 04059f07c3aace121b8b5b2931ad916c
+@ 95 3 0 0aa7c76f8d5c573f055cd31c345f4f39
 +         `boundary.Label[success | error]` に対する `Tactic[error]` で、スコープにある `Diagnostics` を持つ：`record` と `abort` はむき出しのエラーで抜け出し、呼び出し側は型によるマッチでそれを値と区別する。
 
-% 0 1 0 03209ad0a0ceec2d0159e5ede0f2a2ee
+% 98 1 0 0c73ff0275d842e90d88603e243209c3
 
-% 0 1 0 0501106a84b5b87700ee931a1d7340c3
+% 99 1 0 1395804bda13af471b8fa3bb53c0da8a
 
-% 0 1 0 01ca89ff63ba02df1a16f4e38d21dcf2
+% 100 1 0 0ac70988adcbd6ee1316cee2a0c5bfe9
 
-@ 0 4 0 05d013e5526b0e7e0e3f97a29cb8e4d5
+@ 101 4 0 18b3ef4367a040e2042d28f2fad427b8
 +     entry #diagnostics   `amalgamate` の時点で与えられた `Diagnostics`
 +     entry #record   エラーで抜け出す
 +     entry #abort   エラーで抜け出す
 +     entry #certify   何もしない
 
-@ 0 1 0 1e28ebda6bfd03801086f5474373d667
+@ 106 1 0 0828c886e0fe4bec0d6683b24372bdf3
 +   entry .Halt   マクロのための戦術：エラーは、そのラベル付きのメッセージでコンパイルを停止させる
 
-% 1 1 0 10bb4e90228fe2271138cd7e22f42a77
+% 107 1 0 02be60c59e171b1e055da57b59f65990
 
-@ 0 5 0 17f0cc39154ec44d0582db62e1b809ef
+@ 108 5 0 0352bef617220d541b645612dbc755ef
 +         `Quotes` を受け取る `open class` で、`error <: Error` に対するものである：`record` と `abort` の両方が、エラーの `labelled` メッセージ（その bolt コードとテキスト）で `halt` を呼ぶので、展開時に失敗するパースはコンパイルエラーとして報告される。
 +         `abortive` がこれを置く。エラーを特定の木の位置に置きたいマクロは、これをサブクラス化し、`record`/`abort` をオーバーライドして位置を渡す。
 
-% 0 1 0 02a58048335ca4d6067d5898a64ba29f
+% 113 1 0 1eca071211476b441813cf88186c826b
 
-@ 0 4 0 082310e234d425b910ff4667ae2c8726
+@ 114 4 0 1299a5c75bedd09a11c9bbeaee68f158
 +     entry #diagnostics   given としての `Diagnostics.omit`：コンパイル時のエラーにスタックトレースは要らない
 +     entry #record   エラーのメッセージでコンパイルを停止させる
 +     entry #abort   エラーのメッセージでコンパイルを停止させる
 +     entry #certify   何もしない
 
-@ 0 1 0 0d34612157b843df08cb77509d69f1f5
+@ 119 1 0 0245bb83b1482d0c01aee62d013ccbb4
 +   entry .Unchecked   `Unchecked` に分類されたエラーを投げる戦術
 
-% 1 1 0 107172ac80cc1fbc15196f95f0b4b126
+% 120 1 0 0998376e428d5d291117c2fc08424878
 
-@ 0 4 0 14c5dea7a7239a4a067bb35d632648e4
+@ 121 4 0 16759c269c94ec6d13cb992b20bcf64c
 +         `record` と `abort` が例外を投げる `Tactic[error]` で、`errorDiagnostics.stackTracesDiagnostics` で構築される。
 +         `error is Unchecked` の証拠は、戦術が保持するのではなく、召喚の場所で `strategies.uncheckedErrors` が検査する。これが純粋な `.ambient` インスタンスを提供する。
 
-% 0 1 0 139f061b30864a8c11e5dec6e17c3707
+% 125 1 0 0749ce47c158cdff1b3ba06865c0ec8f
 
-@ 0 5 0 003befbc0f5c80a60df59aea0f6e6ee9
+@ 126 5 0 05595d21608af1fb0c6574529273d1d7
 +     entry .ambient   `strategies.uncheckedErrors` の背後にある純粋な `Tactic.Unchecked[Hazard]^{}`
 +     entry #diagnostics   given として、スタックトレースがキャプチャされる
 +     entry #record   エラーを投げる
 +     entry #abort   エラーを投げる
 +     entry #certify   何もしない
 
-@ 0 1 0 0ae8f0235096ff930016c5faef922e4f
+@ 132 1 0 0fbf4a1fbb13f6da16b92fd4da5b33a9
 +   entry .Fatal   エラーの `Exit` ステータスでプロセスを終了させる戦術
 
-% 1 1 0 154879d9bf473e8405fe4878a27d774f
+% 133 1 0 044a9dfd480f5bb10ef29df259459973
 
-@ 0 4 0 048f4c9bd7312ad60828b08e53cd95ea
+@ 134 4 0 1dc0e7e363f4dea30b9150776ef6131b
 +         `is Fatal` の given を持つエラー型に対する `Tactic[exception]` である：`record` と `abort` の両方が、`Fatal` インスタンスにエラーの `Exit` ステータスを尋ね、そのステータスでプロセスを `terminate()` する。
 +         `strategies.fatalErrors` が純粋なインスタンスを提供する。
 +         `soundness` アンブレラにはエクスポートされない：直接名指すのではなく、戦略を通じて到達するものである。
 
-% 0 1 0 091716c8d3ea8fa404a0b22558327cee
+% 138 1 0 0e283b7f49a3de3a1c98d31653e875f5
 
-@ 0 4 0 1d6212fbf19f8cef07036730083f15e9
+@ 139 4 0 09b8e31ea3e735411e59f3d51286658f
 +     entry #diagnostics   given として、スタックトレースがキャプチャされる
 +     entry #record   エラーのステータスでプロセスを終了させる
 +     entry #abort   エラーのステータスでプロセスを終了させる

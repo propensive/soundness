@@ -1,0 +1,34 @@
+jiku 2 language
+
+@ 0 10 0 153a61696264da5318f0332d957fc4be
++         Errore `↯/s.113.1`: _the OCI image archive could not be read because `reason`_. Sollevato
++         dai metodi di `Image.Handle` e dagli openable, con un `.Reason` che dice che cosa è
++         andato storto. I motivi: `MissingLayout` (nessun marcatore `oci-layout`),
++         `UnsupportedLayout (version)` (una versione di layout che non inizia con `1.`),
++         `MissingIndex` (nessun `index.json`), `MissingBlob(digest)`,
++         `DigestMismatch(expected, actual)` (un blob i cui byte non producono con l'hash il digest
++         con cui è indirizzato), `InvalidBlob(blob, detail)` (un documento che non si analizza,
++         o un blob la cui dimensione non concorda con il suo descrittore),
++         `UnsupportedDigest(algorithm)` (un digest senza il prefisso `sha256:`), `NoManifest` (un
++         indice che non elenca alcun manifest), `WriteUnsupported` (un archivio aperto con
++         `Write`) e `MalformedDigest(text)` (un testo decodificato come `Oci.Digest` che non lo è).
+
+% 0 1 0 04c9d2b4b690ea8100d3dcf64c26124b
+
+@ 0 1 0 0bef3f5a8c93dd4105fda3e85f3116ef
++         row  `MalformedDigest(text)`  10  _`text` non è un digest, che è un algoritmo e un valore codificato, come sha256:<hex>_
+
+@ 0 12 0 061d35b78f9675da1c2f059cdce20f2b
++         Le interfacce di solito non si scrivono a mano ma si leggono dal world WIT con cui il
++         componente è stato collegato: `Wit.Dialect.worlds(wit)(name)` di xenophile dà un world i
++         cui `exports` e `imports` passano direttamente, ed è così che il bordo OCI di anthology e
++         il packager Wasm end-to-end del repository stesso (`tests/wasm/packager`) costruiscono gli
++         artefatti che eseguono sotto wasmtime e `wasmtime serve`. I byte non vengono mai
++         analizzati: un payload arbitrario viene impacchettato esattamente come un componente
++         vero.
++     entry .dataOpenable   il given dietro `data.open[Image]()`: apre byte in memoria come archivio OCI
++         Un given nell'oggetto compagno, quindi si risolve senza import. Fornisce un
++         `Image.DataOpenable` e richiede in ambito una `Tactic[Oci.Error]`, una `Tactic[Tar.Error]` e
++         una `Tactic[Truncation.Error]`, che cattura. Aprire un *percorso* del filesystem è compito
++         di `imagePathOpenable`, nell'insieme di sorgenti JVM.
++     entry .Config   un documento di configurazione di immagine OCI: piattaforma, catena dei diff_id del rootfs, configurazione di esecuzione e cronologia

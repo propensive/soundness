@@ -8,7 +8,7 @@ jiku 2 language
 +       `Findable`. `sequence` dan `traverse` adalah operasi yang disediakan setiap `Monad` atas
 +       sebuah koleksi.
 
-@ 0 4 0 08f17179a0e85135155d509ebf6a9bbf
+@ 1 4 0 0649dcfc904cb8171ef5b83f890a38f2
 +   entry .Tracked   bukti bahwa nilai-nilai sebuah konstruktor tipe adalah kapabilitas, sehingga ia tidak memiliki `Monad`
 +       `given tracked: Monad.Tracked[Task] = Monad.Tracked()` di objek pendamping sebuah tipe
 +       membuat pencarian `Monad`-nya gagal sebagai instans yang tidak ada, sehingga ekstensi milik

@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1bbdc1d7279916780780173f1f459dbb
++   detail
++       Le *sujet* est ce *sur quoi* ou ce *de quoi* porte une valeur : la balise d'un élément HTML
++       (`Html of "br"`), la propriété que lit une instance d'`ambience.System.Property`, l'événement que
++       décrit un `Recurrent`, le champ sur lequel une instance d'`Annotated` a été trouvée. C'est
++       le membre destiné à un type littéral ou fantôme qui classe une valeur sans y être contenu.

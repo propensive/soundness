@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 1499814d37b32bc40c4cfb0b34f9b755
++         `Api.Body`는 두 케이스의 열거형입니다. `Empty`는 본문 없는 요청으로, `Api.Request`의
++         기본값입니다. `Content(mediaType, spring)`은 명세가 선언한 `MediaType`과
++         `Stream.Source[Data]`의 본문이며, 이 스프링은 요청을 보낼 때마다 바이트를 새로 내놓으므로
++         재시도한 요청이 이미 소진된 스트림에서 보내지지 않습니다.

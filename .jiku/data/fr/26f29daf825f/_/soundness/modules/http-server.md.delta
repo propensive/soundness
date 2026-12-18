@@ -1,0 +1,57 @@
+jiku 2 language
+
+@ 0 7 0 105f25321f2e1fbf1e8fc8cf06ad6054
++ column  Connexion
++ column  Protocole
++ row  en clair, vers un `SocketServer`, qui s'ouvre par la préface HTTP/2  HTTP/2
++ row  toute autre connexion en clair, vers un `SocketServer`  HTTP/1.1
++ row  TLS, négociant `h2`  HTTP/2
++ row  TLS, négociant `http/1.1` ou rien  HTTP/1.1
++ row  h2c en clair avec connaissance préalable, sur un `Http2.Endpoint`  HTTP/2
+
+@ 0 10 0 1f7c5d2a8d802a4c0810bd8b02282719
++ Avec le [frontal](#front-ends) par défaut, chaque flux qu'initie un client est traité sur son
++ propre thread virtuel : les requêtes qui partagent une connexion s'exécutent donc de façon
++ concurrente. Le moteur implémente le contrôle de flux, les trailers, et
++ [HPACK](https://datatracker.ietf.org/doc/html/rfc7541) : il décode tout ce qu'un client peut
++ envoyer, et encode ses propres en-têtes à partir de la table statique, ce qui ne nécessite aucun
++ état. Il tolère les types de trames sur lesquels il n'agit pas, tels que `PRIORITY`,
++ `PUSH_PROMISE` et les extensions, sans faire échouer la connexion. Une requête mal formée reçoit
++ pour réponse la réinitialisation de son flux, et un gestionnaire qui échoue la page d'erreur.
++ [Flux](streams.md#tuning-backpressure) décrit comment son contrôle de flux applique la
++ contre-pression.
+
+@ 0 5 0 08d664369d7e32850cd442ee02a9158b
++ Le h2c en clair avec connaissance préalable est la variante utilisée entre services. Un
++ `SocketServer` sans TLS le reconnaît à la préface par laquelle un client HTTP/2 ouvre sa
++ connexion, et le sert sur le même port que HTTP/1.1. Il est également parlé sur un
++ `Http2.Endpoint`, qui est aussi un transport pour le [client HTTP](http-client.md), et qui porte
++ la prise en charge de [gRPC](rpc.md) construite par-dessus.
+
+@ 0 2 0 14dde13095d3b4e70aa33253ed9538fa
++ Les connexions sont servies par l'un de deux frontaux, quel que soit leur protocole, et avec ou
++ sans TLS. Le choix se fait par un given `Frontend`, dans la portée au moment de l'appel à
++ `handle` :
+
+@ 0 5 0 184234c1891c7ea216e38bb10502bd5a
++ HTTP/2 y gagne davantage. Avec le frontal réactif, les flux d'une connexion sont servis
++ directement, l'un après l'autre, à mesure que sont lues les trames qui les transportent, et les
++ réponses à tout ce qu'une lecture a apporté sont écrites ensemble : sur TLS, dans aussi peu
++ d'enregistrements qu'il en faut pour les contenir. La poignée de main TLS et ses enregistrements
++ sont eux aussi le travail du thread sélecteur. Rien n'est planifié pour un flux, là où le frontal
++ par défaut démarre un thread virtuel pour chacun.
+
+@ 0 8 0 11ec227fc463a85e1781974fce4d5c9d
++ Le prix à payer est son contrat. Un gestionnaire qui bloque bloque toutes les connexions de
++ cette boucle. Le frontal réactif convient donc aux gestionnaires qui calculent leur réponse à
++ partir de ce qu'ils ont déjà, ou qui délèguent à d'autres tâches et répondent depuis la mémoire.
++ Les requêtes que la boucle ne peut pas servir directement sont confiées à un thread virtuel, et
++ servies par le chemin par défaut : corps découpés en morceaux ou surdimensionnés,
++ `Expect: 100-continue`, et changements de protocole. Un gestionnaire WebSocket fonctionne donc
++ avec l'un ou l'autre frontal. Une requête HTTP/2 dont le corps dépasse 64 KiB, ou n'a pas de
++ longueur déclarée, est de même traitée sur son propre thread virtuel, qui lit le corps au fur et
++ à mesure de son arrivée ; les autres flux de sa connexion restent sur la boucle.
+
+@ 0 2 0 04a553bde7f87789052378f5fa269817
++ `handleSession` est toujours servi par le frontal par défaut, puisque l'état d'une session
++ appartient au thread de sa connexion.

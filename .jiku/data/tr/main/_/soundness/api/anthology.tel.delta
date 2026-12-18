@@ -67,15 +67,15 @@ jiku 2 language
 +         her şeyi yakalar.
 +   entry .Progress   bir ilerleme çentiği: tamamlanan oran ve derleyicinin geçerli aşaması
 
-@ 0 4 0 1f40cf98bc84820609ffa60c1bd9af9d
+@ 2 4 0 07e515f524298f2006790c38585a1f73
 +   entry .Importance   bir tanının düzeyi: `Info`, `Warning` ya da `Error`
 +       Scala derleyicisinin kendi düzeyleri gibi sıralanır (sıra numarası derleyicininkidir); böylece bir bildirim,
 +       önem düzeyi `Compiler.Importance.Error` olduğunda hata sayılır. `Link.Error.Reason
 +       .CompilationFailed` hatalarını aynı biçimde sayar:
 
-% 0 1 0 1f0b19eea5dcfb850aca57b49dfc3444
+% 6 1 0 165fe60a2676e18a15e2659dc9d9eb3e
 
-@ 2 0 0 1abafcaa45b3ef301db9a30127e134d4
+@ 8 0 0 1f365adeddb2b3ea090a4ae69de86633
 +
 
 @ 0 5 0 1d651b35f76ed58e088303d37600bd6c
@@ -157,41 +157,41 @@ jiku 2 language
 +         `Link.Event`'leri günlüğe yazar.
 +   entry .Triple   yerel bir bağlama için hedef platform, bir LLVM hedef üçlüsü olarak işlenir
 
-@ 0 1 0 0dbffb67177dd3121636d7c86f25ba8b
+@ 2 1 0 10f57a929a0b9c160dbc28b0392cf476
 +   entry .Edge   bir araç zincirinin bir kenarı: `source` biçiminden `target` biçimini üreten bir araç
 
-% 1 1 0 1bdbacf73c006b8111e1c0f16ffddbe4
+% 3 1 0 04f24eaa3047b8341c22d0cf264ecbbd
 
-@ 0 2 0 1f68f8c2fb3f6d3f1488bc86e0f4f232
+@ 4 2 0 11fd26160d5f14d604f3d6881b6fcde3
 +         `Toolchain.Edge(source, target, tool)`. Hedefin türü `Artifact.Ir | Artifact.Application`'dır,
 +         çünkü kaynaklar hiçbir zaman üretilmez. Kenar sağlayıcıları — `jarEdges()`, `dexEdges()`,
 
-% 0 1 0 011f9d6fa4c157d61753be0189bbf065
+% 6 1 0 0be9b83d9acdc68504968e0073ef1540
 
-@ 0 3 0 0cf5a368c8046c271208e187cc183993
+@ 7 3 0 1e46bf20b9a1902505f14b47aa30b064
 +         `javacEdges(…)`, `kotlincEdges(…)` — her biri kendi aracının kenarlarını döndürür ve
 +         `Toolchain(…)` bu tür listelerden istenen sayıda birleştirir; yeni bir biçim için kenar,
 +         kendine ait bir `Toolchain.Tool` ile doğrudan yazılır.
 
-% 2 1 0 16adc5fe4340f8a11bc8cc2a16df393f
+% 11 1 0 038be366fda7384002f8142be8fa9d4a
 
-% 0 1 0 09d9c2651e22755b1b7115974390d062
+% 12 1 0 0cd689fbd36360b00154759517d77cd1
 
-% 1 1 0 1bf6741eb30ed7e404658bbafddf274c
+% 13 1 0 05a5bed8b26df353123a1ee34d58f918
 
-% 2 1 0 0a905a16a5c17ee802283a23e1dd3372
+% 14 1 0 126eeacb5c7336c813f3bc903e10cbe8
 
-% 0 1 0 03b8f1c8e120a952063e95c038ecb122
+% 16 1 0 1e5470d2eb802dc516b9a76caaab51e7
 
-% 0 1 0 04148ff683b3cc3b0a734b7917efdd79
+% 17 1 0 11c9dd929e5502a00fe7aa2f791b6eba
 
-% 0 1 0 018d2cd9449b2e7f0309229bca1157c5
+% 19 1 0 1daa7b8cd82507431d745869b3fc7b7e
 
-% 0 1 0 17cdd69271c2ab5f160498ff7c424333
+% 20 1 0 1eaad5dec26a93980764cd1854af5b38
 
-% 1 1 0 0f3eabc451a97fcc1c287adac9c062a8
+% 21 1 0 18f49b5dc3fddd75051914995d97f61e
 
-@ 0 3 0 14de5c5343b2dcdc0b4c2c6875c2e1b5
+@ 22 3 0 1217cd9c5672820c0fa60ab4cbc06aae
 +     entry #source   aracın tükettiği biçim
 +     entry #target   aracın ürettiği biçim: bir ara temsil ya da bir uygulama
 +     entry #tool   kenarı çalıştıran araç

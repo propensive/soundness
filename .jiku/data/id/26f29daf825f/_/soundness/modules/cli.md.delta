@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 4 0 19c161143d52091f0da045a48d193644
++ Semua yang ditemukan didokumentasikan. `Status` yang dikembalikan dari blok `execute` muncul di
++ bawah *Exit status*, dan variabel lingkungan yang dibaca di bagian pembuka muncul di bawah
++ *Environment*. Deskripsi yang tidak dapat disediakan oleh penemuan, seperti makna sebuah variabel
++ lingkungan, atau contoh invokasi, ditambahkan melalui sebuah `Manpages.Manual`:
+
+% 0 3 0 1176ced37c0a50f4010d31a996beea61

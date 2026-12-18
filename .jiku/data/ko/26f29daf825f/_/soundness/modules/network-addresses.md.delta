@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 12 0 19d9473d19dd163900f7c550ed353b37
++ column  식별자
++ column  리터럴
++ column  타입
++ column  오류
++ row  URL  `url"…"`  `Url`, HTTP의 경우 `HttpUrl`  `Url.Error`
++ row  호스트 이름  `host"…"`  `Hostname`  `Hostname.Error`
++ row  IP 주소  `ip"…"`  `Ipv4` 또는 `Ipv6`  `IpAddress.Error`
++ row  서브넷  `subnet"…"`  `Ipv4.Subnet` 또는 `Ipv6.Subnet`  `IpAddress.Error`
++ row  이메일 주소  `email"…"`  `EmailAddress`  `EmailAddress.Error`
++ row  포트  `tcp"…"`, `udp"…"`  `Port`  `Port.Error`
++ row  MAC 주소  `mac"…"`  `MacAddress`  `MacAddress.Error`
++ row  DNS 이름  `dns"…"`  `Dns.Name`  `Dns.Error`

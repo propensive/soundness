@@ -1,0 +1,78 @@
+jiku 2 language
+
+@ 0 10 0 0001dca0cdd11c6f1b7b0b01d61d9b39
++     그 인정이 세 번째 아이디어입니다. 연산의 비용이 그 대상 밖의 데이터에 따라 커지면 그
++     연산은 *비점근적(dysasymptotic)*입니다. `size`는 `Sequence`에서는 공짜이지만 `List`에서는
++     순회이고, `List`의 `last`는 끝까지 걸어가며, `List`의 `at`은 머리부터 걸어가고, `Chain`의
++     `size`는 스트림 전체를 강제하며 결코 반환하지 않을 수도 있습니다. 그런 인스턴스는 `using`
++     자리에 평범한 표지 타입(`Dysasymptotic.LinearSize`, `LinearEdit`, `LinearAccess`,
++     `UnboundedSize`, `LinearScan`)을 받으며, 파일은 `dysasymptotics` 패키지에서 대응하는 given을
++     *이름으로* 임포트해서(`import dysasymptotics.linearSize`, 와일드카드 임포트는 given을 스코프로
++     가져오지 않습니다) 동의합니다. 이상적으로는 비용을 받아들이는 블록 안에서, 왜 받아들일 만한지
++     설명하는 주석과 함께 임포트합니다. 모든 인정은 grep으로 찾을 수 있으며, `nil`은 결코
++     게이트되지 않습니다. 게이트를 피해 가는 `.stdlib.length`는 비용을 숨깁니다. 대신 게이트를 엽니다.
+
+% 0 1 0 132eba1d1d0303f105891c4544b44726
+
+@ 0 15 0 0726ad8c53eab7a717e73f1747f58379
++         `denominative.Span`이 익스포트하는 타입과 생성자들을 담은 동반 객체입니다. 각
++         생성자는 필드를 그 폭으로 마스킹하므로, 범위를 벗어난 줄이나 열은 거부되지 않고
++         잘립니다.
++     entry .Mode   `Span`이 담는 필드: `Empty`, `Offset`, `Line`, `Lines` 또는 `Area`
++         `==`로 비교할 수 있는 열거형입니다. `Empty`는 부재, `Offset`은 문자 오프셋과 길이,
++         `Line`은 줄, 열, 길이, `Lines`는 시작 줄과 줄 수, `Area`는 시작 줄과 열, 그리고 끝 줄과
++         열입니다.
++     entry .empty   어떤 위치도 기록하지 않는 스팬, 모든 비트가 0
++     entry .offset   `Span.offset(start, length)`: 오프셋 `start`부터 `length`개 문자, 줄이 없는 소스용
++     entry .line   `Span.line(line, column, length)`: 한 줄 안의 `length`개 문자
++     entry .lines   `Span.lines(startLine, lineCount)`: 온전한 줄들의 연속
++     entry .area   `Span.area(startLine, startColumn, endLine, endColumn)`: 여러 줄에 걸친 영역
++         끝 줄은 시작으로부터의 차이로 저장되므로, 시작보다 앞의 끝 줄은 시작 줄로
++         취급됩니다.
++   entry .Coextent   공유하는 크기로 표현되는 불투명 동일 크기 토큰
+
+@ 0 4 0 0ce1675cf7007df6108e1f10013b9a84
++       `Sequence`와 표준 라이브러리의 `IndexedSeq`에는 게이트 없는 인스턴스가 있습니다. `List`의
++       인스턴스는 접두부를 다시 만들기 때문에 `dysasymptotics.linearAccess` 뒤에, 동결된 배열,
++       `Map`, `Ledger`의 인스턴스는 모든 편집이 컬렉션 전체를 복사하기 때문에
++       `dysasymptotics.linearEdit` 뒤에 있습니다.
+
+@ 0 8 0 10295d0542f8762d15f06f247eaefc78
++   entry #define   `index`에 `result`가 있는 값
++   entry .sequence   한 위치를 바꾼 `Sequence`. 서수가 범위를 벗어나면 그대로
++   entry .frozenArray   한 위치를 바꾼 새 동결된 배열. `dysasymptotics.linearEdit`가 필요함
++       요소에 대한 `ClassTag`가 필요합니다. 사본은 새것이므로 동결하는 데 증명이 필요 없습니다.
++   entry .list   한 위치를 바꾸고 접두부를 다시 만든 `List`. `dysasymptotics.linearAccess`가 필요함
++   entry .indexedSeq   한 위치를 바꾼 표준 라이브러리의 `IndexedSeq`
++   entry .map   키를 값으로 설정한 `Map`, 없으면 추가함. `dysasymptotics.linearEdit`가 필요함
++   entry .ledger   키를 값으로 설정한 `Ledger`, 새 키는 마지막에 놓임. `dysasymptotics.linearEdit`가 필요함
+
+@ 0 7 0 16f3393d4360e6d0006cac41bebf6e6b
++       rudiments의 `xs.omit(index)` 뒤에 있는 `define`의 역입니다. 연결 형태와 순차 형태는 이를
++       정직하게 제공할 수 없으므로 별도의 타입클래스입니다. 위치를 제거하면 뒤의 모든 색인이
++       밀리므로 `List`와 `Sequence`에는 인스턴스가 없으며, 그 위에서 `omit`은 컴파일되지
++       않습니다. 동결된 배열은 예외입니다. 어차피 모든 편집이 배열 전체를 복사하므로 슬롯
++       하나를 제거하는 비용이 `define`과 같습니다. `Map`과 `Ledger`의 인스턴스와 마찬가지로
++       같은 `dysasymptotics.linearEdit`로 게이트됩니다. 범위를 벗어난 서수나 없는 키는 값을
++       그대로 반환합니다.
+
+@ 0 4 0 18f3c9b6a3c1ae5a0b1907904386f8a9
++   entry #omit   `index`의 요소를 뺀 값
++   entry .frozenArray   슬롯 하나가 짧아진 새 동결된 배열. `dysasymptotics.linearEdit`와 `ClassTag`가 필요함
++   entry .map   키를 뺀 `Map`. `dysasymptotics.linearEdit`가 필요함
++   entry .ledger   키를 빼고 나머지 순서를 유지한 `Ledger`. `dysasymptotics.linearEdit`가 필요함
+
+@ 0 3 0 0b6c107c7afb450210658f5f1e098024
++       인스턴스: `Sequence`(분할 상환 O(1)), `Text`, 표준 라이브러리의 `IndexedSeq`는 게이트가
++       없고, `List`와 동결된 배열은 각각 구조 전체를 복사하므로 `dysasymptotics.linearEdit`
++       뒤에, `Chain`은 `dysasymptotics.unboundedSize` 뒤에 있습니다.
+
+@ 0 8 0 10a735976da352f310efc5645b660277
++   entry #lead   마지막 요소를 뺀 값
++   entry .sequence   마지막 요소를 뺀 `Sequence`, 분할 상환 O(1)
++   entry .text   마지막 `Char`를 뺀 `Text`
++   entry .indexedSeq   마지막 요소를 뺀 표준 라이브러리의 `IndexedSeq`
++   entry .list   마지막 요소를 빼고 척추를 복사한 `List`. `dysasymptotics.linearEdit`가 필요함
++   entry .frozenArray   슬롯 하나가 짧아진 새 동결된 배열. `dysasymptotics.linearEdit`와 `ClassTag`가 필요함
++       빈 배열을 자르면 빈 배열이 됩니다.
++   entry .chain   마지막 요소를 뺀 `Chain`. `dysasymptotics.unboundedSize`가 필요함

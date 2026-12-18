@@ -1,0 +1,82 @@
+jiku 2 language
+
+@ 0 6 0 1efc41a8c3983440109dec2ff04770a4
++ column  Pengakuan
++ column  Menggerbangi
++ column  Karena
++ row  `linearSize`  `size` dan `last` dari `List`  masing-masing menelusuri seluruh list
++ row  `linearAccess`  membaca `List` pada ordinal di luar beberapa yang pertama  ia menelusuri dari head hingga posisi itu
++ row  `unboundedSize`  `size` dan `last` dari `Chain`  masing-masing memaksa evaluasi seluruh chain, yang mungkin tak terhingga
+
+@ 0 1 0 1f1eba51bd229b101528ca808b37ae9a
++ row  `linearEdit`  `define` dan `omit` pada `Map`, dan `:+` pada `Set` atau `List`  masing-masing menyalin seluruh koleksi untuk mengubah satu entri
+
+@ 0 4 0 1151d1856c15035118016c69783240ad
++ `linearEdit` ditujukan untuk satu perubahan. Koleksi yang dibuat melalui banyak perubahan semacam
++ itu memakan biaya kuadrat ukurannya, sehingga koleksi itu diisi di tempat lalu dibekukan:
++ `Map.build` dan `Set.build` meminjamkan sebuah builder kepada sebuah blok, dan `Map.thaw` serta
++ `Set.thaw` memberikan salinan yang dapat disunting dari koleksi yang sudah ada, yang dijadikan
++ imutabel kembali oleh `Map.freeze` dan `Set.freeze`.
+
+% 0 1 0 14fe36589b39a1280651d091e583b095
+
+@ 0 6 0 143e457c5e73438c06d6a23058012ac8
++ Kunci-kuncinya harus berupa literal: teks, bilangan, atau karakter, masing-masing diberikan
++ sekali. Nilai-nilainya dapat berupa ekspresi apa pun. Map yang ditetapkan menyimpan
++ kunci-kuncinya berdasarkan instans `Discernible` miliknya, seperti map lainnya, sehingga instans
++ itu harus dapat ditemukan di tempat map itu ditulis; dan karena instans itu dirujuk saat kode
++ dikompilasi, instans itu harus disediakan oleh sebuah pustaka, bukan didefinisikan di samping
++ map. Bagi semua yang menggunakannya, map yang ditetapkan adalah `Map` biasa, dan `define` serta
++ `omit` bekerja padanya seperti pada map lainnya.
+
+@ 0 2 0 01098a4f58cc14851072382b6a90a2e5
++ Map yang tidak dapat ditetapkan tidak dapat dikompilasi, sehingga map yang dibuat dengan `fixed`
++ tidak pernah merupakan map yang lebih lambat dalam penyamaran. Memberikan sebuah kunci dua kali,
++ atau dua kunci yang dianggap sama oleh instansnya, adalah salah satu galat semacam itu:
+
+@ 0 2 0 172353014eb0fabb0df9313d9b49cd4a
++ Kunci yang bukan literal adalah galat lainnya. Map dengan lebih dari 1,024 entri terlalu besar
++ untuk ditulis dengan cara ini, dan lebih baik diisi dengan `Map.build`.
+
+@ 0 1 0 0170dc6b6038acc81f581d5183daa6e7
++ `Set.fixed` melakukan hal yang sama untuk sebuah set, yang elemen-elemennya adalah kunci-kunci
++ sebuah map yang ditetapkan tanpa nilai:
+
+% 2 1 0 1249b6a2bda5bf5d0cf0b67e1cedef6f
+
+% 3 1 0 02688ada94fa67a20b2e50b51d8fe841
+
+% 4 1 0 0cfb3beef922a0e500a812bb4472b2cb
+
+% 0 1 0 112d559947e8cb2613eb845207afcecc
+
+% 0 1 0 071d5b824661f3330419c9dd02e23dd6
+
+% 0 1 0 08b07b1512806512056b37716ad2444c
+
+% 1 1 0 0199f4e5fa47e88102d624592daaf71b
+
+@ 0 1 0 04f36a19b21555a61efa46b32045ecf2
++ `set.optimize` melakukan hal yang sama untuk sebuah `Set`.
+
+@ 0 7 0 06d5a1fdc8345cee018ffb16f8f403b1
++ Map di-hash berdasarkan `Discernible` kunci-kuncinya, yang harus merupakan instans yang
++ digunakan saat map itu dibangun, atau instans untuk teks, bilangan, atau karakter. Kunci yang
++ instansnya memberi masing-masing kunci satu word, seperti milik sebuah enumerasi atau milik
++ `Scene` di atas, di-hash berdasarkan word-word itu, dan sebuah pembacaan membandingkan dua
++ bilangan; ketika word-word itu adalah setiap nilai dari sebuah rentang, seperti yang biasanya
++ terjadi pada enumerasi, tidak ada hash sama sekali, dan slot sebuah kunci adalah jarak word-nya
++ dari word yang pertama. Kunci lainnya, termasuk teks dan rekaman dengan beberapa field,
++ di-hash berdasarkan digest-nya, dan pembacaan yang menemukan kecocokan dikonfirmasi oleh
++ instansnya.
+
+@ 0 7 0 18965d6ba8b81b691045918ba31ec0af
++ Apakah ini lebih cepat bergantung pada map-nya. Keuntungannya paling besar ketika kunci sering
++ tidak ada, karena perfect hash menolak hampir setiap kunci yang tidak ada di slot pertamanya,
++ dan untuk rekaman dengan beberapa field, yang harus dibandingkan field demi field oleh tabel
++ yang dibangun dengan `Map.build`. Map teks atau bilangan bulat yang kuncinya biasanya ditemukan
++ tidak dibaca lebih cepat, dan mungkin lebih lambat, daripada tabel asal map itu dibangun; dan
++ map dengan seratus ribu entri atau lebih ditentukan oleh memori yang ditempatinya, bukan oleh
++ hash-nya. Ukurlah sebelum mengandalkannya. Map dengan empat entri atau kurang, atau yang
++ kunci-kuncinya tidak disimpan oleh instans apa pun yang dapat ditemukan, dikembalikan apa
++ adanya.

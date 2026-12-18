@@ -1,0 +1,245 @@
+jiku 2 language
+
+@ 0 6 0 06f82d47a67ac365148ef4a6f339d9d0
++     Текст: `t"2011-12-13".as[Date]` декодирует `year-month-day` из цифр (одна или две цифры для
++     месяца и дня), порождая `Moment.Error` для всего остального; `date.encode` даёт ISO-форму
++     `2024-01-15` и требует `RomanCalendar`; `date.show` требует `Date.Endianness`, `Date.Numerics`,
++     `Date.Separation` и `Years` или один из given `dateFormats`, объединяющий все четыре; а при
++     инспекции дата выглядит как её григорианская ISO-форма, `2024-01-15T00:00:00`, без
++     какого-либо контекста.
+
+@ 0 3 0 14f2a2cbbd3663b607602b03f26255a7
++     Годовщина показывается с помощью `Date.Endianness`, `Months` и `Date.Separation` из области
++     видимости (`14 March` или `March 14`), а при инспекции выглядит как безгодовая форма ISO 8601
++     `--03-14`. `date.anniversary` — годовщина любой даты. Компаньон перечислен в скрытом
++     `internal`.
+
+% 0 1 0 1b52eaa2b97a11f61aa12ad1cf62c800
+
+@ 0 6 0 1970f2c05bca3ac301f7f82f5c6f028a
++       Для `date.show` нужен `Date is Showable`, и каждый given здесь — такой экземпляр,
++       объединяющий в соглашение `Date.Endianness`, `Date.Numerics`, `Date.Separation` и `Years`.
++       Для соглашения, которого нет в списке, вместо этого импортируется по одному given из
++       каждого из `dateEndianness`, `dateNumerics`, `dateSeparators` и `yearFormats`, и
++       `Timestamp.dateShowable` собирает из них формат. Год, месяц и день читаются в
++       григорианском календаре, какой бы календарь ни был в области видимости.
+
+@ 0 6 0 123a5ecfdaddf4a01747ca5eeb988b6d
++       `Date.Endianness` — одна из четырёх частей, из которых `Timestamp.dateShowable`,
++       `Anniversary.showable` и `Timestamp.monthShowable` составляют отображение.
++       Импортируется по имени или входит в given из `dateFormats`.
++   entry .bigEndian   год, месяц, день
++   entry .littleEndian   день, месяц, год
++   entry .middleEndian   месяц, день, год
+
+@ 0 40 0 11b46222a1df4bc71c48db7fabfee185
++           Политика с одним методом, `#round(year)`: дата, которую следует использовать, когда
++           `(Feb - 29)(year)` не существует. Три стандартные политики находятся в
++           `nonexistentLeapDays`, и политики по умолчанию нет.
++       entry #round   дата, заменяющая 29 февраля в году, где его нет
++     entry .apply   `Anniversary(month, day)`: годовщина из её частей
++     entry .inspectable   дата ISO 8601 без года, `--03-14`, без какого-либо контекста
++     entry .showable   `14 March` или `March 14`, по `Date.Endianness`, `Months` и `Date.Separation` в области видимости
++   entry .day   день `Anniversary`
++   entry .month   месяц `Anniversary`
++   entry .apply   `year()`, `day()` и `days()` читают число; `anniversary(year)` — дата в этом году
++       Четыре одноимённых расширения: для `Year` и `Day` (с целевыми именами `yearValue` и
++       `dayValue`) — нижележащий `Int`; для `WorkingDays` — количество; а для `Anniversary` —
++       дата в заданном году, через `RomanCalendar` и `Anniversary.NonexistentLeapDay` в
++       области видимости.
++   entry .tzInterpolator   макрос, стоящий за `tz"…"`: `Timezone`, имя которого знает `java.time`
++       Отвергает литерал с подстановками и имя, которое отвергает `ZoneId.of`, как _`name` is
++       not a valid timezone identifier_.
++   entry .tsInterpolator   макрос, стоящий за `ts"…"`: год, месяц, дата, метка времени или момент по точности литерала
++       Разбирает канонический ISO 8601 (четырёхзначный год, затем необязательные месяц, день,
++       время, дробная часть и зона) или RFC 1123, проверяет дату по григорианскому календарю, а
++       время — по часам, и вклеивает значение, тип которого соответствует точности;
++       високосная секунда `:60` вклеивается как `Moment` на `:59` с `leap = Leap.Inserted`.
++   entry .durInterpolator   макрос, стоящий за `dur"…"`: длительность ISO 8601 в виде `Timespan`
++   entry .recInterpolator   макрос, стоящий за `rec"…"`: повторяющийся интервал ISO 8601 в виде `Recurrence`
++       Разбивает литерал по `/` на число повторений, начало (разбираемое как `ts"…"`) и период
++       (разбираемый как `dur"…"`), подчёркивая сегмент с ошибкой, и вклеивает `Recurrence`,
++       тип начала которой следует точности литерала.
++   entry .parseDuration   парсер длительностей ISO 8601, общий для `dur"…"` и декодера `Timespan`
++       `P[nY][nM][nW][nD][T[nH][nM][nS]]`, хотя бы с одним компонентом, в виде кортежа из лет,
++       месяцев, недель, дней, часов, минут и (дробных) секунд или сообщения.
++   entry .monthstampMinus   макрос, стоящий за `2024-Jan-15`: дата, проверяемая при компиляции кода
++       Прослеживает встроенные операнды до их литералов, определяет `RomanCalendar` в области
++       видимости как один из стандартных (при необходимости через локальный псевдоним),
++       проверяет дату и вклеивает `Date.julianDay(n)`. Нелитеральный год, месяц или день или
++       нераспознанный календарь останавливают компиляцию с сообщением об этом и указанием на
++       `jdn` календаря.
++   entry .validTime   макрос, стоящий за `7.25.am` и `7.25.pm`: `Clockface` из литерала
++       Требует ровно двух цифр минут, минут меньше 60 и часа не больше 12, каждое со своей
++       ошибкой, и прибавляет двенадцать часов для `pm` (и для `12.xx.am`, но не для
++       `12.xx.pm`, чтобы полдень и полночь получались правильно).
++   entry .englishOrdinal   `1st`, `2nd`, `3rd`, `4th`, `11th`, `21st`: суффикс, который использует английский `Vernacular`
+
+@ 0 49 0 0de3080c49ff2e4110f7240104fbc09f
++         Непрозрачный тип `Timestamp = Long`, упакованный как номер юлианского дня, умноженный
++         на число миллисекунд в сутках, плюс миллисекунда суток; `Form` — фантомная точность.
++         `Timestamp(date, time)` создаёт метку времени.
++     entry .apply   `Timestamp(date, time)`: метка времени из даты и циферблата
++     entry .inspectable   `2023-05-28T14:30:59`: ISO 8601 в григорианском календаре, без какого-либо контекста
++         Охватывает также `Date` и `Monthstamp`, которые показывают своё обнулённое время
++         суток; миллисекунды появляются, только если они не равны нулю.
++     entry .timestampShowable   `time, date`, по `Clockface is Showable` и `Date is Showable` в области видимости
++     entry .timestampSubtractable   `timestamp - timestamp`: `Timespan` из дней, часов, минут и секунд
++         Гражданская разница, через деление с усечением, без календаря; её тип — `.Difference`.
++     entry .timestampDecodable   `t"2024-01-15T14:30:59".as[Timestamp]`, порождающий `Timestamp.Error`
++         Читает `yyyy-MM-dd`, затем пробел или `T`, затем `HH:mm:ss` в григорианском
++         календаре, с причиной `BadFormat` для иной формы, `BadNumber` для поля, не являющегося
++         целым, и `BadTime` для даты или времени вне диапазона.
++     entry .dateUnderlying   объявляет стёртое представление `Date`, `Long`
++     entry .dateSubtractable   `date - date`: целые дни между ними в виде `Quanta[Days[1]]`
++     entry .dateSubtractable2   `date - days`: дата на несколько `Quanta[Days[1]]` раньше
++     entry .dateAddable   `date + days`: дата на несколько `Quanta[Days[1]]` позже
++     entry .dateAddable2   `days + date`: то же с переставленными операндами
++     entry .dateShowable   `date.show` по `Date.Endianness`, `Date.Numerics`, `Date.Separation` и `Years` в области видимости
++         Читает поля в григорианском календаре, какой бы календарь ни был в области видимости,
++         упорядочивает их по порядку следования, дополняет месяц и день при `FixedWidth` и
++         сокращает год до двух цифр при `TwoDigitYear` и соединяет их разделителем. Given из
++         `dateFormats` объединяют все четыре.
++     entry .dateDecoder   `t"2011-12-13".as[Date]`: `year-month-day` из цифр, порождающий `Moment.Error`
++         Разрезается по `-` на три целых и строится в григорианском календаре; месяц и день
++         могут состоять из одной или двух цифр. Текст иной формы порождает
++         `Moment.Error(_.Format(…))`, а месяц или день вне диапазона —
++         `Moment.Error(_.Unknown(…))` или `_.Invalid(…)`.
++     entry .dateEncodable   `date.encode`: `2024-01-15` в `RomanCalendar` из области видимости
++     entry .dateOrderable   `<`, `<=`, `>`, `>=` между датами
++     entry .dateComparable   упорядочивает даты по номеру юлианского дня
++     entry .timestampOrderable   `<`, `<=`, `>`, `>=` между метками времени
++         `Self` у `Orderable` инвариантен, поэтому `Date` и `Timestamp` нужен каждому свой
++         экземпляр, хотя сравнение одно и то же.
++     entry .timestampComparable   упорядочивает метки времени по миллисекундной сетке
++     entry .dateWorkingDays   `date + WorkingDays(n)`: рабочий день через `n` рабочих дней
++         Нужны `Holidays` и `Hebdomad`. Сдвигается вперёд через выходные и праздники и
++         попадает на рабочий день даже для `WorkingDays(0)`.
++     entry .dateWorkingDaysSubtractable   `date - WorkingDays(n)`: рабочий день на `n` рабочих дней назад
++     entry .monthShowable   `monthstamp.show`: месяц и год по `Months`, `Date.Separation`, `Date.Endianness` и `Years` в области видимости
++         `2024/Jan` при `LittleEndian`, иначе `Jan/2024`, с разделителем между ними.
++     entry .monthstampSubtractable   свидетельство типа результата для `monthstamp - day`: `Date`
++         Раскрытие оператора всегда идёт встроенным путём `.monthstampSubtraction`, который
++         проверяет дату при компиляции кода; этот `subtract` достигается только прямым
++         вызовом, и день, которого нет в месяце, там является дефектом.
++     entry .monthstampSubtraction   встроенный оператор, стоящий за `2024-Jan-15`: `Monthstamp.MonthstampSubtraction`
++     entry .monthstampAddable   `monthstamp + span`: прибавляются целые месяцы и годы `Timespan`, с сохранением точности до месяца
++     entry .monthstampTimespanSubtractable   `monthstamp - span`: вычитаются целые месяцы и годы `Timespan`
++     entry .Error   порождается `t"…".as[Timestamp]` для текста, не являющегося меткой времени
+
+@ 0 13 0 174a4c9b27dc900a1d610b84fa1277b4
++           Его расширяют `Iso8601` и `Rfc1123`, каждый со своим типом `#Issue`, говорящим, чего
++           ожидал парсер; `Moment.Error(_.Format(text, format, offset)(issue))` сообщает об
++           ошибке относительно него.
++       entry #name   имя формата: `ISO 8601`, `RFC 1123`
++       entry #Issue   тип возражения формата, который должен быть `Communicable`
++     entry .Endianness   порядок полей даты: `BigEndian`, `LittleEndian` или `MiddleEndian`
++         `BigEndian` — год, месяц, день (ISO 8601); `LittleEndian` — день, месяц, год (Европа);
++         `MiddleEndian` — месяц, день, год (Соединённые Штаты). Один из четырёх given, которые
++         нужны составному отображению даты, импортируемый из `dateEndianness` или входящий в
++         `dateFormats`; его читают также `Anniversary` и `Monthstamp`, считая всё, кроме
++         `LittleEndian`, порядком «сначала месяц».
++     entry .Numerics   дополняются ли месяц и день показываемой даты: `FixedWidth` или `VariableWidth`
++     entry .Separation   текст между полями показываемой даты
+
+@ 0 6 0 0b8ec340aca80e251408157ab60a2830
++       Арифметика в целых месяцах и годах сохраняет точность результата до месяца: `(2024 -
++       Nov) + 3*Month` — это `2025 - Feb`, `(2024 - Jun) + 1*Year` — это `2025 - Jun`, а
++       вычитание `Timespan` откатывает назад так же; дни, часы и более мелкие компоненты
++       промежутка игнорируются. Метка месяца показывается (при `Months`, `Date.Separation`,
++       `Date.Endianness` и `Years` в области видимости) как `Mar.2024` или `2024.Mar`, в
++       зависимости от порядка следования. Эти given живут вместе с given `Timestamp`, в неявной
++       области видимости нижележащего типа.
+
+% 0 1 0 0c5e847ecca1159001399859f442dacd
+
+% 0 1 0 0b4c4fdc0bd8ce641dee12c961389f80
+
+@ 0 6 0 0f67baed2b58340d0dd2af86ab18c3c0
++       `WeekdayOrdinal(weekday, ordinal = Unset)` — один элемент `Rrule#byDay`. Голый день недели
++       (`WeekdayOrdinal(Tue)`, `TU` в RFC 5545) выбирает каждый вторник периода; с порядковым
++       номером он выбирает один — `WeekdayOrdinal(Mon, 3)` — третий понедельник (`3MO`), а
++       `WeekdayOrdinal(Fri, -1)` — последняя пятница (`-1FR`), считая от конца. Порядковый номер
++       имеет смысл только при `Rrule.Frequency.Monthly` и `Rrule.Frequency.Yearly`; при `Weekly` и `Daily`
++       день недели действует как фильтр, а порядковый номер игнорируется.
+
+% 0 1 0 0ce1cd16dc26eb6a0d0f10de5e540211
+
+@ 0 8 0 05324c190241f72c0b78c7cfba3cdc0c
++       `Rrule[point]` — правило повторения и его `DTSTART` как одно значение: `start`, `Rrule.Frequency`
++       (от `Secondly` до `Yearly`), `interval`, ограничение (`count` или `until`) и поля `by*`,
++       которые выбирают внутри каждого периода, — `byMonth`, `byWeekNo`, `byYearDay`,
++       `byMonthDay`, `byDay`, `byHour`, `byMinute`, `bySecond` и `bySetPos`, — а также
++       `weekStart`, по которому выравниваются периоды `Weekly`. Каждый период
++       `frequency`×`interval` раскрывается, поля `by*` выбирают его кандидатов, а `bySetPos`
++       выбирает из них по позиции. Шаблоны, которые не может выразить `Recurrence` с
++       фиксированным интервалом, — последняя пятница, четвёртый четверг ноября, каждый будний
++       день, — это правила.
+
+% 0 1 0 156e57acc9df288f10cda077c17e4094
+
+% 0 1 0 13c13d2a373edfe11b1510b4882680de
+
+% 0 1 0 1e9ba39909b9ea0b1779040b83c4fef3
+
+% 0 1 0 1bc390ed2e2d1a0b137816536f3157da
+
+% 0 1 0 1447a3a4945dd9d41a9d4d52d2727943
+
+% 0 1 0 0ed09de7f83994201166b89b0d3e7362
+
+% 0 1 0 181d977ae2085f00069b9c11f915779b
+
+% 0 1 0 11a1a744f8710327170dbacada1e5c90
+
+@ 0 6 0 05a7be437e89e58c1e84ca82ba572293
++   entry .Frequency   каденция `Rrule`: от `Secondly` до `Yearly`
++       `FREQ` из RFC 5545: `Secondly`, `Minutely`, `Hourly`, `Daily`, `Weekly`, `Monthly` или
++       `Yearly`, которую умножает `interval` правила, так что `Rrule.Frequency.Weekly` с `interval =
++       2` — это каждая вторая неделя. Правило над `Date` использует `Daily` и выше; частоты
++       внутри суток применяются к правилу над `Timestamp`, где `byHour` и `byMinute`
++       раскрываются внутри дня.
+
+@ 0 5 0 1cc012279fecc0df1e8154ed5ec4da3e
++ entry .TimeUnit   семь единиц, в которых считаются длительность или частота, от самой крупной
++     Перечисление: `Years`, `Months`, `Weeks`, `Days`, `Hours`, `Minutes`, `Seconds`.
++     `Vernacular` называет их на своём языке — `Vernacular.components(span)` — это промежуток
++     времени как пары `(count, unit)`, а `Vernacular.unitOf(frequency)` — единица, в которой
++     повторяется `Rrule.Frequency` правила `Rrule`.
+
+% 0 1 0 1cd3a5ecc6314fd312b60c54907e37f9
+
+@ 0 25 0 1a4078f9f05870b91b7550129085d908
++   entry .components   ненулевые составляющие промежутка времени как пары `(count, TimeUnit)`, от самой крупной
++   entry .unitOf   `TimeUnit`, в котором повторяется `Rrule.Frequency`: для `Monthly` это `Months`
++   entry .english   английский язык: _every year on the 4th Thursday of November_
++   entry .french   французский язык: _tous les mois le 3e lundi_
++   entry .german   немецкий язык: _jeden Monat am 3. Montag_
++   entry .spanish   испанский язык: _cada mes el tercer lunes_
++   entry #units   число с названием единицы в единственном или множественном числе: _1 month_, _3 months_
++   entry #conjunction   слово, соединяющее два последних элемента списка: _and_
++   entry #position   порядковая позиция, отрицательные — с конца: _3rd_, _last_, _2nd-to-last_
++   entry #justNow   описание пустого промежутка времени: _just now_
++   entry #future   оборачивает положительный промежуток как время впереди: _in 18 minutes_
++   entry #past   оборачивает отрицательный промежуток как время позади: _8 minutes ago_
++   entry #everyDuration   периодичность `Recurrence`: _every 2 weeks_
++   entry #everyUnit   периодичность `Rrule`: _every month_, _every 3 days_
++   entry #times   число повторений: _, 5 times_
++   entry #from   начало повторения: _from 2024-01-01_
++   entry #onDays   часть `byDay` из пар `(ordinal, weekday name)`: _on the 3rd Monday_
++   entry #onMonthDays   часть `byMonthDay`: _on the 1st and last day_
++   entry #inMonths   часть `byMonth`: _in November_ или _of November_ после части с днём
++   entry #takingPositions   часть `bySetPos`: _taking the last_
++   entry #relativeTimespan   промежуток времени относительно текущего момента, вперёд или назад по его знаку; общая сборка
++       _in 18 minutes_ для положительного промежутка, _8 minutes ago_ для отрицательного,
++       `#justNow` для пустого; именно это вызывает `timespanFormats.englishRelativeTimespan`.
++   entry #recurrence   описание повторения ISO 8601: периодичность, число и начало
++       `recurrence(period, repetitions, start)`, где начало уже отображено как текст:
+
+@ 0 5 0 1d6f37fe5789fa7e10c6c2b457939bb1
++ entry .Years   как год записывается в дате: двумя цифрами или четырьмя
++     Перечисление `TwoDigitYear` и `FullYear` — выбор, который `Showable` для `Date` и
++     `Monthstamp` берут из области видимости. Given-экземпляры — это `yearFormats.fullYears` и
++     `yearFormats.twoDigitsYears`, импортируемые по имени; `2024 - Mar` показывается как
++     `Mar.2024` при одном и как `Mar.24` при другом (если в области видимости также есть
++     `Months`, `Date.Separation` и `Date.Endianness`).

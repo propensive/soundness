@@ -204,7 +204,7 @@ jiku 2 language
 +   entry .slice   die Elemente zwischen zwei `Int`-Indizes: ein Primitiv für `excerpt`
 +   entry .iterator   ein Stdlib-Iterator über die Liste: ein Primitiv für `Traversable`
 
-@ 0 5 0 118d7ea68c63cc2b0193af43615433d4
+@ 1 5 0 1d044351c21433590bb47aa255c57158
 +   entry .listIsSpreadable   lässt eine Liste in Varargs einsetzen: `f(list*)`
 +       Das `Spreadable`-Given (ein `scala.Spreadable`, vom proscala-Compiler), das `f(list*)`
 +       auf einer opaken `List` ohne `stdlib`-Übergang funktionieren lässt: Die Liste wird
@@ -383,7 +383,7 @@ jiku 2 language
 +   entry .map   die Kette mit einer lazy auf jedes Element angewandten Funktion: ein Primitiv
 +   entry .iterator   ein Stdlib-Iterator über die Kette: ein Primitiv für `Traversable`
 
-@ 0 11 0 19b9e6e68a0ca756090bb834517f9659
+@ 1 11 0 0b4fe3c29973ca2514d1e6a58de02148
 +   entry #map   jedes Element transformiert, lazy: das Ergebnis behält die Kette und das Lambda zurück
 +   entry #filter   die Elemente, die ein Prädikat erfüllen, lazy
 +   entry #withFilter   `filter`, unter dem Namen, als der der Guard einer `for`-Comprehension geschrieben wird
@@ -403,18 +403,18 @@ jiku 2 language
 +       berechnet also genau ein Element. Der Konstruktor `head #:: tail` ist die Erweiterung in
 +       `lazyCons`.
 
-@ 0 4 0 0ab5589f27a652bf11fe759dabacb5cb
+@ 2 4 0 08dffe116ed1785d043308a842621de7
 + entry .nan   ob ein `Double` oder ein `Float` ein NaN ist
 +     Die eine Zahl, die nicht mit sich selbst übereinstimmt: `coincides` ist der Vergleich nach IEEE
 +     754, unter dem ein NaN nichts gleicht. `F64`, `F32` und `F16` aus hypotenuse haben ein eigenes
 +     `nan`, und der undefinierte Wert einer rationalen Zahl wird stattdessen mit `nar` geprüft.
 
-@ 0 1 0 17f72b7e237e0307196fd7727ac47376
+@ 7 1 0 1420bc5bee0d50f20568fc14a5bf72f0
 + entry .Dysasymptotic   die Markertypen, die eine Operation sperren, deren Kosten mit Daten außerhalb ihres Gegenstands wachsen
 
-% 1 1 0 0e3f5f6a02e20cd21202d967bd1026e0
+% 8 1 0 0ccc22272993711a14261138ddf02b75
 
-@ 0 8 0 00e3e1cc072358060bba77be2f5bb168
+@ 9 8 0 0616d553b0f466161e9b89e6654f2b08
 +       Eine Operation auf einer Datenstruktur ist *dysasymptotisch*, wenn ihre Kosten (mehr
 +       als logarithmisch) mit Daten wachsen, die nicht ihr Gegenstand sind — der Größe der umgebenden
 +       Struktur oder dem Abstand des Gegenstands vom Zugriffspunkt —, während der Gegenstand selbst
@@ -424,28 +424,28 @@ jiku 2 language
 +       ist es nicht, da seine Kosten seinem Gegenstand folgen, wie groß er auch sei. Es ist eine
 +       Eigenschaft der Operation auf einer *Darstellung*: `size` ist auf einer `Sequence` kostenlos.
 
-@ 0 5 0 12330ddf64c832621990640dbea2a90b
+@ 18 5 0 067dd5a103d703130f881b9d3bd0fea9
 +       Daher nimmt die Typklasseninstanz einer solchen Operation einen dieser Markertypen als
 +       `using`-Parameter, und ein Programm entscheidet sich dafür, indem es das passende Given namentlich
 +       aus dem Paket `dysasymptotics` importiert. Es sind einfache Marker, keine Capabilities: Sie
 +       tragen keine Befugnis und beschränken nichts außer der Auflösung, sodass jede Bestätigung verborgener
 +       Kosten ein mit grep auffindbarer Import ist, idealerweise auf einen Block beschränkt und kommentiert.
 
-% 2 1 0 0b4433b324515b8302bd99bc7b80dfbf
+% 24 1 0 0e83189b39e0db991f0a7821e10cddc9
 
-% 3 1 0 0a1ecd78eae7fb3607ac63eb283adda6
+% 25 1 0 08e534b9e6485a9f15618b870117d03e
 
-% 0 1 0 0dda7cf4052c4d9b0a8306bf742a9dcb
+% 27 1 0 07020e18604521c10fe3a8a354cbcc4a
 
-% 0 1 0 03bd7cd25f1d86291b40d00fdbf26901
+% 28 1 0 1fe672a9c978bd2f03087b7471edc773
 
-% 0 1 0 1b08bc52fcaa9e0119e6f4a198a6359f
+% 29 1 0 1d094579a21bff610d6d5d6b0121ce76
 
-% 1 1 0 13f57a8309334e5c1ad380d80e6c7211
+% 30 1 0 0121cd267e52808303bc52a3532af815
 
-% 0 1 0 1fbe98ba288444ba07917571eff28fd0
+% 31 1 0 1c6e988a4186dff50d27e8d3444d058b
 
-@ 0 22 0 1914b9ec13d67c3a105820f983c63441
+@ 32 22 0 014680476786baa0061402c8982a1b30
 +   entry .LinearSize   die Kosten, die Länge einer strikten verketteten Struktur zu berechnen
 +       Sperrt `size` auf einer `List` und alles davon Abgeleitete (`gamut`, `limit`,
 +       `ult`, `pen`, `ant`, `extent`, `iterate`, `retrace`) sowie `last` auf einer `List`,
@@ -469,12 +469,12 @@ jiku 2 language
 +       Nachfolger speichert: linear im ganzen Graphen, wie wenige Vorgänger
 +       es auch gibt. Freigeschaltet durch `dysasymptotics.linearScan`.
 
-@ 0 1 0 080edf30d10065ec0591bdc2262371c1
+@ 55 1 0 12720d62b4b6657d0822daefae242a7e
 + entry .dysasymptotics   die fünf Bestätigungen verborgener Kosten, jede ein namentlich zu importierendes Given
 
-% 1 1 0 01a8d54269e32da604b408f60803b032
+% 56 1 0 0c068b7f19f6834109604471ef92c8f7
 
-@ 0 7 0 03d814a8f52568c918114c1af043f4c0
+@ 57 7 0 16032ca2a737666c184b6f0dbbdeb88b
 +       Der Import eines dieser Givens öffnet jede Operation, die auf seinem `Dysasymptotic`-Marker
 +       gesperrt ist, im Geltungsbereich des Imports. Sie müssen namentlich importiert werden
 +       — `import dysasymptotics.linearSize` —, weil ein Wildcard-Import `import dysasymptotics.*` keine Givens
@@ -483,56 +483,56 @@ jiku 2 language
 +       Kosten akzeptiert, mit einem Kommentar, der sagt, warum sie akzeptabel sind; und umgehen Sie eine Sperre
 +       nicht mit `.stdlib.length` oder Ähnlichem, das dieselben Kosten dort verbirgt, wo niemand sie finden kann.
 
-% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+% 65 1 0 1f3a244fe057528014a01ed217e6e8d9
 
-% 1 1 0 08d9458eb73012351c93056f35e51984
+% 66 1 0 1679732977cbdeed1bfa16b6d2c63cbe
 
-@ 0 1 0 18820354cd6bd0b217ed8692da71eb0d
+@ 67 1 0 142daebbad60d32806acfcd0d1864bf8
 +         label Ungesperrt: Leersein ist auf jeder Form O(1)
 
-% 1 1 0 047da9c8193b0465164bc9394aef80b4
+% 68 1 0 0f394e9640b5c6911fdbd96419fc48d7
 
-% 2 1 0 18c891f5180a72231aca9824859532e6
+% 69 1 0 19d5136744eec5081f653d99190b09c7
 
-% 3 1 0 133057d4e3e2514f1db30d95d0960665
+% 70 1 0 07deca3ae96640721b23127e7f7cd67d
 
-% 0 1 0 1d5b3e32dba17a731bbc5af3cb53a329
+% 71 1 0 1bbac873e072a747025c93f92ae4e7ec
 
-% 1 1 0 0170f0ad25e89cde09d3a221a8a35ead
+% 72 1 0 098502fa5d581c620951839f98936a33
 
-@ 0 1 0 076dbd4fc515f9f21f2767e4ff01d526
+@ 73 1 0 0013be5dddfa24cd175f7ad3ae1d6c00
 +         label Gesperrt: Die Größe einer Liste ist eine Traversierung
 
-% 1 1 0 05dfe879bb6290711a76523b1a2974a3
+% 74 1 0 0125b24809bbbc30197cfd2729ace45e
 
-% 2 1 0 166375cd8f8f4fa8019439ff22e8c5e2
+% 75 1 0 0aeecfbdacfdf2ab1afc5fa3796281d0
 
-% 3 1 0 02b69917f4d96c651386a36872bf074f
+% 76 1 0 13030e61b791ddc10900069301f0c97d
 
-% 0 1 0 078b7a0b4f5f43b40e29ca31bc676861
+% 77 1 0 00efc553ecc7068a1306d12d651aed4c
 
-% 1 1 0 11d2f838eef484200f5d31e738752a21
+% 78 1 0 141fbd72ae47b6a81ea7ce12587d1349
 
-@ 0 1 0 1d2f9fee97401b7f01e9a02ebbbfa0eb
+@ 79 1 0 164d017beb4b699a1dde9b5e50f112d6
 +         label Bestätigt in dem Block, der dafür bezahlt
 
-% 1 1 0 05b885091770902d0c37063bd34386fd
+% 80 1 0 132bcf728b939b8d184dfb255e95955b
 
-% 2 1 0 1686a4bed667b65e066f573618be1891
+% 81 1 0 0fc0d45093119c0f1c5ed7eee09b0f62
 
-% 0 1 0 15c8012edc25dc9f1dd358885bb6076e
+% 82 1 0 0daebf211b9c1dec1579423bab9126ef
 
-% 1 1 0 15384b54c774c2ab1a9f4877c752f51a
+% 83 1 0 1b5a5fdeb8f6495c192b3b09881ae73c
 
-% 0 1 0 13a5a08c5a3427f61b2f8289e8dbde15
+% 84 1 0 08d2853b3ba0abf01f9c0b0e2140b469
 
-% 0 1 0 05324ab952d132031fa7821cd90c1137
+% 85 1 0 1595d6ce74c1856f0d563db146661387
 
-% 1 1 0 1a277342ea9dfdc5113023e785963c91
+% 86 1 0 1170c0275857ed011041ba26c8fd45de
 
-% 0 1 0 0530e79f19856dcd0f31183542e24eee
+% 87 1 0 1dec5385f6ce43f204a9617a161a66f5
 
-@ 0 5 0 03dbd5966f9af0d217f7a3f3fc911924
+@ 88 5 0 14bdddb071d954c8099b7b5dfae8fc0b
 +   entry .linearSize   öffnet `size`, `last` und die von der Größe abgeleiteten Operationen auf einer `List`
 +   entry .linearEdit   öffnet die Änderungen, die eine ganze `Map`, einen `Ledger`, ein `Set`, eine `List` oder ein eingefrorenes Array kopieren, um ein Element zu ändern
 +   entry .linearAccess   öffnet den Positionszugriff auf eine `List`: `at`, ein `apply` mit Ordinalzahl und `define`

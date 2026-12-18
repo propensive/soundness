@@ -1,19 +1,9 @@
 jiku 2 release
 
-@ 0 4 0 05fa4df9010b08f304e62272dd309a7a
-+       A type whose values are tracked capabilities is not a `Monad`, since nothing in a
-+       `Monad` could record what they capture. Such a type gives a `.Tracked` in its companion,
-+       as `parasite`'s `Task` does, and no instance is derived for it. A `Monad` is `Findable`.
-+       `sequence` and `traverse` are the operations every `Monad` makes available over a
-+       collection.
-
 @ 1 0 0 083a41283f6948fc08759b995d532a33
 +   entry .Tracked   evidence that a type constructor's values are capabilities, so it has no `Monad`
 +       `given tracked: Monad.Tracked[Task] = Monad.Tracked()` in a type's companion makes the
 +       search for its `Monad` fail as a missing instance, so that an extension of the type's own
 +       is tried in place of `sequence` or `traverse`.
 
-@ 0 2 0 02771072298c3c94172a33db85bd159d
-+       An `inline given` macro, in implicit scope, for any type with no `.Tracked`. `#bind` calls
-+       the type's own `flatMap`, and `point` and mapping come from the `Functor` it finds. A
-+       missing `Functor` is a compile
+@ 0 4 0 08f17179a0e85135155d509ebf6a9bbf

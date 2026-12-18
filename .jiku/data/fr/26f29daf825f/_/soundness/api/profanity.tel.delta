@@ -1,0 +1,115 @@
+jiku 2 language
+
+@ 0 5 0 020a1efa17fb6eae00cace5b4eedf35a
++     Sur le flux d'événements reposent deux widgets, chacun étant une machine à états pure (un
++     événement en entrée, un nouvel état en sortie) pilotée par une `Interaction` qui en fait
++     le rendu : `LineEditor` pour une ou plusieurs lignes de texte, et `SelectMenu` pour un
++     choix parmi des options. Les deux dessinent via un `Board` ; un même widget se rend donc
++     en ligne, au curseur (`Board.Inline`), sur tout le terminal (`Board.Terminal`) ou dans un
++     panneau d'une mise en page plus vaste.
+
+@ 0 3 0 14d9ec758311b1a81a6dd789ca04cf92
++     detail
++         Une `PartialFunction[Signal, Signal.Response]`. Un `Terminal` en enregistre un pour
++         `WINCH` et `CONT`, afin de suivre les redimensionnements, et convertit tout autre signal
++         en événement. La console créée par `Console(stdio)` ignore le gestionnaire.
+
+@ 0 6 0 174444a7860f179f0328a64945a314a5
++   detail
++       Tout moteur de rendu dessine via un `Board`, en ne se positionnant qu'avec `#move` et
++       jamais en affichant des codes d'échappement ; le même code de widget dessine donc en
++       ligne au curseur (`Board.Inline`), sur tout le terminal (`Board.Terminal`) ou dans une
++       région découpée d'une mise en page plus vaste. Les coordonnées sont locales à la surface,
++       des `Ordinal` à partir de zéro, la colonne avant la ligne.
+
+@ 0 3 0 1c6c50531654e1db0cc38a800ceece53
++       Avec un `Terminal` dans le contexte, `.inlineBoard`, dans le compagnon, fournit un
++       `Board.Inline` sur celui-ci ; un panneau fournit son propre board dans une portée plus
++       proche, qui a la priorité ; c'est ainsi qu'un `LineEditor` demandé à l'intérieur d'un
++       panneau dessine dans celui-ci.
+
+% 0 2 0 1fd5b96090916d12150998aa0323f9b9
+
+@ 0 1 0 18b07f2f3c9884ba0e17bf339f99863c
++   entry .inlineBoard
++     info
++         avec un `Terminal` dans le contexte, un `Board.Inline` à son curseur
+
+@ 0 15 0 156d9f2721cc0959127d80f8996310a8
++   entry .Inline
++     info
++         un `Board` au curseur du terminal, dessiné par déplacements relatifs afin de rester à
++         l'invite
++     detail
++         Un `Board.Inline` dessine un widget sur place, là où se trouvait le curseur au début : la
++         ligne 0 est cette ligne et la colonne 0 son bord gauche, et chaque `#move` devient un
++         déplacement vertical relatif et une colonne absolue ; le widget se redessine donc par-dessus
++         lui-même plutôt qu'en haut de l'écran, et l'historique de défilement au-dessus reste
++         intact. Il suit son propre curseur, en comptant un saut de ligne ou un retour à la ligne
++         à `#width` comme un passage à la ligne suivante. `put` d'un `Teletype` écrit son texte
++         brut.
+
+@ 0 6 0 0f41f264c7b1c50e1e259fdc6453711d
++         Avec un `Terminal` dans le contexte, `Board.inlineBoard` en fournit un sur celui-ci ;
++         c'est donc le board qu'utilisent `LineEditor` et `SelectMenu` dans un bloc
++         `interactive`.
++     refer profanity.Board
++     entry .apply
++       info
++           un board en ligne sur un terminal, à sa largeur et à sa hauteur connues
++     entry #width
++       info
++           la largeur à laquelle le texte revient à la ligne
++     entry #height
++       info
++           la hauteur avec laquelle le board a été créé
+
+@ 0 20 0 12b8fd9e14a0d95b0b9f12f4f70ec399
++   entry .Terminal
++     info
++         un `Board` sur tout le terminal, avec positionnement absolu et taille réelle
++     detail
++         Chaque `#move` est une position absolue du curseur ; le board est donc l'écran entier,
++         comme le veut une interface plein écran sur l'écran alternatif. Il ne conserve pas de
++         curseur propre, laissant le terminal le faire avancer à mesure que le texte est écrit, et
++         lit sa taille lorsqu'on la lui demande ; il suit donc un redimensionnement.
+
+@ 2 0 0 0364ccfec3c9d95c112d44c4fd8eac6e
++         ```scala fuel
++         typecheck
++         ##
++         import terminalFeatures.alternateScreenFeature
++
++         interactive: terminal ?=>
++           val board = Board.Terminal(terminal)
++           board.clear()
++           board.move(Prim, Prim)
++           board.put(t"Full screen")
++         ```
++
++         Le board ne capture son terminal que pour lire sa taille ; son ensemble de captures est
++         donc `{terminal.rd, caps.any}` : les thunks de taille transmis au constructeur ne
++         peuvent que lire.
++     refer profanity.Board
++     entry .apply
++       info
++           un board sur un terminal, dimensionné en direct, ou un board de taille fixe sur le `Stdio`
++           dans la portée
++       detail
++           `Board.Terminal(terminal)` lit `Terminal#knownColumns` et `Terminal#knownRows` chaque
++           fois qu'on lui demande sa taille, et écrit via le `Stdio` du terminal.
++           `Board.Terminal(width, height)` a une taille fixe et écrit via le `Stdio` du contexte.
++
+
+% 0 3 0 0f4f15a0d794e40a07e1775eb2024a07
+
+% 0 1 0 0df4cad254e8a0bb1db2e546b846f583
+
+@ 0 4 0 0d042296ce27d8ac0cf56e6fdb6d1180
++   entry .Response
++     info
++         la manière dont répond un gestionnaire de signal : `Accept`, `Reject` ou `Defer`
++     detail
++         `Accept` indique que le gestionnaire a traité le signal ; `Reject` qu'il ne l'a pas
++         traité, si bien que l'action par défaut du signal s'applique (un lanceur qui ne trouve
++         aucun gestionnaire répond `Reject`) ; `Defer` qu'il sera traité plus tard.

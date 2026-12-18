@@ -39,7 +39,7 @@ jiku 2 language
 +       reihenfolgeabhängige Oberfläche: `ledger.order(…)`, `distinct`, `trace`, `zip`.
 +   entry .Fallback   die mittlere Sprosse der Prioritätsleiter für `Map`/`Ledger`
 
-@ 0 3 0 143047acf3f7ff610be576815907cc3b
+@ 2 3 0 00e1fcd4d3dcc93d15188f35f8b0cc65
 +       Ein `Set` und eine `Chain` haben keine Instanz. Das `map` eines Sets ist eine eigene
 +       Erweiterung neben der generischen, da es eine `Discernible`-Instanz für die neuen Elemente
 +       braucht; das einer Chain ist ein Member von `Chain`, dessen Ergebnis sagt, was es festhält.
@@ -53,7 +53,7 @@ jiku 2 language
 +   entry .ledger   ein `Ledger` bildet seine Werte in Einfügereihenfolge ab und behält seine Schlüssel
 +   entry .Fallback   die Instanz niedrigerer Priorität für rohe Collections der Standardbibliothek
 
-@ 0 8 0 19803c99919dc73e18ceee5bf7734b15
+@ 2 8 0 0e03d91d85002a1a157a505f3b99f97f
 + entry .to   wandelt eine Collection in eine angeforderte Gestalt um: `xs.to[List]`, `text.to[Set]`, `pairs.to[Map]`
 +     `xs.to[Form]` geht über eine `Convertible`-Instanz vom Empfänger zur Form, die ein
 +     eigentlicher Typ oder ein nicht angewendeter Konstruktor sein kann; jedes `Traversable` hat
@@ -63,24 +63,24 @@ jiku 2 language
 +     angewendet ist; wo kein erwarteter Typ es festlegt, kann der bloße Konstruktor
 +     unangewendet bleiben, und die geklammerte Fabrikform `xs.to(List)` ist dort der Rückfall.
 
-% 2 1 0 0145e9dbad8894040e9421801346f5e3
+% 11 1 0 148be283db1e588518d08cc688356113
 
-% 3 1 0 0687585246a75b9b06cceb3888284f52
+% 12 1 0 13927be2aba24ad409221f0b5cc64adf
 
-% 0 1 0 1e5e7764220cbd490a2d76cf00b5f449
+% 14 1 0 1a03d3bc93fd35f01a8d460ae980b505
 
-% 0 1 0 1d7f4095206501b1089cbb72ee674199
+% 15 1 0 061b7d165d7e58cc093c4761f490fe98
 
-% 1 1 0 087e97e7542417aa037af40f42aa3d2c
+% 16 1 0 177dc35adc9ea8441dbc13242d3f7f6a
 
-@ 0 5 0 012381f31654c4361d14758994ce92e1
+@ 2 5 0 181f6dce7c7502a813b2673a8e50064b
 + entry .starts   `value.starts(prefix)`: ob ein Wert mit einem Präfix beginnt, für jedes `Affixable`
 +     `t"hello".starts(t"he")` ist `true`. Eine `List`, eine `Sequence` und ein eingefrorenes
 +     Array von Bytes haben hier Instanzen, die jeweils ein Präfix ihrer eigenen Gestalt
 +     nehmen; jeder textuelle Typ hat eine in gossamer, die einen `Text` nimmt und den
 +     bloßen Text vergleicht, und deren `chomp` das Präfix entfernt, wenn es vorhanden ist.
 
-@ 0 3 0 013d28c7ec71216215b6c16c4686628a
+@ 8 3 0 0b9fa0250bc5159d1e9cc67280d5f026
 + entry .ends   `value.ends(suffix)`: ob ein Wert mit einem Suffix endet, für jedes `Affixable`
 +     `t"hello".ends(t"lo")` ist `true`. Auf einem textuellen Wert wird der bloße Text
 +     verglichen, und `chomp(suffix, Rtl)` entfernt das Suffix, wenn es vorhanden ist.

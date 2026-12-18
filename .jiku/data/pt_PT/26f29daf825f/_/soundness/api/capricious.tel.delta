@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 8 0 167a199978262b0f18b05912742b6f03
++   entry .Polar   a distribuição normal de uma média e um desvio padrão, pelo método polar
++     detail
++         Uma case class com `mean` (0 por omissão) e `std` (1 por omissão). O método polar de Marsaglia
++         sorteia pares de valores do intervalo unitário simétrico, rejeitando os que ficam fora
++         do círculo unitário, e assim evita a trigonometria da transformação de Box–Muller de
++         `Gaussian`.
++     entry #mean   a média da distribuição
++     entry #std   o desvio padrão da distribuição

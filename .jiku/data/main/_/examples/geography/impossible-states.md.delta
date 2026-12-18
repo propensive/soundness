@@ -6,3 +6,5 @@ jiku 2 release
 +   code
 +       val globe: Location = Location(51, 0)
 + frame
+
+@ 0 5 0 15e99cca94a768aa0f248b56a3770dba

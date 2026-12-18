@@ -1,0 +1,93 @@
+jiku 2 language
+
+% 0 1 0 132eba1d1d0303f105891c4544b44726
+
+@ 0 6 0 05814a3e42b46eae11859b5c573cb32b
++       `reshape`는 *캡처하는* 이터레이터(`Iterator[Operand]^`)를 받습니다. 연산이 만드는
++       이터레이터가 호출자의 람다를 캡처하기 때문입니다. 모든 인스턴스는 이를 즉시 소진하므로
++       아무것도 빠져나가지 않습니다. `Chain`에는 인스턴스가 없습니다. 지연 재구성되는 체인은
++       이터레이터와 그것이 쥔 람다를 붙잡아 둘 텐데, 고정된 `Result`는 이를 나타낼 수 없으므로
++       체인의 변환 연산은 `Chain`의 멤버입니다. 직접 만드는 인스턴스는 `List.build`가 주는 것과
++       같은 빌더에 이터레이터를 소진합니다:
+
+@ 0 25 0 13558a7622d4d73804167cb9f3fced04
++   entry #reshape   새 요소의 이터레이터로부터 `Result`를 만듦
++       이터레이터는 배타적이며 그 요소를 만든 람다를 캡처할 수 있습니다. 엄격한 인스턴스는
++       호출 안에서 이를 완전히 소비합니다.
++   entry .Stable   모양이 요소 순서를 보존하는 인스턴스의 하위 트레이트
++       `List`, `Sequence`, `IndexedSeq`, 동결된 배열, `Ledger`, 그리고 (`Ledger`나
++       `List`로 가는) `Map` 인스턴스가 이를 확장하며, `.set`이나 `.map`은 확장하지 않습니다.
++       `self is Reshapable.Stable by e to r`을 요구하는 연산은 그로써 순서 없는 수신자에서
++       쓸 수 없게 되며, 이 때문에 `Set(3, 1, 2).sort`는 특별한 순서 없는 집합을 반환하는 대신
++       컴파일에 실패합니다. 이 이름은 정렬 알고리즘이 안정적이라는 것이 아니라 *모양*이
++       순서를 유지한다는 뜻입니다. 전자에 대해서는 `SortAlgorithm`을 참조하십시오.
++   entry .list   `List`는 새 요소 타입의 `List`로 다시 만들어짐(안정)
++       원본에 대해 하위 타입 매개변수적이므로(`list <: List[element]`), `List[e] & Populated`
++       수신자도 모양이 바뀝니다. 변환이 목록을 비울 수 있으므로 결과는 일반
++       `List[element2]`입니다.
++   entry .set   `Set`은 `Set`으로 다시 만들어짐(순서 없음, 안정 아님)
++   entry .sequence   `Sequence`는 `Sequence`로 다시 만들어짐(안정)
++   entry .indexedSeq   표준 라이브러리 `IndexedSeq`는 `IndexedSeq`로 다시 만들어짐(안정)
++   entry .frozenArray   동결된 `Array[e]^{}`는 새로운 동결된 `Array[e2]^{}`로 다시 만들어짐
++       새 요소 타입의 `ClassTag`가 필요합니다. 다시 만든 배열은 새것이므로, 동결은 구성에 의해
++       보장됩니다.
++   entry .map   `(key2, value2)` 쌍으로 다시 만든 `Map`은 `Map[key2, value2]`임
++       우선순위가 가장 높은 `Map` 인스턴스입니다. 쌍 결과를 내는 `remap`과 쌍 단위 `bind`는 `Map`으로
++       남습니다. `Stable`이 아니며, 안정적인 쌍 재구성은 `.Fallback`의 `mapToLedger`로 넘어갑니다.
++   entry .ledger   쌍으로 다시 만든 `Ledger`는 `Ledger`이며, 정당하게 안정적임
++       삽입 순서가 `Ledger`의 정체성이므로, 순서에 민감한 표면 전체를 지닙니다:
+
+@ 0 3 0 143047acf3f7ff610be576815907cc3b
++       `Set`과 `Chain`에는 인스턴스가 없습니다. 집합의 `map`은 새 요소에 대한 `Discernible`
++       인스턴스가 필요하므로 일반적인 것과 나란히 있는 그 자신의 확장이며, 체인의 `map`은
++       `Chain`의 멤버로, 그 결과가 무엇을 붙잡아 두는지 말해 줍니다.
+
+@ 0 7 0 081e407414f499a61e9be4626a49b00e
++   entry #Result   새 요소 타입에 적용되는 매핑된 컨테이너의 생성자
++   entry #map   모든 `Operand`를 람다로 매핑하여 `Result[element2]`로 만듦
++   entry .list   `List`는 람다 결과의 `List`로 매핑됨
++   entry .sequence   `Sequence`는 `Sequence`로 매핑됨
++   entry .map   `Map`은 키를 유지한 채 값을 매핑함: `Operand`는 값, `Result[v2] = Map[key, v2]`
++   entry .ledger   `Ledger`는 키를 유지한 채 삽입 순서대로 값을 매핑함
++   entry .Fallback   원시 표준 라이브러리 컬렉션을 위한 낮은 우선순위 인스턴스
+
+@ 0 8 0 19803c99919dc73e18ceee5bf7734b15
++ entry .to   컬렉션을 요청한 형태로 변환함: `xs.to[List]`, `text.to[Set]`, `pairs.to[Map]`
++     `xs.to[Form]`은 수신자에서 그 형태로 가는 `Convertible` 인스턴스를 거치며, 형태는 온전한
++     타입일 수도 있고 적용되지 않은 생성자일 수도 있습니다. 모든 `Traversable`에는 컬렉션들에
++     대한 인스턴스가 있고, `Text`는 `Char`의 컬렉션으로 변환됩니다. 두 번째 오버로드는 튜플을
++     case 클래스로 변환합니다: `Mirror.ProductOf`를 거치는 `(t"Hamlet", 30).to[Person]`.
++     투명(transparent)하므로 결과는 호출 지점에서 완전히 적용됩니다. 기대 타입이 그것을
++     고정하지 않는 곳에서는 맨 생성자가 적용되지 않은 채 남을 수 있으며, 그곳에서는 괄호로
++     감싼 팩토리 형태 `xs.to(List)`가 대체 수단입니다.
+
+% 2 1 0 0145e9dbad8894040e9421801346f5e3
+
+% 3 1 0 0687585246a75b9b06cceb3888284f52
+
+% 0 1 0 1e5e7764220cbd490a2d76cf00b5f449
+
+% 0 1 0 1d7f4095206501b1089cbb72ee674199
+
+% 1 1 0 087e97e7542417aa037af40f42aa3d2c
+
+@ 0 5 0 012381f31654c4361d14758994ce92e1
++ entry .starts   `value.starts(prefix)`: 값이 접두사로 시작하는지, 모든 `Affixable`에 대해
++     `t"hello".starts(t"he")`는 `true`입니다. `List`, `Sequence`, 바이트의 동결된 배열에는
++     여기에 인스턴스가 있으며, 각각 자신과 같은 모양의 접두사를 받습니다. 모든 텍스트 타입에는
++     gossamer에 인스턴스가 있는데, 이는 `Text`를 받아 평범한 텍스트로 비교하며, 그 `chomp`는
++     접두사가 있으면 제거합니다.
+
+@ 0 3 0 013d28c7ec71216215b6c16c4686628a
++ entry .ends   `value.ends(suffix)`: 값이 접미사로 끝나는지, 모든 `Affixable`에 대해
++     `t"hello".ends(t"lo")`는 `true`입니다. 텍스트 값에서는 평범한 텍스트로 비교하며,
++     `chomp(suffix, Rtl)`은 접미사가 있으면 제거합니다.
+
+@ 0 7 0 058beaa433f2f1d311c1fc7fa57a3add
++   entry .Exhausted   "더 이상 요소가 없음"을 나타내는 센티널, 타입이자 값
++       순수한 `case object`이자 그 싱글턴의 타입이므로, 이것에 대한 케이스와 요소 타입에
++       대한 케이스를 가진 매치는 망라적으로 인식되어 `@unchecked`가 필요 없습니다. 유니언
++       `element | Iterator.Exhausted`는 `element`가 순수하면 언제나 순수하며, `null`이
++       아니므로 `.nn`이 이것을 벗겨 내지 않습니다. `#next` 루프나 `#pull` 매치에서 가장
++       먼저 매칭합니다(`case Iterator.Exhausted =>`).
++   entry .Cursor   존재하는 요소 위의 선형 토큰, 자신이 나온 이터레이터를 소유함

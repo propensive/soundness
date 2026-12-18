@@ -130,49 +130,49 @@ jiku 2 language
 +       Necesita una `Tactic[Dsv.Error]` y un `Foci[Sheet.Cell]`, que es el predeterminado salvo
 +       que una estrategia acumulativa proporcione uno.
 
-@ 0 1 0 0d240d56d5c2a52407bb75ea66fced44
+@ 2 1 0 0f4dc1eda84d06280618b3332bbee4a5
 +   entry .Cell   la posición de una celda que se está decodificando: el foco con el que se registra cada `Dsv.Error` acumulado
 
-% 1 1 0 0b9f8145d77074b3143d489c891d30e4
+% 3 1 0 0f7ba03a39d191a9054f0ed95c3810fd
 
-@ 0 4 0 0d8982116af0ea120d9705ee924b1b89
+@ 4 4 0 0100ccaa4c4dae621952aca61b882f48
 +         Cuando una fila se decodifica en un producto con una estrategia acumulativa, cada campo
 +         se decodifica dentro de un `focus(Sheet.Cell(…))`, de modo que cada error que recoge la
 +         estrategia viene con el `Sheet.Cell` de la columna en que se encontró.
 +         `Validate[…, Sheet.Cell]` lo nombra como tipo de foco, y su manejador lo lee como `prior`.
 
-% 2 2 0 021ab547517179341d5316adc95c4461
+% 9 2 0 10be8835db296d370c944260455c97c5
 
-% 0 1 0 1d74aa1ef1d7a0400e9646bad29a9d5a
+% 11 1 0 0a529356eeb2194a1b02eed4ba9f7191
 
-% 0 1 0 17534543806f1be102a0a2171760f90b
+% 12 1 0 0dee3dd3ec3c0c7c0f59757d008445d4
 
-% 0 1 0 0043b54b07bc81c105559a4a6c10e9c6
+% 13 1 0 07f36ca1c08370320d15b3209ae18e37
 
-% 0 1 0 1f5648813b7ce4f816bd10bb31c20a5d
+% 15 1 0 181ca897fe598d3d1247befcaa5b8914
 
-% 0 1 0 0267e0cc8b4d15151a0137a0d35ebbee
+% 16 1 0 1112e6c025600908157d00e265f25dfa
 
-% 0 1 0 000665182073856f00ecb0c76ce41cdd
+% 17 1 0 010a7ba1fcfe7dc70840e80e7bb48380
 
-% 0 1 0 00d68fa3bcb33a690475f9bffd022167
+% 19 1 0 1d082364de0c2cc90191972aceebf570
 
-% 0 1 0 02b8abfa9e57deff155676a6870181e6
+% 21 1 0 057fc2b0c603457f0b4dc0e015f0e6ef
 
-% 0 1 0 18d0c33675ba446d063d4a40f8b2bd9b
+% 23 1 0 15caad55550d3e520b043b0ff99f5807
 
-% 0 1 0 1fc38eb58fce8d740c7009363e0e47d3
+% 24 1 0 1f427f5068140c281241ab0bebd78ff4
 
-% 0 1 0 0818110c1e4ccb0c1ecc99ae667d9d07
+% 25 1 0 02c56f76137ecc77003bb7f27d102711
 
-% 0 1 0 06a136e7bb2463ed1439901a3260dd69
+% 26 1 0 14f07533784b708911d15e5239fff256
 
-% 0 1 0 0247f4ea798fc2e91d119dddd206085a
+% 27 1 0 0b69d5d80ad2893e070fc6def0188af9
 
-% 1 1 0 03b93ea5e71b8de214913db94990fceb
+% 28 1 0 1f832faa7f96bce0066ff1bc3f3dd2cd
 
-% 0 1 0 06408fb7ea9a644f0bc18c82b50523f4
+% 29 1 0 197adf6c8e0b52b4005a6395babe16fa
 
-@ 0 2 0 1b68765e319dad4d09127798bd151b5d
+@ 30 2 0 0951eedbe0be12520b898e6354970df5
 +     entry #ordinal   la fila de la celda; el decodificador derivado, que ve una sola fila, siempre registra `Prim`
 +     entry #column   el nombre del campo que se está decodificando, que es el nombre de la columna cuando hay cabecera

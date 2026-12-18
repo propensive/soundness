@@ -1,0 +1,33 @@
+jiku 2 language
+
+@ 0 10 0 153a61696264da5318f0332d957fc4be
++         Error `↯/s.113.1`: _the OCI image archive could not be read because `reason`_. Lo lanzan
++         los métodos de `Image.Handle` y los openables, con un `.Reason` que dice qué ha ido mal.
++         Los motivos: `MissingLayout` (no hay marcador `oci-layout`), `UnsupportedLayout
++         (version)` (una versión de disposición que no empieza por `1.`), `MissingIndex` (no hay
++         `index.json`), `MissingBlob(digest)`, `DigestMismatch(expected, actual)` (un blob cuyos
++         bytes no tienen como hash el resumen por el que se direcciona), `InvalidBlob(blob, detail)`
++         (un documento que no se puede analizar, o un blob cuyo tamaño no coincide con su
++         descriptor), `UnsupportedDigest(algorithm)` (un resumen sin el prefijo `sha256:`),
++         `NoManifest` (un índice que no enumera ningún manifiesto), `WriteUnsupported` (un
++         archivo abierto con `Write`) y `MalformedDigest(text)` (un texto decodificado como
++         `Oci.Digest` que no lo es).
+
+% 0 1 0 04c9d2b4b690ea8100d3dcf64c26124b
+
+@ 0 1 0 0bef3f5a8c93dd4105fda3e85f3116ef
++         row  `MalformedDigest(text)`  10  _`text` no es un resumen, que es un algoritmo y un valor codificado, como sha256:<hex>_
+
+@ 0 12 0 061d35b78f9675da1c2f059cdce20f2b
++         Las interfaces no suelen escribirse a mano, sino leerse del mundo WIT con el que se enlazó
++         el componente: `Wit.Dialect.worlds(wit)(name)` de xenophile da un mundo cuyos `exports` e
++         `imports` pasan directamente, que es como el extremo OCI de anthology y el propio
++         empaquetador Wasm de extremo a extremo del repositorio (`tests/wasm/packager`) construyen
++         los artefactos que ejecutan bajo wasmtime y `wasmtime serve`. Los bytes nunca se analizan:
++         una carga útil arbitraria se empaqueta igual que un componente real.
++     entry .dataOpenable   el given que hay detrás de `data.open[Image]()`: abre bytes en memoria como archivo OCI
++         Un given en el objeto compañero, así que se resuelve sin importación. Proporciona un
++         `Image.DataOpenable` y necesita en el ámbito un `Tactic[Oci.Error]`, un `Tactic[Tar.Error]`
++         y un `Tactic[Truncation.Error]`, que captura. Abrir una *ruta* del sistema de ficheros es
++         `imagePathOpenable`, en el conjunto de fuentes de la JVM.
++     entry .Config   un documento de configuración de imagen OCI: plataforma, cadena de diff_id del rootfs, configuración de ejecución e historial

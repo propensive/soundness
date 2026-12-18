@@ -1,0 +1,17 @@
+jiku 2 release
+
+@ 0 1 0 14a1c7ac630bd9e50a12ff61d89c10e9
++         hash to the digest it is addressed by), `InvalidBlob(blob, detail)` (a document
+
+@ 0 1 0 18c5ba3b5346692c1c016abc76b0d17d
++         index listing no manifests), `WriteUnsupported` (an archive opened with `Write`) and
++         `MalformedDigest(text)` (text decoded as an `Oci.Digest` which is not one).
+
+@ 0 1 0 17b46c472367a40c12d3e184fe89bcac
++         row  `InvalidBlob(blob, detail)`  6  _the blob `blob` could not be interpreted: `detail`_
+
+@ 1 0 0 184271708448b9a816c5e66845d3a5bb
++         row  `MalformedDigest(text)`  10  _`text` is not a digest, which is an algorithm and an encoded value, as sha256:<hex>_
+
+@ 0 1 0 0b2f234aafe7436214086336c325c8a3
++         was linked against: xenophile's `Wit.Dialect.worlds(wit)(name)` gives a world whose

@@ -1,6 +1,3 @@
 jiku 2 release
 
-@ 0 2 0 0577edf388994ff813281a13dedc7a55
-+ transports which support it, and a socket collects only the options of its own transport. An
-+ option for TCP alone, in scope where a UDP socket is opened, is therefore not an error: it is
-+ not collected, and has no effect on that socket. A flag is a given, imported by name:
+% 0 3 0 0b2661f646d1d62c04bc446be436bcb6

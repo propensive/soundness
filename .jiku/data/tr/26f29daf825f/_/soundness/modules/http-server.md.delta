@@ -1,0 +1,53 @@
+jiku 2 language
+
+@ 0 7 0 105f25321f2e1fbf1e8fc8cf06ad6054
++ column  Bağlantı
++ column  Protokol
++ row  açık metin, bir `SocketServer`'a, HTTP/2 önsözüyle açılan  HTTP/2
++ row  diğer her açık metin, bir `SocketServer`'a  HTTP/1.1
++ row  TLS, `h2` üzerinde anlaşarak  HTTP/2
++ row  TLS, `http/1.1` üzerinde ya da hiçbir şey üzerinde anlaşarak  HTTP/1.1
++ row  ön bilgiyle açık metin h2c, bir `Http2.Endpoint` üzerinden  HTTP/2
+
+@ 0 10 0 1f7c5d2a8d802a4c0810bd8b02282719
++ Varsayılan [ön uçta](#front-ends), bir istemcinin başlattığı her akış kendi sanal iş parçacığı üzerinde
++ işlenir; böylece tek bir bağlantıyı paylaşan istekler eşzamanlı çalışır. Motor akış denetimini, kuyruk
++ başlıklarını ve [HPACK](https://datatracker.ietf.org/doc/html/rfc7541)'i gerçekleştirir: bir istemcinin
++ gönderebileceği her şeyin kodunu çözer ve kendi başlıklarını, durum gerektirmeyen statik tablodan kodlar.
++ `PRIORITY`, `PUSH_PROMISE` ve uzantılar gibi üzerinde işlem yapmadığı çerçeve türlerini hoş görür
++ ve bağlantıyı başarısız kılmaz. Bozuk biçimli bir istek, akışı sıfırlanarak yanıtlanır; başarısız olan
++ bir işleyici ise hata sayfasıyla yanıtlanır.
++ Akış denetiminin nasıl geri basınç uyguladığı [Akışlar](streams.md#tuning-backpressure)
++ bölümünde açıklanır.
+
+@ 0 5 0 08d664369d7e32850cd442ee02a9158b
++ Ön bilgiyle açık metin h2c, servisler arasında kullanılan çeşittir. TLS'siz bir `SocketServer`
++ onu, bir HTTP/2 istemcisinin bağlantısını açarken kullandığı önsözden tanır ve HTTP/1.1 ile aynı
++ port üzerinde sunar. Ayrıca bir `Http2.Endpoint` üzerinden de konuşulur; bu aynı zamanda
++ [HTTP istemcisi](http-client.md) için bir aktarımdır ve onun üzerine kurulu [gRPC](rpc.md)
++ desteğini taşır.
+
+@ 0 2 0 14dde13095d3b4e70aa33253ed9538fa
++ Bağlantılar, protokolleri ne olursa olsun ve TLS'li ya da TLS'siz, iki ön uçtan biri tarafından
++ sunulur. Seçim, `handle` çağrıldığında kapsamda olan bir `Frontend` given örneğiyle yapılır:
+
+@ 0 5 0 184234c1891c7ea216e38bb10502bd5a
++ HTTP/2 daha fazlasını kazanır. Reaktif ön uçta bir bağlantının akışları, onları taşıyan çerçeveler
++ okundukça birbiri ardına satır içi sunulur ve tek bir okumanın getirdiği her şeye verilen yanıtlar
++ birlikte yazılır: TLS üzerinden, onları alabilecek en az sayıda kayıtla. TLS el sıkışması ve kayıtları da
++ seçici iş parçacığının işidir. Varsayılan ön ucun her akış için bir sanal iş parçacığı başlattığı yerde,
++ bir akış için hiçbir şey zamanlanmaz.
+
+@ 0 8 0 11ec227fc463a85e1781974fce4d5c9d
++ Bedeli sözleşmesidir. Engelleyen bir işleyici o döngüdeki her bağlantıyı durdurur. Bu nedenle
++ reaktif ön uç, yanıtını zaten elinde olandan hesaplayan ya da işi başka görevlere devredip
++ bellekten yanıt veren işleyicilere uygundur. Döngünün satır içi sunamadığı istekler
++ bir sanal iş parçacığına devredilir ve varsayılan yoldan sunulur: parçalı
++ ya da aşırı büyük gövdeler, `Expect: 100-continue` ve protokol yükseltmeleri. Bu nedenle bir WebSocket işleyicisi
++ iki ön uç altında da çalışır. Gövdesi 64 KiB'den büyük olan ya da uzunluğu bildirilmemiş bir HTTP/2
++ isteği de aynı şekilde kendi sanal iş parçacığı üzerinde işlenir; bu iş parçacığı gövdeyi geldikçe okur,
++ bağlantısının diğer akışları ise döngüde kalır.
+
+@ 0 2 0 04a553bde7f87789052378f5fa269817
++ `handleSession` her zaman varsayılan ön uç tarafından sunulur, çünkü bir oturumun durumu
++ bağlantısının iş parçacığına aittir.

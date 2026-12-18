@@ -1,14 +1,5 @@
 jiku 2 release
 
-@ 0 1 0 05b20ec41318c1a11618912b78ff0b3e
-+ [HTML](html.md) attribute expects a script. `getElementById` is declared to return an `Element`
-+ which [may be absent](dom.md#values-which-may-be-absent), so the script says that it is an
-+ `HTMLElement`, which can take the focus, and focuses it only if it is there:
+% 0 3 0 1aaf9fd87160d4091c5f758436c02353
 
-@ 0 1 0 09473cf9e8f4146b1c839348c664a020
-+ type Stage = Foreign of "HTMLElement" from Browser
-+
-+ val focused =
-+   document.getElementById(t"stage").narrow["HTMLElement"].let((stage: Stage) => stage.focus())
-+
-+ Out.println(html4Transitional.Button(onclick = focused).show)
+% 0 6 0 1198e355d77cddd0096bc6f2354250b7

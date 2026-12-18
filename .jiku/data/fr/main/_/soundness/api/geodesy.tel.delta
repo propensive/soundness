@@ -32,7 +32,7 @@ jiku 2 language
 +       info
 +           une position à partir d'une latitude et d'une longitude, sous forme de deux angles
 
-@ 0 4 0 1fe4b01ea98072fd1807b46f859b90c9
+@ 1 4 0 0abc2c09c0640fe11a2c7a73346c1c8d
 +     entry .microdegrees   une position à partir d'une latitude et d'une longitude en millionièmes de degré
 +         Une forme compacte pour les tables de coordonnées : `Location.microdegrees(51500000, -130000)`
 +         vaut 51,5° N, 0,13° O. Elle est nommée, et n'est pas une surcharge de `apply`, afin que

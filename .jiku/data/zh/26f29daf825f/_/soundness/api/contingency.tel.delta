@@ -1,0 +1,346 @@
+jiku 2 language
+
+@ 0 5 0 0e8d0048e9cd190e0a0fa63f3e8cebb9
++     该库只有一个源集 `contingency.core`，构建在 `fulminate`（提供 `Error`、`Message` 和 `Diagnostics`）和 `vacuous`（提供 `Optional`）之上，可同样编译到 JVM、Scala.js 和 Scala Native。
++     除 `raising` 和 `Tactic.Fatal` 之外的一切都导出到 `soundness` 总括包，而 `strategies` 会与总括包自身的同名包合并。
+
+@ 0 6 0 1f2bb69661e0a8fe0936b39957c087f7
++       `Tactic[error]` 是一个额外能够 `abort` 的 `Emit[error]`：一种替换值的非正常退出。
++       `success raises error` 就是 `Tactic[error]^ ?=> success`，因此每个可能失败的方法都以上下文参数接收一个战术，`raise` 调用它的 `record`，`abort` 调用它的 `abort`。
++       各自做什么由战术决定：`Tactic.Throw` 抛出，`Tactic.Optional` 以 `Unset` 跳出 `safely`，`AccrueTactic` 将错误折叠进累积结果并继续执行。
+
+@ 0 5 0 0a1980aac96bbdf8195cf65639d75bfc
++       该类型在 `error` 上是逆变的，正因如此，周遭的 `Tactic.Throw[Hazard]` 才能满足 `Tactic[PortError]`。
++       战术很少需要手工构建：处理函数（`safely`、`attempt`、`recover`…）和 `strategies` 中的 given 会提供一个，而 `summon[Tactic[PortError]]` 可取得作用域中的那一个，就像方法体调用 `#tolerate` 时所做的那样。
+
+@ 0 29 0 12cacd28f957dd4e1e8afcecc79c2ef7
++   entry #abort   报告一个错误且不返回
++       替换值的退出。
++       在快速失败的战术下，错误立即逃逸；在累积式战术下，错误被折叠进来，并放弃外围的聚合作用域；在 `Tactic.Venture` 下，只放弃该 venture。
++   entry #certify   聚合作用域的冲刷点：如果记录过任何内容，就放弃该作用域
++       如果战术是 `#tainted`，`certify` 不返回——该作用域带着累积的错误逃逸；否则它什么也不做。
++       在每个快速失败的战术上它总是什么也不做，因为记录下的错误早已逃逸。
++       `guard` 调用它，以便在受污染的战术下跳过一个代码块，而包级别的 `certify[error]()` 对作用域中的战术调用它。
++   entry #tainted   该战术的聚合作用域中是否记录过任何错误
++       在每个快速失败的战术上如实为 `false`，因为那里的 `record` 从不返回；并且会通过 `#contramap` 转发，因此污染会跨越经过 `mitigate` 的库边界：当调用者的作用域已受污染时，库内部的 `guard` 会被跳过。
++   entry #tolerate   运行一个代码块并丢弃它抛出的任何错误：得到它的值，或 `Unset`
++       代码块的结果，或者在记录了错误或代码块中止时为 `Unset`——这一切在周遭战术之内进行，而不像 `safely` 那样安装一个新的战术。
++       默认实现捕获快速失败的战术所做的逃逸；累积式战术（`AccrueTactic`、`Tactic.Track`、`Tactic.Venture`）还会把累积结果回滚到代码块之前的状态，因此被容忍的错误不留痕迹。
++       这是编解码器宽松地解码可选字段时的抓手：字段的解码器在解析时已绑定到周遭战术，因此战术是唯一能截获其错误的地方。
++   entry #contramap   通过把每个错误转换为本类型的错误，得到针对另一种错误类型的战术
++       `tactic.contramap(lambda)` 是一个 `Tactic[error2]^{tactic}`，它的 `record`、`abort`、`certify`、`tainted` 和 `tolerate` 都转发给 `tactic`，每个错误先经过 `lambda` 处理。
++       该 lambda 是纯的 `->` 函数：共享能力只能保留共享能力和纯值，而错误转换器也没有理由捕获其他任何东西。
++       `strategies.mitigation` 和 `mitigate` 都构建在它之上。
+
+@ 0 1 0 0b4402e0f87e1fe10a870c7211729678
++   entry .Track   `track` 和 `validate` 注入的战术：把每个错误登记到焦点记录中并继续
+
+% 1 1 0 081a24bfb30ccd5c0a54ba0414a4592c
+
+@ 0 12 0 074eb6a3725d206d0bd4304bd45b22ef
++         建立在一个 `boundary` 标注、一个初始累积值以及要登记到其中的 `Foci` 之上的 `Tactic[error]`，带有用来构建错误的 `Diagnostics`。
++         `record` 登记错误并返回；`abort` 登记错误并跳出代码块；`certify` 在焦点记录受污染时跳出；`tolerate` 把焦点记录截断回其代码块之前的状态。
++     entry #diagnostics   构建错误所用的 `Diagnostics`
++     entry #record   把错误登记到焦点记录中并返回
++     entry #finish   无操作，为保持战术的形状而保留
++     entry #certify   如果登记过任何错误，就跳出被跟踪的代码块
++     entry #tainted   焦点记录中是否有任何错误
++     entry #tolerate   代码块的值，或者 `Unset`，同时把它登记的错误从焦点记录中删除
++     entry #abort   登记错误并跳出被跟踪的代码块
+
+@ 0 1 0 0835e89119d1d4be0b5ccc82e2aceb7a
++   entry .Venture   `venture` 插入的战术：记录到周遭作用域中，只中止该 venture
+
+% 1 1 0 03674ded33a3e4fe17fa386e9dce2f27
+
+@ 0 16 0 1c19699a6e2a897c1f96cb299239067a
++         建立在周遭战术和 venture 的 `boundary` 标注之上的 `Tactic[error]` 和 `Guard`。
++         `record` 对错误计数并把它转发给周遭战术；`abort` 做同样的事，然后以 `Venture.failed` 跳出该 venture；`certify` 在 venture 记录过任何内容时让它失败；`tolerate` 委托给周遭战术的 `tolerate`，并恢复 venture 自己的计数；`escape` 让 venture 失败。
++         在快速失败的周遭战术下，被转发的 `record` 永远不会返回。
++     entry #diagnostics   周遭战术的 `Diagnostics`
++     entry #failed   在此 venture 求值期间是否记录了错误
++         与 `tainted` 不同，后者还反映周遭作用域的状态：先前某个 venture 的失败不应导致这个 venture 失败。
++     entry #tainted   此 venture 或周遭作用域是否记录过错误
++     entry #record   对错误计数并把它转发给周遭战术
++     entry #abort   对错误计数并转发，然后放弃该 venture
++     entry #certify   如果 venture 记录过任何内容，就放弃它
++     entry #tolerate   周遭战术的 `tolerate`，之后恢复此 venture 的计数
++     entry #escape   放弃该 venture，不再记录任何内容
+
+@ 0 1 0 1bac5d253df9f6041ec146e2c1ae1412
++   entry .Throw   抛出异常的战术：`throwUnsafely`、`throwSafely`、`unsafely` 和 `throwErrors` 背后的实现
+
+% 1 1 0 1c4968ca8476383901c54cbd7af4b720
+
+@ 0 7 0 0d255ac6c34a2d7c1deefde6a5014a1a
++         一个 `Tactic[error]`，其 `record` 和 `abort` 都把错误作为非受检异常抛出，用 `Diagnostics.capture` 构建，因此会携带堆栈跟踪。
++         抛出异常的战术不捕获任何东西（`CanThrow` 被擦除），这使它成为自然的周遭策略：`.ambient` 是 `strategies.throwUnsafely` 提供的纯实例，而有作用域的形式则各自创建自己的实例。
++         它在 `error` 上是逆变的，因此一个 `Tactic.Throw[Hazard]` 满足每个 `Tactic[error]`。
++         局部的 `given tactic: Tactic[Json.Error] = Tactic.Throw()` 是在不导入策略的情况下为单个方法提供抛出异常战术的方式。
+
+% 0 1 0 0f6608a47b4a997f1aba97026390ea6f
+
+@ 0 8 0 19724030fd7e89671a8bd232dcf34360
++     entry .ambient   `strategies.throwUnsafely` 背后的纯 `Tactic.Throw[Hazard]^{}`
++         与 `unsafeExceptions.canThrowAny` 一样是纯值：无作用域的抛出不保留任何返回点，而被跟踪的周遭战术既无法满足派生所合成的 thunk，也无法满足通过它抛出错误的 lambda。
++     entry #diagnostics   `Diagnostics.capture`：抛出的错误携带其堆栈跟踪
++     entry #record   抛出错误
++     entry #abort   抛出错误
++     entry #certify   无操作：抛出的错误已经逃逸
+
+@ 0 1 0 07c50479bdf8189d10f9b1b52e90d241
++   entry .Optional   `safely` 和 `dare` 安装的战术：以 `Unset` 跳出
+
+% 1 1 0 0e842595aa7e9d030ccc237fc155308c
+
+@ 0 3 0 08b4cbd295a4153801eaccb26ee1200b
++         建立在 `boundary.Label[Optional[success]]` 之上的 `Tactic[error]`：`record` 和 `abort` 都以 `Unset` 跳出代码块，错误从不被物化，因此用 `Diagnostics.omit` 构建。
+
+% 0 1 0 0e12e689ad35ce2f18f3789374f9f6a0
+
+% 0 1 0 1288b2d26b462cb20d6e2542cdef4dc4
+
+% 0 1 0 1a11a6986c72f1291a302af024d914d8
+
+@ 0 4 0 1ac452bdb8beb16714106342d2feade1
++     entry #diagnostics   `Diagnostics.omit`：错误被丢弃，因此不捕获跟踪信息
++     entry #record   以 `Unset` 跳出代码块
++     entry #abort   以 `Unset` 跳出代码块
++     entry #certify   无操作
+
+@ 0 1 0 0519dc7afbaee8ef0827acdc323f473c
++   entry .Attempt   `attempt` 安装的战术：以 `Attempt.Failure(error)` 跳出
+
+% 1 1 0 06d8f062da94e295004f12c537eddb64
+
+@ 0 3 0 18bf39036da9168d07ba76585273bda1
++         建立在 `boundary.Label[Attempt[success, error]]` 之上的 `Tactic[error]`，带有 `attempt` 处作用域中的 `Diagnostics`：`record` 和 `abort` 以包装为 `Failure` 的错误跳出。
+
+% 0 1 0 1ea6b1be593bad47191452526e5424db
+
+% 0 1 0 199bc2f5accf85ea16d9d6bc654dbbbf
+
+% 0 1 0 0ed7269b6171be951f366bc0019ebf9b
+
+@ 0 4 0 1cbcb9636c8dadbc10ac4f3c4193ae40
++     entry #diagnostics   `attempt` 处的 `Diagnostics` given
++     entry #record   以 `Attempt.Failure(error)` 跳出
++     entry #abort   以 `Attempt.Failure(error)` 跳出
++     entry #certify   无操作
+
+@ 0 1 0 0cb8d3181953d4200843708d7db9c6e5
++   entry .Either   `capture` 安装的战术：以 `Left(error)` 跳出
+
+% 1 1 0 07933b39c04edfad011f75880b1847f1
+
+@ 0 4 0 1b63e4553303b546180e85a37dbcb5da
++         建立在 `boundary.Label[Either[error, success]]` 之上的 `Tactic[error]`，带有作用域中的 `Diagnostics`：`record` 和 `abort` 以 `Left(error)` 跳出。
++         `capture` 解开 `Either` 以返回错误，遇到 `Right` 时则以 `Expectation.Error` 中止。
+
+% 0 1 0 158d97499d1b73a41a23e9ed7856e25c
+
+@ 0 4 0 1f4538813ee508140050eab9be02dba6
++     entry #diagnostics   `capture` 处的 `Diagnostics` given
++     entry #record   以 `Left(error)` 跳出
++     entry #abort   以 `Left(error)` 跳出
++     entry #certify   无操作
+
+@ 0 1 0 08ee6932cf7d22bf0126dfd561a9eefc
++   entry .Amalgamate   `amalgamate` 安装的战术：以错误本身跳出
+
+% 1 1 0 1067e3583ea49d261bdfde048c0b44b0
+
+@ 0 3 0 04059f07c3aace121b8b5b2931ad916c
++         建立在 `boundary.Label[success | error]` 之上的 `Tactic[error]`，带有作用域中的 `Diagnostics`：`record` 和 `abort` 以裸错误跳出，调用者通过类型匹配把它与值区分开。
+
+% 0 1 0 03209ad0a0ceec2d0159e5ede0f2a2ee
+
+% 0 1 0 0501106a84b5b87700ee931a1d7340c3
+
+% 0 1 0 01ca89ff63ba02df1a16f4e38d21dcf2
+
+@ 0 4 0 05d013e5526b0e7e0e3f97a29cb8e4d5
++     entry #diagnostics   `amalgamate` 处的 `Diagnostics` given
++     entry #record   以错误跳出
++     entry #abort   以错误跳出
++     entry #certify   无操作
+
+@ 0 1 0 1e28ebda6bfd03801086f5474373d667
++   entry .Halt   用于宏的战术：错误会以其带标注的消息中止编译
+
+% 1 1 0 10bb4e90228fe2271138cd7e22f42a77
+
+@ 0 5 0 17f0cc39154ec44d0582db62e1b809ef
++         一个接受 `Quotes` 的 `open class`，用于 `error <: Error`：`record` 和 `abort` 都以错误的 `labelled` 消息（其闪电代码和文本）调用 `halt`，因此在展开时失败的解析会作为编译错误报告。
++         `abortive` 会安装一个这样的战术；希望把错误定位到特定树上的宏可以继承它，并重写 `record`/`abort` 以传入位置。
+
+% 0 1 0 02a58048335ca4d6067d5898a64ba29f
+
+@ 0 4 0 082310e234d425b910ff4667ae2c8726
++     entry #diagnostics   作为 given 的 `Diagnostics.omit`：编译错误不需要堆栈跟踪
++     entry #record   以错误的消息中止编译
++     entry #abort   以错误的消息中止编译
++     entry #certify   无操作
+
+@ 0 1 0 0d34612157b843df08cb77509d69f1f5
++   entry .Unchecked   抛出被归类为 `Unchecked` 的错误的战术
+
+% 1 1 0 107172ac80cc1fbc15196f95f0b4b126
+
+@ 0 4 0 14c5dea7a7239a4a067bb35d632648e4
++         一个 `Tactic[error]`，其 `record` 和 `abort` 会抛出异常，用 `errorDiagnostics.stackTracesDiagnostics` 构建。
++         `error is Unchecked` 证据不由战术持有，而是在召唤处由 `strategies.uncheckedErrors` 检查，后者提供纯的 `.ambient` 实例。
+
+% 0 1 0 139f061b30864a8c11e5dec6e17c3707
+
+@ 0 5 0 003befbc0f5c80a60df59aea0f6e6ee9
++     entry .ambient   `strategies.uncheckedErrors` 背后的纯 `Tactic.Unchecked[Hazard]^{}`
++     entry #diagnostics   作为 given：会捕获堆栈跟踪
++     entry #record   抛出错误
++     entry #abort   抛出错误
++     entry #certify   无操作
+
+@ 0 1 0 0ae8f0235096ff930016c5faef922e4f
++   entry .Fatal   以错误的 `Exit` 状态终止进程的战术
+
+% 1 1 0 154879d9bf473e8405fe4878a27d774f
+
+@ 0 4 0 048f4c9bd7312ad60828b08e53cd95ea
++         用于具有 `is Fatal` given 的错误类型的 `Tactic[exception]`：`record` 和 `abort` 都向 `Fatal` 实例询问错误的 `Exit` 状态，并以该状态 `terminate()` 进程。
++         `strategies.fatalErrors` 提供纯实例。
++         没有导出到 `soundness` 总括包：它通过策略访问，而不是直接按名称使用。
+
+% 0 1 0 091716c8d3ea8fa404a0b22558327cee
+
+@ 0 4 0 1d6212fbf19f8cef07036730083f15e9
++     entry #diagnostics   作为 given：会捕获堆栈跟踪
++     entry #record   以错误的状态终止进程
++     entry #abort   以错误的状态终止进程
++     entry #certify   无操作
+
+@ 0 15 0 1ee09d05cb21be5407a62469f399c029
++   entry .apply   在发射点运行处理函数的发射器
++       `Emit(handler)`（作用域中需有 `Diagnostics`）是一个 `Emit[error]^`，它的 `record` 对错误调用 `handler` 并返回。
++       该处理函数是一个被 `consume` 的函数，只能捕获 `caps.Control` 能力——即它向其抛出错误的外层战术——因为它所成为的发射器本身就是一个已分类的能力。
++       这就是 `handle { … }.protect` 为每个所覆盖的错误类型安装的东西。
++   entry #diagnostics   通过该发射器报告的错误在构建时所用的 `Diagnostics`
++       每个 `record` 和 `abort` 都以 `Diagnostics ?=> error` 形式的 thunk 接收错误，并用它来求值，因此决定是否捕获堆栈跟踪的是战术，而不是抛出错误的代码。
++       `Tactic.Throw` 会捕获一个；`Tactic.Optional` 则省略，因为错误会被丢弃。
++   entry #record   报告一个错误；控制流是否继续由实现决定
++   entry #contramap   通过把每个错误转换为本类型的错误，得到针对另一种错误类型的发射器
++       `emit.contramap(lambda)` 是一个 `Emit[error2]^{emit}`，它把每次记录都经过纯的 `lambda` 转发。
+
+% 0 1 0 15733694b8ec8e281774c9c9ce30234f
+
+@ 0 17 0 06e6028a50cf6eb513aa908af82d10bd
++   entry .throwUnsafely   把每个错误作为普通异常抛出，不需要任何能力
++       一个纯的 `Tactic.Throw[Hazard]^{}`，因此借助逆变，它一举满足所有 `Tactic[error]`。
++       错误用 `Diagnostics.capture` 构建，因此带有堆栈跟踪。
++       适用于脚本、原型和程序的最外层；库则应当说明自己做了什么，在义务不可能触发之处改用 `unsafely`，并在旁边写明理由。
++   entry .throwSafely   抛出，但只在作用域中有 `CanThrow[error]` 能力时才行
++       `throwSafely[error]` 是一个 `Tactic.Throw[error]^{canThrow}`：它的抛出方式与 `throwUnsafely` 完全相同，但需要一个（已擦除的）`CanThrow[error]` given，因此在 `saferExceptions` 下，抛出的可能性在类型中保持可见。
++       它的捕获集是 `CanThrow` 证据，一种 `caps.Control` 能力，这使它无法进入在另一个线程上运行的方法体。
++   entry .mitigation   用于任何 `Mitigable to` 某个已被处理的错误的错误的战术
++       若作用域中有 `Tactic[error]^`，且有 `error2 is Mitigable to error`，则提供一个 `Tactic[error2]^`，它用 `mitigate` 转换每个 `error2`，并将其报告给外层战术。
++       这样，底层失败抵达 API 边界时，已被转换为该边界的词汇，而无需每个调用处重复这一转换。
+
+@ 0 9 0 130cb923e1abc54306704901b3e98dbc
++   entry .fatalErrors   以错误的 `Exit` 状态终止进程，用于标记为 `Fatal` 的错误
++       一个纯的 `Tactic.Fatal[exception]^{}`，适用于任何具有 `is Fatal` given 的错误类型，该 given 指明以什么状态退出。
++       适用于初始化期间的失败，这时没有任何有意义的方式继续执行。
++   entry .uncheckedErrors   不经处理地抛出任何标记为 `Unchecked` 的错误
++       一个纯的 `Tactic.Unchecked[error]^{}`，适用于任何具有已擦除的 `error is Unchecked` given 的错误。
++       错误带着堆栈跟踪抛出（`Diagnostics.capture`）。
++       它让一种不值得处理其错误的类型——实践中不可能发生的失败——无需在每个位置都有处理函数即可抛出错误，同时仍然声明这些错误。
+
+@ 0 7 0 1d766c6982a9566a1b84ff14609a17fc
++ entry .safely   运行一个代码块并使其失败成为缺失：得到值，或 `Unset`
++     `safely(block)` 在作用域中有 `Tactic.Optional` 的情况下对代码块求值，并返回 `Optional[success]`：代码块的值，或者在记录或中止第一个错误时为 `Unset`。
++     错误本身被丢弃，因此它用 `Diagnostics.omit` 构建——不捕获堆栈跟踪——`safely` 也不需要自己的 `Diagnostics`。
++     代码块抛出的异常（代码块还会接收一个 `CanThrow[Exception]`）同样会被捕获并变为 `Unset`。
+
+@ 0 8 0 0bee6c991c29e2170a78907e2a06ec4e
++ entry .unsafely   运行一个断言不会出错的代码块：得到值，或者抛出
++     `unsafely(block)` 在 `Tactic.Throw` 下对代码块求值，因此确实发生的错误会作为普通的非受检异常抛出，并带有堆栈跟踪。
++     它解除义务却不处理它——这在程序的边界处、在已经确认值没有问题的测试中、或在刚刚证明错误不可能发生的检查旁边是合理的——并且是一个可搜索的标记，标出保证终止的地方。
++     代码块还会接收一个 `Unsafe` 令牌，因此可以在其中调用由 `(using Unsafe)` 门控的方法。
+
+@ 0 5 0 14f43e5174ab0386018d06203d2540e1
++ entry .throwErrors   在给定 `CanThrow[error]` 的情况下，在 `Tactic.Throw` 下运行一个代码块
++     `throwErrors[error](block)` 为代码块提供一个 `Tactic.Throw[error]`，因此错误会被抛出；与 `unsafely` 不同，它要求作用域中有 `CanThrow[error]` 能力，因此在 `saferExceptions` 下，抛出仍然是受检的。
++     它是 `strategies.throwSafely` 的代码块形式。
+
+@ 0 8 0 10b2c07e9ac220dd1bb4a47cc20bb14c
++ entry .capture   运行一个预期会失败的代码块，并返回它抛出的错误
++     `capture[error](block)` 用 `Tactic.Either` 对代码块求值，并返回它记录或中止时的 `error`。
++     成功的代码块本身就是一种失败——测试检查的东西不对——它会以携带所产生的值的 `Expectation.Error` 中止：如果作用域中有 `Tactic[Expectation.Error[success]]`，就经由它中止，否则就将其抛出。
++     `capture` 本身无需导入任何东西：作用域中没有 `Diagnostics` 时，它的错误没有堆栈跟踪。
++     以被捕获类型的异常形式抛出、而非经由 raise 报告的错误也会被捕获；任何其他异常都会向外传播。
+
+@ 0 5 0 127d8fbd7538d0731b86927ce9fd13fa
++ entry .attempt   运行一个代码块并返回 `Attempt`：它的值，或它失败时的错误
++     `attempt[error](block)` 用 `Tactic.Attempt` 对代码块求值，返回 `Attempt.Success(value)`，或者在记录或中止第一个错误时返回 `Attempt.Failure(error)`，用于必须对两种结果分别处理的代码。
++     由于错误会被保留，它需要作用域中有 `Diagnostics`。
+
+@ 0 4 0 117244f9b12ac0aa1f5be6eb32d8ddbf
++ entry .amalgamate   运行一个代码块，并以联合类型返回其值或其错误
++     `amalgamate[error](block)` 用 `Tactic.Amalgamate` 对代码块求值，返回 `success | error`：值，或者记录或中止的第一个错误。
++     对结果进行匹配即可将二者区分开，无需任何包装。
++     需要 `Diagnostics`。
+
+@ 0 6 0 16ef49cb534a1d870036f5cb721346e0
++ entry .abortive   在 `Tactic.Halt` 下运行宏的代码块：错误变为编译错误
++     用于宏实现，作用域中需有 `Quotes`。
++     `abortive[error](block)` 提供一个 `Tactic.Halt[error, success]` 和 `Diagnostics.omit`，因此在代码块中记录或中止的错误会使编译停止，并以该错误的 `labelled` 消息（其 bolt 代码和文本）作为诊断信息。
++     在展开时解析字面量的宏会把解析过程包在 `abortive` 中，以便在字面量书写之处报告格式错误的字面量。
+
+@ 0 9 0 0d407726ebfe5af51d9b65ee53948a8b
++ entry .track   把所选的错误连同各自抛出时的焦点收集进一个累积的错误
++     `track[focus](initial) { cases }.protect(block)` 就是带位置的 `accrue`。
++     代码块在有一个 `Foci[focus]` 以及为分支所覆盖的每种错误类型提供的 `Tactic.Track` 的情况下运行；每个被覆盖的错误都连同当时的当前焦点（由 `focus` 设置）一起登记到 foci 中，然后代码块继续执行。
++     代码块结束时，如果登记了任何内容，就对这些错误进行折叠——每个分支接收该错误，并以具名上下文值的形式获得 `prior`（错误抛出时的 `Optional[focus]`）和 `accrual`（迄今为止的累积结果）——结果针对外围的 `Tactic[accrual]` 中止。
++     每个分支返回新的累积结果。
+
+@ 0 6 0 1281a59336a716d11f6bd564c792f0f8
++       `track[focus](initial) { cases }` 是一个 `Tracking[accrual, lambda, focus]`，持有初始累积结果和折叠函数；`.protect(block)` 用一个新的 `TrackFoci` 和为每个被覆盖错误类型提供的 `Tactic.Track` 运行代码块，需要作用域中有一个 `Tactic[accrual]^` 和一个 `Diagnostics`。
++       只以 `track[…](…) { … }.protect { … }` 的形式使用。
++       类型为 `… raises E tracks F` 的函数*值*无法在捕获检查下写出，因此包装 `track` 的辅助方法应当是一个 `inline def`，其方法体被拼接进 `protect`。
+
+@ 0 7 0 1cf8a1ba5b22f4e81af5db42b63c2aa5
++ entry .validate   把所选的错误连同其焦点收集进一个值，该值被返回而不是被抛出
++     `validate[focus](initial) { cases }.protect(block)` 是以累积结果本身为结果的 `track`：代码块在有一个 `Foci[focus]` 以及为每个被覆盖错误类型提供的 `Tactic.Track` 的情况下运行，代码块返回的任何东西都被丢弃；对已登记错误的折叠（每个分支的作用域中都有 `prior` 和 `accrual`）就是整个表达式的值。
++     累积结果不必是错误——收集 `Count` 或消息列表的 `validate` 只会被返回。
++     需要 `Diagnostics`。
+
+@ 0 5 0 143eea7019082a971b143f701ece4398
++       `validate[focus](initial) { cases }` 是一个 `Validate[accrual, lambda, focus]`；`.protect (block)` 用一个新的 `TrackFoci` 和为每个被覆盖类型提供的 `Tactic.Track` 运行代码块，然后返回折叠结果。
++       在辅助方法需要自己指明被覆盖类型时，可以直接构造它——`Validate[Tally, [r] =>> r raises CErrorA, Pointer](initial, cases)`。
+
+@ 0 6 0 1cf8d335036dc37a06e53c6947656ac4
++       `Foci[focus]` 是 `Tactic.Track` 向其报告的可变登记表：每个错误都带有一个 `Optional[focus]`，说明它在结构中的何处出现，`focus` 会在遍历回溯时填写它。
++       `TrackFoci` 是 `track` 和 `validate` 安装的记录实现；`Foci.default` 是在其他所有地方都处于隐式作用域中的无作用实现，因此声明为 `tracks focus` 的方法总能被调用，并且只有外层的 `track` 或 `validate` 才会观察到这些位置。
+
+@ 0 19 0 19b565d5b1f4a8d21f18e57ce7150f09
++   entry .default   无作用的 `Foci`，位于隐式作用域中：什么也不登记，也不报告成功
++       它的 `active` 为 `false`，`length` 为 0，`register` 和 `supplement` 丢弃一切，`fold` 返回初始值，`success` 为 `false`（没有记录任何错误，但也没有跟踪任何东西）。
++   entry #active   是否保留登记的错误；只有 `Foci.default` 为 `false`
++       热点解码循环会检查它，以便在任何焦点都不会被观察到时，跳过逐字段的 `focus` 包装以及每次包装所分配的闭包。
++   entry #length   已登记的错误数量
++   entry #success   跟踪是否运行过且没有登记任何错误
++   entry #register   记录一个错误，暂不带焦点
++   entry #fold   把登记的错误连同各自的焦点折叠为一个累积值
++       `fold(initial)((focus, accumulation) => { case error => … })`：lambda 接收焦点和累积值，返回一个作用于错误的偏函数。
++   entry #supplement   对最后登记的 `count` 个错误的焦点应用一个变换
++       这就是 `focus` 附加位置的方式：变换接受已有的 `Optional[focus]`，返回新的焦点。
++   entry #truncate   丢弃前 `length` 个之后登记的所有错误
++       这就是 `Tactic.Track#tolerate` 回滚其代码块所记录内容的方式。
++   entry #tainted   是否登记过任何错误
+
+@ 0 8 0 125231af6071e3fb1c4ba8ab2b1998ab
++ entry .venture   立即对代码块求值，并记住它是否记录了任何错误
++     `venture(block)` 立刻运行代码块，并在其外插入一个位于周遭 `Tactic[error]` 之前的 `Tactic.Venture`：它抛出的每个错误都会像在外部一样被原样记录到周遭作用域中，但结果是一个 `Venture[value]`——代码块什么也没记录时是值，记录了则是 `Failed` 标记。
++     venture 内部的 `abort` 是*定界的*：它记录自己的错误，并且只放弃这个 venture，因此相邻的各个 venture 都能贡献完整的错误集合，而之后用 `venture()` 强制求值一个失败 venture 的代码会被跳过，而不是被喂给一个占位值。
+
+@ 0 4 0 0a9c45607d909c7b0ae10da0b37eb644
++ entry .dare   `optional.dare(block)`：把一个可能失败的代码块应用于存在的值，失败时为缺失
++     `Optional[value]` 上的扩展方法：如果 optional 缺失，`optional.dare[error](value => …)` 为 `Unset`，否则为代码块的结果，代码块抛出错误时为 `Unset`——即 `let` 与 `safely` 的组合，使用同一个 `Tactic.Optional`，并且不捕获堆栈跟踪。

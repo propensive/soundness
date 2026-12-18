@@ -1,0 +1,87 @@
+jiku 2 language
+
+@ 0 9 0 120cc9606fa2919a0e0f8d929950a74e
++     _Graffiti_ bir web sayfasını yeniden kullanılabilir parçalardan bir araya getirir. Bir sayfa,
++     istediği özellikleri — bir `Masthead`, bir `Hero` afişi, `Breadcrumbs`, içeriğin yanında bir
++     `VersoPanel`, altta bir `Colophon`, başlıkta `Archetype.Keywords` ve bir `Archetype.Favicon` — karıştıran ve tek
++     yükümlülüğü olan `content`'i, yani ana içeriği sağlayan, `Archetype`'ı genişleten bir sınıftır.
++     Her özellik trait'i kendi biçimlendirmesini, kendi CSS kurallarını ve kendi `<head>` üst verisini,
++     kendisinden önce listelenen trait'lerin ürettiğini sararak katar; böylece onları karıştırmak, listelendikleri
++     sırayla iç içe yerleştirir ve bağımsız özellikler asla çakışmaz. Sonuç, honeycomb'un öğe
++     sözcük dağarcığıyla türlendirilmiş, `html` ile metne dönüştürülen, akış olarak gönderilen ve doğrudan bir HTTP
++     yanıtı olarak sunulan eksiksiz bir HTML belgesidir.
+
+% 0 1 0 0381a0669c1fa5cc19e74a6eb14cece3
+
+@ 0 4 0 0dafd9cb1b57b2eb0ed3d30b62d760aa
++   entry .StandardMetadata   hemen her sayfanın istediği üst veri: bir açıklama ve duyarlı bir viewport
++       `Archetype.StandardMetadata(description)`, `Archetype.Viewport`'u genişletir ve parametresinden bir `<meta name="description">`
++       ekler; böylece bir sayfa her öğeyi tek tek bağlamak yerine tek bir trait karıştırır. Gerektiğinde
++       yanına `Archetype.Keywords`, `Archetype.Author`, `Archetype.Favicon`, `Archetype.Canonical` ve `Archetype.ThemeColor` eklenir.
+
+% 2 1 0 00cc0e4443c8f09c023552f23b9b7424
+
+% 3 1 0 1e91190b2919e0d113101bd4f8d50313
+
+% 4 1 0 1b69aac3d1e6418205e0307272ecedbb
+
+% 0 1 0 1305a4f310dacee716b212ecdd8c816f
+
+% 0 1 0 179be5d8571852db1e1f36256301cc96
+
+% 0 1 0 0138e3ffb5e53aa1192e9c85da7714c5
+
+% 0 1 0 11236dd39b11ea9714f83a6c61223e15
+
+% 0 1 0 0375cb5870301b1e1072deae7fcc9c7f
+
+% 1 1 0 00e7d5c5ab6a366c07e55a3abfffbbd2
+
+% 0 1 0 00c29b4c29abbca50bbfb00c4955e600
+
+% 1 1 0 0cee1406320ecb981ca376c58f1a203e
+
+@ 0 3 0 0b5bdc23401d8baf1e731658a2464222
++   entry .Favicon   başlığa bir `<link rel="icon">` ekler
++       `Archetype.Favicon(href)` simgenin adresini `Text` olarak — bir URL kadar kolayca `t"/icon.png"` gibi bir yolu da —
++       `urlText` given'ı aracılığıyla alır.
+
+@ 0 2 0 0609d39b492f29bd1c9ba9cf52f32bfc
++   entry .ThemeColor   başlığa bir `<meta name="theme-color">` ekler
++       `Archetype.ThemeColor(color)` rengi `t"#336699"` gibi CSS renk metni olarak alır.
+
+@ 0 1 0 1bb4ef24158b7a9108f76620212a9426
++   entry .Viewport   başlığa duyarlı bir `<meta name="viewport">` ekler
+
+% 0 1 0 0eb601d2d8703d0a0cbc3f0c257d69cf
+
+@ 0 3 0 0b3882040c2ae8540fdabda933af6bc1
++         Yönerge `#viewport`'tur; geçersiz kılınmadıkça `width=device-width, initial-scale=1`.
++         `Archetype.StandardMetadata` bu trait'i genişletir.
++     entry #viewport   viewport yönergesi, varsayılan olarak `width=device-width, initial-scale=1`
+
+@ 0 2 0 0111ed7c805ce21c1db9a61329f8efb3
++   entry .Canonical   başlığa bir `<link rel="canonical">` ekler
++       `Archetype.Canonical(href)` kanonik adresi `urlText` given'ı aracılığıyla `Text` olarak alır.
+
+@ 0 2 0 1dcdda475db2e8aa01a2efcaf8f6c32f
++   entry .Keywords   trait parametrelerinden başlığa bir `<meta name="keywords">` ekler
++       `Archetype.Keywords(words*)` sözcükleri öğenin içeriği olarak `, ` ile birleştirir.
+
+@ 0 3 0 1e6e52cf9a4c882817a71b7ce53696e6
++   entry .Description   başlığa bir `<meta name="description">` ekler
++       `Archetype.Description(text)` açıklama öğesini katar, gövdeye ise hiçbir şey katmaz.
++       `Archetype.StandardMetadata` aynısını bir viewport ile birlikte sağlar.
+
+@ 0 2 0 162064b017fc5906160e3b4383bdddac
++   entry .Author   başlığa bir `<meta name="author">` ekler
++       `Archetype.Author(name)` yazar öğesini katar, gövdeye ise hiçbir şey katmaz.
+
+@ 0 7 0 0ab3fd49d11a680313c27e11b04ff951
++ entry .urlText   honeycomb'un `href` gibi bir URL özniteliği istediği yerde bir `Text` verilmesini sağlar
++     Paketin üst düzeyinde bulunan ve `soundness` şemsiye modülüne dışa aktarılan `Text is Attributive to Whatwg.Url`
++     given'ı. honeycomb `href`'i bir URL özniteliği olarak türlendirir ve bir
++     `HttpUrl`'i ya da ona soyutlanabilen her şeyi kabul eder; ancak bir favicon ya da kanonik adres
++     doğal olarak `/icon.png` gibi rastgele bir yoldur; bu yüzden `Archetype.Favicon` ve `Archetype.Canonical`
++     `Text` alır ve bu given onu değiştirmeden geçirir. `import soundness.*` ile kapsamdadır;
++     şemsiye modülün dışında adıyla içe aktarılmalıdır.

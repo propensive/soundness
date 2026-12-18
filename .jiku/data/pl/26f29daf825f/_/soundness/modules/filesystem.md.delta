@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1594c7ec360443fe1d66f6f29662e537
++ Katalog *tymczasowy* jest tworzony i usuwany przez swój zasięg, niezależnie od tego, czy zasięg
++ się powiedzie, czy zawiedzie. Podobnie jest z *plikiem* tymczasowym, na potrzeby jednorazowego
++ indeksu czy kontrolki testowej. Jego uchwyt zna także swoją ścieżkę, `path`, dla wszystkiego,
++ czemu trzeba powiedzieć, gdzie jest plik. Uchwyt nie może opuścić zasięgu, ale ścieżka jest
++ wartością i może. Gdy zasięg się skończy, wskazuje ona plik, który został usunięty:

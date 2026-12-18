@@ -1,0 +1,44 @@
+jiku 2 language
+
+@ 0 1 0 1edbfcae6901c9e01d01f37e305e33c1
++ entry .F16
++   info
++       un nombre à virgule flottante IEEE sur 16 bits, conservé sous forme de ses bits, à
++       l'arithmétique arrondie comme le prescrit IEEE 754
+
+@ 0 35 0 1e3f6f06d950229a135df28244a0f6d9
++         Le compagnon du type opaque `F16`, exporté avec lui vers le package `hypotenuse`.
++     entry .Min   -65504, la valeur finie la plus négative
++     entry .Max   65504, la plus grande valeur finie
++     entry .widen   le flottant qu'est un `F16`, exactement
++     entry .narrow   le `F16` le plus proche d'un flottant ou d'un double, le pair des deux s'ils sont également proches
++     entry .after   le `F16` suivant au-dessus d'un autre
++     entry .before   le `F16` suivant au-dessous d'un autre
++     entry .unit   la distance d'un `F16` au suivant de plus grande magnitude
++     entry .Addition   l'instance `F16 + F16`, un objet singleton
++     entry .Subtraction   l'instance `F16 - F16`, un objet singleton
++     entry .Multiplication   l'instance `F16 * F16`, un objet singleton
++     entry .Division   l'instance `F16 / F16`, un objet singleton
++     entry .Negation   l'instance du `-` préfixe pour `F16`, qui inverse le bit de signe
++     entry .addable   `F16 + F16`, l'objet `Addition` par son type singleton
++     entry .subtractable   `F16 - F16`, l'objet `Subtraction` par son type singleton
++     entry .multiplicable   `F16 * F16`, l'objet `Multiplication` par son type singleton
++     entry .divisible   `F16 / F16`, l'objet `Division` par son type singleton
++     entry .negatable   le `-` préfixe sur un `F16`, l'objet `Negation` par son type singleton
++     entry .Widening   une conversion vers `F16` qui porte aussi l'arithmétique d'un `F16` avec cet opérande
++       entry #Addition   `F16 + right`, en convertissant d'abord l'opérande de droite
++       entry #Subtraction   `F16 - right`
++       entry #Multiplication   `F16 * right`
++       entry #Division   `F16 / right`
++     entry .addableWidening   `F16 + right` pour tout `right` ayant un `Widening`
++     entry .subtractableWidening   `F16 - right` pour tout `right` ayant un `Widening`
++     entry .multiplicableWidening   `F16 * right` pour tout `right` ayant un `Widening`
++     entry .divisibleWidening   `F16 / right` pour tout `right` ayant un `Widening`
++     entry .orderable   comparaison IEEE de deux `F16` pour `<`, `<=`, `>`, `>=`, `min` et `max`
++     entry .apply   `F16(float)`, `F16(double)`, `F16(bits: B16)`, ou `F16(sign, exponent: B8, mantissa: B16)`
++     entry .ByteConversion   le `Widening[Byte]`
++     entry .byteConversion   le given qui convertit un `Byte` en `F16`, exactement
++     entry .U8Conversion   le `Widening[U8]`, par la valeur non signée
++     entry .u8Conversion   le given qui convertit un `U8` en `F16`
++     entry .S8Conversion   le `Widening[S8]`
++     entry .s8Conversion   le given qui convertit un `S8` en `F16`

@@ -1,20 +1,5 @@
 jiku 2 release
 
-@ 0 1 0 123f75fbde60663a0f2f5a01c8920423
-+     an `Httpd.ErrorPage` for a handler which throws. Within a handler, `request` is the
-
-@ 0 1 0 16f33afc0d8602570c6ec9aca88d7648
-+       `Unfulfilled`, `Acceptable`, `Httpd.ErrorPage`, the handler helpers `request`,
-
-@ 0 1 0 0ec410f82767dd6f0fbcefeee150854f
-+ refer scintillate.Httpd.ErrorPage
-
-@ 0 1 0 1b9e8a1a6efffe1612c29221a576f490
-+       HTTP/2 negotiates it during the handshake. It needs an `Httpd.ErrorPage` given, which
-
-@ 0 1 0 113e430abb623ad80fe19e3cf1b15059
-+   refer scintillate.Httpd.ErrorPage
-
 @ 2 0 0 125fcb0cd983deef0dc211d5ccbf6619
 +   entry .ErrorPage   how a handler's exception becomes a response
 +     detail
@@ -39,16 +24,4 @@ jiku 2 release
 +     entry #handle   the response for a throwable and the request it interrupted
 +
 
-@ 0 1 0 1fca3727402f89111985f888f2a2734d
-+       a test exercises it without a `Monitor`. It needs an `Httpd.ErrorPage` and an
-
-@ 0 22 0 1ec9f9e6851b09940992972f72a1a996
-
-@ 0 1 0 18a652d8a9dae7e8073472bdcacfc1f1
-+       An `Httpd.ErrorPage` is required by every server; none is chosen by default.
-
-@ 0 1 0 168672ef579d996c18d79bd753101717
-+       summon[Httpd.ErrorPage]
-
-@ 0 1 0 13b374de5e88aded1e11b957c00b1bc4
-+       `Monitor`, `Probate`, `Httpd.Event is Loggable` and `Httpd.ErrorPage` it is built
+@ 0 22 0 199279a667d1f9fc018cb68d0c7ef7c5

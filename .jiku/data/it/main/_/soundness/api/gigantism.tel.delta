@@ -1,8 +1,8 @@
 jiku 2 language
 
-% 0 1 0 1b58446e4d72d6460c381f14befb38ed
+% 1 1 0 00b1d95a3d568bd6096ea0e06a7eeefa
 
-% 0 1 0 16cefce456372ccb00be1950ef286f24
+% 2 1 0 1b7aa1ee407f00f61371dedf7b49073a
 
 @ 0 48 0 1e30e3227a805bae199ce5bf4860329a
 +   entry .apply   il termine per un valore noto quando la macro viene eseguita: `Term(42)`
@@ -100,7 +100,7 @@ jiku 2 language
 +   entry #Closure   la forma di un termine che crea un valore funzione da un metodo
 +   entry #Lambda   la forma di un letterale di funzione: `Term.Lambda(parameters, body)`
 
-@ 0 9 0 1d39d771078ab8080f42d24276647098
+@ 2 9 0 19dfc9e3fb5e40ca0b9ada9869c8a1db
 + entry .Quotable   un tipo i cui valori una macro può scrivere come termini: `value is Quotable`
 +   detail
 +       `Term(value)` lo richiede. Ci sono istanze per i tipi primitivi, `String` e `Text`,
@@ -111,7 +111,7 @@ jiku 2 language
 +       i suoi elementi o le sue chiavi nell'ambito in cui la macro viene espansa. Anche `List` e `Seq`
 +       della libreria standard hanno istanze, per una macro il cui codice generato lavora ancora con esse.
 
-@ 0 6 0 14df4aca2ea067a00ea0689c7df71094
+@ 12 6 0 0f64d37a6fdd8f581296446b2718989f
 +       Una case class, un'enumerazione o un tipo sealed si dichiara `derives Quotable`, dove
 +       `gigantism.derived` è importato, e viene scritto come il suo costruttore applicato al termine
 +       di ciascun campo, o come il riferimento a un oggetto. Il tipo di ciascun campo deve avere
@@ -119,7 +119,7 @@ jiku 2 language
 +       `given [content: {Lucid, Quotable}] => Brace[content] is Quotable = Quotable.derived`.
 +   entry #quote   il termine che è un valore, dove la macro viene espansa
 
-@ 0 9 0 0d138551766d0d5217c6102c73f6ad13
+@ 19 9 0 19d8ab2f4a14e06d131f1d4a95355c2a
 + entry .Spliceable   un tipo i cui termini una macro può leggere come valori: `value is Spliceable`
 +   detail
 +       `term.value` lo richiede, ed è `Unset` per un termine che non è una costante o non è
@@ -130,7 +130,7 @@ jiku 2 language
 +       ripetuto, e dal suo `empty`; un `Set`, una `Map` o un `Ledger` ha bisogno di un'istanza
 +       `Discernible` per i suoi elementi o le sue chiavi dove la macro viene compilata.
 
-@ 0 5 0 1c77c1e69aed07c31c00afbf35e3d3ae
+@ 29 5 0 0013ac3cdff3eb841e355e21e25026f0
 +       Una case class, un'enumerazione o un tipo sealed si dichiara `derives Spliceable`, dove
 +       `gigantism.derived` è importato: un termine che applica il suo costruttore, o l'`apply` del suo
 +       oggetto compagno, a termini che sono ciascuno un valore si legge come il valore che costruiscono.

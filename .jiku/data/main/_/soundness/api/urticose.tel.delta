@@ -1,38 +1,5 @@
 jiku 2 release
 
-@ 0 1 0 0d083d63cac4d0f505b64e25c195a899
-+     - `urticose.core` — `Hostname`, `DnsLabel`, `Ipv4`, `Ipv6`, `Ipv4.Subnet`, `Ipv6.Subnet`,
-
-@ 0 1 0 1719e4cfb25b132e0f7086b523645bf0
-+   entry .quotable   writes a hostname out as a term, for macros which build one
-
-@ 0 1 0 092a4e9f8c2f2a8a0956378135334108
-+       integer, `subnet(size)` makes the `Ipv4.Subnet` of a prefix length (masking the host
-
-@ 0 1 0 036fbcdd1fc3de900fe78555ee143dcf
-+   refer urticose.internal.Opaques.Ipv4.Subnet
-
-@ 0 1 0 0cb3d308c361a9ef0995f446725f29da
-+       The `subnet(size)` extension makes the `Ipv6.Subnet` of a prefix length, and `bytes` the
-
-@ 0 1 0 0f6557a52016eece0179d63a6b1cc554
-+   refer urticose.internal.Ipv6.Subnet
-
-@ 0 1 0 19e2031b5eda468d1e5342b164522d5f
-+         `as[Ipv6]`, `as[Ipv4.Subnet]` and `as[Ipv6.Subnet]`, by the `Data` decoders, and as a
-
-@ 0 40 0 1c8a5b4947be37f70848beac27a890fe
-
-@ 0 1 0 0431945055807e650ece508c9bafc218
-+     `subnet"192.168.0.0/24"` is an `Ipv4.Subnet` and `subnet"2001:db8::/32"` an `Ipv6.Subnet`:
-
-@ 0 1 0 0704cd40ff2aa7fc1874a3cc7c7a242b
-+     entry .quotable   writes a name out as a term, for macros which build one
-
-@ 0 2 0 0bda75d8fdedab631a67f2c8c325d031
-+       `DnsLabel` and `Port` (in `Opaques`), the case classes `Ipv6`, `Ipv4.Subnet` and
-+       `Ipv6.Subnet`, and their extension methods have a stable home where the opaque types'
-
 @ 1 0 0 0787319d67c64daa122d9ed57c65a1ce
 +       entry .Subnet   an IPv4 network: an address and a prefix length, as `192.168.0.0/24`
 +         detail
@@ -79,16 +46,11 @@ jiku 2 release
 +         entry #size   the prefix length, 0–32
 +         entry #has   whether an address falls within the subnet, as `subnet"10.0.16.0/20".has(ip"10.0.31.255")`
 
-@ 0 1 0 1e50fd7878576f6f17ee0327f1875bb2
+@ 0 31 0 0abbe58b999e82b918cb74284dd7c5dd
 
-@ 0 14 0 1f399cbdc8ad0c991cdc4ca2db1b0ac7
+@ 0 1 0 1aed1b38b37274f305424c1626a30b8c
 
-@ 0 1 0 1712e071621ab8c40eed3f66a1151e32
-
-@ 0 1 0 0253c0bea51c04f8095b6d93fc6dbb10
-+   entry .Ipv6.Subnet   an IPv6 network: an address and a prefix length, as `2001:db8::/32`
-
-@ 0 1 0 0e233f66984888981e6900103eea3285
+@ 0 16 0 0b97fb66f963bb9e024e8b5d608ad3ae
 +         Made with `address.subnet(size)` on an `Ipv6` or `Ipv6.Subnet(address, size)`, written
 +         `subnet"2001:db8::/32"` or decoded from text with `as[Ipv6.Subnet]`. The host bits below
 +         the prefix are masked away on construction. The constructor is private, and `size` is
@@ -113,7 +75,7 @@ jiku 2 release
 +     entry .checked   the subnet of a prefix length which is checked when the program runs, raising `IpAddress.Error`
 +     entry .masked   the subnet of a prefix length which is known to be in range, host bits masked
 
-@ 0 1 0 13d69e205aeb645014547bb2809c059a
+@ 0 1 0 1218460cfe58e92c188121324612f513
 +   entry .subnet   `address.subnet(size)`: the subnet of a prefix length; and the macro behind `subnet"…"`
 +       An inline extension on an `Ipv4` and on an `Ipv6`. A literal `size` is checked as the
 +       code compiles; any other needs a `Tactic[IpAddress.Error]`.

@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 7 0 0a6397e0c094538506cc4bd6d0c3e999
++ column  Quelle
++ column  Stammt aus
++ column  Benannt in
++ column  Zum Beispiel
++ column  Wenn sie fehlt
++ row  Umgebungsvariablen  der Shell, die den Prozess gestartet hat  Großschreibung  `PATH`, `XDG_CONFIG_HOME`  `Environment.Error`
++ row  Systemeigenschaften  `-D`-Argumenten an `java` selbst  gepunktetem Lower Case oder Camel Case  `default.log.directory`  `System.Property.Error`
+
+@ 0 2 0 051d0b01162810e60fc45de46ff610dd
++ Eine nicht definierte Eigenschaft löst einen `System.Property.Error` aus, der wie jeder andere Fehler
++ behandelt wird.

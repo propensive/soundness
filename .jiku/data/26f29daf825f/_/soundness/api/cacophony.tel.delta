@@ -1,0 +1,87 @@
+jiku 2 release
+
+@ 0 1 0 1dda7fc34712b4d800cbe81f40c93419
++     `Snd`), the channel layout an optional `Audio.ChannelLayout` carried in the type as `across
+
+@ 0 1 0 1b441ccf3a8322ae1c6cf5f2964a83d0
++     `feed.open[Pcm across Stereo](Read, Pcm.Flag.Rate(48000))` and `outlet.open[Pcm](Write)`
+
+@ 0 1 0 0d59affbc0d3bab91ddf6accf995bc6a
++   refer cacophony.Audio.ChannelLayout
+
+@ 0 1 0 02a3b45f4c8b6e920ebe6570ab85bea8
++         Pcm.Flag.Rate(48000))` lends a `Pcm.PcmInput` instead (see `Pcm`).
+
+@ 2 0 0 19993a0983359a041de6dc89a1b2f718
++   entry .ChannelLayout   a channel layout carried in the type: how many channels, known statically
++     detail
++         The typeclass behind `Audio across layout`, `Recording across layout` and
++         `Pcm across layout`: `Monaural` has one channel, `Stereo` two, and `Surround[n]` the
++         literal `n`. A feed records in a layout — `feed.record[Stereo](…)` — so the channel
++         count of what it produces is in the type, not a number to be checked.
++
++         ```scala
++         import soundness.*
++
++         summon[Monaural is Audio.ChannelLayout].channels      // 1
++         summon[Stereo is Audio.ChannelLayout].channels        // 2
++         summon[Surround[6] is Audio.ChannelLayout].channels   // 6
++         ```
++     refer cacophony.Stereo
++     refer cacophony.Surround
++     entry #channels   the number of channels in the layout
++
+
+@ 0 18 0 192234bf2fab6f5b19a970dd788ef9f4
+
+@ 1 1 0 1637894c2c06e29a1d158e3b2948ede7
++     A sealed type whose companion holds its `Audio.ChannelLayout` instance, `channelLayout`, with
+
+@ 1 1 0 0b43bf4f8ca83aa304632baf5b94a251
++     A sealed type whose companion holds its `Audio.ChannelLayout` instance, `channelLayout`, with
+
+@ 0 1 0 111980fcecb024721b36d228724cd028
++         feed.open[Pcm across Stereo](Read, Pcm.Flag.Rate(48000), Pcm.Flag.Chunk(1024)): input ?=>
+
+@ 0 2 0 0a746ee8354fff7503dffb3c58bd9d14
++       The configuration is given as `Pcm.Flag`s: `Pcm.Flag.Rate(hertz)` (44100 by default),
++       `Pcm.Flag.Bits(bits)` (16) and `Pcm.Flag.Chunk(bytes)` (65536); an outlet reads only
+
+@ 0 1 0 18d43a086abc8ded077e1c6f93f400f2
++   refer cacophony.Pcm.Flag
+
+@ 0 1 0 139b47218ede64c9120c81e623c284b9
++         the `Pcm.Flag.Chunk` size; the line is stopped and closed when the block ends.
+
+@ 0 2 0 0da166f66f6628671c86443e74ebac5d
++         `Self = Audio.Feed`, `Form = Pcm across layout`, `Operand = Pcm.Flag`, `Result =
++         PcmInput[layout]`. Made by `.feedOpenable` from the `Audio.ChannelLayout` and the
+
+@ 0 1 0 1dd26143d91586db121c176f16ba6267
++         Signed little-endian PCM at `Pcm.Flag.Rate` (44100 by default) and `Pcm.Flag.Bits`
+
+@ 0 1 0 106bfb13dccb572600336c09cb760526
++         `Self = Audio.Outlet`, `Form = Pcm`, `Operand = Pcm.Flag`, `Result = PcmOutput`. Made by
+
+@ 0 1 0 19f21c6156137f480a02210b70da031a
++       Needs a `Audio.ChannelLayout` for the layout and a `Tactic[Audio.Feed.Error]`, which it captures.
+
+@ 0 5 0 0fc4a25c1fee190319e8b52414f556c1
++   entry .Flag   the options of a scoped line: `Rate(hertz)`, `Bits(bits)` and `Chunk(bytes)`
++       Passed to `open[Pcm …]` after the mode. `Rate(hertz)` is the sample rate in hertz
++       (44100 if absent), `Bits(bits)` the bit depth (16), and `Chunk(bytes)` the size of each
++       chunk read from a feed or written to an outlet (65536). A feed reads all three; an
++       outlet reads only `Chunk`, since its lines take the format of the audio played.
+
+@ 0 5 0 0adc9f06b7c0e4111b629dc5ed10887b
++       ```scala fuel
++       typecheck
++       ##
++       import soundness.*
++       import strategies.throwUnsafely
+
+@ 0 4 0 02f514a0e1d145e70a6c08903bd5e1b8
++       Audio.Feed.list.head.let: feed =>
++         feed.open[Pcm across Monaural](Read, Pcm.Flag.Rate(8000), Pcm.Flag.Bits(16), Pcm.Flag.Chunk(1024)):
++           input ?=> input.stream.head.let(_.channels)   // 1
++       ```

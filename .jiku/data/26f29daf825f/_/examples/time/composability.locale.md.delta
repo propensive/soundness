@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 2 1 0 043697b5ddb11bf713e79195f2b1ec21
++       val feast = Rrule(2024-Jan-1, Rrule.Frequency.Yearly, byMonth = List(Nov),
+
+@ 2 1 0 1eaf04272baccbfc0811a5481b7425a2
++       val feast = Rrule(2024-Jan-1, Rrule.Frequency.Yearly, byMonth = List(Nov),
+
+@ 2 1 0 0bd6d43e9a1c8d9c1c82117a934ee49f
++       val feast = Rrule(2024-Jan-1, Rrule.Frequency.Yearly, byMonth = List(Nov),

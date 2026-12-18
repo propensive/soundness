@@ -1,0 +1,15 @@
+jiku 2 language
+
+% 0 1 0 0726c8518459dc581371d5e77a730f03
+
+% 0 1 0 1af3d05160f94dfd12f31d911506e105
+
+@ 0 8 0 0b35aa2497a476cf01de29b79bb5fc62
++ column  格式
++ column  焦点
++ column  定位方式
++ row  [JSON](json.md)  `Json.Focus`  一个 `JsonPointer`
++ row  [XML](xml.md)  `Xml.Focus`  一个 `XPath`
++ row  [YAML](yaml.md)  `Yaml.Focus`  一个 `YamlPath`
++ row  [TEL](tel.md)  `Tel.Focus`  一个 `Telp`
++ row  [CSV](csv.md)  `Sheet.Cell`  行与列名

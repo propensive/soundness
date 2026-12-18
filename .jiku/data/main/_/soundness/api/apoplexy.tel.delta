@@ -1,4 +1,3 @@
 jiku 2 release
 
-@ 0 1 0 01eadfe18550f726086ed3e294f844dd
-+         specification declares for it and a `Stream.Source[Data]`, which yields the bytes anew each
+% 0 1 0 0e7670e49489678d013af4986ec17b66

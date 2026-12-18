@@ -141,7 +141,7 @@ jiku 2 language
 
 % 0 1 0 11a1a744f8710327170dbacada1e5c90
 
-@ 0 6 0 05a7be437e89e58c1e84ca82ba572293
+@ 2 6 0 0cce8d816f13e8ad1f26c973cae98c77
 +   entry .Frequency   `Rrule` 的节奏：`Secondly` 到 `Yearly`
 +       RFC 5545 的 `FREQ`：`Secondly`、`Minutely`、`Hourly`、`Daily`、`Weekly`、`Monthly` 或 `Yearly`，规则的 `interval` 与之相乘，因此 `interval = 2` 的 `Rrule.Frequency.Weekly` 就是每隔一周。
 +       基于 `Date` 的规则使用 `Daily` 及以上的频率；不足一天的频率适用于基于 `Timestamp` 的规则，在那里 `byHour` 和 `byMinute` 在一天之内展开。

@@ -1,0 +1,272 @@
+jiku 2 language
+
+@ 0 20 0 11285cbb37751773151361e486900f1c
++     entry .underlying   свидетельство того, что `Q64` внутри — это `Long`
++     entry .classTag   `ClassTag`, который делает `Array[Q64]` примитивным `long[]`
++     entry .apply   `Q64` из `Int` или `Long`, из числителя и знаменателя или из `Double`
++         `Q64(numerator, denominator)` сокращает дробь и переносит отрицательный знак в
++         числитель; нулевой знаменатель даёт `Nar`, а значение за пределами бюджета округляется до
++         наилучшего приближения. `Q64(double)` — наилучшее представимое приближение конечного
++         `Double` (`Q64(0.375)` — ровно `3/8`), и `Nar` для `NaN` или бесконечности.
++     entry .parse   `Q64` из `7`, `-5/3` или `NaR`, либо `Rational.Error`
++     entry .comparison   знаковое трёхстороннее сравнение, в котором `NaR` меньше всего
++         Сами операторы сравнения считают `NaR` неупорядоченным; это же полный порядок, который
++         нужен сортировке.
++     entry .orderable   `<`, `<=`, `>`, `>=`, `min` и `max` над рациональными числами; любое сравнение с `NaR` ложно
++     entry .fromDigits   `Q64` из целого или десятичного литерала при `genericNumberLiterals`
++         `val ratio: Q64 = 0.35` — ровно `7/20`; десятичный литерал преобразуется точно всегда,
++         когда дробь помещается в полезную нагрузку.
++     entry .textualizable   выводит рациональное число как `7`, `-5/3` или `NaR`
++     entry .addable   `Q64 + Q64`, точно или с наилучшим помещающимся приближением
++         Inline, с inline-методом `add`, так что использование на самом типе выполняет арифметику
++         `Long` без вызова экземпляра и без упаковки; типизирован как `[self <: Q64]`,
++         чтобы его находил и сколемизированный тип элемента, какой создают статистические свёртки.
+
+@ 0 9 0 1601d5a61a8b960e182d2cdc2fd25168
++     entry .underlying   свидетельство того, что `Q32` внутри — это `Int`
++     entry .classTag   `ClassTag`, который делает `Array[Q32]` примитивным `int[]`
++     entry .apply   `Q32` из `Int` или `Long`, из числителя и знаменателя или из `Double`
++     entry .parse   `Q32` из `7`, `-5/3` или `NaR`, либо `Rational.Error`
++     entry .comparison   знаковое трёхстороннее сравнение, в котором `NaR` меньше всего
++     entry .orderable   `<`, `<=`, `>`, `>=`, `min` и `max` над `Q32`; любое сравнение с `NaR` ложно
++     entry .fromDigits   `Q32` из целого или десятичного литерала при `genericNumberLiterals`
++     entry .textualizable   выводит `Q32` как `7`, `-5/3` или `NaR`
++     entry .addable   `Q32 + Q32`, inline и без выделения памяти
+
+@ 0 28 0 18069c75983dc8b31db65906347b7c72
++         Компаньон непрозрачного типа `U64`, экспортируемый вместе с ним в пакет `hypotenuse`.
++     entry .Min   ноль
++     entry .Max   `18446744073709551615`, все биты установлены
++     entry .underlying   свидетельство того, что `U64` внутри — это `Long`, для механизма непрозрачных типов
++     entry .addable   `U64 + U64`, как определяет политика `CheckOverflow` в области видимости
++         Экземпляр — это `overflow.addU64` для given `CheckOverflow` в области видимости, типизированный
++         своим синглтон-типом, так что при `arithmeticOptions.uncheckedOverflow` сложение встраивается в
++         одну инструкцию `ladd`. При `checkedOverflow` результат имеет тип `U64 raises
++         Arithmetic.Error`, и ошибка порождается, когда сумма оказывается меньше одного из операндов.
++     entry .subtractable   `U64 - U64`, как определяет политика `CheckOverflow` в области видимости
++         `overflow.subtractU64`: с переходом через ноль при `uncheckedOverflow`; при
++         `checkedOverflow` порождает `Arithmetic.Error`, когда вычитаемое больше.
++     entry .multiplicable   `U64 * U64`, как определяет политика `CheckOverflow` в области видимости
++         `overflow.multiplyU64`: при `checkedOverflow` порождает `Arithmetic.Error`, когда старшее
++         слово произведения ненулевое (`Math.unsignedMultiplyHigh`).
++     entry .divisible   `U64 / U64`, беззнаковое, как определяет политика `DivisionByZero` в области видимости
++         `division.divideU64`, делящий через `Long.divideUnsigned`. При
++         `arithmeticOptions.uncheckedDivision` нулевой делитель выбрасывает `ArithmeticException`
++         JVM; при `checkedDivision` он порождает `Arithmetic.Error`.
++     entry .fromDigits   `U64` из целого литерала при `genericNumberLiterals`
++         Разбирается как беззнаковое; литерал, не являющийся допустимым беззнаковым 64-битным
++         целым, вызывает ошибку во время компиляции.
++     entry .textualizable   выводит беззнаковое десятичное значение как `Text`
++     entry .apply   `U64(bits: B64)`: читает битовый шаблон как беззнаковое целое
++         Бесплатно: шаблон и есть значение. `U64(Long.MinValue.bits)` — это `9223372036854775808`.
++     entry .orderable   беззнаковое сравнение для `<`, `<=`, `>`, `>=`, `min` и `max`
++         Находится в неявной области видимости через компаньон; сравнивает через `Long.compareUnsigned`.
++   entry .U32   беззнаковое 32-битное целое от `0` до `4294967295`; см. `hypotenuse.U32`
+
+@ 0 21 0 097d0efb8c974acd12a0ca24be07ffc3
++         Компаньон непрозрачного типа `U32`, экспортируемый вместе с ним в пакет `hypotenuse`.
++     entry .Min   ноль
++     entry .Max   `4294967295`, все биты установлены
++     entry .underlying   свидетельство того, что `U32` внутри — это `Int`
++     entry .addable   `U32 + U32`, по политике `CheckOverflow` в области видимости
++         `overflow.addU32`; при `checkedOverflow` порождает `Arithmetic.Error`, когда сумма
++         превышает `4294967295`.
++     entry .subtractable   `U32 - U32`, по политике `CheckOverflow` в области видимости
++         `overflow.subtractU32`; при `checkedOverflow` порождает `Arithmetic.Error`, когда
++         результат был бы отрицательным.
++     entry .multiplicable   `U32 * U32`, по политике `CheckOverflow` в области видимости
++         `overflow.multiplyU32`; произведение вычисляется в `Long` и при `checkedOverflow`
++         проверяется на попадание в 32-битный диапазон.
++     entry .divisible   `U32 / U32`, беззнаковое, по политике `DivisionByZero` в области видимости
++         `division.divideU32`, через `Integer.divideUnsigned`; нулевой делитель порождает
++         `Arithmetic.Error` при `checkedDivision` и выбрасывает исключение при `uncheckedDivision`.
++     entry .fromDigits   `U32` из целого литерала при `genericNumberLiterals`
++     entry .textualizable   выводит беззнаковое десятичное значение как `Text`
++     entry .apply   `U32(bits: B32)`: читает битовый шаблон как беззнаковое целое
++     entry .orderable   беззнаковое сравнение для `<`, `<=`, `>`, `>=`, `min` и `max`
++   entry .U16   беззнаковое 16-битное целое от `0` до `65535`; см. `hypotenuse.U16`
+
+@ 0 10 0 059122a3142e8f301f3125cdb66d0d0e
++     entry .multiplicable   `U16 * U16`, по политике `CheckOverflow` в области видимости
++         `overflow.multiplyU16`; `U16(256) * U16(256)` переполняется при `checkedOverflow`.
++     entry .divisible   `U16 / U16`, по политике `DivisionByZero` в области видимости
++     entry .fromDigits   `U16` из целого литерала при `genericNumberLiterals`
++         Для литерала вне диапазона во время компиляции сообщаются ошибка `↯/s.27.12`, _a U16
++         may not be less than 0_, и ошибка `↯/s.27.14`, _a U16 may not be greater than 65535_.
++     entry .textualizable   выводит беззнаковое десятичное значение как `Text`
++     entry .apply   `U16(bits: B16)`: читает битовый шаблон как беззнаковое целое
++     entry .orderable   беззнаковое сравнение для `<`, `<=`, `>`, `>=`, `min` и `max`
++   entry .U8   беззнаковое 8-битное целое от `0` до `255`; см. `hypotenuse.U8`
+
+@ 0 10 0 0a8a0022e1b0d9fc050f5e8861555f02
++     entry .subtractable   `U8 - U8`, по политике `CheckOverflow` в области видимости
++     entry .multiplicable   `U8 * U8`, по политике `CheckOverflow` в области видимости
++     entry .divisible   `U8 / U8`, по политике `DivisionByZero` в области видимости
++     entry .fromDigits   `U8` из целого литерала при `genericNumberLiterals`
++         Во время компиляции сообщаются ошибка `↯/s.27.8`, _a U8 may not be less than 0_, и
++         ошибка `↯/s.27.9` для литерала больше верхней границы.
++     entry .textualizable   выводит беззнаковое десятичное значение как `Text`
++     entry .apply   `U8(bits: B8)`: читает битовый шаблон как беззнаковое целое
++     entry .orderable   беззнаковое сравнение для `<`, `<=`, `>`, `>=`, `min` и `max`
++   entry .S64   знаковое 64-битное целое в дополнительном коде от `S64.Min` до `S64.Max`; см. `hypotenuse.S64`
+
+@ 0 13 0 1bbf0d3f6e57c8ad16560c55834c8247
++     entry .underlying   свидетельство того, что `S64` внутри — это `Long`
++     entry .addable   `S64 + S64`, по политике `CheckOverflow` в области видимости
++         `overflow.addS64`: одна инструкция `ladd` при `uncheckedOverflow`; при `checkedOverflow`
++         результат имеет тип `S64 raises Arithmetic.Error`, и ошибка порождается, когда у обоих
++         операндов знак, которого нет у суммы.
++     entry .subtractable   `S64 - S64`, по политике `CheckOverflow` в области видимости
++     entry .multiplicable   `S64 * S64`, по политике `CheckOverflow` в области видимости
++         При `checkedOverflow` `S64.Min*S64(-1)` порождает `Arithmetic.Error`, как и любое
++         произведение, старшее слово которого (`Math.multiplyHigh`) не является знаковым
++         расширением младшего.
++     entry .divisible   `S64 / S64`, с усечением, по политике `DivisionByZero` в области видимости
++         `S64((-7L).bits)/S64(2L.bits)` — это `-3`, поскольку деление `Long` усекает к нулю; `/-`
++         — деление с округлением вниз.
+
+@ 0 14 0 039cdc0de986e5dc059d592af771f719
++     entry .underlying   свидетельство того, что `S32` внутри — это `Int`
++     entry .addable   `S32 + S32`, по политике `CheckOverflow` в области видимости
++         `overflow.addS32`; при `checkedOverflow` `S32.Max + S32(1)` и `S32.Min +
++         S32(-1)` порождают `Arithmetic.Error`.
++     entry .subtractable   `S32 - S32`, по политике `CheckOverflow` в области видимости
++     entry .multiplicable   `S32 * S32`, по политике `CheckOverflow` в области видимости
++         Произведение вычисляется в `Long` и при `checkedOverflow` проверяется на то, что оно
++         помещается в `Int`.
++     entry .divisible   `S32 / S32`, с усечением, по политике `DivisionByZero` в области видимости
++     entry .fromDigits   `S32` из целого литерала при `genericNumberLiterals`
++     entry .textualizable   выводит знаковое десятичное значение как `Text`
++     entry .apply   `S32(bits: B32)`: читает битовый шаблон как знаковое целое
++     entry .orderable   знаковое сравнение для `<`, `<=`, `>`, `>=`, `min` и `max`
++   entry .S16   знаковое 16-битное целое в дополнительном коде от `-32768` до `32767`; см. `hypotenuse.S16`
+
+@ 0 12 0 101626815565f4800389608c1af8f03f
++     entry .underlying   свидетельство того, что `S16` внутри — это `Short`
++     entry .addable   `S16 + S16`, по политике `CheckOverflow` в области видимости
++     entry .subtractable   `S16 - S16`, по политике `CheckOverflow` в области видимости
++     entry .multiplicable   `S16 * S16`, по политике `CheckOverflow` в области видимости
++     entry .divisible   `S16 / S16`, с усечением, по политике `DivisionByZero` в области видимости
++     entry .fromDigits   `S16` из целого литерала при `genericNumberLiterals`
++         Во время компиляции сообщаются ошибка `↯/s.27.1`, _an S16 may not be less than -32768_, и
++         ошибка `↯/s.27.7`, _an S16 may not be greater than 32767_.
++     entry .textualizable   выводит знаковое десятичное значение как `Text`
++     entry .apply   `S16(bits: B16)`: читает битовый шаблон как знаковое целое
++     entry .orderable   знаковое сравнение для `<`, `<=`, `>`, `>=`, `min` и `max`
++   entry .S8   знаковое 8-битное целое в дополнительном коде от `-128` до `127`; см. `hypotenuse.S8`
+
+@ 0 15 0 1e4ccc56e0debddc1c02b3ef3732375d
++     entry .underlying   свидетельство того, что `S8` внутри — это `Byte`
++     entry .addable   `S8 + S8`, по политике `CheckOverflow` в области видимости
++     entry .subtractable   `S8 - S8`, по политике `CheckOverflow` в области видимости
++     entry .multiplicable   `S8 * S8`, по политике `CheckOverflow` в области видимости
++     entry .divisible   `S8 / S8`, с усечением, по политике `DivisionByZero` в области видимости
++     entry .fromDigits   `S8` из целого литерала при `genericNumberLiterals`
++         Во время компиляции сообщаются ошибка `↯/s.27.6`, _an S8 may not be less than -128_, и
++         ошибка `↯/s.27.13`, _an S8 may not be greater than 127_.
++     entry .textualizable   выводит знаковое десятичное значение как `Text`
++     entry .apply   `S8(bits: B8)`: читает битовый шаблон как знаковое целое
++     entry .inquality   знаковое сравнение для `<`, `<=`, `>`, `>=`, `min` и `max`
++         Given `S8 is Orderable`, находящийся в неявной области
++         видимости через компаньон; это аналог given `orderable`
++         всех остальных числовых типов, но под другим именем.
++   entry .F64   64-битное число с плавающей точкой IEEE со смешанной арифметикой со всем, что до него расширяется; см. `hypotenuse.F64`
+
+@ 0 37 0 1be1912348b25f971745ac7eec02d4e0
++     entry .addableWidening   `F64 + right` для любого `right` с `Widening`, как `F64 is Addable by right to F64`
++         Transparent, с простым типом-уточнением, а не зависимым, чтобы поиск фиксировал
++         `right` по ожидаемому операнду до того, как искать `Widening`; призванный экземпляр
++         всё равно имеет синглтон-тип объекта, через который встраивается `add`.
++     entry .subtractableWidening   `F64 - right` для любого `right` с `Widening`
++     entry .multiplicableWidening   `F64 * right` для любого `right` с `Widening`
++     entry .divisibleWidening   `F64 / right` для любого `right` с `Widening`
++     entry .apply   `F64(double)`, `F64(bits: B64)` или `F64(sign, exponent: B16, mantissa: B64)`
++         `F64(bits)` — это `Double.longBitsToDouble`; форма с тремя аргументами собирает шаблон
++         IEEE из бита знака, смещённого порядка и 52-битной мантиссы.
++     entry .orderable   сравнение двух `F64` для `<`, `<=`, `>`, `>=`, `min` и `max`
++         Сравнение IEEE, поэтому любое сравнение с `NaN` ложно.
++     entry .commensurableInt   `f64 < 2`: сравнение `F64` с `Int`
++     entry .commensurable   `f64 < 2.5`: сравнение `F64` с `Double`
++     entry .DoubleConversion   `Widening[Double]`: `Double` уже является `F64`
++     entry .doubleConversion   given, который позволяет `Double` стоять там, где ожидается `F64`, и быть его операндом
++     entry .FloatConversion   `Widening[Float]`
++     entry .floatConversion   given, преобразующий `Float` в `F64`
++     entry .IntConversion   `Widening[Int]`
++     entry .intConversion   given, точно преобразующий `Int` в `F64`
++     entry .ShortConversion   `Widening[Short]`
++     entry .shortConversion   given, преобразующий `Short` в `F64`
++     entry .ByteConversion   `Widening[Byte]`
++     entry .byteConversion   given, преобразующий `Byte` в `F64`
++     entry .U32Conversion   `Widening[U32]`, по беззнаковому значению
++     entry .u32Conversion   given, точно преобразующий `U32` в `F64`
++     entry .S32Conversion   `Widening[S32]`
++     entry .s32Conversion   given, точно преобразующий `S32` в `F64`
++     entry .U16Conversion   `Widening[U16]`, по беззнаковому значению
++     entry .u16Conversion   given, преобразующий `U16` в `F64`
++     entry .U8Conversion   `Widening[U8]`, по беззнаковому значению, так что `U8(200)` — это `200.0`
++     entry .u8Conversion   given, преобразующий `U8` в `F64`
++     entry .S16Conversion   `Widening[S16]`
++     entry .s16Conversion   given, преобразующий `S16` в `F64`
++     entry .S8Conversion   `Widening[S8]`
++     entry .s8Conversion   given, преобразующий `S8` в `F64`
++   entry .F32   32-битное число с плавающей точкой IEEE со смешанной арифметикой со всем, что до него расширяется; см. `hypotenuse.F32`
+
+@ 0 58 0 18f32bbc78220b9f04489bf2918973df
++     entry .addableWidening   `F32 + right` для любого `right` с `Widening`
++     entry .subtractableWidening   `F32 - right` для любого `right` с `Widening`
++     entry .multiplicableWidening   `F32 * right` для любого `right` с `Widening`
++     entry .divisibleWidening   `F32 / right` для любого `right` с `Widening`
++     entry .orderable   сравнение IEEE двух `F32` для `<`, `<=`, `>`, `>=`, `min` и `max`
++     entry .apply   `F32(float)`, `F32(bits: B32)` или `F32(sign, exponent: B16, mantissa: B32)`
++     entry .FloatConversion   `Widening[Float]`: `Float` уже является `F32`
++     entry .floatConversion   given, который позволяет `Float` стоять там, где ожидается `F32`, и быть его операндом
++     entry .ShortConversion   `Widening[Short]`
++     entry .shortConversion   given, точно преобразующий `Short` в `F32`
++     entry .ByteConversion   `Widening[Byte]`
++     entry .byteConversion   given, преобразующий `Byte` в `F32`
++     entry .U16Conversion   `Widening[U16]`, по беззнаковому значению
++     entry .u16Conversion   given, преобразующий `U16` в `F32`
++     entry .U8Conversion   `Widening[U8]`, по беззнаковому значению
++     entry .u8Conversion   given, преобразующий `U8` в `F32`
++     entry .S16Conversion   `Widening[S16]`
++     entry .s16Conversion   given, преобразующий `S16` в `F32`
++     entry .S8Conversion   `Widening[S8]`
++     entry .s8Conversion   given, преобразующий `S8` в `F32`
++   entry .F16   16-битное число с плавающей точкой IEEE, хранимое в виде своих битов; см. `hypotenuse.F16`
++     detail
++         Компаньон непрозрачного типа `F16`, экспортируемый вместе с ним в пакет `hypotenuse`.
++     entry .Min   -65504, наименьшее конечное значение
++     entry .Max   65504, наибольшее конечное значение
++     entry .widen   `float`, которым `F16` является, точно
++     entry .narrow   `F16`, ближайшее к `float` или `double`; из двух одинаково близких — чётное
++     entry .after   следующее `F16` выше данного
++     entry .before   следующее `F16` ниже данного
++     entry .unit   расстояние от `F16` до следующего, большего по модулю
++     entry .Addition   экземпляр `F16 + F16`, объект-синглтон
++     entry .Subtraction   экземпляр `F16 - F16`, объект-синглтон
++     entry .Multiplication   экземпляр `F16 * F16`, объект-синглтон
++     entry .Division   экземпляр `F16 / F16`, объект-синглтон
++     entry .Negation   экземпляр префиксного `-` для `F16`, который меняет знаковый бит
++     entry .addable   `F16 + F16`, объект `Addition` по его синглтон-типу
++     entry .subtractable   `F16 - F16`, объект `Subtraction` по его синглтон-типу
++     entry .multiplicable   `F16 * F16`, объект `Multiplication` по его синглтон-типу
++     entry .divisible   `F16 / F16`, объект `Division` по его синглтон-типу
++     entry .negatable   префиксный `-` для `F16`, объект `Negation` по его синглтон-типу
++     entry .Widening   преобразование в `F16`, которое также несёт арифметику `F16` с этим операндом
++       entry #Addition   `F16 + right`, сначала преобразуя правый операнд
++       entry #Subtraction   `F16 - right`
++       entry #Multiplication   `F16 * right`
++       entry #Division   `F16 / right`
++     entry .addableWidening   `F16 + right` для любого `right` с `Widening`
++     entry .subtractableWidening   `F16 - right` для любого `right` с `Widening`
++     entry .multiplicableWidening   `F16 * right` для любого `right` с `Widening`
++     entry .divisibleWidening   `F16 / right` для любого `right` с `Widening`
++     entry .orderable   сравнение IEEE двух `F16` для `<`, `<=`, `>`, `>=`, `min` и `max`
++     entry .apply   `F16(float)`, `F16(double)`, `F16(bits: B16)` или `F16(sign, exponent: B8, mantissa: B16)`
++     entry .ByteConversion   `Widening[Byte]`
++     entry .byteConversion   given, точно преобразующий `Byte` в `F16`
++     entry .U8Conversion   `Widening[U8]`, по беззнаковому значению
++     entry .u8Conversion   given, преобразующий `U8` в `F16`
++     entry .S8Conversion   `Widening[S8]`
++     entry .s8Conversion   given, преобразующий `S8` в `F16`
++   entry .B64   64-битный шаблон: сдвиги, вращения, маски и адресация битов, но без арифметики; см. `hypotenuse.B64`

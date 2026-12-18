@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 12 0 0afe35841ad64a751e29b27a4a8f0409
++ column  Edición
++ column  Devuelve
++ column  Reconocimiento
++ row  `add(a, b)`  un `Dag`, o lanza `Dag.Error`  `linearEdit`
++ row  `remove(a, b)`  un `Dag`  `linearEdit`
++ row  `- n`  un `Dag`  `linearScan`
++ row  `bypass(n)`  un `Dag`  `linearScan`
++ row  `bypassAll(nodes)`  un `Dag`  `linearScan`
++ row  `subgraph(nodes)`  un `Dag`  `linearSize`
++ row  `+ (a -> b)`  un `Digraph`  `linearEdit`
++ row  `++ other`  un `Digraph`
++ row  `map(f)`  un `Digraph`
+
+@ 0 3 0 13529cd16b05936e0e93583108681cb8
++ `add` añade una dependencia, y `remove` quita una. Cada una copia la tabla de aristas del grafo
++ para cambiar una de ellas, lo que reconoce `linearEdit`; un grafo que recibe muchas ediciones se
++ descongela en una `Topology` y se edita en su sitio:
+
+% 2 1 0 13a9c8758fd4fef71d126a8bf74b551c
+
+% 0 1 0 13e6cf752a9e8e610bd444681403f038
+
+% 1 1 0 0dac80ed71c459271715b3ee442a3da9

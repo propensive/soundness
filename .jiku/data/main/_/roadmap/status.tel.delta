@@ -1,17 +1,5 @@
 jiku 2 release
 
-@ 0 2 0 12a3457701b2268418cfb0860c56437b
-+   baseline  19 files use sorted stdlib collections (2026-12-15, when the criterion gave TrieMap to core-9; with it, 22 on 2026-12-15, 32 on 2026-12-06, 31 on 2026-10-21, 32 on 2026-09-25, 16 on 2026-08-01)
-+   criterion  git grep -lE 'TreeMap|TreeSet|SortedMap|SortedSet' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
-
-@ 0 2 0 10f117351dc39e0c1ffcc9f738dc61ed
-+   needs core-7
-+   needs core-8
-+   needs core-9
-+   needs core-10
-+   baseline  193 files import scala.collection, and 51 name a java.util collection (2026-12-15, when the Java collections joined the criterion; of scala.collection alone, 232 and 116 mutable on 2026-12-06; 239 and 115 on 2026-10-21; 228 and 106 on 2026-09-25; 219 and 170 on 2026-08-01)
-+   criterion  outside lib/proscenium, no file imports scala.collection or names a java.util collection except at a boundary: python3 etc/check-escape-count.py --totals reports collectionImport as the count of boundary files, each tagged with the foreign API it serves
-
 @ 3 0 0 1af7dfe14089e48b0ef5b16e39d88bd9
 +   id core-7
 +   track core
@@ -46,3 +34,5 @@ jiku 2 release
 +   criterion  every proscenium collection has a benchmark of each operation its users rely on against the stdlib or Java collection it replaces, recorded with each commit, and none is slower beyond the noise of the run
 +
 + item
+
+@ 0 33 0 04f655f0cf9a2a5700f9b3f323b24115

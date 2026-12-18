@@ -1,0 +1,86 @@
+jiku 2 language
+
+@ 0 5 0 058c0e6cfdebdefd0b6803473981afd3
++ Dlatego biblioteki standardowe trzyma się za jedną granicą. Jedna biblioteka dostarcza struktury
++ danych z totalnymi API, sprawia, że mutacja tablicy jest czymś, co sprawdza kompilator, i
++ wprowadza tę wyselekcjonowaną powierzchnię do zasięgu wszędzie, w miejsce zwykłych domyślnych.
++ Każda inna biblioteka jest pisana względem niej. Nurt jest ukończony, gdy biblioteki standardowe
++ są niewidoczne wszędzie indziej: w sygnaturach, w śladach stosu i w wypisywanych wartościach.
+
+@ 0 1 0 045df122d10e74481bd1ec326d652aa2
++ ## Własne kolekcje platformy
+
+@ 0 6 0 03eb8a22875073670c81387e39761d42
++ Soundness nie polega na żadnej kolekcji z bibliotek standardowych Javy czy Scali, z wyjątkiem
++ granicy. Granica to miejsce, w którym wartość jest przekazywana kodowi, do którego Soundness nie
++ należy, lub od niego odbierana: API JDK albo kompilatora, biblioteka zewnętrzna, rywal w
++ benchmarku. Kolekcja przechodzi tam przez jeden most, który można odnaleźć po nazwie, i nigdzie
++ indziej biblioteka nie trzyma, nie buduje ani nie zwraca kolekcji standardowej, ani w swoich
++ sygnaturach, ani w swojej pamięci roboczej.
+
+@ 0 1 0 09cd0aada03c929e1541c3a0ffa87810
++ Wynikają z tego trzy warunki, a każdy z nich jest zobowiązaniem tego nurtu.
+
+@ 0 16 0 19aaacf261e5bd9417ee25052b4b1a05
++ - **Każde użycie jest pokryte.** Biblioteka, która potrzebuje struktury, której platformie brak,
++   nie ma czego użyć poza standardową, więc platforma dostarcza każdy rodzaj, którego potrzebują
++   jej biblioteki: listy wiązane i leniwe, sekwencje indeksowane, rozszerzalne bufory, mapy i
++   zbiory haszowane, uporządkowane według wstawiania lub posortowane, kolejki oraz
++   wyspecjalizowane tablice, które leżą pod nimi.
++ - **Nic nie traci się na szybkości.** Własna kolekcja platformy jest co najmniej tak szybka jak
++   kolekcja standardowa, którą zastępuje, w każdej operacji, na której polega biblioteka, a
++   benchmark względem tej kolekcji to pokazuje. Struktura, która jest wolniejsza, nie jest
++   ukończona i niczego nie zastępuje, dopóki taka pozostaje.
++ - **Najwyższy standard bezpieczeństwa, przede wszystkim w kodzie współbieżnym.** Kolekcja
++   niemutowalna jest czystą wartością, którą może czytać dowolna liczba wątków. Mutowalna jest
++   trzymana na wyłączność, a kompilator to sprawdza: wypełnia ją jeden właściciel, przekazuje się
++   ją w całości albo zamraża, bez kopiowania, do jej niemutowalnej postaci. Kolekcja, do której
++   pisze kilka wątków, nie jest inną kolekcją. Jest tą samą kolekcją na wyłączność, wewnątrz
++   komórki, która pożycza ją jednemu wątkowi naraz, a sprawdzanie przechwytywania nie pozwala jej
++   opuścić bloku, któremu ją pożyczono. Platforma nie potrzebuje więc współbieżnego wariantu każdej
++   struktury, a żadnej bibliotece nie można przekazać mutowalnej kolekcji, do której inny wątek
++   wciąż pisze.
+
+@ 0 2 0 12c4fc7e29f3518603445cd4a15607a5
++ Granica istnieje i każda biblioteka kompiluje się względem niej. Warstwę metod przekazujących,
++ które pozwalały staremu kodowi kompilować się podczas przenosin, opróżniono i usunięto.
+
+@ 0 7 0 1dd4d9f77239c60e16e4b46574c38297
++ Lista wiązana, lista leniwa, mapa, zbiór i mapa uporządkowana według wstawiania są własnymi
++ strukturami platformy, podobnie jak mutowalna mapa, zbiór i mapa uporządkowana, z których
++ zamraża się każdą z trzech ostatnich. Mapa tworzona w jednym kroku jest płaską tablicą, z
++ nieopakowanymi postaciami dla kluczy i wartości typów prostych, a mapę, której klucze znane są
++ z góry, czyta się przez doskonały hasz. Mutowalną mapę lub zbiór można współdzielić między
++ wątkami w komórce, która pożycza je pod blokadą. Sekwencja indeksowana jest ostatnią z kolekcji
++ platformy, która pod spodem jest kolekcją standardową.
+
+@ 0 5 0 17181bfaa265042e12f180b0715d9b8a
++ Wewnątrz bibliotek kolekcje standardowe są wciąż powszechne jako pamięć robocza. Około dwustu
++ plików źródłowych bezpośrednio importuje kolekcję Scali, około stu pięćdziesięciu używa
++ rozszerzalnego bufora z bibliotek Scali lub Javy, mniej więcej pięćdziesiąt wymienia kolekcję
++ Javy, a prawie czterdzieści kolekcję współbieżną. Pętle odliczające całkowitoliczbowy indeks są
++ wciąż powszechne w najniższych warstwach, gdzie szybkość ma największe znaczenie.
+
+@ 0 7 0 10a20a620f833e270f097001b60d0f2f
++ Najpierw idą brakujące struktury, bo każda nowa biblioteka, która potrzebuje którejś z nich,
++ powiększa dług. Sekwencja indeksowana staje się własnym wektorem platformy typu relaxed-radix
++ (`core-7`). Ma on postać mutowalną, trzymaną na wyłączność, która dopisuje i aktualizuje w
++ miejscu i jest zamrażana do niemutowalnej sekwencji w czasie stałym; ta postać jest
++ rozszerzalnym buforem i zastępuje bufory standardowe, które stanowią najliczniejsze z
++ pozostałych użyć. Potem przychodzą posortowana mapa i zbiór (`core-1`), a następnie kolejka,
++ kolejka dwustronna, zbiór bitów oraz tablice kluczowane tożsamością lub trzymane słabo (`core-8`).
+
+@ 0 5 0 011e58c64f337a8208e9d7ba5cf83b13
++ Następny jest kod współbieżny (`core-9`). Komórka, która pożycza mutowalną mapę lub zbiór
++ jednemu wątkowi naraz, staje się jedną komórką dla dowolnej kolekcji na wyłączność, a kanał
++ przenosi wartości między zadaniami tam, gdzie dziś robi to kolejka blokująca. Dzięki nim
++ współbieżne kolekcje bibliotek standardowych nie mają już nic do zrobienia, a własną tablicę
++ bez blokad platforma pisze tylko tam, gdzie benchmark pokazuje, że ograniczeniem jest blokada.
+
+@ 0 5 0 147d4922b959d3130cca10d5c37eb678
++ Każde zastąpienie jest mierzone w chwili, gdy się go dokonuje (`core-10`): każda kolekcja ma
++ benchmark względem kolekcji standardowej, którą zastępuje, zachowywany przy każdym commicie, i
++ żadna nie jest wolniejsza. Gdy struktury będą już na miejscu i zmierzone, pozostałe użycia
++ zostaną usunięte (`core-3`), aż kolekcja standardowa pojawia się tylko na granicy. Odpowiedzią
++ na kolekcje mutowalne jest bezpieczna mutowalność, sprawdzana przez kompilator, a nie odwrót do
++ niemutowalnych struktur za wszelką cenę.

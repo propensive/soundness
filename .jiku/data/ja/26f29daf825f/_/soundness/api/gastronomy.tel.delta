@@ -1,0 +1,76 @@
+jiku 2 language
+
+@ 0 8 0 06df1ac10a1ff9001204cb1e54e3e00d
++     ダイジェストのほかに、このライブラリは共有の**暗号の許可の語彙**を持つ。
++     `Concession`、`Permit`、`Permit.Processing`、そして `cryptoPermits` パッケージであり、enigmatic（暗号方式、HMAC、署名）と telekinesis（TLS）もこれでゲートする。
++     そのため `cryptoPermits.permitDisallowedCrypto` のような一つの import が、弱いハッシュにも弱い暗号方式にも等しく効く。
++     さらに、enigmatic の署名用の暗号方式が実装する `Signing` インターフェース、enigmatic の `hmac[Sha2[256]](key)` が使う JCE 名である `Hash#hmacName`、64 ビット値の上の Feistel ネットワークである `Feistel` を持つ。
++     また `multihash` コンポーネントには、multiformats 仕様の自己記述的な `Multihash` エンベロープと、各アルゴリズムを登録済みのコードに対応させる `Multicodec` がある。
+
+@ 0 6 0 0480b49332d729a70895b63b291546a6
++       `Permit[concession]` は、NIST SP 800-131A が非推奨または禁止として挙げるものを使う前に、`digest`、`checksum`、enigmatic の `hmac`、`encrypt`、`sign`、そして telekinesis の TLS 構成が要求するケイパビリティである。
++       `digest[Md5]` には `Permit[Concession.Md5]` が、`digest[Crc32]` には `Permit[Concession.NonCryptographic]` が必要である。
++       これは消去されるので、実行時のコストはない。
++       コンパイル時のゲートである。
++       `Permit` は `Permit.Processing` でもあるので、検証と復号も扱う。
+
+% 0 1 0 018590edee33b75406df6b5390ad9fc1
+
+@ 0 8 0 16b4ca942ad8d3270e29d230f402e46e
++   entry .Processing   すでに保護されたデータを弱いアルゴリズムで*処理*してよいという消去された証拠
++     detail
++         NIST SP 800-131A は、保護を*適用*すること（暗号化、署名、ハッシュ化）と、すでに保護されたデータを*処理*すること（復号、検証）とを区別し、後者をより長く許している。
++         これが「レガシー利用」である。
++         `Permit.Processing[concession]` は処理だけを許し、`Permit` はそれを継承して両方を許す。
++         `cryptoPermits.permitLegacyCrypto` は純粋に処理だけの唯一の許可であり、Triple-DES と DSA のために enigmatic の `decrypt` と `verify` が使う。
++         gastronomy 自身の操作はすべて保護を適用するものなので、完全な `Permit` が必要である。
+
+@ 0 6 0 13e6f9fc1b19077b1b855a0a6b44e0d0
++         許可がないと、コンパイルエラーは _this operation uses an algorithm whose status is "legacy use" or worse; import a permit (e.g. `cryptoPermits.permitLegacyCrypto` to process existing data, or `cryptoPermits.permitDisallowedCrypto`) to allow it_ となる。
++     refer gastronomy.Permit
++     refer gastronomy.cryptoPermits
++     entry .acceptable   `Permit.Processing[Concession.Acceptable]`。常にスコープ内にある
+
+@ 0 6 0 07cc46e3af292f84074db29eed6044cd
++       譲歩とは、プログラムが許可を import することで受け入れる特定の一つのことを名指しするものである。
++       破られたハッシュ、弱い暗号方式、短い鍵、認証のないモード、寛容な TLS 設定などである。
++       マーカーはメンバーのないシールされたトレイトであり、`Permit` と `Permit.Processing` の型引数としてだけ使われる。
++       これらはすべて最下層の暗号ライブラリであるここにあるので、gastronomy のハッシュ、enigmatic の暗号方式、telekinesis の TLS が一つの語彙と一揃いの `cryptoPermits` の import を共有する。
++       `HashWeakness` は各ハッシュアルゴリズムをその譲歩に対応させる。
+
+@ 0 7 0 0c9824880dfc588916b7452104ef43f7
++       各 given は細かな `Permit`（または `Permit.Processing`）の消去された交差型である。
++       NIST SP 800-131A のアルゴリズムの状態（*非推奨*、*レガシー利用*、*禁止*）か年にちなんで名付けられ、ここでのハッシュにも、enigmatic と telekinesis の暗号方式と TLS 設定にも等しく効く。
++       水準は包含によって入れ子になっている。
++       `permitDisallowedCrypto` はすべてのアルゴリズムの許可を含み、各 `permitCryptoThrough<year>` はそれより前の年のものを含む。
++       譲歩が見えるままになるよう、プログラムが必要とするものを認める最も狭いものを import する。
+
+@ 0 34 0 1c07e8cad0f4c6481a0aea5cf1c43329
++   entry .permitNonCryptographicHashes   CRC-32、CRC-64、Adler-32、MurmurHash3 によるダイジェスト
++       `Permit[Concession.NonCryptographic]`：脅威モデルに敵対者がいないこと（破損の検出、ハッシュテーブル、ブルームフィルター）を表明する。
++       これは破られたハッシュとは別の譲歩なので、`permitDisallowedCrypto` には含まれない。
++   entry .permitDeprecatedCrypto   SHA-1 と Triple-DES：使えるが移行期のもの
++       `Permit[Concession.TripleDes] & Permit[Concession.Sha1]`：NIST の「非推奨」の状態である。
++       Git のオブジェクト名のように、今も SHA-1 を計算しなければならないプログラムのための import である。
++   entry .permitDisallowedCrypto   MD5 と SHA-1 を含む、破られたか承認されていないすべてのアルゴリズム、鍵長、モード
++       `Des`、`Rc2`、`Blowfish`、`TripleDes`、`Dsa`、`SmallRsa`、`Ecb`、`Unauthenticated`、`Md5`、`Sha1` の `Permit`：NIST の「禁止」の状態であり、それより弱いすべてのアルゴリズムの許可を包含する。
++       `NonCryptographic` や TLS の許可は含まない。
++   entry .permitLegacyCrypto   Triple-DES や DSA ですでに保護されたデータの処理：復号と検証のみ
++       `Permit.Processing[Concession.TripleDes] & Permit.Processing[Concession.Dsa]`：NIST の「レガシー利用」である。
++       これは `Permit` ではないので、新たな暗号化も署名も、gastronomy のダイジェストも許さない。
++   entry .permitUnauthenticatedCrypto   認証のない（AEAD でない）任意のブロック暗号モード。enigmatic のため
++       `Permit[Concession.Unauthenticated]`：AEAD のもの以外のすべてのブロック暗号モードであり、enigmatic がゲートする。
++   entry .permitLegacyTls   TLS 1.0 と 1.1、小さな一時的 DH と CBC スイート。telekinesis のため
++       `Tls10`、`Tls11`、`SmallDh`、`CbcCipher` の `Permit` である。
++       JDK でこれらを再び有効にするとプロセス全体に及ぶ。
++   entry .permitUntrustedCertificates   期限切れや自己署名の相手の証明書、ホスト名の不一致。telekinesis のため
++       `ExpiredCertificate`、`SelfSignedCertificate`、`UnverifiedHostname` の `Permit` である。
++   entry .permitUncheckedRevocation   証明書の失効を検査せずに接続する。telekinesis のため
++       `Permit[Concession.UncheckedRevocation]` である。
++   entry .permitCryptoThrough2014   NIST が 2014 年までに禁止したすべてのアルゴリズム：DES、MD5、RC2、Blowfish、小さな RSA
++       `Des`、`Md5`、`Rc2`、`Blowfish`、`SmallRsa` の `Permit`：名前付きの水準に代わる、年に基づく選択肢である。
++       MD5 は認めるが、SHA-1 や Triple-DES は認めない。
++   entry .permitCryptoThrough2024   2014 に加えて Triple-DES と DSA
++       2023 年より後に禁止され、FIPS 186-5 で削除された `Permit[Concession.TripleDes]` と `Permit[Concession.Dsa]` を加える。
++   entry .permitCryptoThrough2030   2024 に加えて SHA-1：NIST が計画している段階的廃止
++       `Permit[Concession.Sha1]` を加えるので、非暗号学的なもの以外のすべてのハッシュアルゴリズムを認める。

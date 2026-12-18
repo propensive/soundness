@@ -1,0 +1,87 @@
+jiku 2 language
+
+@ 0 8 0 06df1ac10a1ff9001204cb1e54e3e00d
++     Помимо дайджестов, библиотека содержит общий **словарь криптографических разрешений** —
++     `Concession`, `Permit`, `Permit.Processing` и пакет `cryptoPermits`, — которым пользуются
++     также enigmatic (шифры, HMAC, подписи) и telekinesis (TLS), так что один импорт, например
++     `cryptoPermits.permitDisallowedCrypto`, охватывает и слабые хеши, и слабые шифры; интерфейс
++     `Signing`, который реализуют подписывающие шифры enigmatic; `Hash#hmacName` — имя JCE,
++     используемое в `hmac[Sha2[256]](key)` из enigmatic; `Feistel` — сеть Фейстеля над 64-битными
++     значениями; а также, в компоненте `multihash`, самоописывающую обёртку `Multihash` из
++     спецификации multiformats с `Multicodec`, сопоставляющим каждому алгоритму его
++     зарегистрированный код.
+
+@ 0 6 0 0480b49332d729a70895b63b291546a6
++       `Permit[concession]` — это возможность, которую `digest`, `checksum`, `hmac`, `encrypt` и
++       `sign` из enigmatic и конфигурация TLS из telekinesis требуют, прежде чем использовать то,
++       что NIST SP 800-131A относит к устаревшему или запрещённому: `digest[Md5]` требует
++       `Permit[Concession.Md5]`, `digest[Crc32]` — `Permit[Concession.NonCryptographic]`. Оно
++       стирается, поэтому ничего не стоит во время выполнения: это проверка времени компиляции.
++       `Permit` является также `Permit.Processing`, поэтому оно охватывает и проверку, и
++       расшифровку.
+
+% 0 1 0 018590edee33b75406df6b5390ad9fc1
+
+@ 0 8 0 16b4ca942ad8d3270e29d230f402e46e
++   entry .Processing   стираемое свидетельство того, что уже защищённые данные можно *обработать* слабым алгоритмом
++     detail
++         NIST SP 800-131A отличает *применение* защиты (шифрование, подпись, хеширование) от
++         *обработки* уже защищённых данных (расшифровка, проверка) и допускает последнее дольше:
++         «унаследованное использование». `Permit.Processing[concession]` даёт право только на
++         обработку; `Permit` расширяет его и даёт право на то и другое.
++         `cryptoPermits.permitLegacyCrypto` — единственное разрешение только на обработку, для
++         Triple-DES и DSA, используемое `decrypt` и `verify` из enigmatic; все операции самой
++         gastronomy применяют защиту и требуют полного `Permit`.
+
+@ 0 6 0 13e6f9fc1b19077b1b855a0a6b44e0d0
++         Без него ошибка компиляции гласит: _this operation uses an algorithm whose status is
++         "legacy use" or worse; import a permit (e.g. `cryptoPermits.permitLegacyCrypto` to
++         process existing data, or `cryptoPermits.permitDisallowedCrypto`) to allow it_.
++     refer gastronomy.Permit
++     refer gastronomy.cryptoPermits
++     entry .acceptable   `Permit.Processing[Concession.Acceptable]`, всегда в области видимости
+
+@ 0 6 0 07cc46e3af292f84074db29eed6044cd
++       Уступка называет одну конкретную вещь, которую программа принимает, импортируя
++       разрешение: взломанный хеш, слабый шифр, короткий ключ, режим без аутентификации или
++       нестрогую настройку TLS. Маркеры — это запечатанные трейты без членов, используемые только
++       как аргумент типа `Permit` и `Permit.Processing`; все они находятся здесь, в самой нижней
++       криптографической библиотеке, так что хеши gastronomy, шифры enigmatic и TLS из
++       telekinesis разделяют один словарь и один набор импортов из `cryptoPermits`.
++       `HashWeakness` сопоставляет каждому алгоритму хеширования его уступку.
+
+@ 0 7 0 0c9824880dfc588916b7452104ef43f7
++       Каждый given — это стираемое пересечение мелких `Permit` (или `Permit.Processing`),
++       названное по статусам алгоритмов в NIST SP 800-131A — *deprecated*, *legacy use*,
++       *disallowed* — или по году и охватывающее как хеши здесь, так и шифры и настройки TLS в
++       enigmatic и telekinesis. Уровни вложены по включению: `permitDisallowedCrypto` содержит
++       все разрешения на алгоритмы, а каждое `permitCryptoThrough<year>` содержит разрешения
++       более ранних лет. Импортируйте самое узкое разрешение, которое допускает то, что нужно
++       программе, чтобы уступка оставалась на виду:
+
+@ 0 24 0 0062864eae2105f90ac335b644aa4752
++   entry .permitNonCryptographicHashes   дайджест через CRC-32, CRC-64, Adler-32 или MurmurHash3
++       `Permit[Concession.NonCryptographic]`: утверждает, что в модели угроз нет злоумышленника, —
++       обнаружение повреждений, хеш-таблицы, фильтры Блума, — а это уступка иного рода, чем
++       взломанный хеш, поэтому она не входит в `permitDisallowedCrypto`.
++   entry .permitDeprecatedCrypto   SHA-1 и Triple-DES: пригодны, но переходны
++       `Permit[Concession.TripleDes] & Permit[Concession.Sha1]`: статус NIST «deprecated».
++       Импорт для программы, которая всё ещё должна вычислять SHA-1, например для имён объектов
++       Git.
++   entry .permitDisallowedCrypto   все взломанные или неодобренные алгоритмы, длины ключей и режимы, включая MD5 и SHA-1
++       `Permit` для `Des`, `Rc2`, `Blowfish`, `TripleDes`, `Dsa`, `SmallRsa`, `Ecb`,
++       `Unauthenticated`, `Md5` и `Sha1`: статус NIST «disallowed», который охватывает все
++       более слабые разрешения на алгоритмы. Он не включает `NonCryptographic` и разрешения TLS.
++   entry .permitLegacyCrypto   обработка данных, уже защищённых Triple-DES или DSA: только расшифровка и проверка
++       `Permit.Processing[Concession.TripleDes] & Permit.Processing[Concession.Dsa]`: статус NIST
++       «legacy use». Это не `Permit`, поэтому оно не допускает ни нового шифрования или подписи,
++       ни дайджеста gastronomy.
++   entry .permitUnauthenticatedCrypto   любой режим блочного шифра без аутентификации (не AEAD), для enigmatic
++       `Permit[Concession.Unauthenticated]`: все режимы блочного шифра, кроме AEAD, на которые
++       enigmatic ставит проверку.
++   entry .permitLegacyTls   TLS 1.0 и 1.1, малый эфемерный DH и наборы CBC, для telekinesis
++       `Permit` для `Tls10`, `Tls11`, `SmallDh` и `CbcCipher`. Их повторное включение в JDK
++       действует на весь процесс.
++   entry .permitUntrustedCertificates   просроченные или самоподписанные сертификаты партнёра и несовпадения имени хоста, для telekinesis
++       `Permit` для `ExpiredCertificate`, `SelfSignedCertificate` и `UnverifiedHostname`.
++   entry .permitUncheckedRevocation   подключение без проверки отзыва сертификата, для telekinesis

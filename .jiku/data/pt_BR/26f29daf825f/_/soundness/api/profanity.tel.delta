@@ -1,0 +1,98 @@
+jiku 2 language
+
+@ 0 5 0 020a1efa17fb6eae00cace5b4eedf35a
++     Sobre o stream de eventos ficam dois widgets, cada um uma máquina de estados pura (entra um
++     evento, sai um novo estado) conduzida por uma `Interaction` que o renderiza: `LineEditor`
++     para uma linha de texto, ou várias, e `SelectMenu` para uma escolha entre opções. Ambos
++     desenham por meio de um `Board`, de modo que o mesmo widget é renderizado inline no cursor
++     (`Board.Inline`), no terminal inteiro (`Board.Terminal`) ou dentro de um painel de um layout
++     maior.
+
+@ 0 6 0 1fe36ff5e6462db50270b2fed547d63b
++   entry .apply   um console sobre os streams padrão dados, que não recebe sinais
++   entry #stdio   os streams padrão do console
++   entry #trap   registra um handler para os sinais que o console recebe
++       Uma `PartialFunction[Signal, Signal.Response]`. Um `Terminal` registra um para `WINCH` e
++       `CONT`, para acompanhar redimensionamentos, e transforma todo outro sinal em um evento. O
++       console criado por `Console(stdio)` descarta o handler.
+
+@ 0 5 0 0cd6b41acf6b72f216fe5035951c7b7b
++       Todo renderizador desenha por meio de um `Board`, posicionando-se apenas com `#move` e
++       nunca imprimindo códigos de escape, de modo que o mesmo código de widget desenha inline no
++       cursor (`Board.Inline`), no terminal inteiro (`Board.Terminal`) ou em uma região recortada de
++       um layout maior. As coordenadas são locais à superfície, `Ordinal`s a partir de zero, a
++       coluna antes da linha.
+
+@ 0 3 0 1c6c50531654e1db0cc38a800ceece53
++       Com um `Terminal` no contexto, `.inlineBoard`, no objeto companheiro, fornece um
++       `Board.Inline` sobre ele; um painel fornece o seu próprio board em um escopo mais próximo,
++       que tem precedência, e é assim que um `LineEditor` pedido dentro de um painel desenha
++       dentro dele.
+
+% 0 2 0 1fd5b96090916d12150998aa0323f9b9
+
+@ 0 14 0 000906e46bb331631cedb80750f5bd93
++   entry .inlineBoard   com um `Terminal` no contexto, um `Board.Inline` no seu cursor
++       No escopo implícito, de modo que um widget pedido em um bloco `interactive` desenha no
++       lugar, no prompt, sem nada importado.
++   entry #width   a largura da superfície em células
++   entry #height   a altura da superfície em células
++   entry #move   move o cursor para uma célula, pela coluna e depois pela linha
++   entry #put   escreve texto, ou texto `Teletype` estilizado, no cursor, avançando-o
++   entry #clear   apaga a superfície inteira
++   entry #clearLine   apaga a linha atual a partir do cursor
++   entry #cursor   mostra ou esconde o cursor de hardware
++   entry #showCaret   deixa o cursor visível em uma célula, depois que um quadro é desenhado
++       Uma superfície com buffer pode mover o cursor enquanto escreve um quadro, de modo que um
++       widget que mostra um caret o posiciona depois de `#flush`.
++   entry #flush   confirma um quadro; não faz nada em uma superfície sem buffer
+
+@ 0 8 0 0f6c9ea6b935e08a0da994e76119f356
++   entry .Inline   um `Board` no cursor do terminal, desenhado com movimento relativo para que fique no prompt
++     detail
++         Um `Board.Inline` desenha um widget no lugar, onde o cursor estava quando ele começou: a
++         linha 0 é essa linha e a coluna 0 a sua borda esquerda, e cada `#move` se torna um movimento
++         vertical relativo e uma coluna absoluta, de modo que o widget é redesenhado sobre si mesmo,
++         e não no topo da tela, e o scrollback acima dele fica intocado. Ele acompanha o seu próprio
++         cursor, contando uma quebra de linha ou uma quebra em `#width` como um movimento para a
++         próxima linha. `put` de um `Teletype` escreve o seu texto simples.
+
+@ 0 6 0 116cef7515aa531a1266a98e67bb8c77
++         Com um `Terminal` no contexto, `Board.inlineBoard` fornece um sobre ele, de modo que este é
++         o board que `LineEditor` e `SelectMenu` usam em um bloco `interactive`.
++     refer profanity.Board
++     entry .apply   um board inline sobre um terminal, na sua largura e altura conhecidas
++     entry #width   a largura em que o texto quebra
++     entry #height   a altura com que o board foi criado
+
+@ 0 6 0 0f41f264c7b1c50e1e259fdc6453711d
++   entry .Terminal   um `Board` sobre o terminal inteiro, com posicionamento absoluto e o tamanho atual
++     detail
++         Todo `#move` é uma posição absoluta do cursor, de modo que o board é a tela inteira, como
++         quer uma interface de tela cheia na tela alternativa. Ele não mantém um cursor próprio,
++         deixando o terminal avançá-lo à medida que o texto é escrito, e lê o seu tamanho quando
++         perguntado, de modo que acompanha um redimensionamento.
+
+% 0 4 0 196581284c3bedb81465f6d8b031b50b
+
+% 0 6 0 1d3f4841a4e0f3b7085a15a4450bf5d9
+
+@ 0 8 0 1d6f68b65e59f7f5019fb6e300ec8bd5
++         O board captura o seu terminal apenas para ler o seu tamanho, de modo que o seu conjunto de
++         capturas é `{terminal.rd, caps.any}`: os thunks de tamanho dados ao construtor só podem
++         ler.
++     refer profanity.Board
++     entry .apply   um board sobre um terminal, com tamanho atual, ou um de tamanho fixo sobre o `Stdio` no escopo
++         `Board.Terminal(terminal)` lê `Terminal#knownColumns` e `Terminal#knownRows` cada vez que
++         seu tamanho é perguntado, e escreve pelo `Stdio` do terminal. `Board.Terminal(width, height)`
++         tem um tamanho fixo e escreve pelo `Stdio` no contexto.
+
+% 0 3 0 0f4f15a0d794e40a07e1775eb2024a07
+
+% 0 1 0 0df4cad254e8a0bb1db2e546b846f583
+
+@ 0 4 0 0d042296ce27d8ac0cf56e6fdb6d1180
++   entry .Response   como um handler de sinais responde: `Accept`, `Reject` ou `Defer`
++       `Accept` diz que o handler tratou o sinal; `Reject`, que não tratou, de modo que se aplica a
++       ação padrão do sinal (um lançador que não despacha para nenhum handler responde `Reject`);
++       `Defer`, que ele será tratado mais tarde.

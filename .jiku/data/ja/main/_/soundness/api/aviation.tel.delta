@@ -155,7 +155,7 @@ jiku 2 language
 
 % 0 1 0 11a1a744f8710327170dbacada1e5c90
 
-@ 0 6 0 05a7be437e89e58c1e84ca82ba572293
+@ 2 6 0 0cce8d816f13e8ad1f26c973cae98c77
 +   entry .Frequency   `Rrule` のケイデンス：`Secondly` から `Yearly` まで
 +       RFC 5545 の `FREQ` であり、`Secondly`、`Minutely`、`Hourly`、`Daily`、`Weekly`、`Monthly`、`Yearly` のいずれかで、規則の `interval` がこれを何倍かするので、`interval = 2` の `Rrule.Frequency.Weekly` は隔週である。
 +       `Date` の上の規則は `Daily` 以上を使う。一日未満の頻度は `Timestamp` の上の規則に適用され、そこでは `byHour` と `byMinute` が一日の中で展開される。

@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 9 0 044fa9e45fa31de21cb26560869a5b32
++ entry .Populated   集合非空的证明，以类型表示
++     `Populated` 即 `proscenium.Populated`——结构化细化
++     `Any { type Occupied = true }`——在此以早期代码所用的名称重新声明，
++     随 `concordance` 库提供。类型为 `List[Int] & Populated` 的值已知含有元素，
++     因此 `head`、`last`、`lead`、`tail` 和 `reduce` 在它上面都是全函数。
++     这一证明由集合伴生对象的非空字面量构造器（`List(1, 2, 3)`
++     带有它；`List()` 和 `List(xs*)` 则没有）、由 `occupied`，
++     以及由返回已知非空内容的 API（如 `Text#cut`）生成。由于它是结构化的，
++     擦除后什么也不剩：`Text & Populated` 在运行时仍是 `String`。
+
+@ 0 12 0 041d59261c2f78281c34399b80fa2c72
++ entry .sort   按元素自身的顺序排列的元素，依据元素类型的 `Comparable` 和作用域中的算法
++     `xs.sort` 对 `Reshapable.Stable` 接收者——`List`、`Sequence`、`Chain`、冻结数组；`Map` 将其键值对排序为一个 `Ledger`——进行排序，依据元素类型的 `Comparable`（数值类型都有；`Text` 需要一种排序规则，例如 `collations.codepointCollation` 配合 `collationComparable`），以及作用域中的 `SortAlgorithm` given，该 given 从 `sortingAlgorithms` 中按名称选择。
++     `Set` 没有稳定实例，因此无法排序：这是一种诚实的拒绝，而不是悄悄丢弃顺序。
++     第二个重载 `array.sort()` 就地对可变的 `Array^` 排序，不返回任何东西。
++     基本类型的数组若按其标准顺序排序，则无论作用域中是哪种算法，都由 JDK 针对该基本类型的排序完成，不进行装箱。
++     若文件已为接收者的 `Countable` 实例打开门控（`List` 为 `linearSize`），则按该实例确定临时数组的大小，否则从迭代器逐步扩充。

@@ -1,0 +1,96 @@
+jiku 2 release
+
+@ 0 4 0 1b57dc92f3b3333b1cdd4ef534b1cf27
++     The library is one platform-neutral source set, `yossarian.core`. `Pty` and `Screen` are
++     exported to the `soundness` umbrella, and a cell's style is `Pty.Style`. `Screen` and the
++     style are declared in `yossarian.internal`, where the style is an opaque type over a
++     `Long`. The same `Screen` buffer, with a different cell style, backs ultimatum's text user
++     interfaces.
+
+@ 0 1 0 0ae3217db960d1780e0752ad98e566cf
++ refer yossarian.Pty.Style
+
+@ 1 1 0 1cbcc75204aea3111bc4f36b96485776
++   refer yossarian.Pty.Style
+
+@ 0 1 0 14ef4206a9a192be068f7f06a87f7de8
++   entry #buffer   the screen: a `Screen[Pty.Style]` of graphemes, styles and hyperlinks, cell by cell
+
+@ 2 0 0 034cd5ea039155d00ae9330a6d6a5d05
++   entry .Style   a cell's appearance: eight attribute flags, two colors, and whether each color is the default
++     detail
++         `Pty.Style` is an opaque type over a `Long`, declared in `yossarian.internal` and
++         exported here, read with extension methods: `bold`, `faint`, `italic`, `underline`, `blink`,
++         `reverse`, `conceal` and `strike` are the flags, `foreground` and `background` the
++         colors as `Chroma`s, and `defaultForeground` and `defaultBackground` say whether each
++         color is the terminal's own default rather than one the output chose.
++
++         The distinction matters to a renderer. A fresh cell, and one written after `SGR 0`,
++         `SGR 39` or `SGR 49`, has the default colors: the `Chroma` is only what this emulator
++         shows for them (white on black), and a renderer drawing the screen in its own theme may
++         use its own. Any color the output sets explicitly clears the flag, even one equal to
++         the default chroma.
++
++         ```scala fuel
++         frame
++           label A fresh cell: both colours are the defaults
++           code
++               import soundness.*
++               import strategies.throwUnsafely
++
++               val esc = 0x1b.toChar
++               val style = Pty(10, 1).consume(t"A").buffer.style(Prim, Prim)
++               (style.defaultForeground, style.defaultBackground)   // (true, true)
++         frame
++           label SGR 31 sets a red foreground: only the background is still the default
++           code
++               import soundness.*
++               import strategies.throwUnsafely
++
++               val esc = 0x1b.toChar
++               val style = Pty(10, 1).consume(t"$esc[31mA").buffer.style(Prim, Prim)
++               (style.defaultForeground, style.defaultBackground)   // (false, true)
++               style.foreground                                     // Chroma(222, 56, 43)
++         frame
++           label SGR 39 restores the default foreground
++           code
++               import soundness.*
++               import strategies.throwUnsafely
++
++               val esc = 0x1b.toChar
++               val style = Pty(10, 1).consume(t"$esc[31m$esc[39mA").buffer.style(Prim, Prim)
++               (style.defaultForeground, style.defaultBackground)   // (true, true)
++         ##
++         ```
++
++         `SGR 30`–`37` and `40`–`47` choose from the sixteen-color palette, `90`–`97` and
++         `100`–`107` its bright half, `38;5;n` and `48;5;n` the 256-color palette (the sixteen,
++         a 6×6×6 cube and a 24-step gray ramp), and `38;2;r;g;b` and `48;2;r;g;b` any 24-bit
++         color. A style change affects the cells written afterwards, not those already on the
++         screen, as on a terminal.
++
++         A style inspects compactly as its flags (each name prefixed with `!` when off) and its two
++         colors, as `[Bo !F !I … DF DB … …]`.
++     refer yossarian.Pty
++     refer yossarian.Screen
++
+
+@ 0 1 0 1a79c5d3f8f4d3770c817f11a746b3c1
++       A `Screen[styling]` is the buffer behind a `Pty` (as `Screen[Pty.Style]`) and behind
+
+@ 1 1 0 028a6347af47f6b50726212a5e10673f
++   refer yossarian.Pty.Style
+
+@ 0 57 0 17d33e585327987619a2c1d0e4ad7ff0
+
+@ 0 4 0 04358a69dc939fee09b0771df7921cda
++       Not for direct use as a prefix: `Screen` is exported from here to the `yossarian`
++       package and `Style` to `Pty`'s companion, and the style extensions (`bold`, `foreground`,
++       …) apply to any `Pty.Style` without an import.
++   entry .Style   a cell's appearance, as an opaque `Long`; see `yossarian.Pty.Style`
+
+@ 0 2 0 18fefd24f6a16468086e9fd8688c8445
++         The opaque type `Style = Long`. Its page under `Pty` has the full account; its members, which encode and decode the bits, are here.
+
+@ 0 1 0 0c3764c3d1623b951b1e273aa10510a6
++         type. `Screen(width, height)` is the terminal emulator's screen, a `Screen[Pty.Style]`

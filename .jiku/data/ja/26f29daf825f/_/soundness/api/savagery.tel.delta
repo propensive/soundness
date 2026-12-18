@@ -1,0 +1,75 @@
+jiku 2 language
+
+% 0 1 0 1dd593a934dc98bb1a942a59a3f76b7c
+
+@ 0 7 0 19348d214a9ab58b183e0739500bd495
++     図形は `Svg.Rectangle`、`Svg.Ellipse`（およびそれを作る `Svg.Circle`）、`Svg.Outline`、`Svg.Polyline`、`Svg.Lettering`、`Svg.Group` であり、いずれも `Svg.Figure` である。どの図形も `id`（`Svg.Id`）、型付きの CSS の `style`、そして `transforms` のリストを持てる。
++     `Svg.Lettering` の `font` は `Font in Web` であり、これはプロビジョンがスコープ内にある書体についてのみ存在する。そのため、テキストを持つ `Svg` は、その書体を利用可能にする `@font-face` も持つ。
++     定義は `Svg.Def` — `Svg.Stop` から成る `Svg.LinearGradient` — であり、`Svg` は定義と図形を、サイズ、`unit`、`viewBox` とともにまとめる。
+
+% 0 1 0 03f46493a56dc5c6025b5b7bd4b91522
+
+@ 0 2 0 129ff604f4126afd0f54ad29d9174b4c
++         `Svg.LinearGradient(id, stops*)`。各 `Svg.Stop` は `[0, 1]` の中のオフセットと、任意の `Chromatic` な型の色である。
++         パースしたグラデーションは `Color in Srgb` の停止点を持つ。
+
+% 0 1 0 1efdf46a77b43ce0183233369fd6b3a5
+
+% 0 1 0 19e587a7f1c6d8910b3282c007398da0
+
+@ 0 4 0 05d4032272422569038d770a94deb22e
++         `Ellipse(center, xRadius, yRadius, angle, transforms = Nil, style = Unset, id = Unset)`。
++         `angle` は値には保持されるが、まだ要素には書かれない。楕円は `cx`、`cy`、`rx`、`ry`（あるいは `#circle` が真なら `<circle>` として `r`）で描画される。
++         `Svg.Circle` は半径が等しく角度が 0 のものを作り、パースした `<circle>` も `Ellipse` である。
+
+% 0 1 0 1e2e637ec21b47330c1f2af10273408f
+
+% 0 1 0 11c8b22c4a41cfe50d980b184d2b512d
+
+@ 0 5 0 07c2cf2c968aa4490ff114764b6e03f4
++   entry .Circle   半径の等しい `Ellipse`、すなわち `<circle>` を作る
++     detail
++         `Svg.Circle(center, radius, transforms = Nil, style = Unset, id = Unset)` は、両方の半径がその半径で、角度が 0 の `Svg.Ellipse` である。
++         `Svg.Circle` という型は存在しない。図形に対するマッチは、`circle` が真の `Svg.Ellipse` を見る。
+
+% 2 2 0 03020d4bb7a43a910549ec750cb4e5d7
+
+@ 0 4 0 1fd02dc8bf1abde11a17e159faf6a1dc
++         Svg.Circle((10, 20), 3).in[Xml].show                                        // <circle cx="10.0" cy="20.0" r="3.0"/>
++         Svg.Circle((0, 0), 1, style = Css.Style(stroke = Srgb(0, 0, 1))).in[Xml].show
++         ```
++     entry .apply   `Svg.Circle(center, radius, transforms, style, id)`：その半径の楕円
+
+@ 0 1 0 041f6ee14b254fcc09baa47bc1128793
++   entry .Stop   グラデーションの色の停止点：`[0, 1]` の中のオフセットと、任意の `Chromatic` な型の色
+
+% 1 1 0 028a353d0849c6ce0501623f21fa9d39
+
+@ 0 4 0 0770b2438995153c10af3c584ed87204
++         `Svg.Stop(offset, color)`。オフセットは cardinality の `0.0 ~ 1.0` — 範囲付きの数なので、範囲外のオフセットはコンパイルされない — であり、色は `WebColors` の値や `Srgb` のような、`Chromatic` インスタンスを持つ任意の型である。
++         `stop.in[Xml]` として描画すると、色は 6 桁の 16 進数になる。
+
+% 2 1 0 079f2d65e028f65d1755020467ac863c
+
+% 3 1 0 105e74a827aac3ff16bb78bdff518868
+
+% 0 1 0 00e4d92fb138a71e17484b0c773c2f01
+
+% 1 1 0 17d5b2409cb8aac913d51140650f3ef1
+
+% 0 1 0 06e140bf460ac1bb139f3ae05a9657cf
+
+@ 0 6 0 1e69b519f5b7e88e0a88430b57586c02
++     entry .encodable   色を `#rrggbb` とする `<stop>` 要素。`stop.in[Xml]` として
++         裸のパラメーターではなく `stop <: Stop[color]` で上限が定められているので、xylophone の包括的な XML エンコーダーより特定的である。
++     entry #offset   停止点がグラデーションのどこにあるか。`0.0` から `1.0` まで
++     entry #color   色
++     entry #chromatic   構築時にキャプチャした、色の型の `Chromatic` インスタンス
+
+% 0 1 0 031749472f72ae93052a180a7d46a2c3
+
+% 0 1 0 158513f4f1642e8501fc97d92efc7755
+
+@ 0 2 0 0fca1c8b7891541e1c5e252726916611
++   entry .Sweep   円弧の向き：`Clockwise` または `Counterclockwise`
++       `Stroke.ArcTo` と `Stroke.Arc` の sweep フラグ。`Clockwise` は SVG の sweep フラグ `1` である。

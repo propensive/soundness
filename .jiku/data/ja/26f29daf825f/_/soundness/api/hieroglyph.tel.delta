@@ -1,0 +1,49 @@
+jiku 2 language
+
+@ 0 1 0 011307cad34e59010dac1b597e05e0b5
++   entry .Sanitizer   エンコーディングが表現できない文字を `Codepage` がどう扱うか
+
+% 1 1 0 1e86ad52f676eb830bc5bad400df8487
+
+@ 0 5 0 02e3b3666a99c8311d47bc183d44e5bd
++         `TextSanitizer` のエンコード版である。
++         コードページは、エンコードできない文字のたびに `#unmappable` を呼ぶ。それが戻れば、その文字の位置にエンコーディングの代替文字が書かれる。
++         `#substitutes` が `true` であるインスタンスは決して呼ばれず、置き換えは JDK のエンコーダーに任される。これはデフォルトが取る高速な経路である。
+
+% 0 1 0 02c1d38ba1f4f3bc10a1cce6b6ed3801
+
+@ 0 3 0 16622c8c1dc7ef9b0117131951c406cf
++     entry .substitute   デフォルト。黙って置き換える
++     entry #substitutes   `#unmappable` を呼ばずに、エンコードできない文字を置き換えるかどうか
++     entry #unmappable   エンコードできない文字とエンコーディングを引数に、文字ごとに呼ばれる
+
+@ 0 6 0 1705e0c4415a78321bba27f26afcdf28
++       エンコーディングが表現できない文字は、デフォルトでは（エンコーディングの代替文字、ASCII では `?` で）置き換えられる。
++       `encodingSanitizers.strictEncodingSanitizer` のもとでは、代わりに `Codepage.Error` を発生させる。どちらになるかは、コードページが召喚される場所のスコープにある `Encoding.Sanitizer` が決める。
++       ストリームのエンコードは逐次的で、文字をバッファーに溜めて段階的に処理するので、二つのチャンクにまたがって分かれたサロゲートペアは一つのアストラル文字としてエンコードされる。チャンクを一つずつエンコードすれば、それは壊れてしまう。
+
+@ 0 20 0 0d231fc6d48da00709a7539bd1678da5
++         エラー `↯/s.35.1`：_character `char` cannot be encoded with the encoding `encoding`_。
++         エンコーディングのレパートリー外の文字のためのエラー型である。
++         `Codepage#encoded` は `encodingSanitizers.strictEncodingSanitizer` のもとでこれを発生させる。デフォルトでは、対応付けられない文字は `String#getBytes` がそうするように置き換えられる。
++     entry #char   エンコードできなかった文字
++     entry #encoding   それをエンコードできなかったエンコーディング
++   entry #encoding   このコードページがエンコードに使うエンコーディング。エンコードできることが分かっている
++       型は `Encoding { type CanEncode = true }` である。
++   entry #sanitizer   エンコードできない文字のたびに参照される `Encoding.Sanitizer`
++   entry #sanitized   別の `Encoding.Sanitizer` のもとでの同じコードページ
++   entry #Self   このコードページが消費するもの：`Text`
++   entry #Form   このコードページが生成するもの：`Data`
++   entry #encoded   テキストのバイト、またはテキストのストリームから得るバイトのストリーム
++       `encoded(text)` は、解決済みの文字セットで `String#getBytes` を使い、`Text` 全体を一つの `Data` としてエンコードする。
++       `encoded(stream)` は `Chain[Text]` を取って `Chain[Data]` を返し、バッファー一杯分ずつエンコードする。半分ずつが異なるチャンクに入ったサロゲートペアは持ち越されてまとめてエンコードされ、状態を持つエンコーディングは最後に一度フラッシュされ、空のチャンクは出力から除かれる。
++       不正な入力や対応付けられない入力は置き換えられるか、コードページの `Encoding.Sanitizer` に報告される。厳格な `Encoding.Sanitizer` は、それを `Codepage.Error` として発生させる。
+
+@ 0 1 0 1ba2a3251b47a1a2067d2b96d40a69bd
++ entry .encodingSanitizers   エンコードできない文字についてのポリシー。それぞれ名前でインポートする `Encoding.Sanitizer` の given
+
+@ 0 4 0 0dedfe2103f394711b1d65ef4f0c0fcc
++       `Codepage` は、エンコーディングが表現できない文字のたびに、召喚された場所のスコープにある `Encoding.Sanitizer` を参照する。
++       `TextSanitizer` と違って、これは常に利用できる。`Encoding.Sanitizer` のコンパニオンにあるデフォルトは黙って代替文字に置き換えるので、ここからインポートする必要があるのは厳格にしたいときだけである。
+
+% 0 1 0 0b9491a8a51a26591eada53a293c3d1a

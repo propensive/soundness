@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 2 0 10717f1e18327d330180ee9b9a164568
++ Zgłaszany w czasie kompilacji przez makro `simd` z Phalanx, gdy `Simd.Backend` w zasięgu nie jest
++ backendem, który może rozstrzygnąć o kodzie pętli.
+
+@ 0 5 0 0a2d679557e1d8931beb3f0f6c3ca41d
++ Pętla jest kompilowana tam, gdzie ją napisano, dla backendu, który jest tam w zasięgu, więc
++ backend musi być, według swojego typu, jednym z trzech z `simdBackends`: parametr `using` typu
++ `Simd.Backend` jest znany dopiero wtedy, gdy pętla działa. Z kolei `simdBackends.jdkIncubatorVector`
++ generuje wyłącznie instrukcje wektorowe JVM, więc nie może być backendem pętli
++ kompilowanej dla Scala.js lub Scala Native.

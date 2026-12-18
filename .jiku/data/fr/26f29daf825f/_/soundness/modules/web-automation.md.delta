@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 6 0 16db9ced46cde6120bc1ae594f59f5d0
++ Le comportement attaché à une page, comme un `onclick` ou un `onchange`, s'écrit sous forme
++ d'expression DOM typée, et non de chaîne JavaScript. Les valeurs `document` et `window` parcourent
++ les interfaces réelles du DOM, vérifiées par rapport à WebIDL, et se rendent en JavaScript là où
++ un attribut [HTML](html.md) attend un script. `getElementById` est déclaré renvoyer un `Element`
++ qui [peut être absent](dom.md#values-which-may-be-absent) ; le script dit donc qu'il s'agit d'un
++ `HTMLElement`, qui peut recevoir le focus, et ne lui donne le focus que s'il est présent :
+
+% 0 6 0 1198e355d77cddd0096bc6f2354250b7

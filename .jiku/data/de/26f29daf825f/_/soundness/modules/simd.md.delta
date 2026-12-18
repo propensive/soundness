@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 3 0 1de0abbd3492ba100c5362bbc7ca9d47
++ Ein Backend muss dort bekannt sein, wo seine Schleife steht, da es über den Code entscheidet, der
++ erzeugt wird. Eine Methode, die ein `Simd.Backend` als `using`-Parameter nimmt, kann die Wahl
++ nicht an eine Schleife in ihrem Rumpf weitergeben.
+
+@ 0 9 0 1d5c6a3195192ba514d6234e1e1778c9
++ Zwei Schleifen führt `adaptiveSimd` meist als gewöhnliche Schleife aus. Die eine ist das Sweepen
++ einer gefilterten Lane. Die behaltenen Elemente eines Registers zusammenzuführen ist auf manchen Prozessoren eine einzige
++ Instruktion und auf anderen eine langsame Nachahmung davon, und die gewöhnliche Schleife
++ ist schneller als die Nachahmung.
++ Wo ein Register 128 Bit breit ist, lassen sich die behaltenen Elemente stattdessen durch
++ eine Permutation verschieben, die für das Muster der behaltenen nachgeschlagen wird, und
++ `adaptiveSimd` tut das beim Sweepen von Elementen mit 8 oder 16 Bit, wo es schneller ist
++ als die gewöhnliche Schleife.
++ Die andere ist eine Schleife, die eine laufende Summe führt: Jede Summe
++ hängt von der vorigen ab, sodass ein Register davon mehrere Instruktionen braucht, und
++ ein Element nach dem anderen ist schneller. `jdkIncubatorVector` verwendet für beide trotzdem
++ die Vector API.

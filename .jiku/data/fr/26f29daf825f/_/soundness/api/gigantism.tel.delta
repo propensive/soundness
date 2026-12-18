@@ -1,0 +1,145 @@
+jiku 2 language
+
+% 0 1 0 1b58446e4d72d6460c381f14befb38ed
+
+% 0 1 0 16cefce456372ccb00be1950ef286f24
+
+@ 0 67 0 1ba2aeab0416459a0a88864967acadf1
++   entry .apply   le terme d'une valeur connue lorsque la macro s'exécute : `Term(42)`
++       Le type de la valeur doit être `Quotable`. Le type statique du terme peut être
++       n'importe quel supertype de celui de la valeur : il prend donc le type qu'attend le
++       contexte.
++   entry .termIsExpr   la conversion d'un `Term of topic`, ou d'un terme borné par `topic`, en une `Expr[topic]`
++       C'est pourquoi un terme est inséré par splice dans une quote sans qu'aucune conversion ne
++       soit écrite.
++   entry .exprIsTerm   la conversion d'une `Expr[topic]` en un `Term of topic`
++       C'est pourquoi une quote se place partout où un `Term` est attendu.
++   entry .summon   l'instance given d'un type dans la portée où la macro est développée, ou `Unset`
++       `Term.summon[topic]` donne un `Optional[Term of (? <: topic)]` : ce qui est trouvé est une
++       instance du type, dont le propre type est souvent plus étroit. `Term.summon(tpe,
++       ignoring*)` prend le type sous forme de valeur et donne un `Optional[Term]`, issu d'une
++       recherche qui passe outre les définitions given qu'on lui dit d'ignorer.
++   entry .summonAll   toutes les instances given d'un type dans la portée, dans l'ordre que préfère le compilateur
++       Chaque recherche ignore les instances déjà trouvées. Deux instances ambiguës l'une avec
++       l'autre sont toutes deux trouvées. C'est ce dont est fait `every`.
++   entry .search   l'instance given d'un type tenu sous forme de valeur, ou un `Term.Failure` là où il n'y en a pas
++       Comme `.summon(tpe, ignoring*)`, mais une recherche qui échoue laisse ce que le
++       compilateur avait assemblé au moment où il a abandonné, un `Term.Failure`, dont
++       l'`explanation` est le compte rendu de l'échec par le compilateur.
++   entry .unavailable   le compte rendu par le compilateur de la raison pour laquelle une recherche ne trouve pas d'instance given, ou `Unset` si elle en trouve une
++   entry .assuming   l'instance given que trouverait une recherche si des instances de certains autres types étaient dans la portée
++       `Term.assuming(givens*)(tpe)` n'a pas d'équivalent dans l'API standard. Le terme trouvé
++       peut faire référence aux instances supposées, et ne peut alors qu'être examiné, et non
++       inséré par splice.
++   entry .list   le terme d'une `List` de termes
++       `Term.list[element](terms)` prend une `List[Term of (? <: element)]` et est un `Term of
++       List[element]`. Le type des éléments n'est pas inféré à partir d'une liste de termes
++       bornés : il est donc écrit.
++   entry .array   le terme d'un tableau gelé de termes
++       `Term.array[element](terms*)` prend les termes un par un, ou une liste ou un tableau de
++       termes avec `*`, et est un `Term of (Array[element]^{})`. La `ClassTag` des éléments est
++       recherchée là où la macro est développée, et le développement échoue s'il n'y en a pas.
++   entry .variadic   une liste de termes sous forme d'argument répété
++       `Term.variadic[element](terms)` est un `Term of scala.Seq[element]`, inséré par splice sous
++       la forme `${…}*`. Une seconde forme, `Term.variadic(element, terms)`, prend le type des
++       éléments sous forme de `Type`, pour un paramètre d'une méthode que la macro a recherchée.
++   entry .tuple   le terme d'un tuple de termes, dans l'ordre, quel que soit le type de chacun
++   entry .lambda   le terme d'une fonction à un paramètre ou à deux, chacun étant un nom et un type
++       Le corps est construit à partir des termes qui font référence aux paramètres.
++       `Term.Lambda` construit une fonction à un nombre quelconque de paramètres.
++   entry .classOf   la classe des valeurs d'un type, telle que la donne `classOf`
++   entry .construct   le terme qui crée une nouvelle instance d'une classe à partir des arguments de son constructeur
++       `Term.construct(tpe, arguments*)` utilise le constructeur principal ;
++       `Term.construct(tpe, constructor, arguments*)` utilise l'un des `constructors` de la
++       classe, comme l'exige une classe Java.
++   entry .expr   un `Term of topic` sous forme d'`Expr[topic]`
++   entry .value   la valeur d'un terme qui est une constante, ou `Unset`
++       Le type du terme doit être `Spliceable`. Une macro qui a besoin de la valeur dit ce qui
++       ne va pas là où il n'y en a pas : `count.value.or(halt(m"the count must be a
++       literal"))`.
++   entry .narrow   le même terme, à un type statique dont on vérifie qu'il l'a : `term.narrow[Int]`
++       Un terme qui n'a pas ce type est une erreur dans la macro, signalée là où elle est
++       développée. C'est ainsi qu'un terme construit par une macro, comme un `Term.Block`,
++       devient un `Term of Int` à renvoyer.
++   entry .tpe   le type d'un terme, sous forme de `Type`
++   entry .show   le terme sous forme de texte source
++   entry .symbol   la définition à laquelle un terme fait référence, s'il fait référence à une définition
++   entry .position   l'endroit où le terme a été écrit, sous forme de `Position`
++   entry .underlying   le terme que représente un argument, chaque nom local étant remplacé par ce qui le définit
++   entry .uninlined   le terme situé sous les enveloppes `Inlined` dans lesquelles arrive l'argument d'une méthode inline
++       Ce que l'on sait du type statique du terme est conservé ; sa forme ne l'est pas.
++   entry .select   le terme qui sélectionne un membre de celui-ci, par son symbole ou par son nom
++       Par nom, le type du terme doit avoir un seul membre de ce nom ; l'une de plusieurs
++       surcharges est sélectionnée par son symbole, ou résolue à partir de ses arguments avec
++       `.call`.
++   entry .call   l'application d'un membre d'un nom donné, la surcharge étant résolue à partir des arguments
++   entry .betaReduce   le même terme, où un littéral de fonction appliqué là où il est écrit est remplacé par son corps
++   entry .parts   les parties littérales d'une chaîne interpolée, chacune un `Term.Literal of String` avec sa propre position
++   entry .Variadic   filtre un argument répété qui a été écrit en toutes lettres, en donnant ses termes sous forme de `List`
+
+@ 0 4 0 03d3918ac0a1b11c116b28c8745da167
++         La contrepartie de `Term.variadic` : `case Term.Variadic(elements) =>` filtre un `Term
++         of scala.Seq[element]` écrit sous forme d'arguments littéraux.
++     entry .unapply   les termes d'un argument répété, s'ils ont été écrits un par un
++   entry .Apply   la forme d'un terme qui applique une fonction à une clause d'arguments
+
+@ 0 16 0 0873f11c9169fd45039b2ecb174b4f43
++         `Term.Case(pattern, guard, body)`, ou `Term.Case(pattern, body)` pour en construire un
++         sans garde. C'est un `Tree`, et non lui-même un terme.
++     entry .pattern   le `Pattern` auquel la valeur est confrontée
++     entry .guard   la condition après `if`, s'il y en a une
++     entry .body   le terme qui est la valeur du cas
++   entry #If   la forme d'une conditionnelle : `Term.If(condition, affirmative, negative)`
++   entry #While   la forme d'une boucle : `Term.While(condition, body)`
++   entry #Assign   la forme d'un terme qui donne une nouvelle valeur à un `var` : `Term.Assign(target, value)`
++   entry #This   la forme d'un terme qui est `this`, de la classe qu'il nomme
++   entry #New   la forme d'un terme qui est le `new` d'un type, avant que son constructeur ne soit appliqué
++       Seulement filtrée : une nouvelle instance se construit avec `Term.construct`.
++   entry #Repeated   les éléments d'un argument répété, écrits en toutes lettres
++       Se trouve sous un `Term.Typed`. `Term.Variadic` filtre les deux ensemble, et
++       `Term.variadic` les construit.
++   entry #Closure   la forme d'un terme qui fait d'une méthode une valeur de fonction
++   entry #Lambda   la forme d'un littéral de fonction : `Term.Lambda(parameters, body)`
+
+@ 0 1 0 1f392ec80653a4c70d42d6aa5ac6995b
++ entry .Quotable   un type dont une macro peut écrire les valeurs sous forme de termes : `value is Quotable`
+
+% 1 1 0 03271ca9d923341a05723e214082a9b4
+
+@ 0 7 0 1144ee5d78b77bcd0748ff6fc3adc03f
++       `Term(value)` l'exige. Il existe des instances pour les types primitifs, `String` et `Text`,
++       `StringContext`, `BigInt`, `BigDecimal`, une `Class`, une `Option`, une paire, et les collections
++       `List`, `Sequence`, `Chain`, `Set`, `Map` et `Ledger` ainsi qu'un `Array` gelé, dont chacun des
++       éléments doit être `Quotable`. Une collection s'écrit sous la forme de son propre littéral, `List(1,
++       2, 3)` ; un `Set`, une `Map` ou un `Ledger` a en outre besoin d'une instance de `Discernible` pour ses
++       éléments ou ses clés dans la portée où la macro est développée. Les `List` et `Seq` de la bibliothèque
++       standard ont aussi des instances, pour une macro dont le code généré travaille encore avec elles.
+
+@ 0 6 0 14df4aca2ea067a00ea0689c7df71094
++       Une case class, une énumération ou un type scellé se déclare `derives Quotable`, là où
++       `gigantism.derived` est importé, et s'écrit comme son constructeur appliqué au terme de
++       chaque champ, ou comme la référence à un objet. Le type de chaque champ doit avoir sa propre
++       instance. Une classe qui prend un type voit plutôt son instance écrite en toutes lettres :
++       `given [content: {Lucid, Quotable}] => Brace[content] is Quotable = Quotable.derived`.
++   entry #quote   le terme qu'est une valeur, là où la macro est développée
+
+@ 0 1 0 07fdd2232d0c2bc907a29da9227219e8
++ entry .Spliceable   un type dont une macro peut lire les termes comme des valeurs : `value is Spliceable`
+
+% 1 1 0 1b2f249a7435af4a159dde90bcb21bec
+
+@ 0 7 0 1ecaea149b9f69a21582c2b15522fa90
++       `term.value` l'exige, et vaut `Unset` pour un terme qui n'est pas une constante ni construit
++       uniquement à partir de constantes. Il existe des instances pour les types primitifs, `String`
++       et `Text`, `StringContext`, une `Option`, une paire, et les collections `List`, `Sequence`,
++       `Set`, `Map` et `Ledger` ; pas pour une `Chain`, qui est paresseuse. Une collection se lit depuis
++       son propre littéral, que ses éléments aient été écrits un par un, `List(1, 2, 3)`, ou sous forme
++       d'argument répété, et depuis son `empty` ; un `Set`, une `Map` ou un `Ledger` a besoin d'une
++       instance de `Discernible` pour ses éléments ou ses clés là où la macro est compilée.
+
+@ 0 5 0 1c77c1e69aed07c31c00afbf35e3d3ae
++       Une case class, une énumération ou un type scellé se déclare `derives Spliceable`, là où
++       `gigantism.derived` est importé : un terme qui applique son constructeur, ou l'`apply` de son
++       compagnon, à des termes dont chacun est une valeur se lit comme la valeur qu'ils construisent.
++       Aucune instance n'exige que le type soit `Lucid` : une valeur se lit à partir du seul arbre.
++   entry #splice   la valeur qu'est un terme, ou `Unset`

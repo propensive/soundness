@@ -1,0 +1,20 @@
+jiku 2 language
+
+% 0 1 0 1fdde057707a701f1a69c696223938bc
+
+@ 0 8 0 12c7e42c1fee7f6d022bf1e97641d036
++ column  Nitelik
++ column  Değerler
++ column  Ayarlandığı yer
++ row  ağırlık  1–1000, CSS ile OpenType'ın paylaştığı ölçek, `Face.Weight.Thin` ile `Face.Weight.Black` arası  `thin` … `black`, `weighing(weight)`
++ row  eğim  `Upright`, `Italic` ya da bir açıyla `Oblique`  `upright`, `italic`, `oblique(angle)`, `slanted(slant)`
++ row  genişlik  normal genişliğin yüzdesi  `condensed`, `expanded`, `stretched(stretch)`
++ row  varyasyon  değişken bir yazı tipinin eksenindeki bir konum  `varying(axis, value)`
++ row  özellikler  açık ya da kapalı OpenType yerleşim özellikleri  `enabling`, `disabling`, `featuring`
+
+@ 0 5 0 03ff42507a1edf1915b167a158367fb0
++ Değişken bir yazı tipinin kayıtlı ağırlık, genişlik ve italik eksenleri ilk üçü aracılığıyla ayarlanır;
++ böylece statik ve değişken bir yazı tipi aynı şekilde istenir. Bir `Face.Variation` optik boyut ve bir
++ yazı tipinin kendi eksenleri içindir. Özellikler OpenType etiketleriyle adlandırılır. Stilistik kümeler,
++ `Face.Feature.stylisticSet(n)`, ve karakter varyantları, `Face.Feature.characterVariant(n)`,
++ numaralandırılır:

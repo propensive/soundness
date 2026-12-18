@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 1ddf000a7c27d59d03272fc10cf22f89
++ En un array congelado (`Array[e]^{}`) nunca se escribe; una edición es una copia, y la forma de
++ la copia nombra la edición. Las ediciones de una sola posición, con `:+`, `+:` y `lead`, están
++ protegidas por `dysasymptotics.linearEdit`, que se importa allí donde se acepta la copia única;
++ en un bucle, la última fila es la que hay que usar:

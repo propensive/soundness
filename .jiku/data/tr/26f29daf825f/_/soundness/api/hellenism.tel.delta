@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 11 0 0ca501ae0021eec7079d330607823c55
++   entry .encodable   bir sınıf yolunu platform ayırıcısıyla `java.class.path` metni olarak işler
++       `path.separator` özelliği için kapsamda bir `System` gerektirir. `JavaRuntime` girdileri,
++       özelliğin onlar için bir yazımı olmadığından atılır.
++   entry .inspectable   bir hata ayıklama gösterimi: `classpath⟨/x.jar:/a/b/⟩`, her zaman `:` ile
++       `System` olmadan her zaman kullanılabilir; bu yüzden `.encodable`'ın ürettiği platform metniyle
++       karıştırılamaz: girdiler platform ne olursa olsun `:` ile birleştirilir ve
++       `JavaRuntime` `‹jrt›` olarak gösterilir.
++   entry .decodable   bir sınıf yolunu `java.class.path` metninden okur
++       Metni platformun `path.separator` ayırıcısına göre böler (bir `System` gerektirir ve ayarlı değilse
++       `System.Property.Error` hatasını bildirir). `/` ile biten bir öge bir `Directory`, `*.jar` ile eşleşen
++       bir `Jar`, diğer her şey ise bir `Directory` olur.

@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1868812e84eb598416b5121d3182beb3
++ Güvence türün kaydettiğini kapsar; bu yüzden tembel bir tür, çalıştırmayı beklediği şeyi kaydetmek
++ zorundadır. Bir `Chain` tembel bir listedir ve bir blok içinde `map` ya da `filter` ile, bloğun
++ yeteneğini kullanan bir fonksiyonla kurulan bir zincirin türü bunu söyler: bu bir
++ `Chain[element]^{…}`'dir ve bloktan çıkamaz. Böyle bir zinciri blok içinde `to[List]` ya da
++ `strict` ile değerlendirin; ortaya çıkan şey hiçbir şey tutmaz.

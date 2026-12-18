@@ -7,7 +7,7 @@ jiku 2 language
 +       ele. Um `Monad` é `Findable`. `sequence` e `traverse` são as operações que todo `Monad`
 +       disponibiliza sobre uma coleção.
 
-@ 0 4 0 08f17179a0e85135155d509ebf6a9bbf
+@ 1 4 0 0649dcfc904cb8171ef5b83f890a38f2
 +   entry .Tracked   evidência de que os valores de um construtor de tipos são capabilities, de modo que ele não tem `Monad`
 +       `given tracked: Monad.Tracked[Task] = Monad.Tracked()` no objeto companheiro de um tipo faz
 +       a busca pelo seu `Monad` falhar como uma instância faltando, de modo que uma extensão do

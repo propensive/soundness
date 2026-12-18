@@ -1,0 +1,6 @@
+jiku 2 release
+
+@ 0 2 0 0e0b23fc086c3c6e06985076a80e11ab
+
+@ 0 1 0 0becba1054bd6d390e6ebe0563a63ca6
++ val renamed = document.modify(t"name", Tel.scalar(t"Horatio"))

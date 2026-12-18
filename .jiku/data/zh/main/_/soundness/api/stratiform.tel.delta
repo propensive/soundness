@@ -141,15 +141,15 @@ jiku 2 language
 +       文本被转码为解析器自身的输入 UTF-8，并在到达时解析；结果是一个 `Document[Tel]`，将值与其解释器指令、pragma、行尾和续接配对。
 +       在 `parsing.trackPositions` 下，加载的文档保留其位置索引。
 
-@ 0 1 0 04c6c7d5853dbaba070926f2daf9ae0c
+@ 2 1 0 1c6986e3e95caaae0c6778103dadc590
 +   entry .Reader   交给 `Tel.Parsable` 实例的、TEL 解析器的受限边界
 
-@ 0 9 0 1d5ba987f13efebc17cc33c0d4370825
+@ 4 9 0 0bfb1c8b029a440908c0f8921dff6ec3
 +         `Tel.Parsable` 实例通过 `Tel.Reader` 直接从输入中消耗复合项条目，而不构建中间文档树。
 +         一个条目是一行关键字加上它的子树：`#keyword(indent)` 前进到给定缩进处的下一个条目（透明地消耗空行、注释和表格化表头），然后必须由恰好一个消耗器，即 `#atom`、`#int`、`#long`、`#boolean`、`#finishLine`、`#lineAtoms`、`#skipEntry` 或 `#value`，完整地取走该条目，使读取器停在下一个兄弟项处。
 +         读取器携带自己的 `Tactic[Tel.Error]`，因此实例的 `parse` 方法体不需要任何错误词汇：格式错误的输入通过读取调用所在环境的战术中止，`#fault` 和 `#absentFault` 也以同样的方式拒绝格式良好的条目的内容。
 
-@ 0 51 0 1eff3824b3ff230903682422c00b70b2
+@ 14 51 0 07d5193b0a7e99191db92c93a346a1ab
 +         它是一个独占的、有状态的能力，与它所包装的解析器一样：在一次 `parse` 调用期间由该调用拥有，之后不得保留它的任何部分。
 +         只有本库的读取路径会构造它。
 +         打包关键字的方法（`#keywordWord`、`#keywordText`）和 `.reveal` 之所以是公开的，是因为分阶段的解析器会被生成到用户模块中，而不是因为实例应当手动调用它们。
@@ -204,29 +204,29 @@ jiku 2 language
 
 % 0 1 0 16752046cd6f9b15143fdc8405f0bcdd
 
-@ 0 1 0 0c99a83604d70a3e04da14b7c3a1975d
+@ 2 1 0 0b628dac815e1dc30bb323ef8ac35a4d
 +   entry .Schematic   `Schematic` 的 TEL 细化：带有字段级极性和定义的类型 schema
 
-% 1 1 0 19a6396ba4717ba8103bc49487cc92c7
+% 3 1 0 0910c443b7db374718acad634eaf7baf
 
-@ 0 11 0 04079b00e04b8f1314130969c5c14c72
+@ 4 11 0 0885fb6f5b1b4b1c07380e52ac31bd8f
 +         `Schematic over Tels.Type` 说明类型的 schema 如何表示；`Tels.Schematic` 加上 TEL 记录在字段上而非类型上的内容，即 `#polarity` 和 `#repeatable`，使 `Optional` 字段为 `Loose`、`List` 字段可重复；还加上类型对 schema 命名空间的贡献：它的 `#identities`，它及其引用的类型所声明的 `#definitions` 和 `#layers`，以及该类型的成员声明时所用的 `#fieldType`（对积类型而言是对其记录的引用，因为 schema 为定义命名，从不嵌套结构体）。
 +         `Tels.tels` 从根类型的实例收集这些内容；`Tels` 伴生对象中的 given（`Tels.text`、`Tels.optional`、`Tels.list`、`Tels.schematic` 等）提供实例，类型也可以手写一个，如 `() => Tels.Scalar(Array(t"identifier"))`，以约束它的派生方式。
 
-@ 0 5 0 16285687c939232a1a16c22f1689f517
+@ 16 5 0 052265834b4fa7980a7d168b060f5d8a
 +         定义由伴生对象的 `.Naming` 命名，以类型的 `.Identity` 而非其名称作键：一个类型保留其简单名称，除非从根可达的另一个类型与它同名，此时该组中的每个类型都以其外围类型加以限定，深度取能区分它们的最浅深度；因此名称只取决于 schema 能到达哪些类型，而从不取决于到达它们的顺序。
 
-% 0 1 0 003a0b4eefe359ac05a7b900c316ccae
+% 21 1 0 07717945724dfcc80c006c65bdec0f71
 
-@ 0 4 0 1fbc09165c2e9bf40060b47c4df88b4c
+@ 22 4 0 1e7df586ccd023fd0b4cf3998798c3fa
 +     entry .Definitions   一个类型所贡献的记录定义和 select 定义
 +       entry #records   记录定义，积类型自己的在前
 +       entry #selects   select 定义，和类型自己的在前
 +     entry .Identity   派生定义的身份：类型的简单名称及其外围名称
 
-% 1 1 0 0ee16c18cbe9c0c60bb045222eaaf046
+% 26 1 0 1e2a83b7ed3a07f11a7f2f57a6965b36
 
-@ 0 11 0 16e3c735fa734c2803485e5aa943c89d
+@ 27 11 0 09c0b1e4d492715302e558ec71120494
 +           `enclosing` 列出类型外围的包、对象和类，最内层在前，并去掉编译器生成的 `$` 后缀。
 +           以类型而非名称作键，正是能区分 `Phrase.Code` 与 `Element.Code`、同时仍能识别经由多条路径到达的同一个类型的原因。
 +       entry #name   类型的简单名称
@@ -236,9 +236,9 @@ jiku 2 language
 +           匿名作用域不贡献任何内容。
 +     entry .Naming   给定 schema 能到达的每个身份时，其定义如何命名
 
-% 1 1 0 13034f4b918646101ee9234320e044ac
+% 38 1 0 0e37f3069b4dd24606e5cfba359d3025
 
-@ 0 41 0 113c8b484508433b00edd3122e4e69ae
+@ 39 41 0 12dc9f6e4626f0a0022b87bb70d08d69
 +           用 `Naming(identities)` 构建：简单名称冲突的类型被分组，每组以递增的深度加以限定（`Identity#qualified`），直到名称不同或不再变化为止。
 +           即便如此仍然重合的名称属于 `#ambiguous`，`Tels.tels` 会拒绝该 schema（E210），而不是悄悄地把两个类型合并为一个定义。
 +       entry .simple   按简单名称命名每个类型
@@ -273,14 +273,14 @@ jiku 2 language
 +         每个层用它所归组的字段细化该记录；和类型贡献其 `@retract` 分支所指名的层，每个层都是一个与和类型同名、排除这些分支的 select。
 +     entry #rootLayers   与上面相同的层，以根文档贡献它们的形式：其自身字段位于覆盖层中
 
-@ 0 1 0 09e1c168599a695c0b7c4c1f32220139
+@ 81 1 0 1a0830c0aa1a498b181b413a01d6531b
 +   entry .Derivation   `Tels.schematic` 背后的 `Derivable`：积类型对应记录，和类型对应 select
 
-% 1 1 0 040c4357da7b2bda1734f4dbaeb09804
+% 82 1 0 150ba0225c14628202308b0f69305d9a
 
-% 2 1 0 003f2c77ca78957e134f75b4aaae7daf
+% 83 1 0 09602f45b5bb780e19671ed3ca641475
 
-@ 0 10 0 1916a67ed183d4ce0a7fac4a8c2d6a19
+@ 84 10 0 1f14ab293128210915dba9c1d635ae46
 +         不供直接使用：`Tels.schematic` 委托给的派生所在。
 +         `conjunction` 把积类型派生为一个 `Tels.Schematic`，其 `schema()` 是其未分层字段组成的结构体，其 `fieldType` 是对其记录的引用，其带 `@assign` 注解的字段形成各层；`disjunction` 把和类型派生为由其各分支组成的具名 select，带 `@retract` 注解的分支形成排除这些分支的层，并提供一个供成员位置使用的 `<Sum>Value` 包装记录。
 +         字段关键字是 kebab-case 形式的字段标注，或其 `@name`。

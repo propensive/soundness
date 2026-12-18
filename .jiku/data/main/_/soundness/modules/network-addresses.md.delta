@@ -6,5 +6,4 @@ jiku 2 release
 + checked then, and `subnet` needs a `Tactic` for the `IpAddress.Error` it may raise.
 +
 
-@ 0 1 0 1e07108450eb0d250d63defbce431557
-+ row  subnet  `subnet"…"`  `Ipv4.Subnet` or `Ipv6.Subnet`  `IpAddress.Error`
+% 0 1 0 06f4df2cbb6040c01292339e6a994142

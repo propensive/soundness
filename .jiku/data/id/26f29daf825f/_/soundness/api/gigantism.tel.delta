@@ -1,0 +1,144 @@
+jiku 2 language
+
+% 0 1 0 1b58446e4d72d6460c381f14befb38ed
+
+% 0 1 0 16cefce456372ccb00be1950ef286f24
+
+@ 0 48 0 1e30e3227a805bae199ce5bf4860329a
++   entry .apply   term untuk nilai yang sudah diketahui ketika makro berjalan: `Term(42)`
++       Tipe nilai itu harus `Quotable`. Tipe statis term itu boleh berupa supertipe apa pun
++       dari tipe nilainya, sehingga ia mengambil tipe yang diharapkan konteks.
++   entry .termIsExpr   konversi `Term of topic`, atau term yang dibatasi oleh `topic`, menjadi `Expr[topic]`
++       Inilah sebabnya sebuah term di-splice ke dalam quote tanpa konversi yang ditulis.
++   entry .exprIsTerm   konversi `Expr[topic]` menjadi `Term of topic`
++       Inilah sebabnya sebuah quote dapat berdiri di mana pun `Term` diharapkan.
++   entry .summon   instans given dari sebuah tipe dalam cakupan di tempat makro diekspansi, atau `Unset`
++       `Term.summon[topic]` memberikan `Optional[Term of (? <: topic)]`: yang ditemukan adalah
++       instans dari tipe itu, yang tipenya sendiri sering kali lebih sempit.
++       `Term.summon(tpe, ignoring*)` menerima tipe sebagai nilai dan memberikan `Optional[Term]`,
++       dari pencarian yang melewati definisi-definisi given yang diperintahkan untuk diabaikan.
++   entry .summonAll   setiap instans given dari sebuah tipe dalam cakupan, dalam urutan yang diutamakan kompiler
++       Setiap pencarian mengabaikan instans yang sudah ditemukan. Dua instans yang saling ambigu
++       keduanya ditemukan. Dari sinilah `every` dibuat.
++   entry .search   instans given dari sebuah tipe yang dipegang sebagai nilai, atau `Term.Failure` bila tidak ada
++       Seperti `.summon(tpe, ignoring*)`, tetapi pencarian yang gagal meninggalkan apa yang telah
++       dirakit kompiler ketika ia menyerah, sebuah `Term.Failure`, yang `explanation`-nya adalah
++       penjelasan kompiler tentang kegagalan itu.
++   entry .unavailable   penjelasan kompiler tentang mengapa sebuah pencarian tidak menemukan instans given, atau `Unset` bila pencarian itu menemukannya
++   entry .assuming   instans given yang akan ditemukan sebuah pencarian seandainya instans dari beberapa tipe lain berada dalam cakupan
++       `Term.assuming(givens*)(tpe)` tidak memiliki padanan dalam API standar. Term yang ditemukan
++       dapat merujuk ke instans-instans yang diasumsikan, dan karena itu hanya dapat diperiksa,
++       tidak dapat di-splice.
++   entry .list   term untuk sebuah `List` berisi term
++       `Term.list[element](terms)` menerima `List[Term of (? <: element)]` dan merupakan `Term of
++       List[element]`. Tipe elemen tidak diinferensi dari list berisi term yang dibatasi, sehingga
++       tipe itu ditulis.
++   entry .array   term untuk array beku berisi term
++       `Term.array[element](terms*)` menerima term-term satu per satu, atau sebuah list atau
++       array berisi term dengan `*`, dan merupakan `Term of (Array[element]^{})`. `ClassTag`
++       elemen-elemennya dicari di tempat makro diekspansi, dan ekspansi gagal jika tidak ada.
++   entry .variadic   list berisi term sebagai argumen berulang
++       `Term.variadic[element](terms)` adalah `Term of scala.Seq[element]`, yang di-splice sebagai
++       `${…}*`. Bentuk kedua, `Term.variadic(element, terms)`, menerima tipe elemen sebagai `Type`,
++       untuk parameter dari metode yang telah dicari makro.
++   entry .tuple   term untuk tuple berisi term, berurutan, apa pun tipe masing-masing
++   entry .lambda   term untuk fungsi dengan satu atau dua parameter, masing-masing berupa nama dan tipe
++       Body-nya dibuat dari term-term yang merujuk ke parameter. `Term.Lambda` membuat fungsi
++       dengan jumlah parameter berapa pun.
++   entry .classOf   kelas dari nilai-nilai sebuah tipe, sebagaimana diberikan oleh `classOf`
++   entry .construct   term yang membuat instans baru dari sebuah kelas dari argumen-argumen konstruktornya
++       `Term.construct(tpe, arguments*)` memakai konstruktor primer;
++       `Term.construct(tpe, constructor, arguments*)` memakai salah satu `constructors` milik
++       kelas itu, sebagaimana disyaratkan kelas Java.
++   entry .expr   `Term of topic` sebagai `Expr[topic]`
++   entry .value   nilai dari term yang berupa konstanta, atau `Unset`
++       Tipe term itu harus `Spliceable`. Makro yang membutuhkan nilainya
++       menyebutkan apa yang salah bila nilai itu tidak ada: `count.value.or(halt(m"the count must be a
+
+@ 0 18 0 143f540f3af94e33101fa7a3ca5d8697
++   entry .narrow   term yang sama pada tipe statis yang telah diperiksa dimilikinya: `term.narrow[Int]`
++       Term yang tidak memiliki tipe itu merupakan galat di dalam makro, yang dilaporkan di tempat
++       makro itu diekspansi. Dengan cara inilah term yang dibuat makro, seperti `Term.Block`,
++       menjadi `Term of Int` untuk dikembalikan.
++   entry .tpe   tipe sebuah term, sebagai `Type`
++   entry .show   term itu sebagai teks sumber
++   entry .symbol   definisi yang dirujuk sebuah term, jika term itu merujuk ke suatu definisi
++   entry .position   tempat term itu ditulis, sebagai `Position`
++   entry .underlying   term yang diwakili sebuah argumen, dengan setiap nama lokal diganti oleh definisinya
++   entry .uninlined   term di bawah pembungkus `Inlined` tempat argumen sebuah metode inline tiba
++       Apa yang diketahui tentang tipe statis term itu dipertahankan; bentuknya tidak.
++   entry .select   term yang memilih anggota dari term ini, berdasarkan simbolnya atau namanya
++       Berdasarkan nama, tipe term itu harus memiliki satu anggota dengan nama tersebut; salah satu
++       dari beberapa overload dipilih berdasarkan simbolnya, atau di-resolve dari argumennya dengan
++       `.call`.
++   entry .call   aplikasi sebuah anggota dengan nama tertentu, dengan overload di-resolve dari argumennya
++   entry .betaReduce   term yang sama, dengan literal fungsi yang diaplikasikan di tempat ia ditulis diganti oleh body-nya
++   entry .parts   bagian-bagian literal dari string yang diinterpolasi, masing-masing sebuah `Term.Literal of String` dengan posisinya sendiri
++   entry .Variadic   mencocokkan argumen berulang yang ditulis satu per satu, dengan memberikan term-termnya sebagai `List`
+
+@ 0 4 0 03d3918ac0a1b11c116b28c8745da167
++         Padanan dari `Term.variadic`: `case Term.Variadic(elements) =>` mencocokkan sebuah `Term
++         of scala.Seq[element]` yang ditulis sebagai argumen literal.
++     entry .unapply   term-term dari sebuah argumen berulang, jika ditulis satu per satu
++   entry .Apply   bentuk term yang mengaplikasikan fungsi pada satu klausa argumen
+
+@ 0 16 0 0873f11c9169fd45039b2ecb174b4f43
++         `Term.Case(pattern, guard, body)`, atau `Term.Case(pattern, body)` untuk membuat case
++         tanpa guard. Ia adalah sebuah `Tree`, dan bukan term itu sendiri.
++     entry .pattern   `Pattern` yang dicocokkan dengan nilai
++     entry .guard   kondisi setelah `if`, jika ada
++     entry .body   term yang menjadi nilai case itu
++   entry #If   bentuk sebuah kondisional: `Term.If(condition, affirmative, negative)`
++   entry #While   bentuk sebuah loop: `Term.While(condition, body)`
++   entry #Assign   bentuk term yang memberi sebuah `var` nilai baru: `Term.Assign(target, value)`
++   entry #This   bentuk term yang berupa `this`, dari kelas yang dinamainya
++   entry #New   bentuk term yang berupa `new` atas sebuah tipe, sebelum konstruktornya diaplikasikan
++       Hanya untuk dicocokkan: instans baru dibuat dengan `Term.construct`.
++   entry #Repeated   elemen-elemen sebuah argumen berulang, yang ditulis satu per satu
++       Ditemukan di bawah sebuah `Term.Typed`. `Term.Variadic` mencocokkan keduanya bersama-sama,
++       dan `Term.variadic` membuatnya.
++   entry #Closure   bentuk term yang membuat nilai fungsi dari sebuah metode
++   entry #Lambda   bentuk sebuah literal fungsi: `Term.Lambda(parameters, body)`
+
+@ 0 1 0 1f392ec80653a4c70d42d6aa5ac6995b
++ entry .Quotable   tipe yang nilai-nilainya dapat dituliskan sebuah makro sebagai term: `value is Quotable`
+
+% 1 1 0 03271ca9d923341a05723e214082a9b4
+
+@ 0 7 0 1144ee5d78b77bcd0748ff6fc3adc03f
++       `Term(value)` memintanya. Ada instans untuk tipe-tipe primitif, `String` dan `Text`,
++       `StringContext`, `BigInt`, `BigDecimal`, sebuah `Class`, sebuah `Option`, sebuah pasangan,
++       dan koleksi `List`, `Sequence`, `Chain`, `Set`, `Map`, dan `Ledger` serta `Array` beku, yang
++       setiap elemennya harus `Quotable`. Sebuah koleksi dituliskan sebagai literalnya sendiri,
++       `List(1, 2, 3)`; sebuah `Set`, `Map`, atau `Ledger` juga membutuhkan instans `Discernible`
++       untuk elemen atau kuncinya dalam cakupan di tempat makro diekspansi. `List` dan `Seq` milik
++       pustaka standar juga memiliki instans, untuk makro yang kode hasilnya masih bekerja dengannya.
+
+@ 0 6 0 14df4aca2ea067a00ea0689c7df71094
++       Sebuah case class, enumerasi, atau tipe sealed dideklarasikan `derives Quotable`, di tempat
++       `gigantism.derived` diimpor, dan dituliskan sebagai konstruktornya yang diaplikasikan pada term
++       setiap field, atau sebagai referensi ke sebuah objek. Tipe setiap field harus memiliki
++       instansnya sendiri. Kelas yang menerima sebuah tipe instansnya dituliskan secara langsung:
++       `given [content: {Lucid, Quotable}] => Brace[content] is Quotable = Quotable.derived`.
++   entry #quote   term yang merupakan sebuah nilai, di tempat makro diekspansi
+
+@ 0 1 0 07fdd2232d0c2bc907a29da9227219e8
++ entry .Spliceable   tipe yang term-termnya dapat dibaca sebuah makro sebagai nilai: `value is Spliceable`
+
+% 1 1 0 1b2f249a7435af4a159dde90bcb21bec
+
+@ 0 7 0 1ecaea149b9f69a21582c2b15522fa90
++       `term.value` memintanya, dan bernilai `Unset` untuk term yang bukan konstanta atau tidak
++       hanya dibangun dari konstanta. Ada instans untuk tipe-tipe primitif, `String` dan `Text`,
++       `StringContext`, sebuah `Option`, sebuah pasangan, dan koleksi `List`, `Sequence`, `Set`,
++       `Map`, dan `Ledger`; tidak untuk `Chain`, yang bersifat lazy. Sebuah koleksi dibaca dari
++       literalnya sendiri, baik elemen-elemennya ditulis satu per satu, `List(1, 2, 3)`, maupun
++       sebagai argumen berulang, dan dari `empty`-nya; sebuah `Set`, `Map`, atau `Ledger`
++       membutuhkan instans `Discernible` untuk elemen atau kuncinya di tempat makro dikompilasi.
+
+@ 0 5 0 1c77c1e69aed07c31c00afbf35e3d3ae
++       Sebuah case class, enumerasi, atau tipe sealed dideklarasikan `derives Spliceable`, di tempat
++       `gigantism.derived` diimpor: term yang mengaplikasikan konstruktornya, atau `apply` milik objek
++       pendampingnya, pada term-term yang masing-masing berupa nilai dibaca sebagai nilai yang mereka
++       hasilkan. Tidak ada instans yang mensyaratkan tipe itu `Lucid`: sebuah nilai dibaca dari pohonnya saja.
++   entry #splice   nilai yang diwakili sebuah term, atau `Unset`

@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 8 0 0cd5556c4b882e940013b2284e0b6032
++ Działa to za pośrednictwem wtyczki kompilatora, a ogólna wiedza o tym, jak, przydaje się,
++ gdy coś idzie nie tak. Wtyczka działa po parsowaniu, ale przed sprawdzaniem typów. Gdy w
++ nieotypowanym kodzie znajdzie blok `demilitarize`, rozpoczyna *osobną* kompilację tego samego
++ pliku, na tej samej ścieżce klas, ale bez wtyczki, i oczekuje, że ta się nie powiedzie. Błędy
++ mieszczące się w bloku zostają przechwycone. W głównej kompilacji zastępuje się je kodem, który
++ konstruuje odpowiadające im wartości `Subcompiler.Diagnostic`. Sprawdzanie typów widzi wtedy tylko te
++ konstrukcje, nigdy błędnego kodu, więc kompilacja się udaje, o ile nic poza blokiem
++ `demilitarize` nie jest błędne.

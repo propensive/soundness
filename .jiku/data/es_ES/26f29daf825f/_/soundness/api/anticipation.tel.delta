@@ -1,0 +1,51 @@
+jiku 2 language
+
+@ 0 6 0 005118516223a713083934f4e4619d25
++     Un `String` se convierte implícitamente donde se espera un `Text` (`Text.conversion`), y
++     `tt` y `s` convierten explícitamente. Su objeto compañero aporta `+` con `Text` y con
++     `String`, `*` por un `Int`, el texto vacío como `Zeroic`, las clases de tipos de
++     colecciones (`Traversable by
++     Char`, `Reshapable`, `Inclusive`, `Reversible`), la igualdad consigo mismo y con `String`,
++     y un `Typeable` para que `case text: Text` coincida con un `String`. Todos están en el
++     ámbito implícito; ninguno necesita importación.
+
+@ 0 1 0 1b9ba37c66e5719313430a47e684ef95
++ entry .Builder   un acumulador mutable que construye un valor textual a partir de los fragmentos añadidos
+
+@ 0 6 0 1161a3c4efaade530f1af83de383b353
++       `Builder[textual]` es la clase abstracta que hay detrás de `TextBuilder`, y detrás de
++       `Ascii.Builder`, `Writing.Builder` y los builders de otros tipos textuales de Gossamer,
++       cada uno de los cuales se obtiene de su `Textual#builder`. Los trozos se añaden con
++       `#append` (un valor del tipo, o un único `Char`), y el resultado se lee con `#apply`. El
++       `build` de Gossamer ejecuta un bloque en el que `append` y `appendln`, a nivel de
++       paquete, escriben en el builder como valor contextual.
+
+@ 0 2 0 1705c730f54a173a17c6809faa84144d
++       Un builder es estado mutable y no es seguro compartirlo entre hilos; para texto, es preferible
++       `Text.build`, que limita uno a un bloque.
+
+@ 0 5 0 11f40bf655cd88561068909eb533ec9e
++       `TextBuilder(size)` reserva al principio espacio para `size` caracteres, y `TextBuilder()` para
++       16. El `Textual.text.builder` de Gossamer devuelve uno, y `Text.build` limita uno a un
++       bloque.
++   entry #put   añade un carácter
++   entry #length   el número de caracteres añadidos hasta el momento
+
+@ 0 17 0 027b0034a788f5710fd8dd308da0b345
++         El tipo opaco `Text <: Matchable & caps.Pure`, un `String` en tiempo de ejecución. Su objeto
++         compañero contiene las instancias que lo convierten en un tipo de texto de primera clase.
++     entry .apply   crea un `Text` a partir de un `String`, un array de caracteres o un array de bytes ASCII
++         Los bytes se decodifican como US-ASCII; para otro juego de caracteres, usa un decodificador.
++     entry .s   el `Text` como `String`: `text.s`
++     entry .zeroic   el texto vacío como cero de `Text`
++     entry .concatenable   `text+text`, que concatena dos `Text`s
++     entry .addableString   `text+string`, que añade un `String` a un `Text`
++     entry .multiplicable   `text*n`, que repite un `Text` `n` veces; una cuenta negativa da el texto vacío
++     entry .fromString   permite que un método `@main` tome parámetros `Text` de la línea de comandos
++     entry .traversable   recorre un `Text` como sus `Char`s
++     entry .reshapable   reconstruye un `Text` a partir de un recorrido de `Char`s
++     entry .inclusive   si un `Text` contiene un `Char`
++     entry .convertible   reúne cualquier recorrido de `Char`s en un `Text`
++     entry .reversible   invierte un `Text`, manteniendo intactos los pares sustitutos
++     entry .conversion   convierte un `String` en `Text` dondequiera que se espere un `Text`
++     entry .typeable   permite que un patrón `case text: Text` coincida con cualquier `String`

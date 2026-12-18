@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 3 0 1de0abbd3492ba100c5362bbc7ca9d47
++ Backend harus diketahui di tempat loop-nya ditulis, karena backend menentukan kode yang
++ dihasilkan. Metode yang menerima `Simd.Backend` sebagai parameter `using` tidak dapat meneruskan pilihan itu
++ ke loop di dalam badannya.
+
+@ 0 9 0 1d5c6a3195192ba514d6234e1e1778c9
++ Ada dua loop yang biasanya dijalankan `adaptiveSimd` sebagai loop biasa. Yang satu adalah sweep atas
++ lane yang difilter. Mengumpulkan elemen-elemen register yang dipertahankan adalah satu
++ instruksi pada sebagian prosesor dan tiruan yang lambat pada prosesor lain, dan loop biasa
++ lebih cepat daripada tiruan itu.
++ Jika register selebar 128 bit, elemen yang dipertahankan dapat dipindahkan dengan
++ pengacakan yang dicari menurut pola elemen yang dipertahankan, dan `adaptiveSimd`
++ melakukannya untuk sweep atas elemen 8 atau 16 bit, yang di situ lebih cepat daripada
++ loop biasa.
++ Yang lain adalah loop yang mempertahankan total berjalan: setiap total
++ bergantung pada total sebelumnya, sehingga satu register berisi total memerlukan beberapa instruksi untuk dibuat, dan
++ mengambil satu elemen pada satu waktu lebih cepat. `jdkIncubatorVector` tetap memakai Vector API untuk keduanya
++ bagaimanapun juga.

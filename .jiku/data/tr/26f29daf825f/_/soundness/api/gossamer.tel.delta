@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 1 0 071e4a82030ddc44049226ad9fe76bc3
++   entry .Builder   `Writing` için `Builder`
+
+% 1 1 0 1c2283477ddfb841066dea9d9aeb4bbd
+
+@ 0 4 0 02a2680277501d5915a2abc08142e4bf
++         Eklenen her `Writing`'in metnini biriktirir ve sonuç okunduğunda bütünün grafem
++         sınırlarını yeniden hesaplar; bu yüzden `#length` oluşturma sırasında grafemleri değil,
++         karakterleri sayar.
++     entry #length   o ana kadar eklenen karakter sayısı
+
+@ 0 3 0 0464d643669cbd8d0074b9b2a2f10e33
++       Companion nesnesinin üyeleri — `apply`, `Builder`'ı, `showable`, `inspectable`,
++       `concatenable` ve `textual` given'ları ile `bytes` genişletmesi — türün dışa aktarıldığı
++       `internal.opaques.Ascii` içinde bildirilir ve orada belgelenir.
+
+@ 0 16 0 06b8dd34bf32bdd505496eee3b806840
++           Opak `Ascii` türünün companion nesnesi; türle birlikte `gossamer` paketine dışa aktarılır.
++       entry .Builder   bayt biriktiren, `Ascii` için `Builder`
++         detail
++             Eklenen her `Char` düşük baytına kırpılır; eklenen bir `Ascii` kendi baytlarını katar.
++             `Ascii`'nin `Textual` örneği her oluşturma işlemi için bunu kullanır.
++         entry #put   bir karakteri bayt olarak ekler
++         entry #length   o ana kadar eklenen bayt sayısı
++       entry .apply   bir `Data`'yı baytlarını denetlemeden `Ascii` olarak sarar
++       entry .showable   bir `Ascii`'yi baytlarının kodladığı metin olarak gösterir
++       entry .inspectable   bir `Ascii`'yi, karakterleri bir metin değişmezininki gibi kaçışlanmış biçimde `ascii"…"` olarak inceler
++       entry .concatenable   `Ascii` değerleri üzerinde `left + right`
++       entry .bytes   alttaki baytlar, `Data` olarak
++       entry .textual   `Ascii` için, öğeleri `Byte` olan `Textual` örneği
++           `apply(text)` metni sistem kod sayfasında kodlar, `segment` ve `concat` baytları kopyalar,
++           oluşturucu ise bir `Ascii.Builder`'dır.
++     entry .Grapheme   tek bir grafem kümesi; bkz. `gossamer.Grapheme`

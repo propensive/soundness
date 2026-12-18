@@ -47,26 +47,26 @@ jiku 2 language
 +         ```
 +     entry .apply   `Svg.Circle(center, radius, transforms, style, id)`: a elipse com esse raio
 
-@ 0 1 0 041f6ee14b254fcc09baa47bc1128793
+@ 2 1 0 0c32e1a763f21afd04629fae3e8a2a40
 +   entry .Stop   uma parada de cor de um gradiente: um deslocamento em `[0, 1]` e uma cor de qualquer tipo `Chromatic`
 
-% 1 1 0 028a353d0849c6ce0501623f21fa9d39
+% 3 1 0 0fb50b2b20d888c0118a50c255375466
 
-@ 0 4 0 0770b2438995153c10af3c584ed87204
+@ 4 4 0 19bbd9448022a1b80713c5fac729762f
 +         `Svg.Stop(offset, color)`, onde o deslocamento é um `0.0 ~ 1.0` de cardinality — um número
 +         limitado, de modo que um deslocamento fora do intervalo não compila — e a cor é
 +         qualquer tipo com uma instância de `Chromatic`, como um valor de `WebColors` ou um
 +         `Srgb`. Renderizado como `stop.in[Xml]`, a cor fica em seis dígitos hexadecimais.
 
-% 2 2 0 105e74a827aac3ff16bb78bdff518868
+% 9 2 0 045e7eadd75ae3ae1ccffc1056edaf06
 
-% 0 1 0 00e4d92fb138a71e17484b0c773c2f01
+% 12 1 0 18f8bd9090109d140feca8ada9fc78f8
 
-% 1 1 0 17d5b2409cb8aac913d51140650f3ef1
+% 13 1 0 09bcb1300745b5fa0819536bc0b8536c
 
-% 0 1 0 06e140bf460ac1bb139f3ae05a9657cf
+% 14 1 0 122f571b086ebcb5074032b8a63c5c50
 
-@ 0 6 0 1e69b519f5b7e88e0a88430b57586c02
+@ 15 6 0 0c9a2fddc56db7731809d59cc7524401
 +     entry .encodable   um elemento `<stop>` com sua cor como `#rrggbb`, como `stop.in[Xml]`
 +         Limitado como `stop <: Stop[color]` em vez de sobre um parâmetro solto, de modo que é
 +         mais específico que o codificador XML genérico de xylophone.

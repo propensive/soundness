@@ -1,0 +1,112 @@
+jiku 2 language
+
+@ 0 73 0 0e71067a851e0fe5165a141077bff691
++     entry .name   der Name des Formats, `YAML`, wie ihn `Parse.Error`-Meldungen angeben
++     entry .showable   rendert einen Knoten als YAML-Text im Block-Stil, bei gegebenem `Yaml.Formatting`
++         Derselbe Emitter wie das `showable` von `Yaml`, auf einem bloßen Knoten.
++     entry .inspectable   eine Debug-Darstellung eines Knotens in einer Zeile, mit dem Suffix `ᵃˢᵗ`
++         Wie ein Dokument sich darstellt, mit maskierten Zeilenumbrüchen, plus ein hochgestelltes
++         `ᵃˢᵗ`, sodass ein bloßer Knoten von dem `Yaml` unterscheidbar ist, das ihn umhüllen würde.
++     entry .apply   umhüllt einen beliebigen Darstellungswert als Knoten
++         `Yaml.Ast(value)` für ein `Long`, `Double`, `Bcd`, `Boolean`, `String`, eingefrorenes
++         `Array[Any]`, `YamlNull` oder `Unset`; die typisierten Konstruktoren `.Str`,
++         `.Integer`, … sind klarer, wo die Art bekannt ist.
++     entry .Null   der `null`-Knoten
++     entry .Bool   `Yaml.Ast.Bool(true)` erzeugt einen booleschen Knoten; `case Yaml.Ast.Bool(b)` gleicht einen ab
++     entry .Integer   `Yaml.Ast.Integer(42L)` erzeugt einen ganzzahligen Knoten; `case Yaml.Ast.Integer(n)` gleicht einen ab
++         Der Extraktor gleicht nur eine Ganzzahl im Wertebereich von `Long` ab; eine als `Bcd`
++         gehaltene Ganzzahl passt auf `.BcdValue`.
++     entry .Decimal   `Yaml.Ast.Decimal(3.14)` erzeugt einen dezimalen Knoten; `case Yaml.Ast.Decimal(d)` gleicht einen ab
++     entry .BcdValue   ein hochgenauer Zahlenknoten, als `Bcd` gehalten; gleicht in einem Pattern einen ab
++         Eine Ganzzahl jenseits des Wertebereichs eines `Long` oder eine Dezimalzahl mit mehr als 17 signifikanten
++         Stellen wird zu einem `Bcd` geparst, statt gerundet zu werden; dies konstruiert oder extrahiert einen.
++     entry .Str   `Yaml.Ast.Str(t"x")` erzeugt einen Zeichenkettenknoten; `case Yaml.Ast.Str(text)` gleicht einen ab
++     entry .Sequence   `Yaml.Ast.Sequence(items)` erzeugt eine Sequenz aus einem eingefrorenen Array von Knoten; gleicht eine ab
++         Der Extraktor liefert die Elemente als eingefrorenes `Array[Yaml.Ast]`, ohne den
++         Auffüllungs-Sentinel, den die Darstellung tragen kann; sowohl der Konstruktor als auch
++         der Extraktor kopieren, wenn die Anzahl gerade ist.
++     entry .Mapping   `Yaml.Ast.Mapping(entries)` erzeugt ein Mapping aus Schlüssel-Wert-Paaren; gleicht eines ab
++         Der Konstruktor nimmt ein eingefrorenes `Array[(Yaml.Ast, Yaml.Ast)]` und flacht es ab;
++         der Extraktor liefert die Paare, in Dokumentreihenfolge.
++     entry .sequenceLength   die Elementanzahl eines Sequenz-Arrays, ohne den Auffüllungs-Sentinel
++         Ein Accessor auf niedriger Ebene für die Darstellung (`Array[Any]`); `arrayLength` ist
++         dasselbe auf einem Knoten.
++     entry .mappingSize   die Eintragsanzahl eines Mapping-Arrays: seine halbe Länge
++     entry .foreachItem   wendet einen Inline-Rumpf auf jedes Element eines Sequenz-Arrays an
++         Eine Schleife für den heißen Pfad der Collection-Decoder, ohne Iterator und ohne Boxing des Index.
++     entry .foreachEntry   wendet einen Inline-Rumpf auf jeden Schlüssel und Wert eines Mapping-Arrays an
++     entry .deepEquals   strukturelle Gleichheit zweier Knoten, durch Sequenzen und Mappings hindurch
++         Zwei Parse-Ergebnisse desselben Textes sind verschiedene Array-Instanzen; dies vergleicht
++         sie nach Inhalt und ist das, was `Yaml#equals` verwendet. Zahlen werden nach Art und
++         Wert verglichen, daher sind `Integer(1)` und `Decimal(1.0)` nicht gleich.
++     entry .isAbsent   ob der Knoten der Sentinel für Fehlen ist: ein fehlendes Feld oder `Yaml#apply` auf einem fehlenden Schlüssel
++     entry .isNull   ob der Knoten ein YAML-`null` ist
++     entry .isLong   ob der Knoten eine Ganzzahl im Wertebereich eines `Long` ist
++     entry .isDouble   ob der Knoten eine als `Double` gehaltene Dezimalzahl ist
++     entry .isBcd   ob der Knoten eine als `Bcd` gehaltene hochgenaue Zahl ist
++     entry .isNumber   ob der Knoten eine Ganzzahl oder Dezimalzahl beliebiger Genauigkeit ist
++     entry .isString   ob der Knoten ein Zeichenkettenskalar ist
++     entry .isBoolean   ob der Knoten ein boolescher Skalar ist
++     entry .isObject   ob der Knoten ein Mapping ist
++     entry .isArray   ob der Knoten eine Sequenz ist
++     entry .arrayLength   die Elementanzahl eines Sequenzknotens; auf jedem anderen Knoten undefiniert
++         Die Accessoren `arrayLength`, `arrayElement`, `objectSize`, `objectKey` und `objectValue`
++         sind aus Geschwindigkeitsgründen ungeprüft: Testen Sie zuerst `isArray` oder `isObject`, oder
++         verwenden Sie die geprüften `array`, `string`, `long`, …, die einen `Yaml.Error` registrieren.
++     entry .arrayElement   das Element an einem Index eines Sequenzknotens, ungeprüft
++     entry .objectSize   die Eintragsanzahl eines Mapping-Knotens, ungeprüft
++     entry .objectKey   der Schlüssel an einem Paarindex eines Mapping-Knotens, als `String`, ungeprüft
++         Der `String` des Schlüssels; ein Nicht-Zeichenkettenschlüssel lässt den Cast scheitern, daher verwenden Sie
++         `objectIndexOf` oder gleichen Sie auf `.Mapping` ab, wenn ein Mapping Skalarschlüssel anderer Arten haben kann.
++     entry .objectValue   der Wert an einem Paarindex eines Mapping-Knotens, ungeprüft
++     entry .objectIndexOf   der Paarindex eines Zeichenkettenschlüssels in einem Mapping, oder `-1`
++         Eine lineare Suche, die nur Zeichenkettenschlüssel abgleicht; `-1` bei einem fehlenden Schlüssel
++         und bei einem Knoten, der kein Mapping ist. Der Index speist `objectKey` und `objectValue`.
++     entry .array   die Elemente eines Sequenzknotens, oder ein registrierter `Yaml.Error` und ein leeres Array
++         Braucht eine `Tactic[Yaml.Error]`: Ein Knoten, der keine Sequenz ist, registriert
++         `Reason.NotType(found, Sequence)` (oder `Reason.Absent`) und fährt ohne Elemente fort.
++     entry .double   der Knoten als `Double`, aus einer Dezimalzahl, Ganzzahl oder einem `Bcd`; sonst ein registrierter `Yaml.Error`
++     entry .long   der Knoten als `Long`, aus einer Ganzzahl, Dezimalzahl oder einem `Bcd`; sonst ein registrierter `Yaml.Error`
++     entry .bcd   der Knoten als `Bcd`, in voller Genauigkeit, aus jeder Zahl; sonst ein registrierter `Yaml.Error`
++         Der Weg, eine Zahl, die zu groß für ein `Long` oder zu genau für ein `Double` ist, ohne
++         Verlust zu lesen: `Yaml.unseal(doc).bcd.toBigDecimal`.
++     entry .string   der Knoten als `Text`, aus einem Zeichenkettenskalar; sonst ein registrierter `Yaml.Error`
++     entry .boolean   der Knoten als `Boolean`; sonst ein registrierter `Yaml.Error`
++     entry .primitive   die `Yaml.Primitive`-Art des Knotens
++     entry .Position   eine Quellposition: Zeile und Spalte (einsbasiert), mit Offset und Länge des Knotens
+
+@ 0 10 0 07719abe4f055010008b5c04db354da4
++           Die `Parse.Format.Position` eines YAML-Parsens, von jedem `Parse.Error` getragen und von
++           `locate` zurückgegeben. `line` und `column` sind einsbasiert, wie ein Editor sie
++           anzeigt; `span` ist der nullbasierte Bereich, den eine Diagnose hervorhebt. `describe`
++           rendert `line 2, column 10`.
++       entry #line   die einsbasierte Zeile
++       entry #column   die einsbasierte Spalte
++       entry #offset   der Zeichen-Offset vom Anfang der Quelle, sofern bekannt
++       entry #length   die Länge des Quelltextes des Knotens, sofern bekannt
++       entry #describe   die Position als Text: `line 2, column 10`
++       entry #span   die Position als nullbasierte `Span` von `length` Zeichen
++     entry .Issue   was ein Parsen als fehlerhaft finden kann, jeweils mit seiner Meldung
+
+@ 0 18 0 1142f8dcc1205a3117486d445bd3f001
++           Das `Parse.Format.Issue` eines YAML-Parsens: Das `issue` eines `Parse.Error` ist eines
++           davon, und `describe` liefert seine Meldung. Die Fälle decken die Dokumentstruktur ab
++           (ein fehlendes `---` zwischen Dokumenten, Inhalt nach `...`, eine falsch platzierte
++           oder fehlerhafte Direktive, ein wiederholtes `%YAML` oder eines ohne
++           `major.minor`-Version, `%TAG` ohne Handle und Präfix), Knoteneigenschaften (zwei Anker
++           oder zwei Tags an einem Knoten, ein Anker an einem Alias, ein nicht abgeschlossenes
++           Verbatim-Tag, `UndefinedTagHandle(handle)`, `UnknownAlias(name)`, ein reservierter
++           Indikator am Anfang eines Knotens), die Blockstruktur (ein Tabulator in der
++           Einrückung, ein Mapping, das auf der `---`-Zeile beginnt, eine Sequenz auf der Zeile
++           eines Schlüssels, ein Schlüssel ohne sein `:`, ein mehrzeiliger impliziter Schlüssel,
++           ein verketteter Wert auf einer Zeile, zu wenig eingerückte Fortsetzung), quotierte
++           Skalare (nicht abgeschlossene einfache oder doppelte Anführungszeichen, ein nicht
++           abgeschlossenes, ungültiges oder abgeschnittenes Escape, eine falsche Hexziffer,
++           nachfolgender Inhalt nach dem schließenden Anführungszeichen, eine Dokumentmarkierung
++           in einem mehrzeiligen Skalar), Flow-Collections (nicht abgeschlossenes `[` oder `{`,
++           ein leerer Eintrag, `,` oder die schließende Klammer erwartet, ein Schlüssel und sein
++           `:` auf verschiedenen Zeilen, zu wenig eingerückter Inhalt, eine Dokumentmarkierung im
++           Flow-Kontext), Blockskalare (ein ungültiger Header, ein Einrückungsindikator außerhalb
++           von 1–9 oder wiederholt, ein wiederholter Chomping-Indikator, zu weit eingerückte
++           führende Leerzeilen, ein Header-Kommentar ohne Leerraum davor) und einen Kommentar,
++           dem kein Leerraum vorangeht.

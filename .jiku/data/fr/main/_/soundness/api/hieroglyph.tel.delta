@@ -1,20 +1,20 @@
 jiku 2 language
 
-@ 0 1 0 011307cad34e59010dac1b597e05e0b5
+@ 2 1 0 0ac8782df9dc44440048060c3a01a370
 +   entry .Sanitizer   ce que fait une `Codepage` d'un caractère que son encodage ne peut représenter
 
-% 1 1 0 1e86ad52f676eb830bc5bad400df8487
+% 3 1 0 081b061830352bba1bcea8fab4f50853
 
-@ 0 5 0 02e3b3666a99c8311d47bc183d44e5bd
+@ 4 5 0 0805ce73b584cb8005c81d7dad97247c
 +         Le pendant, pour l'encodage, de `TextSanitizer`. La page de codes appelle `#unmappable`
 +         avec chaque caractère qu'elle ne peut encoder ; si l'appel retourne, le caractère de
 +         substitution de l'encodage est écrit à la place du caractère. Une instance dont
 +         `#substitutes` vaut `true` n'est jamais appelée, et la substitution est laissée à
 +         l'encodeur du JDK : c'est la voie rapide qu'emprunte le défaut.
 
-% 0 1 0 02c1d38ba1f4f3bc10a1cce6b6ed3801
+% 9 1 0 1697c9e2ae6ea4f9089e1a04a5af56c9
 
-@ 0 3 0 16622c8c1dc7ef9b0117131951c406cf
+@ 10 3 0 13ee075480a4923000618ae66aa1ca17
 +     entry .substitute   le défaut : substituer sans rien dire
 +     entry #substitutes   si les caractères non encodables sont remplacés sans que `#unmappable` soit appelé
 +     entry #unmappable   appelé avec chaque caractère qui ne peut être encodé, et l'encodage

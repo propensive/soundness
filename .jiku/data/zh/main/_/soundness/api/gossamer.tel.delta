@@ -1,11 +1,11 @@
 jiku 2 language
 
-@ 0 1 0 071e4a82030ddc44049226ad9fe76bc3
+@ 2 1 0 122b56d77026db551fcf83592425b1d9
 +   entry .Builder   `Writing` 的 `Builder`
 
-% 1 1 0 1c2283477ddfb841066dea9d9aeb4bbd
+% 3 1 0 1fbc0eccd70c51811bdeff88f0bd35ce
 
-@ 0 4 0 02a2680277501d5915a2abc08142e4bf
+@ 4 4 0 1fe894c4e9a4a55d0006e938a6bc4535
 +         累积每个追加的 `Writing` 的文本，并在读取结果时重新计算整体的字素边界，因此构建期间 `#length` 计数的是字符，而非字素。
 +     entry #length   迄今追加的字符数量
 

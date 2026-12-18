@@ -1,0 +1,273 @@
+jiku 2 language
+
+@ 0 26 0 15e4f78e21648aee01e3090f02a1ac6d
++     - `anthology.core` — словарь: `Compiler`, `Compiler.Process`, `Compiler.Notice`,
++       `Compiler.Importance`, `Compiler.Result`, `Compiler.Event`, `Artifact`, `Toolchain.Universe`,
++       `Deliverable`, `Toolchain.Edge`, `Toolchain.Tool`, `Toolchain`, `EntryPoint`, `Link`, `Link.Event`,
++       `Toolchain.Triple`, `NirPlugin` и два узла без рёбер, `Component` и `WasmObject`. Только
++       JVM (ему нужен путь классов из hellenism).
++     - `anthology.scala` — `Scalac`, его `scalacOptions`, прогретые `Scalac.Session` и рёбра
++       компиляции `scalacEdges`. Компилятор Scala (`scala3-compiler`) — зависимость *только для
++       компиляции*: программа, которая им управляет, помещает нужный ей компилятор на свой путь
++       классов времени выполнения, а `Scalac.version` сообщает, какой именно.
++     - `anthology.java` — `Javac` и `javacEdges`, поверх собственного компилятора работающего JDK.
++     - `anthology.kotlin` — `Kotlinc`, `kotlincOptions` и `kotlincEdges`, поверх
++       `kotlin-compiler-embeddable`, тоже только для компиляции: компилятор поставляет
++       вызывающий.
++     - `anthology.linker` — `jarEdges`, `jarOptions`, `Library` и `Bundler`: упаковка в JAR,
++       которой не нужен внешний инструмент.
++     - `anthology.link` — `sjsEdges`, `linkerOptions`, `Wasi`, `WasiToolchain` (и
++       неэкспортируемые узлы `anthology.Js` и `anthology.Wasm`), управляющие компоновщиком
++       Scala.js — JVM-библиотекой, поставляемой вместе с компонентом. Компоновка компонента WASI
++       дополнительно вызывает `wasm-tools` и форк `wit-bindgen` от scala-wasm, наличие которых
++       проверяет `WasiToolchain()`.
++     - `anthology.nir` — `nativeEdges` и `nativeOptions`, управляющие сборкой Scala Native
++       (`tools_3`, поставляется вместе с компонентом) через `clang` и `clang++`, наличие которых
++       в `PATH` проверяет `nativeEdges()`. Компиляции *в* `Toolchain.Universe.Nir` нужен плагин
++       компилятора Scala Native, названный given-экземпляром `NirPlugin`.
++     - `anthology.dex` — `Dex`, `dexEdges` и `dexOptions`, управляющие dex-компилятором D8 из R8
++       (поставляется вместе с компонентом).
++     - `anthology.apk` — `Apk`, `apkEdges`, `apkOptions` и `Axml`: полный, подписанный,
++       выровненный пакет Android вообще без инструментов сборки Android SDK; нужно лишь
++       хранилище ключей.
++     - `anthology.oci` — `OciImage`, `ociEdges`, `ociOptions` и `OciConfiguration`: компонент
++       WASI, обёрнутый в артефакт Wasm OCI.
+
+@ 0 7 0 0d0af014c4f47187018f2e6472698d5d
++     Каждый компонент работает только на JVM, и всё экспортируется в зонтичный модуль
++     `soundness`, кроме двух имён, которые бы там конфликтовали: `anthology.Js` и
++     `anthology.Wasm` (`Js` и `Wasm` зонтичного модуля принадлежат xenophile — это интерфейсы
++     внешних функций JavaScript и Wasm). При `import soundness.*` эти два имени записываются
++     полностью квалифицированными: `anthology.Js(anthology.Js.Module.Es)`. Объекты параметров
++     `scalacOptions` и `kotlincOptions` отражены как пакеты зонтичного модуля, так что
++     `scalacOptions.experimental` читается одинаково в обоих случаях.
+
+@ 0 7 0 07aff7a933059c890ec2b6652c3c1909
++     Контекстные значения, нужные компиляции, — это `System` (`systems.javaBaseSystem`),
++     `Monitor` (внутри `supervise`, с given из `threads`) и `Probate`
++     (`probates.cancelProbate`), `Compiler.Event is Loggable` (`logging.silentLogging`, чтобы
++     отбрасывать события) и `Tactic[Compiler.Error]`; `Toolchain#produce` нужны `Monitor`,
++     `System`, `WorkingDirectory`, `Tactic[Link.Error]` и `Link.Event is Loggable`.
++     Конструкторам с проверкой инструментов, `WasiToolchain()` и `nativeEdges()`, также нужны
++     `WorkingDirectory` и `Environment`.
+
+@ 0 7 0 0a52477c749580370921b3c86e34a9c3
++         Каждое `Compiler.Event` несёт тег `Log.Compiler`. `Running(arguments)` записывается на
++         уровне `info` с полным списком аргументов компилятора перед его запуском;
++         `Notice(diagnostic)` — на уровне `fine` для каждого диагностического сообщения по мере
++         его поступления; `CompilerCrash` — на уровне `fail`, когда компилятор выбрасывает
++         исключение; а `Start` — на уровне `info` у `Javac` и `Kotlinc` перед их запуском. Для
++         каждой компиляции в области видимости должен быть `Compiler.Event is Loggable`;
++         `logging.silentLogging` отбрасывает события, а `Event.relay` переправляет их в канал
++         `Link.Event`.
++     entry .communicable   отображает каждое событие как сообщение
+
+@ 0 9 0 03697d8548b6cc800c7ef1e7f31e42f7
++         `diagnostic`_ и _running the compiler with arguments `arguments`_.
++     entry .relay   `Event is Loggable`, переправляющий каждое событие как `Link.Event.Message`
++         Рёбра компиляции `Toolchain` получают `Link.Event is Loggable` тулчейна, тогда как
++         компиляторы, которыми они управляют, говорят на языке `Event`; `Event.relay(using
++         linkEvents)` соединяет их на время компиляции, так что сборка, наблюдающая за
++         событиями одного пути, видит и компиляцию, и компоновку. Каждое событие отображается
++         через `Event.communicable` и записывается на том же уровне как `Link.Event.Message`. Он
++         захватывает всё, что захватывает канал компоновки.
++   entry .Progress   такт хода выполнения: выполненная доля и текущая стадия компилятора
+
+@ 0 4 0 1f40cf98bc84820609ffa60c1bd9af9d
++   entry .Importance   уровень диагностического сообщения: `Info`, `Warning` или `Error`
++       Упорядочен так же, как собственные уровни компилятора Scala (его порядковый номер — это
++       номер компилятора), так что сообщение считается ошибкой, когда его важность —
++       `Compiler.Importance.Error`. `Link.Error.Reason .CompilationFailed` подсчитывает свои ошибки так же:
+
+% 0 1 0 1f0b19eea5dcfb850aca57b49dfc3444
+
+@ 2 0 0 1abafcaa45b3ef301db9a30127e134d4
++
+
+@ 0 5 0 1d651b35f76ed58e088303d37600bd6c
++ entry .ProgrammingLanguage   исходные языки как исходные узлы тулчейна: `Scala`, `Java`, `Kotlin`
++     По одному `Artifact.Source` на каждый язык, для которого у библиотеки есть компилятор, с
++     идентификаторами `scala`, `java` и `kotlin`: узел, в котором находится
++     `Deliverable.Sources` и из которого `scalacEdges`, `javacEdges` и `kotlincEdges` ведут ко
++     вселенным, которые может породить каждый компилятор. `Artifact.source(t"scala")` — тот же
++     узел, что и `ProgrammingLanguage.Scala`.
+
+% 0 1 0 11902ce2b50dcc690e96cb96c9f7c62d
+
+@ 0 5 0 0aaf491e66b3994a0ce04260cb24419c
++       Каждый узел `Toolchain` — это `Artifact` одного из трёх уровней: `.Source`, например
++       `ProgrammingLanguage.Scala`, который потребляют компиляторы; `.Ir`, например
++       `Toolchain.Universe`, содержащий открытое, ещё не скомпонованное содержимое, в котором
++       сочетаются библиотеки; или `.Application`, например `Artifact.Jar` или `Apk`, —
++       закрытый формат, который запускает хост. Инструменты потребляют любой формат, но
++       производят только `Ir` или `Application`, — `Toolchain.Edge` выражает это в своих типах.
+
+% 1 1 0 0930caf87b839c0c0ef56e65d1f129dc
+
+@ 0 12 0 12c95e1aa57773c31d7a1ac6890866ad
++   entry .Kind   уровень, к которому относится формат: `Source`, `Ir` или `Application`
++       Вид, с которым формат объявлен, как данные. Два формата равны, только если равны их
++       виды, так что исходник и приложение могут иметь одинаковое имя.
++   entry .Source   уровень форматов, которые потребляют компиляторы: исходный язык
++       `kind` зафиксирован как `Kind.Source`. Встроенные исходники — кейсы
++       `ProgrammingLanguage`; `Artifact.source(id)` объявляет другой.
++   entry .Ir   уровень промежуточных представлений: class-файлы, `.sjsir`, `.nir`, компоненты
++       `kind` зафиксирован как `Kind.Ir`. Встроенные промежуточные представления — это
++       `Toolchain.Universe`, порождаемые компиляцией Scala, плюс узлы без рёбер `Component` и
++       `WasmObject`; `Artifact.ir(id)` объявляет другое.
++   entry .Application   уровень закрытых форматов, которые запускает хост: JAR, APK, бандл, бинарный файл
++       `kind` зафиксирован как `Kind.Application`. Встроенные приложения — `Artifact.Jar`,
+
+% 1 1 0 115b2c26ba48460918ae5c8571c73b94
+
+@ 0 14 0 18057cd613fdda880066a5c4f50e34aa
++     entry .apply   `Toolchain.Setting[settings](appliesTo)(edit)`: настройка над одним типом настроек
++         Первый аргумент говорит, какие форматы настраивает настройка; второй редактирует
++         настройки каждого ребра, нацеленного на один из них, с типом `settings`. `edit`,
++         выбросивший исключение, проваливает получение с причиной `Failed` у `Link.Error`.
++     entry #appliesTo   настраивает ли настройка получение формата
++     entry #edit   настройка, применённая к настройкам ребра, с учётом формата, который производит это ребро
++   entry #edges   рёбра тулчейна
++   entry #path   единственный кратчайший путь между двумя форматами в виде рёбер, запускаемых по порядку
++       `toolchain.path(Toolchain.Universe.Classfile, Apk)` — список `Toolchain.Edge` от первого ко
++       второму; формат — путь нулевой длины от самого себя. Порождает `Link.Error` с причиной
++       `NoPath(source, target)`, когда маршрута нет — против направления рёбер или к узлу, ребро
++       которого так и не было зарегистрировано, — и `AmbiguousPath(source, target)`, когда два
++       или более маршрута одинаково коротки. Объявленный формат (`Artifact.ir(t"classfile")`)
++       прокладывает маршрут в точности как встроенный формат, которому он равен.
+
+@ 0 4 0 163c33720951b85c15e376f9adab754a
++       Нужны `Monitor`, `System` и `WorkingDirectory`; порождает `Link.Error` и записывает в
++       журнал `Link.Event.Start` перед первым инструментом и `Link.Event.Linked` с путём к
++       результату после последнего; ребро компиляции на пути переправляет свои
++       `Compiler.Event` в тот же канал.
+
+% 0 1 0 10587fe4d9e3e4b30f72f944925b2b95
+
+@ 0 3 0 01b85cc1510c028b0683703766c2f357
++         Встроенные инструменты приватны для своих поставщиков рёбер; пользователь держит в руках
++         `Toolchain.Edge`, чей `tool.name` — это то, что сообщает путь.
++     refer anthology.Toolchain.Edge
+
+@ 0 14 0 02b40ee970776d0a16829c620ef560ad
++     entry #Settings   тип конфигурации, которой управляется этот инструмент
++         `Unit` для рёбер компиляции (компилятор несёт собственные параметры), `Text` для рёбер
++         JAR (имя файла), `StandardConfig` из Scala.js для `sjsEdges`, `NativeConfig` из Scala
++         Native для `nativeEdges`, `Apk.Configuration` для `apkEdges` и `OciConfiguration` для
++         `ociEdges`.
++     entry #name   имя инструмента, как его сообщает путь: `scalac`, `jar`, `dex`, `apk`, `oci`, …
++     entry #initial   настройки по умолчанию, до применения какой-либо `Toolchain.Setting`
++     entry #run   запускает инструмент на входных данных, записывая в каталог, и возвращает то, что он произвёл
++         `run(settings, input, entryPoints, out)`: `input` — это `Deliverable` в исходном узле
++         ребра, `entryPoints` действуют на всём пути (каждый инструмент применяет или игнорирует
++         их, как того требует его формат), а `out` — каталог для записи. Нужны `Monitor`,
++         `System` и `WorkingDirectory`; порождает `Link.Error` и записывает в журнал
++         `Link.Event`.
++   entry .Triple   целевая платформа для нативной компоновки, отображаемая как целевая тройка LLVM
+
+@ 0 1 0 0dbffb67177dd3121636d7c86f25ba8b
++   entry .Edge   одно ребро тулчейна: инструмент, производящий формат `target` из формата `source`
+
+% 1 1 0 1bdbacf73c006b8111e1c0f16ffddbe4
+
+@ 0 6 0 0de5145c0a7c557b105fa7930676408d
++         `Toolchain.Edge(source, target, tool)`. Цель имеет тип `Artifact.Ir | Artifact.Application`,
++         поскольку исходники никогда не производятся. Поставщики рёбер — `jarEdges()`,
++         `dexEdges()`, `apkEdges()`, `sjsEdges()`, `nativeEdges()`, `ociEdges()`,
++         `scalacEdges.classfile(…)`, `javacEdges(…)`, `kotlincEdges(…)` — возвращают рёбра для
++         своего инструмента, а `Toolchain(…)` собирает любое число таких списков; ребро для
++         нового формата пишется напрямую, со своим `Toolchain.Tool`.
+
+% 2 1 0 16adc5fe4340f8a11bc8cc2a16df393f
+
+% 0 1 0 09d9c2651e22755b1b7115974390d062
+
+% 1 1 0 1bf6741eb30ed7e404658bbafddf274c
+
+% 2 1 0 0a905a16a5c17ee802283a23e1dd3372
+
+% 0 1 0 03b8f1c8e120a952063e95c038ecb122
+
+% 0 1 0 04148ff683b3cc3b0a734b7917efdd79
+
+% 0 1 0 018d2cd9449b2e7f0309229bca1157c5
+
+% 0 1 0 17cdd69271c2ab5f160498ff7c424333
+
+% 1 1 0 0f3eabc451a97fcc1c287adac9c062a8
+
+@ 0 3 0 14de5c5343b2dcdc0b4c2c6875c2e1b5
++     entry #source   формат, который потребляет инструмент
++     entry #target   формат, который производит инструмент: промежуточное представление или приложение
++     entry #tool   инструмент, выполняющий ребро
+
+@ 0 11 0 01ffb5d6ab2eab1d11f9da712aa48b22
++   entry .Event   что тулчейн записывает в журнал при компоновке: начало, каждое сообщение и путь результата
++     detail
++         Каждое `Link.Event` несёт тег `Log.Compiler`. `Toolchain#produce` записывает `Start` на
++         уровне `info` перед первым инструментом и `Linked(path)` на уровне `info` после
++         последнего; каждый инструмент передаёт собственный вывод своего компоновщика как
++         `Message(message)` — ошибки и предупреждения компоновщика Scala.js на уровне `warn`,
++         его информационные сообщения на уровне `info`, а остальное на уровне `fine`; ошибки и
++         предупреждения D8 на уровне `warn`; а через `Compiler.Event.relay` — события
++         `Compiler.Event` ребра компиляции на их собственных уровнях. Для каждого `produce` в
++         области видимости должен быть `Link.Event is Loggable`.
++     entry .communicable   отображает каждое событие как сообщение
++         _starting linking_, _the linker reported: `message`_ и _linked output written to
++         `path`_.
+
+@ 0 1 0 018272c75921524406164e888703cde1
++ entry .scalacEdges   рёбра компиляции Scala в тулчейне: от `ProgrammingLanguage.Scala` к каждой вселенной
+
+% 0 1 0 07579802919c051600f29bfe91356146
+
+@ 0 6 0 193b37724b2475ee106a1fe8311cc17f
++       Инструмент с именем `scalac` создаёт выходной каталог, передаёт события
++       `Compiler.Event` компилятора в канал `Link.Event` тулчейна и отображает результат:
++       неудача порождает `Link.Error` с причиной `CompilationFailed(notices)`, несущей всю
++       диагностику, сбой — `CompilerCrash`, а компилятор, который нельзя настроить или
++       дождаться, — `CompilerUnusable(t"scalac")`. Given `Scalac` перенацеливается на
++       вселенную ребра, для какой бы он ни был объявлен.
+
+@ 0 5 0 04f53b35888e993e16b334849917aa53
++   entry .classfile   ребро от `ProgrammingLanguage.Scala` к `Toolchain.Universe.Classfile`, управляющее данным `Scalac`
++   entry .sjsir   ребро от `ProgrammingLanguage.Scala` к `Toolchain.Universe.Sjsir`, добавляющее `-scalajs`
++   entry .nir   ребро от `ProgrammingLanguage.Scala` к `Toolchain.Universe.Nir`; требует given `NirPlugin`
++       NIR порождается плагином компилятора Scala Native, поэтому это ребро существует только
++       при наличии свидетельства о расположении плагина, которое предоставляет его флаг
++       `-Xplugin:`.
+
+@ 0 1 0 08917b4aa90e491319691388786b7924
++ entry .javacEdges   ребро компиляции Java в тулчейне: от `ProgrammingLanguage.Java` к `Toolchain.Universe.Classfile`
+
+@ 0 5 0 160e4a58fc22969b0fb14d5fe25b3cb9
++       `javacEdges(javac)` — список из одного ребра, несущего `Javac`, которым оно управляет.
++       Инструмент с именем `javac` создаёт выходной каталог, передаёт события компилятора в
++       канал `Link.Event` тулчейна и отображает неудачу в `Link.Error` с причиной
++       `CompilationFailed(notices)`, сбой — в `CompilerCrash`, а ненастраиваемый компилятор —
++       в `CompilerUnusable(t"javac")`.
+
+% 0 1 0 1b53222e55982cb60084d86e9f7ac4df
+
+@ 0 1 0 1fef88db8effd1e90b7f82c36cad4778
++ entry .kotlincEdges   ребро компиляции Kotlin в тулчейне: от `ProgrammingLanguage.Kotlin` к `Toolchain.Universe.Classfile`
+
+@ 0 8 0 071af27435c3d840093088c31ab3117a
++       `sjsEdges()` регистрирует четыре ребра от `Toolchain.Universe.Sjsir`: к `anthology.Js` для
++       модульных систем ES, CommonJS и script, а также к `anthology.Wasm`; `.wasi()` добавляет
++       пятое, к `Wasi(Wasi.Version.Wasip2)`, и существует только при наличии `WasiToolchain` и
++       `Wasi.World`. Все они запускают компоновщик Scala.js — библиотеку JVM, поставляемую с
++       `anthology.link`, — над каталогом эмиссии и каталогами и JAR-файлами его пути классов,
++       с каждой `EntryPoint` в роли инициализатора модуля, вызывающего её `main`, и записывают
++       `main.js` или `main.wasm` в выходной каталог. Сообщения компоновщика журналируются как
++       `Link.Event.Message`, а компоновщик, выбросивший исключение, порождает `Link.Error` с
++       причиной `Failed`.
+
+@ 0 7 0 11cf8982769bd7c90003dcb09f84c7bf
++       `dexEdges()` — список из одного ребра. Инструмент с именем `dex` передаёт D8 (библиотеке
++       JVM, поставляемой с `anthology.dex`) class-файлы каталога эмиссии и весь путь классов —
++       архивы целиком, каталоги как перечисленные в них файлы `.class`, без
++       `module-info.class`, — и записывает `main.dex.jar` в выходной каталог. Ошибки и
++       предупреждения D8 журналируются как `Link.Event.Message` на уровне `warn`; запуск,
++       выбросивший исключение, порождает `Link.Error` с причиной `Failed`.
++   entry .apply   ребро преобразования в dex

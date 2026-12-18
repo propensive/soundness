@@ -11,9 +11,9 @@ jiku 2 language
 @ 1 0 0 08b5daf624fa93fc1eb4896340ede1cc
 + row  `linearEdit`  `define` und `omit` auf einer `Map` sowie `:+` auf einem `Set` oder einer `List`  jedes die ganze Collection kopiert, um einen Eintrag zu ändern
 
-@ 0 1 0 1f1eba51bd229b101528ca808b37ae9a
+@ 1 1 0 0b32ddfcea2788ba0016c418fe7b1b55
 
-@ 0 4 0 1151d1856c15035118016c69783240ad
+@ 2 4 0 1ce9adb9137c757e17b53579e2357dff
 + `linearEdit` ist für eine einzelne Änderung gedacht. Eine Collection, die durch viele davon
 + entsteht, kostet das Quadrat ihrer Größe, daher wird sie stattdessen an Ort und Stelle gefüllt
 + und eingefroren: `Map.build` und `Set.build` verleihen einem Block einen Builder, und `Map.thaw`
@@ -40,28 +40,28 @@ jiku 2 language
 + Ein Schlüssel, der kein Literal ist, ist ein weiterer. Eine Map mit mehr als 1.024 Einträgen ist
 + zu groß, um sie so auszuschreiben, und wird besser mit `Map.build` befüllt.
 
-@ 0 1 0 0170dc6b6038acc81f581d5183daa6e7
+@ 2 1 0 0ffd258abe96a9cc0af5fd0b66723e13
 + `Set.fixed` leistet dasselbe für eine Menge, deren Elemente die Schlüssel einer festen Map ohne
 + Werte sind:
 
-% 2 1 0 1249b6a2bda5bf5d0cf0b67e1cedef6f
+% 4 1 0 1ddfaa368b5c26890b3d58451a8d0133
 
-% 3 1 0 02688ada94fa67a20b2e50b51d8fe841
+% 5 1 0 1f6a20eb873187ce11755fb2e9af8000
 
-% 4 1 0 0cfb3beef922a0e500a812bb4472b2cb
+% 6 1 0 06e020626b7ba35c0b6316a54a7040ab
 
-% 0 1 0 112d559947e8cb2613eb845207afcecc
+% 7 1 0 0f13dc7471a3d3950bed68cdfd0935af
 
-% 0 1 0 071d5b824661f3330419c9dd02e23dd6
+% 9 1 0 14f27d5b2285477b0ec7dbc4ca0e5b84
 
-% 0 1 0 08b07b1512806512056b37716ad2444c
+% 10 1 0 1b244eea1813f5c212b68e1a522678d9
 
-% 1 1 0 0199f4e5fa47e88102d624592daaf71b
+% 11 1 0 183873ab68913ad6177c2239688d8e23
 
 @ 0 1 0 04f36a19b21555a61efa46b32045ecf2
 + `set.optimize` leistet dasselbe für ein `Set`.
 
-@ 0 7 0 06d5a1fdc8345cee018ffb16f8f403b1
+@ 2 7 0 15bb7eeb0849d171024f33d96405b06d
 + Die Map wird über das `Discernible` ihrer Schlüssel gehasht, das eines sein muss, mit dem die Map
 + gebaut wurde, oder das von Texten, Zahlen oder Zeichen. Schlüssel, deren Instanz jedem ein
 + einzelnes Wort gibt, etwa die einer Aufzählung oder die von `Scene` oben, werden über diese
@@ -71,7 +71,7 @@ jiku 2 language
 + Texte und Datensätze mit mehreren Feldern, werden über ihre Digests gehasht, und ein Lesezugriff,
 + der einen Treffer findet, wird von der Instanz bestätigt.
 
-@ 0 7 0 18965d6ba8b81b691045918ba31ec0af
+@ 10 7 0 0ea5e1fe26ad706c00c0f2db13fdcb10
 + Ob das schneller ist, hängt von der Map ab. Am meisten gewinnt sie, wenn Schlüssel oft fehlen, da
 + ein perfekter Hash fast jeden fehlenden Schlüssel schon an seinem ersten Slot abweist, und bei
 + Datensätzen mit mehreren Feldern, die eine mit `Map.build` gebaute Tabelle Feld für Feld

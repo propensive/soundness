@@ -1,6 +1,6 @@
 jiku 2 release
 
-@ 0 3 0 1b6f2a9242d590b10c295a59e06f8f8d
+@ 0 3 0 1352341f037c4c501aad90d511820d59
 
 @ 0 2 0 03f3f4ca8b40c8fd1f314d8feebded70
 +   session.fetch(url"https://example.com/").status

@@ -1,0 +1,44 @@
+jiku 2 language
+
+@ 0 4 0 1bf108e678b89de10ffca3c11d99bf73
++       `Drive('C')` to korzeń `C:\`. Jest to `Root` z serpentine, którego płaszczyzną jest
++       `Windows`, więc `Drive('C') / "Windows"` to ścieżka Windows, i to właśnie on jest
++       dekodowany przez `Windows.eradicable` z początku `C:\…`. Dwa napędy są równe, gdy równe
++       są ich litery. Obiekt towarzyszący definiuje `Drive.C` i `Drive.D` jako dwa najczęstsze napędy.
+
+% 0 1 0 18c51b9aaf7727501529846b3ae6f6e0
+
+@ 0 8 0 0e152725f4e95fba1d0cf9335cb1af02
++   entry .apply   `Drive(letter)`: napęd o tej literze
++   entry .unapply   dopasowuje napęd, wydobywając jego literę
++   entry .C   napęd `C:\`, jako `Drive('C')`
++       Typowy napęd systemowy, dzięki czemu `Drive.C / "Windows"` czyta się jak ścieżkę Windows.
++   entry .D   napęd `D:\`, jako `Drive('D')`
++   entry .submissible   pozwala `Drive` być korzeniem `Path on Windows` budowanej przez `/`
++   entry #letter   litera napędu
++   entry #Plane   płaszczyzna, której korzeniem jest napęd: `Windows`
+
+% 0 1 0 0a08aca33d82473b0d306aecadd3786d
+
+@ 0 3 0 01343dfbe92c82c91b72379a1f67a9ce
++       `path.create[Ram](Ram.Flag.Size(n))` tworzy nowy plik o dokładnie takim rozmiarze,
++       zmapowany do odczytu i zapisu na czas zasięgu i usuwany, jeśli zasięg zakończy się
++       niepowodzeniem; rozmiar jest obowiązkowy, ponieważ puste mapowanie jest bezużyteczne.
+
+% 0 1 0 1c876974c2af61841657bde06dcd5443
+
+@ 0 6 0 035b9acfded0dd5213900a822a0f2fd9
++         Nazwana klasa instancjonowana przez `.openable`. Tryb `Exclusive` implikuje kanał
++         zapisywalny (wymagają go wyłączne blokady systemu operacyjnego) i blokadę utrzymywaną
++         przez czas zasięgu; kolizja zgłasza `Io.Error` z `Busy`.
++     entry #open   mapuje plik na czas zasięgu i wykonuje blok z `RamHandle`
++   entry .openable   `path.open[Ram](…)` dla dowolnej ścieżki platformy, wymagające `Tactic[Io.Error]`
++   entry .RamCreatable   instancja `Creatable` stojąca za `path.create[Ram](Ram.Flag.Size(n), flags*)`
+
+@ 0 6 0 0bb9632ae7ffbca01bddb3141bc0530e
++   entry .Flag   flagi `create[Ram]`: `Size(bytes)`, rozmiar mapowanego pliku, który jest obowiązkowy
++     detail
++         Utworzenie mapowanego pliku wymaga podania jego rozmiaru z góry, więc `Ram.Flag.Size(n)`
++         musi znaleźć się wśród flag obok dowolnych `CreateFlag`. W `galilei.jvm`.
++     entry .Size   `Ram.Flag.Size(bytes)`: rozmiar pliku do utworzenia i zmapowania
++       entry #bytes   rozmiar w bajtach

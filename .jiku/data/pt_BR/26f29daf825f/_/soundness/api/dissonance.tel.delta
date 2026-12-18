@@ -1,0 +1,38 @@
+jiku 2 language
+
+% 0 1 0 01c9a61bea3acd1e1e8beb588263712d
+
+% 0 2 0 0f469184f8912c5f00f8065155b983f2
+
+@ 0 21 0 181166de549253c805d0ca8c3ee4d42b
++         Erro `↯/s.78.1`: _could not read the diff at line `lineNo`: `line`_. Lançado por
++         `Diff.aggregable` (`read[Diff[Text]]`) para uma linha de comando cujos intervalos não são
++         números, ou que nem sequer é um comando. Um intervalo malformado aborta a leitura; uma
++         linha de comando não reconhecida é lançada e depois ignorada, então, sob uma tática que
++         se recupera, o restante do diff ainda é lido.
++     entry #lineNo   o número da linha, contando a partir de 1, da linha que não pôde ser lida
++     entry #line     o texto da linha que não pôde ser lida
++   entry #edits     as edições, na ordem em que se aplicam
++   entry #size      o número de inserções e remoções, sem contar os elementos inalterados
++       Zero exatamente quando as duas sequências eram iguais.
++   entry .flip      o diff inverso, que transforma a sequência da direita de volta na da esquerda
++       Cada `Ins` se torna um `Del` e cada `Del` um `Ins`, e as posições de cada `Par` são
++       trocadas. É um par de extensões. Em um `Diff[element] & Retained`, como o resultado de
++       `diff`, cada edição carrega o seu valor, de modo que o resultado é um
++       `Diff[element] & Retained` que leva a sequência da direita de volta à da esquerda. Em
++       qualquer outro `Diff[element]`, uma remoção pode não ter valor, e então o tipo do elemento
++       se torna `Optional[element]`.
++   entry #map       aplica uma função ao elemento de cada edição
++       As posições são mantidas; uma edição sem valor continua sem valor. O resultado é um `Diff`
++       simples, e não um `Retained`: marque-o de novo com `retained` se cada edição ainda carrega
++       seu valor.
++   entry #patch     aplica o diff à sequência original, dando o destino
+
+@ 0 5 0 05316e6bb98708b8019a1da760134319
++         `diff.patch(original)` percorre as edições sobre uma `Sequence` dos elementos originais: as
++         inserções são tiradas do diff, as remoções pulam um elemento, e os elementos inalterados
++         são mantidos. Retorna uma `Chain`. Para um `Par` com valor, um segundo argumento opcional
++         `update(fromDiff, fromOriginal)` escolhe o que é emitido; por padrão, é o próprio valor
++         do diff, e, para um `Par` sem valor, como em um diff analisado, é o do original.
+
+% 0 1 0 0ff9a62fe3e93bc60b97a4e285d68046

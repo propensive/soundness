@@ -37,7 +37,7 @@ jiku 2 language
 +   entry .ledger   쌍으로 다시 만든 `Ledger`는 `Ledger`이며, 정당하게 안정적임
 +       삽입 순서가 `Ledger`의 정체성이므로, 순서에 민감한 표면 전체를 지닙니다:
 
-@ 0 3 0 143047acf3f7ff610be576815907cc3b
+@ 2 3 0 00e1fcd4d3dcc93d15188f35f8b0cc65
 +       `Set`과 `Chain`에는 인스턴스가 없습니다. 집합의 `map`은 새 요소에 대한 `Discernible`
 +       인스턴스가 필요하므로 일반적인 것과 나란히 있는 그 자신의 확장이며, 체인의 `map`은
 +       `Chain`의 멤버로, 그 결과가 무엇을 붙잡아 두는지 말해 줍니다.
@@ -51,7 +51,7 @@ jiku 2 language
 +   entry .ledger   `Ledger`는 키를 유지한 채 삽입 순서대로 값을 매핑함
 +   entry .Fallback   원시 표준 라이브러리 컬렉션을 위한 낮은 우선순위 인스턴스
 
-@ 0 8 0 19803c99919dc73e18ceee5bf7734b15
+@ 2 8 0 0e03d91d85002a1a157a505f3b99f97f
 + entry .to   컬렉션을 요청한 형태로 변환함: `xs.to[List]`, `text.to[Set]`, `pairs.to[Map]`
 +     `xs.to[Form]`은 수신자에서 그 형태로 가는 `Convertible` 인스턴스를 거치며, 형태는 온전한
 +     타입일 수도 있고 적용되지 않은 생성자일 수도 있습니다. 모든 `Traversable`에는 컬렉션들에
@@ -61,24 +61,24 @@ jiku 2 language
 +     고정하지 않는 곳에서는 맨 생성자가 적용되지 않은 채 남을 수 있으며, 그곳에서는 괄호로
 +     감싼 팩토리 형태 `xs.to(List)`가 대체 수단입니다.
 
-% 2 1 0 0145e9dbad8894040e9421801346f5e3
+% 11 1 0 148be283db1e588518d08cc688356113
 
-% 3 1 0 0687585246a75b9b06cceb3888284f52
+% 12 1 0 13927be2aba24ad409221f0b5cc64adf
 
-% 0 1 0 1e5e7764220cbd490a2d76cf00b5f449
+% 14 1 0 1a03d3bc93fd35f01a8d460ae980b505
 
-% 0 1 0 1d7f4095206501b1089cbb72ee674199
+% 15 1 0 061b7d165d7e58cc093c4761f490fe98
 
-% 1 1 0 087e97e7542417aa037af40f42aa3d2c
+% 16 1 0 177dc35adc9ea8441dbc13242d3f7f6a
 
-@ 0 5 0 012381f31654c4361d14758994ce92e1
+@ 2 5 0 181f6dce7c7502a813b2673a8e50064b
 + entry .starts   `value.starts(prefix)`: 값이 접두사로 시작하는지, 모든 `Affixable`에 대해
 +     `t"hello".starts(t"he")`는 `true`입니다. `List`, `Sequence`, 바이트의 동결된 배열에는
 +     여기에 인스턴스가 있으며, 각각 자신과 같은 모양의 접두사를 받습니다. 모든 텍스트 타입에는
 +     gossamer에 인스턴스가 있는데, 이는 `Text`를 받아 평범한 텍스트로 비교하며, 그 `chomp`는
 +     접두사가 있으면 제거합니다.
 
-@ 0 3 0 013d28c7ec71216215b6c16c4686628a
+@ 8 3 0 0b9fa0250bc5159d1e9cc67280d5f026
 + entry .ends   `value.ends(suffix)`: 값이 접미사로 끝나는지, 모든 `Affixable`에 대해
 +     `t"hello".ends(t"lo")`는 `true`입니다. 텍스트 값에서는 평범한 텍스트로 비교하며,
 +     `chomp(suffix, Rtl)`은 접미사가 있으면 제거합니다.

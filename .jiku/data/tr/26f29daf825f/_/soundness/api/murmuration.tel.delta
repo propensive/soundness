@@ -1,0 +1,93 @@
+jiku 2 language
+
+% 0 1 0 132eba1d1d0303f105891c4544b44726
+
+@ 0 6 0 05814a3e42b46eae11859b5c573cb32b
++       `reshape`, *yakalayan* bir yineleyici (`Iterator[Operand]^`) alır, çünkü işlemlerin ürettiği
++       yineleyiciler çağıranın lambdasını yakalar. Her örnek onu hemen boşaltır, böylece
++       hiçbir şey kaçmaz. Bir `Chain`'in örneği yoktur: tembel biçimde yeniden kurulan bir zincir yineleyiciyi
++       ve onun tuttuğu lambdayı alıkoyardı; bunu sabit bir `Result` söyleyemez, bu yüzden bir zincirin dönüştürücü
++       işlemleri `Chain`'in üyeleridir. Kendinize ait bir örnek, `List.build`'in verdiği gibi yineleyiciyi
++       bir oluşturucuya boşaltır:
+
+@ 0 25 0 13558a7622d4d73804167cb9f3fced04
++   entry #reshape   yeni elemanlardan oluşan bir yineleyiciden `Result`'ı kurar
++       Yineleyici münhasırdır ve elemanlarını üreten lambdayı yakalayabilir; katı bir
++       örnek onu çağrının içinde tamamen tüketir.
++   entry .Stable   şekli eleman sırasını koruyan örneklerin alt trait'i
++       `List`, `Sequence`, `IndexedSeq`, dondurulmuş dizi, `Ledger` ve
++       (bir `Ledger`'a ya da bir `List`'e) `Map` örnekleri tarafından genişletilir; `.set` ya da `.map` tarafından genişletilmez.
++       `self is Reshapable.Stable by e to r` talep eden bir işlem böylece
++       sırasız bir alıcıda kullanılamaz; `Set(3, 1, 2).sort`'un belirli bir sırası olmayan bir küme
++       döndürmek yerine derlenmemesi bu yolla olur. Ad, bir *şeklin* sırayı korumasıyla ilgilidir,
++       bir sıralama algoritmasının kararlı olmasıyla değil; ikincisi için `SortAlgorithm`'e bakınız.
++   entry .list   bir `List`, yeni eleman türünden bir `List` olarak yeniden kurulur (kararlı)
++       Kaynakta alt tür parametrelidir (`list <: List[element]`); bu yüzden `List[e] & Populated`
++       alıcısı da yeniden şekillenir. Sonuç düz bir `List[element2]`'dir, çünkü bir dönüşüm onu
++       boşaltabilir.
++   entry .set   bir `Set`, bir `Set` olarak yeniden kurulur (sırasız, kararlı değil)
++   entry .sequence   bir `Sequence`, bir `Sequence` olarak yeniden kurulur (kararlı)
++   entry .indexedSeq   bir stdlib `IndexedSeq`, bir `IndexedSeq` olarak yeniden kurulur (kararlı)
++   entry .frozenArray   dondurulmuş bir `Array[e]^{}`, taze ve dondurulmuş bir `Array[e2]^{}` olarak yeniden kurulur
++       Yeni eleman türü için bir `ClassTag` gerektirir. Yeniden kurulan dizi tazedir; bu yüzden onu dondurma
++       yükümlülüğü yapım gereği yerine getirilmiş olur.
++   entry .map   `(key2, value2)` çiftlerinden yeniden kurulan bir `Map`, bir `Map[key2, value2]`'dir
++       En yüksek öncelikli `Map` örneği: çift sonuçlu `remap` ve çiftler hâlindeki `bind` bir
++       `Map` olarak kalır. `Stable` değildir; kararlı bir çift yeniden kurulumu `.Fallback`'in `mapToLedger`'ına düşer.
++   entry .ledger   çiftlerden yeniden kurulan bir `Ledger` bir `Ledger`'dır ve haklı olarak kararlıdır
++       Ekleme sırası bir `Ledger`'ın kimliğidir; bu yüzden sıraya duyarlı yüzeyin tamamını taşır:
+
+@ 0 3 0 143047acf3f7ff610be576815907cc3b
++       Bir `Set` ve bir `Chain`'in örneği yoktur. Bir kümenin `map`'i, genel olanın yanında kendine ait bir
++       genişletmedir, çünkü yeni öğeler için bir `Discernible` örneğine ihtiyaç duyar; bir zincirinki ise
++       sonucunun neyi alıkoyduğunu söyleyen `Chain`'in bir üyesidir.
+
+@ 0 7 0 081e407414f499a61e9be4626a49b00e
++   entry #Result   yeni eleman türüne uygulanan, eşlenmiş kabın oluşturucusu
++   entry #map   her `Operand`'ı lambdadan geçirerek `Result[element2]`'ye eşler
++   entry .list   bir `List`, lambdanın sonuçlarından oluşan bir `List`'e eşlenir
++   entry .sequence   bir `Sequence` bir `Sequence`'e eşlenir
++   entry .map   bir `Map` değerlerini eşler ve anahtarlarını korur: `Operand` değerdir, `Result[v2] = Map[key, v2]`
++   entry .ledger   bir `Ledger` değerlerini ekleme sırasıyla eşler ve anahtarlarını korur
++   entry .Fallback   ham standart kütüphane koleksiyonları için daha düşük öncelikli örnek
+
+@ 0 8 0 19803c99919dc73e18ceee5bf7734b15
++ entry .to   bir koleksiyonu istenen biçime dönüştürür: `xs.to[List]`, `text.to[Set]`, `pairs.to[Map]`
++     `xs.to[Form]`, alıcıdan biçime giden bir `Convertible` örneği üzerinden geçer; biçim
++     gerçek bir tür ya da uygulanmamış bir kurucu olabilir; her `Traversable`'ın koleksiyonlar için
++     örnekleri vardır ve bir `Text`, `Char`'lardan oluşan bir koleksiyona dönüşür. İkinci bir aşırı yükleme bir
++     demeti bir case class'a dönüştürür: `(t"Hamlet", 30).to[Person]`, `Mirror.ProductOf` aracılığıyla. Transparent'tır,
++     bu nedenle sonuç çağrı yerinde tamamen uygulanır; onu sabitleyen beklenen bir tür yoksa çıplak
++     kurucu uygulanmamış bırakılabilir ve orada yedek yol parantezli fabrika biçimi
++     `xs.to(List)`'tir.
+
+% 2 1 0 0145e9dbad8894040e9421801346f5e3
+
+% 3 1 0 0687585246a75b9b06cceb3888284f52
+
+% 0 1 0 1e5e7764220cbd490a2d76cf00b5f449
+
+% 0 1 0 1d7f4095206501b1089cbb72ee674199
+
+% 1 1 0 087e97e7542417aa037af40f42aa3d2c
+
+@ 0 5 0 012381f31654c4361d14758994ce92e1
++ entry .starts   `value.starts(prefix)`: herhangi bir `Affixable` için, bir değerin bir önekle başlayıp başlamadığı
++     `t"hello".starts(t"he")` `true`'dur. Bir `List`, bir `Sequence` ve dondurulmuş bir bayt dizisinin
++     burada örnekleri vardır; her biri kendi biçiminde bir önek alır. Her metinsel türün gossamer'da
++     bir örneği vardır; bu örnek bir `Text` alır ve düz metni karşılaştırır; onun `chomp`'u da varsa
++     öneki kaldırır.
+
+@ 0 3 0 013d28c7ec71216215b6c16c4686628a
++ entry .ends   `value.ends(suffix)`: herhangi bir `Affixable` için, bir değerin bir sonekle bitip bitmediği
++     `t"hello".ends(t"lo")` `true`'dur. Metinsel bir değerde düz metin üzerinde karşılaştırılır ve
++     `chomp(suffix, Rtl)` varsa soneki kaldırır.
+
+@ 0 7 0 058beaa433f2f1d311c1fc7fa57a3add
++   entry .Exhausted   "başka eleman yok" için gözcü değer; hem bir tür hem de değer olarak
++       Saf bir `case object` ve onun tekil türü; böylece onun için bir durumu ve eleman türü için bir durumu
++       olan bir eşleme kapsayıcı görülür ve `@unchecked` gerektirmez. Bir
++       `element | Iterator.Exhausted` birleşimi, `element` saf olduğunda saftır ve `.nn` onu
++       ayıklamaz, çünkü `null` değildir. İlk olarak eşleştirilir — `case Iterator.Exhausted =>` —
++       bir `#next` döngüsünde ya da bir `#pull` eşlemesinde.
++   entry .Cursor   mevcut bir eleman üzerindeki doğrusal belirteç; geldiği yineleyicinin sahibidir

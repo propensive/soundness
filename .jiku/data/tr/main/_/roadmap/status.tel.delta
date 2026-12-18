@@ -12,68 +12,68 @@ jiku 2 language
 +   baseline  193 dosya scala.collection'ı içe aktarır ve 51'i bir java.util koleksiyonunu adlandırır (2026-12-15, Java koleksiyonları ölçüte katıldığında; yalnızca scala.collection için 2026-12-06'da 232 ve 116 değişebilir; 2026-10-21'de 239 ve 115; 2026-09-25'te 228 ve 106; 2026-08-01'de 219 ve 170)
 +   criterion  lib/proscenium dışında hiçbir dosya, bir sınır dışında scala.collection'ı içe aktarmaz ya da bir java.util koleksiyonunu adlandırmaz: python3 etc/check-escape-count.py --totals, collectionImport'u sınır dosyalarının sayısı olarak bildirir ve her biri hizmet ettiği yabancı API ile etiketlenir
 
-% 0 1 0 1f7bdcb7f09982a31b66edf4c6de8995
+% 3 1 0 0f918fcdac5e02a70e9cf8c95378cc9f
 
-% 1 1 0 18c290c8da87f8b40ddfee5654a93196
+% 4 1 0 017954083e830f681a54c062181b2cbd
 
-% 2 1 0 1dee05daa488a2901aded2c79fabab85
+% 5 1 0 06e2a1f2ad97be9b1ce584eed924ace8
 
-% 3 1 0 19d3fdb7c1d008e505527d3b45f2637b
+% 6 1 0 067388338f4509820281976da9cbc826
 
-@ 0 1 0 1bb7ff5607c33013153d5bbf558f3c21
+@ 7 1 0 104292273252c8690e574800b0d25009
 +   baseline  Sequence, scala.collection.immutable.Vector'ün opak bir takma adıdır; proscenium dışındaki 153 dosya ArrayBuffer, ListBuffer, ArrayList ya da VectorBuilder kullanır ve 34'ü Vector'ü adlandırır (2026-12-15)
 
-@ 0 1 0 104fca99c5fe84ac1225b5975a99e343
+@ 8 1 0 0e5b260da8cb046010c479897bdd8785
 +   criterion  Sequence, proscenium'un kendine ait, sabit zamanda dondurulan dışlayıcı değişebilir bir biçimi olan gevşek tabanlı (relaxed-radix) bir vektördür; git grep -lE 'ArrayBuffer|ListBuffer|ArrayList|VectorBuilder' -- lib | grep -v '^lib/proscenium/' | wc -l yalnızca sınır dosyalarını sayar
 
-% 2 1 0 0066c2967632ca7d1eb3f8424d3dd912
+% 10 1 0 16df50f5a3cd46c11083227cf82aa75f
 
-% 0 1 0 1f7bdcb7f09982a41b66edf4c6de8996
+% 11 1 0 1fa26429df10779d0b0d37aa5f3350fd
 
-% 1 1 0 1ccbc8eb04272a84160ee8ef40f79e1f
+% 12 1 0 0d23aa597d5c357d004c159d97f3161b
 
-% 2 1 0 13aae2e4d735fdcb1b1cc87d1e194454
+% 13 1 0 1a785f0e74cbd8011c3440085f62ca29
 
-% 3 1 0 1bcc7391391d01291d8bd4415a5637c5
+% 14 1 0 19ff9cfb1b098f200b0e29bca8026ff7
 
-@ 0 1 0 0648c452c40616cd04e1ad73eaa0610b
+@ 15 1 0 044a26c0332f5f2d076e8047509a4c3e
 +   baseline  27 dosya bir stdlib ya da Java kuyruğu, çift uçlu kuyruğu, öncelik kuyruğu, bit kümesi, LongMap'i ya da zayıf veya kimliğe göre anahtarlanan bir map kullanır (2026-12-15)
 
-@ 0 1 0 11e3d956b8be60520e25397d327c8ada
+@ 16 1 0 0f5c7d29f70881a8098b1ce1d8b791f5
 +   criterion  proscenium her birini sağlar; git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l yalnızca sınır dosyalarını sayar
 
-% 2 1 0 05b5635fcf6c04881b21175dc3583417
+% 18 1 0 0a075c498c568585178783602be07660
 
-% 0 1 0 1f7bdcb7f09982a51b66edf4c6de8997
+% 19 1 0 1eec94527da7d2e51a3d8f5b8e3605d7
 
-% 1 1 0 00d5010d2dc65c551e3de3882d460aa8
+% 20 1 0 18c640893bf473e116c33c9d9474a0d8
 
-% 2 1 0 0fa5cfc8e15e32f111adb1949fe00477
+% 21 1 0 1b5922126081a2880f4e3019f47e151a
 
-% 3 1 0 0112e67539e69c1a05bfe3c06f587a0d
+% 22 1 0 036f1ab06f2660ef1b6d0ad676b3bf4c
 
-% 1 1 0 188b267cbdfb24a01fa82bcf4cfb6f16
+% 23 1 0 0922ce682ca5a259125848839b0e72e1
 
-@ 0 1 0 0ddc055a89960e551773f7b658bf5cb9
+@ 24 1 0 094aefda5778eaf71037cc275dc6ed55
 +   baseline  38 dosya Scala ya da Java kütüphanelerinin eşzamanlı bir koleksiyonunu kullanır; Registry.Shared, Pool.Shared ve Register.Shared tek bir hücrenin üç kopyasıdır (2026-12-15)
 
-@ 0 1 0 1b9d9f1cb45f448507c13fe68febf7ef
+@ 25 1 0 0258452739cb5ac6017dc0a7132fe7fc
 +   criterion  tek bir hücre herhangi bir dışlayıcı koleksiyonu bir seferde tek bir iş parçacığına ödünç verir ve engelleyen kuyrukların yerini bir kanal alır; git grep -lE 'TrieMap|ConcurrentHashMap|ConcurrentLinkedQueue|ConcurrentLinkedDeque|LinkedBlockingQueue|ArrayBlockingQueue|CopyOnWriteArray|ConcurrentSkipList' -- lib | wc -l == 0
 
-% 2 1 0 173dd3c6ab3cb0f808d59f71587c963b
+% 27 1 0 089c23c7ddcc22c00cf57f4a9eb6e4a4
 
-% 0 1 0 054e78db752af505190406de296e6e33
+% 28 1 0 1939dd0b8e9482581dcde6d89ef3c190
 
-% 1 1 0 048a45851dfecd0a19e736982b993f4a
+% 29 1 0 0d47a8596d672b61159645970ef78885
 
-% 2 1 0 0bfaed6747375ef5027780afb9b78d69
+% 30 1 0 1703a68a6449bb930bbcc7e02e191185
 
-% 3 1 0 18bda052b10a679f16817c8370e46df7
+% 31 1 0 135fe69728f098a616fb18a6e9c9f6df
 
-@ 0 1 0 092c901641949fa71199a152ff929153
+@ 32 1 0 194bf77339a4cda313b485e2ca2395d2
 +   baseline  proscenium'un kıyaslamaları Map ve Set'i stdlib'inkilere karşı kapsar; List, Chain, Sequence, Ledger ve değişebilir koleksiyonların hiç kıyaslaması yoktur (2026-12-15)
 
-@ 0 1 0 11273760a4cec417139c8401ae2f5693
+@ 33 1 0 0cd445a4cb9398c50b5c5495c5f1fb4c
 +   criterion  her proscenium koleksiyonunun, kullanıcılarının dayandığı her işlem için, yerini aldığı stdlib ya da Java koleksiyonuna karşı her commit ile kaydedilen bir kıyaslaması vardır ve hiçbiri çalıştırmanın gürültüsünün ötesinde daha yavaş değildir
 
-% 2 1 0 00ff16ca3d37a1450c0f912817ac9e89
+% 35 1 0 1ca1f0b90ce442b315237c47dd0635d7

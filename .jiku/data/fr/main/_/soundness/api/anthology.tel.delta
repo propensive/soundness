@@ -76,7 +76,7 @@ jiku 2 language
 +           journalisé au même niveau sous forme de `Link.Event.Message`. Il capture tout ce que
 +           capture le canal d'édition de liens.
 
-@ 0 5 0 05b001092977bcc51788a8ae5b2f1cdd
+@ 2 5 0 165fe60a2676e18a15e2659dc9d9eb3e
 +   entry .Importance
 +     info
 +         le niveau d'un diagnostic : `Info`, `Warning` ou `Error`
@@ -152,15 +152,15 @@ jiku 2 language
 +           Il requiert un `Monitor`, un `System` et un `WorkingDirectory`, lève `Link.Error`, et
 +           journalise des `Link.Event`s.
 
-@ 0 1 0 0dbffb67177dd3121636d7c86f25ba8b
+@ 2 1 0 10f57a929a0b9c160dbc28b0392cf476
 +   entry .Edge
 +     info
 +         une arête d'une toolchain : un outil qui produit le format `target` à partir du format
 +         `source`
 
-% 1 1 0 1bdbacf73c006b8111e1c0f16ffddbe4
+% 3 1 0 04f24eaa3047b8341c22d0cf264ecbbd
 
-@ 0 6 0 0de5145c0a7c557b105fa7930676408d
+@ 4 6 0 1e46bf20b9a1902505f14b47aa30b064
 +         `Toolchain.Edge(source, target, tool)`. La cible est typée `Artifact.Ir | Artifact.Application`,
 +         puisque les sources ne sont jamais produites. Les fournisseurs d'arêtes — `jarEdges()`,
 +         `dexEdges()`, `apkEdges()`, `sjsEdges()`, `nativeEdges()`, `ociEdges()`,
@@ -168,25 +168,25 @@ jiku 2 language
 +         de leur outil, et `Toolchain(…)` assemble un nombre quelconque de telles listes ; une arête
 +         pour un nouveau format s'écrit directement, avec un `Toolchain.Tool` qui lui est propre.
 
-% 2 1 0 16adc5fe4340f8a11bc8cc2a16df393f
+% 11 1 0 038be366fda7384002f8142be8fa9d4a
 
-% 0 1 0 09d9c2651e22755b1b7115974390d062
+% 12 1 0 0cd689fbd36360b00154759517d77cd1
 
-% 1 1 0 1bf6741eb30ed7e404658bbafddf274c
+% 13 1 0 05a5bed8b26df353123a1ee34d58f918
 
-% 2 1 0 0a905a16a5c17ee802283a23e1dd3372
+% 14 1 0 126eeacb5c7336c813f3bc903e10cbe8
 
-% 0 1 0 03b8f1c8e120a952063e95c038ecb122
+% 16 1 0 1e5470d2eb802dc516b9a76caaab51e7
 
-% 0 1 0 04148ff683b3cc3b0a734b7917efdd79
+% 17 1 0 11c9dd929e5502a00fe7aa2f791b6eba
 
-% 0 1 0 018d2cd9449b2e7f0309229bca1157c5
+% 19 1 0 1daa7b8cd82507431d745869b3fc7b7e
 
-% 0 1 0 17cdd69271c2ab5f160498ff7c424333
+% 20 1 0 1eaad5dec26a93980764cd1854af5b38
 
-% 1 1 0 0f3eabc451a97fcc1c287adac9c062a8
+% 21 1 0 18f49b5dc3fddd75051914995d97f61e
 
-@ 0 3 0 14de5c5343b2dcdc0b4c2c6875c2e1b5
+@ 22 3 0 1217cd9c5672820c0fa60ab4cbc06aae
 +     entry #source
 +       info
 +           le format que consomme l'outil

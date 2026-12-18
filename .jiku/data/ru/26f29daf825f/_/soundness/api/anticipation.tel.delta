@@ -1,0 +1,50 @@
+jiku 2 language
+
+@ 0 6 0 005118516223a713083934f4e4619d25
++     `String` неявно преобразуется туда, где ожидается `Text` (`Text.conversion`), а `tt` и
++     `s` преобразуют явно. Его компаньон предоставляет `+` с `Text` и со `String`, `*` на
++     `Int`, пустой текст как `Zeroic`, классы типов коллекций (`Traversable by Char`,
++     `Reshapable`, `Inclusive`, `Reversible`), равенство с самим собой и со `String`, а также
++     `Typeable`, чтобы `case text: Text` сопоставлялся со `String`. Все они находятся в неявной
++     области видимости; ни один не требует импорта.
+
+@ 0 1 0 1b9ba37c66e5719313430a47e684ef95
++ entry .Builder   изменяемый накопитель, который строит текстовое значение из добавляемых частей
+
+@ 0 6 0 1161a3c4efaade530f1af83de383b353
++       `Builder[textual]` — абстрактный класс, стоящий за `TextBuilder`, а также за
++       `Ascii.Builder`, `Writing.Builder` из Gossamer и построителями других текстовых типов,
++       каждый из которых получается из своего `Textual#builder`. Куски добавляются через
++       `#append` (значение этого типа или одиночный `Char`), а результат читается через
++       `#apply`. `build` из Gossamer выполняет блок, в котором `append` и `appendln` уровня
++       пакета пишут в построитель как в контекстное значение.
+
+@ 0 2 0 1705c730f54a173a17c6809faa84144d
++       Построитель — это изменяемое состояние, и делить его между потоками небезопасно; для текста
++       лучше `Text.build`, который ограничивает построитель блоком.
+
+@ 0 5 0 11f40bf655cd88561068909eb533ec9e
++       `TextBuilder(size)` сначала выделяет место под `size` символов, а `TextBuilder()` — под
++       16. `Textual.text.builder` из Gossamer возвращает такой построитель, а `Text.build` ограничивает
++       его областью блока.
++   entry #put   добавляет один символ
++   entry #length   число символов, добавленных до сих пор
+
+@ 0 17 0 027b0034a788f5710fd8dd308da0b345
++         Непрозрачный тип `Text <: Matchable & caps.Pure`, во время выполнения — `String`.
++         Его компаньон содержит экземпляры, которые делают его полноценным текстовым типом.
++     entry .apply   создаёт `Text` из `String`, массива символов или массива байтов ASCII
++         Байты декодируются как US-ASCII; для другой кодировки используйте декодер.
++     entry .s   `Text` как `String`: `text.s`
++     entry .zeroic   пустой текст как ноль для `Text`
++     entry .concatenable   `text+text`, конкатенация двух `Text`
++     entry .addableString   `text+string`, добавление `String` к `Text`
++     entry .multiplicable   `text*n`, повторение `Text` `n` раз; отрицательное число даёт пустой текст
++     entry .fromString   позволяет методу `@main` принимать параметры `Text` из командной строки
++     entry .traversable   обходит `Text` по его `Char`
++     entry .reshapable   перестраивает `Text` из обхода `Char`
++     entry .inclusive   содержит ли `Text` данный `Char`
++     entry .convertible   собирает любой обход `Char` в `Text`
++     entry .reversible   обращает `Text`, сохраняя суррогатные пары целыми
++     entry .conversion   преобразует `String` в `Text` везде, где ожидается `Text`
++     entry .typeable   позволяет образцу `case text: Text` сопоставляться с любой `String`

@@ -1,0 +1,198 @@
+jiku 2 release
+
+@ 0 1 0 08de7ecfeebaca850771bbc5dd07c3c0
++     `Environment.Error` or `System.Property.Error` when the value is not set.
+
+@ 0 1 0 1a367ad8479398ab0f0d2f22876aaafd
++ refer ambience.System.Property
+
+@ 0 1 0 024c4cfe4d56d3af01b12ce2a589c15f
++       should decode to, through a `Environment.Variable` instance for that name and type. `Environment.Variable`'s
+
+@ 0 1 0 11c98e954ae661ec0e8837f5842581a9
++   refer ambience.Environment.Variable
+
+@ 0 1 0 154edfb5d94007c713a91b45ef7d0bcf
++       `Environment.Variable[Label, T]` instance for the type (`Text`, or any type `Decodable in Text`), and
+
+@ 0 1 0 08eecbf93842ba201b58a87defa31784
++       `Environment.Variable` instance's `defaultName`, the variable is read from the `Environment` in
+
+@ 0 1 0 0a09c731bb8bc3b2085c2a4226e319e9
++       `Environment.home[Path on Linux]` where the `Environment.Variable.home` instance reads a path of
+
+@ 0 6 0 16d9db57cb9320410d15e15b4a5125d5
++   entry .Variable   how one environment variable is named and decoded, by its camel-case label
++     detail
++         `Environment.Variable[alias, T]` is the typeclass behind `Environment.alias[T]`: for a label such as
++         `"xdgConfigHome"` it knows the variable's real name (`#defaultName`, which is `#name` if
++         the instance overrides it and otherwise the label in upper-snake-case) and how to
++         `#read` its text as a `T`.
+
+@ 0 9 0 05aeafe2fb3c426f1f948de53c70aeee
++         The companion has instances for the well-known variables, each keyed by its label:
++         `home`, `mail`, `shell`, `oldpwd`, `windowid`, `editor`, `pager`, `manpager`,
++         `sshAuthSock`, `xdgDataHome`, `xdgConfigHome`, `xdgBinHome`, `xdgStateHome`,
++         `xdgCacheHome` and `xdgRuntimeDir` read a single path of any type `Instantiable across
++         Paths from Text`; `path`, `xdgDataDirs` and `xdgConfigDirs` read a list of paths, split
++         on the `path.separator` property of the `System` in scope (or `:` where it has none);
++         `columns` reads an `Int`; and `lang`, `display` and `term` read `Text`. From the
++         `Environment.Protovariable` parent come the two fallbacks for any label: `generic` reads the text as
++         it is, and `decoder` reads it as any type `Decodable in Text`.
+
+@ 0 5 0 051edaa2a8b466d9139b447bf4b25736
++         ```scala
++         import soundness.*
++         import environments.javaBaseEnvironment
++         import pathInterfaces.pathOnLinux
++         import strategies.throwUnsafely
+
+@ 0 4 0 1fd20b69885484e51e71e6b86580655e
++         val home: Path on Linux = Environment.home[Path on Linux]
++         val searchpath: List[Path on Linux] = Environment.path[List[Path on Linux]]
++         summon[Environment.Variable["xdgDataHome", Text]].defaultName   // t"XDG_DATA_HOME"
++         ```
+
+@ 0 31 0 0b93f70cafcf484d17836507c740ccd2
++         A program may declare its own instance for a variable, as a given `Environment.Variable["myVar",
++         MyType]`, and `Environment.myVar[MyType]` reads it.
++     refer ambience.Environment
++     refer ambience.Environment.Protovariable
++     entry .path   `PATH`, as a list of paths split on the platform's path separator
++         Needs a `System` for the `path.separator` property, falling back to `:`.
++     entry .xdgDataDirs   `XDG_DATA_DIRS`, as a list of paths
++     entry .xdgConfigDirs   `XDG_CONFIG_DIRS`, as a list of paths
++     entry .xdgDataHome   `XDG_DATA_HOME`, as a path
++     entry .xdgConfigHome   `XDG_CONFIG_HOME`, as a path
++     entry .xdgBinHome   `XDG_BIN_HOME`, as a path
++     entry .xdgStateHome   `XDG_STATE_HOME`, as a path
++     entry .xdgCacheHome   `XDG_CACHE_HOME`, as a path
++     entry .xdgRuntimeDir   `XDG_RUNTIME_DIR`, as a path
++     entry .home   `HOME`, as a path
++     entry .mail   `MAIL`, as a path
++     entry .shell   `SHELL`, as a path
++     entry .oldpwd   `OLDPWD`, as a path
++     entry .windowid   `WINDOWID`, as a path
++     entry .editor   `EDITOR`, as a path
++     entry .pager   `PAGER`, as a path
++     entry .manpager   `MANPAGER`, as a path
++     entry .sshAuthSock   `SSH_AUTH_SOCK`, as a path
++     entry .columns   `COLUMNS`, as an `Int`
++     entry .lang   `LANG`, as text
++     entry .display   `DISPLAY`, as text
++     entry .term   `TERM`, as text
++     entry #defaultName   the variable's real name: `#name` if set, otherwise the label in upper-snake-case
++         `"xdgDataHome"` becomes `XDG_DATA_HOME` and `"term"` becomes `TERM`.
++     entry #name   an explicit variable name, overriding the derived one; `Unset` by default
++     entry #read   decodes the variable's text to the instance's type
+
+@ 0 9 0 087c8eddf06b42ab1f90e3b43239203f
++   entry .Protovariable   the fallback `Environment.Variable` instances for any label: as text, or as any decodable type
++     detail
++         The parent of the `Environment.Variable` companion, holding the two instances which apply to every
++         label, at lower priority than the named ones in `Environment.Variable` itself: so
++         `Environment.anything[Text]` reads any variable as text, and `Environment.anything[Int]`
++         decodes it with the `Int is Decodable in Text` instance. Not normally referred to
++         directly.
++     entry #generic   any variable, as its raw text
++     entry #decoder   any variable, decoded to a type which is `Decodable in Text`
+
+@ 0 1 0 07439331031fb69a0568922333295b77
++       companion's `System.Property` instances know the types of the standard properties (`java.home`
+
+@ 0 1 0 0de0128ca590220807fe3dac4be8e9c4
++       property which is not defined raises `System.Property.Error`.
+
+@ 0 1 0 1b38210a2abcbdf40bdf0d2d20009f4a
++   refer ambience.System.Property
+
+@ 0 2 0 154817d11058ef10170aad400eec4929
++         a `System.Property.Access` with one more segment, and the final application reads the
++         property from the `System` in scope through the `System.Property` instance for that name and
+
+@ 0 3 0 056781e314ea1ded0798a74a43cb31b6
++         Needs a `System`, and a `System.Property` instance for the type: `Text`, or any type
++         `Decodable in Text`. Raises `System.Property.Error` if the property is not defined.
++     entry .selectDynamic   begins a dotted property name: `System.properties.user` is a `System.Property.Access["user"]`
+
+@ 0 13 0 144f8f05e251f9690d64b0660a5a6792
++   entry .Property   how one system property, by its dotted name, is decoded to a type
++     detail
++         `name is System.Property of T` is the typeclass behind `System.properties.<name>[T]()`: for the
++         literal property name it knows how to `#read` the optional text as a `T`, and what to do
++         when the property is missing. The companion has instances for the standard JVM
++         properties, so each reads as its natural type: `java.home`, `user.home` and `user.dir`
++         as a path of any type `Instantiable across Paths from Text`; `file.separator` and
++         `path.separator` as a `Char`; `os.arch` as an `Architecture`; `java.class.version` as an
++         `Int` (`65` for Java 21); and `java.version`, `java.vendor`, `java.vendor.url`,
++         `java.runtime.version`, `line.separator`, `user.name`, `os.name` and `os.version` as
++         `Text`. Any other property reads as `Text` (`.generic`) or as any type `Decodable in
++         Text` (`.decoder`), each raising `System.Property.Error` through the `Tactic` in scope if it is
++         not defined.
+
+@ 0 3 0 125d677733cb047e0bf299add87317d8
++         The standard instances with a fixed type panic rather than raise on a missing property,
++         since a JVM always defines them; the generic ones, and `javaRuntimeVersion` and
++         `javaClassVersion`, need a `Tactic[System.Property.Error]`.
+
+@ 0 5 0 03d4b1a382b30f73014dc92f48d572ec
++         ```scala
++         import soundness.*
++         import pathInterfaces.pathOnLinux
++         import strategies.throwUnsafely
++         import systems.javaBaseSystem
+
+@ 0 4 0 0b90b3f046c2cca013bfcf0b3adfafbf
++         val home: Path on Linux = System.properties.user.home[Path on Linux]()
++         val classVersion: Int = System.properties.java.`class`.version[Int]()
++         val custom: Int = System.properties.myapp.port[Int]()
++         ```
+
+@ 0 44 0 147006eddd81d4b008a04a5e3c137d82
++         A property name which is a Scala keyword, such as `class` in `java.class.path`, is
++         written in backticks.
++     refer ambience.System
++     entry .apply   makes a `System.Property` instance from a function on the property's text
++         `System.Property[name, T](text => …)` is the instance which decodes a defined property with the
++         function and panics if it is undefined; it is how the companion's fixed-type instances
++         are written, and how a program declares the type of a property of its own.
++     entry .generic   any property, as its raw text; raises `System.Property.Error` if undefined
++     entry .decoder   any property, decoded to a type which is `Decodable in Text`; raises `System.Property.Error` if undefined
++     entry .javaHome   `java.home`, as a path of any type
++     entry .javaVersion   `java.version`, as text
++     entry .javaVendor   `java.vendor`, as text
++     entry .javaVendorUrl   `java.vendor.url`, as text
++     entry .javaRuntimeVersion   `java.runtime.version`, as text (`21.0.2+13-LTS`); raises `System.Property.Error` if undefined
++     entry .javaClassVersion   `java.class.version`, as the major class-file version (`65` for Java 21)
++         The property is a decimal such as `65.0`; its integer part is what is wanted. Raises
++         `System.Property.Error` if the property is undefined or does not parse.
++     entry .fileSeparator   `file.separator`, as a `Char`
++     entry .pathSeparator   `path.separator`, as a `Char`
++     entry .lineSeparator   `line.separator`, as text
++     entry .userName   `user.name`, as text
++     entry .userHome   `user.home`, as a path of any type
++     entry .userDir   `user.dir`, as a path of any type
++     entry .osName   `os.name`, as text; `System.os` decodes it as an `Os`
++     entry .osVersion   `os.version`, as text
++     entry .osArch   `os.arch`, as an `Architecture`
++     entry .Access   a partly-written dotted property name, extended by member access and read by application
++       detail
++           `System.properties.user` is a `System.Property.Access["user"]`; `.home` extends it to
++           `System.Property.Access["user.home"]`, and `[Text]()` reads it. The name is carried in the
++           type, so the `System.Property` instance is chosen by the full dotted name at compile time.
++       entry #selectDynamic   extends the name by one dotted segment
++       entry #applyDynamic   extends the name by one segment and reads the property in a single step
++       entry #property   the dotted property name written so far, as a string
++       entry #apply   reads the named property from the `System` in scope, decoded to the type argument
++     entry .Error   raised when a property which was read is not defined
++       detail
++           Error `↯/s.62.1`: _the system property `property` was not defined_. Raised by the `generic`
++           and `decoder` instances, and by `javaRuntimeVersion` and `javaClassVersion`, through
++           the `Tactic[System.Property.Error]` in scope; also by other libraries which read a property
++           they need, such as `LocalClasspath` reading `path.separator`.
++       entry #property   the dotted name of the property which was not defined
++     entry #read   decodes a property's optional text, given its name, to the instance's type
++     entry #Self   the property's name, as a literal string type
+
+@ 0 1 0 0bd208d63999ba7c1ae5138355e670ce
++       every typed read raises `System.Property.Error` or, for the fixed-type standard properties,

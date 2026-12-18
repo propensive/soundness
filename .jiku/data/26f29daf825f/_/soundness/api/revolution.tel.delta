@@ -1,0 +1,59 @@
+jiku 2 release
+
+@ 0 1 0 105c5e90aed31733155dcad00fcb5b6f
++     - `revolution.core` — `Manifest`, its `Manifest.Encodable` and `Manifest.Decodable`
+
+@ 0 2 0 0f64fdbe6322ad11195d9306650eb109
++   refer revolution.Manifest.Encodable
++   refer revolution.Manifest.Decodable
+
+@ 0 2 0 1fcea4eba6a3dfd115f4321fafe7c605
++         given ("Build-Number" is Manifest.Encodable of Int) = _.show
++         given ("Build-Number" is Manifest.Decodable of Int) = _.as[Int]
+
+@ 0 2 0 1b0c7c58f187acde05c997c8b9cfa200
++     entry #parse   decodes text as this attribute's value, through its `Manifest.Decodable`
++         `MainClass.parse(t"com.example.Main")` is an `Fqcn`. Needs the `Manifest.Decodable`
+
+@ 0 1 0 09fd9de3f9a3d71407f28073298d64db
++       `manifest(MainClass)` is an `Optional[Fqcn]`. Needs the `Manifest.Decodable` instance
+
+@ 0 4 0 17bcb1d4b311b30e1fca85480065b579
++   entry .Encodable   a typeclass for writing a manifest attribute's value as text, keyed by the attribute's name
++     detail
++         An instance is written `"Main-Class" is Manifest.Encodable of Fqcn`: `Self` is the
++         attribute's name as a literal type, and `Topic` is the type its value has.
+
+@ 0 12 0 0c3a49fb7a67c3581cd69236fe72034e
++         The companion has an instance for every attribute name, for each of the types `Text`,
++         `Fqcn`, `Semver`, `Boolean` and `List[Text]`, and one for `Manifest-Version` alone
++         (`Unit`, always written as `1.0`). They cover every attribute of `manifestAttributes`.
++     refer revolution.Manifest.Attribute
++     refer revolution.Manifest.Decodable
++     entry .manifestVersion   writes `Manifest-Version`, always as `1.0`
++     entry .text   writes an attribute whose value is text
++     entry .fqcn   writes an attribute whose value is an `Fqcn`
++     entry .texts   writes an attribute whose value is a list of text, with a space between its elements
++     entry .semver   writes an attribute whose value is a `Semver`, as its SemVer text
++     entry .boolean   writes an attribute whose value is a `Boolean`, as `true` or `false`
++     entry #encode   writes a value as the attribute's text
+
+@ 0 4 0 12ca660c562cd4e410577fa359f34d51
++   entry .Decodable   a typeclass for reading a manifest attribute's text as a typed value, keyed by the attribute's name
++     detail
++         An instance is written `"Main-Class" is Manifest.Decodable of Fqcn`: `Self` is the
++         attribute's name as a literal type, and `Topic` is the type its text decodes to.
+
+@ 0 12 0 03be070bcb23bb05087f1be3f1c3f1ad
++         The companion has an instance for every attribute name, for each of the types `Text`,
++         `Fqcn` (needing a `Tactic[Fqcn.Error]`), `Semver` (needing a `Tactic[Semver.Error]`),
++         `Boolean` and `List[Text]`. `Manifest-Version` has none, so reading it through
++         `Manifest#apply` does not compile; `Manifest#entries` holds its text regardless.
++     refer revolution.Manifest.Attribute
++     refer revolution.Manifest.Encodable
++     entry .text   reads an attribute whose value is text
++     entry .fqcn   reads an attribute as an `Fqcn`, raising `Fqcn.Error` if it is not a valid class name
++     entry .semver   reads an attribute as a `Semver`, raising `Semver.Error` if it is not a semantic version
++     entry .boolean   reads an attribute as a `Boolean`: `true`, in any case, and `false` otherwise
++     entry .texts   reads an attribute as a list of text, split at its spaces
++     entry #decoded   decodes the attribute's text to its value

@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 8 0 0d758b668be30c8b169c20cbb9842b00
++     `Populated` é `proscenium.Populated` — o refinamento estrutural `Any { type Occupied = true }`
++     — redeclarado aqui sob o nome que o código anterior usava, e distribuído na biblioteca
++     `concordance`. Sabe-se que um valor tipado `List[Int] & Populated` tem um elemento,
++     de modo que `head`, `last`, `lead`, `tail` e `reduce` são totais sobre ele. A prova
++     é cunhada pelos construtores de literais não vazios dos objetos companheiros das coleções
++     (`List(1, 2, 3)` a tem; `List()` e `List(xs*)` não), por `occupied` e por APIs que devolvem
++     algo sabidamente não vazio, como `Text#cut`. Por ser estrutural, ela é apagada sem
++     deixar nada: um `Text & Populated` continua a ser uma `String` em tempo de execução.

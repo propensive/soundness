@@ -1,7 +1,5 @@
 jiku 2 release
 
-@ 2 1 0 030678433d4886cc022acf65139c6887
-+       def invite(guest: EmailAddress)(using courier: Email.Courier, sender: Email.Sender): courier.Result =
+% 2 1 0 1c70e6e1654ddb0a1819940d34215120
 
-@ 2 1 0 0e4f1eb82670bb8c0bce8e77b00be9f5
-+       def invite(guest: EmailAddress)(using courier: Email.Courier, sender: Email.Sender): courier.Result =
+% 2 1 0 07b98d564e760fcb01bd531fd090d28f

@@ -1,14 +1,14 @@
 jiku 2 language
 
-@ 0 3 0 0e7c01e6c8125da91e5f38f08531c957
+@ 3 3 0 10b180e40fc7f9da00fac0f8e2f7153e
 + 다이제스트는 텍스트가 아니라 `Oci.Digest`입니다. `algorithm`과 `encoded` 값을 가지며
 + `sha256:<hex>`로 표시됩니다. 문서에서 읽은 것은 디코딩할 때 검사되고, 프로그램에 쓰는 것은
 + 컴파일할 때 검사되는 리터럴 `oci"sha256:…"`입니다:
 
-% 2 1 0 1793f1dc9d3b8e301e7eb61fa9948b96
+% 7 1 0 137f2f104e0cf9e30256fec89f1e951d
 
-% 0 1 0 13cf9dbda2288ec00da3c62bcc6cfb64
+% 8 1 0 069be402c0b71995011579bd42b64c3e
 
-% 1 1 0 14343b2dd186874d0729e0cf80c36155
+% 9 1 0 1b9320520f4f2e311e94dbe11f712188
 
 % 0 1 0 05440c3c5fa2b9751b3d19877f386a7b

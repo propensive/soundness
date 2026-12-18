@@ -1,0 +1,13 @@
+jiku 2 language
+
+% 0 1 0 11d92a836b67890e1ff96e5c7804cf70
+
+@ 0 4 0 0868e222fb3305731443ea511bf58f89
++ Term, którego kształt składniowy jest znany, ma podtyp `Term`, a każdy kształt jest wzorcem.
++ Argument metody inline przychodzi opakowany w `Term.Inlined`, które pozostawia wstawianie inline,
++ więc przed dopasowaniem termu stosuje się do niego `uninlined`. Import potwierdza, że zliczanie
++ argumentów przechodzi przez `List`:
+
+% 0 1 0 10b3b1ef2cf3b8da12c8bbd0493dd4c8
+
+% 0 1 0 05b2533c03b067510a09605f3b843208

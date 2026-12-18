@@ -1,0 +1,57 @@
+jiku 2 language
+
+@ 0 7 0 105f25321f2e1fbf1e8fc8cf06ad6054
++ column  Conexión
++ column  Protocolo
++ row  en claro, a un `SocketServer`, que se abre con el prefacio de HTTP/2  HTTP/2
++ row  cualquier otra en claro, a un `SocketServer`  HTTP/1.1
++ row  TLS, negociando `h2`  HTTP/2
++ row  TLS, negociando `http/1.1` o nada  HTTP/1.1
++ row  h2c en claro con conocimiento previo, sobre un `Http2.Endpoint`  HTTP/2
+
+@ 0 10 0 1f7c5d2a8d802a4c0810bd8b02282719
++ Con el [front-end](#front-ends) predeterminado, cada flujo que inicia un cliente se trata en un
++ hilo virtual propio, así que las peticiones que comparten una conexión se ejecutan de forma
++ concurrente. El motor implementa el control de flujo, los tráileres y
++ [HPACK](https://datatracker.ietf.org/doc/html/rfc7541): descodifica todo lo que un cliente
++ puede enviar, y codifica sus propias cabeceras a partir de la tabla estática, que no necesita
++ estado. Tolera los tipos de trama sobre los que no actúa, como `PRIORITY`, `PUSH_PROMISE` y las
++ extensiones, y no hace fallar la conexión. A una petición mal formada se responde reiniciando
++ su flujo, y a un manejador que falla, con la página de error.
++ [Flujos](streams.md#tuning-backpressure) describe cómo aplica contrapresión su control de flujo.
+
+@ 0 5 0 08d664369d7e32850cd442ee02a9158b
++ El h2c en claro con conocimiento previo es la variante que se usa entre servicios. Un
++ `SocketServer` sin TLS lo reconoce por el prefacio con el que un cliente HTTP/2 abre su
++ conexión, y lo sirve en el mismo puerto que HTTP/1.1. Se habla también sobre un
++ `Http2.Endpoint`, que es además un transporte para el [cliente HTTP](http-client.md), y que
++ lleva el soporte de [gRPC](rpc.md) construido encima.
+
+@ 0 2 0 14dde13095d3b4e70aa33253ed9538fa
++ Las conexiones las sirve uno de dos front-ends, sea cual sea su protocolo, y con TLS o sin él.
++ La elección la hace un given `Frontend`, en el ámbito cuando se llama a `handle`:
+
+@ 0 5 0 184234c1891c7ea216e38bb10502bd5a
++ HTTP/2 gana más. Con el front-end reactivo, los flujos de una conexión se sirven en línea, uno
++ tras otro, a medida que se leen las tramas que los transportan, y las respuestas a todo lo que
++ trajo una lectura se escriben juntas: sobre TLS, en tan pocos registros como basten para
++ contenerlas. El handshake TLS y sus registros son también trabajo del hilo selector. No se
++ planifica nada por cada flujo, mientras que el front-end predeterminado inicia un hilo virtual
++ para cada uno.
+
+@ 0 8 0 11ec227fc463a85e1781974fce4d5c9d
++ El precio es su contrato. Un manejador que se bloquea detiene todas las conexiones de ese bucle.
++ Por tanto, el front-end reactivo conviene a los manejadores que calculan su respuesta a partir
++ de lo que ya tienen, o que delegan en otras tareas y responden desde la memoria. Las peticiones
++ que el bucle no puede servir en línea se pasan a un hilo virtual y se sirven por el camino
++ predeterminado: cuerpos fragmentados o demasiado grandes, `Expect: 100-continue` y cambios de
++ protocolo. Por tanto, un manejador de WebSocket funciona con cualquiera de los dos front-ends.
+
+@ 1 0 0 16743395236e5a64199bba475c5beed2
++ Una petición HTTP/2 cuyo cuerpo supera los 64 KiB, o no tiene longitud declarada, se trata
++ igualmente en un hilo virtual propio, que lee el cuerpo a medida que llega; los demás flujos de
++ su conexión permanecen en el bucle.
+
+@ 0 2 0 04a553bde7f87789052378f5fa269817
++ `handleSession` lo sirve siempre el front-end predeterminado, ya que el estado de una sesión
++ pertenece al hilo de su conexión.

@@ -1,6 +1,3 @@
 jiku 2 release
 
-@ 0 2 0 1b0990abc0f2cad619d6e80e02e0d739
-+ is how the block reads and writes what is inside it, and the handle cannot be returned, so no
-+ part of the program is left holding an open directory which is no longer there. A path is only a
-+ value: one which the block returns names nothing once the directory has been deleted.
+% 0 3 0 1b4d73b79243dec415a29b69d56fc481

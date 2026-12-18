@@ -1,0 +1,533 @@
+jiku 2 language
+
+@ 0 16 0 1f5a7f41e1b1db5803c2e8f8cb7a1677
++     - `stratiform.core` — semua yang disebut di atas: `Tel`, `Tels`, `Telp`, `Tel.Provider`,
++       `Tel.Mutation`, `Tel.Revision`, `Patterns`, `Positional`, `Tel.Reader`, `Bintel`,
++       `SchemaSignature`, `SchemaResolver`, `Varint`, anotasi lapisan `@assign` dan `@retract`,
++       serta paket pilihan `dynamicAccess`, `optionalityOptions`, dan `conversions`.
++     - `stratiform.base256` — `Base256`, alfabet biner-ke-teks tempat tanda tangan dan acceptance
++       BinTEL dibawa sebagai satu kata.
++     - `stratiform.staged` dan `stratiform.binaryStaged` — `Inlinable` dan `BintelInlinable`,
++       generator kode waktu makro di balik `Tel.Parsable.staged` dan parser BinTEL staged, yang
++       mengompilasi parser monomorfik untuk sebuah case class.
++     - `stratiform.optics` — `telLens`, `telOrdinalOptical`, dan `telEachOptical`, lensa
++       panopticon atas sebuah `Tel`, dalam paket `optics`.
++     - `stratiform.time` — codec `Instant` dan `Duration`, dalam paket `encodables` dan
++       `decodables`.
++     - `stratiform.http` — `telPostable`, `telServable`, dan `telConstruable`, untuk mengirim dan
++       menyajikan TEL sebagai `application/vnd.tel`.
++     - `stratiform.duplex` — `Framed`, pesan BinTEL berawalan panjang di atas sebuah `Duplex`.
+
+% 1 1 0 07c12c0c7d3ffc3f15de0161a148061e
+
+@ 0 8 0 068fbeab8bd73313031bb1caeb61e9f5
++   entry #modify   mengganti compound sebuah field di tempatnya, atau menambahkannya jika belum ada
++       `tel.modify(t"name", Tel.scalar(t"Hal"))` memberi kunci ulang compound nilai itu dengan kata
++       kunci kebab-case field tersebut dan menaruhnya di tempat compound yang ada sebelumnya,
++       mempertahankan blok, komentar, dan baris kosong di sekitarnya; field tanpa compound
++       ditambahkan ke blok terakhir. Nilai berakar dokumen menjadi compound yang membawa anak-anak
++       dokumen itu. Field disebut dengan sebuah `Text`, dan tidak memerlukan `Tel is Dynamical`:
++       hanya pembacaan kembali sebuah field menurut nama yang memerlukannya. Suntingan yang lebih
++       halus — satu atom dari sebuah baris, sebuah remark, sebuah flag — adalah `Mutation.Op`
++       yang diterapkan pada sebuah `Tel.Pointer`.
+
+@ 0 12 0 0df4237754e31eee184525c5e9819b45
++     entry .apply   membangun dekoder dari sebuah bentuk, sifat dan opsionalitas opsional, serta sebuah `Decodable in Tel`
++         `Tel.Decodable(() => Morphology.Str, Tel.Nature.Scalar)(tel => …)`, dengan
++         `Decodable in Tel` yang biasanya ditulis sebagai lambda atas `Tel`.
++     entry #shape   `Morphology` dari apa yang dibaca dekoder ini
++     entry #repeatable   apakah ini mendekode field berulang, dengan mengumpulkan setiap saudara berkata kunci sama
++     entry #nature   `Tel.Nature` dari tipe itu, yang menggerakkan penugasan atom posisional: `Struct` kecuali di-override
++     entry #optional   apakah field bertipe ini boleh absen tanpa galat; `false` kecuali di-override
++     entry #absent   nilai field yang kata kuncinya tidak pernah muncul: secara default, hasil dekode `Tel` kosong
++         Tipe primitif memunculkan `Tel.Error(Absent)` dari node kosong; `Optional` menghasilkan
++         `Unset` kecuali `optionalityOptions.strictTelAbsence` ada dalam cakupan; koleksi bernilai
++         kosong.
++     entry #Form   bentuk yang dibaca dekoder ini: `Tel`
++   entry .Parsing   hal yang dimiliki bersama parser langsung dan parser field: membaca satu entri dari sebuah `Tel.Reader`
+
+@ 0 25 0 1fdc5d61fab122740d5a73fa649fd84d
++         Inti dari `Tel.Parsable` dan `Tel.Field`, yang tidak menambahkan apa pun padanya dan ada
++         hanya agar tidak satu pun menjadi subtipe dari yang lain. Jika pembaca JSON berada pada
++         token yang mendeskripsikan dirinya sendiri, nilai TEL adalah sebuah *entri* — baris kata
++         kunci dan subpohon di bawahnya, yang bentangannya bergantung pada indentasi entri itu —
++         sehingga metode operatifnya adalah `#parse(reader, indent)`, yang dipanggil dengan
++         pembaca tepat sesudah kata kunci; instans mengonsumsi sisa baris dan subpohonnya.
++         `#parse(reader)` tanpa indentasi membaca seluruh dokumen. Sebuah parser membawa metadata
++         `#shape`, `#nature`, `#repeatable`, dan `#optional` yang sama dengan `Tel.Decodable`, dan
++         `#parseAtom` serta `#parseFlag` membaca nilai yang tiba sebagai atom posisional pada
++         baris induknya.
++     entry #shape   `Morphology` dari apa yang dibaca parser ini
++     entry #repeatable   apakah ini parser koleksi, yang mengumpulkan kemunculan demi kemunculan
++     entry #nature   `Tel.Nature` dari tipe itu: `Struct` kecuali di-override
++     entry #optional   apakah field bertipe ini boleh absen tanpa galat
++     entry #parseAtom   nilai dari satu atom yang ditugaskan secara posisional; hanya sifat `Scalar` yang menerimanya
++         Implementasi default memunculkan `Tel.Error(AtomAtNonAssignablePos)` (303).
++     entry #parseFlag   nilai dari field bersifat `Flag` yang dihadirkan oleh atom polos yang cocok dengan kata kuncinya
++     entry #parse   membaca nilai ini dari pembaca: satu entri pada sebuah indentasi, atau seluruh dokumen
++         `parse(reader, indent)` mengonsumsi entri yang kata kuncinya baru saja dibaca;
++         `parse(reader)` membaca dokumen tanpa baris entri, dan secara default menghasilkan
++         `#absent`.
++     entry #absent   nilai field yang kata kuncinya tidak pernah tiba: galat kecuali di-override
++         Memunculkan `Tel.Error(Absent)` (401); jembatan AST mendelegasikan ke `absent()` milik
++         dekodernya sendiri, dan `Optional` menghasilkan `Unset`.
++     entry #Transport   transport yang dibaca pembaca: `Tel`
++     entry #Reader   tipe pembaca: `Tel.Reader`
++   entry .Parsable   penguraian langsung dari byte tanpa pohon dokumen: permukaan opt-in dari `read[T in Tel]`
+
+@ 0 8 0 0adb7e5f61a8418c114dc8605f1f0cc5
++         Sebuah `value is Tel.Parsable` membaca nilainya langsung dari byte parser melalui
++         `Tel.Reader`, sehingga `source.read[T in Tel]` tidak pernah mematerialisasikan sebuah
++         `Tel`. Ini sengaja bersifat opt-in: tidak ada given menyeluruh, sehingga tidak ada
++         pembacaan yang berubah perilakunya sampai sebuah tipe mendeklarasikannya, secara manual
++         dengan `.apply`, diturunkan dengan `.derived`, dibangkitkan sebagai parser monomorfik
++         dengan `.staged`, atau dijembatani dari dekoder yang sudah ada dengan `.fromDecodable`.
++         Tipe primitif, `Tel` itu sendiri, dan koleksi dari elemen yang dapat diurai memiliki
++         instans di objek pendamping. Ketika sebuah tipe memiliki instans,
++         `.aggregableParsed` dan `.readableParsed` mengungguli jalur yang membangun pohon; jika
++         tidak, `Tel.aggregableIn` mengurai pohon lalu mendekodenya, persis seperti sebelumnya.
+
+@ 0 40 0 07bcf7c04154387b112323fcfa9dafdc
++         Sebuah field dari parser turunan di-resolve melalui `Tel.Field`: `Parsable` miliknya
++         sendiri jika ada, sebuah codec teks, derivasi struktural, atau jembatan atas `Tel.Decodable`
++         apa pun. Sebuah case class yang memiliki `Reflection` sekaligus `Tel.Decodable` yang ditulis
++         tangan diturunkan secara struktural pada jalur ini, sehingga menyimpang dari decoder-nya;
++         penyelesaiannya satu baris,
++         `given MyType is Tel.Parsable = Tel.Parsable.fromDecodable(myDecodable)`. Ketiga jalur
++         dekode — pohon, parser langsung turunan, dan parser ber-staging — sepakat dalam hal kata kunci,
++         atom posisional, nilai default, dan fokus galat. Anggota objek pendamping lainnya
++         (`wireKeywords`, `positionalTable`, `focusing`, `atomInt`, …) adalah titik dukungan yang
++         dipanggil oleh kode hasil generasi sebuah parser ber-staging; anggota-anggota itu publik hanya
++         karena kode tersebut diekspansi ke dalam modul pengguna, dan tidak untuk dipakai langsung.
++     entry .apply   parser dari sebuah bentuk dan sebuah fungsi atas pembaca
++         `Tel.Parsable(Morphology.Str)(reader => …)`; fungsi itu menerima `Tel.Reader` yang
++         diposisikan tepat setelah kata kunci entri dan harus mengonsumsi entri tersebut.
++     entry .derived   opt-in satu baris: `given MyType is Tel.Parsable = Tel.Parsable.derived`
++         Parser langsung hasil derivasi Wisteria untuk tipe produk atau tipe sum (tipe sum selalu
++         melewati jembatan pohon, karena kata kunci variannya tidak dapat diketahui sebelum entri
++         dibaca), dibungkus sebagai `Parsable` nominal agar pemicu pembacaan menemukannya. Ini
++         sebuah metode, bukan given, sehingga sebuah tipe diurai secara langsung hanya setelah ia
++         menyatakannya.
++     entry .staged   parser monomorfik hasil generasi makro untuk sebuah case class, tanpa boxing per field
++         `given MyType is Tel.Parsable = Tel.Parsable.staged` membangkitkan parser yang nilai
++         field-nya tersimpan dalam variabel lokal bertipe, yang kata kuncinya di-dispatch melalui
++         perbandingan `Long` ter-pack, dan yang rekamannya dibangun dengan pemanggilan konstruktor
++         langsung. Semantiknya persis sama dengan `.derived`; `shape()`-nya adalah `Morphology.Any`.
++         Parser ini mensyaratkan case class tingkat atas atau yang bersarang di dalam objek, dengan
++         satu daftar parameter; tipe sum dan kelas lokal-metode memakai `.derived`. Generatornya
++         berada di `stratiform.staged`.
++     entry .fromDecodable   menjembatani sebuah `Tel.Decodable` ke penguraian langsung dengan mematerialisasi setiap entri sebagai `Tel`
++         Jembatan universal: satu entri (atau, di tingkat atas, seluruh dokumen) dibangun sebagai
++         `Tel` lalu didekode. Jembatan ini mempertahankan pengumpulan milik decoder yang dapat
++         berulang, dengan mendekode setiap kemunculan bersama-sama sebagai dokumen sintetis, dan
++         merupakan pintu darurat ketika decoder khusus harus mengalahkan parser langsung turunan.
++     entry .fromField   `Parsable` nominal yang mendelegasikan ke instans `Tel.Parsing` apa pun
++     entry .iterable   parser koleksi bersama, untuk `Iterable` apa pun yang memiliki `Factory`
++         Dapat berulang: parser produk turunan mengumpulkan setiap kemunculan berkata kunci sama,
++         dan atom posisional pada baris induk juga menjadi elemen (§19.2). Satu entri yang
++         didekode sebagai koleksi adalah satu elemen; seluruh dokumen adalah setiap entri tingkat
++         atas.
++     entry .optionality   parser `Optional` bersama: `Unset` untuk kata kunci yang tidak ada atau entri kosong
++         Mematuhi `optionalityOptions`: ketidakhadiran yang ketat memunculkan `Tel.Error(Absent)`.
++         Hanya ketidakhadiran yang diawasi pada jalur langsung; sebuah kesalahan muncul di tengah
++         stream, ketika entri sudah sebagian dikonsumsi, sehingga ia dimunculkan sebagaimana
++         parser di dalamnya memunculkannya.
++     entry .Direct   kelas dasar parser hasil generasi: pembaca datang sebagai pembawa netral
+
+@ 0 27 0 0d2b346660749f9c06caccc2f6fdd114
++     entry .parseField   memanggil parser sebuah field dengan pembaca sebagai pembawa netral (kode hasil generasi)
++     entry .absentField   memanggil `absent()` sebuah field melalui pembawa netral (kode hasil generasi)
++     entry .assemble   membangun sebuah produk dari buffer nilai yang sudah terisi melalui `ProductReflection`-nya
++     entry .wireKeywords   kata kunci transmisi dari field-field sebuah produk: hasil penggantian nama `@name`, jika tidak, camel-ke-kebab
++     entry .missing   memunculkan `Absent` untuk primitif wajib yang kata kuncinya tidak pernah datang, lalu melanjutkan dengan sentinel
++     entry .scalarFault   memunculkan `Absent` atau `NotScalar` untuk entri yang hadir tanpa atom yang dapat dipakai
++     entry .focusing   membungkus pembacaan satu field dalam `Tel.Focus`, yang hilang saat kompilasi di bawah `Foci` default yang inert
++     entry .focusingUnlocated   seperti `focusing`, untuk field yang tidak memiliki entri sendiri di sumber
++     entry .keywordIndex   dispatch kata kunci linear atas kata kunci transmisi sebuah produk
++     entry .repeats   apakah parser sebuah field mengumpulkan kemunculan (merupakan parser koleksi yang dapat berulang)
++     entry .parseElement   satu elemen dari field yang dapat berulang, dari pembaca
++     entry .parseAtomElement   satu elemen dari field yang dapat berulang, dari sebuah atom posisional
++     entry .gathered   koleksi yang dibangun dari elemen-elemen terkumpul milik field yang dapat berulang
++     entry .positionalTable   profil per field yang dipakai fase atom parser ber-staging, dibangun sekali
++     entry .positionalAssign   menjalankan fase atom §20.2 untuk satu baris entri atas sebuah tabel profil
++     entry .positionalCount   berapa banyak atom yang diterima sebuah slot posisional
++     entry .positionalText   teks dari satu atom dalam slot posisional
++     entry .duplicateFill   memunculkan `NonRepeatableTooMany` (308): field yang diisi oleh sebuah atom dan sekali lagi oleh anak
++     entry .atomInt   sebuah `Int` dari atom posisional, atau `NotScalar` beserta teks yang bermasalah
++     entry .atomLong   sebuah `Long` dari atom posisional, atau `NotScalar`
++     entry .atomBoolean   `true` atau `false` dari atom posisional, atau `NotScalar`
++     entry .product   mesin parser produk turunan: loop kata kunci, pra-lintasan posisional, nilai default, fokus
++         Menerima thunk berisi kata kunci transmisi, parser, dan nilai default field-field, serta
++         konstruktor atas buffer yang sudah terisi. Setiap field wajib yang tidak ada terakumulasi
++         di bawah batas `validate[Tel.Focus]`, karena kunci yang tidak ada baru diketahui setelah
++         wilayah entri selesai dikonsumsi.
++   entry .Field   typeclass yang di-resolve derivasi produk per field: cara sebuah field dibaca dari `Tel.Reader`
+
+@ 0 35 0 0fff8edc0a1f7c560a5f9e2039d021bb
++   entry .aggregableParsed   `source.read[T in Tel]` untuk tipe yang memiliki `Tel.Parsable`: penguraian langsung, tanpa pohon
++       Dalam cakupan implisit, dan dipilih alih-alih `Tel.aggregableIn` setiap kali tipe itu
++       memiliki `Tel.Parsable`. Nilainya diurai langsung dari byte melalui `Tel.Reader`. Karena
++       tidak ada indeks posisi untuk me-resolve, `parsing.trackPositions` justru membuat setiap
++       fokus dan galat mengambil rentangnya dari parser selama penguraian berjalan.
++   entry .readableParsed   `data.read[T in Tel]` untuk byte yang sudah tersedia, melalui `Tel.Parsable`
++       Konkret dalam `Data`, sehingga mengalahkan pipeline stream gabungan bila seluruh konten
++       sudah ada: byte diurai di tempat, alih-alih dibungkus dalam stream satu elemen.
++   entry .textParsable   penguraian langsung skalar `Text`: atom milik entri
++       Atom yang hilang memunculkan `Absent` (401); nilai field adalah teks atom.
++   entry .stringParsable   penguraian langsung skalar `String`
++   entry .intParsable   penguraian langsung `Int`, dibaca dari byte atom tanpa membangun teksnya
++       Atom yang hilang memunculkan `Absent` dan atom yang tidak dapat diurai memunculkan
++       `NotScalar(text, t"Int")` (402), sehingga jalur langsung dan jalur pohon melaporkan galat
++       yang sama.
++   entry .longParsable   penguraian langsung `Long`, dibaca dari byte atom
++   entry .doubleParsable   penguraian langsung `Double`, melalui teks atom
++   entry .booleanParsable   penguraian langsung `Boolean` dari atom `true` atau `false` yang eksplisit
++   entry .telParsable   `Tel` dibaca langsung, melalui jembatan pohon di atas `Tel.telDecodable`
++   entry .iterableParsable   koleksi elemen yang dapat diurai langsung, untuk `Iterable` apa pun yang memiliki `Factory`
++       Nominal: tipe elemennya sendiri harus memiliki `Tel.Parsable`, sehingga pemicu
++       pembacaan tetap bersifat opt-in. Setiap kemunculan dengan kata kunci yang sama
++       dikumpulkan.
++   entry .listParsable   `List` berisi elemen yang dapat diurai langsung
++   entry .setParsable   `Set` berisi elemen yang dapat diurai langsung
++   entry .seriesParsable   `Sequence` berisi elemen yang dapat diurai langsung
++   entry .listAggregable   `source.read[List[Tel]]`: setiap dokumen dari sumber multidokumen, diurai sekaligus
++       TEL §6.1: dokumen-dokumen dipisahkan oleh baris `##`. Seluruh sumber diurai sebelum list
++       dikembalikan; `read[Chain[Tel]]` dan ekstensi `documents` mengurai secara malas.
++   entry .streamAggregable   `source.read[Chain[Tel]]`: dokumen-dokumen dari sumber multidokumen, diurai saat dibutuhkan
++       Lebih spesifik daripada aggregable `Chain` generik milik turbulence, yang jika tidak
++       demikian akan membungkus seluruh sumber sebagai satu elemen.
++   entry .loadable   `text.load[Tel]`: dokumen beserta `Tel.Metadata`-nya, diurai dari teks saat tiba
++       Teks ditranskode ke UTF-8, input asli parser, lalu diurai saat tiba; hasilnya adalah
++       `Document[Tel]` yang memasangkan nilai dengan direktif interpreter, pragma, akhir baris,
++       dan kelanjutannya. Di bawah `parsing.trackPositions`, dokumen yang dimuat menyimpan
++       indeks posisinya.
+
+@ 0 1 0 04c6c7d5853dbaba070926f2daf9ae0c
++   entry .Reader   tepi terbatas parser TEL yang diserahkan ke instans `Tel.Parsable`
+
+@ 0 9 0 1d5ba987f13efebc17cc33c0d4370825
++         Instans `Tel.Parsable` mengonsumsi entri compound langsung dari input, tanpa pohon
++         dokumen perantara, melalui `Tel.Reader`. Sebuah entri adalah baris kata kunci beserta
++         subpohonnya: `#keyword(indent)` melangkah ke entri berikutnya pada indentasi yang
++         diberikan (secara transparan mengonsumsi baris kosong, komentar, dan header tabulasi),
++         lalu tepat satu konsumen — `#atom`, `#int`, `#long`, `#boolean`, `#finishLine`,
++         `#lineAtoms`, `#skipEntry`, atau `#value` — harus mengambil entri itu sepenuhnya,
++         meninggalkan pembaca pada saudara berikutnya. Pembaca membawa `Tactic[Tel.Error]`-nya
++         sendiri, sehingga body `parse` sebuah instans tidak memerlukan kosakata galat: input
++         yang cacat dihentikan melalui taktik ambien pemanggilan baca, dan `#fault` serta
++         `#absentFault` menolak konten entri yang well-formed dengan cara yang sama.
+
+@ 0 51 0 1eff3824b3ff230903682422c00b70b2
++         Ia adalah kapabilitas eksklusif yang memiliki state, seperti parser yang dibungkusnya:
++         dimiliki oleh satu pemanggilan `parse` selama pemanggilan itu, dan tidak ada bagiannya yang
++         boleh disimpan sesudahnya. Hanya jalur baca pustaka yang membangunnya. Metode kata kunci
++         ter-pack (`#keywordWord`, `#keywordText`) dan `.reveal` publik karena parser ber-staging
++         dibangkitkan ke dalam modul pengguna, bukan karena sebuah instans seharusnya memanggilnya
++         secara manual.
++     refer stratiform.Tel
++     entry .KeywordEnd   `-1`: sentinel `keywordWord` untuk akhir wilayah entri
++     entry .KeywordOpaque   `-2`: sentinel `keywordWord` untuk kata kunci yang tidak dapat di-pack ke dalam delapan byte
++     entry .reveal   parser yang dibungkus, untuk penerus ter-inline milik parser hasil generasi
++         Tidak untuk dipakai secara manual: ia ada agar pembaca capture-erased yang di-splice ke
++         dalam parser ber-staging dapat menegaskan ulang tipe parser di tepi.
++     entry #keyword   kata kunci entri berikutnya tepat pada `indent`, atau `Unset` ketika wilayahnya berakhir
++         Pembaca dibiarkan berada tepat setelah kata kunci. Wilayah berakhir pada baris yang lebih
++         dangkal, pemisah dokumen, atau akhir input.
++     entry #keywordWord   kata kunci berikutnya yang di-pack ke dalam `Long`, untuk dibandingkan dengan konstanta literal
++         Byte kata kunci di-pack mulai dari yang paling tidak signifikan (paling banyak delapan
++         byte ASCII yang dapat dicetak); `KeywordEnd` begitu wilayahnya berakhir, atau
++         `KeywordOpaque` untuk kata kunci yang tidak dapat di-pack, yang tetap dikonsumsi dan
++         diidentifikasi oleh `#keywordText`.
++     entry #keywordText   kata kunci yang terakhir kali dilangkahi, sebagai teks
++     entry #hasSubstance   apakah entri saat ini memiliki atom inline atau anak, tanpa mengonsumsinya
++         Uji yang dipakai pembungkus opsional untuk memetakan kata kunci saja ke nilai yang tidak
++         ada.
++     entry #atom   mengonsumsi entri dan memberikan teks atom utamanya, atau `Unset` jika barisnya tidak membawa atom
++         Mencerminkan `Tel#primaryAtom`; parser primitif dibangun di atasnya.
++     entry #int   mengonsumsi entri dan mengurai atom utamanya sebagai `Int`, atau `Unset`
++         Diurai langsung dari byte arena, tanpa mematerialisasi teksnya. Setelah `Unset`,
++         `#primaryPresent` menyatakan apakah ada atom di sana dan `#primaryText` memberikan
++         teksnya untuk galat, sehingga kegagalan jalur langsung melaporkan persis apa yang akan
++         dilaporkan jalur pohon.
++     entry #long   mengonsumsi entri dan mengurai atom utamanya sebagai `Long`, atau `Unset`
++     entry #boolean   mengonsumsi entri dan mengurai atom utamanya sebagai `Boolean`, atau `Unset`
++     entry #primaryPresent   apakah pembacaan numerik atau boolean terakhir menemukan atom sama sekali
++     entry #primaryText   teks atom yang tidak dapat diurai oleh pembacaan numerik atau boolean terakhir
++     entry #finishLine   mengonsumsi baris entri itu sendiri, menyisakan anak-anaknya untuk pemanggil
++         Termasuk kelanjutan source atau literal apa pun: langkah sebelum loop field rekaman
++         bersarang satu tingkat lebih dalam.
++     entry #lineAtoms   seperti `#finishLine`, tetapi mengembalikan atom-atom baris itu dalam setiap bentuk presentasi
++         Untuk pra-lintasan posisional parser rekaman turunan (§19.2).
++     entry #skipEntry   melewati entri seluruhnya: kata kunci yang tidak dikenal, atau field tak-berulang yang muncul berulang
++     entry #value   mematerialisasi satu entri pada `indent` sebagai `Tel`, untuk tipe field yang hanya memiliki `Tel.Decodable`
++     entry #entryOrdinal   ordinal entri saat ini, untuk membedakan rentang
++         Penguraian langsung tidak membangun pohon, sehingga sebuah fokus mengambil rentangnya
++         dari pembaca selagi parser masih berada pada entri; ordinal itu menyatakan apakah
++         bentangan yang tercatat masih milik entri yang dimaksud.
++     entry #keywordSpan   rentang kata kunci entri saat ini
++     entry #valueSpan   rangkaian atom inline dari entri dengan ordinal yang diberikan, atau kosong
++     entry #fault   memunculkan `Tel.Error` untuk konten entri saat ini, berlokasi pada nilainya
++         Untuk instans daun yang menolak entri yang well-formed: berlanjut dengan sentinel di bawah
++         batas akumulatif, persis seperti primitif pohon, berlokasi pada nilai entri atau kata
++         kuncinya jika tidak ada nilai.
++     entry #absentFault   memunculkan `Tel.Error` untuk field yang kata kuncinya tidak pernah datang
++         Tidak ada entri untuk ditunjuk, sehingga galat itu tidak membawa rentang, sebagaimana
++         pointer yang tidak dapat di-resolve pada jalur pohon.
+
+@ 0 11 0 1285968c458c53bc12094a975bfc05d2
++ entry .bintel   dokumen, elemen, atau nilai sebagai byte body BinTEL, dipandu oleh skema
++     Tiga ekstensi. `tel.bintel(schema)` menetapkan tipe dokumen terhadap skema
++     (`Tel.Type.assign`) dan mengodekan hasilnya; `element.bintel(schema)` mengodekan
++     `Tel.Element` yang sudah bertipe; dan `value.bintel`, untuk nilai yang memiliki
++     `Tel.Encodable` dan `Tels.Schematic`, mengodekannya di bawah skema yang diturunkan dari
++     tipenya, dengan nama internal yang tidak pernah disematkan dalam body BinTEL, sehingga
++     decoder yang menurunkan skema dari tipe yang sama sepakat tentang tata letaknya. Masing-masing
++     memiliki overload yang menerima `Tel.Codec.Bindings`, yang menulis skalar dengan
++     pengodean terdeklarasi sebagai byte codec-nya. Body-nya hanyalah akar dokumen TEL §7.1 —
++     tanpa magic number, tanpa signature — dan itulah yang di-hash oleh `valueHash`;
++     `bintelDocument` dan `Bintel.frame` menjadikannya dokumen yang membingkai dirinya sendiri.
++     Memunculkan `Tel.Error` untuk dokumen yang tidak sesuai dan `Bintel.Error` untuk kesalahan
++     pengodean.
+
+@ 0 5 0 1e2a03b734915dc703a359e0477e7405
++       Mixin `Tels2` menyumbangkan given `Tels.Schematic` yang digunakan suatu tipe untuk
++       menurunkan skemanya — `text`, `int`, `optional`, `list`, `map`, `schematic`, … — dan
++       metode `tels` yang merakitnya menjadi skema. `Tels` mewarisinya, sehingga given-given itu
++       berada dalam cakupan implisit objek pendamping dan skema turunan tidak memerlukan impor
++       selain `soundness.*`.
+
+% 0 1 0 16752046cd6f9b15143fdc8405f0bcdd
+
+@ 0 1 0 0c99a83604d70a3e04da14b7c3a1975d
++   entry .Schematic   penghalusan TEL dari `Schematic`: skema sebuah tipe dengan polaritas dan definisi tingkat field
+
+% 1 1 0 19a6396ba4717ba8103bc49487cc92c7
+
+@ 0 11 0 04079b00e04b8f1314130969c5c14c72
++         `Schematic over Tels.Type` menyatakan bagaimana skema sebuah tipe direpresentasikan;
++         `Tels.Schematic` menambahkan apa yang dicatat TEL pada field alih-alih pada tipe —
++         `#polarity` dan `#repeatable`, sehingga field `Optional` menjadi `Loose` dan field
++         `List` menjadi berulang — serta apa yang disumbangkan sebuah tipe ke namespace skema:
++         `#identities`-nya, `#definitions` dan `#layers` yang dideklarasikan olehnya dan oleh
++         tipe-tipe yang dirujuknya, dan `#fieldType` yang digunakan untuk mendeklarasikan anggota
++         bertipe itu (referensi ke rekamannya, untuk sebuah produk, karena skema menamai definisi
++         dan tidak pernah menyarangkan struct). `Tels.tels` mengumpulkan semua ini dari instans
++         tipe akar; given-given di objek pendamping `Tels` (`Tels.text`, `Tels.optional`,
++         `Tels.list`, `Tels.schematic`, …) menyediakan instansnya, dan sebuah tipe dapat menulis
++         instansnya sendiri dengan tangan, `() => Tels.Scalar(Array(t"identifier"))`, untuk
++         membatasi cara ia diturunkan.
+
+@ 0 5 0 16285687c939232a1a16c22f1689f517
++         Definisi dinamai oleh `.Naming` milik objek pendamping, berkunci `.Identity` sebuah tipe,
++         bukan namanya: sebuah tipe mempertahankan nama sederhananya kecuali ada tipe lain yang
++         dijangkau dari root yang berbagi nama itu, dan dalam hal ini setiap anggota kelompoknya
++         dikualifikasi oleh tipe-tipe yang melingkupinya sampai kedalaman terdangkal yang dapat
++         membedakan mereka, sehingga sebuah nama hanya bergantung pada tipe mana yang dijangkau
++         skema, tidak pernah pada urutan penjangkauannya.
+
+% 0 1 0 003a0b4eefe359ac05a7b900c316ccae
+
+@ 0 4 0 1fbc09165c2e9bf40060b47c4df88b4c
++     entry .Definitions   definisi rekaman dan select yang disumbangkan sebuah tipe
++       entry #records   definisi rekaman, milik produk itu sendiri lebih dulu
++       entry #selects   definisi select, milik sum itu sendiri lebih dulu
++     entry .Identity   identitas definisi turunan: nama sederhana sebuah tipe dan nama-nama yang melingkupinya
+
+% 1 1 0 0ee16c18cbe9c0c60bb045222eaaf046
+
+@ 0 11 0 16e3c735fa734c2803485e5aa943c89d
++           `enclosing` mendaftar paket, objek, dan kelas di sekitar tipe itu, yang terdalam lebih
++           dulu, dengan sufiks `$` hasil generasi kompiler dilucuti. Menjadikan tipe, bukan nama,
++           sebagai kunci adalah yang membedakan `Phrase.Code` dari `Element.Code` sekaligus tetap
++           mengenali satu tipe yang dijangkau melalui beberapa jalur.
++       entry #name   nama sederhana tipe
++       entry #enclosing   nama-nama cakupan yang melingkupi, yang terdalam lebih dulu
++       entry #qualified   nama yang dikualifikasi oleh `depth - 1` nama pelingkup terdalam
++           Setiap nama pelingkup menyumbangkan huruf dan angka ASCII-nya, dengan huruf awal kapital,
++           sebagai bagian dari sebuah `TypeName`: `PhraseCode` untuk `Phrase.Code` pada kedalaman 2,
++           `PkgPhraseCode` pada kedalaman 3. Cakupan anonim tidak menyumbangkan apa pun.
++     entry .Naming   cara definisi-definisi sebuah skema dinamai, berdasarkan setiap identitas yang dijangkaunya
+
+% 1 1 0 13034f4b918646101ee9234320e044ac
+
+@ 0 41 0 113c8b484508433b00edd3122e4e69ae
++           Dibangun dengan `Naming(identities)`: tipe-tipe yang nama sederhananya bertabrakan
++           dikelompokkan, dan setiap kelompok dikualifikasi (`Identity#qualified`) pada kedalaman
++           yang terus bertambah sampai nama-namanya berbeda atau berhenti berubah. Nama yang tetap
++           sama meskipun demikian adalah `#ambiguous`, dan `Tels.tels` menolak skema itu (E210)
++           alih-alih diam-diam meleburkan dua tipe menjadi satu definisi.
++       entry .simple   setiap tipe dengan nama sederhananya
++       entry .apply   penamaan untuk sebuah list identitas, yang hanya mengkualifikasi kelompok yang bertabrakan
++       entry #apply   nama sebuah definisi, berdasarkan identitasnya
++       entry #ambiguous   nama-nama yang masih dimiliki bersama oleh dua tipe berbeda setelah kualifikasi
++     entry .schemaOf   skema sebuah anggota di bawah suatu penamaan, dari `Schematic` yang mungkin merupakan `Tels.Schematic` atau bukan
++         `Schematic` biasa tidak memiliki penamaan untuk diteruskan, sehingga `schema()`-nya dipakai
++         apa adanya.
++     entry .fieldTypeOf   tipe yang dipakai untuk mendeklarasikan sebuah anggota, di bawah suatu penamaan
++     entry .identitiesOf   identitas yang disumbangkan schematic sebuah anggota; tidak ada untuk `Schematic` biasa
++     entry .definitionsOf   definisi yang disumbangkan schematic sebuah anggota; tidak ada untuk `Schematic` biasa
++     entry .layersOf   lapisan yang disumbangkan schematic sebuah anggota; tidak ada untuk `Schematic` biasa
++     entry .merge   lapisan-lapisan bernama sama, yang disumbangkan beberapa field atau rekaman bersarang, digabung menjadi satu
++         Dalam urutan kemunculan pertama. Anggota overlay dan validator, rekaman, dan skalar
++         disambung; select bernama sama digabungkan sehingga sum yang dijangkau melalui beberapa
++         anggota menyumbangkan exclude-nya masing-masing sekali.
++     entry .distinct   definisi pertama dari setiap nama
++     entry #Transport   representasi skema: `Tels.Type`
++     entry #polarity   polaritas sumbu wajib untuk field bertipe ini; `Implicit` kecuali di-override
++         `Loose` untuk `Optional[T]` dan untuk koleksi. Secara default `Implicit`, bukan `Tight`,
++         sehingga skema turunan menghasilkan hash yang sama dengan skema yang akan ditulis
++         pembuatnya, tanpa flag `required`.
++     entry #repeatable   polaritas sumbu dapat-berulang untuk field bertipe ini; `Loose` untuk koleksi
++     entry #schema   skema tipe itu, dengan definisi-definisinya dinamai oleh sebuah `Naming`
++         `schema()` tanpa argumen menamai setiap definisi dengan nama sederhananya, sebagaimana
++         skema tanpa tabrakan; `schema(naming)` adalah yang dipanggil `Tels.tels`.
++     entry #fieldType   tipe yang dipakai untuk mendeklarasikan anggota bertipe ini
++         Skema itu sendiri untuk skalar atau flag; `Tels.Reference` ke rekaman terdaftar untuk
++         produk; referensi ke rekaman pembungkus `<Sum>Value` untuk sum.
++     entry #selectDefinitions   definisi select yang disumbangkan sebuah sum; kosong untuk skalar dan produk
++     entry #identities   setiap identitas definisi yang disumbangkan tipe ini dan tipe-tipe yang dirujuknya
++         `seen` memotong rekursi melalui tipe rekursif. `Tels.tels` menamai semuanya
++         bersama-sama, sehingga dua tipe yang berbagi nama sederhana dibedakan sebelum satu pun
++         dibangun.
++     entry #definitions   setiap definisi yang disumbangkan tipe ini dan tipe-tipe yang dirujuknya, di bawah suatu penamaan
++     entry #layers   lapisan-lapisan yang dibentuk field `@assign` sebuah produk, sebagaimana rekaman bersarang menyumbangkannya
++         Setiap lapisan memperhalus rekaman dengan field-field yang dikelompokkannya; sum
++         menyumbangkan lapisan-lapisan yang disebut case `@retract`-nya, masing-masing berupa
++         select bernama sum itu yang mengecualikan case-case tersebut.
++     entry #rootLayers   lapisan-lapisan yang sama sebagaimana disumbangkan dokumen root: field-fieldnya sendiri di dalam overlay
+
+@ 0 1 0 09e1c168599a695c0b7c4c1f32220139
++   entry .Derivation   `Derivable` di balik `Tels.schematic`: produk menjadi rekaman, sum menjadi select
+
+% 1 1 0 040c4357da7b2bda1734f4dbaeb09804
+
+% 2 1 0 003f2c77ca78957e134f75b4aaae7daf
+
+@ 0 10 0 1916a67ed183d4ce0a7fac4a8c2d6a19
++         Bukan untuk digunakan secara langsung: rumah derivasi yang menjadi tujuan delegasi
++         `Tels.schematic`. `conjunction` menurunkan produk sebagai `Tels.Schematic` yang
++         `schema()`-nya adalah struct dari field-field tanpa lapisan, yang `fieldType`-nya adalah
++         referensi ke rekamannya, dan yang field-field beranotasi `@assign`-nya membentuk
++         lapisan; `disjunction` menurunkan sum sebagai select bernama dari case-case-nya, dengan
++         anotasi `@retract` membentuk lapisan yang mengecualikan case, dan rekaman pembungkus
++         `<Sum>Value` untuk digunakan pada posisi anggota. Kata kunci field adalah label dalam
++         kebab-case, atau `@name`-nya. Anggota dibangun secara malas agar tipe rekursif dapat
++         melakukan summon instansnya sendiri.
++     entry .conjunction   menurunkan `Tels.Schematic` dari tipe produk
++     entry .disjunction   menurunkan `Tels.Schematic` dari tipe sum
+
+@ 0 46 0 0c3a3303e5ed8f5412d85c5965d0b7bd
++       Dicampurkan ke objek pendamping `Tels` agar given-givennya berada dalam cakupan implisit
++       `Tels.Type`; bukan untuk digunakan secara langsung. `Tels` mewarisi anggota-anggotanya,
++       yang dicapai sebagai `Tels.tels` dan seterusnya: given `encoded`, `text`, `string`,
++       `int`, `long`, `double`, `boolean`, `optional`, `list`, `set`, `sequence`, `map`, dan
++       `schematic`, serta metode `tels`.
++   entry #encoded   menurunkan skema dari tipe yang memiliki pengodean BinTEL yang dideklarasikan
++       Tipe yang ditandai `Tel.Encoded[name]` diturunkan sebagai skalar yang `encoding`-nya
++       adalah `name`, sehingga jalur AST dan jalur BinTEL ter-staging sepakat tentang bentuk
++       transmisinya melalui konstruksi. Berada dalam cakupan implisit melalui objek pendamping
++       `Tels`.
++   entry #text   `Text` diturunkan sebagai skalar tanpa batasan
++   entry #string   `String` diturunkan sebagai skalar tanpa batasan
++   entry #int   `Int` diturunkan sebagai skalar tanpa batasan
++   entry #long   `Long` diturunkan sebagai skalar tanpa batasan
++   entry #double   `Double` diturunkan sebagai skalar tanpa batasan
++   entry #boolean   `Boolean` diturunkan sebagai skalar tanpa batasan yang memuat `true` atau `false`
++       Field `Boolean` adalah skalar, bukan `Flag`: dokumen menulis `active true`, dan kata
++       kunci polos bukanlah nilai.
++   entry #optional   field `Optional[T]` diturunkan sebagai skema `T` dengan polaritas wajib `Loose`
++       Field itu ditulis `optional`; definisi, lapisan, dan identitasnya adalah milik `T`.
++   entry #list   field `List[T]` diturunkan sebagai field berulang dan opsional dari skema `T`
++       TEL mengulang sebuah field alih-alih membungkusnya dalam koleksi: `item 1`, `item 2`,
++       `item 3` adalah tiga kemunculan dari satu anggota `item`, yang dideklarasikan
++       `optional repeatable`.
++   entry #set   field `Set[T]` diturunkan sebagai field berulang dan opsional dari skema `T`
++   entry #sequence   field `Sequence[T]` diturunkan sebagai field berulang dan opsional dari skema `T`
++   entry #map   field `Map[K, V]` diturunkan sebagai `entries` berulang berisi `key` dan `value`
++       Struct `entries` bersifat inline — ia tidak memiliki rekaman sendiri untuk dirujuk —
++       sehingga skema dengan field `Map` dapat memberi tipe pada dokumen tetapi tidak dapat
++       ditampilkan oleh `Tels.Renderer` (`InlineStruct`), di-hash, atau ditandatangani.
++   entry #schematic   menurunkan skema dari tipe produk atau sum apa pun, melalui `Tels.Derivation`
++       Case class diturunkan sebagai rekaman dari field-field-nya, dengan setiap kata kunci
++       berupa nama field dalam kebab-case (atau `@name`-nya), field `Optional` dan koleksi
++       dilonggarkan sebagaimana dinyatakan `#optional` dan `#list`, dan field `@assign(layer)`
++       dikelompokkan ke dalam lapisan. Enum atau sealed trait diturunkan sebagai select dari
++       case-case-nya, dengan case `@retract(layer)` dikecualikan oleh lapisan yang dinamai;
++       pada posisi anggota, sebuah sum dicapai melalui rekaman bernama `<Sum>Value` yang memuat
++       satu `select` darinya, karena field tidak dapat merujuk select secara langsung (E217).
++   entry #tels   merakit skema dari sebuah tipe: `Tels.tels[T](name)`
++       Mengumpulkan identitas setiap definisi yang disumbangkan oleh tipe itu dan tipe-tipe
++       yang dirujuknya, menamainya — sebuah tipe mempertahankan nama sederhananya kecuali tipe
++       lain yang dijangkau dari akar memakai nama yang sama, dalam hal itu masing-masing
++       dikualifikasi oleh tipe-tipe yang melingkupinya (`Phrase.Code` dan `Element.Code` menjadi
++       `PhraseCode` dan `ElementCode`), makin dalam sampai berbeda — mendaftarkan setiap rekaman
++       dan select satu kali, membentuk lapisan `@assign` dan `@retract`, dan menjalankan
++       pemeriksaan basis dari `Tels.Validation`. Ia memunculkan `Tel.Error`:
++       `DuplicateDefinition` (E210) ketika dua tipe tidak dapat dibedakan melalui kualifikasi,
++       dan apa pun yang ditemukan pemeriksaan basis. Rekaman milik tipe akar sendiri hanya
++       didaftarkan ketika ada anggota yang merujuknya, yaitu kasus rekursif.
+
+@ 0 13 0 1790692dbe54be271a80f7088423f486
++       `decode(data, schema, codecs, checkCanonical = false)` membaca byte skalar terkode melalui
++       `Tel.Codec.Bindings`: `CodecUnresolved` (B13) ketika nama tidak ter-resolve atau tidak
++       ada pengikatan yang dikonfigurasi, `CodecDecodeFailed` (B14) ketika codec menolak byte
++       itu, dan dengan `checkCanonical`, `CodecNoncanonical` (B15) ketika pengodean ulang teks
++       hasil dekode tidak menghasilkan kembali byte tersebut.
++   entry .read   byte body BinTEL langsung menjadi nilai bertipe, dengan menurunkan skema dari tipenya
++       `Bintel.read[Person](bytes)` adalah kebalikan dari `person.bintel`: ia menurunkan skema
++       dengan `Tels.tels[Person](t"root")`, mendekode body di bawahnya, menyajikan pohonnya
++       sebagai `Tel`, lalu mendekodenya dengan `Tel.Decodable` milik tipe itu. Tipenya
++       memerlukan `Tels.Schematic` (setiap case class dan sum sealed menurunkannya) dan
++       pemanggilannya memerlukan `Tactic[Bintel.Error]` untuk byte dan `Tactic[Tel.Error]`
++       untuk nilai, yang terakumulasi melalui `Foci` yang biasa. Overload dengan
++       `Tel.Codec.Bindings` dan `checkCanonical` membaca skalar terkode melalui pengikatan itu,
++       sebagaimana dilakukan `.decode`.
+
+@ 0 19 0 16e786cd823143c9073ebd78414a0496
++       Bukan untuk digunakan langsung: objek ini ada agar makro-makro memiliki tempat yang stabil.
++       (`object Tel`, objek pendamping `Tel`, dideklarasikan dalam berkas sumber yang sama dan
++       didokumentasikan di bawah `Tel`.)
++   entry .identityOf   makro di balik `Tels.Schematic.Identity`: nama sederhana sebuah tipe dan cakupan-cakupan yang melingkupinya, dari yang terdalam
++       Cara dua tipe dengan nama sederhana yang sama dibedakan dalam skema turunan, dan cara tipe
++       yang dicapai dua kali dikenali.
++   entry .assignments   membaca anotasi `@assign(layer)` sebuah produk sebagai pasangan `(field, layer)`
++       Lapisan harus dinamai dengan objek singleton-nya, yang dideklarasikan sebagai `object name
++       extends Tel.Layer("name")`; apa pun selain itu adalah galat kompilasi pada argumennya.
++   entry .retractions   membaca anotasi `@retract(layer)` sebuah sum sebagai pasangan `(case, layer)`
++   entry .telp   makro di balik `telp"…"`: mengurai literal dengan `Telp.parse` dan mengarahkan caret ke komponen yang salah
++   entry .interpolator   makro di balik `tel"…"`: mengurai bagian statis pada waktu kompilasi dan men-splice lubang-lubangnya
++       Substitusi didukung pada posisi atom sebuah compound (`tel"name $percy"`); rentang
++       kegagalan penguraian dipetakan kembali ke dalam literal.
++   entry .extractor   makro di balik pola `tel"…"`: pola waktu kompilasi dengan lubang sebagai tempat capture
++   entry .matchDocument   pencocok waktu eksekusi yang di-splice extractor: capture-capture, menurut urutan dokumen, jika input cocok
++   entry .stagedParsable   makro di balik `Tel.Parsable.staged`: parser monomorfik untuk sebuah case class
++       Membutuhkan case class tingkat atas atau bersarang dalam objek dengan satu list
++       parameter; kata kunci dikompilasi menjadi perbandingan packed-word ketika tidak ada
++       anotasi `@name` yang dapat mengganti namanya.
+
+@ 0 5 0 07b67c1f19a302ea10c02cd463a8e8b1
++       `Inlinable.parsable[T]` membangkitkan, pada waktu kompilasi, sebuah `T is Tel.Parsable`
++       monomorfik untuk case class atau sum sealed, seperti `Tel.Parsable.staged` tetapi disusun
++       melalui instans `Inlinable`: rekaman bersarang, pengumpulan koleksi, dan parser daun
++       kustom semuanya di-inline menjadi satu parser datar atas `Tel.Reader`, tanpa dispatch
++       waktu eksekusi, tanpa array instans, dan tanpa lompatan adapter di antara parser yang
++       disusun.
+
+% 1 1 0 19cf9f398a9ab4a3151c43ae45f60d43
+
+@ 0 13 0 1352e733004bb1ec1cad2a2a0b7048e8
++   entry .apply   mem-frame sebuah `Duplex` untuk tipe pesan `inbound` dan `outbound`
++       `Framed[Reply, Request](duplex)` menurunkan kedua skema dengan `Tels.tels`, sehingga kedua
++       tipe membutuhkan `Tels.Schematic`, `inbound` membutuhkan `Tel.Decodable`, dan `outbound`
++       membutuhkan `Tel.Encodable`. Iterator masuk dibuka pada tarikan pertama, bukan ketika
++       koneksi di-frame, sehingga framing tidak pernah memblokir karena pihak lawan yang belum
++       mengirim apa pun.
++   entry #send   mengodekan pesan ke BinTEL dan mengirimnya sebagai satu frame berprefiks panjang
++       Penulisan diserialkan oleh sebuah mutex: frame dari dua pesan yang saling menyela dalam
++       transmisi tidak akan terbaca, dan `Duplex.send` menyerahkan hal itu kepada pemanggilnya.
++   entry #messages   pesan-pesan masuk, sebagai satu iterator yang dibuka sekali dan diserahkan kembali sesudahnya
++       Kontrak `Duplex` adalah pembaca tunggal, sehingga iterator yang sama dikembalikan pada
++       setiap pemanggilan; menariknya akan mendekode setiap frame di bawah skema masuk. Pesan
++       yang dikirim sebelum ada yang dibaca tiba secara berurutan, dan iterator berakhir ketika
++       pihak lawan menutup koneksi.
++   entry #close   menutup duplex yang mendasarinya

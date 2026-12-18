@@ -1,11 +1,11 @@
 jiku 2 language
 
-@ 0 1 0 071e4a82030ddc44049226ad9fe76bc3
+@ 2 1 0 122b56d77026db551fcf83592425b1d9
 +   entry .Builder   le `Builder` pour `Writing`
 
-% 1 1 0 1c2283477ddfb841066dea9d9aeb4bbd
+% 3 1 0 1fbc0eccd70c51811bdeff88f0bd35ce
 
-@ 0 4 0 02a2680277501d5915a2abc08142e4bf
+@ 4 4 0 1fe894c4e9a4a55d0006e938a6bc4535
 +         Accumule le texte de chaque `Writing` ajouté et recalcule les limites des graphèmes de
 +         l'ensemble quand le résultat est lu ; `#length` compte donc des caractères pendant la
 +         construction, et non des graphèmes.
@@ -16,12 +16,12 @@ jiku 2 language
 +       `concatenable` et `textual`, et l'extension `bytes` — sont déclarés dans
 +       `internal.opaques.Ascii`, d'où le type est exporté, et documentés là.
 
-@ 0 1 0 0bd7abdb9a016f4515d7040fbd2c4945
+@ 1 1 0 1f07025088e3cf1d1b9cfa84a3a8b2ae
 +       entry .Builder   le `Builder` pour `Ascii`, qui accumule des octets
 
-% 0 1 0 1fa5966119e8ae1109b0dcda52a971aa
+% 2 1 0 06390e37514637cf02a810d78ea78071
 
-@ 0 4 0 0869d7826a6f88631eeef4cfa811db35
+@ 3 4 0 0da99a617912fe470f964ecc306c86e7
 +             Chaque `Char` ajouté est tronqué à son octet de poids faible ; un `Ascii` ajouté apporte
 +             ses octets. L'instance de `Textual` d'`Ascii` l'utilise pour chaque opération de construction.
 +         entry #put   ajoute un caractère sous forme d'octet

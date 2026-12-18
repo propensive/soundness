@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 5 0 138a880bf84892b31918472bf8b69512
++ Jumlah titik adalah argumen tipe, bukan parameter pada waktu eksekusi, sehingga *tipe* dari arah
++ yang telah di-resolve menyatakan dari mawar mana ia berasal. Sebuah `CardinalWind` tidak dapat
++ diteruskan di tempat `HalfWind` enam belas titik diharapkan, dan match pada arah empat titik
++ bersifat exhaustive atas empat case, bukan enam belas.
+
+@ 1 0 0 0b418e900d844bb70e2277f80e0d476c
++ Angin dari mawar mana pun ditampilkan sebagai singkatannya, `N`, `NE`, atau `NNE`.

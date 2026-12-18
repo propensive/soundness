@@ -11,9 +11,9 @@ jiku 2 language
 @ 1 0 0 08b5daf624fa93fc1eb4896340ede1cc
 + row  `linearEdit`  `define` e `omit` su una `Map`, e `:+` su un `Set` o una `List`  ciascuno copia l'intera collezione per modificare una voce
 
-@ 0 1 0 1f1eba51bd229b101528ca808b37ae9a
+@ 1 1 0 0b32ddfcea2788ba0016c418fe7b1b55
 
-@ 0 4 0 1151d1856c15035118016c69783240ad
+@ 2 4 0 1ce9adb9137c757e17b53579e2357dff
 + `linearEdit` serve per una singola modifica. Una collezione costruita con molte di esse costa il
 + quadrato della sua dimensione, quindi la si riempie invece sul posto e la si congela: `Map.build` e
 + `Set.build` prestano un builder a un blocco, e `Map.thaw` e `Set.thaw` danno una copia modificabile
@@ -39,28 +39,28 @@ jiku 2 language
 + Una chiave che non è un letterale è un altro errore. Una mappa di più di 1.024 voci è troppo
 + grande per essere scritta per esteso in questo modo, ed è meglio riempirla con `Map.build`.
 
-@ 0 1 0 0170dc6b6038acc81f581d5183daa6e7
+@ 2 1 0 0ffd258abe96a9cc0af5fd0b66723e13
 + `Set.fixed` fa lo stesso per un insieme, i cui elementi sono le chiavi di una mappa fissa senza
 + valori:
 
-% 2 1 0 1249b6a2bda5bf5d0cf0b67e1cedef6f
+% 4 1 0 1ddfaa368b5c26890b3d58451a8d0133
 
-% 3 1 0 02688ada94fa67a20b2e50b51d8fe841
+% 5 1 0 1f6a20eb873187ce11755fb2e9af8000
 
-% 4 1 0 0cfb3beef922a0e500a812bb4472b2cb
+% 6 1 0 06e020626b7ba35c0b6316a54a7040ab
 
-% 0 1 0 112d559947e8cb2613eb845207afcecc
+% 7 1 0 0f13dc7471a3d3950bed68cdfd0935af
 
-% 0 1 0 071d5b824661f3330419c9dd02e23dd6
+% 9 1 0 14f27d5b2285477b0ec7dbc4ca0e5b84
 
-% 0 1 0 08b07b1512806512056b37716ad2444c
+% 10 1 0 1b244eea1813f5c212b68e1a522678d9
 
-% 1 1 0 0199f4e5fa47e88102d624592daaf71b
+% 11 1 0 183873ab68913ad6177c2239688d8e23
 
 @ 0 1 0 04f36a19b21555a61efa46b32045ecf2
 + `set.optimize` fa lo stesso per un `Set`.
 
-@ 0 7 0 06d5a1fdc8345cee018ffb16f8f403b1
+@ 2 7 0 15bb7eeb0849d171024f33d96405b06d
 + L'hash della mappa si calcola con il `Discernible` delle sue chiavi, che deve essere quello con
 + cui la mappa è stata costruita, oppure quello di testi, numeri o caratteri. Le chiavi la cui
 + istanza dà a ciascuna un'unica parola, come quella di un'enumerazione o quella di `Scene` qui
@@ -70,7 +70,7 @@ jiku 2 language
 + chiavi, tra cui i testi e i record di più campi, hanno un hash calcolato sui loro digest, e una
 + lettura che trova una corrispondenza viene confermata dall'istanza.
 
-@ 0 7 0 18965d6ba8b81b691045918ba31ec0af
+@ 10 7 0 0ea5e1fe26ad706c00c0f2db13fdcb10
 + Se questo sia più veloce dipende dalla mappa. Si guadagna di più quando le chiavi sono spesso
 + assenti, perché un hash perfetto scarta quasi ogni chiave assente al suo primo slot, e per i record
 + di più campi, che una tabella costruita con `Map.build` deve confrontare campo per campo. Una mappa

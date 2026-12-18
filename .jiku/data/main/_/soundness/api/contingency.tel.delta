@@ -1,21 +1,5 @@
 jiku 2 release
 
-@ 0 1 0 02891d29088a623c02f82715332e58b1
-+     Scala.js and Scala Native alike. Everything but `raising` and `Tactic.Fatal` is exported to
-
-@ 0 2 0 05594983e66e61cc1218e1cef23d7278
-+       calls its `abort`. What each does is the tactic's choice: a `Tactic.Throw` throws, an
-+       `Tactic.Optional` breaks out of `safely` with `Unset`, an `AccrueTactic` folds the error
-
-@ 0 1 0 1bad593e7145592810be3ec768d5d57b
-+       `Tactic.Throw[Hazard]` satisfy a `Tactic[PortError]`. A tactic is rarely built by hand:
-
-@ 0 1 0 14eb6a9eb0a7e4371c5ca71f5b8c7ac1
-+       a `Tactic.Venture` only the venture is abandoned.
-
-@ 0 1 0 041beb2cadd1e60007fb79c144e396e7
-+       `Tactic.Track`, `Tactic.Venture`) also rolls its accrual back to what it was before the
-
 @ 2 0 0 140fc24f2361b750114f729bfd8eec93
 +   entry .Track   the tactic `track` and `validate` inject: registers each error with the foci and continues
 +     detail
@@ -160,73 +144,4 @@ jiku 2 release
 +     entry #certify   a no-op
 +
 
-@ 0 1 0 0a7f69f8d096b071105c9d5d89bc5497
-+       trace is captured. `Tactic.Throw` captures one; `Tactic.Optional` omits it, since the error
-
-@ 0 1 0 13866403ec2f0aaa0b64c5800734cdec
-+   refer contingency.Tactic.Throw
-
-@ 0 1 0 12a9486b6b4bd9770563713b01988d56
-+       A pure `Tactic.Throw[Hazard]^{}`, so by contravariance it satisfies every `Tactic[error]`
-
-@ 0 1 0 03bfd4f45d46d00c09e33e5bc1f4f7e7
-+       `throwSafely[error]` is a `Tactic.Throw[error]^{canThrow}`: it throws exactly as
-
-@ 0 1 0 19399a70aae51b4b1132140e63946c73
-+       A pure `Tactic.Fatal[exception]^{}` for any error type with an `is Fatal` given, which
-
-@ 0 1 0 108fb585cbe09aa706101f13514649ab
-+       A pure `Tactic.Unchecked[error]^{}` for any error with an erased `error is Unchecked`
-
-@ 0 1 0 09685b5e057232330092d0893688a426
-+     `safely(block)` evaluates the block with an `Tactic.Optional` in scope and returns
-
-@ 0 1 0 1ad6025db206c27606180a5a7764e7a9
-+     `unsafely(block)` evaluates the block under a `Tactic.Throw`, so an error which does occur
-
-@ 0 2 0 168cab9d882bec431944795360633648
-+ entry .throwErrors   runs a block under a `Tactic.Throw`, given a `CanThrow[error]`
-+     `throwErrors[error](block)` supplies a `Tactic.Throw[error]` to the block, so an error is
-
-@ 0 1 0 11951fe6970ba9f012676ac022cd182f
-+     `capture[error](block)` evaluates the block with an `Tactic.Either` and returns the
-
-@ 0 1 0 1ec6284ebfd21b5e1bee6f3723e244ab
-+     `attempt[error](block)` evaluates the block with an `Tactic.Attempt` and returns
-
-@ 0 1 0 1a7fe879bc2b80de10f185b843b6520f
-+     `amalgamate[error](block)` evaluates the block with an `Tactic.Amalgamate` and returns
-
-@ 0 1 0 1b01573a54b5c25a1a7bec0c469036f1
-+ entry .abortive   runs a macro's block under a `Tactic.Halt`: an error becomes a compile error
-
-@ 0 1 0 02dd3f932e77638b011f84a788fb2deb
-+     `Tactic.Halt[error, success]` and `Diagnostics.omit`, so an error recorded or aborted in
-
-@ 0 1 0 178e03e59f11d65d018ac6b5aa22ff86
-+     runs with a `Foci[focus]` and a `Tactic.Track` for each error type the cases cover; every
-
-@ 0 1 0 1a29137ec3a394900c393dc2e9fa8264
-+       `TrackFoci` and a `Tactic.Track` per covered error type, and needs a `Tactic[accrual]^`
-
-@ 0 1 0 1e29315ba38cafa50b5516294df0ab12
-+     accumulation itself: the block runs with a `Foci[focus]` and a `Tactic.Track` per covered
-
-@ 0 1 0 16f34078e61414991e75ed0ee693a8e8
-+       (block)` runs the block with a fresh `TrackFoci` and a `Tactic.Track` per covered type,
-
-@ 0 1 0 045e19c5e2588ccf11bff3e47b2d0744
-+       A `Foci[focus]` is the mutable register a `Tactic.Track` reports into: each error, with
-
-@ 0 1 0 195cb5a11a88d159172a2dede7074cea
-+       How a `Tactic.Track#tolerate` rolls back what its block recorded.
-
-@ 0 15 0 0263ad986d285f8f04c3943bc393824b
-
-@ 0 1 0 1f113074a8b5558e14eedec2d2e6b5b2
-+     `venture(block)` runs the block at once, under a `Tactic.Venture` interposed before the
-
-@ 0 127 0 157ffb8f6e35fd9d1e4a8a4019455da8
-
-@ 0 1 0 124a8d0c544602c6188e23aead6fbdb8
-+     composed with `safely`, with the same `Tactic.Optional` and no stack trace captured.
+@ 0 142 0 0dcf3b737b2556dc025a5b909e0ffe0c

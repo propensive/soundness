@@ -71,7 +71,7 @@ jiku 2 language
 +       `Index(target, index)` – dostęp indeksowany do wartości typu tablicowego; a
 +       `Literal(value)` – operand Scali niesiony dosłownie, tak jak tworzy go `.converter`.
 
-@ 0 3 0 00f4b00505f39e341d769fcdd35f97ec
+@ 1 3 0 0dce5867e9f6374905d02e06a2c8d297
 +       `Construct(name, arguments)` to nowa wartość nazwanego obcego typu, a
 +       `Record(names, values)` – słownik nazwanych wartości. To, co się dzieje z wartością, która
 +       może być nieobecna, to `Select`, którego właścicielem jest `Optional`.
@@ -86,7 +86,7 @@ jiku 2 language
 +   entry .recall   przechowywana obca wartość, jako obcy typ nawigacji, która ją utworzyła
 +   entry .Type   obcy typ tak, jak podaje go dialekt: nazwany, unia lub zastosowanie generyczne
 
-@ 0 25 0 1dc00415b1df710a177e8850fc8149c1
+@ 1 25 0 061d5755681e20b21daa589b7d8ffc68
 +   entry #updateDynamic   `foreign.member = value`: przypisuje do atrybutu obcej wartości
 +       W odróżnieniu od nawigacji, która jest wykonywana, gdy zostanie wywołana, przypisanie jest
 +       wykonywane od razu. Składowa musi być atrybutem, którego definicje nie czynią tylko do
@@ -155,44 +155,44 @@ jiku 2 language
 +   entry #static   czy składowa zasobu nie przyjmuje odbiorcy: funkcja `static` lub `constructor` w WIT
 +       `constructor` jest importowany jako `[constructor]resource`, inna funkcja statyczna jako
 
-@ 0 3 0 155a1fd4fc3a09bc173813f080b43306
+@ 1 3 0 05c2b3ba09346b4514aad7cce639345c
 +   entry #writable   czy do pola można przypisać: atrybut WebIDL, który nie jest `readonly`
 +   entry #optional   ile ostatnich parametrów można pominąć
 +   entry #alternatives   pozostałe sygnatury przeciążonej składowej
 
-@ 0 1 0 0aacf57a4bda61ea184ddeaa2c1dbe86
+@ 2 1 0 19b51f0801d036160b6aeb4afb23fd3f
 + entry .Constructible   zapisuje, że obca wartość jest tworzona z wartości Scali, konstruktorem swojego typu
 
-% 1 1 0 1504c3cc0b632e04093e99086b716639
+% 3 1 0 154431217f9b479f0bdf47ff39032156
 
-@ 0 5 0 02d7e7001046ba8d0d146cd13e9bdf70
+@ 4 5 0 0d1799e9ea9dcd151fda34d7beab2481
 +       `Cue is Constructible in Browser of "Event" by Text` mówi, że `Cue` jest przekazywane
 +       przeglądarce jako nowy `Event`, skonstruowany z `Text`. Tam, gdzie parametr oczekuje obcego
 +       typu, wartość jest przekazywana jako konstrukcja, która jest sprawdzana względem
 +       konstruktora deklarowanego przez definicje. Tam, gdzie parametr oczekuje zamiast tego tego,
 +       czym jest operand, wartość jest przekazywana jako swój operand.
 
-% 2 1 0 0d5c0090fc4ddcc2170bdddbf2c78603
+% 10 1 0 09c6a36f6e49a9480f1c2de9819f32a9
 
-% 3 1 0 0455d4ee55da2a42039218cf6ce00a86
+% 11 1 0 0d01a27e0848a6480c580d137933c025
 
-% 0 1 0 0f44b125dfff97020c4167d04503d532
+% 13 1 0 1ae075579f91d699181feb34c76f53c4
 
-% 0 1 0 1417a84c7be727b81f5c231702651f1d
+% 15 1 0 106beb1efd53ee19150265434fe586d6
 
-% 0 1 0 1ad86e331aef86aa0dd83c9c8ba7bfbd
+% 17 1 0 1ce9d60063e3646e0a2647332f2af594
 
-% 0 1 0 0c1730e50ab68331032b05b6cde6e4cd
+% 18 1 0 0bf78f7e092b2f5d114981ab20fa8c9a
 
-% 1 1 0 037f37c3254cc70a16f206419ca76e07
+% 19 1 0 0c5e975e72fe58d31a910ad55ede0ae0
 
-@ 0 2 0 10796aef47301e2707f69a598dfdc13d
+@ 21 2 0 1e2a7026dcfdba0807197c1884810385
 +       Wartość, która ma instancję `Interoperable` pasującą do parametru, jest przekazywana
 +       bezpośrednio i jest konstruowana tylko tam, gdzie tamta nie pasuje.
 
-% 1 1 0 0635dedf619958031418842487bbcb2d
+% 23 1 0 1abd9d35107e6e1411fa07237e518910
 
-@ 0 3 0 1612f5455cfb526503d6fff8c540ae8e
+@ 24 3 0 0691a75f85cc003e1b007dfc4607ca5f
 +   entry .apply   `Constructible(_.name)`: instancja z funkcji, która podaje operand wartości
 +   entry #Self   typ Scali, którego dotyczy instancja
 +   entry #operand   to, z czego konstruowana jest obca wartość
@@ -207,7 +207,7 @@ jiku 2 language
 +       (bezpośrednie wywołanie JVM). `Ecosystem` nazywa w swoim `Emission` te, które go
 +       obsługują, a `call` ładuje ten, który kompilacja umieściła na ścieżce klas.
 
-@ 0 18 0 05c5dbdc84b3fdf11598678b39ea3598
+@ 1 18 0 0e5d4866147b19931159bc4dc418bdf2
 +   entry .update   makro stojące za `Foreign#updateDynamic`
 +   entry .narrowed   makro stojące za `Foreign#narrow`
 +   entry .presence   makro stojące za `Foreign#present` i `Foreign#absent`

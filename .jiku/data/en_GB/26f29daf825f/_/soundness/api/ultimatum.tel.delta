@@ -1,0 +1,64 @@
+jiku 2 language
+
+@ 0 1 0 0e122503efaad8b509b9e499c1a67db5
++       selected by the `Gaugeable` given in scope, the colours by a `Gaugeable.Palette` and the
+
+@ 0 1 0 1044714176be41d60472e99d216a897f
++         Each cell is coloured by its height through `Gaugeable.Palette#lengthwise`.
+
+@ 0 1 0 0b6c1ef0237d380416ad4d1a80376024
++           The colour is `Gaugeable.Palette#colorOf` for the standing; a width no marks in the chain
+
+@ 0 2 0 1b7ea92bd4e1d4830cc3b0d5df994f93
++         `countdown(urgent)`: with `urgent` the figure is coloured by `Gaugeable.Palette#severity`
++         read backwards over the last minute, so it passes through the warning colour and
+
+@ 0 16 0 1b931bf99ff4a69e16140f61c62128bf
++         The grid-backed members it shares with the roots — `width`, `height`, `move`, `put`
++         (for `Text` or `Teletype`, so colour survives), `clear`, `clearLine`, `invalidate`
++         and `render`, which reads the grid back as plain text with rows joined by newlines —
++         are inherited from the common surface. A `Tui.FlowExtent` over a `Board.Terminal` is the
++         root the tests paint into and read back with `render`.
++     refer ultimatum.Tui.Extent
++     refer ultimatum.paint
++     entry #region   the rectangle this extent covers within its parent
++     entry #cursor   shows or hides the hardware cursor, through the parent
++     entry #showCaret   leaves the caret at an extent-local cell, translated to the parent's coordinates
++     entry #flush   composites the grid onto the parent, one row at a time, at the rectangle's offset
++     entry #termcap   the `Termcap` the extent reports as a `Stdio`: ANSI, true colour, the rectangle's width
++     entry #out   the standard output stream of the extent as a `Stdio`: muted, since rendering goes through `flush`
++     entry #err   the standard error stream of the extent as a `Stdio`: muted
++     entry #in   the standard input stream of the extent as a `Stdio`: muted
++     entry #print   the `Stdio` write: lays text out through the same cursor model as `put`
+
+@ 0 1 0 1505920a9f8d4ae511f5875c2e9ee0e0
++         Scrolling up from the docked state first materialises the current bottom offset;
+
+@ 0 1 0 0d364b43d166a2911009430167128755
++   entry .Palette   the colours a gauge draws with, named by role rather than by hue
+
+@ 0 1 0 09d2ef714b89d7b3022b26cece2014a1
++         A `Gaugeable.Palette` names its colours by the part each plays — `#track`, `#fill`,
+
+@ 0 1 0 0c817c283fdbfd0a1201725c9fb114b9
++         battery or a load meter uses. A palette of your own implements the eight role colours
+
+@ 0 4 0 19c131d2b8a7ce4807287489ada7aea2
++     entry .adaptive   the no-import palette, chosen from the terminal's colour depth
++         A companion given which needs a `Termcap` in scope: a terminal reporting no colour or
++         eight indexed colours gets `palettes.monochromeGaugePalette`, sixteen colours or the
++         4-level cube `palettes.ansiSixteenGaugePalette`, and the 6-level cube or true colour
+
+@ 0 1 0 0f2a4ef070ab8bc20c441c415d59c03b
++     entry #Form   the colour form every role is given in: `Srgb`
+
+@ 0 1 0 1a0fb381ee25d7b305ed068ed4e6c52d
++         takes this colour.
+
+@ 0 1 0 05dded598d2b5d831c6e02c4c7a8bcd3
++     entry #colorOf   the colour a `Standing` is drawn in
+
+@ 0 3 0 0940d3376791257c0c6e0a101dad6059
++   entry .gradientBar   the smooth bar with each cell coloured by its position along the bar
++       The fill colour is taken per cell from `Gaugeable.Palette#lengthwise`, so the bar carries a
++       gradient along its length rather than one flat colour.

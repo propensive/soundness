@@ -189,7 +189,7 @@ jiku 2 language
 +   entry .slice   두 `Int` 인덱스 사이의 요소들: `excerpt`를 위한 기본 연산
 +   entry .iterator   리스트에 대한 표준 라이브러리 이터레이터: `Traversable`을 위한 기본 연산
 
-@ 0 5 0 118d7ea68c63cc2b0193af43615433d4
+@ 1 5 0 1d044351c21433590bb47aa255c57158
 +   entry .listIsSpreadable   리스트를 가변 인자에 펼쳐 넣을 수 있게 함: `f(list*)`
 +       `stdlib`를 건너지 않고 불투명 `List`에서 `f(list*)`가 동작하게 하는 `Spreadable`
 +       given(proscala 컴파일러의 `scala.Spreadable`)입니다. 리스트는 자기 자신의 뷰로 전달되므로
@@ -360,7 +360,7 @@ jiku 2 language
 +   entry .map   각 요소에 함수를 지연 방식으로 적용한 체인: 기본 연산
 +   entry .iterator   체인에 대한 표준 라이브러리 이터레이터: `Traversable`을 위한 기본 연산
 
-@ 0 11 0 19b9e6e68a0ca756090bb834517f9659
+@ 1 11 0 0b4fe3c29973ca2514d1e6a58de02148
 +   entry #map   지연 방식으로 변환한 각 요소: 결과는 체인과 람다를 보유함
 +   entry #filter   술어를 만족하는 요소들, 지연 방식으로
 +   entry #withFilter   `for` 컴프리헨션의 가드가 쓰이는 이름으로의 `filter`
@@ -379,18 +379,18 @@ jiku 2 language
 +       읽으려고 체인을 매칭하면 정확히 한 요소만 계산됩니다. 생성자 `head #:: tail`은
 +       `lazyCons`에 있는 확장입니다.
 
-@ 0 4 0 0ab5589f27a652bf11fe759dabacb5cb
+@ 2 4 0 08dffe116ed1785d043308a842621de7
 + entry .nan   `Double` 또는 `Float`가 NaN인지 여부
 +     자기 자신과 일치하지 않는 유일한 수입니다. `coincides`는 IEEE 754의 비교이며, 그 비교에서
 +     NaN은 어떤 것과도 같지 않습니다. Hypotenuse의 `F64`, `F32`, `F16`에는 그 자신의 `nan`이
 +     있으며, 유리수의 정의되지 않은 값은 대신 `nar`로 검사합니다.
 
-@ 0 1 0 17f72b7e237e0307196fd7727ac47376
+@ 7 1 0 1420bc5bee0d50f20568fc14a5bf72f0
 + entry .Dysasymptotic   대상 밖의 데이터에 따라 비용이 커지는 연산을 게이트하는 표지 타입들
 
-% 1 1 0 0e3f5f6a02e20cd21202d967bd1026e0
+% 8 1 0 0ccc22272993711a14261138ddf02b75
 
-@ 0 8 0 00e3e1cc072358060bba77be2f5bb168
+@ 9 8 0 0616d553b0f466161e9b89e6654f2b08
 +       대상 자체는 유한하게 머무르는데, 데이터 구조에 대한 연산의 비용이 그 대상이 아닌
 +       데이터(그것을 담은 구조의 크기, 또는 접근 지점에서 대상까지의 거리)에 따라
 +       (로그보다 크게) 커지면 그 연산은 *비점근적(dysasymptotic)*입니다.
@@ -400,28 +400,28 @@ jiku 2 language
 +       그렇지 않습니다. 그 비용은 아무리 크더라도 대상을 따르기 때문입니다. 이것은
 +       *표현*에 대한 연산의 성질입니다. `Sequence`에서 `size`는 공짜입니다.
 
-@ 0 5 0 12330ddf64c832621990640dbea2a90b
+@ 18 5 0 067dd5a103d703130f881b9d3bd0fea9
 +       그래서 그런 연산의 타입클래스 인스턴스는 이 표지 타입 중 하나를 `using` 매개변수로
 +       받으며, 프로그램은 `dysasymptotics` 패키지에서 대응하는 given을 이름으로 임포트해서
 +       동의합니다. 이것들은 케이퍼빌리티가 아니라 평범한 표지입니다. 아무 권한도 담지 않고
 +       해석 외에는 아무것도 제약하지 않으므로, 숨은 비용에 대한 모든 인정은 grep으로 찾을 수
 +       있는 임포트이며, 이상적으로는 블록 스코프를 갖고 주석이 달립니다.
 
-% 2 1 0 0b4433b324515b8302bd99bc7b80dfbf
+% 24 1 0 0e83189b39e0db991f0a7821e10cddc9
 
-% 3 1 0 0a1ecd78eae7fb3607ac63eb283adda6
+% 25 1 0 08e534b9e6485a9f15618b870117d03e
 
-% 0 1 0 0dda7cf4052c4d9b0a8306bf742a9dcb
+% 27 1 0 07020e18604521c10fe3a8a354cbcc4a
 
-% 0 1 0 03bd7cd25f1d86291b40d00fdbf26901
+% 28 1 0 1fe672a9c978bd2f03087b7471edc773
 
-% 0 1 0 1b08bc52fcaa9e0119e6f4a198a6359f
+% 29 1 0 1d094579a21bff610d6d5d6b0121ce76
 
-% 1 1 0 13f57a8309334e5c1ad380d80e6c7211
+% 30 1 0 0121cd267e52808303bc52a3532af815
 
-% 0 1 0 1fbe98ba288444ba07917571eff28fd0
+% 31 1 0 1c6e988a4186dff50d27e8d3444d058b
 
-@ 0 22 0 1914b9ec13d67c3a105820f983c63441
+@ 32 22 0 014680476786baa0061402c8982a1b30
 +   entry .LinearSize   엄격한 연결 구조의 길이를 구하는 비용
 +       `List`의 `size`와 그로부터 파생된 모든 것(`gamut`, `limit`, `ult`, `pen`, `ant`,
 +       `extent`, `iterate`, `retrace`), 그리고 끝까지 걸어가는 `List`의 `last`를 게이트합니다.
@@ -445,12 +445,12 @@ jiku 2 language
 +       노드가 아무리 적더라도 그래프 전체에 대해 선형입니다. `dysasymptotics.linearScan`으로
 +       활성화됩니다.
 
-@ 0 1 0 080edf30d10065ec0591bdc2262371c1
+@ 55 1 0 12720d62b4b6657d0822daefae242a7e
 + entry .dysasymptotics   숨은 비용에 대한 다섯 가지 인정, 각각 이름으로 임포트하는 given
 
-% 1 1 0 01a8d54269e32da604b408f60803b032
+% 56 1 0 0c068b7f19f6834109604471ef92c8f7
 
-@ 0 7 0 03d814a8f52568c918114c1af043f4c0
+@ 57 7 0 16032ca2a737666c184b6f0dbbdeb88b
 +       이 given 중 하나를 임포트하면 그 `Dysasymptotic` 표지로 게이트된 모든 연산이 임포트의
 +       스코프 안에서 열립니다. 와일드카드 `import dysasymptotics.*`는 given을
 +       스코프로 가져오지 않으므로, 반드시 이름으로 임포트해야 합니다: `import
@@ -459,56 +459,56 @@ jiku 2 language
 +       한정하고, 왜 받아들일 만한지 설명하는 주석을 답니다. 그리고 `.stdlib.length` 같은 것으로
 +       게이트를 피해 가지 않습니다. 그렇게 하면 같은 비용을 아무도 찾을 수 없는 곳에 숨기게 됩니다.
 
-% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+% 65 1 0 1f3a244fe057528014a01ed217e6e8d9
 
-% 1 1 0 08d9458eb73012351c93056f35e51984
+% 66 1 0 1679732977cbdeed1bfa16b6d2c63cbe
 
-@ 0 1 0 18820354cd6bd0b217ed8692da71eb0d
+@ 67 1 0 142daebbad60d32806acfcd0d1864bf8
 +         label 게이트 없음: 비어 있는지 여부는 모든 형태에서 O(1)
 
-% 1 1 0 047da9c8193b0465164bc9394aef80b4
+% 68 1 0 0f394e9640b5c6911fdbd96419fc48d7
 
-% 2 1 0 18c891f5180a72231aca9824859532e6
+% 69 1 0 19d5136744eec5081f653d99190b09c7
 
-% 3 1 0 133057d4e3e2514f1db30d95d0960665
+% 70 1 0 07deca3ae96640721b23127e7f7cd67d
 
-% 0 1 0 1d5b3e32dba17a731bbc5af3cb53a329
+% 71 1 0 1bbac873e072a747025c93f92ae4e7ec
 
-% 1 1 0 0170f0ad25e89cde09d3a221a8a35ead
+% 72 1 0 098502fa5d581c620951839f98936a33
 
-@ 0 1 0 076dbd4fc515f9f21f2767e4ff01d526
+@ 73 1 0 0013be5dddfa24cd175f7ad3ae1d6c00
 +         label 게이트됨: 리스트의 크기는 순회
 
-% 1 1 0 05dfe879bb6290711a76523b1a2974a3
+% 74 1 0 0125b24809bbbc30197cfd2729ace45e
 
-% 2 1 0 166375cd8f8f4fa8019439ff22e8c5e2
+% 75 1 0 0aeecfbdacfdf2ab1afc5fa3796281d0
 
-% 3 1 0 02b69917f4d96c651386a36872bf074f
+% 76 1 0 13030e61b791ddc10900069301f0c97d
 
-% 0 1 0 078b7a0b4f5f43b40e29ca31bc676861
+% 77 1 0 00efc553ecc7068a1306d12d651aed4c
 
-% 1 1 0 11d2f838eef484200f5d31e738752a21
+% 78 1 0 141fbd72ae47b6a81ea7ce12587d1349
 
-@ 0 1 0 1d2f9fee97401b7f01e9a02ebbbfa0eb
+@ 79 1 0 164d017beb4b699a1dde9b5e50f112d6
 +         label 비용을 치르는 블록 안에서 인정함
 
-% 1 1 0 05b885091770902d0c37063bd34386fd
+% 80 1 0 132bcf728b939b8d184dfb255e95955b
 
-% 2 1 0 1686a4bed667b65e066f573618be1891
+% 81 1 0 0fc0d45093119c0f1c5ed7eee09b0f62
 
-% 0 1 0 15c8012edc25dc9f1dd358885bb6076e
+% 82 1 0 0daebf211b9c1dec1579423bab9126ef
 
-% 1 1 0 15384b54c774c2ab1a9f4877c752f51a
+% 83 1 0 1b5a5fdeb8f6495c192b3b09881ae73c
 
-% 0 1 0 13a5a08c5a3427f61b2f8289e8dbde15
+% 84 1 0 08d2853b3ba0abf01f9c0b0e2140b469
 
-% 0 1 0 05324ab952d132031fa7821cd90c1137
+% 85 1 0 1595d6ce74c1856f0d563db146661387
 
-% 1 1 0 1a277342ea9dfdc5113023e785963c91
+% 86 1 0 1170c0275857ed011041ba26c8fd45de
 
-% 0 1 0 0530e79f19856dcd0f31183542e24eee
+% 87 1 0 1dec5385f6ce43f204a9617a161a66f5
 
-@ 0 5 0 03dbd5966f9af0d217f7a3f3fc911924
+@ 88 5 0 14bdddb071d954c8099b7b5dfae8fc0b
 +   entry .linearSize   `List`의 `size`, `last`, 그리고 크기에서 파생된 연산을 엶
 +   entry .linearEdit   요소 하나를 바꾸기 위해 `Map`, `Ledger`, `Set`, `List`, 동결된 배열 전체를 복사하는 편집을 엶
 +   entry .linearAccess   `List`로의 위치 접근을 엶: `at`, 서수 `apply`, `define`

@@ -1,0 +1,139 @@
+jiku 2 language
+
+@ 0 2 0 1a8f034cdb1e954b1169b88047682473
++       descodificado, por meio de uma instância de `Environment.Variable` para aquele nome e tipo. O companheiro
++       de `Environment.Variable` tem instâncias para as variáveis conhecidas (`home`, `path`, `shell`, as do
+
+@ 0 3 0 1c9cc26a2c20279f0ca21a311b065bb7
++       `defaultName` da instância de `Environment.Variable`, a variável é lida do `Environment` em âmbito, e
++       o seu texto é descodificado pela instância para o nome e o argumento de tipo.
++       `Environment.Error` é lançado, por meio da `Tactic` em âmbito, quando a variável não está
+
+@ 0 6 0 10498ead3794f8bb1368bb22b37db2d8
++   entry .Variable   como uma variável de ambiente é nomeada e descodificada, pelo seu rótulo em camel case
++     detail
++         `Environment.Variable[alias, T]` é a classe de tipos por trás de `Environment.alias[T]`: para um rótulo
++         como `"xdgConfigHome"`, ela conhece o nome real da variável (`#defaultName`, que é `#name`
++         se a instância o sobrescreve e, caso contrário, o rótulo em upper snake case) e sabe como
++         ler (`#read`) o seu texto como um `T`.
+
+@ 0 9 0 10d3e2a4083f7c040315f3818d338ea9
++         O companheiro tem instâncias para as variáveis conhecidas, cada uma indexada pelo seu rótulo:
++         `home`, `mail`, `shell`, `oldpwd`, `windowid`, `editor`, `pager`, `manpager`,
++         `sshAuthSock`, `xdgDataHome`, `xdgConfigHome`, `xdgBinHome`, `xdgStateHome`,
++         `xdgCacheHome` e `xdgRuntimeDir` leem um único caminho de qualquer tipo `Instantiable across
++         Paths from Text`; `path`, `xdgDataDirs` e `xdgConfigDirs` leem uma lista de caminhos,
++         separada pela propriedade `path.separator` do `System` em âmbito (ou por `:` onde ele não a
++         tem); `columns` lê um `Int`; e `lang`, `display` e `term` leem `Text`. Do pai
++         `Environment.Protovariable` vêm os dois fallbacks para qualquer rótulo: `generic` lê o texto como está,
++         e `decoder` lê-o como qualquer tipo `Decodable in Text`.
+
+@ 0 31 0 178d9b625f2a59dc0feb1ea983838fca
++         Um programa pode declarar a sua própria instância para uma variável, como um given
++         `Environment.Variable["myVar", MyType]`, e `Environment.myVar[MyType]` lê-a.
++     refer ambience.Environment
++     refer ambience.Environment.Protovariable
++     entry .path   `PATH`, como uma lista de caminhos separada pelo separador de caminhos da plataforma
++         Precisa de um `System` para a propriedade `path.separator`, recorrendo a `:`.
++     entry .xdgDataDirs   `XDG_DATA_DIRS`, como uma lista de caminhos
++     entry .xdgConfigDirs   `XDG_CONFIG_DIRS`, como uma lista de caminhos
++     entry .xdgDataHome   `XDG_DATA_HOME`, como um caminho
++     entry .xdgConfigHome   `XDG_CONFIG_HOME`, como um caminho
++     entry .xdgBinHome   `XDG_BIN_HOME`, como um caminho
++     entry .xdgStateHome   `XDG_STATE_HOME`, como um caminho
++     entry .xdgCacheHome   `XDG_CACHE_HOME`, como um caminho
++     entry .xdgRuntimeDir   `XDG_RUNTIME_DIR`, como um caminho
++     entry .home   `HOME`, como um caminho
++     entry .mail   `MAIL`, como um caminho
++     entry .shell   `SHELL`, como um caminho
++     entry .oldpwd   `OLDPWD`, como um caminho
++     entry .windowid   `WINDOWID`, como um caminho
++     entry .editor   `EDITOR`, como um caminho
++     entry .pager   `PAGER`, como um caminho
++     entry .manpager   `MANPAGER`, como um caminho
++     entry .sshAuthSock   `SSH_AUTH_SOCK`, como um caminho
++     entry .columns   `COLUMNS`, como um `Int`
++     entry .lang   `LANG`, como texto
++     entry .display   `DISPLAY`, como texto
++     entry .term   `TERM`, como texto
++     entry #defaultName   o nome real da variável: `#name`, se definido, ou então o rótulo em upper snake case
++         `"xdgDataHome"` torna-se `XDG_DATA_HOME` e `"term"` torna-se `TERM`.
++     entry #name   um nome explícito de variável, que substitui o derivado; `Unset` por omissão
++     entry #read   descodifica o texto da variável para o tipo da instância
+
+@ 0 9 0 0d8303e043ac1a911bdf3cda3383e9ca
++   entry .Protovariable   as instâncias de `Environment.Variable` de fallback para qualquer rótulo: como texto, ou como qualquer tipo descodificável
++     detail
++         O pai do companheiro de `Environment.Variable`, que guarda as duas instâncias aplicáveis a qualquer
++         rótulo, com prioridade menor que a das instâncias nomeadas no próprio `Environment.Variable`: assim,
++         `Environment.anything[Text]` lê qualquer variável como texto, e `Environment.anything[Int]`
++         descodifica-a com a instância `Int is Decodable in Text`. Normalmente não é referido
++         diretamente.
++     entry #generic   qualquer variável, como o seu texto cru
++     entry #decoder   qualquer variável, descodificada para um tipo que é `Decodable in Text`
+
+@ 0 2 0 13c8b8b8dfccecf4039412d8c9e1a4ae
++         `System.Property.Access` com mais um segmento, e a aplicação final lê a propriedade do `System`
++         em âmbito por meio da instância de `System.Property` para aquele nome e tipo.
+
+@ 0 13 0 1eb2d5f039e59d9005d7354637eabcad
++   entry .Property   como uma propriedade do sistema, pelo seu nome pontuado, é descodificada para um tipo
++     detail
++         `name is System.Property of T` é a classe de tipos por trás de `System.properties.<name>[T]()`:
++         para o nome literal da propriedade, ela sabe como ler (`#read`) o texto opcional como um `T`
++         e o que fazer quando a propriedade falta. O companheiro tem instâncias para as propriedades
++         padrão da JVM, de modo que cada uma é lida como o seu tipo natural: `java.home`, `user.home` e
++         `user.dir` como um caminho de qualquer tipo `Instantiable across Paths from Text`;
++         `file.separator` e `path.separator` como `Char`; `os.arch` como `Architecture`;
++         `java.class.version` como `Int` (`65` para o Java 21); e `java.version`, `java.vendor`,
++         `java.vendor.url`, `java.runtime.version`, `line.separator`, `user.name`, `os.name` e
++         `os.version` como `Text`. Qualquer outra propriedade é lida como `Text` (`.generic`) ou como
++         qualquer tipo `Decodable in Text` (`.decoder`), e cada uma lança `System.Property.Error` por meio
++         da `Tactic` em âmbito se não estiver definida.
+
+@ 0 45 0 1b66df67f950dde418699b22ea3e051b
++         Um nome de propriedade que é palavra-chave de Scala, como `class` em `java.class.path`, é
++         escrito entre crases.
++     refer ambience.System
++     entry .apply   cria uma instância de `System.Property` a partir de uma função sobre o texto da propriedade
++         `System.Property[name, T](text => …)` é a instância que descodifica uma propriedade definida com a
++         função e entra em pânico se ela não estiver definida; é assim que as instâncias de tipo fixo
++         do companheiro são escritas, e como um programa declara o tipo de uma propriedade própria.
++     entry .generic   qualquer propriedade, como o seu texto cru; lança `System.Property.Error` se não estiver definida
++     entry .decoder   qualquer propriedade, descodificada para um tipo que é `Decodable in Text`; lança `System.Property.Error` se não estiver definida
++     entry .javaHome   `java.home`, como um caminho de qualquer tipo
++     entry .javaVersion   `java.version`, como texto
++     entry .javaVendor   `java.vendor`, como texto
++     entry .javaVendorUrl   `java.vendor.url`, como texto
++     entry .javaRuntimeVersion   `java.runtime.version`, como texto (`21.0.2+13-LTS`); lança `System.Property.Error` se não estiver definida
++     entry .javaClassVersion   `java.class.version`, como a versão maior do formato de class file (`65` para o Java 21)
++         A propriedade é um decimal como `65.0`; o que se quer é a sua parte inteira. Lança
++         `System.Property.Error` se a propriedade não estiver definida ou não puder ser analisada.
++     entry .fileSeparator   `file.separator`, como `Char`
++     entry .pathSeparator   `path.separator`, como `Char`
++     entry .lineSeparator   `line.separator`, como texto
++     entry .userName   `user.name`, como texto
++     entry .userHome   `user.home`, como um caminho de qualquer tipo
++     entry .userDir   `user.dir`, como um caminho de qualquer tipo
++     entry .osName   `os.name`, como texto; `System.os` descodifica-o como `Os`
++     entry .osVersion   `os.version`, como texto
++     entry .osArch   `os.arch`, como `Architecture`
++     entry .Access   um nome de propriedade pontuado escrito em parte, estendido por acesso a membro e lido por aplicação
++       detail
++           `System.properties.user` é um `System.Property.Access["user"]`; `.home` estende-o para
++           `System.Property.Access["user.home"]`, e `[Text]()` lê-o. O nome é carregado no tipo, de modo
++           que a instância de `System.Property` é escolhida pelo nome pontuado completo em tempo de
++           compilação.
++       entry #selectDynamic   estende o nome com mais um segmento pontuado
++       entry #applyDynamic   estende o nome com mais um segmento e lê a propriedade num único passo
++       entry #property   o nome pontuado da propriedade escrito até aqui, como string
++       entry #apply   lê a propriedade nomeada do `System` em âmbito, descodificada para o argumento de tipo
++     entry .Error   lançado quando uma propriedade lida não está definida
++       detail
++           Erro `↯/s.62.1`: _the system property `property` was not defined_. Lançado pelas
++           instâncias `generic` e `decoder`, e por `javaRuntimeVersion` e `javaClassVersion`, por
++           meio da `Tactic[System.Property.Error]` em âmbito; também por outras bibliotecas que leem uma
++           propriedade de que precisam, como `LocalClasspath` ao ler `path.separator`.
++       entry #property   o nome pontuado da propriedade que não estava definida
++     entry #read   descodifica o texto opcional de uma propriedade, dado o seu nome, para o tipo da instância
++     entry #Self   o nome da propriedade, como um tipo string literal

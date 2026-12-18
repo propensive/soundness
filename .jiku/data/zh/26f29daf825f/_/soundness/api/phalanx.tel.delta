@@ -1,0 +1,51 @@
+jiku 2 language
+
+@ 0 5 0 00f9a29a4aef4cea07427392442c06e3
++     循环是这两者中的哪一种，由一个 `Simd.Backend` 决定，它在编写循环的地方从
++     `simdBackends` 导入：`adaptiveSimd` 两者都生成，每个循环
++     在找到 Vector API 的地方运行它的向量指令；`jdkIncubatorVector`
++     只生成向量指令；`soundnessSimd` 只生成顺序循环。
++     没有默认值，因此在作用域中有一个后端之前，循环无法通过编译。
+
+@ 0 5 0 0ee35f892b6723c11a3b6d6cea800528
++     该库只有一个组件 `phalanx.core`，其向量内核位于一个仅供 JVM 使用的源码集中。
++     `simd`、`Mask`、`Vectorizable`、`Updatable`、`Broadcastable`、`Simd`（及其 `Backend`）
++     和 `Reassociation` 都导出到 `soundness` 总括包，连同选择包 `simdBackends` 和
++     `simdPermits`，以及在 JVM 上的 `Offheap`。`Lane` 则没有导出，因为 parasite 导出了
++     它自己的 `Lane`，而且循环很少需要写出这个类型的名称。
+
+% 0 1 0 1f89174abfae714016ad25e9784a068d
+
+@ 0 2 0 108f8147ab22591419e2dc77b8a2d581
++       循环针对作用域中的 `Simd.Backend` 编译，在没有后端的地方
++       无法通过编译。
+
+% 0 1 0 0badaa6554319c9201db1f449b345e0a
+
+@ 0 8 0 1a049c44715cc1250d9feac7ebd21fc7
++ entry .Simd   `simd` 扩展旁边的 SIMD 词汇：后端的选择
++   entry .Backend   一个作用域中的循环如何运行：使用 Vector API、不使用它，或者使用现有的那一种
++     detail
++         循环在编写它的地方编译，它的后端决定为它生成的
++         代码。因此后端就是循环处作用域中的那一个，通过导入
++         `simdBackends` 的成员来选择，并且它必须是这里的三种类型之一：只有在循环运行时
++         才能知道的后端，例如类型为 `Simd.Backend` 的 `using` 参数，
++         是一个编译错误。
+
+% 0 4 0 0f33d7ea55f8f06009b97a176fc9d996
+
+% 0 1 0 0fbc741e9b94df740aef0e8488755670
+
+@ 0 12 0 0a16b0bb6df0b29915a4bae550f7c2d6
++         speech.simd(byte => (byte == ',').count)   // 1, counted one byte at a time
++         ```
++     refer phalanx.simdBackends
++     entry .Adaptive   其循环同时包含向量指令和顺序循环、并在运行时作出选择的后端
++         在找到了 `jdk.incubator.vector` 且至少有一个寄存器的工作量时，
++         循环运行它的向量指令，否则运行它的顺序循环。对经过过滤的通道
++         进行 `sweep` 总是顺序运行，维护累计和的循环也是如此。
++         在 Scala.js 和 Scala Native 上，每个循环都是顺序循环。
++     entry .JdkIncubatorVector   其循环只由 `jdk.incubator.vector` 的向量指令构成的后端
++         在启动时未带 `--add-modules jdk.incubator.vector` 的 JVM 上，它的循环会链接失败，
++         在 Scala.js 和 Scala Native 上，它是一个编译错误。
++     entry .Soundness   其循环是顺序循环、完全不提及 Vector API 的后端

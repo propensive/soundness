@@ -55,12 +55,12 @@ jiku 2 language
 +       por que capturar mais nada. `strategies.mitigation` e `mitigate` são construídos sobre
 +       ela.
 
-@ 0 1 0 0b4402e0f87e1fe10a870c7211729678
+@ 2 1 0 1f804189a0387bc40a67803bcfbed939
 +   entry .Track   a tática que `track` e `validate` injetam: registra cada erro nos focos e continua
 
-% 1 1 0 081a24bfb30ccd5c0a54ba0414a4592c
+% 3 1 0 030a93c4cf6cf48a0a5021432dd54260
 
-@ 0 12 0 074eb6a3725d206d0bd4304bd45b22ef
+@ 4 12 0 0a58539ef7b76c0618cc07af2edc99f8
 +         Uma `Tactic[error]` sobre um rótulo de `boundary`, uma acumulação inicial e o `Foci` em
 +         que registrar, com o `Diagnostics` com que constrói os erros. `record` registra o erro e
 +         retorna; `abort` o registra e sai do bloco; `certify` sai se os focos estiverem
@@ -73,12 +73,12 @@ jiku 2 language
 +     entry #tolerate   o valor de um bloco, ou `Unset` com os erros que ele registrou removidos dos focos
 +     entry #abort   registra o erro e sai do bloco rastreado
 
-@ 0 1 0 0835e89119d1d4be0b5ccc82e2aceb7a
+@ 17 1 0 1ab0615fb383b6d31774b50d5d45eaef
 +   entry .Venture   a tática que `venture` interpõe: registra no escopo do ambiente, aborta apenas a empreitada
 
-% 1 1 0 03674ded33a3e4fe17fa386e9dce2f27
+% 18 1 0 131e34a5c360d1e71084270df069226b
 
-@ 0 16 0 1c19699a6e2a897c1f96cb299239067a
+@ 19 16 0 18ba4391c33ac59d1ed7c218f6a947ba
 +         Uma `Tactic[error]` e um `Guard` sobre a tática do ambiente e o rótulo de `boundary` da
 +         empreitada. `record` conta o erro e o encaminha à tática do ambiente; `abort` faz o mesmo e
 +         sai da empreitada com `Venture.failed`; `certify` faz a empreitada falhar se ela registrou
@@ -96,12 +96,12 @@ jiku 2 language
 +     entry #tolerate   o `tolerate` da tática do ambiente, com a contagem desta empreitada restaurada em seguida
 +     entry #escape   abandona a empreitada, sem registrar mais nada
 
-@ 0 1 0 1bac5d253df9f6041ec146e2c1ae1412
+@ 36 1 0 117b1ebf9555bfce0aa29297d9787efa
 +   entry .Throw   a tática que lança: por trás de `throwUnsafely`, `throwSafely`, `unsafely` e `throwErrors`
 
-% 1 1 0 1c4968ca8476383901c54cbd7af4b720
+% 37 1 0 0b551b8a6eade1c30983e3e52161404c
 
-@ 0 7 0 0d255ac6c34a2d7c1deefde6a5014a1a
+@ 38 7 0 0dc670cfdcae7a531ee0cb42d644e95e
 +         Uma `Tactic[error]` cujos `record` e `abort` lançam ambos o erro como exceção unchecked,
 +         construída com `Diagnostics.capture` para que carregue um stack trace. Uma tática que
 +         lança não captura nada (`CanThrow` é apagado), o que a torna a estratégia de ambiente
@@ -111,9 +111,9 @@ jiku 2 language
 +         `given tactic: Tactic[Json.Error] = Tactic.Throw()` local é a maneira de fornecer uma
 +         tática que lança a um único método sem importar uma estratégia.
 
-% 0 1 0 0f6608a47b4a997f1aba97026390ea6f
+% 45 1 0 0c41a9d4233f27540e4643e28cf3e250
 
-@ 0 8 0 19724030fd7e89671a8bd232dcf34360
+@ 46 8 0 02b39fc99b9d71e90e6a6d1c93e9d440
 +     entry .ambient   a `Tactic.Throw[Hazard]^{}` pura por trás de `strategies.throwUnsafely`
 +         Um valor puro, como `unsafeExceptions.canThrowAny`: um lançamento sem escopo não retém
 +         ponto de retorno, e uma tática de ambiente rastreada não satisfaria nem o thunk
@@ -123,146 +123,146 @@ jiku 2 language
 +     entry #abort   lança o erro
 +     entry #certify   uma operação nula: um erro lançado já escapou
 
-@ 0 1 0 07c50479bdf8189d10f9b1b52e90d241
+@ 55 1 0 079086aa51cf73520a1e9887b054dfe7
 +   entry .Optional   a tática que `safely` e `dare` instalam: sai com `Unset`
 
-% 1 1 0 0e842595aa7e9d030ccc237fc155308c
+% 56 1 0 1e6a8ed2f12f84fc1a801ed710966a55
 
-@ 0 3 0 08b4cbd295a4153801eaccb26ee1200b
+@ 57 3 0 0f9b3a0869f418f8185a246ccba23f12
 +         Uma `Tactic[error]` sobre um `boundary.Label[Optional[success]]`: `record` e `abort`
 +         saem ambos do bloco com `Unset`, e o erro nunca é materializado, então é construído com
 +         `Diagnostics.omit`.
 
-% 0 1 0 0e12e689ad35ce2f18f3789374f9f6a0
+% 60 1 0 1111077c64bec7bf12d1ca5cdcc60ee0
 
-% 0 1 0 1288b2d26b462cb20d6e2542cdef4dc4
+% 61 1 0 061912b01e1d92c1161420b29392ad94
 
-% 0 1 0 1a11a6986c72f1291a302af024d914d8
+% 62 1 0 10cf960b4502cf7b120c395aba5c3589
 
-@ 0 4 0 1ac452bdb8beb16714106342d2feade1
+@ 63 4 0 0bd0b1672661fbf01445f7a924c11492
 +     entry #diagnostics   `Diagnostics.omit`: o erro é descartado, então nenhum trace é capturado
 +     entry #record   sai do bloco com `Unset`
 +     entry #abort   sai do bloco com `Unset`
 +     entry #certify   uma operação nula
 
-@ 0 1 0 0519dc7afbaee8ef0827acdc323f473c
+@ 68 1 0 18df43ef056788731935c41964bfa062
 +   entry .Attempt   a tática que `attempt` instala: sai com `Attempt.Failure(error)`
 
-% 1 1 0 06d8f062da94e295004f12c537eddb64
+% 69 1 0 12373e687874d62d1e4fa34de0d47c52
 
-@ 0 3 0 18bf39036da9168d07ba76585273bda1
+@ 70 3 0 0bd8ad3a3d1b4c761717b85cb358da22
 +         Uma `Tactic[error]` sobre um `boundary.Label[Attempt[success, error]]`, com o
 +         `Diagnostics` no escopo do `attempt`: `record` e `abort` saem com o erro embrulhado como
 +         um `Failure`.
 
-% 0 1 0 1ea6b1be593bad47191452526e5424db
+% 73 1 0 02cf61017121823501ec32f990e2b89a
 
-% 0 1 0 199bc2f5accf85ea16d9d6bc654dbbbf
+% 74 1 0 11d61adebe2dbe44086b6d72f4cafdc7
 
-% 0 1 0 0ed7269b6171be951f366bc0019ebf9b
+% 75 1 0 0b151bc3d863f5fc0dd6713901ec0a6f
 
-@ 0 4 0 1cbcb9636c8dadbc10ac4f3c4193ae40
+@ 76 4 0 0e70b3c378962c7d08c7ee409e738976
 +     entry #diagnostics   o `Diagnostics` fornecido no `attempt`
 +     entry #record   sai com `Attempt.Failure(error)`
 +     entry #abort   sai com `Attempt.Failure(error)`
 +     entry #certify   uma operação nula
 
-@ 0 1 0 0cb8d3181953d4200843708d7db9c6e5
+@ 81 1 0 19f962090799e6de0492433fa58badf1
 +   entry .Either   a tática que `capture` instala: sai com `Left(error)`
 
-% 1 1 0 07933b39c04edfad011f75880b1847f1
+% 82 1 0 00f2a39e465c639e1aa832d0f0d09fae
 
-@ 0 4 0 1b63e4553303b546180e85a37dbcb5da
+@ 83 4 0 1efdd7002cbb66aa0cf23b40c17ee1aa
 +         Uma `Tactic[error]` sobre um `boundary.Label[Either[error, success]]`, com o
 +         `Diagnostics` no escopo: `record` e `abort` saem com `Left(error)`. `capture`
 +         desembrulha o `Either` para retornar o erro, ou aborta com `Expectation.Error` diante de
 +         um `Right`.
 
-% 0 1 0 158d97499d1b73a41a23e9ed7856e25c
+% 87 1 0 017497099d8390c104726f3fb0d0c7c3
 
-@ 0 4 0 1f4538813ee508140050eab9be02dba6
+@ 88 4 0 1af846bafdec637f06b30752cac0bbe1
 +     entry #diagnostics   o `Diagnostics` fornecido no `capture`
 +     entry #record   sai com `Left(error)`
 +     entry #abort   sai com `Left(error)`
 +     entry #certify   uma operação nula
 
-@ 0 1 0 08ee6932cf7d22bf0126dfd561a9eefc
+@ 93 1 0 0d7e21d9b501b9e50068f0e8d2a05d29
 +   entry .Amalgamate   a tática que `amalgamate` instala: sai com o próprio erro
 
-% 1 1 0 1067e3583ea49d261bdfde048c0b44b0
+% 94 1 0 178650fd3f4feafe034d97e1060b9fe2
 
-@ 0 3 0 04059f07c3aace121b8b5b2931ad916c
+@ 95 3 0 0aa7c76f8d5c573f055cd31c345f4f39
 +         Uma `Tactic[error]` sobre um `boundary.Label[success | error]`, com o `Diagnostics` no
 +         escopo: `record` e `abort` saem com o erro puro, que quem chama distingue de um valor por
 +         um casamento de tipos.
 
-% 0 1 0 03209ad0a0ceec2d0159e5ede0f2a2ee
+% 98 1 0 0c73ff0275d842e90d88603e243209c3
 
-% 0 1 0 0501106a84b5b87700ee931a1d7340c3
+% 99 1 0 1395804bda13af471b8fa3bb53c0da8a
 
-% 0 1 0 01ca89ff63ba02df1a16f4e38d21dcf2
+% 100 1 0 0ac70988adcbd6ee1316cee2a0c5bfe9
 
-@ 0 4 0 05d013e5526b0e7e0e3f97a29cb8e4d5
+@ 101 4 0 18b3ef4367a040e2042d28f2fad427b8
 +     entry #diagnostics   o `Diagnostics` fornecido no `amalgamate`
 +     entry #record   sai com o erro
 +     entry #abort   sai com o erro
 +     entry #certify   uma operação nula
 
-@ 0 1 0 1e28ebda6bfd03801086f5474373d667
+@ 106 1 0 0828c886e0fe4bec0d6683b24372bdf3
 +   entry .Halt   uma tática para macros: um erro interrompe a compilação com sua mensagem rotulada
 
-% 1 1 0 10bb4e90228fe2271138cd7e22f42a77
+% 107 1 0 02be60c59e171b1e055da57b59f65990
 
-@ 0 5 0 17f0cc39154ec44d0582db62e1b809ef
+@ 108 5 0 0352bef617220d541b645612dbc755ef
 +         Uma `open class` que recebe `Quotes`, para `error <: Error`: `record` e `abort` chamam
 +         ambos `halt` com a mensagem `labelled` do erro (seu código bolt e seu texto), de modo que
 +         uma análise que falha no momento da expansão é relatada como erro de compilação.
 +         `abortive` instala uma; uma macro que queira o erro posicionado em uma árvore específica
 +         cria uma subclasse dela e sobrescreve `record`/`abort` para passar a posição.
 
-% 0 1 0 02a58048335ca4d6067d5898a64ba29f
+% 113 1 0 1eca071211476b441813cf88186c826b
 
-@ 0 4 0 082310e234d425b910ff4667ae2c8726
+@ 114 4 0 1299a5c75bedd09a11c9bbeaee68f158
 +     entry #diagnostics   `Diagnostics.omit`, como given: um erro em tempo de compilação não precisa de stack trace
 +     entry #record   interrompe a compilação com a mensagem do erro
 +     entry #abort   interrompe a compilação com a mensagem do erro
 +     entry #certify   uma operação nula
 
-@ 0 1 0 0d34612157b843df08cb77509d69f1f5
+@ 119 1 0 0245bb83b1482d0c01aee62d013ccbb4
 +   entry .Unchecked   a tática que lança um erro classificado como `Unchecked`
 
-% 1 1 0 107172ac80cc1fbc15196f95f0b4b126
+% 120 1 0 0998376e428d5d291117c2fc08424878
 
-@ 0 4 0 14c5dea7a7239a4a067bb35d632648e4
+@ 121 4 0 16759c269c94ec6d13cb992b20bcf64c
 +         Uma `Tactic[error]` cujos `record` e `abort` lançam, construída com
 +         `errorDiagnostics.stackTracesDiagnostics`. A evidência `error is Unchecked` é verificada
 +         no ponto da convocação por `strategies.uncheckedErrors`, que fornece a instância pura
 +         `.ambient`, em vez de ser guardada pela tática.
 
-% 0 1 0 139f061b30864a8c11e5dec6e17c3707
+% 125 1 0 0749ce47c158cdff1b3ba06865c0ec8f
 
-@ 0 5 0 003befbc0f5c80a60df59aea0f6e6ee9
+@ 126 5 0 05595d21608af1fb0c6574529273d1d7
 +     entry .ambient   a `Tactic.Unchecked[Hazard]^{}` pura por trás de `strategies.uncheckedErrors`
 +     entry #diagnostics   stack traces são capturados, como given
 +     entry #record   lança o erro
 +     entry #abort   lança o erro
 +     entry #certify   uma operação nula
 
-@ 0 1 0 0ae8f0235096ff930016c5faef922e4f
+@ 132 1 0 0fbf4a1fbb13f6da16b92fd4da5b33a9
 +   entry .Fatal   a tática que encerra o processo com o status `Exit` do erro
 
-% 1 1 0 154879d9bf473e8405fe4878a27d774f
+% 133 1 0 044a9dfd480f5bb10ef29df259459973
 
-@ 0 4 0 048f4c9bd7312ad60828b08e53cd95ea
+@ 134 4 0 1dc0e7e363f4dea30b9150776ef6131b
 +         Uma `Tactic[exception]` para um tipo de erro com um given `is Fatal`: `record` e `abort`
 +         pedem ambos à instância `Fatal` o status `Exit` do erro e encerram o processo com ele
 +         via `terminate()`. `strategies.fatalErrors` fornece a instância pura. Não é exportada
 +         para o módulo guarda-chuva `soundness`: é alcançada pela estratégia, não nomeada
 +         diretamente.
 
-% 0 1 0 091716c8d3ea8fa404a0b22558327cee
+% 138 1 0 0e283b7f49a3de3a1c98d31653e875f5
 
-@ 0 4 0 1d6212fbf19f8cef07036730083f15e9
+@ 139 4 0 09b8e31ea3e735411e59f3d51286658f
 +     entry #diagnostics   stack traces são capturados, como given
 +     entry #record   encerra o processo com o status do erro
 +     entry #abort   encerra o processo com o status do erro

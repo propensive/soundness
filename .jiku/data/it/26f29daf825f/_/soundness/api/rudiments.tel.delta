@@ -1,0 +1,27 @@
+jiku 2 language
+
+@ 0 9 0 044fa9e45fa31de21cb26560869a5b32
++ entry .Populated   la prova, in un tipo, che una collezione non è vuota
++     `Populated` è `proscenium.Populated` — il raffinamento strutturale `Any { type Occupied =
++     true }` — ridichiarato qui con il nome che usava il codice precedente, e distribuito nella
++     libreria `concordance`. Un valore tipizzato `List[Int] & Populated` è noto per avere un
++     elemento, quindi `head`, `last`, `lead`, `tail` e `reduce` sono totali su di esso. La prova
++     viene coniata dai costruttori di letterali non vuoti degli oggetti compagni delle
++     collezioni (`List(1, 2, 3)` ce l'ha; `List()` e `List(xs*)` no), da `occupied`, e dalle API
++     che restituiscono qualcosa di noto come non vuoto, come `Text#cut`. Essendo strutturale, si
++     cancella nel nulla: un `Text & Populated` è ancora una `String` a runtime.
+
+@ 0 12 0 041d59261c2f78281c34399b80fa2c72
++ entry .sort   gli elementi nel loro ordine proprio, tramite un `Comparable` per il tipo dell'elemento e l'algoritmo nell'ambito
++     `xs.sort` ordina un ricevente `Reshapable.Stable` — una `List`, una `Sequence`, una
++     `Chain`, un array congelato; una `Map` ordina le sue coppie in un `Ledger` — tramite il
++     `Comparable` del tipo dell'elemento (i numeri ne hanno uno; un `Text` ha bisogno di una
++     collazione, come `collations.codepointCollation` con `collationComparable`) e tramite il
++     given `SortAlgorithm` nell'ambito, scelto per nome da `sortingAlgorithms`. Un `Set` non ha
++     un'istanza stabile, quindi non si ordina: è un rifiuto onesto anziché una perdita
++     silenziosa dell'ordine. Il secondo overload, `array.sort()`, ordina sul posto un `Array^`
++     mutabile e non restituisce nulla; un array di un primitivo nel suo ordine standard è ordinato
++     dall'ordinamento del JDK per quel primitivo, senza boxing, qualunque sia l'algoritmo
++     nell'ambito. L'array temporaneo viene dimensionato dall'istanza di
++     `Countable` del ricevente quando il file ha aperto il cancello per essa (`linearSize` per
++     una `List`), e fatto crescere da un iteratore altrimenti.

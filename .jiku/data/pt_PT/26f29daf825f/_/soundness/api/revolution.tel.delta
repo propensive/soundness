@@ -1,0 +1,50 @@
+jiku 2 language
+
+@ 0 2 0 033aca865895382f036be3fb9330ae5e
++     - `revolution.core` — `Manifest`, as suas classes de tipos `Manifest.Encodable` e
++       `Manifest.Decodable`, e o pacote `manifestAttributes`;
+
+@ 0 1 0 000faaa85c476c74161a2b4736f29c78
++     entry #parse   descodifica texto como o valor deste atributo, por meio do seu `Manifest.Decodable`
+
+@ 0 4 0 0627110378dd1b651b47d50756dfdcc7
++   entry .Encodable   uma classe de tipos para escrever o valor de um atributo de manifesto como texto, indexada pelo nome do atributo
++     detail
++         Uma instância é escrita `"Main-Class" is Manifest.Encodable of Fqcn`: `Self` é o nome do
++         atributo como um tipo literal, e `Topic` é o tipo que o seu valor tem.
+
+@ 0 13 0 1389dc94198ebf9e1b0e87fa75a67402
++         O objeto companheiro tem uma instância para cada nome de atributo, para cada um dos tipos
++         `Text`, `Fqcn`, `Semver`, `Boolean` e `List[Text]`, e uma só para `Manifest-Version`
++         (`Unit`, sempre escrito como `1.0`). Elas cobrem todos os atributos de
++         `manifestAttributes`.
++     refer revolution.Manifest.Attribute
++     refer revolution.Manifest.Decodable
++     entry .manifestVersion   escreve `Manifest-Version`, sempre como `1.0`
++     entry .text   escreve um atributo cujo valor é texto
++     entry .fqcn   escreve um atributo cujo valor é um `Fqcn`
++     entry .texts   escreve um atributo cujo valor é uma lista de textos, com um espaço entre os seus elementos
++     entry .semver   escreve um atributo cujo valor é uma `Semver`, como o seu texto SemVer
++     entry .boolean   escreve um atributo cujo valor é um `Boolean`, como `true` ou `false`
++     entry #encode   escreve um valor como o texto do atributo
+
+@ 0 4 0 1650caffa713f06b046a9e19e79091d4
++   entry .Decodable   uma classe de tipos para ler o texto de um atributo de manifesto como um valor tipado, indexada pelo nome do atributo
++     detail
++         Uma instância é escrita `"Main-Class" is Manifest.Decodable of Fqcn`: `Self` é o nome do
++         atributo como um tipo literal, e `Topic` é o tipo para o qual o seu texto é descodificado.
+
+@ 0 13 0 173b1ea030daa6781882bf09a77cf5b5
++         O objeto companheiro tem uma instância para cada nome de atributo, para cada um dos tipos
++         `Text`, `Fqcn` (que precisa de um `Tactic[Fqcn.Error]`), `Semver` (que precisa de um
++         `Tactic[Semver.Error]`), `Boolean` e `List[Text]`. `Manifest-Version` não tem nenhuma, de
++         modo que lê-lo por meio de `Manifest#apply` não compila; `Manifest#entries` guarda o texto
++         dele de qualquer forma.
++     refer revolution.Manifest.Attribute
++     refer revolution.Manifest.Encodable
++     entry .text   lê um atributo cujo valor é texto
++     entry .fqcn   lê um atributo como um `Fqcn`, lançando `Fqcn.Error` se não for um nome de classe válido
++     entry .semver   lê um atributo como uma `Semver`, lançando `Semver.Error` se não for uma versão semântica
++     entry .boolean   lê um atributo como um `Boolean`: `true`, com qualquer combinação de maiúsculas e minúsculas, e `false` nos demais casos
++     entry .texts   lê um atributo como uma lista de textos, dividida nos seus espaços
++     entry #decoded   descodifica o texto do atributo para o seu valor

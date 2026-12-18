@@ -1,0 +1,97 @@
+jiku 2 language
+
+@ 0 13 0 0fd545003e0002400e4fd751921d8070
++     - `cataclysm.core` — `Css` e i suoi nodi, gli errori, le parole chiave e
++       `Css.Convertible`; il modello dei selettori (`SelectorList`, `Selector`,
++       `Selector.Compound`, `Selector.Simple`, …); il dataset delle proprietà (`Css.Property`,
++       `Css.Syntax.Matcher`, `Css.Syntax`, `ValueToken`, `Css.Outcome`); le unità (`Px`, `Rem`,
++       `Vw`, `Pct`, `Deg`, `Fr`, …); l'interpolatore `css"…"`; le estensioni `classes` e `ids`;
++       e i package `formatting` e `construables`. Compila per la JVM, Scala.js e Scala Native.
++     - `cataclysm.fonts` — il medium `Web` e le sue forniture di caratteri tipografici
++       (`Web.linked`, `Web.imported`, `Web.local`, le famiglie generiche), `FontFace`,
++       `Css.fontFace` e `Css.fontFaces`, e l'estensione `style` che trasforma un `Face` o un
++       `Font` di phoenicia nel `Css.Style` che lo seleziona.
++     - `cataclysm.html` — i binding per honeycomb: `inlineStyle` permette a un `Css.Style` di
++       essere un attributo `style`, e `Styles` con `cssBindings.checkedBinding` verifica ogni
++       nome di classe e di id in un template rispetto a un foglio di stile nel classpath mentre
++       il codice compila.
+
+% 0 1 0 1fbf8f5ed1c9f70c03c8d7bf7e1749cd
+
+% 0 1 0 0107cd16a484ffd314ed180941184e54
+
+@ 0 4 0 150b511839fd85171d3cb4541b793ef4
++         La forma analizzata di una stringa nella sintassi di definizione dei valori come
++         `<line-width> || <line-style> || <color>` — la notazione in cui il dataset MDN descrive
++         i valori ammessi di ogni proprietà — rispetto a cui `Css.Syntax.Matcher` confronta un
++         valore concreto. `Css.Property#grammar` è il `Css.Syntax` di una proprietà.
+
+% 0 1 0 022edfa23b4753fd072e842b1ebb2f1b
+
+% 0 1 0 0950430f7dc0174f0b2f31da7ba65daa
+
+@ 0 1 0 010e4b67b3454724186ba3133f2ac203
++   entry .Property   la definizione di una proprietà CSS dal dataset MDN: il suo nome e la grammatica dei valori
+
+% 1 1 0 1f09f9e506cc2bda12de2f65b73aa42b
+
+@ 0 5 0 19ae2a21034a1f2608c702d95b9946a4
++         Ogni proprietà CSS nota — oltre seicento, dal dataset MDN `css/properties.json` (CC0),
++         compilato nella libreria al momento della build — è una `Css.Property` del suo `#name` e
++         della sua `#syntax`, la stringa grezza nella sintassi di definizione dei valori, che
++         `#grammar` analizza su richiesta in un `Css.Syntax`. `Css.Property.of(name)` ne cerca una;
++         `.all` è l'intera tabella e `.list` la stessa nell'ordine del dataset.
+
+% 2 1 0 02e2efdef4d2e2ff008ce2ce9e33128d
+
+% 3 1 0 0096a900bd70de481dfdaa84bade9f7f
+
+% 4 1 0 1144fe1054fc025f0f3803a6529ff561
+
+% 5 1 0 043619cdac8bda66049f204f79740c94
+
+% 0 1 0 19479d1992bdcb9e12e8cbc4505a344f
+
+% 0 1 0 110e0fecdba3fd8e0ee860005c015582
+
+% 0 1 0 1b4527a106e523bc1fbe4cacee8942a9
+
+% 0 1 0 08280d25c9df47ca0413e0eb101ca753
+
+% 0 1 0 13d9b825cb283f581dca63ca5fbfb335
+
+% 1 1 0 02066a0f9d0651140e4dddf60d7ea51c
+
+@ 0 2 0 0a6632087e600df80b02483b1d6e3d5e
++         Le proprietà personalizzate (`--name`) sono valide senza una definizione e sono
++         responsabilità del chiamante: `of` restituisce `Unset` per esse.
+
+% 1 1 0 01bc3dec217e711c1947cf30c10d9dc0
+
+% 0 1 0 0a596e9700bf72c81f5bcb708de5a92c
+
+@ 0 9 0 1c0d9116a0d6748b1b88b9bc1ecec2ba
++     entry .list   ogni proprietà nota, nell'ordine del dataset
++     entry .all   ogni proprietà nota, indicizzata per nome in un `Dictionary`
++     entry .descriptors   ogni descrittore noto di una regola-at, indicizzato come `rule/descriptor` in un `Dictionary`
++     entry .descriptor   la definizione di un descrittore di una regola-at, come `src` in `font-face`, oppure `Unset`
++     entry .descriptive   se una regola-at è di quelle il cui blocco contiene descrittori che l'insieme di dati definisce
++     entry .of   la definizione di una proprietà con nome, oppure `Unset` se non è una proprietà riconosciuta
++     entry #name   il nome della proprietà, in kebab-case
++     entry #syntax   la grammatica dei valori come la scrive il dataset, `<length> | auto`
++     entry #grammar   la grammatica dei valori analizzata in un `Css.Syntax`, calcolata al primo uso
+
+@ 0 5 0 16d37f7abcb025d71e17d6f704e35492
++   entry #check   un valore rispetto alla grammatica di una proprietà, o direttamente rispetto a un `Css.Syntax`
++       Due overload: `check(property: Css.Property, value)` usa la grammatica analizzata della
++       proprietà, e `check(grammar: Css.Syntax, value)` una grammatica qualunque. Entrambi
++       richiedono un `Tactic[Css.Error]`, sollevato solo quando il testo del valore non si
++       può suddividere in token (una stringa non terminata).
+
+% 10 1 0 154e1d697ae909bc1fb0a53245c44e8d
+
+% 10 1 0 08f79e7e489536700295b441ed93ec1a
+
+% 10 1 0 1cdcff7363f7397b1fec708d3f0d5c95
+
+% 0 1 0 11359972151d51731cbec51fb9d81074

@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 25 0 120cc15618f7d37c056f5fdd53a0fcc1
++         레이아웃의 `BaseLayout.Dir`은 중첩된 레이아웃에 컨텍스트 값으로 전달되며, 이것이
++         중첩된 객체가 자신이 놓인 디렉터리를 아는 방법입니다. 세그먼트는 가장 안쪽 것부터
++         저장됩니다.
++     entry #home   경로가 사용자의 홈 디렉터리에 대한 상대 경로인지 여부
++     entry #path   경로의 세그먼트, 가장 안쪽 것부터
++     entry #/   이름으로 지정한 자식의 디렉터리
++     entry #render   홈 디렉터리의 경로가 주어졌을 때의 절대 경로, 텍스트로
++         홈 상대 경로가 아니고 세그먼트가 없는 `Dir`은 `/`로 렌더링됩니다.
++   entry #readOnly   관례상 프로그램이 쓰지 않는 디렉터리인지 여부
++       `/boot`, `/efi`, `/sys`, `/usr`와 그 아래의 모든 것, 그리고 `/proc`의 디렉터리에
++       대해 `true`이고, `Home` 아래의 모든 레이아웃에 대해 `false`입니다.
++   entry #Topic   이 노드부터 루트까지의 디렉터리 이름, 튜플 타입으로
++   entry #absolutePath   레이아웃의 절대 경로, 텍스트로
++       `Environment`와 `System`이 필요합니다. `#variable`을 지정하는 레이아웃은 그 변수의
++       값이 절대 경로이면 그 값입니다. 그렇지 않으면 `Home` 아래의 레이아웃은 `HOME` 환경
++       변수를 끝의 `/` 없이 읽으며, 설정되어 있지 않으면 `Environment.Error`를
++       발생시킵니다.
++   entry #variable   레이아웃을 옮기는 환경 변수, 있는 경우
++   entry #relocation   `#variable`이 레이아웃을 두는 곳: 절대 경로로 설정되어 있으면 그 값
++   entry #dir   이 레이아웃의 `BaseLayout.Dir`, 그 안에 중첩된 레이아웃에 주어짐
++   entry #apply   호출자가 선택한 경로 타입으로 나타낸 레이아웃의 절대 경로
++       `layout[Path on Linux]()`는 `#absolutePath`로부터 `Instantiable across Paths from
++       Text`인 어떤 타입의 값이든 만듭니다. `Environment`와 `System`이 필요하며,
++       `Environment.Error`(`HOME`이 설정되지 않은 `Home` 레이아웃의 경우)와
++       `System.Property.Error`를 발생시킵니다.

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 002754d532ea4ac1131e143ac7187346
++ O conjunto de nós é aberto. `Artifact`, `Toolchain.Tool` e `Toolchain.Edge` são tipos públicos comuns, de modo que
++ uma aresta registrada para um formato do qual estas bibliotecas nunca ouviram falar estende o
++ grafo. Um formato pode ser declarado como dado, pela sua categoria e pelo seu nome, que é como
++ um registro lido em tempo de execução declara um:

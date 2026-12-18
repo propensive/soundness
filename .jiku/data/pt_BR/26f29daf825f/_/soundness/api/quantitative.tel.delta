@@ -1,0 +1,177 @@
+jiku 2 language
+
+@ 0 3 0 175beaaf7d90bd4f10e67db034085ced
++     A temperatura é a única grandeza medida a partir de um zero arbitrário, por isso tem seu
++     próprio tipo opaco, `Temperature`, criado em uma escala (`Celsius(30)`,
++     `Fahrenheit(86)`, `Kelvin(303.15)`) e mostrado na escala do given `Temperature.Scale` que
++     for importado de `temperatureScales`.
+
+@ 0 7 0 053747106aa556a9113765f69ba1eab1
++       A temperatura é medida a partir de um zero arbitrário, então trinta graus mais trinta
++       graus não são sessenta graus de coisa alguma: é uma grandeza de *deslocamento*, e
++       `Temperature` — o tipo opaco `quantitative.internal.Temperature`, um `Double` de kelvins
++       — a mantém separada do `Quantity[Kelvins[1]]`, que mede uma *diferença* de temperatura.
++       Uma temperatura é criada em uma escala, `Celsius(30)`, `Fahrenheit(86)`,
++       `Kelvin(303.15)` (este último precisa de `import quantitative.*`, pois seu `apply` não
++       está no guarda-chuva) ou `Temperature(303.15)`, e mostrada na escala do
++       `Temperature.Scale` que for importado de `temperatureScales`:
+
+% 0 1 0 06ee670aaa26965709e3b0ebe3791684
+
+@ 0 6 0 018a20cee47043801730090664b42ea3
++       Símbolo `°R`; um kelvin são 1,8 graus Rankine (`.ratio`). Como o kelvin, é medido a
++       partir do zero absoluto, então `Quantity[Rankines[1]]` é ao mesmo tempo uma diferença de
++       temperatura e uma grandeza que um `Temperature` soma e subtrai; `Rankine` é o
++       `Temperature.Scale` correspondente.
++   entry .designation   o símbolo `°R`
++   entry .ratio   `Ratio[Rankines[1] & Kelvins[-1], 1.8]`: um kelvin são 1,8 graus Rankine
+
+@ 0 4 0 17463164a9de7397116c738db9155252
++       `Temperature.showable` renderiza uma temperatura no `Temperature.Scale` que estiver no
++       escopo, e a escolha nunca é implícita: `import soundness.*` não traz nenhum deles, e um
++       é importado pelo nome. A mesma temperatura é lida de forma diferente em cada um, sem
++       nenhuma conversão escrita à mão:
+
+@ 0 102 0 0cb93b06cd4603271b877b7898d30f7c
++         O objeto companheiro do tipo opaco `Quantity`, exportado com ele para o pacote
++         `quantitative`.
++     entry .apply   `Quantity[units](value)`: uma grandeza das unidades dadas a partir de um `Double`
++         A única forma de criar uma grandeza a partir de um número puro, já que um `Double` não se converte
++         implicitamente: `Quantity[Metres[1]](5.0)` são cinco metros, e `Quantity(1)/(2*Metre/Second)`
++         divide uma grandeza adimensional por uma velocidade. Inline, então não custa nada.
++     entry .units   os símbolos de unidade de uma medida, como texto: `Quantity.units[units]`
++         `Quantity.units[Metres[1] & Seconds[-2]]` é o texto `m·s¯²`, com os símbolos encontrados
++         por meio do given `Designation` de cada unidade (ou de uma `Redesignation` para a medida
++         inteira, de modo que `Kilograms[1] & Metres[2] & Seconds[-2]` é `J`). Uma macro,
++         resolvida enquanto o código compila. `quantity.units` sobre uma instância, o mapa de
++         símbolo para potência, é a extensão `internal2.Protoquantity#units`.
++     entry .unitsMap   o mapa de símbolo para potência de uma medida, `Quantity.unitsMap[units]`
++         O `Map[Text, Int]` dos símbolos de unidade de uma medida e de suas potências, calculado em tempo
++         de compilação a partir dos givens `Designation`; `expressUnits` o renderiza como texto.
++     entry .expressUnits   renderiza um mapa de símbolo para potência como `m·s¯²`
++         Junta os símbolos com `·`, escrevendo uma potência diferente de `1` como dígitos
++         sobrescritos, com `¯` para o sinal de menos.
++     entry .dimension   o nome físico de uma medida: `velocity`, `area`, `chemical potential`
++         `Quantity.dimension[units]` é um `Optional[Text]`, `Unset` quando nenhum given `Amount`
++         nomeia a combinação de dimensões. Uma macro que procura a dimensionalidade da medida entre
++         os givens `Amount`, de modo que uma dimensão sua é nomeada declarando-se um.
++         `quantity.dimension` sobre uma instância é a extensão `internal2.Protoquantity#dimension`.
++     entry .zeroic   `zero[Quantity[units]]`: a grandeza zero de quaisquer unidades
++     entry .underlying   o given `Underlying` que permite a uma grandeza fazer as vezes de um `Double`
++         Marca `Quantity[units]` como um `Double` por baixo, para as APIs que aceitam qualquer
++         coisa com essa representação.
++     entry .numeric   um `Numeric[Quantity[units]]`, o da biblioteca padrão, para código escrito contra ele
++     entry .addable   `+` entre grandezas de uma dimensão, convertendo para a unidade principal
++         Um given transparent inline, expandido por uma macro que verifica as dimensões e calcula o
++         tipo do resultado: `2*Metre + 2*Foot` e `2*Foot + 2*Metre` dão ambos 2,61 m, com o pé
++         convertido para a unidade SI. Duas dimensões diferentes são um erro de compilação que
++         nomeia ambas por extenso. `quantityAddOp` é a mesma operação como um `AddOp`, a forma
++         que o `+` de symbolism expande inline em um único `dadd`.
++     entry .subtractable   `-` entre grandezas de uma dimensão, convertendo para a unidade principal
++         Como `.addable`, para a subtração: `2*Metre - 2*Foot` dá 1,39 m. `quantitySubOp` é sua
++         forma `SubOp`.
++     entry .multiplicable   `*` entre duas grandezas: as unidades se multiplicam, ou se cancelam em um `Double`
++         Um given transparent inline: `2*Second*3*Metre` é um `Quantity[Metres[1] & Seconds[1]]`,
++         e qualquer dimensão que os dois lados meçam em unidades diferentes é convertida antes para
++         a unidade principal, de modo que `2*Metre*3*Foot` dá 1,83 m². Quando todas as potências
++         se cancelam, o resultado é um `Double` simples. `multiplicable2` a `multiplicable5` são
++         `quantity*Double`, `Double*quantity`, `Int*quantity` e `quantity*Int`, cada um um
++         `Quantity` das mesmas unidades, e `quantityMulOp` é a forma `MulOp`.
++     entry .multiplicable2   `quantity*Double`, uma grandeza das mesmas unidades
++     entry .multiplicable3   `Double*quantity`, uma grandeza das mesmas unidades
++     entry .multiplicable4   `Int*quantity`, uma grandeza das mesmas unidades
++     entry .multiplicable5   `quantity*Int`, uma grandeza das mesmas unidades
++     entry .divisible   `/` entre duas grandezas: as unidades se dividem, ou se cancelam em um `Double`
++         Como `.multiplicable`, subtraindo potências: `(2*Metre*Metre)/(3*Foot)` dá 2,19 m,
++         e `(20*Metre*Second)/(Metre*Second)` é o `Double` 20,0. `divisible2` e `divisible3` dividem
++         um `Double` ou um `Int` por uma grandeza, invertendo suas unidades; `divisibleDouble` e
++         `divisibleInt` dividem uma grandeza por um número simples; `quantityDivOp` é a forma `DivOp`.
++     entry .divisible2   `Double/quantity`, com as unidades da grandeza invertidas
++     entry .divisible3   `Int/quantity`, com as unidades da grandeza invertidas
++     entry .divisibleDouble   `quantity/Double`, uma grandeza das mesmas unidades
++     entry .divisibleInt   `quantity/Int`, uma grandeza das mesmas unidades
++     entry .negatable   `-` unário sobre uma grandeza, uma grandeza das mesmas unidades
++         É expandido inline em um único `dneg`.
++     entry .squareRoot   `Rootable[2]`: a raiz quadrada de uma grandeza, dividindo cada potência ao meio
++         Um given transparent inline por trás de `sqrt`; um erro de compilação, _only quantities
++         with units in even powers can have square roots calculated_, quando uma potência é ímpar.
++     entry .cubeRoot   `Rootable[3]`: a raiz cúbica de uma grandeza, dividindo cada potência por três
++     entry .commensurable   `<`, `>`, `<=`, `>=` entre grandezas de uma dimensão, convertendo como a aritmética faz
++         `6*Foot < 2*Metre` e `9*Foot*Foot < Metre*Metre` são ambos verdadeiros. Comparar duas
++         dimensões diferentes, ou duas potências de uma dimensão, é um erro de compilação que nomeia
++         ambas: _the left operand represents distance, but the right operand represents area; these
++         are incompatible physical quantities_.
++     entry .checkable   `===` entre grandezas de uma dimensão: elas medem a mesma quantidade?
++         `Mile === 1760*Yard` é verdadeiro e `Mile === Inch` falso; `Mile === Joule` não compila.
++         A comparação converte e é exata, então uma conversão que introduz uma diferença de
++         arredondamento deixa desiguais duas grandezas que são iguais no papel.
++     entry .quantityAddOp   a forma `AddOp` de `.addable`, que o `+` de symbolism expande inline em um `dadd`
++         Um given transparent inline cuja expansão é uma instância de `QuantityAddOp`; dimensões
++         incompatíveis fazem a busca recorrer a `.addable`, que relata o erro uma única vez.
++     entry .quantitySubOp   a forma `SubOp` de `.subtractable`
++     entry .quantityMulOp   a forma `MulOp` de `.multiplicable`, um `QuantityMulOp` ou, se as unidades se cancelam, um `QuantityMulOpDouble`
++     entry .quantityDivOp   a forma `DivOp` de `.divisible`, um `QuantityDivOp` ou, se as unidades se cancelam, um `QuantityDivOpDouble`
++     entry .QuantityAddOp   a classe `AddOp` por trás de `+`, com um `op` inline que é um único `dadd`
++         A classe em que o given transparente `quantityAddOp` se expande, nomeada para que o tipo
++         estático do local da chamada carregue o `op` inline; não é algo a construir à mão.
++     entry .QuantitySubOp   a classe `SubOp` por trás de `-`
++     entry .QuantityMulOp   a classe `MulOp` por trás de `*` quando o produto tem unidades
++     entry .QuantityMulOpDouble   a classe `MulOp` por trás de `*` quando as unidades se cancelam em um `Double`
++     entry .QuantityDivOp   a classe `DivOp` por trás de `/` quando o quociente tem unidades
++     entry .QuantityDivOpDouble   a classe `DivOp` por trás de `/` quando as unidades se cancelam em um `Double`
++     entry .showable   renderiza uma grandeza como `value units`, precisando de um `Decimalizer`
++         `(7.567*Metre).show` é `7.57 m` com `Decimalizer(3)`, `(1.4*Metre*Metre).show` é
++         `1.40 m²`, `(45*Joule).show` é `45.0 J`. Escala para um prefixo quando há um given
++         `Prefixes` em escopo; veja `express`.
++     entry .inspectable   a renderização de depuração de uma grandeza, a mesma de `show`
++     entry .ShowableQuantity   a classe `Showable` que o given `showable` instancia
++     entry .InspectableQuantity   a classe `Inspectable` que o given `inspectable` instancia
++     entry .genericDuration   uma grandeza de tempo como uma duração, em nanossegundos, para as APIs que recebem uma
++         Qualquer `Quantity` cujas unidades sejam `Normalizable to Seconds[1]` — segundos,
++         minutos, horas, milissegundos — é `Abstractable across Durations to Long`, então pode ser
++         passada onde quer que uma duração genérica seja aceita, como em um sleep ou um timeout.
++     entry .specificDuration   uma grandeza de tempo criada a partir de uma duração em nanossegundos
++         O inverso de `.genericDuration`: `Instantiable across Durations from Long`, dando um
++         `Quantity` das unidades de tempo pedidas.
++   entry .MetricUnit   o opaco `MetricUnit[units] <: Quantity[units]`; veja `quantitative.MetricUnit`
++   entry .Temperature   o opaco `Temperature = Double` de kelvins; veja `quantitative.Temperature`
+
+@ 0 38 0 03a839b49473def51acd693ad486b4dd
++         O objeto companheiro do tipo opaco `Temperature`, exportado com ele para o pacote
++         `quantitative`.
++     entry .Scale   uma escala na qual um `Temperature` é lido: seu sufixo e sua leitura
++       detail
++           O trait que as quatro escalas implementam — `Celsius`, `Fahrenheit`, `Rankine` e a escala
++           kelvin dada em `temperatureScales` — e o given de que `Temperature.showable` precisa no
++           escopo: `suffix` é escrito depois da leitura (`°C`), `reading(temperature)` é a leitura de
++           uma temperatura *nesta escala* (`Celsius.reading(Celsius(30))` é 30.0), e
++           `unapply` permite usar uma escala como extrator, `case Celsius(reading) =>`. Cada objeto
++           de escala também tem um `apply` que cria um `Temperature` a partir de uma leitura nela.
++       refer quantitative.temperatureScales
++       entry #suffix   o texto escrito depois de uma leitura: `K`, `°C`, `°F`, `°R`
++       entry #reading   a leitura de uma temperatura nesta escala, como um `Double`
++       entry #unapply   extrai a leitura nesta escala: `case Celsius(degrees) =>`
++     entry .apply   `Temperature(kelvins)`: uma temperatura a partir da sua leitura em kelvins
++     entry .showable   renderiza uma temperatura na `Temperature.Scale` em escopo: `30.0 °C`
++         Precisa de um given `Temperature.Scale` — um dos `temperatureScales` — e de um
++         `Decimalizer`; escreve a leitura nessa escala seguida do seu sufixo.
++     entry .zeroic   `zero[Temperature]`: o zero absoluto
++     entry .addable   `temperature + kelvins`: eleva uma temperatura em um `Quantity[Kelvins[1]]`
++     entry .addable2   `temperature + rankines`: eleva uma temperatura em um `Quantity[Rankines[1]]`
++     entry .subtractable   `temperature - kelvins`: abaixa uma temperatura em um `Quantity[Kelvins[1]]`
++     entry .subtractable2   `temperature - rankines`: abaixa uma temperatura em um `Quantity[Rankines[1]]`
++     entry .subtractable3   `temperature - temperature`: a diferença, um `Quantity[Kelvins[1]]`
++   entry .kelvin   a leitura de uma temperatura em kelvins
++       `Celsius(30).kelvin` é 303,15: o valor armazenado.
++   entry .celsius   a leitura de uma temperatura em graus Celsius: os kelvins menos 273,15
++   entry .fahrenheit   a leitura de uma temperatura em graus Fahrenheit
++   entry .rankine   a leitura de uma temperatura em graus Rankine: os kelvins vezes nove quintos
++   entry .underlying   o `Double` que uma grandeza envolve, como método
++       `quantity.underlying` é o número puro com as unidades esquecidas, que as macros usam para
++       construir a aritmética; `value` é a forma inline.
++   entry .value   o `Double` que uma grandeza envolve, inline
++       `(5*Metre).value` é 5,0, sem unidade; a única forma de tirar o número. Inline, então não
++       custa nada.
++   entry .amount   `quantity.amount[name]`: o nome físico da medida de uma grandeza, como macro
++       Como `Amount[units]`: o nome tirado dos givens `Amount`, ou um erro de compilação, _the
++       name of this amount is not known_.

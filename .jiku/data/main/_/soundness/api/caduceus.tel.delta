@@ -1,51 +1,5 @@
 jiku 2 release
 
-@ 0 1 0 1c4326201015f5b705db12929bd1a92d
-+     content and attachments — and sends it through a `Email.Courier`, the delivery service, which
-
-@ 0 1 0 16ee865cc628118a0cb5b1fc44608f27
-+     a `Email.Courier` and a `Email.Sender` in scope:
-
-@ 8 1 0 0ec4c424115585bf0e021278f8888d98
-+     class Herald() extends Email.Courier:
-
-@ 0 1 0 055bee1611938ddc0e54e567c7ffef73
-+     given Email.Sender = Email.Sender(email"noreply@example.com")
-
-@ 0 2 0 19337f46b67b10a007969e06ec8d5a6c
-+     The library has one source set, `caduceus.core`: `Email`, `Email.Envelope`, `Email.Sender`,
-+     `Email.Courier`, the `Sendable` and `Attachable` typeclasses and the `send` extension, all
-
-@ 0 1 0 067bb704e114285301e73353f6c80976
-+ refer caduceus.Email.Courier
-
-@ 0 1 0 0ff3f338a15ccc230a428c69a12f735f
-+ entry .send   sends any `Sendable` value as an email, with a subject and recipients, through the `Email.Courier` in scope
-
-@ 0 2 0 1d04c3e639b39b5d16350a5ca2460aab
-+     `Sendable`, builds an `Email.Envelope` from the `Email.Sender` in scope and the arguments, and hands
-+     both to the `Email.Courier` in scope. Each of `to`, `cc`, `bcc` and `replyTo` takes either one
-
-@ 8 1 0 1b3ffe6b745e9afc0a6248284affc56d
-+     class Herald() extends Email.Courier:
-
-@ 0 1 0 0e3f0fcc8256783d0bb95f5dfc1002e6
-+     given Email.Sender = Email.Sender(email"reports@example.com")
-
-@ 0 1 0 1b6f318982c1ed3417cfab1fcc179cb4
-+     which cannot deliver may raise `Email.Courier.Error`.
-
-@ 0 22 0 1801e19773ded17f0eae954d39dd4959
-
-@ 0 1 0 1a7db0a4c656d4ec1ff2a144f1b27849
-+       from what it holds. An email is `Documentary` with an `Email.Envelope` as its metadata, so a
-
-@ 0 1 0 11a23e0551e024510784d2c9437d0488
-+   refer caduceus.Email.Envelope
-
-@ 0 1 0 1f89526e178a5791165958d53659111a
-+   entry #Metadata   the metadata of an email document: an `Email.Envelope`
-
 @ 3 0 0 12e533ebbac956390d33706319da0fe5
 +   entry .Courier   a delivery service for email, chosen as a contextual value
 +     detail
@@ -98,4 +52,4 @@ jiku 2 release
 +     entry #email   the sender's address
 +
 
-@ 0 28 0 01cf062230d1d1eb0d38f0b503bdab37
+@ 0 50 0 00071279cd54748b0fbba32454f8b05a

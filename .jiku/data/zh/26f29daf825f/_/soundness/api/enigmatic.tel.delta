@@ -1,0 +1,76 @@
+jiku 2 language
+
+% 3 1 0 11a8c82b007f55e31278078abf763cf2
+
+% 0 2 0 0406e1181253f825106db0ec478c5edf
+
+@ 0 12 0 12d627fccf7abda20fc4ac4fe8264a24
++   entry .apply   由 `Text`，或由会被清零的可变 `Array[Char]` 构造的密码
++       `Text` 重载已经把明文作为不可变的 `String` 钉在堆上，无法清零，因此遮蔽器只保护它所存储的副本。
++       当密码来自可变输入（例如从控制台读取）时，应优先使用 `scala.Array[Char]` 重载：它把字符编码为 UTF-8，然后把输入数组和编码缓冲区都清零，只留下被遮蔽的副本作为唯一的明文。
++   entry .showable   把每个密码呈现为 `Password(•••)`
++   entry .inspectable   把每个密码呈现为 `Password(•••)`，因此调试器或测试报告什么也看不到
++   entry #uncloak   运行一个块，把明文作为 `Cleartext` 能力借给它
++       该块是一个作用于 `Cleartext^` 的上下文函数，以 `cleartext` 访问；返回该能力或捕获它的闭包是编译错误。
++       字符在块退出时被清零。
+
+@ 0 9 0 1040c3990a2de5eb0a25a84637be91f2
++       一个基于可变字符数组的共享能力，在 `uncloak` 块内可以自由别名，但不能超出该块。
++       刻意没有 `Text` 访问器：不可变的 `String` 副本既无法限制在块内，也无法在块之后清零。
++       以 `cleartext` 访问。
++   entry #length   明文中的字符数
++   entry #apply   明文中某个索引处的字符
++   entry #unsafeChars   作为可变 `scala.Array[Char]` 的明文，块退出时清零
++       没有任何数组类型可以被限制在块内，因此该数组可以在块之后被保留，届时读到的是零。
++       它用于必须接收 `char[]` 且不保留其引用的方法，例如 `KeyStore.load`，并且需要 `Unsafe`。
+
+@ 0 3 0 08bfd8e07eb508fd1168480df87b73c6
++ entry .cleartext   外围 `Password#uncloak` 借出的 `Cleartext`，以上下文方式访问
++     写 `cleartext.length` 而不是 `summon[Cleartext].length`，与 parasite 的 `monitor` 的方式相同。
++     只在 `Password#uncloak` 块内有意义。
+
+@ 0 3 0 0bb535be29cf03d10739cd5968e76ce2
++     `encrypt` 和 `sign` 要求 `Permit[Weakness[cipher]]`；`decrypt` 和 `verify` 要求较弱的 `Permit.Processing`，因此 `cryptoPermits.permitLegacyCrypto` 允许读取旧数据而不再写入更多这样的数据。
+
+@ 0 14 0 01315374b34da3670ba80757901ac51f
++   entry .generate   用作用域中的提供者为 `Symmetric` 密码算法生成新的随机密钥
++       需要密码算法的 given（因此也需要 `Crypto`，对于分组密码还需要模式和填充）以及一个 `Cloak^`。
++       结果会捕获该遮蔽器。
++   entry .apply   把现有的密钥材料（派生密钥、测试向量）采用为对称密钥
++       接受 `Data`，或接受在遮蔽时被清零的可变 `scala.Array[Byte]`，只留下被遮蔽的副本作为唯一的密钥材料；材料是可变的时，应优先使用数组重载。
++       字节必须是该密码算法的有效密钥长度（无效长度会在使用密钥时以原因为 `InvalidKey` 的 `Crypto.Error` 显现），而类型是调用者的声明：`SymmetricKey[AesGcm[128]](bytes)`。
++   entry #verify   对于 `HmacCipher` 这样的 `Signing` 对称密码算法，检查用此密钥生成的签名
++       `key.public.verify(value, signature)`；需要 `Permit.Processing[Weakness[cipher]]`。
++   entry #data   出示 `Divulgence` 令牌后得到的原始密钥字节
++       不可变的 `Data` 比遮蔽器的清零活得更久，这就是获取它需要显式 `Divulgence` 参数的原因。
+
+@ 0 11 0 1b421a9ce95b95cf19d5ff7e703fd673
++     entry #reason   文档被拒绝的原因
++   entry #bytes   X.509 `SubjectPublicKeyInfo`，DER 编码
++   entry #verify   对于 `Signing` 密码算法，签名对某个值是否有效
++       需要该密码算法的 given 和一个 `Permit.Processing[Weakness[cipher]]`。
++       对于针对不同内容的签名、来自不同密钥的签名、在与作用域中不同的 `Signature.Digest` 下做出的签名，或损坏到无法解码的签名，结果为 `false`。
++       值用它的 `Encodable in Data` 编码，与 `PrivateKey#sign` 编码它的方式相同。
++   entry #pem   作为 `PUBLIC KEY` PEM 块的密钥
++   entry #raw   原始密钥，即位串的内容；若字节不是 `SubjectPublicKeyInfo` 则为 `Unset`
++       X25519 或 Ed25519 为 32 字节，EC 密钥为未压缩的点；它是 `.raw` 的逆运算。
+
+@ 0 9 0 1164862db13996a41d5cc1d8e638ed2a
++       两个同名的扩展方法。
++       在 `Data` 上，`data.decrypt[T]` 解密整个值（模式使用 IV 时读取开头的 IV），并把明文解码为任何 `Decodable in Data` 的类型（如 `decrypt.as[Text]`，需要作用域中有 `Text` 解码器），适用于任何 `Encryption` 密码算法。
++       在 `(Stream[Data] over Credit)^` 上，它是对“IV 后跟密文”这一分帧的惰性解密，只适用于 `BlockCipher`，明文一旦可用就产出；它需要一个 `Buffering`。
++       每个都从外围的 `uncloak` 获取 `Decryptor[cipher]`，还需要该密码算法的 given，以及针对其 `Weakness` 和 `Authentication` 的 `Permit.Processing`，因此读取旧数据只需要针对算法的 `cryptoPermits.permitLegacyCrypto` 和针对模式的未认证许可。
+
+@ 0 18 0 017c7b89c6aeb33c1f757d1844ef8a5c
++     entry .communicable   把每个原因呈现为一条消息
++     entry .Reason   `UnknownAlgorithm(digest)`、`BadPublicKey`、`BadSerialNumber` 或 `BadValidity`，编号为 1 到 4
++     entry #reason   失败的 `Certificate.Error.Reason`
++   entry #asn1   作为 `Asn1` 值的证书：`Sequence(List(tbsCertificate, algorithm, BitString(signature, 0)))`
++       每个字段都可以通过匹配这一结构取得；第一个元素是签名所覆盖的 `TBSCertificate`，它重新编码后恰好是被签名的字节。
++   entry #pem   以 PEM 铠装、标注为 `CERTIFICATE` 的证书
++       `Pem(Pem.Label.Certificate, asn1.in[Der])`；`pem.serialize` 就是服务器配置中或 `cat` 一个 `.crt` 文件时显示的文本。
++   entry #verify   签名是否由某个公钥对应的私钥部分对此证书作出
++       `certificate.verify(issuer)` 重新编码 `TBSCertificate`，并用密码算法的 `verify` 以 `issuer` 检查签名位串；对于自签名证书，颁发者就是它自己的密钥。
++       它需要 `cipher & Signing` 的 given 和一个 `Permit.Processing[Weakness[cipher]]`。
++       对于需要摘要的方案（RSA、ECDSA），所用的摘要是作用域中的 `Signature.Digest`，而不是证书的算法标识符所指明的那个，因此两者必须一致；ML-DSA 和 Ed25519 没有需要一致的摘要。
++       不是已签名证书所具有的三元素结构的证书、被篡改的证书，或由另一个密钥签名的证书，结果都为 `false`。

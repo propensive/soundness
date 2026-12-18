@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 002754d532ea4ac1131e143ac7187346
++ Himpunan node bersifat terbuka. `Artifact`, `Toolchain.Tool`, dan `Toolchain.Edge` adalah tipe publik biasa,
++ sehingga sisi yang didaftarkan untuk format yang belum pernah dikenal pustaka-pustaka ini
++ memperluas graf. Sebuah format dapat dideklarasikan sebagai data, melalui jenis dan namanya,
++ dan dengan cara itulah registri yang dibaca pada waktu eksekusi mendeklarasikannya:

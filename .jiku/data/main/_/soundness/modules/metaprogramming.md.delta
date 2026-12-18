@@ -1,15 +1,7 @@
 jiku 2 release
 
-@ 0 1 0 0e5bafae434a2ec8012bbefcf29a421c
-+ def billed(player: Term of (? <: Matchable)): Macro[String] = '{Universal.toString($player)}
-
-@ 0 1 0 1d0e77534035c369076294c8a19ef4d6
-+ `uninlined` is applied to a term before it is matched. The import acknowledges that counting the
-+ arguments walks a `List`:
-
-@ 5 0 0 08c4a86f242ba6d91681b604ed12e673
+@ 5 0 0 1139c9038001bb9d1f3734da5f9ddc15
 + import dysasymptotics.linearSize
 +
 
-@ 0 1 0 108e22cfa9a3d5280939f349a4540009
-+     case Term.Apply(Term.Select(_, name), arguments*) => t"$name of ${arguments.size}"
+@ 0 2 0 1b62d0f222b9f66818e31bb88a01c8cb

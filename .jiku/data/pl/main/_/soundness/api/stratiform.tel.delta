@@ -183,10 +183,10 @@ jiku 2 language
 +       interpretera, pragmą, znakami końca wiersza i kontynuacją. Pod
 +       `parsing.trackPositions` wczytany dokument zachowuje swój indeks pozycji.
 
-@ 0 1 0 04c6c7d5853dbaba070926f2daf9ae0c
+@ 2 1 0 1c6986e3e95caaae0c6778103dadc590
 +   entry .Reader   ograniczone obrzeże parsera TEL przekazywane instancji `Tel.Parsable`
 
-@ 0 9 0 1d5ba987f13efebc17cc33c0d4370825
+@ 4 9 0 0bfb1c8b029a440908c0f8921dff6ec3
 +         Instancja `Tel.Parsable` pobiera złożone wpisy bezpośrednio z danych wejściowych, bez
 +         pośredniego drzewa dokumentu, przez `Tel.Reader`. Wpis to wiersz ze słowem kluczowym
 +         wraz z jego poddrzewem: `#keyword(indent)` przechodzi do następnego wpisu na danym
@@ -199,7 +199,7 @@ jiku 2 language
 +         odczytu, a `#fault` i `#absentFault` w ten sam sposób odrzucają zawartość poprawnie
 +         zbudowanego wpisu.
 
-@ 0 51 0 1eff3824b3ff230903682422c00b70b2
+@ 14 51 0 07d5193b0a7e99191db92c93a346a1ab
 +         Jest to zdolność na wyłączność, ze stanem, podobnie jak parser, który opakowuje: należy
 +         do jednego wywołania `parse` na czas tego wywołania i nic z niej nie może zostać
 +         zachowane później. Tworzy ją wyłącznie ścieżka odczytu biblioteki. Metody spakowanych
@@ -277,12 +277,12 @@ jiku 2 language
 
 % 0 1 0 16752046cd6f9b15143fdc8405f0bcdd
 
-@ 0 1 0 0c99a83604d70a3e04da14b7c3a1975d
+@ 2 1 0 0b628dac815e1dc30bb323ef8ac35a4d
 +   entry .Schematic   doprecyzowanie `Schematic` dla TEL: schemat typu z polaryzacją na poziomie pól i definicjami
 
-% 1 1 0 19a6396ba4717ba8103bc49487cc92c7
+% 3 1 0 0910c443b7db374718acad634eaf7baf
 
-@ 0 11 0 04079b00e04b8f1314130969c5c14c72
+@ 4 11 0 0885fb6f5b1b4b1c07380e52ac31bd8f
 +         `Schematic over Tels.Type` mówi, jak reprezentowany jest schemat typu; `Tels.Schematic`
 +         dodaje to, co TEL zapisuje na polu, a nie na typie – `#polarity` i `#repeatable`, tak
 +         aby pole `Optional` było `Loose`, a pole `List` powtarzalne – oraz to, co typ wnosi do
@@ -295,24 +295,24 @@ jiku 2 language
 +         ręcznie, `() => Tels.Scalar(Array(t"identifier"))`, aby ograniczyć sposób swojej
 +         derywacji.
 
-@ 0 5 0 16285687c939232a1a16c22f1689f517
+@ 16 5 0 052265834b4fa7980a7d168b060f5d8a
 +         Definicje są nazywane przez `.Naming` z obiektu towarzyszącego, kluczowane
 +         `.Identity` typu, a nie jego nazwą: typ zachowuje swoją prostą nazwę, chyba że dzieli
 +         ją inny typ osiągalny z korzenia; wtedy każdy z grupy jest kwalifikowany swoimi typami
 +         otaczającymi do najmniejszej głębokości, która je rozróżnia, więc nazwa zależy tylko od
 +         tego, do których typów schemat dociera, a nigdy od kolejności, w jakiej do nich dociera.
 
-% 0 1 0 003a0b4eefe359ac05a7b900c316ccae
+% 21 1 0 07717945724dfcc80c006c65bdec0f71
 
-@ 0 4 0 1fbc09165c2e9bf40060b47c4df88b4c
+@ 22 4 0 1e7df586ccd023fd0b4cf3998798c3fa
 +     entry .Definitions   definicje rekordów i selectów, które wnosi typ
 +       entry #records   definicje rekordów, najpierw własna definicja produktu
 +       entry #selects   definicje selectów, najpierw własna definicja sumy
 +     entry .Identity   tożsamość derywowanej definicji: prosta nazwa typu i nazwy go otaczające
 
-% 1 1 0 0ee16c18cbe9c0c60bb045222eaaf046
+% 26 1 0 1e2a83b7ed3a07f11a7f2f57a6965b36
 
-@ 0 11 0 16e3c735fa734c2803485e5aa943c89d
+@ 27 11 0 09c0b1e4d492715302e558ec71120494
 +           `enclosing` wymienia pakiety, obiekty i klasy wokół typu, od najbliższego, z usuniętymi
 +           przyrostkami `$` generowanymi przez kompilator. Kluczowanie typem zamiast nazwą
 +           pozwala odróżnić `Phrase.Code` od `Element.Code`, a jednocześnie rozpoznać jeden typ
@@ -325,9 +325,9 @@ jiku 2 language
 +           `PkgPhraseCode` na głębokości 3. Zasięg anonimowy nie wnosi niczego.
 +     entry .Naming   sposób nazywania definicji schematu, przy danej każdej tożsamości, do której dociera
 
-% 1 1 0 13034f4b918646101ee9234320e044ac
+% 38 1 0 0e37f3069b4dd24606e5cfba359d3025
 
-@ 0 41 0 113c8b484508433b00edd3122e4e69ae
+@ 39 41 0 12dc9f6e4626f0a0022b87bb70d08d69
 +           Budowany przez `Naming(identities)`: typy, których proste nazwy kolidują, są
 +           grupowane, a każda grupa jest kwalifikowana (`Identity#qualified`) na coraz większej
 +           głębokości, aż nazwy się rozróżnią lub przestaną się zmieniać. Nazwy, które mimo to się
@@ -373,14 +373,14 @@ jiku 2 language
 +         te przypadki.
 +     entry #rootLayers   te same warstwy w postaci wnoszonej przez dokument główny: jego własne pola w nakładce
 
-@ 0 1 0 09e1c168599a695c0b7c4c1f32220139
+@ 81 1 0 1a0830c0aa1a498b181b413a01d6531b
 +   entry .Derivation   `Derivable` stojący za `Tels.schematic`: produkty na rekordy, sumy na selecty
 
-% 1 1 0 040c4357da7b2bda1734f4dbaeb09804
+% 82 1 0 150ba0225c14628202308b0f69305d9a
 
-% 2 1 0 003f2c77ca78957e134f75b4aaae7daf
+% 83 1 0 09602f45b5bb780e19671ed3ca641475
 
-@ 0 10 0 1916a67ed183d4ce0a7fac4a8c2d6a19
+@ 84 10 0 1f14ab293128210915dba9c1d635ae46
 +         Nie do bezpośredniego użytku: miejsce derywacji, do którego deleguje `Tels.schematic`.
 +         `conjunction` derywuje produkt jako `Tels.Schematic`, którego `schema()` to struktura
 +         jego pól spoza warstw, którego `fieldType` to odwołanie do jego rekordu i którego pola z

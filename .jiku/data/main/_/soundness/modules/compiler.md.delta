@@ -1,7 +1,3 @@
 jiku 2 release
 
-@ 0 4 0 0795099dff2520ad0827d8e596951077
-+ The set of nodes is open. `Artifact`, `Toolchain.Tool` and `Toolchain.Edge` are ordinary public
-+ types, so an edge registered for a format which these libraries have never heard of extends the
-+ graph. A format can be declared as data, by its kind and name, which is how a registry read at
-+ runtime declares one:
+% 0 4 0 002754d532ea4ac1131e143ac7187346

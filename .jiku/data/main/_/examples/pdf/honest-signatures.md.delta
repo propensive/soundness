@@ -1,7 +1,5 @@
 jiku 2 release
 
-@ 1 1 0 018f24051a50bee6195cda07bcf4ffae
-+           doc.setRotation(doc.page(Prim), Pdf.Page.Rotation.Quarter)
+% 1 1 0 19c122294248740d0022c93322cc79fb
 
-@ 1 1 0 197f7b9ed0c0567003199c95d4efd6d0
-+           doc.setRotation(doc.page(Prim), Pdf.Page.Rotation.Quarter)
+% 1 1 0 11b179c2f8b80b9809df8bc13ac7511c

@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 3 0 1de0abbd3492ba100c5362bbc7ca9d47
++ Backend musi być znany tam, gdzie napisano jego pętlę, ponieważ to on decyduje o kodzie, który jest
++ generowany. Metoda, która przyjmuje `Simd.Backend` jako parametr `using`, nie może przekazać tego wyboru
++ dalej pętli w swoim ciele.
+
+@ 0 9 0 1d5c6a3195192ba514d6234e1e1778c9
++ Są dwie pętle, które `adaptiveSimd` zwykle wykonuje jako zwykłą pętlę. Jedną jest `sweep`
++ przefiltrowanego pasa. Zebranie zachowanych elementów rejestru to pojedyncza
++ instrukcja na niektórych procesorach, a na innych jej powolna imitacja, i zwykła pętla
++ jest szybsza od imitacji.
++ Tam, gdzie rejestr ma 128 bitów szerokości, zachowane elementy można zamiast tego
++ przesunąć permutacją wyszukaną dla wzorca zachowanych, i `adaptiveSimd` robi tak dla
++ `sweep` elementów 8- lub 16-bitowych, gdzie jest to szybsze od zwykłej pętli.
++ Drugą jest pętla, która utrzymuje sumę bieżącą: każda suma
++ zależy od poprzedniej, więc utworzenie całego ich rejestru wymaga kilku instrukcji, a
++ branie po jednym elemencie jest szybsze. `jdkIncubatorVector` mimo to używa Vector API w obu
++ przypadkach.

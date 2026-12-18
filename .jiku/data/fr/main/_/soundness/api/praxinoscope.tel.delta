@@ -1,6 +1,6 @@
 jiku 2 language
 
-@ 0 1 0 1bb6f64342304c5817066d86a709df98
+@ 1 1 0 1399ee6906248ba90b4135b3512fb3d2
 +   entry .quotable   `Motif is Quotable` : un appel à `Motif.staged(pattern, captures, program)`, mis en cache par motif
 
 @ 0 1 0 05508330437cf8b71ad04456e445ab86

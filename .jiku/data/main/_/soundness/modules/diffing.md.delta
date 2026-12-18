@@ -1,20 +1,11 @@
 jiku 2 release
 
-@ 0 2 0 03b78da862ba4d6b05853f94ecfac101
-+ val original = Sequence(t"Macbeth", t"Duncan", t"Banquo")
-+ val revised = Sequence(t"Macbeth", t"Malcolm", t"Macduff", t"Banquo")
-
-@ 0 3 0 12e79c308f26fd521fa2968a51ebcc1f
-+ val changes = diff(original, revised)
-
-@ 0 1 0 0f9d6da536f19aac0f971f6c37f6e7f5
-+ the patch which went forward becomes the patch which goes back. Applied to the target, it
-+ gives the original:
-
-@ 2 0 0 093fdfcd288741be02d3ca3e05a51f47
+@ 2 0 0 0e7fc571765b8fb30e8219e94efd3e93
 + ```scala fuel
 + run
 + ##
 + changes.flip.patch(revised).each(Out.println(_))
 + ```
 +
+
+@ 0 6 0 0c89dfc4cbcb794d05a1d5f13732aa25

@@ -1,52 +1,9 @@
 jiku 2 release
 
-@ 0 1 0 109a262f8d8db24d1970194c29c89326
-+         is position zero. Marks compare by offset.
-
-@ 0 1 0 1cbbce4faa7383b401127bdeeef0ebb0
-+     entry .unsafeAt   a mark at an absolute stream offset, which no `mark` call gave
-+         Takes `using Unsafe`: a position computed from a mark is within the held region only
-+         on its caller's word.
-
-@ 0 2 0 154c918dc7ddfdbc01cb30493b148135
-+       the marked region. One instance serves every hold, and it is not public.
-+   entry .unsafeHeld   the `Cursor.Held` token without a hold, for a parser which keeps its own hold open
-+       Takes `using Unsafe`. A parser which opens one hold and marks, cues and grabs from its
-+       own methods cannot pass the token to each as a parameter; whoever calls this vouches
-+       that a hold is open on the cursor the token is used with.
-
-@ 0 3 0 1f81cf343964c5db0ec6295dfd2a0cf1
-+       Needs a `Cursor.Held`, which only `#hold` and `.lookahead` provide. The mark is branded
-+       with that token, as a `Cursor.Mark in held.type`, and `#cue`, `#grab`, `#slice`,
-+       `#clone` and `#offset` take only a mark of the hold they are given: a mark kept from
-+       one hold is a type error in another. When lineation is active the line and column are
-+       recorded beside the mark, in unboxed parallel arrays, so `#cue` can restore them.
-
-@ 0 1 0 1d36d5a7424e88651f7b2f489289b32e
-+   entry #offset   the line and column recorded when a mark was taken, read inside a hold
-
-@ 0 2 0 07c1b378520e0dbb011e63486808c189
-+       The mark must be one of the current hold, which its type says, since only a held
-+       region is guaranteed to still be buffered. A method which is passed a mark takes the
-+       token before it: `def rewind(using held: Cursor.Held)(mark: Cursor.Mark in held.type)`.
-
-@ 0 1 0 124f44b3b280b7a50204685de503c26f
-+       the call. Needs a `Cursor.Held`, as `#grab` does.
-
 @ 1 0 0 093b00637ac46fa31b7bcb240c5584d3
 +       Needs a `Cursor.Held`, as `#grab` does.
 
-@ 0 2 0 19d8370bb41202c80c40a112ffa9d409
-+       byte/char confusion cannot happen silently; it is a subtype of `Int`, so comparison
-+       with a `Byte` or a `Char` is the integers' own, and compiles to a single `int == int`.
-
-@ 0 1 0 0bd8155810b605c71b5eeaf069865ba4
-+       the path type, `Result` the concrete `Parse.Format.Position`. The uniform `locate` and
-
-@ 0 1 0 1f30b1b3c1235bc00f3390a6cf1642e4
-+   entry #Result   the position type the format resolves to, a `Parse.Format.Position`
-
-@ 0 21 0 16a1c98f124b2061084ab25945f3d744
+@ 0 1 0 165b8c1120e025cc11a4709862b033e9
 
 @ 2 0 0 0f67618a6edca4c518cf33b289a6eb21
 +   entry .Format   a parsed format's name and the position and issue types its parse errors carry
@@ -71,13 +28,7 @@ jiku 2 release
 +     entry #Issue   the format's issue type
 +
 
-@ 0 1 0 0d145d5173a1e6621c31f2b7096ceb6c
-+       Named for the state of the data rather than for a raiser: a `Stream.Source`'s pull and
-
-@ 0 1 0 04d8025692ab79b8088a4164fd880116
-+       `Stream` and `Stream.Source`. turbulence re-exports it, so `Truncation` resolves through
-
-@ 0 22 0 105250a98dbb82f0190ca4ace048fd9c
+@ 0 21 0 0c510012b785007f17da4aa6f6f548df
 
 @ 2 0 0 0ea7ac9ad9ff2edf0b9c67fee2385c07
 +   entry .Source   a re-materializable source of streams: each pull mints a fresh, exclusive endpoint over the same content
@@ -103,4 +54,4 @@ jiku 2 release
 +     entry #apply   a fresh stream over the content, raising `Truncation.Error` if it is cut short
 +
 
-@ 0 5 0 1c4433a188aa503f05935421f62e329d
+@ 0 22 0 020fde6ec2adc23816ef06a56a5644b1

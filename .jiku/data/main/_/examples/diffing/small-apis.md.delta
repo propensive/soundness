@@ -1,4 +1,3 @@
 jiku 2 release
 
-@ 0 1 0 1693b3d13aa05feb0c4b34886f5d0cff
-+       case class Role(name: Text, lines: Int) derives Discernible
+% 0 1 0 109feca8f72b6dcc02e4bed113ee1931

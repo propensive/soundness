@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 5 0 1594c7ec360443fe1d66f6f29662e537
++ Ein *temporäres* Verzeichnis wird von seinem Geltungsbereich angelegt und entfernt, ob der
++ Geltungsbereich erfolgreich ist oder fehlschlägt. Eine temporäre *Datei* ebenso, für einen
++ Wegwerfindex oder eine Test-Fixture. Ihr Handle kennt außerdem ihren `path`, für alles, dem
++ mitgeteilt werden muss, wo die Datei ist. Das Handle kann den Geltungsbereich nicht verlassen,
++ aber der Pfad ist ein Wert und kann es. Sobald der Geltungsbereich geendet hat, benennt er eine
++ Datei, die gelöscht wurde:
+
+@ 0 7 0 1e1eee3b2526d7d80f137e18e1a65ee7
++ `hold` bildet eine ganze Datei ab, um sie dort zu ändern, wo sie liegt, und leiht ein
++ `Holding`: ein `Offheap`, in das ebenso gespeichert wie aus ihm geladen wird. `set8`, `set16`,
++ `set32` und `set64` speichern eine Ganzzahl an einem Offset, `write` speichert `Data`, `zero`
++ löscht einen Bereich und `move` kopiert einen innerhalb der Datei, und `expand` macht das
++ Holding länger und mit ihm die Datei. Eine Datei, die nicht vorhanden ist, wird angelegt, in
++ der Größe, die `hold` übergeben wird. Für die Dauer des Blocks wird eine exklusive Sperre auf
++ der Datei gehalten, sodass ein zweites `hold` derselben Datei, in diesem Programm oder einem
++ anderen, mit `Busy` abgelehnt wird:

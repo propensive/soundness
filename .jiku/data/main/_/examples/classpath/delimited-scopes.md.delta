@@ -1,8 +1,5 @@
 jiku 2 release
 
-@ 5 1 0 1b910865469575d3182ccce473f684b0
-+       val inside = loader.use(Universal.eq(Classloader.threadContext.java, loader.java))
+% 5 1 0 054b5f2b220e484f1bf09ad8a37c7f5f
 
-@ 0 2 0 0f4af6a571fb62020d6c7ce8f5fd2bae
-+       val inside = loader.use(Universal.eq(Classloader.threadContext.java, loader.java))
-+       val outside = Universal.eq(Classloader.threadContext.java, loader.java)
+% 0 2 0 1ed975b6c13fe93e11328a68d5441617

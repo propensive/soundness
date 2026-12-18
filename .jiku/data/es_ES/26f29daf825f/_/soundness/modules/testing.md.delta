@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 8 0 0cd5556c4b882e940013b2284e0b6032
++ Funciona mediante un plugin del compilador, y saber más o menos cómo resulta útil cuando se
++ comporta mal. El plugin se ejecuta después del análisis sintáctico, pero antes de la
++ comprobación de tipos. Cuando encuentra un bloque `demilitarize` en el código sin tipar,
++ inicia una compilación *separada* del mismo fichero, con el mismo classpath, pero sin el
++ plugin, y espera que falle. Se capturan los errores que caen dentro del bloque. En la
++ compilación principal, se sustituyen por código que construye los valores `Subcompiler.Diagnostic`
++ correspondientes. La comprobación de tipos ve entonces solo esas construcciones, y nunca el
++ código erróneo, así que la compilación tiene éxito, siempre que no haya nada incorrecto fuera
++ de un bloque `demilitarize`.

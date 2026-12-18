@@ -113,12 +113,12 @@ jiku 2 language
 
 % 1 1 0 07b141e18f87de37109719681db02091
 
-@ 0 1 0 07d2344e884b88480abe1c267e14ecde
+@ 2 1 0 0d5416b6513342db13999c4c51308a2a
 +   entry .Manual   os metadados estáticos de que uma manpage precisa além do que a árvore `Help` descobre
 
-% 1 1 0 017aaa65f3c9c36c1eaffdd5ef632133
+% 3 1 0 106f22ffcac1f43a1648cc9e65057901
 
-@ 0 6 0 19d65118ebc5bb6e0af01d3f3727ae87
+@ 4 6 0 1608fd9638df614b0c8a9bcd326df837
 +         Declarado uma vez, como um `given Manpages.Manual` ou passado para `roff`; todos os campos são
 +         opcionais, então uma aplicação sem ele ainda renderiza uma página completa, ainda que
 +         espartana. As descrições por comando e por flag não pertencem a ele — ficam nas
@@ -127,35 +127,35 @@ jiku 2 language
 +         um exemplo de invocação, os autores, os arquivos, os bugs, e a seção, a versão e a data da
 +         página.
 
-% 0 2 0 11621829530a7bef0191b6af5796467c
+% 11 2 0 0eb3beafac88215817f89174e4b4db86
 
-% 0 1 0 06151668a1ab7946050303f42e13eea6
+% 14 1 0 15894795e94e593e0949224fd8ec215d
 
-% 0 1 0 070713c8209e263b0e1d8413dfce04d2
+% 15 1 0 03912ac425565eb71ee6e2ab7f9ce028
 
-% 0 1 0 1dab261536474586095ee8d43eed07da
+% 16 1 0 11ae3f259ccbfcbc0b974f3312d38daf
 
-% 0 1 0 0a1ef452f383d1da1e606ab553df07cf
+% 17 1 0 077914f3be36e024150ffa0a435d27e6
 
-% 0 1 0 1cfdc36875e16d3d1d19df2acd95ca14
+% 18 1 0 1fc24d66b917e9e51e5aa139cfce9d82
 
-% 1 1 0 020d5843497ae34f11de9d52d110415b
+% 19 1 0 0899463725c734280450d93f6d40e7b3
 
-@ 0 3 0 0c23b934f467c61b117a5eef81241261
+@ 21 3 0 1c90200bc1fd2a7f1bf17ac73dd5374b
 +         Um status declarado em `exitStatuses` e um descoberto a partir de um bloco `execute` podem
 +         compartilhar um código; vence a descrição escrita à mão. Uma variável descrita aqui e uma
 +         descoberta são mescladas pelo nome.
 
-% 0 1 0 1e9375ae0c2ad7ea1ff44175bcce029c
+% 24 1 0 162b72ec0ccc443c06e7e14a2a899869
 
-% 0 1 0 0bd5d81e21a014a508d37c838970fb6c
+% 25 1 0 09c1119926054a371ef149a68b1dfa43
 
-@ 0 1 0 045885bc26bfebfc11ece869c6549400
+@ 26 1 0 08e46d8855dbb4bc1d43606f538f89b5
 +     entry .Section   a seção do manual à qual a página pertence: comandos de usuário, chamadas de sistema, …
 
-% 1 1 0 182749bcc08926b20e1864d4ab0a098b
+% 27 1 0 017bdfdc2f4f36370a45426b7bce9db4
 
-@ 0 32 0 19b5d0310bb9d0c616657fc4902da76c
+@ 28 32 0 01900c3d32f243480631b463c2e3a180
 +           Um enum das oito seções padrão, de `UserCommands` a `SystemAdministration`, cada uma
 +           conhecendo seu `#number` (de 1 a 8) e seu `#title`.
 +       entry #number   o número da seção, a partir de 1 para `UserCommands`

@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 2 0 0bef017c8db5ab0b0c0d96c00906af19
++     detail
++         Le message seul lorsque l'erreur n'a pas de numéro. C'est ce que signale `Tactic.Halt`
++         lorsqu'une erreur devient une erreur de compilation.
+
+@ 0 2 0 1eeaa7f8b159517c10d45aeb22289d6c
++         `Tactic.Halt`, de `contingency`, transforme une `Error` levée en un `halt` de son message
++         `labelled` ; un analyseur qui lève à l'exécution signale donc la même erreur à la
++         compilation.

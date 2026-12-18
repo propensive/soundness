@@ -1,0 +1,144 @@
+jiku 2 language
+
+% 0 1 0 1b58446e4d72d6460c381f14befb38ed
+
+% 0 1 0 16cefce456372ccb00be1950ef286f24
+
+@ 0 48 0 1e30e3227a805bae199ce5bf4860329a
++   entry .apply   der Term für einen Wert, der bekannt ist, wenn das Makro läuft: `Term(42)`
++       Der Typ des Werts muss `Quotable` sein. Der statische Typ des Terms kann jeder Obertyp
++       des Typs des Werts sein, sodass er den Typ annimmt, den der Kontext erwartet.
++   entry .termIsExpr   die Umwandlung eines `Term of topic`, oder eines durch `topic` beschränkten, in ein `Expr[topic]`
++       Sie ist der Grund, warum ein Term ohne geschriebene Umwandlung in ein Quote eingespleißt wird.
++   entry .exprIsTerm   die Umwandlung eines `Expr[topic]` in einen `Term of topic`
++       Sie ist der Grund, warum ein Quote überall stehen kann, wo ein `Term` erwartet wird.
++   entry .summon   die gegebene Instanz eines Typs im Geltungsbereich, in dem das Makro expandiert wird, oder `Unset`
++       `Term.summon[topic]` liefert ein `Optional[Term of (? <: topic)]`: Was gefunden wird, ist
++       eine Instanz des Typs, deren eigener Typ oft enger ist. `Term.summon(tpe, ignoring*)`
++       nimmt den Typ als Wert und liefert ein `Optional[Term]`, aus einer Suche, die die
++       gegebenen Definitionen übergeht, die sie ignorieren soll.
++   entry .summonAll   jede gegebene Instanz eines Typs im Geltungsbereich, in der Reihenfolge, in der der Compiler sie bevorzugt
++       Jede Suche ignoriert die bereits gefundenen Instanzen. Zwei, die untereinander mehrdeutig
++       sind, werden beide gefunden. Daraus ist `every` gemacht.
++   entry .search   die gegebene Instanz eines als Wert gehaltenen Typs oder ein `Term.Failure`, wo es keine gibt
++       Wie `.summon(tpe, ignoring*)`, doch eine Suche, die scheitert, hinterlässt, was der
++       Compiler zusammengesetzt hatte, als er aufgab, ein `Term.Failure`, dessen `explanation`
++       die Darstellung des Compilers vom Scheitern ist.
++   entry .unavailable   die Darstellung des Compilers, warum eine Suche keine gegebene Instanz findet, oder `Unset`, wo sie eine findet
++   entry .assuming   die gegebene Instanz, die eine Suche fände, wenn Instanzen einiger anderer Typen im Geltungsbereich wären
++       `Term.assuming(givens*)(tpe)` hat kein Gegenstück in der Standard-API. Der gefundene Term
++       kann sich auf die angenommenen Instanzen beziehen und lässt sich dann nur untersuchen,
++       nicht einspleißen.
++   entry .list   der Term für eine `List` von Termen
++       `Term.list[element](terms)` nimmt eine `List[Term of (? <: element)]` und ist ein `Term of
++       List[element]`. Der Elementtyp wird aus einer Liste beschränkter Terme nicht inferiert,
++       daher wird er geschrieben.
++   entry .array   der Term für ein eingefrorenes Array von Termen
++       `Term.array[element](terms*)` nimmt die Terme einzeln oder eine Liste oder ein Array davon
++       mit `*` und ist ein `Term of (Array[element]^{})`. Der `ClassTag` der Elemente wird dort
++       gesucht, wo das Makro expandiert wird, und die Expansion scheitert, wenn es keinen gibt.
++   entry .variadic   eine Liste von Termen als wiederholtes Argument
++       `Term.variadic[element](terms)` ist ein `Term of scala.Seq[element]`, eingespleißt als
++       `${…}*`. Eine zweite Form, `Term.variadic(element, terms)`, nimmt den Elementtyp als
++       `Type`, für einen Parameter einer Methode, die das Makro nachgeschlagen hat.
++   entry .tuple   der Term für ein Tupel von Termen, in Reihenfolge, gleich welchen Typ jeder hat
++   entry .lambda   der Term für eine Funktion mit einem oder zwei Parametern, jeder ein Name und ein Typ
++       Der Rumpf wird aus den Termen gebildet, die sich auf die Parameter beziehen. `Term.Lambda`
++       erzeugt eine Funktion mit beliebig vielen Parametern.
++   entry .classOf   die Klasse der Werte eines Typs, wie `classOf` sie liefert
++   entry .construct   der Term, der aus den Argumenten ihres Konstruktors eine neue Instanz einer Klasse erzeugt
++       `Term.construct(tpe, arguments*)` verwendet den primären Konstruktor;
++       `Term.construct(tpe, constructor, arguments*)` verwendet einen der `constructors` der
++       Klasse, wie es eine Java-Klasse verlangt.
++   entry .expr   ein `Term of topic` als `Expr[topic]`
++   entry .value   der Wert eines Terms, der eine Konstante ist, oder `Unset`
++       Der Typ des Terms muss `Spliceable` sein. Ein Makro, das den Wert braucht,
++       sagt, was falsch ist, wo es keinen gibt: `count.value.or(halt(m"the count must be a
+
+@ 0 18 0 143f540f3af94e33101fa7a3ca5d8697
++   entry .narrow   derselbe Term mit einem statischen Typ, den er nachweislich hat: `term.narrow[Int]`
++       Ein Term, der den Typ nicht hat, ist ein Fehler im Makro, gemeldet dort, wo es expandiert
++       wird. So wird ein Term, den ein Makro erzeugt hat, etwa ein `Term.Block`, zu einem
++       `Term of Int`, den es zurückgeben kann.
++   entry .tpe   der Typ eines Terms, als `Type`
++   entry .show   der Term als Quelltext
++   entry .symbol   die Definition, auf die sich ein Term bezieht, falls er sich auf eine bezieht
++   entry .position   wo der Term geschrieben wurde, als `Position`
++   entry .underlying   der Term, für den ein Argument steht, mit jedem lokalen Namen ersetzt durch das, als was er definiert ist
++   entry .uninlined   der Term unter den `Inlined`-Hüllen, in denen das Argument einer Inline-Methode ankommt
++       Was über den statischen Typ des Terms bekannt ist, bleibt erhalten; seine Form nicht.
++   entry .select   der Term, der ein Member dieses Terms auswählt, über sein Symbol oder seinen Namen
++       Über den Namen muss der Typ des Terms genau ein Member dieses Namens haben; eine von
++       mehreren Überladungen wird über ihr Symbol ausgewählt oder mit `.call` aus ihren
++       Argumenten aufgelöst.
++   entry .call   die Anwendung eines Members eines gegebenen Namens, wobei die Überladung aus den Argumenten aufgelöst wird
++   entry .betaReduce   derselbe Term, wobei ein Funktionsliteral, das an Ort und Stelle angewendet wird, durch seinen Rumpf ersetzt ist
++   entry .parts   die literalen Teile eines interpolierten Strings, jeder ein `Term.Literal of String` mit eigener Position
++   entry .Variadic   gleicht ein ausgeschriebenes wiederholtes Argument ab und liefert seine Terme als `List`
+
+@ 0 4 0 03d3918ac0a1b11c116b28c8745da167
++         Das Gegenstück zu `Term.variadic`: `case Term.Variadic(elements) =>` gleicht einen `Term
++         of scala.Seq[element]` ab, der als literale Argumente geschrieben ist.
++     entry .unapply   die Terme eines wiederholten Arguments, falls sie einzeln ausgeschrieben wurden
++   entry .Apply   die Form eines Terms, der eine Funktion auf eine Klausel von Argumenten anwendet
+
+@ 0 16 0 0873f11c9169fd45039b2ecb174b4f43
++         `Term.Case(pattern, guard, body)` oder `Term.Case(pattern, body)`, um einen ohne
++         Wächter zu erzeugen. Er ist ein `Tree`, selbst aber kein Term.
++     entry .pattern   das `Pattern`, gegen das der Wert abgeglichen wird
++     entry .guard   die Bedingung nach `if`, falls es eine gibt
++     entry .body   der Term, der der Wert des Falls ist
++   entry #If   die Form einer Bedingung: `Term.If(condition, affirmative, negative)`
++   entry #While   die Form einer Schleife: `Term.While(condition, body)`
++   entry #Assign   die Form eines Terms, der einer `var` einen neuen Wert gibt: `Term.Assign(target, value)`
++   entry #This   die Form eines Terms, der `this` ist, der Klasse, die er nennt
++   entry #New   die Form eines Terms, der `new` eines Typs ist, bevor sein Konstruktor angewendet wird
++       Wird nur abgeglichen: Eine neue Instanz wird mit `Term.construct` erzeugt.
++   entry #Repeated   die Elemente eines wiederholten Arguments, ausgeschrieben
++       Findet sich unter einem `Term.Typed`. `Term.Variadic` gleicht die beiden zusammen ab, und
++       `Term.variadic` erzeugt sie.
++   entry #Closure   die Form eines Terms, der aus einer Methode einen Funktionswert macht
++   entry #Lambda   die Form eines Funktionsliterals: `Term.Lambda(parameters, body)`
+
+@ 0 1 0 1f392ec80653a4c70d42d6aa5ac6995b
++ entry .Quotable   ein Typ, dessen Werte ein Makro als Terme ausschreiben kann: `value is Quotable`
+
+% 1 1 0 03271ca9d923341a05723e214082a9b4
+
+@ 0 7 0 1144ee5d78b77bcd0748ff6fc3adc03f
++       `Term(value)` verlangt ihn. Es gibt Instanzen für die primitiven Typen, `String`
++       und `Text`, `StringContext`, `BigInt`, `BigDecimal`, eine `Class`, eine `Option`, ein Paar und die
++       Collections `List`, `Sequence`, `Chain`, `Set`, `Map` und `Ledger` sowie ein eingefrorenes `Array`, deren
++       Elemente jeweils `Quotable` sein müssen. Eine Collection wird als ihr eigenes Literal ausgeschrieben,
++       `List(1, 2, 3)`; ein `Set`, eine `Map` oder ein `Ledger` braucht außerdem eine `Discernible`-Instanz für
++       seine Elemente oder Schlüssel im Geltungsbereich, in dem das Makro expandiert wird. Auch `List` und `Seq`
++       der Standardbibliothek haben Instanzen, für ein Makro, dessen generierter Code noch mit ihnen arbeitet.
+
+@ 0 6 0 14df4aca2ea067a00ea0689c7df71094
++       Eine Case-Klasse, eine Aufzählung oder ein versiegelter Typ wird als `derives Quotable` deklariert,
++       wo `gigantism.derived` importiert ist, und wird als sein auf den Term jedes Felds angewendeter
++       Konstruktor ausgeschrieben oder als Verweis auf ein Objekt. Der Typ jedes Felds muss eine eigene
++       Instanz haben. Für eine Klasse, die einen Typ nimmt, wird die Instanz stattdessen ausgeschrieben:
++       `given [content: {Lucid, Quotable}] => Brace[content] is Quotable = Quotable.derived`.
++   entry #quote   der Term, der ein Wert ist, dort, wo das Makro expandiert wird
+
+@ 0 1 0 07fdd2232d0c2bc907a29da9227219e8
++ entry .Spliceable   ein Typ, dessen Terme ein Makro als Werte lesen kann: `value is Spliceable`
+
+% 1 1 0 1b2f249a7435af4a159dde90bcb21bec
+
+@ 0 7 0 1ecaea149b9f69a21582c2b15522fa90
++       `term.value` verlangt ihn und ist `Unset` für einen Term, der keine Konstante ist
++       und nicht nur aus Konstanten gebaut ist. Es gibt Instanzen für die primitiven Typen, `String`
++       und `Text`, `StringContext`, eine `Option`, ein Paar und die Collections `List`, `Sequence`,
++       `Set`, `Map` und `Ledger`; nicht für eine `Chain`, die lazy ist. Eine Collection wird aus ihrem
++       eigenen Literal gelesen, ob ihre Elemente einzeln geschrieben wurden, `List(1, 2, 3)`, oder als
++       wiederholtes Argument, und aus ihrem `empty`; ein `Set`, eine `Map` oder ein `Ledger` braucht
++       eine `Discernible`-Instanz für seine Elemente oder Schlüssel dort, wo das Makro kompiliert wird.
+
+@ 0 5 0 1c77c1e69aed07c31c00afbf35e3d3ae
++       Eine Case-Klasse, eine Aufzählung oder ein versiegelter Typ wird als `derives Spliceable`
++       deklariert, wo `gigantism.derived` importiert ist: Ein Term, der ihren Konstruktor oder das `apply`
++       ihres Begleitobjekts auf Terme anwendet, die jeweils ein Wert sind, wird als der Wert gelesen, den sie
++       erzeugen. Keine Instanz verlangt, dass der Typ `Lucid` ist: Ein Wert wird allein aus dem Baum gelesen.
++   entry #splice   der Wert, der ein Term ist, oder `Unset`

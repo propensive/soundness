@@ -1,0 +1,17 @@
+jiku 2 language
+
+% 0 7 0 1b55b42809e8ea9204b118b90226a9ef
+
+% 0 1 0 18a91a7b5020f87c02059468056b99bb
+
+@ 0 3 0 04188ecbbcc2c1d60e7f0b101ea0b233
++ El resultado de `send` es lo que devuelva el mensajero, que aquí es `Text`. Un documento HTML se
++ envía del mismo modo como mensaje HTML. Un mensajero que no consigue entregar puede lanzar un
++ `Email.Courier.Error`, que nombra al remitente, al destinatario y el asunto en cuestión.
+
+@ 0 6 0 064820050f35d1531ec3816e9fce0cbf
++ El mensajero es el mecanismo de entrega, y se proporciona como un [given]. No se incluye ninguno: un
++ servicio de entrega se conecta implementando el trait `Email.Courier`, como hace `Herald` más arriba, sin
++ tocar ningún código que componga mensajes. El trait tiene un método, `send`, que recibe el correo
++ como un documento cuyos metadatos son su `Email.Envelope`, y un miembro de tipo, `Result`, que es lo que
++ devuelve `send`: un recibo con el identificador que el servicio asigna al mensaje, quizá, o `Unit`.

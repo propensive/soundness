@@ -1,0 +1,41 @@
+jiku 2 language
+
+@ 0 5 0 05da7140a1c4c9a01d6e945a81788fb7
++ entry .Chain   불투명 지연 시퀀스 `proscenium.Chain`, 그 컴패니언은 안정적인 값으로
++     `type Chain[+element] = proscenium.Chain[element]`와 `val Chain = proscenium.Chain`:
++     Proscenium 자체의 지연 시퀀스이며, `List`와 같은 이유로 별칭과 안정적인 `val`로
++     전달됩니다. 그 지연 `keep`과 `skip`은 컴패니언에 있으며, 우산 패키지 자신의
++     `keep`과 `skip`은 `Chain` 수신자가 여전히 그것들에 닿도록 짜여 있습니다.
+
+@ 0 6 0 18d85e4c9a2701d01bbadc158cc24813
++ entry .dispose   `handle.dispose()`: Wasm으로 컴파일된 코드에서 WIT 리소스 핸들을 해제함
++     xenophile의 `wasm` 컴포넌트에만 있는, `xenophile.Wasm.Handle`에 대한 인라인
++     확장입니다. `Wasm.Invoke.dispose`로 전개되며, 이는 리소스의 `[resource-drop]`
++     Component Model 임포트를 내보냅니다. `invoke`처럼 평범한 `inline`이므로, 임포트는
++     하류의 Wasm 링크 호출 지점에서 구체화됩니다. 프로그램은 얻은 핸들을 다 쓰고 나면,
++     보통 `finally`에서, 모두 해제해야 합니다.
+
+@ 0 4 0 0a3ae6cc5638d11c08f5173574663657
++ entry .supervisors   parasite의 전역 수퍼바이저, 이름으로 임포트할 given으로
++     `parasite.supervisors.globalSupervisor`, 즉 `Supervisor.Platform`를 `Supervisor`
++     given으로 전달하는 객체로, `Threading`이 아니라 수퍼바이저 자체가 필요한 코드를 위한
++     것입니다.
+
+@ 0 7 0 0d5030394dd93d971bc69174dfedaa2a
++   entry .throwUnsafely   모든 오류를 평범한 예외로 던짐, 케이퍼빌리티가 필요 없음
++       `contingency.strategies.throwUnsafely`에 위임하는 순수한 `Tactic.Throw[Hazard]^{}`이므로,
++       반공변성에 의해 모든 `Tactic[error]`를 한꺼번에 충족합니다. 익스포트 포워더가 아니라
++       위임하는 given입니다. 포워더는 메서드이며, 값 given의 우산 패키지 이름은 그것을 통해
++       소환된 모든 `^{tactic}` 인스턴스의 캡처 집합에 들어가게 되는데, 메서드는 합법적인
++       캡처 참조가 아니기 때문입니다. 스크립트와 프로그램의 가장 바깥 계층에
++       알맞습니다. 라이브러리는 대신 무엇을 발생시키는지 밝혀야 합니다.
+
+@ 0 7 0 0e529c752dbfa2b302115fbaf9ec4254
++       우산 패키지의 `httpServers` 선택 패키지입니다. 어느 서버가
++       `tcp"8080".serve[Http]`에 응답할지는 이 중 하나를 이름으로 임포트해서 고릅니다.
++       합성된 익스포트 포워더는 given의 캡처 애너테이션이 붙은 세분화 타입을 잃으므로, 네
++       개 모두 `scintillate.httpServers`로 가는 손으로 쓴 포워더로서 여기 선언되어
++       있습니다. 각각은 포트 80, 443, 8080, 8000에 대해
++       `scintillate.httpServers.HttpdFor[port]` 타입이며, 주어진 `Tactic[Httpd.Error]`와
++       `Monitor`를 캡처하고, 스코프에 `Probate`, `Httpd.Event is Loggable`,
++       `Httpd.ErrorPage`가 필요합니다.

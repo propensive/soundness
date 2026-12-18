@@ -1,0 +1,42 @@
+jiku 2 language
+
+@ 0 17 0 17bf6cd0daeafb500049806fed62313a
++ column  Pole
++ column  Typ
++ column  Domyślnie
++ column  Daje
++ row  `start`  typ punktu  brak  pierwszy punkt, z którego pól wystąpienia domyślnie korzystają
++ row  `frequency`  `Rrule.Frequency`  brak  `Secondly`, `Minutely`, `Hourly`, `Daily`, `Weekly`, `Monthly` lub `Yearly`
++ row  `interval`  `Int`  `1`  ile okresów częstotliwości obejmuje każdy krok
++ row  `count`  `Optional[Int]`  `Unset`  ile jest wystąpień
++ row  `until`  punkt `Optional`  `Unset`  punkt, na którym kończą się wystąpienia
++ row  `byMonth`  `List[Month]`  `Nil`  wybrane miesiące
++ row  `byMonthDay`  `List[Int]`  `Nil`  wybrane dni miesiąca
++ row  `byDay`  `List[WeekdayOrdinal]`  `Nil`  wybrane dni tygodnia, opcjonalnie według liczby porządkowej
++ row  `byYearDay`  `List[Int]`  `Nil`  wybrane dni roku
++ row  `byWeekNo`  `List[Int]`  `Nil`  wybrane tygodnie roku
++ row  `byHour`, `byMinute`, `bySecond`  `List[Int]`  `Nil`  wybrane godziny, minuty i sekundy
++ row  `bySetPos`  `List[Int]`  `Nil`  pozycje w rozwinięciu każdego okresu
++ row  `weekStart`  `Weekday`  `Mon`  pierwszy dzień tygodnia
+
+% 0 1 0 11602445c6d9f26d13e85bfb67d5d822
+
+% 0 2 0 048f64f1a553fd011789ec5987177d2c
+
+% 0 1 0 0ac1e04f073776b60f027ce89eb43e53
+
+% 0 1 0 1c04ba4b729a15981a22f6c4a879b6f2
+
+% 0 1 0 18430c9fa82740740522d43d155554d9
+
+% 0 1 0 04b0f130cfc6ee620b0db1a4d45b5b15
+
+% 0 1 0 152e5e5dab655d310dcbca56c2423ad4
+
+% 0 1 0 0e5613b28ee3877b150dfd080de781d7
+
+% 0 1 0 165b8aae43bea5c11381a1aaf2de0aad
+
+% 0 1 0 144d251fd7e65bc702143bb8961baa9c
+
+% 0 1 0 073c06c79e0fd6710215864f99656440

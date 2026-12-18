@@ -1,0 +1,122 @@
+jiku 2 language
+
+@ 0 7 0 13b8ca129148550c02f76ef29a8dc1ee
++     U podstaw nieskompresowany dźwięk to siatka liczb odtwarzana ze stałą częstotliwością, a
++     formaty różnią się bardziej nagłówkami niż treścią; biblioteka dźwięku Javy udostępnia
++     go przez mutowalne obiekty i nietypowane formaty, w których błędna liczba kanałów objawia
++     się jako szum. Tutaj format jest instancją klasy typów `Audible` (`Wave`, `Aiff`, `Aifc`, `Au`,
++     `Snd`), układ kanałów – opcjonalnym `Audio.ChannelLayout` przenoszonym w typie jako `across
++     Stereo` lub `across Surround[6]`, a dźwięk, który nie jest jeszcze w PCM, jest podczas odczytu
++     konwertowany do 16-bitowego PCM ze znakiem, więc każde `Audio` ma tę samą postać wewnętrzną.
+
+@ 0 8 0 0e26053de452d54a103f71558634c673
++     Urządzenia to `Audio.Feed` (wejścia, wymienione przez `Audio.Feed.list`) i `Audio.Outlet` (wyjścia, wymienione przez
++     `Audio.Outlet.list`), każde będące `Audio.Device` z nazwą, producentem, opisem i oferowanymi
++     `configurations`. `Audio.Feed#record` i `Audio.Outlet#play` utrzymują urządzenie tak długo,
++     jak program go potrzebuje, zwracając `Recording` lub `Playback`; dla urządzenia utrzymywanego
++     przez dokładnie jeden blok linię *otwiera się* tak jak plik, z postacią `Pcm` –
++     `feed.open[Pcm across Stereo](Read, Pcm.Flag.Rate(48000))` i `outlet.open[Pcm](Write)`
++     – i zwalnia po zakończeniu bloku, przy czym odtwarzanie jest bramkowane uprawnieniem `Write`, tak
++     że to kompilator, a nie sterownik, odmawia odtwarzania na linię przechwytującą.
+
+% 0 1 0 08346f3d44201b8a021c7b7d408ab90c
+
+@ 0 6 0 0fbdccebc71228e61dcb0451d23ae3ce
++         Wejścia maszyny to `Feed.list`; maszyna może nie mieć żadnego, więc pierwsze jest
++         `Optional`. Wejście jest `Device` z nazwą, producentem, opisem i
++         `configurations` oraz z `supports`, by zapytać o format przed nagrywaniem. `#record`
++         otwiera linię i zwraca `Recording`, którego `stream` dostarcza porcje `Audio`, dopóki
++         nie zostanie zatrzymane; dla linii utrzymywanej przez dokładnie jeden blok `feed.open[Pcm across Stereo](Read,
++         Pcm.Flag.Rate(48000))` pożycza zamiast tego `Pcm.PcmInput` (zobacz `Pcm`).
+
+@ 0 1 0 039fde52161d3eaa03b7edf092b4e7cc
++   entry .ChannelLayout   układ kanałów przenoszony w typie: ile jest kanałów, wiadomo statycznie
+
+% 1 1 0 06b54fa3fc444bfa1679d59e90c6ec98
+
+@ 0 4 0 14e89d48e503183e1fbe49fff61f4186
++         Klasa typów stojąca za `Audio across layout`, `Recording across layout` i
++         `Pcm across layout`: `Monaural` ma jeden kanał, `Stereo` dwa, a `Surround[n]` –
++         literał `n`. Wejście nagrywa w danym układzie – `feed.record[Stereo](…)` – więc liczba
++         kanałów tego, co produkuje, jest w typie, a nie jest liczbą do sprawdzenia.
+
+% 2 1 0 10dee8c4eb59f20d09e59f1c81b05b64
+
+% 3 1 0 0dc13db31dba4bf017e938facba1ecd5
+
+% 0 1 0 06f70633885f487f09bae8a5e960c7e8
+
+% 0 1 0 16faf74c6abfc02411e25b0e3484cb0e
+
+% 0 1 0 1f707f418008e3e7033cabdddf0939d5
+
+% 1 1 0 132422b060fa3850093cfff51f14fb30
+
+% 0 1 0 1eb15c2b0b634700126376a9752e72d5
+
+% 0 1 0 1a43ba628aac089e0eacf0c5b415dcd0
+
+@ 0 1 0 02c86c687a98c643042149b1b024aabe
++     entry #channels   liczba kanałów w układzie
+
+@ 0 3 0 1ee347a5264f0c5807ec01a366825794
++ entry .Monaural   układ jednokanałowy, jako `Audio across Monaural`
++     Typ zapieczętowany, którego obiekt towarzyszący zawiera jego instancję `Audio.ChannelLayout`, `channelLayout`, z
++     jednym kanałem.
+
+@ 0 3 0 01c4ec080b76cc4f1e90efc55f6d8e47
++ entry .Stereo   układ dwukanałowy, jako `Audio across Stereo`
++     Typ zapieczętowany, którego obiekt towarzyszący zawiera jego instancję `Audio.ChannelLayout`, `channelLayout`, z
++     dwoma kanałami.
+
+% 0 1 0 1fea7643c2df6076051daf286d7ec82e
+
+@ 0 6 0 1d7fe0c7f325befb1fa6c9d014ec5b47
++       Konfigurację podaje się jako `Pcm.Flag`: `Pcm.Flag.Rate(hertz)` (domyślnie 44100),
++       `Pcm.Flag.Bits(bits)` (16) i `Pcm.Flag.Chunk(bytes)` (65536); wyjście odczytuje tylko
++       `Chunk`, ponieważ każde `play` otwiera linię dla własnego formatu dźwięku. Odtwarzanie wymaga
++       uprawnienia `Write`: `outlet.open[Pcm]()` bez uprawnienia pożycza `PcmOutput`, na którym
++       `play` się nie kompiluje, więc na linię otwartą do przechwytywania nie można odtwarzać, a
++       mówi o tym kompilator, a nie sterownik dźwięku.
+
+% 0 1 0 05a8dd43f94b138e0f1a80e60fd10285
+
+@ 0 5 0 10b43325276b54cd11539182eade8252
++         Zdolność na wyłączność nad otwartą, uruchomioną linią, ważna w bloku, któremu ją
++         pożyczono. `#stream` odczytuje porcje w miarę wymuszania, każdą jako `Audio across layout` o rozmiarze do
++         `Pcm.Flag.Chunk`; linia jest zatrzymywana i zamykana po zakończeniu bloku.
++     entry #stream   przechwycone porcje, jako leniwy łańcuch, tak długo, jak trwa zasięg
++   entry .PcmOutput   uchwyt pożyczany przez otwarcie `Outlet` jako `Pcm`: odtwarza wartości dźwiękowe, z uprawnieniem `Write`
+
+@ 0 8 0 02e9a58d625b6cbb173e1b13263e4730
++         `Self = Audio.Feed`, `Form = Pcm across layout`, `Operand = Pcm.Flag`, `Result =
++         PcmInput[layout]`. Tworzona przez `.feedOpenable` z `Audio.ChannelLayout` i
++         `Tactic[Audio.Feed.Error]` w zasięgu.
++     entry #open   otwiera linię z częstotliwością, głębią i rozmiarem porcji z flag w kanałach układu, na czas bloku
++         PCM ze znakiem little-endian z `Pcm.Flag.Rate` (domyślnie 44100) i `Pcm.Flag.Bits`
++         (16); linia jest uruchamiana przed blokiem, a zatrzymywana i zamykana po nim. Zgłasza
++         `Audio.Feed.Error` z `UnsupportedConfiguration` lub `Unavailable`.
++   entry .OutletOpenable   `Openable`, które otwiera `Outlet` jako `Pcm`, pożyczając `PcmOutput`
+
+@ 0 10 0 1bb7ffecb2a8a5e60f00e592521a4189
++         `Self = Audio.Outlet`, `Form = Pcm`, `Operand = Pcm.Flag`, `Result = PcmOutput`. Tworzona przez
++         `.outletOpenable` z `Tactic[Audio.Outlet.Error]` w zasięgu. Samo otwarcie nie dotyka
++         żadnej linii: każde `play` w bloku otwiera własną dla swojego dźwięku.
++     entry #open   pożycza blokowi `PcmOutput` z rozmiarem porcji z flag
++   entry .feedOpenable   given, który udostępnia `feed.open[Pcm across layout](…)`
++       Wymaga `Audio.ChannelLayout` dla układu i `Tactic[Audio.Feed.Error]`, który przechwytuje.
++       W zasięgu niejawnym przez obiekt towarzyszący.
++   entry .outletOpenable   given, który udostępnia `outlet.open[Pcm](…)`
++       Wymaga `Tactic[Audio.Outlet.Error]`, który przechwytuje. W zasięgu niejawnym przez obiekt
++       towarzyszący.
+
+@ 0 5 0 09581f0734106e00056d6f8840f6380e
++   entry .Flag   opcje linii w zasięgu: `Rate(hertz)`, `Bits(bits)` i `Chunk(bytes)`
++       Przekazywane do `open[Pcm …]` po trybie. `Rate(hertz)` to częstotliwość próbkowania w hercach
++       (44100, jeśli brak), `Bits(bits)` – głębia bitowa (16), a `Chunk(bytes)` – rozmiar każdej
++       porcji odczytywanej z wejścia lub zapisywanej na wyjście (65536). Wejście odczytuje wszystkie trzy;
++       wyjście odczytuje tylko `Chunk`, ponieważ jego linie przyjmują format odtwarzanego dźwięku.
+
+% 2 5 0 185c3b0be7fd606f1d2df62ae95fb249
+
+% 0 4 0 01be7bd7c6925bb70919e4b209001042

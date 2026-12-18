@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 002754d532ea4ac1131e143ac7187346
++ Düğümler kümesi açıktır. `Artifact`, `Toolchain.Tool` ve `Toolchain.Edge` sıradan public türlerdir; bu yüzden bu
++ kütüphanelerin hiç duymadığı bir biçim için kaydedilen bir kenar çizgeyi genişletir. Bir biçim
++ türü ve adıyla veri olarak bildirilebilir; çalışma zamanında okunan bir kayıt defteri de bir biçimi
++ böyle bildirir:

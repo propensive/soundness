@@ -1,0 +1,44 @@
+jiku 2 language
+
+@ 0 4 0 1bf108e678b89de10ffca3c11d99bf73
++       `Drive('C')`, `C:\` köküdür. Düzlemi `Windows` olan bir serpentine `Root`'udur, bu yüzden
++       `Drive('C') / "Windows"` bir Windows yoludur ve `Windows.eradicable`'ın `C:\…` metninin başından
++       çözdüğü şey budur. İki sürücü, harfleri eşitse eşittir. Companion nesnesi,
++       en yaygın iki sürücü olarak `Drive.C` ve `Drive.D`'yi tanımlar.
+
+% 0 1 0 18c51b9aaf7727501529846b3ae6f6e0
+
+@ 0 8 0 0e152725f4e95fba1d0cf9335cb1af02
++   entry .apply   `Drive(letter)`: o harfe sahip sürücü
++   entry .unapply   bir sürücüyü eşler ve harfini çıkarır
++   entry .C   `Drive('C')` olarak `C:\` sürücüsü
++       Olağan sistem sürücüsü; böylece `Drive.C / "Windows"` bir Windows yolu gibi okunur.
++   entry .D   `Drive('D')` olarak `D:\` sürücüsü
++   entry .submissible   bir `Drive`'ın `/` ile kurulan bir `Path on Windows`'un kökü olmasını sağlar
++   entry #letter   sürücünün harfi
++   entry #Plane   bir sürücünün köklediği düzlem: `Windows`
+
+% 0 1 0 0a08aca33d82473b0d306aecadd3786d
+
+@ 0 3 0 01343dfbe92c82c91b72379a1f67a9ce
++       `path.create[Ram](Ram.Flag.Size(n))` tam o boyutta yeni bir dosya oluşturur; dosya kapsam
++       boyunca okuma-yazma için eşlenir ve kapsam başarısız olursa kaldırılır; boyut zorunludur,
++       çünkü boş bir eşleme işe yaramaz.
+
+% 0 1 0 1c876974c2af61841657bde06dcd5443
+
+@ 0 6 0 035b9acfded0dd5213900a822a0f2fd9
++         `.openable` tarafından örneklenen adlandırılmış bir sınıf. Bir `Exclusive` kip yazılabilir bir
++         kanal (işletim sisteminin özel kilitleri bunu gerektirir) ve kapsam boyunca tutulan bir kilit
++         anlamına gelir; bir çakışma `Busy` ile `Io.Error` hatasını bildirir.
++     entry #open   dosyayı kapsam için eşler ve bloğu bir `RamHandle` ile çalıştırır
++   entry .openable   herhangi bir platform yolu için `path.open[Ram](…)`; bir `Tactic[Io.Error]` gerektirir
++   entry .RamCreatable   `path.create[Ram](Ram.Flag.Size(n), flags*)` arkasındaki `Creatable` örneği
+
+@ 0 6 0 0bb9632ae7ffbca01bddb3141bc0530e
++   entry .Flag   `create[Ram]` bayrakları: eşlenen dosyanın boyutu olan ve zorunlu olan `Size(bytes)`
++     detail
++         Eşlenmiş bir dosya oluşturmak boyutunun baştan bilinmesini gerektirir, bu yüzden `Ram.Flag.Size(n)`
++         herhangi bir `CreateFlag`'in yanında bayraklar arasında olmalıdır. `galilei.jvm` içindedir.
++     entry .Size   `Ram.Flag.Size(bytes)`: oluşturulup eşlenecek dosyanın boyutu
++       entry #bytes   bayt cinsinden boyut

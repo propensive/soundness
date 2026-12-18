@@ -1,0 +1,108 @@
+jiku 2 language
+
+% 0 1 0 1dd593a934dc98bb1a942a59a3f76b7c
+
+@ 0 7 0 19348d214a9ab58b183e0739500bd495
++     Les figures sont `Svg.Rectangle`, `Svg.Ellipse` (et `Svg.Circle`, qui en crée une), `Svg.Outline`,
++     `Svg.Polyline`, `Svg.Lettering` et `Svg.Group`, toutes des `Svg.Figure` ; chacune peut porter
++     un `id` (un `Svg.Id`), un `style` CSS typé et une liste de `transforms`. La `font` d'un
++     `Svg.Lettering` est une `Font in Web`, qui n'existe que pour une police dotée d'une fourniture
++     dans la portée, de sorte que le `Svg` qui porte le texte porte aussi le `@font-face` qui rend
++     la police disponible. Les définitions sont des `Svg.Def` — un `Svg.LinearGradient` de `Svg.Stop` —
++     et un `Svg` assemble définitions et figures avec une taille, une `unit` et une `viewBox`.
+
+% 0 1 0 03f46493a56dc5c6025b5b7bd4b91522
+
+@ 0 3 0 19919580af4346d10ce45a071ea73eff
++     detail
++         `Svg.LinearGradient(id, stops*)`, où chaque `Svg.Stop` est un décalage dans `[0, 1]` et une
++         couleur de n'importe quel type `Chromatic`. Les dégradés analysés ont des arrêts
++         `Color in Srgb`.
+
+% 0 1 0 1efdf46a77b43ce0183233369fd6b3a5
+
+% 0 1 0 19e587a7f1c6d8910b3282c007398da0
+
+@ 0 5 0 1eaf60740f8187c11f2e4370d3ccbc06
++     detail
++         `Ellipse(center, xRadius, yRadius, angle, transforms = Nil, style = Unset, id = Unset)`.
++         L'`angle` est conservé dans la valeur mais n'est pas encore écrit dans l'élément : une
++         ellipse se rend avec `cx`, `cy`, `rx` et `ry` (ou `r`, en tant que `<circle>`, lorsque
++         `#circle` est vrai). `Svg.Circle` en crée une avec des rayons égaux et un angle nul, et un
++         `<circle>` analysé est aussi une `Ellipse`.
+
+% 0 1 0 1e2e637ec21b47330c1f2af10273408f
+
+% 0 1 0 11c8b22c4a41cfe50d980b184d2b512d
+
+@ 0 5 0 07c2cf2c968aa4490ff114764b6e03f4
++   entry .Circle
++     info
++         crée une `Ellipse` aux rayons égaux : un `<circle>`
++     detail
++         `Svg.Circle(center, radius, transforms = Nil, style = Unset, id = Unset)` est une `Svg.Ellipse`
++         dont les deux rayons valent le rayon et dont l'angle est nul. Il n'y a pas de type
++         `Svg.Circle` : un filtrage sur les figures voit une `Svg.Ellipse` dont `circle` est vrai.
+
+% 2 2 0 03020d4bb7a43a910549ec750cb4e5d7
+
+@ 0 4 0 1fd02dc8bf1abde11a17e159faf6a1dc
++         Svg.Circle((10, 20), 3).in[Xml].show                                        // <circle cx="10.0" cy="20.0" r="3.0"/>
++         Svg.Circle((0, 0), 1, style = Css.Style(stroke = Srgb(0, 0, 1))).in[Xml].show
++         ```
++     entry .apply
++       info
++           `Svg.Circle(center, radius, transforms, style, id)` : l'ellipse de ce rayon
+
+@ 0 1 0 041f6ee14b254fcc09baa47bc1128793
++   entry .Stop
++     info
++         un arrêt de couleur d'un dégradé : un décalage dans `[0, 1]` et une couleur de n'importe
++         quel type `Chromatic`
+
+% 1 1 0 028a353d0849c6ce0501623f21fa9d39
+
+@ 0 4 0 0770b2438995153c10af3c584ed87204
++         `Svg.Stop(offset, color)`, où le décalage est un `0.0 ~ 1.0` de cardinality — un nombre borné,
++         de sorte qu'un décalage hors de l'intervalle ne compile pas — et la couleur n'importe quel
++         type doté d'une instance `Chromatic`, comme une valeur `WebColors` ou un `Srgb`. Rendue sous
++         la forme `stop.in[Xml]`, la couleur est composée de six chiffres hexadécimaux.
+
+% 2 1 0 079f2d65e028f65d1755020467ac863c
+
+% 3 1 0 105e74a827aac3ff16bb78bdff518868
+
+% 0 1 0 00e4d92fb138a71e17484b0c773c2f01
+
+% 1 1 0 17d5b2409cb8aac913d51140650f3ef1
+
+% 0 1 0 06e140bf460ac1bb139f3ae05a9657cf
+
+@ 0 6 0 1e69b519f5b7e88e0a88430b57586c02
++     entry .encodable
++       info
++           un élément `<stop>` dont la couleur est écrite `#rrggbb`, sous la forme `stop.in[Xml]`
++       detail
++           Borné sous la forme `stop <: Stop[color]` plutôt que sur un simple paramètre, de sorte
++           qu'il est plus spécifique que l'encodeur XML universel de xylophone.
++     entry #offset
++       info
++           l'endroit du dégradé où se trouve l'arrêt, de `0.0` à `1.0`
++     entry #color
++       info
++           la couleur
++     entry #chromatic
++       info
++           l'instance `Chromatic` du type de couleur, capturée à la construction
+
+% 0 1 0 031749472f72ae93052a180a7d46a2c3
+
+% 0 1 0 158513f4f1642e8501fc97d92efc7755
+
+@ 0 2 0 0fca1c8b7891541e1c5e252726916611
++   entry .Sweep
++     info
++         le sens d'un arc : `Clockwise` ou `Counterclockwise`
++     detail
++         L'indicateur de balayage de `Stroke.ArcTo` et de `Stroke.Arc` : `Clockwise` correspond à
++         l'indicateur de balayage `1` de SVG.

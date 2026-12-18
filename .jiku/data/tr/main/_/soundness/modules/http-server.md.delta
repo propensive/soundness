@@ -31,7 +31,7 @@ jiku 2 language
 + Bağlantılar, protokolleri ne olursa olsun ve TLS'li ya da TLS'siz, iki ön uçtan biri tarafından
 + sunulur. Seçim, `handle` çağrıldığında kapsamda olan bir `Frontend` given örneğiyle yapılır:
 
-@ 0 5 0 184234c1891c7ea216e38bb10502bd5a
+@ 2 5 0 1f9d5afdecc9f2bd10bed437091ef86a
 + HTTP/2 daha fazlasını kazanır. Reaktif ön uçta bir bağlantının akışları, onları taşıyan çerçeveler
 + okundukça birbiri ardına satır içi sunulur ve tek bir okumanın getirdiği her şeye verilen yanıtlar
 + birlikte yazılır: TLS üzerinden, onları alabilecek en az sayıda kayıtla. TLS el sıkışması ve kayıtları da
@@ -48,6 +48,6 @@ jiku 2 language
 + isteği de aynı şekilde kendi sanal iş parçacığı üzerinde işlenir; bu iş parçacığı gövdeyi geldikçe okur,
 + bağlantısının diğer akışları ise döngüde kalır.
 
-@ 0 2 0 04a553bde7f87789052378f5fa269817
+@ 2 2 0 1645c5569c809d6518e0152c21dc8916
 + `handleSession` her zaman varsayılan ön uç tarafından sunulur, çünkü bir oturumun durumu
 + bağlantısının iş parçacığına aittir.

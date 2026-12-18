@@ -2,3 +2,5 @@ jiku 2 release
 
 @ 1 0 0 1d738990569b0a1a0704ce0c20520a9c
 + row  `make fuelcheck FUELCHECK=doc/soundness/modules/json.md`  the same, for one tutorial; `FUELCHECK='--language en'` for the English alone
+
+@ 0 1 0 1c023931b91f98b31d31e55ac7c0f68a

@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 0fb4e837a7cabb450715d09ebcef89e2
++       Cada `Ins` torna-se um `Del` e cada `Del` um `Ins`, e as posições de cada `Par` são
++       trocadas. É um par de extensões. Num `Diff[element] & Retained`, como o resultado de
++       `diff`, cada edição carrega o seu valor, de modo que o resultado é um
++       `Diff[element] & Retained` que leva a sequência da direita de volta à da esquerda. Em
++       qualquer outro `Diff[element]`, uma remoção pode não ter valor, e então o tipo do elemento
++       torna-se `Optional[element]`.

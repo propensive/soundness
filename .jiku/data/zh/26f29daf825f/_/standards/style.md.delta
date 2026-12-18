@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 0300e008576abd1e0a44a3da0e657c6e
++ column  命令
++ column  检查内容
++ row  `make fuelcheck`  用 fuel 针对 `main` 自身的测试程序集（`.pyrocosm/fuel/config.tel`）编译每篇教程
++ row  `make fuelcheck FUELCHECK=doc/soundness/modules/json.md`  同上，仅针对一篇教程；`FUELCHECK='--language en'` 则仅针对英文
++ row  `make doccheck`  针对最新发布版本，通过 flame REPL（`etc/doccheck.py`）求值每个代码围栏，并对照源代码检查所用的名称（`etc/doccheck-names.py`）
++ row  `make doccheck DOC=json`  同上，仅针对一篇教程

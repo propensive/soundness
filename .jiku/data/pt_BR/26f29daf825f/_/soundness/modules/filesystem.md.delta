@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1594c7ec360443fe1d66f6f29662e537
++ Um diretório *temporário* é criado e removido pelo seu escopo, quer o escopo tenha sucesso,
++ quer falhe. Um *arquivo* temporário também, para um índice descartável ou uma fixture de
++ teste. O seu handle também conhece o seu `path`, para o que quer que precise saber onde o
++ arquivo está. O handle não pode sair do escopo, mas o caminho é um valor e pode. Depois que o
++ escopo termina, ele nomeia um arquivo que foi apagado:

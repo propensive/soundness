@@ -1,0 +1,136 @@
+jiku 2 language
+
+@ 0 29 0 0cdafe98d90bd4891815728287b592fe
++     entry .Reason   연산이 실패한 이유: `Cyclic` 또는 `NodeMissing(node)`
++         `number`(`NodeMissing`은 1, `Cyclic`은 2)를 가진 열거형이며, 각 케이스는 오류
++         메시지가 인용하는 `Clarification`입니다.
++     entry .communicable   사유를 그 메시지로 출력함
++     entry #reason   `Dag.Error.Reason`: `Cyclic` 또는 `NodeMissing(node)`
++   entry .nodal   `Nodal` 인스턴스: `Dag`의 노드와 각 노드의 후속 노드
++       동반 객체를 통해 암시적 스코프에 있습니다. `nodes`는 주어진 순서대로의 노드이고,
++       `successors(n)`은 `n`이 가리키는 노드들(그래프에 없는 노드면 비어 있음)이며, `has`는
++       훑기가 아니라 맵 조회입니다.
++   entry .bidirectional   `Dysasymptotic.LinearScan`으로 게이트되는 `Bidirectional` 인스턴스
++       `Dag`는 순방향만 저장하므로, 선행 노드는 값마다 한 번 모든 간선을 훑어 계산한
++       전치에서 나옵니다. 그래서 이 인스턴스는 `import
++       dysasymptotics.linearScan`으로 인정하는 `Dysasymptotic.LinearScan`을
++       받으며, 이것이 `Dag`에서 범용 `predecessors` 확장 메서드에
++       필요한 것입니다. 동결된 `Topology`는 게이트 없이 같은 질문에 답합니다.
++   entry .topological   `Dag`가 순환을 담지 않음을 보증하는 표지
++       암시적 스코프에 있는 `Topological` 인스턴스입니다. 이것이 범용 확장 메서드를 통한
++       `linearized`, `reduction`, `traversal`, `layered`와 `dendrology` 다이어그램에 `Dag`를
++       받아들이게 합니다.
++   entry .traversable   위상 순서로 나열한 노드들의 컬렉션으로서의 `Dag`
++       `Traversable` 인스턴스이므로, `dag.each`, `dag.fold`, `dag.to[List]`와 나머지 컬렉션
++       어휘는 모든 노드가 그 의존 대상들 뒤에 오는 순서로 노드를 봅니다.
++   entry .inclusive   `dag.has(node)`: 노드가 그래프에 있는지 여부
++   entry .countable   `dag.size`와 `dag.nil`: 노드의 개수와, 노드가 하나도 없는지 여부
++   entry #map   `dag.map(lambda)`: 노드의 이름을 바꾸며, `Digraph`로 답함
++       `Mappable` 인스턴스가 아니라 메서드입니다. 새 노드들은 호출이 작성된 곳에서 찾은
++       `Discernible` 인스턴스로 구별되기 때문입니다. 두 노드가 하나로 매핑되면 그 간선들이
++       합쳐져 순환을 닫을 수 있으므로, 결과는 `acyclic`이 검사하기 전까지 `Dag`가
++       아닙니다.
+
+@ 0 52 0 10e7b0389e257dd806cf7794c19c3f69
++   entry .apply   간선, 후속 노드를 지닌 노드, 노드 집합과 함수, 또는 `Map`으로 만든 `Digraph`
++       `Dag.apply`와 같은 네 가지 형태이며, 순환 검사도 오류도 없습니다. `Digraph(a -> b,
++       …)`는 간선으로부터(양 끝이 처음 나타난 순서대로 노드가 됩니다), `Digraph(a ->
++       Set(b, c), …)`는 후속 노드를 지닌 각 노드로부터(항목이 없는 후속 노드는 노드가 됩니다),
++       `Digraph(nodes)(node => successors)`는 노드 집합과 함수로부터, 그리고
++       `Digraph(adjacency)`는 `Map[node, Set[node]]`로부터 만들며, 모든 대상에 대해 닫힙니다.
++   entry .nodal   `Nodal` 인스턴스: `Digraph`의 노드와 각 노드의 후속 노드
++       컴패니언을 통해 암묵적 스코프에 있습니다. `has`는 맵 조회입니다.
++   entry .bidirectional   `Bidirectional` 인스턴스, `Dysasymptotic.LinearScan`으로 제한됨
++       선행 노드는 값마다 한 번 모든 간선을 훑어 계산한 전치에서 오므로, 이 인스턴스를 찾으려면
++       `import dysasymptotics.linearScan`이 필요합니다.
++   entry .traversable   노드의 컬렉션으로서의 `Digraph`, 주어진 순서대로
++   entry .inclusive   `graph.has(node)`: 노드가 그래프에 있는지 여부
++   entry .countable   `graph.size`와 `graph.nil`
++   entry #map   `graph.map(lambda)`: 노드의 이름을 바꾸고, 합쳐지는 두 노드의 간선을 합침
++   entry #nodes   모든 노드, 집합으로
++   entry #successors   노드가 가리키는 노드들, 없는 노드에 대해서는 빈 집합
++   entry #edges   `(from, to)` 쌍으로 나타낸 모든 간선
++   entry #sources   후속 노드가 없는 노드: 아무것에도 의존하지 않는 노드
++   entry #sinks   선행 노드가 없는 노드: 아무것도 의존하지 않는 노드
++       간선을 한 번 훑습니다. 질문이 그래프 전체에 관한 것이므로 인정이 필요 없습니다.
++   entry #invert   모든 간선을 뒤집은 같은 그래프
++   entry #digraph   이 그래프 자체
++       `Dag`/`Digraph` 표면에 맞춰 작성한 코드가 어느 쪽에든 그 `Digraph`를 요청할 수 있도록 합니다.
++   entry #including   노드가 없었다면 간선 없이 노드를 추가한 그래프
++   entry #add   간선 `from -> to`를 검사 없이 추가한 그래프
++       새 대상은 노드가 됩니다. `+`는 간선을 쌍으로 받습니다.
++   entry #+   `graph + (from -> to)`: 간선을 추가한 결과
++   entry #++   `graph ++ other`: 두 그래프의 노드와 간선의 합집합
++   entry #remove   간선 `from -> to`를 제거하고 두 노드는 남긴 그래프
++   entry #-   `graph - node`: 노드와, 그 양 끝 어느 쪽에든 닿은 모든 간선을 버린 결과
++       `Dysasymptotic.LinearScan`이 필요합니다.
++   entry #bypass   노드를 버리고, 그 선행 노드 각각을 그 후속 노드 각각으로 다시 이은 결과
++       노드를 지나는 모든 경로가 살아남습니다. `Dysasymptotic.LinearScan`이 필요합니다.
++   entry #bypassAll   여러 노드를 차례로 우회한 결과
++       술어가 아니라 노드의 `Set`을 받습니다. 버린 노드들이 이어진 구간을 지나는 연결성은
++       보존됩니다. `Dysasymptotic.LinearScan`이 필요합니다.
++   entry #subgraph   노드 집합으로 유도된 부분 그래프: 그 노드들과 그들 사이의 간선
++       `Dysasymptotic.LinearSize`가 필요합니다.
++   entry #reachable   노드가 도달하는 모든 것, 자기 자신 포함; 없는 노드에 대해서는 `Dag.Error`를 발생시킴
++       순환 그래프에서도 전체 함수입니다. `Digraph(1 -> 2, 2 -> 1).reachable(1)`은 `Set(1, 2)`입니다.
++   entry #descendants   노드가 도달하는 부분 그래프, 자기 자신 포함; 없는 노드에 대해서는 `Dag.Error`를 발생시킴
++   entry #ancestors   노드에 도달하는 부분 그래프, 자기 자신 포함; 없는 노드에 대해서는 `Dag.Error`를 발생시킴
++       `Dysasymptotic.LinearScan`이 필요합니다.
++   entry #lineage   노드가 도달하는 모든 것과 그 노드에 도달하는 모든 것의 부분 그래프
++       `Dysasymptotic.LinearScan`이 필요하며, 없는 노드에 대해서는 `Dag.Error`를 발생시킵니다.
++   entry #cycle   그래프에 순환이 있다면 그 순환: 각자 다음 노드를 가리키고 시작한 곳에서 끝나는 노드들
++       비순환 그래프에 대해서는 `Unset`이고, 그렇지 않으면 첫 노드와 마지막 노드가 같고 연속한 모든
++       쌍이 간선인 `List`입니다. 앞선 분기가 이미 끝낸 노드를 거쳐 닫히는 순환까지 잡아내는 깊이 우선
++       탐색으로 찾습니다.
++   entry #acyclic   한 번의 검사 뒤의 `Dag`로서의 그래프; 순환이 있으면 `Dag.Error`를 발생시킴
++       O(n + e)에 한 번 검사합니다. 이것이 답하는 `Dag`는 다시 검사하지 않습니다.
+
+@ 0 48 0 17e4593843e884310e7c30eb8e74e332
++   entry .countable   `frozen.size`와 `frozen.nil`
++   entry .grown   더 큰 배열로 복사한 `Int` 배열; 구현의 보조 함수
++       직접 쓰기 위한 것이 아닙니다. 분리 검사기가 인자만 보도록, 확장 보조 함수는 클래스가 아니라
++       컴패니언에 있습니다.
++   entry .grownLongs   더 큰 배열로 복사한 `Long` 배열; 구현의 보조 함수
++   entry .grownRefs   더 큰 배열로 복사한 `AnyRef` 배열; 구현의 보조 함수
++   entry .grownFlags   더 큰 배열로 복사한 `Boolean` 배열; 구현의 보조 함수
++   entry #size   위상 그래프에 현재 있는 노드의 수
++   entry #edgeCount   위상 그래프에 현재 있는 간선의 수
++   entry #has   해시 탐색으로 알아낸, 노드가 위상 그래프에 있는지 여부
++   entry #add   노드를 추가하거나 간선 `from -> to`를 추가하며, 순환을 닫게 되면 `Dag.Error`를 발생시킴
++       편집 가능한 핸들에서만 쓸 수 있습니다. `add(node)`는 노드가 없으면 순서의 끝에 추가하고 그
++       내부 id를 답합니다. `add(from, to)`는 간선을 추가하며(`from`이 `to`에 의존합니다), 어느
++       노드든 없으면 추가합니다. `to`가 이미 `from`보다 아래 순위라면 아무것도 움직이지 않습니다.
++       그렇지 않으면 둘 사이에 있는 `from`의 의존자들과 `to`의 의존성들의 순서를 바꿉니다. 그 탐색이
++       `from`의 의존자들 가운데에서 `to`를 만나면 그 간선은 순환을 닫게 되므로,
++       `Dag.Error`(`Reason.Cyclic`)가 스코프에 있는 `Tactic[Dag.Error]`를 통해 발생하고 그래프는
++       정확히 원래대로 남습니다. 중복 간선은 무시됩니다.
++   entry #remove   노드와, 그 양 끝 어느 쪽에든 닿은 모든 간선을 버림
++       편집 가능한 핸들에서만 쓸 수 있습니다. 알 수 없는 노드는 무시됩니다.
++   entry #bypass   노드를 버리고, 그 의존자 각각을 그 의존성 각각으로 다시 이음
++       편집 가능한 핸들에서만 쓸 수 있습니다. 모든 의존자는 이미 모든 의존성보다 위 순위이므로, 순서를
++       바꿀 필요가 생길 수 없습니다.
++   entry #reachable   노드가 도달하는 모든 것, 자기 자신 포함; 없는 노드에 대해서는 빈 집합
++       출력 리스트를 깊이 우선으로 걷습니다. `Dag#reachable`과 달리, 없는 노드에 대해서는 오류를
++       발생시키지 않고 빈 집합을 답합니다.
++   entry #reaches   한 노드가 다른 노드에 도달하는지 여부, 도달 가능성 행렬이 있으면 O(1)
++       `frozen.reaches(from, to)`: 행렬의 비트 하나이며, 행렬은 처음 쓸 때 만들어져 동결된 핸들에
++       유지됩니다. 어느 노드든 없으면 `false`입니다.
++   entry #edges   `(from, to)` 쌍으로 나타낸 모든 간선
++   entry #successors   노드가 가리키는 노드들, 없는 노드에 대해서는 빈 집합
++   entry #predecessors   노드를 가리키는 노드들, 그 노드를 위해 유지하는 입력 리스트에서
++       인정이 필요 없습니다. 위상 그래프는 양방향을 저장합니다.
++   entry #sources   후속 노드가 없는 노드, 그래프가 바뀔 때마다 관리됨
++   entry #sinks   선행 노드가 없는 노드, 그래프가 바뀔 때마다 관리됨
++   entry #linearized   관리되는 위상 순서, 의존성이 먼저: O(n)의 읽기
++   entry #nodes   모든 노드, 집합으로
++   entry #closure   함의된 모든 간선을 명시한 결과, `Dag`로, 도달 가능성 행렬로부터
++       동결된 핸들을 위한 것입니다. 행렬에서 각 노드의 행이 그 후속 노드 집합이 됩니다.
++   entry #reduction   같은 도달 가능성을 가진 최소 그래프, `Dag`로, 도달 가능성 행렬로부터
++       동결된 핸들을 위한 것입니다. Aho, Garey, Ullman의
++       방법으로, 노드의 후속 노드를 순위의 내림차순으로 방문하면서 그 행들의
++       합집합을 누적하면 모든 간선을 O(degree·n/64)에 판정하므로,
++       노드 천 개짜리 그래프의 축소에 1밀리초도 채 걸리지 않습니다.
++   entry #invert   모든 간선을 뒤집은 결과, 또 다른 동결된 위상 그래프로
++       뒤집은 순서는 뒤집은 간선에 대해 유효한 순서이므로, 사본은 순서를 바꿀 필요가 없습니다.
++       `frozen.invert.linearized`는 `frozen.linearized.reverse`입니다.
++   entry #snapshot   현재 그래프의 영속적 `Dag`, 핸들을 포기하지 않고

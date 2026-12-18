@@ -1,0 +1,186 @@
+jiku 2 language
+
+@ 0 7 0 084abd69a0e99f850c31206832f463d7
++     Dönüşümün ötesinde kütüphane şunları sunar: `JsonPointer` (`jp"…"` ile yazılan RFC 6901 yolları),
++     `parsing.trackPositions` kapsamdayken her değer için kaynak konumları (`locate` ve
++     `locateKey`), `dynamicAccess.dynamicJson` ya da bir `dynamically[Json]` bloğuyla izin verilen
++     dinamik alan erişimi (`json.name`), belgeler üzerinde mercekler ve optikler (`json.lens(_.a.b = …)`;
++     `optics` paketinden `Each` ve `Filter` ile), bir `Long` ya da `Double` için fazla uzun bir sayıya
++     ne olacağına karar veren bir `Json.NumberMode` ve kod derlenirken bir JSON Schema belgesini okuyup
++     eşleşen JSON'dan türlü kayıtlar üreten `Json.Provider`.
+
+@ 0 14 0 18ae128b9efe969b15649a859c2527bd
++     - `jacinta.core` — `Json` ve yukarıdaki her şey; `JsonPointer`, `Json.NumberMode`, `Inlinable`,
++       `j"…"` ve `jp"…"` interpolatörleri ve `formatting`,
++       `numberModes`, `optionalityOptions`, `discriminables`, `dynamicAccess` ve `conversions` seçim paketleri.
++       JVM, Scala.js ve Scala Native için derlenir.
++     - `jacinta.schema` — bir Scala türünden türetilen ya da JSON'dan okunan bir JSON Schema belgesi
++       olan `JsonSchema`; bir `Json`'u bir türün şemasına karşı denetleyip alanları derleme zamanı
++       denetimiyle gezilebilsin diye türlü olarak döndüren `verify`; ve `@memo` ek açıklaması.
++     - `jacinta.http` — yalnızca JVM: bir `Json`'u `application/json` istek gövdesi olarak gönderen,
++       yanıt olarak sunan ve bir API'nin JSON gövdesini `Json` olarak okuyan `postables`, `servables`
++       ve `construables` paketleri.
++     - `jacinta.time` — aviation'ın `Instant` ve `Duration` değerlerini milisaniye cinsinden tam
++       sayılar olarak taşıyan `encodables`, `decodables` ve `parsables` paketleri.
++     - `jacinta.staged` — `InlinableStager`: kullanıcının yazdığı bir `Inlinable`'ın, üretilmiş bir
++       ayrıştırıcı yerleştirilirken değerlendirilmesini sağlayan derleme zamanı düzeneği; içindeki hiçbir şey elle çağrılmaz.
+
+% 0 1 0 1c174a06f50eb4071ac26f5283fbc0a3
+
+@ 0 26 0 1257e4ec217f5de413a83b3f6931338d
++     entry .apply   verilen girinti birimi ve sondaki satır sonu tercihiyle bir biçimlendirme
++     entry #indent   her iç içe geçme düzeyi için boşluk birimi ya da tek satırlık çıktı için `Unset`
++     entry #trailingNewline   kapanış karakterinden sonra bir satır sonu gelip gelmediği
++   entry .JsonString   bir JSON dizesinin ağaçtaki temsili: bir `String`
++   entry .JsonNumber   bir JSON sayısının ağaçtaki temsilleri: `Long`, `Double`, `Bcd` ya da paketlenmiş bir `Int`
++       Yaklaşık on beş basamağa kadar bir sayı `Long` ya da `Double` olarak ayrıştırılır; daha uzunu ise
++       varsayılan `Json.NumberMode` altında bir `Bcd` (her basamak korunur) olur. `Int` biçimi bir tam sayı değil,
++       en çok yedi yarım bayttan oluşan *paketlenmiş* küçük bir ikili kodlu ondalıktır; bu yüzden
++       `Json(int)` bir `Int`'i ham olarak saklamak yerine `Long`'a genişletir.
++   entry .JsonBoolean   bir JSON boolean'ının ağaçtaki temsili: bir `Boolean`
++   entry .JsonNull   ağaçta bir JSON `null`'ını temsil eden gözcü nesne ve türü
++       JVM `null`'ı yerine ayrı bir nesnedir; böylece bir belgedeki açık bir `null`, eksik bir anahtarın
++       verdiği *yok* değerden (`Unset`) ayrık kalır;
++       `Json.Ast.isNull` bunu sınar.
++   entry .JsonObject   bir nesnenin ağaçtaki temsili: anahtar ve değerleri sırayla dizilmiş dondurulmuş bir `Array[Any]`
++   entry .JsonArray   bir dizinin ağaçtaki temsilleri: dondurulmuş bir `Array[Any]`, `Array[Long]` ya da `Array[Int]`
++       Heterojen bir dizi, bir nesneden (her zaman çift uzunlukta) ayırt edilebilsin diye tek uzunluğa
++       dolgulanmış bir `Array[Any]`'dir; yalnızca sayılardan oluşan bir dizi kutulanmadan,
++       paketlenmiş BCD `Long`'ları ya da `Int`'leri olarak saklanır.
++   entry .aggregable   bir `Data` akışından bir `Json` okur: `source.read[Json]` ifadesinin ardındaki given
++       Akıtılan her kaynağı — `Text`, `Data`, bir dosya, bir yanıt gövdesi — bir `Json`'a ayrıştıran
++       `Aggregable by Data` örneği. Bozuk girdide hatanın satır ve sütunuyla bildirilen bir `Tactic[Parse.Error]`
++       ve bir `PositionTracking` gerektirir: `parsing.trackPositions` kapsamdayken
++       her değerin konumu `locate` için kaydedilir; varsayılan hiçbir şey kaydetmez ve hiçbir bedel ödemez.
++       Bellekteki tek bir blok yerinde ayrıştırılır;
++       bir akış ise geldikçe ayrıştırılır.
+
+@ 0 7 0 11deb900111295530d229cbf1567433d
++         Yüklemler ilkel türlerden daha incedir: `.isLong` ve `.isDouble` iki sayısal temsili,
++         `.isBcd` ve `.isSmallBcd` iki paketlenmiş temsili ayırt eder,
++         `.isNumber` ise dördünü de kapsar. Erişimciler yanlış türden bir düğüm için
++         `Json.Error(NotType(found, expected))`, yok bir düğüm için `Absent` bildirir. `Json.Ast` aynı zamanda
++         bir zephyrine `Parse.Format`'ıdır; bu da ona her ayrıştırma hatasının taşıdığı `Position` ve `Issue`
++         türlerini verir. `.parse` içindeki alt düzey ayrıştırıcılar baytlardan bir ağaç oluşturur; olağan okuma
++         `read[Json]` üzerinden yapılır.
+
+@ 0 24 0 0e20afccdb1e5606069605c813290281
++     entry .name   biçimin adı, `JSON`
++     entry .apply   zaten ağacın temsilinde olan ham bir değeri `Ast` olarak sarar
++     entry .obj   paralel anahtar ve değer dizilerinden bir nesne düğümü ya da bir nesne düğümünün anahtarları ve değerleri
++         İki aşırı yükleme vardır. `Json.Ast.obj(keys, values)` paralel dizilerden bir nesne düğümü oluşturur;
++         `node.obj` genişletmesi bir nesnenin anahtarlarını ve değerlerini iki paralel dizi olarak döndürür,
++         başka her tür için `Json.Error` bildirir. Genişletme iki yeni dizi somutlaştırır;
++         birkaç girdi için `.objectKey` ve `.objectValue` tercih edilmelidir.
++     entry .arr   öğelerinden bir dizi düğümü
++     entry .bcdArr   paketlenmiş `Long` BCD biçiminde bir sayı dizisi
++     entry .smallBcdArr   paketlenmiş `Int` BCD biçiminde bir sayı dizisi
++     entry .arrayPad   çift uzunluklu bir diziyi bir nesneden ayırt edilebilsin diye dolgulayan gözcü
++         Hiçbir zaman dizinin görünür içeriğinin parçası değildir; `.arrayLength` onu dışarıda bırakır.
++     entry .parse   `Data`'dan ya da `Data` bloklarından oluşan bir yineleyiciden bir ağaç ayrıştırır
++         Dört aşırı yükleme vardır; her biri kapsamdaki `Json.NumberMode`'u alır ve `Parse.Error` bildirir: tek bir
++         `Data` ya da tüketilen bir `Iterator[Data]` üzerinde, her biri `j"…"` interpolatörünün boşluk işaretlerini
++         kabul eden `holes` ile ya da onsuz. `read[Json]`'un alttaki motorudur;
++         public okuma `Aggregable` örnekleri üzerinden yapılır.
++     entry .parserAggregable   bir `Data` akışından çıplak bir `Json.Ast` okur, `Parse.Error` bildirir
++     entry .showable   bir düğümü kapsamdaki `Json.Formatting` ile JSON metni olarak üretir
++         Tek serileştirici: `Json.showable` ve `Json.emit` ikisi de bunun üzerinden geçer. Sayılar
++         doğrudan BCD yarım baytlarından yazılır; böylece ayrıştırıcının gördüğü her basamak korunur.
++     entry .inspectable   bir düğümün hata ayıklama gösterimi: `ᵃˢᵗ` ile işaretlenmiş sıkışık metni
++         Çıplak bir düğümü onu sarmalayan `Json` belgesinden ayırt eder.
++     entry .Out   bir `Json.Printable`'ın ya da serileştiricinin yazdığı yazıcı: metin ya da UTF-8 baytları
+
+@ 0 11 0 198d071688edc9d713a2c537e205c3fb
++           JSON'un `Parse.Format.Position`'ı: `#line` ve `#column` 1 tabanlıdır; `#span` 0 tabanlı
++           aralıktır. Bir `Parse.Error` hata için bir tane taşır, `json.locate(pointer)` ise
++           izlenen bir belgenin bir değeri için, değerin tamamını kapsayan bir tane döndürür.
++       entry #line   1 tabanlı satır
++       entry #column   1 tabanlı sütun
++       entry #offset   biliniyorsa, girdinin başından itibaren karakter konumu
++       entry #length   biliniyorsa, değerin metninin uzunluğu
++       entry #describe   metin olarak konum: `line 2, column 3`
++       entry #span   değerin 0 tabanlı aralığı
++     entry .Issue   JSON metninde neyin yanlış olabileceği: bir `Parse.Error`'ın taşıdığı nedenler
++         Her durumun `#describe` aracılığıyla bir iletisi vardır: `EmptyInput` (_the input was empty_),
+
+@ 0 1 0 133ecde0714c2a81109e0ff0282ff1b5
++   entry .NumberMode   ayrıştırıcının hızlı yolu için fazla uzun bir JSON sayısına ne olacağı
+
+% 1 1 0 02111145f2e99420098cb7c19b903ee9
+
+@ 0 3 0 0f74032edbd90c0808775e1563a65e87
++         Yaklaşık on beş basamağa kadar bir sayı, kip ne olursa olsun aynı biçimde
++         `Long` ya da `Double` olarak çözülür. Geri kalanına kip karar verir; kip, `numberModes` paketinden
++         birinin adıyla içe aktarılmasıyla seçilen bir given'dır; `.default` `Full`'dur.
+
+@ 0 8 0 01d4484cc45c1c8f140a40265a07ccb1
++         `Full` her basamağı korur ve onları, o sayı için bir bellek ayırma bedeliyle ikili kodlu ondalık
++         (`Bcd`) olarak biriktirir: varsayılandır, çünkü basamakları sessizce kaybetmek varsayılan olarak
++         yapılacak yanlış şeydir. `Double` taşan kısmı atar ve baştaki basamaklardan bir IEEE-754
++         `Double` hesaplar — Jawn, Circe, Jsoniter ve Jackson'ın yaptığı gibi — birebir
++         verim karşılaştırması ya da bir double'ın aralığında olduğu bilinen veriler için. `Bcd`
++         de taşan kısmı atar ama ham paketlenmiş biriktiriciyi hiçbir bellek ayırma olmadan `Long` olarak
++         verir: `Long` sayının değerini değil BCD yarım baytlarını taşır; bu yüzden
++         bu sayılar opak olarak ele alınmalıdır.
+
+% 2 1 0 16e8c5c2a1b92bc404b826d1fe854f21
+
+% 0 1 0 166c95347bd0f3d8079509cd45388f09
+
+% 1 1 0 13a6c69482bdef6a1d8bf0fef2701859
+
+% 2 1 0 1aaee78f93ae6fa819653605d0b46ffe
+
+% 3 1 0 081668b0128d1baf10a7412fdf384973
+
+% 0 1 0 0a32be13613840691d08a5ee7b964498
+
+% 0 1 0 1a0da4f761dee53c1fe0e5956e73d826
+
+% 0 1 0 1c99ab9dcc35ceba0c61b5850a509c32
+
+% 1 1 0 1adc26903dc6dbb50cefa80616f85771
+
+% 2 1 0 022534e495fa41d311675933b9d6c759
+
+% 3 1 0 12a31e8e1465a841198dad6b2f6f1957
+
+% 0 1 0 02a5e58184c3bafe057b54177d2e3158
+
+% 0 1 0 0bcb411ebb24ae7b18050cc9352efeb8
+
+% 1 1 0 120626eed5635ef50992cf10e2405349
+
+% 1 1 0 15f916aeae550be3198d58aa0afe3867
+
+% 0 1 0 1401315ff328290e1f0a0a2e020afa3e
+
+@ 0 1 0 1a1267a8587df6070d33be878a4d7a2e
++     entry .default   hiçbiri içe aktarılmadığında kapsamdaki kip: `Full`
+
+@ 0 4 0 05c6fed98180afc7038aa2eb433ed3f5
++ entry .Bcd   hypotenuse'un ikili kodlu ondalığı, burada dışa aktarılır: uzun bir JSON sayısının tam biçimi
++     `export hypotenuse.Bcd`. Bir `Long` ya da `Double` türünün tutabileceğinden fazla basamağı olan bir sayı,
++     varsayılan `Json.NumberMode` altında bir `Bcd` olarak ayrıştırılır ve `Json.Ast.bcd` her sayıyı
++     bu biçimde okur. Kendi sayfası `hypotenuse` paketindedir.
+
+@ 0 1 0 1765879ee665c91f14ec2d98769f6625
++ entry .numberModes   üç `Json.NumberMode`; her biri adıyla içe aktarılacak bir given
+
+@ 0 5 0 16a9482e1f6cf6a807d7574fcc70f5ea
++       Bir `Long` ya da `Double` için fazla uzun bir sayının nasıl ayrıştırıldığı: bkz. `Json.NumberMode`. İçe
++       aktarma yapılmadığında varsayılan `fullNumberMode` olur.
++   entry .fullNumberMode   her basamak bir `Bcd` olarak korunur; varsayılan
++   entry .doubleNumberMode   baştaki basamaklar bir `Double` olarak, Jackson ve Circe'nin yaptığı gibi
++   entry .bcdNumberMode   ham paketlenmiş biriktirici opak bir `Long` olarak, hiçbir bellek ayırması olmadan
+
+@ 0 7 0 09cee1f4520e46681bc769fdcdea1850
++       Ürettiği `Json.Ast` değeridir: bir `String`, bir `Long`, bir `Double`, bir `Bcd` (kapsamdaki
++       `Json.NumberMode` öyle diyorsa on beş basamağı aşan sayılar için), `true`/`false`,
++       `Json.JsonNull`, bir nesne ya da karışık bir dizi için bir `Array[Any]` ve yalnızca küçük sayılardan
++       oluşan bir dizi için paketlenmiş bir `Array[Int]` ya da `Array[Long]`; bu sonuncusu kutulu biçimle aynı
++       değerlere çözülür ama yalnızca bir bellek ayırmasına mal olur. On altı ASCII baytına kadarki nesne anahtarları
++       iş parçacığı başına bir önbellek aracılığıyla tekilleştirilir; böylece belgeler arasında yinelenen bir kayıt
++       biçimi anahtar dizelerini yeniden kullanır.
+
+% 0 1 0 1efa772a329f60af05dcc3c855f4b29f

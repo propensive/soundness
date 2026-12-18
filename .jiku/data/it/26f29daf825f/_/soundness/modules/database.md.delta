@@ -1,0 +1,9 @@
+jiku 2 language
+
+% 0 1 0 1b2d5fee3c09c858198b2733374a43bc
+
+@ 0 2 0 1706ff435794121a1013ce6dd5b2b6cb
++ `Box` deriva [`Discernible`](collections.md#keys-told-apart-another-way), l'uguaglianza con cui
++ un `Set` distingue i suoi elementi, perché le scatole di uno scaffale verranno raccolte in uno.
+
+% 0 1 0 11c98b9ef90492f81336bb649cfa14c2

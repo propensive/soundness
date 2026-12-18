@@ -1,0 +1,71 @@
+jiku 2 language
+
+@ 0 2 0 02a73ed7d81564011b9f0f48f6de03b7
++   baseline  19 個のファイルがソート済みの標準ライブラリのコレクションを使っている（2026-12-15。この時点で基準は TrieMap を core-9 に移した。それを含めると、2026-12-15 には 22、2026-12-06 には 32、2026-10-21 には 31、2026-09-25 には 32、2026-08-01 には 16）
++   criterion  git grep -lE 'TreeMap|TreeSet|SortedMap|SortedSet' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
+
+@ 0 6 0 1f76064c6d88b3f817124db741ab67b5
++   needs core-7
++   needs core-8
++   needs core-9
++   needs core-10
++   baseline  193 個のファイルが scala.collection をインポートしており、51 個が java.util のコレクションを名指している（2026-12-15。この時点で Java のコレクションが基準に加わった。scala.collection だけでは、2026-12-06 には 232 と可変 116、2026-10-21 には 239 と 115、2026-09-25 には 228 と 106、2026-08-01 には 219 と 170）
++   criterion  lib/proscenium の外では、境界を除いて、scala.collection をインポートするファイルも java.util のコレクションを名指すファイルもない：python3 etc/check-escape-count.py --totals は collectionImport を境界のファイルの数として報告し、それぞれのファイルには、それが仕える外部の API が印として付けられている
+
+% 0 1 0 1f7bdcb7f09982a31b66edf4c6de8995
+
+% 1 1 0 18c290c8da87f8b40ddfee5654a93196
+
+% 2 1 0 1dee05daa488a2901aded2c79fabab85
+
+% 3 1 0 19d3fdb7c1d008e505527d3b45f2637b
+
+@ 0 2 0 05f653ba7f24498b12fd1737e52ef55d
++   baseline  Sequence は scala.collection.immutable.Vector の不透明エイリアスである。proscenium の外の 153 個のファイルが ArrayBuffer、ListBuffer、ArrayList、VectorBuilder を使い、34 個が Vector を名指している（2026-12-15）
++   criterion  Sequence は proscenium 独自の緩和基数（relaxed-radix）ベクターであり、定数時間で凍結される排他的な可変形式を持つ。git grep -lE 'ArrayBuffer|ListBuffer|ArrayList|VectorBuilder' -- lib | grep -v '^lib/proscenium/' | wc -l は境界のファイルだけを数える
+
+% 2 1 0 0066c2967632ca7d1eb3f8424d3dd912
+
+% 0 1 0 1f7bdcb7f09982a41b66edf4c6de8996
+
+% 1 1 0 1ccbc8eb04272a84160ee8ef40f79e1f
+
+% 2 1 0 13aae2e4d735fdcb1b1cc87d1e194454
+
+% 3 1 0 1bcc7391391d01291d8bd4415a5637c5
+
+@ 0 2 0 0b2fb4cbc336f64f0ced3c5de1025207
++   baseline  27 個のファイルが、標準ライブラリまたは Java のキュー、両端キュー、優先度付きキュー、ビットセット、LongMap、弱参照のマップまたは同一性をキーとするマップを使っている（2026-12-15）
++   criterion  proscenium がそれぞれを提供する。git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l は境界のファイルだけを数える
+
+% 2 1 0 05b5635fcf6c04881b21175dc3583417
+
+% 0 1 0 1f7bdcb7f09982a51b66edf4c6de8997
+
+% 1 1 0 00d5010d2dc65c551e3de3882d460aa8
+
+% 2 1 0 0fa5cfc8e15e32f111adb1949fe00477
+
+% 3 1 0 0112e67539e69c1a05bfe3c06f587a0d
+
+% 1 1 0 188b267cbdfb24a01fa82bcf4cfb6f16
+
+@ 0 2 0 1e79c7a762a89d361e1a55d9556a01c8
++   baseline  38 個のファイルが Scala または Java のライブラリの並行コレクションを使っている。Registry.Shared、Pool.Shared、Register.Shared は一つのセルの三つの複製である（2026-12-15）
++   criterion  一つのセルが任意の排他的なコレクションを一度に一つのスレッドに貸し出し、チャンネルがブロッキングキューに取って代わる。git grep -lE 'TrieMap|ConcurrentHashMap|ConcurrentLinkedQueue|ConcurrentLinkedDeque|LinkedBlockingQueue|ArrayBlockingQueue|CopyOnWriteArray|ConcurrentSkipList' -- lib | wc -l == 0
+
+% 2 1 0 173dd3c6ab3cb0f808d59f71587c963b
+
+% 0 1 0 054e78db752af505190406de296e6e33
+
+% 1 1 0 048a45851dfecd0a19e736982b993f4a
+
+% 2 1 0 0bfaed6747375ef5027780afb9b78d69
+
+% 3 1 0 18bda052b10a679f16817c8370e46df7
+
+@ 0 2 0 0df507b55dbc3f4314237028137b05da
++   baseline  proscenium のベンチマークは Map と Set を標準ライブラリのものと比較している。List、Chain、Sequence、Ledger と可変のコレクションにはベンチマークがない（2026-12-15）
++   criterion  proscenium のすべてのコレクションが、利用者が頼る各操作について、それが置き換える標準ライブラリまたは Java のコレクションと比較するベンチマークを持ち、それが各コミットとともに記録され、どれも実行のノイズを超えて遅くはない
+
+% 2 1 0 00ff16ca3d37a1450c0f912817ac9e89

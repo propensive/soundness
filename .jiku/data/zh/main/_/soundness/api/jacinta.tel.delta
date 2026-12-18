@@ -74,53 +74,53 @@ jiku 2 language
 +         有四个只出现在直接解析路径上，因为在那里有类型的读取器知道自己期望什么：`ExpectedNumber`、`ExpectedBoolean`、`ExpectedObject` 和 `ExpectedArray`。
 +     entry .AsciiByte   词法分析器匹配的字节常量
 
-@ 0 1 0 133ecde0714c2a81109e0ff0282ff1b5
+@ 2 1 0 01809f8c7ab21c4e027f79ed78853e49
 +   entry .NumberMode   对解析器快速路径而言过长的 JSON 数字如何处理
 
-% 1 1 0 02111145f2e99420098cb7c19b903ee9
+% 3 1 0 166f97b7d3b091e1038c0aa09d53c1f3
 
-@ 0 3 0 0f74032edbd90c0808775e1563a65e87
+@ 4 3 0 0f1cfd4216240b7e14640f3f383605c6
 +         最多约十五位数字的数字，无论采用哪种模式，都以相同方式解码为 `Long` 或 `Double`。
 +         其余情况由模式决定，模式是一个 given，通过按名称导入 `numberModes` 包中的某一个来选择；`.default` 是 `Full`。
 
-@ 0 8 0 01d4484cc45c1c8f140a40265a07ccb1
+@ 8 8 0 106572d0b53ec5ac08f15afd55292a4a
 +         `Full` 保留每一位数字，把它们累积为二进制编码的十进制数（`Bcd`），代价是为该数字分配一次内存：这是默认模式，因为默默丢失数字不应是默认行为。
 +         `Double` 丢弃溢出部分，用开头的数字计算 IEEE-754 `Double`——这是 Jawn、Circe、Jsoniter 和 Jackson 的做法——适用于同等条件的吞吐量比较，或已知处于双精度范围内的数据。
 +         `Bcd` 同样丢弃溢出部分，但把原始的打包累加器作为 `Long` 输出，完全不分配内存：这个 `Long` 携带的是 BCD 半字节而不是数字的值，因此这些数字必须被视为不透明的。
 
-% 2 1 0 16e8c5c2a1b92bc404b826d1fe854f21
+% 17 1 0 0c91f08959419621012ec6ba64f070f6
 
-% 0 1 0 166c95347bd0f3d8079509cd45388f09
+% 18 1 0 00f04535b878ffe500e12bc7492a0a2b
 
-% 1 1 0 13a6c69482bdef6a1d8bf0fef2701859
+% 19 1 0 05855192b29249981374ec2de4ef0f41
 
-% 2 1 0 1aaee78f93ae6fa819653605d0b46ffe
+% 20 1 0 1166fddcb0d3d9a70082f73104222e09
 
-% 3 1 0 081668b0128d1baf10a7412fdf384973
+% 21 1 0 10709448be7f3f6408012e5cc2248257
 
-% 0 1 0 0a32be13613840691d08a5ee7b964498
+% 22 1 0 0118f225439e42fe1b1acc63036c2783
 
-% 0 1 0 1a0da4f761dee53c1fe0e5956e73d826
+% 24 1 0 1101cc5f7903719201b25fc5585dbe86
 
-% 0 1 0 1c99ab9dcc35ceba0c61b5850a509c32
+% 25 1 0 1b6fdaf46b16a0fe0110a0d11f7ae6e6
 
-% 1 1 0 1adc26903dc6dbb50cefa80616f85771
+% 26 1 0 0a4a1dcf920c059e06045cf1b12d9b49
 
-% 2 1 0 022534e495fa41d311675933b9d6c759
+% 27 1 0 1a1a23dbd8393cf80eade42d32b5f8a0
 
-% 3 1 0 12a31e8e1465a841198dad6b2f6f1957
+% 28 1 0 0f30ce2b3208e78c07141c51bcd4ae72
 
-% 0 1 0 02a5e58184c3bafe057b54177d2e3158
+% 29 1 0 174708881f1597f2011ae43999130312
 
-% 0 1 0 0bcb411ebb24ae7b18050cc9352efeb8
+% 31 1 0 1c5578ab4f4122671108a9ac643dec57
 
-% 1 1 0 120626eed5635ef50992cf10e2405349
+% 32 1 0 0582cdea25e759721cfeb83781878f29
 
-% 1 1 0 15f916aeae550be3198d58aa0afe3867
+% 33 1 0 1c41cf6a8e19f65a0a6c6b41122e6ac3
 
-% 0 1 0 1401315ff328290e1f0a0a2e020afa3e
+% 34 1 0 082e4dafc9b080e7046b724fe54f13c5
 
-@ 0 1 0 1a1267a8587df6070d33be878a4d7a2e
+@ 35 1 0 0ed6811fa57ce48b1173dcf5183bfc25
 +     entry .default   未导入任何模式时作用域内的模式：`Full`
 
 @ 0 4 0 05c6fed98180afc7038aa2eb433ed3f5

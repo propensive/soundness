@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1594c7ec360443fe1d66f6f29662e537
++ Una directory *temporanea* viene creata e rimossa dal suo ambito, che l'ambito riesca o fallisca.
++ Lo stesso vale per un *file* temporaneo, per un indice usa e getta o una fixture di test. Il suo
++ handle conosce anche il suo `path`, per qualunque cosa debba sapere dove si trova il file. L'handle
++ non può lasciare l'ambito, ma il percorso è un valore e può farlo. Una volta terminato l'ambito,
++ indica un file che è stato eliminato:

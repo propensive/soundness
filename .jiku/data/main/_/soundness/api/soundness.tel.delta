@@ -1,17 +1,11 @@
 jiku 2 release
 
-@ 0 2 0 14a803538deb3a3b03b8ba5ec66e6210
-+     `type Chain[+element] = proscenium.Chain[element]` and `val Chain = proscenium.Chain`:
-+     Proscenium's own lazy sequence, forwarded as an alias and a stable `val` for the
+% 0 2 0 1e2ba42594a1f0990e4a196dd2d0a5bb
 
-@ 0 1 0 0b96955587597fc10db1dc881e848f32
-+     expands to `Wasm.Invoke.dispose`, which emits the resource's `[resource-drop]` Component
+% 0 1 0 1cb3d224fd1b7e310d1d30659e212c6c
 
-@ 0 1 0 01827be6d4aa9e5e17788110e79f5712
-+     An object forwarding `parasite.supervisors.globalSupervisor`, the `Supervisor.Platform`
+% 0 1 0 1146604c317e969105981b17bafe219e
 
-@ 0 1 0 02baa738d57bc4ae01dce47035e3941d
-+       A pure `Tactic.Throw[Hazard]^{}` delegating to `contingency.strategies.throwUnsafely`,
+% 0 1 0 17bba4d6c995018817139dfd7ac3797a
 
-@ 0 1 0 085cc5d053d4673808a9f9b25385b36c
-+       `Httpd.Event is Loggable` and an `Httpd.ErrorPage` in scope.
+% 0 1 0 1b388c615eafd188169a2791328131b1

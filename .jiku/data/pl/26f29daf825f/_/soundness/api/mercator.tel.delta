@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 5 0 003baf839d6a1bb40cda1dfceecf0496
++       Typ, którego wartości są śledzonymi zdolnościami, nie jest `Monad`, ponieważ nic w
++       `Monad` nie mogłoby zapisać tego, co przechwytują. Taki typ podaje `.Tracked` w obiekcie
++       towarzyszącym, jak `Task` z `parasite`, i nie derywuje się dla niego żadnej instancji.
++       `Monad` jest `Findable`. `sequence` i `traverse` to operacje, które każda `Monad`
++       udostępnia na kolekcji.
+
+@ 0 4 0 08f17179a0e85135155d509ebf6a9bbf
++   entry .Tracked   świadectwo, że wartości konstruktora typu są zdolnościami, więc nie ma on `Monad`
++       `given tracked: Monad.Tracked[Task] = Monad.Tracked()` w obiekcie towarzyszącym typu
++       sprawia, że wyszukiwanie jego `Monad` zawodzi jako brak instancji, tak że zamiast
++       `sequence` lub `traverse` próbowane jest własne rozszerzenie typu.
+
+@ 0 11 0 0495733f48634ec0031e66ad87c1e260
++   entry .monad   derywuje `Monad[F]` dla każdego typu z jedną metodą `flatMap` i `Functor[F]`
++       Makro `inline given` w zasięgu niejawnym, dla każdego typu bez `.Tracked`. `#bind`
++       wywołuje własne `flatMap` typu, a `point` i mapowanie pochodzą ze znalezionego
++       `Functor`. Brak `Functor` jest błędem kompilacji, _could not find Functor value for
++       `Play`_ (↯/s.17.5); typ bez `flatMap` jest innym, _the type `Play` has no flatMap
++       methods_ (↯/s.17.1), a typ z kilkoma przeciążeniami `flatMap` trzecim, _the type `Play`
++       has more than one possible flatMap method_ (↯/s.17.3).
++   entry #bind   stosuje funkcję zwracającą kontener do zawartości kontenera i spłaszcza wynik
++       `monad.bind(value)(lambda)`: `flatMap` pod inną nazwą.
++   entry #flatMap   postać rozszerzająca `#bind`, aby wyrażenia `for` działały przez `Monad`
++       Można jej użyć na `F[value]` wszędzie tam, gdzie ta `Monad[F]` jest w zasięgu
++       leksykalnym jako wartość.

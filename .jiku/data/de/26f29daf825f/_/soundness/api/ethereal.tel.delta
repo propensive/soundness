@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 5 0 130d0a45c558aac41f7794496e005583
++           `accept` ist wahr, wenn ein Trap mit `Signal.Response.Accept` geantwortet hat; falsch —
++           ein Trap, der es abgelehnt oder aufgeschoben hat, kein Trap oder ein Trap, der zu
++           langsam antwortet — lässt den Launcher auf das Standardverhalten des Betriebssystems
++           für das Signal zurückfallen.
++       entry #accept   ob der Aufruf das Signal angenommen hat
++     entry .Mode   bittet den Launcher, das Terminal des Clients in den kanonischen oder den Raw-Modus zu versetzen

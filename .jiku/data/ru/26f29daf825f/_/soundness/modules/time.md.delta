@@ -1,0 +1,42 @@
+jiku 2 language
+
+@ 0 17 0 17bf6cd0daeafb500049806fed62313a
++ column  Поле
++ column  Тип
++ column  По умолчанию
++ column  Даёт
++ row  `start`  тип точки  нет  первую точку, поля которой вхождения берут по умолчанию
++ row  `frequency`  `Rrule.Frequency`  нет  `Secondly`, `Minutely`, `Hourly`, `Daily`, `Weekly`, `Monthly` или `Yearly`
++ row  `interval`  `Int`  `1`  сколько периодов частоты охватывает каждый шаг
++ row  `count`  `Optional[Int]`  `Unset`  сколько всего вхождений
++ row  `until`  `Optional`-точка  `Unset`  точку, на которой вхождения заканчиваются
++ row  `byMonth`  `List[Month]`  `Nil`  выбранные месяцы
++ row  `byMonthDay`  `List[Int]`  `Nil`  выбранные дни месяца
++ row  `byDay`  `List[WeekdayOrdinal]`  `Nil`  выбранные дни недели, при необходимости по порядковому номеру
++ row  `byYearDay`  `List[Int]`  `Nil`  выбранные дни года
++ row  `byWeekNo`  `List[Int]`  `Nil`  выбранные недели года
++ row  `byHour`, `byMinute`, `bySecond`  `List[Int]`  `Nil`  выбранные часы, минуты и секунды
++ row  `bySetPos`  `List[Int]`  `Nil`  позиции внутри развёртки каждого периода
++ row  `weekStart`  `Weekday`  `Mon`  первый день недели
+
+% 0 1 0 11602445c6d9f26d13e85bfb67d5d822
+
+% 0 2 0 048f64f1a553fd011789ec5987177d2c
+
+% 0 1 0 0ac1e04f073776b60f027ce89eb43e53
+
+% 0 1 0 1c04ba4b729a15981a22f6c4a879b6f2
+
+% 0 1 0 18430c9fa82740740522d43d155554d9
+
+% 0 1 0 04b0f130cfc6ee620b0db1a4d45b5b15
+
+% 0 1 0 152e5e5dab655d310dcbca56c2423ad4
+
+% 0 1 0 0e5613b28ee3877b150dfd080de781d7
+
+% 0 1 0 165b8aae43bea5c11381a1aaf2de0aad
+
+% 0 1 0 144d251fd7e65bc702143bb8961baa9c
+
+% 0 1 0 073c06c79e0fd6710215864f99656440

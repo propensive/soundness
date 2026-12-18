@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 6 0 1f29fcb158d6ec760d23f70b794f54e8
++         Una `Part` es lo que `Multipart.parse` produce para cada sección del cuerpo: la
++         `#disposition` y los parámetros `#name` y `#filename` de su cabecera
++         `Content-Disposition`, todas sus `#headers` por nombre, y su `#body`, un `Stream.Source[Data]`
++         prestado desde la entrada. Una parte `is Streamable by Data over Credit` (`.streamable`),
++         así que su cuerpo se lee con los verbos habituales: `part.read[Data]`, `part.read[Text]`
++         con un `Charset` en el ámbito, o `part.body()` para el flujo en sí.
+
+@ 0 14 0 05db1547903b180d1925b70d48e80fb8
++     entry .streamable   `Part is Streamable by Data over Credit`: el cuerpo de una parte, para `read[Data]` y los demás verbos de flujo
++         Está en el ámbito implícito. Necesita una `Tactic[Truncation.Error]`, que la instancia
++         retiene, para un cuerpo cuya entrada termina antes de la frontera de cierre.
++     entry #disposition   `Inline`, `Attachment` o `FormData`, o `Unset` si la parte no tenía `Content-Disposition`
++     entry #headers   todas las cabeceras de la parte, por su nombre tal como se escribió
++         Los nombres de cabecera se comparan exactamente como aparecen en el cuerpo:
++         `Content-Type` y no `content-type`.
++     entry #name   el nombre del campo de la cabecera `Content-Disposition`, o `Unset`
++     entry #filename   el nombre de fichero de la cabecera `Content-Disposition`, o `Unset`
++         Presente en un campo de fichero de un formulario; ausente en un campo de texto.
++     entry #body   los bytes de la parte, prestados desde la entrada: `body()` es el flujo
++         Un `Stream.Source[Data]`: `body()` da el `Stream[Data] over Credit` desde donde se detuvo la
++         lectura anterior, y necesita una `Tactic[Truncation.Error]`. Se lee como vacío una vez
++         forzada la parte siguiente.

@@ -1,0 +1,19 @@
+jiku 2 language
+
+% 0 1 0 1fdde057707a701f1a69c696223938bc
+
+@ 0 8 0 12c7e42c1fee7f6d022bf1e97641d036
++ column  属性
++ column  値
++ column  設定方法
++ row  太さ  1–1000、CSS と OpenType が共有する尺度、`Face.Weight.Thin` から `Face.Weight.Black` まで  `thin` … `black`、`weighing(weight)`
++ row  傾き  `Upright`、`Italic`、またはある角度での `Oblique`  `upright`、`italic`、`oblique(angle)`、`slanted(slant)`
++ row  字幅  通常の幅に対する百分率  `condensed`、`expanded`、`stretched(stretch)`
++ row  バリエーション  可変フォントの軸上の位置  `varying(axis, value)`
++ row  フィーチャー  OpenType のレイアウトのフィーチャー、有効または無効  `enabling`、`disabling`、`featuring`
+
+@ 0 5 0 03ff42507a1edf1915b167a158367fb0
++ 可変フォントの登録済みの太さ、幅、イタリックの軸は最初の三つを通じて設定されるので、静的なフォントと可変フォントは同じように求められる。
++ `Face.Variation` は、オプティカルサイズとフォント独自の軸のためのものである。
++ フィーチャーは OpenType のタグで名付けられる。
++ スタイルセット `Face.Feature.stylisticSet(n)` と文字バリアント `Face.Feature.characterVariant(n)` は番号付けされる。

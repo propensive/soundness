@@ -1,0 +1,192 @@
+jiku 2 language
+
+@ 0 12 0 1ae35d1c218942b81b5eb9c78d475e2c
++         Um `Long` opaco: o deslocamento absoluto no stream em que `Cursor#mark` foi chamado. As
++         marcas sobrevivem à compactação, já que são posições no stream e não índices no
++         buffer, mas uma marca só pode ser feita dentro de `Cursor#hold`, que mantém a sua
++         região no buffer. Duas marcas delimitam um `grab`, um `clone` ou um `slice`, e `cue`
++         volta a uma delas. `Mark.Initial` é a posição zero. As marcas são comparadas pelo
++         deslocamento. `Mark` também é exportado no nível do pacote, como `zephyrine.Mark`.
++     entry .Initial   a marca no início do stream: deslocamento zero
++     entry .unsafeAt   uma marca em um deslocamento absoluto no stream, que nenhuma chamada a `mark` forneceu
++         Recebe `using Unsafe`: que uma posição calculada a partir de uma marca esteja dentro da
++         região retida, só a palavra de quem chama garante.
++     entry .comparable   as marcas são comparadas e ordenadas pelo seu deslocamento absoluto
++   entry .Offset   uma linha e uma coluna compactadas em um único `Long`, registradas para cada marca quando o lineation está ativo
+
+@ 0 19 0 0d033b35fc7ac68409d29f11ca34d150
++         `Offset(line, column)` compacta dois ordinais em um `Long`; `Cursor#offset(mark)`
++         consulta o deslocamento registrado quando uma marca foi feita, para que `cue` restaure
++         a linha e a coluna junto com a posição. Os deslocamentos são comparados pelo seu valor
++         compactado. `Offset` também é exportado no nível do pacote, como `zephyrine.Offset`.
++     entry .apply   um deslocamento a partir de uma linha e uma coluna, ambas ordinais
++     entry .comparable   os deslocamentos são comparados pelo seu valor compactado
++   entry .absolute   o deslocamento absoluto no stream de uma `Mark`, como `Long`
++   entry .line   a linha de um `Offset`, como ordinal
++   entry .column   a coluna de um `Offset`, como ordinal
++   entry .Held   a testemunha de que um hold está aberto, exigida por `mark`
++       Um token sem estado: `Cursor#mark` recebe um `using Cursor.Held`, que só `Cursor#hold`
++       (e `.lookahead`) fornecem, de modo que uma marca só pode ser feita onde a compactação
++       não pode descartar a região marcada. Uma única instância serve a todos os holds, e ela não é
++       pública.
++   entry .unsafeHeld   o token `Cursor.Held` sem um hold, para um parser que mantém o seu próprio hold aberto
++       Recebe `using Unsafe`. Um parser que abre um único hold e, a partir dos seus próprios métodos,
++       faz marcas, volta a elas e extrai o que elas delimitam não pode passar o token a cada um como
++       parâmetro; quem chama isto atesta que há um hold aberto no cursor com o qual o token é usado.
++   entry .Loader   o tipo do thunk carregador: `() => Optional[data]`, um chunk por chamada e `Unset` no final
++   entry .Filler   uma estratégia de reabastecimento que escreve diretamente no buffer do cursor, contornando o protocolo de chunks
+
+@ 0 4 0 1372c0b88850a2ca122d116f822d1d78
++   entry #skip   consome um número dos elementos que `lend` acabou de mostrar, mantendo a linha e a coluna corretas
++       Nunca mais do que `lend` mostrou, e nunca um reabastecimento, de modo que pode consumir o
++       último elemento de uma mensagem em um stream ativo. É a forma segura de tomar o que uma
++       varredura sobre a região emprestada já tratou.
+
+@ 0 22 0 05bdf20a198fd93e1f91b64f81029680
++   entry #consume   casa com uma string literal elemento a elemento, executando `otherwise` na primeira divergência
++       Uma macro: `cursor.consume(fail())("--")` se expande para um `next()` e uma comparação
++       por caractere do literal, que deve ser uma constante. Cada caractere é comparado *depois*
++       de um `next()`, de modo que o cursor deve estar sobre o elemento anterior ao literal
++       quando ela é chamada, e fica sobre o último caractere do literal depois. Cada passo usa
++       `next()`, de modo que ela não é segura para os bytes finais de uma mensagem em um stream
++       ativo.
++   entry #mark   a posição atual como uma `Cursor.Mark`, feita dentro de um hold
++       Precisa de um `Cursor.Held`, que só `#hold` e `.lookahead` fornecem. A marca é carimbada com
++       esse token, como uma `Cursor.Mark in held.type`, e `#cue`, `#grab`, `#slice`, `#clone` e
++       `#offset` aceitam apenas uma marca do hold que recebem: uma marca guardada de um hold é um
++       erro de tipo em outro. Quando o lineation está ativo, a linha e a coluna são registradas ao
++       lado da marca, em arrays paralelos sem boxing, para que `#cue` possa restaurá-las.
++   entry #offset   a linha e a coluna registradas quando uma marca foi feita, lidas dentro de um hold
++   entry #cue   devolve o cursor a uma marca, restaurando a sua linha e a sua coluna
++       A marca deve ser uma do hold atual, o que o seu tipo diz, já que só uma região retida tem a
++       garantia de ainda estar no buffer. Um método que recebe uma marca recebe o token antes dela:
++       `def rewind(using held: Cursor.Held)(mark: Cursor.Mark in held.type)`.
++   entry #hold   executa uma ação com o buffer fixado a partir da posição atual, para que marcas possam ser feitas
++       Do início do hold mais externo até o seu fim, a compactação não pode descartar nada
++       depois do início do hold, de modo que toda marca feita dentro dele ainda está no buffer;
++       holds aninhados compartilham a fixação externa. Os holds são fechados, e as marcas
++       liberadas, quando o mais externo retorna. Um hold que abrange uma região muito longa
++       mantém toda ela na memória.
+
+@ 0 13 0 178dbc27712627a70781c767b66baa38
++   entry #grab   os elementos entre duas marcas, materializados como um único valor do meio
++       Um valor vazio quando as marcas coincidem ou estão invertidas. As duas marcas devem estar
++       no hold atual.
++   entry #slice   empresta o armazenamento, o deslocamento e o comprimento entre duas marcas a uma lambda, sem cópia
++       A lambda não deve reter a referência ao armazenamento, que a compactação pode invalidar
++       depois da chamada. Precisa de um `Cursor.Held`, assim como `#grab`.
++   entry #clone   copia os elementos entre duas marcas para um builder do tipo `Target` do meio
++       Para `Text`, o alvo é um `java.lang.StringBuilder`; para `Data`, um
++       `ByteArrayOutputStream`. Precisa de um `Cursor.Held`, assim como `#grab`.
++   entry #take   os próximos `length` elementos como um único valor, ou `otherwise` se a origem terminar antes
++       Torna cada elemento presente antes de consumi-lo e nunca reabastece depois do último, de
++       modo que é seguro para os bytes finais de uma mensagem em um stream ativo (a máscara e
++       depois o payload de um quadro WebSocket, chegando um byte por chunk). Se o stream
++       terminar antes, produz `otherwise`.
+
+@ 0 5 0 0e2670231eb4c57b0814f5631a1d416b
++       Um `Int` opaco, exportado de `internal`: um byte sem sinal (`0..255`), o código de um
++       char ou a sentinela `Datum.End` (`-1`) para um cursor esgotado — o único datum que não pode ser
++       derivado de um byte ou de um char. É distinto de um `Int` bruto para que aritmética ou confusão
++       entre byte e char não possam acontecer silenciosamente; é um subtipo de `Int`, de modo que a
++       comparação com um `Byte` ou um `Char` é a dos próprios inteiros, e compila para um único `int == int`.
+
+@ 0 8 0 162fcfb93c2390fe023e9f0faec6a98a
++       `Json is Positionable by JsonPointer to Json.Ast.Position`, por exemplo: `Operand` é o
++       tipo de caminho, e `Result`, o `Parse.Format.Position` concreto. As extensões uniformes `locate`
++       e `locateKey` despacham por meio dele, de modo que todo formato capaz de acompanhar
++       posições expõe a consulta de posições da mesma forma. Um valor analisado sem
++       `parsing.trackPositions` no escopo não carrega posições, e toda consulta resulta em `Unset`.
++   entry #Result   o tipo de posição em que o formato se resolve, um `Parse.Format.Position`
++   entry #locate   a posição do nó que um caminho endereça, ou `Unset`
++   entry #locateKey   a posição da chave correspondente ao segmento final do caminho, ou `Unset`
+
+@ 0 1 0 0e315ac86f4f7fe81c7d349422349973
++   entry .Format   o nome de um formato analisado e os tipos de posição e de problema que seus erros de análise carregam
+
+% 1 1 0 12fcfec835a9df48119f54c056c89ec6
+
+@ 0 3 0 1e492b79e9131cc817c41ca34a61f406
++         Cada objeto de formato (o `Json` de jacinta, o `Tel` de stratiform, …) é um `Parse.Format`, que
++         nomeia seus tipos `Position` (onde no código-fonte) e `Issue` (o que estava errado), para
++         que `Parse.Error` possa relatar `the JSON was not valid at line 3, column 7 because …` de
++         maneira uniforme.
+
+% 0 1 0 052eb116e7e9eb700bee67bba0d6c0fa
+
+@ 0 1 0 1ecaf006a4218fc517c4095324bc80f8
++     entry .Position   onde no código-fonte um erro foi encontrado
+
+% 1 1 0 1a010fafe5a79f5c1b6b46211d5e93da
+
+@ 0 12 0 0cf82bf3318e96ba14d080ffd2dab285
++           `describe` renderiza a posição; `offset` e `length`, ambos `Unset` por padrão, dão um
++           intervalo de caracteres; e `span` é o `Span` uniforme que a API pública de erros expõe,
++           construído a partir do deslocamento e do comprimento, a menos que um implementador que
++           acompanha linhas o sobrescreva.
++       entry #describe   a posição, renderizada como texto
++       entry #offset   o deslocamento em caracteres, se conhecido
++       entry #length   o comprimento do intervalo afetado, se conhecido
++       entry #span   a posição como um `Span`
++     entry .Issue   o que estava errado com a entrada
++       entry #describe   o problema, como uma mensagem
++     entry #name   o nome do formato, como aparece em uma mensagem de erro
++     entry #Position   o tipo de posição do formato
++     entry #Issue   o tipo de problema do formato
+
+@ 0 6 0 099f2f441b95c53308cacadbfb55fed9
++       O nome descreve o estado dos dados, e não quem lança o erro: o pull de um `Stream.Source` e os
++       `Streamable`, `Writable` e `Sink` de turbulence o relatam, por isso ele fica junto de
++       `Stream` e `Stream.Source`. turbulence o reexporta, de modo que `Truncation` se resolve tanto
++       por `import soundness.*` quanto por `import turbulence.*`.
++   entry .Error   erro `↯/s.60.1`: _the stream was cut prematurely after `total`_
++     entry #total   quanto tinha sido entregue quando o stream foi cortado
+
+@ 0 2 0 06f69d704bd490ce1aae212cede11c00
++       Na JVM é `java.lang.foreign.MemorySegment`. Em Scala.js e Scala Native não existe esse tipo, e
++       ele não tem valores.
+
+@ 0 1 0 1e41e63f1f5da1b2110f380520d96945
++   entry .Source   uma origem de streams rematerializável: cada pull cria um endpoint novo e exclusivo sobre o mesmo conteúdo
+
+% 1 1 0 1f6f023275ff45b50e028f625cc7a3ae
+
+@ 0 8 0 0a5ecbddc485e548023b88ed438f314c
++         Um `Stream` é lido uma única vez; um `Stream.Source[medium]` pode ser puxado quantas
++         vezes se quiser, e cada `apply()` dá um novo stream sobre o mesmo conteúdo. É um trait, e
++         não um tipo de função, porque uma lambda não pode criar uma capability com escopo nova
++         como seu resultado, enquanto o resultado de um método é renivelado em cada ponto de
++         chamada; e, como `apply` recebe uma `Tactic[Truncation.Error]` (o pull é onde uma origem
++         cortada antes do fim é relatada), uma lambda não se converte em uma origem.
++         `Stream.Source(expression)` cria uma origem que avalia a expressão de novo a cada
++         `apply()`; dê o argumento de tipo, como `Stream.Source[Data](…)`, onde o tipo esperado
++         sozinho não o fixa. Uma classe anônima também funciona.
+
+% 2 1 0 109876e9a5404c00061a75d3d8a7d74b
+
+% 3 1 0 0d1655580824a46c1748ea7e9c7633f0
+
+% 4 1 0 0b08014efb2469c808296e31217f6f63
+
+% 0 1 0 05163ffe2d75ef6516d44825e935aaec
+
+% 0 1 0 1b1d71d63ed431761c1ef04ec38c40f7
+
+% 1 1 0 0c7bb8203f27cdb71d7e34b3713428af
+
+@ 0 2 0 0901233f44361c160bcf551b7f99bd9e
++     entry .apply   `Stream.Source(expression)`: uma origem em que cada pull avalia a expressão para obter um stream novo
++     entry #apply   um stream novo sobre o conteúdo, lançando `Truncation.Error` se ele for cortado antes do fim
+
+@ 0 11 0 05b3d87b1e0fea630dade7666c8510ba
++       Não é para uso direto: `Credit` e `Datum` são exportados daqui para o pacote
++       `zephyrine`, e `consume` é a macro por trás de `Cursor#consume`.
++   entry .Credit   o tipo de demanda; veja `zephyrine.Credit`
++     entry .apply   um crédito de `count` elementos
++     entry .count   o número de elementos que o crédito concede, como um `Long`
++   entry .Datum   o tipo do elemento espiado; veja `zephyrine.Datum`
++     entry .End   a sentinela de um cursor esgotado
++     entry .apply   eleva um byte sem sinal, ou um char, a um `Datum`
++     entry .asInt   o `Int` subjacente; onde quer que ele vaze, a distinção se perde
++     entry .isEnd   se o cursor que produziu este datum estava esgotado
++   entry .consume   a macro por trás de `Cursor#consume`: um `next()` e uma comparação por caractere do literal

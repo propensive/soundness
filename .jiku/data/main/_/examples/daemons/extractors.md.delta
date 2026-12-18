@@ -1,10 +1,7 @@
 jiku 2 release
 
-@ 1 1 0 06b2f6b62ec27df60282e42b06e7dfe0
-+             case signal => Signal.Response.Accept
+% 1 1 0 1c78d367c30f54c80bf420e9ddf14f8d
 
-@ 0 1 0 0099a0c4632d1f050a0018b3e6516298
-+               Signal.Response.Accept
+% 0 1 0 1a739664e6107d451935d211f0718a43
 
-@ 1 1 0 0f852072a9bd6a5e1525ea7733a12657
-+             case signal => Signal.Response.Accept
+% 1 1 0 054afd243e0a41311e9727360aaa9604

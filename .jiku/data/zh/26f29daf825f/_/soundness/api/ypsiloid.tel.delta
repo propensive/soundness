@@ -1,0 +1,92 @@
+jiku 2 language
+
+@ 0 73 0 0e71067a851e0fe5165a141077bff691
++     entry .name   格式的名称 `YAML`，`Parse.Error` 消息就是这样报告它的
++     entry .showable   在给定 `Yaml.Formatting` 时，把节点渲染为块样式的 YAML 文本
++         与 `Yaml` 的 `showable` 是同一个发射器，作用于裸节点。
++     entry .inspectable   节点在一行上的调试渲染，后缀为 `ᵃˢᵗ`
++         与文档的检视方式相同，换行符被转义，另加一个上标 `ᵃˢᵗ`，
++         使裸节点能与会包装它的 `Yaml` 区分开来。
++     entry .apply   把任意表示值包装为节点
++         `Yaml.Ast(value)` 接受 `Long`、`Double`、`Bcd`、`Boolean`、`String`、
++         冻结的 `Array[Any]`、`YamlNull` 或 `Unset`；
++         在种类已知时，有类型的构造器 `.Str`、`.Integer` 等更清楚。
++     entry .Null   `null` 节点
++     entry .Bool   `Yaml.Ast.Bool(true)` 构造布尔节点；`case Yaml.Ast.Bool(b)` 匹配布尔节点
++     entry .Integer   `Yaml.Ast.Integer(42L)` 构造整数节点；`case Yaml.Ast.Integer(n)` 匹配整数节点
++         提取器只匹配在 `Long` 范围内的整数；
++         以 `Bcd` 保存的整数匹配 `.BcdValue`。
++     entry .Decimal   `Yaml.Ast.Decimal(3.14)` 构造小数节点；`case Yaml.Ast.Decimal(d)` 匹配小数节点
++     entry .BcdValue   以 `Bcd` 保存的高精度数字节点；在模式中匹配这样的节点
++         超出 `Long` 范围的整数，或超过 17 位有效数字的小数，
++         会被解析为 `Bcd`，而不是被舍入；它构造或提取这样的值。
++     entry .Str   `Yaml.Ast.Str(t"x")` 构造字符串节点；`case Yaml.Ast.Str(text)` 匹配字符串节点
++     entry .Sequence   `Yaml.Ast.Sequence(items)` 由节点的冻结数组构造序列；也匹配序列
++         提取器以冻结的 `Array[Yaml.Ast]` 交出各项，
++         不含表示中可能带有的填充哨兵值；
++         项数为偶数时，构造器和提取器都会复制。
++     entry .Mapping   `Yaml.Ast.Mapping(entries)` 由键值对构造映射；也匹配映射
++         构造器接受冻结的 `Array[(Yaml.Ast, Yaml.Ast)]`
++         并把它展平；提取器按文档顺序交出这些键值对。
++     entry .sequenceLength   序列数组的项数，不含填充哨兵值
++         作用于表示（`Array[Any]`）
++         的底层访问器；`arrayLength` 是作用于节点的同一操作。
++     entry .mappingSize   映射数组的条目数：其长度的一半
++     entry .foreachItem   对序列数组的每一项应用一个内联主体
++         供集合解码器使用的热路径循环，没有迭代器，索引也不装箱。
++     entry .foreachEntry   对映射数组的每个键和值应用一个内联主体
++     entry .deepEquals   两个节点的结构相等性，会遍历序列和映射
++         对同一文本的两次解析得到的是不同的数组实例；
++         它按内容比较它们，`Yaml#equals` 使用的就是它。
++         数字按种类和值比较，因此 `Integer(1)` 与 `Decimal(1.0)` 不相等。
++     entry .isAbsent   节点是否为缺失哨兵值：缺失的字段，或对缺失的键调用 `Yaml#apply` 的结果
++     entry .isNull   节点是否为 YAML `null`
++     entry .isLong   节点是否为 `Long` 范围内的整数
++     entry .isDouble   节点是否为以 `Double` 保存的小数
++     entry .isBcd   节点是否为以 `Bcd` 保存的高精度数字
++     entry .isNumber   节点是否为任意精度的整数或小数
++     entry .isString   节点是否为字符串标量
++     entry .isBoolean   节点是否为布尔标量
++     entry .isObject   节点是否为映射
++     entry .isArray   节点是否为序列
++     entry .arrayLength   序列节点的项数；对其他任何节点未定义
++         为了速度，访问器 `arrayLength`、`arrayElement`、`objectSize`、`objectKey`
++         和 `objectValue` 不做检查：请先检测 `isArray` 或 `isObject`，
++         或使用会登记 `Yaml.Error` 的有检查的 `array`、`string`、`long` 等。
++     entry .arrayElement   序列节点中某个索引处的项，不做检查
++     entry .objectSize   映射节点的条目数，不做检查
++     entry .objectKey   映射节点中某个键值对索引处的键，作为 `String`，不做检查
++         键的 `String`；非字符串键会使类型转换失败，因此对于可能有其他种类标量键的映射，
++         请使用 `objectIndexOf` 或对 `.Mapping` 进行匹配。
++     entry .objectValue   映射节点中某个键值对索引处的值，不做检查
++     entry .objectIndexOf   映射中某个字符串键的键值对索引，或 `-1`
++         只匹配字符串键的线性扫描；对于缺失的键以及不是映射的节点，结果为 `-1`。
++         这个索引供 `objectKey` 和 `objectValue` 使用。
++     entry .array   序列节点的各项，或一个已登记的 `Yaml.Error` 加一个空数组
++         需要 `Tactic[Yaml.Error]`：不是序列的节点登记
++         `Reason.NotType(found, Sequence)`（或 `Reason.Absent`），并以没有任何项继续。
++     entry .double   来自小数、整数或 `Bcd` 的节点，作为 `Double`；否则登记 `Yaml.Error`
++     entry .long   来自整数、小数或 `Bcd` 的节点，作为 `Long`；否则登记 `Yaml.Error`
++     entry .bcd   来自任意数字的节点，以全精度作为 `Bcd`；否则登记 `Yaml.Error`
++         无损地读取对 `Long` 来说过大、或对 `Double`
++         来说过于精确的数字的方法：`Yaml.unseal(doc).bcd.toBigDecimal`。
++     entry .string   来自字符串标量的节点，作为 `Text`；否则登记 `Yaml.Error`
++     entry .boolean   节点作为 `Boolean`；否则登记 `Yaml.Error`
++     entry .primitive   节点的 `Yaml.Primitive` 种类
++     entry .Position   源码位置：行和列（从 1 开始），以及节点的偏移量和长度
+
+@ 0 10 0 07719abe4f055010008b5c04db354da4
++           YAML 解析的 `Parse.Format.Position`，由每个 `Parse.Error` 携带，也由 `locate` 返回。
++           `line` 和 `column` 像编辑器显示的那样从 1 开始；`span` 是诊断所高亮的、从 0 开始的范围。
++           `describe` 渲染为 `line 2, column 10`。
++       entry #line   从 1 开始的行
++       entry #column   从 1 开始的列
++       entry #offset   从源码开头起算的字符偏移量，如果已知
++       entry #length   节点源码文本的长度，如果已知
++       entry #describe   作为文本的位置：`line 2, column 10`
++       entry #span   作为从 0 开始、长度为 `length` 个字符的 `Span` 的位置
++     entry .Issue   解析可能发现的问题，每种都有其消息
+
+@ 0 18 0 1142f8dcc1205a3117486d445bd3f001
++           YAML 解析的 `Parse.Format.Issue`：`Parse.Error` 的 `issue` 就是其中之一，`describe` 给出它的消息。
++           这些分支涵盖文档结构（文档之间缺少 `---`、`...` 之后还有内容、指令位置不当或格式错误、`%YAML` 重复或没有 `major.minor` 版本、`%TAG` 缺少句柄和前缀），节点属性（一个节点上有两个锚点或两个标签、别名上有锚点、未终止的逐字标签、`UndefinedTagHandle(handle)`、`UnknownAlias(name)`、节点开头出现保留指示符），块结构（缩进中有制表符、映射从 `---` 那一行开始、序列位于键所在的行、键缺少 `:`、多行的隐式键、一行上的链式值、续行缩进不足），带引号的标量（未终止的单引号或双引号、未终止、无效或被截断的转义、错误的十六进制数字、闭合引号之后的多余内容、多行标量中的文档标记），流集合（未终止的 `[` 或 `{`、空条目、应有 `,` 或闭合符、键和它的 `:` 不在同一行、内容缩进不足、流上下文中的文档标记），块标量（无效的头部、超出 1–9 或重复的缩进指示符、重复的截断指示符、缩进过度的开头空行、前面没有空白的头部注释），以及前面没有空白的注释。

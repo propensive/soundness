@@ -1,0 +1,91 @@
+jiku 2 language
+
+@ 0 9 0 120cc9606fa2919a0e0f8d929950a74e
++     _Graffiti_ собирает веб-страницу из повторно используемых частей. Страница — это класс,
++     расширяющий `Archetype`, который подмешивает нужные ему функции — шапку `Masthead`, баннер
++     `Hero`, «хлебные крошки» `Breadcrumbs`, боковую панель `VersoPanel` рядом с содержимым,
++     колофон `Colophon` внизу, `Archetype.Keywords` и `Archetype.Favicon` в заголовке документа — и выполняет своё
++     единственное обязательство, `content`, центральное содержимое. Каждый трейт функции вносит
++     собственную разметку, собственные правила CSS и собственные метаданные `<head>`,
++     обёртывая то, что произвели трейты, перечисленные до него, поэтому при подмешивании они
++     вкладываются друг в друга в порядке перечисления, а независимые функции никогда не
++     конфликтуют. Результат — полный HTML-документ, типизированный словарём элементов honeycomb,
++     который отображается в текст через `html`, передаётся потоком данных и напрямую
++     обслуживается как HTTP-ответ.
+
+% 0 1 0 0381a0669c1fa5cc19e74a6eb14cece3
+
+@ 0 4 0 0dafd9cb1b57b2eb0ed3d30b62d760aa
++   entry .StandardMetadata   метаданные, нужные почти каждой странице: описание и адаптивный viewport
++       `Archetype.StandardMetadata(description)` расширяет `Archetype.Viewport` и добавляет `<meta name="description">`
++       из своего параметра, так что страница подмешивает один трейт вместо того, чтобы
++       подключать каждый элемент. При необходимости добавьте рядом `Archetype.Keywords`, `Archetype.Author`,
++       `Archetype.Favicon`, `Archetype.Canonical` и `Archetype.ThemeColor`.
+
+% 2 1 0 00cc0e4443c8f09c023552f23b9b7424
+
+% 3 1 0 1e91190b2919e0d113101bd4f8d50313
+
+% 4 1 0 1b69aac3d1e6418205e0307272ecedbb
+
+% 0 1 0 1305a4f310dacee716b212ecdd8c816f
+
+% 0 1 0 179be5d8571852db1e1f36256301cc96
+
+% 0 1 0 0138e3ffb5e53aa1192e9c85da7714c5
+
+% 0 1 0 11236dd39b11ea9714f83a6c61223e15
+
+% 0 1 0 0375cb5870301b1e1072deae7fcc9c7f
+
+% 1 1 0 00e7d5c5ab6a366c07e55a3abfffbbd2
+
+% 0 1 0 00c29b4c29abbca50bbfb00c4955e600
+
+% 1 1 0 0cee1406320ecb981ca376c58f1a203e
+
+@ 0 3 0 0b5bdc23401d8baf1e731658a2464222
++   entry .Favicon   добавляет в заголовок документа `<link rel="icon">`
++       `Archetype.Favicon(href)` принимает адрес значка как `Text` — путь, например `t"/icon.png"`, так же
++       охотно, как URL, — через given `urlText`.
+
+@ 0 2 0 0609d39b492f29bd1c9ba9cf52f32bfc
++   entry .ThemeColor   добавляет в заголовок документа `<meta name="theme-color">`
++       `Archetype.ThemeColor(color)` принимает цвет как текст цвета CSS, например `t"#336699"`.
+
+@ 0 1 0 1bb4ef24158b7a9108f76620212a9426
++   entry .Viewport   добавляет в заголовок документа адаптивный `<meta name="viewport">`
+
+% 0 1 0 0eb601d2d8703d0a0cbc3f0c257d69cf
+
+@ 0 3 0 0b3882040c2ae8540fdabda933af6bc1
++         Директива — `#viewport`, `width=device-width, initial-scale=1`, если не переопределена.
++         `Archetype.StandardMetadata` расширяет этот трейт.
++     entry #viewport   директива viewport, по умолчанию `width=device-width, initial-scale=1`
+
+@ 0 2 0 0111ed7c805ce21c1db9a61329f8efb3
++   entry .Canonical   добавляет в заголовок документа `<link rel="canonical">`
++       `Archetype.Canonical(href)` принимает канонический адрес как `Text` через given `urlText`.
+
+@ 0 2 0 1dcdda475db2e8aa01a2efcaf8f6c32f
++   entry .Keywords   добавляет в заголовок документа `<meta name="keywords">` из параметров трейта
++       `Archetype.Keywords(words*)` соединяет слова через `, ` в содержимое элемента.
+
+@ 0 3 0 1e6e52cf9a4c882817a71b7ce53696e6
++   entry .Description   добавляет в заголовок документа `<meta name="description">`
++       `Archetype.Description(text)` вносит элемент описания и ничего не вносит в тело.
++       `Archetype.StandardMetadata` предоставляет то же самое вместе с viewport.
+
+@ 0 2 0 162064b017fc5906160e3b4383bdddac
++   entry .Author   добавляет в заголовок документа `<meta name="author">`
++       `Archetype.Author(name)` вносит элемент автора и ничего не вносит в тело.
+
+@ 0 7 0 0ab3fd49d11a680313c27e11b04ff951
++ entry .urlText   позволяет передать `Text` там, где honeycomb ожидает URL-атрибут, например `href`
++     Given `Text is Attributive to Whatwg.Url` на верхнем уровне пакета, экспортированный в
++     зонтичный модуль `soundness`. honeycomb типизирует `href` как URL-атрибут и принимает
++     `HttpUrl` или что угодно, абстрагируемое до него, но адрес значка или канонический адрес —
++     это естественным образом произвольный путь, например `/icon.png`, поэтому `Archetype.Favicon` и
++     `Archetype.Canonical` принимают `Text`, а этот given передаёт его без изменений. Он находится в
++     области видимости при `import soundness.*`; вне зонтичного модуля импортируйте его по
++     имени.

@@ -1,0 +1,27 @@
+jiku 2 language
+
+@ 0 9 0 044fa9e45fa31de21cb26560869a5b32
++ entry .Populated   bukti, di dalam tipe, bahwa sebuah koleksi tidak kosong
++     `Populated` adalah `proscenium.Populated` — refinement struktural `Any { type Occupied = true }`
++     — yang dideklarasikan ulang di sini dengan nama yang dipakai kode terdahulu, dan dikirimkan
++     dalam pustaka `concordance`. Nilai bertipe `List[Int] & Populated` diketahui memiliki elemen,
++     sehingga `head`, `last`, `lead`, `tail`, dan `reduce` bersifat total padanya. Bukti ini dicetak
++     oleh konstruktor literal tidak kosong pada objek pendamping koleksi (`List(1, 2, 3)`
++     memilikinya; `List()` dan `List(xs*)` tidak), oleh `occupied`, dan oleh API yang mengembalikan
++     sesuatu yang diketahui tidak kosong, seperti `Text#cut`. Karena struktural, ia ter-erase menjadi
++     tiada: sebuah `Text & Populated` tetaplah `String` pada waktu eksekusi.
+
+@ 0 12 0 041d59261c2f78281c34399b80fa2c72
++ entry .sort   elemen-elemen dalam urutannya sendiri, menurut sebuah `Comparable` untuk tipe elemen dan algoritme dalam cakupan
++     `xs.sort` mengurutkan receiver `Reshapable.Stable` — sebuah `List`, `Sequence`, `Chain`, array
++     beku; sebuah `Map` mengurutkan pasangan-pasangannya ke dalam sebuah `Ledger` — menurut
++     `Comparable` milik tipe elemen (bilangan memilikinya; sebuah `Text` membutuhkan kolasi, seperti
++     `collations.codepointCollation` dengan `collationComparable`) dan menurut given `SortAlgorithm`
++     dalam cakupan, yang dipilih berdasarkan nama dari `sortingAlgorithms`. Sebuah `Set` tidak
++     memiliki instans stabil, sehingga ia tidak dapat diurutkan: itu adalah penolakan yang jujur,
++     bukan penghilangan urutan secara diam-diam. Overload kedua, `array.sort()`, mengurutkan `Array^`
++     mutabel di tempat dan tidak mengembalikan apa pun; array bertipe primitif dalam urutan
++     standarnya diurutkan oleh pengurutan JDK untuk primitif itu, tanpa boxing, apa pun algoritme
++     yang ada dalam cakupan. Array sementaranya diberi ukuran dari instans
++     `Countable` milik receiver bila berkas sudah membuka gerbang untuknya (`linearSize` untuk
++     `List`), dan ditumbuhkan dari sebuah iterator bila tidak.

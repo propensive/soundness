@@ -1,8 +1,8 @@
 jiku 2 language
 
-% 0 1 0 1b58446e4d72d6460c381f14befb38ed
+% 1 1 0 00b1d95a3d568bd6096ea0e06a7eeefa
 
-% 0 1 0 16cefce456372ccb00be1950ef286f24
+% 2 1 0 1b7aa1ee407f00f61371dedf7b49073a
 
 @ 0 67 0 1ba2aeab0416459a0a88864967acadf1
 +   entry .apply   le terme d'une valeur connue lorsque la macro s'exécute : `Term(42)`
@@ -101,7 +101,7 @@ jiku 2 language
 +   entry #Closure   la forme d'un terme qui fait d'une méthode une valeur de fonction
 +   entry #Lambda   la forme d'un littéral de fonction : `Term.Lambda(parameters, body)`
 
-@ 0 9 0 1d39d771078ab8080f42d24276647098
+@ 2 9 0 19dfc9e3fb5e40ca0b9ada9869c8a1db
 + entry .Quotable   un type dont une macro peut écrire les valeurs sous forme de termes : `value is Quotable`
 +   detail
 +       `Term(value)` l'exige. Il existe des instances pour les types primitifs, `String` et `Text`,
@@ -112,7 +112,7 @@ jiku 2 language
 +       éléments ou ses clés dans la portée où la macro est développée. Les `List` et `Seq` de la bibliothèque
 +       standard ont aussi des instances, pour une macro dont le code généré travaille encore avec elles.
 
-@ 0 6 0 14df4aca2ea067a00ea0689c7df71094
+@ 12 6 0 0f64d37a6fdd8f581296446b2718989f
 +       Une case class, une énumération ou un type scellé se déclare `derives Quotable`, là où
 +       `gigantism.derived` est importé, et s'écrit comme son constructeur appliqué au terme de
 +       chaque champ, ou comme la référence à un objet. Le type de chaque champ doit avoir sa propre
@@ -120,7 +120,7 @@ jiku 2 language
 +       `given [content: {Lucid, Quotable}] => Brace[content] is Quotable = Quotable.derived`.
 +   entry #quote   le terme qu'est une valeur, là où la macro est développée
 
-@ 0 9 0 0d138551766d0d5217c6102c73f6ad13
+@ 19 9 0 19d8ab2f4a14e06d131f1d4a95355c2a
 + entry .Spliceable   un type dont une macro peut lire les termes comme des valeurs : `value is Spliceable`
 +   detail
 +       `term.value` l'exige, et vaut `Unset` pour un terme qui n'est pas une constante ni construit
@@ -131,7 +131,7 @@ jiku 2 language
 +       d'argument répété, et depuis son `empty` ; un `Set`, une `Map` ou un `Ledger` a besoin d'une
 +       instance de `Discernible` pour ses éléments ou ses clés là où la macro est compilée.
 
-@ 0 5 0 1c77c1e69aed07c31c00afbf35e3d3ae
+@ 29 5 0 0013ac3cdff3eb841e355e21e25026f0
 +       Une case class, une énumération ou un type scellé se déclare `derives Spliceable`, là où
 +       `gigantism.derived` est importé : un terme qui applique son constructeur, ou l'`apply` de son
 +       compagnon, à des termes dont chacun est une valeur se lit comme la valeur qu'ils construisent.

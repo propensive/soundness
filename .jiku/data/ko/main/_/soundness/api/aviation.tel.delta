@@ -187,7 +187,7 @@ jiku 2 language
 
 % 0 1 0 11a1a744f8710327170dbacada1e5c90
 
-@ 0 6 0 05a7be437e89e58c1e84ca82ba572293
+@ 2 6 0 0cce8d816f13e8ad1f26c973cae98c77
 +   entry .Frequency   `Rrule`의 주기: `Secondly`부터 `Yearly`까지
 +       RFC 5545의 `FREQ`입니다. `Secondly`, `Minutely`, `Hourly`, `Daily`, `Weekly`, `Monthly`
 +       또는 `Yearly`이며, 규칙의 `interval`이 이를 곱하므로 `Rrule.Frequency.Weekly`에 `interval =

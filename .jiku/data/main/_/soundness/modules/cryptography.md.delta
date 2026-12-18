@@ -1,8 +1,5 @@
 jiku 2 release
 
-@ 0 1 0 03ff9d425c2408111b0ef72f6271f622
-+ Out.println(password.uncloak(cleartext.length).show)
+% 0 1 0 0b47ddd1984662780bd5ea69e5458453
 
-@ 0 1 0 19aa00714c75c27b1b18291e0def50d0
-+ is thus an explicit decision which can be audited, not a default. Generating a key for a weak
-+ algorithm, or of a weak size, needs the same permit as using it. The permits nest, and
+% 0 2 0 10e77fd3537418bd182843320b624ed5

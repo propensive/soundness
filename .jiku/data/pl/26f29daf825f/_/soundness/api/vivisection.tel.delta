@@ -1,0 +1,33 @@
+jiku 2 language
+
+@ 0 2 0 1c611cda3ae473f20ac78e4b23644e6e
++     Jedna nazwa celowo *nie* jest eksportowana: `Variable`, słowo zbyt ogólne dla `soundness`.
++     Do zmiennej debuggera sięga się przez `vivisection.Variable`.
+
+@ 0 2 0 1961f3d7d8bebe6809b69117d74b9516
++       `Variable` nie jest eksportowana do `soundness`, jako słowo zbyt dla niego ogólne: należy
++       pisać `vivisection.Variable`.
+
+@ 0 22 0 1980f02bc479fe5100104eb8d8cc75f6
++         `Ref[kind]` jest w czasie wykonania `Long`, a w czasie kompilacji osobnym typem dla każdego
++         `Ref.Kind`, więc `ThreadId` nigdy nie może zostać przekazany tam, gdzie potrzebny jest `FieldId`,
++         a kowariancja względem rodzaju pozwala `ThreadId` poszerzyć się do `ObjectId`. `Ref(long)` tworzy
++         referencję, a `Ref.empty` to obiekt null (identyfikator zero); rozszerzenia `long` i `empty`
++         odczytują ją z powrotem. Szerokość każdego rodzaju w postaci przesyłanej jest negocjowana dla
++         każdego połączenia (`IdSizes`), dlatego `Reader` i `Writer` są budowane z rozmiarami.
++     entry .Kind   korzeń rodzajów fantomowych, które może nieść referencja
++     entry .Object   rodzaj dowolnej referencji do obiektu; rozszerzają go `Thread`, `Group`, `Str` i `Loader`
++     entry .Thread   rodzaj referencji do wątku
++     entry .Group   rodzaj referencji do grupy wątków
++     entry .Str   rodzaj referencji do napisu
++     entry .Loader   rodzaj referencji do classloadera
++     entry .Type   rodzaj identyfikatora typu referencyjnego (klasy, interfejsu lub typu tablicowego)
++     entry .Method   rodzaj identyfikatora metody
++     entry .Field   rodzaj identyfikatora pola
++     entry .Frame   rodzaj identyfikatora ramki
++     entry .apply   `Ref[kind](long)`: opakowuje identyfikator przysłany przez maszynę wirtualną
++     entry .empty   obiekt null, identyfikator zero, dowolnego rodzaju
++     entry .showable   przedstawia referencję jako jej dziesiętny identyfikator
++   entry .long   identyfikator opakowany przez referencję, jako `Long`; rozszerzenie dla dowolnego `Ref`
++   entry .empty   czy referencja jest obiektem null (identyfikator zero); rozszerzenie dla dowolnego `Ref`
++   entry .IdSizes   pięć wynegocjowanych szerokości identyfikatorów, w bajtach, każda od 1 do 8

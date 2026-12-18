@@ -71,7 +71,7 @@ jiku 2 language
 +       tipo array; e `Literal(value)` un operando Scala trasportato tale e quale, come lo crea
 +       `.converter`.
 
-@ 0 3 0 00f4b00505f39e341d769fcdd35f97ec
+@ 1 3 0 0dce5867e9f6374905d02e06a2c8d297
 +       `Construct(name, arguments)` è un nuovo valore del tipo straniero nominato, e
 +       `Record(names, values)` un dizionario di valori con nome. Ciò che si fa con un valore che
 +       può essere assente è un `Select` il cui owner è `Optional`.
@@ -86,7 +86,7 @@ jiku 2 language
 +   entry .recall   un valore straniero conservato, come il tipo straniero della navigazione che lo ha creato
 +   entry .Type   un tipo straniero come lo riporta un dialetto: nominato, un'unione o un'applicazione generica
 
-@ 0 25 0 1dc00415b1df710a177e8850fc8149c1
+@ 1 25 0 061d5755681e20b21daa589b7d8ffc68
 +   entry #updateDynamic   `foreign.member = value`: assegna a un attributo di un valore straniero
 +       A differenza di una navigazione, che viene compiuta quando è chiamata, un'assegnazione viene
 +       compiuta subito. Il membro dev'essere un attributo che le definizioni non rendono di sola
@@ -156,44 +156,44 @@ jiku 2 language
 +   entry #static   se un membro di una risorsa non ha ricevente: una funzione `static` WIT o un `constructor`
 +       Un `constructor` viene importato come `[constructor]resource`, un altro membro statico come
 
-@ 0 3 0 155a1fd4fc3a09bc173813f080b43306
+@ 1 3 0 05c2b3ba09346b4514aad7cce639345c
 +   entry #writable   se a un campo si può assegnare: un attributo WebIDL che non è `readonly`
 +   entry #optional   quanti degli ultimi parametri si possono omettere
 +   entry #alternatives   le altre firme di un membro con più overload
 
-@ 0 1 0 0aacf57a4bda61ea184ddeaa2c1dbe86
+@ 2 1 0 19b51f0801d036160b6aeb4afb23fd3f
 + entry .Constructible   registra che un valore straniero si costruisce da un valore Scala, con il costruttore del suo tipo
 
-% 1 1 0 1504c3cc0b632e04093e99086b716639
+% 3 1 0 154431217f9b479f0bdf47ff39032156
 
-@ 0 5 0 02d7e7001046ba8d0d146cd13e9bdf70
+@ 4 5 0 0d1799e9ea9dcd151fda34d7beab2481
 +       `Cue is Constructible in Browser of "Event" by Text` dice che un `Cue` viene dato al
 +       browser come un nuovo `Event`, costruito da un `Text`. Dove un parametro vuole il tipo
 +       straniero, il valore viene passato come la costruzione, che è verificata rispetto al
 +       costruttore che le definizioni dichiarano. Dove un parametro vuole invece ciò che è
 +       l'operando, il valore viene passato come il suo operando.
 
-% 2 1 0 0d5c0090fc4ddcc2170bdddbf2c78603
+% 10 1 0 09c6a36f6e49a9480f1c2de9819f32a9
 
-% 3 1 0 0455d4ee55da2a42039218cf6ce00a86
+% 11 1 0 0d01a27e0848a6480c580d137933c025
 
-% 0 1 0 0f44b125dfff97020c4167d04503d532
+% 13 1 0 1ae075579f91d699181feb34c76f53c4
 
-% 0 1 0 1417a84c7be727b81f5c231702651f1d
+% 15 1 0 106beb1efd53ee19150265434fe586d6
 
-% 0 1 0 1ad86e331aef86aa0dd83c9c8ba7bfbd
+% 17 1 0 1ce9d60063e3646e0a2647332f2af594
 
-% 0 1 0 0c1730e50ab68331032b05b6cde6e4cd
+% 18 1 0 0bf78f7e092b2f5d114981ab20fa8c9a
 
-% 1 1 0 037f37c3254cc70a16f206419ca76e07
+% 19 1 0 0c5e975e72fe58d31a910ad55ede0ae0
 
-@ 0 2 0 10796aef47301e2707f69a598dfdc13d
+@ 21 2 0 1e2a7026dcfdba0807197c1884810385
 +       Un valore che ha un'istanza di `Interoperable` adatta al parametro viene passato
 +       direttamente, e viene costruito solo dove quella non è adatta.
 
-% 1 1 0 0635dedf619958031418842487bbcb2d
+% 23 1 0 1abd9d35107e6e1411fa07237e518910
 
-@ 0 3 0 1612f5455cfb526503d6fff8c540ae8e
+@ 24 3 0 0691a75f85cc003e1b007dfc4607ca5f
 +   entry .apply   `Constructible(_.name)`: un'istanza dalla funzione che fornisce l'operando di un valore
 +   entry #Self   il tipo Scala di cui tratta l'istanza
 +   entry #operand   ciò da cui il valore straniero viene costruito
@@ -209,7 +209,7 @@ jiku 2 language
 +       `Ecosystem` nomina nel suo `Emission` quelli che lo servono, e `call` carica quello che la
 +       build ha messo sul classpath.
 
-@ 0 18 0 05c5dbdc84b3fdf11598678b39ea3598
+@ 1 18 0 0e5d4866147b19931159bc4dc418bdf2
 +   entry .update   la macro dietro `Foreign#updateDynamic`
 +   entry .narrowed   la macro dietro `Foreign#narrow`
 +   entry .presence   la macro dietro `Foreign#present` e `Foreign#absent`

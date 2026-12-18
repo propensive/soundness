@@ -1,23 +1,5 @@
 jiku 2 release
 
-@ 0 1 0 0e6e63bd860dc6b4076b51d1e8a77145
-+       dataset (`Css.Property`, `Css.Syntax.Matcher`, `Css.Syntax`, `ValueToken`, `Css.Outcome`); the
-
-@ 0 1 0 1b8b5a251a8376950c2b1b40128db44e
-+ refer cataclysm.Css.Property
-
-@ 0 1 0 1f88529129e197f613ba16389aeb2267
-+   refer cataclysm.Css.Property
-
-@ 0 1 0 0cc867adfb1d897a1874aaabbe4c170f
-+         against. `Css.Property#grammar` is the `Css.Syntax` of a property.
-
-@ 0 1 0 026b7fb46772449f1ed46aae6ce41462
-+     refer cataclysm.Css.Property
-
-@ 0 1 0 0efb5e5172f3856800dcc3db18225d0d
-+       refer cataclysm.Css.Property
-
 @ 2 0 0 1ba6749d0d8765ba0763c551405266be
 +   entry .Property   the definition of a CSS property from the MDN dataset: its name and value grammar
 +     detail
@@ -54,19 +36,4 @@ jiku 2 release
 +     entry #grammar   the value grammar parsed to a `Css.Syntax`, computed on first use
 +
 
-@ 0 1 0 0744e88aa9bccb8707e3f1f45df90f80
-+       Two overloads: `check(property: Css.Property, value)` uses the property's parsed
-
-@ 0 34 0 155403d750cb1a6e1a2b5d1340661cc8
-
-@ 10 1 0 0910609b9679525c13cff87a432f4ae2
-+                 Font.Coverage(weights = Face.Weight.Thin to Face.Weight.Black, italic = true),
-
-@ 10 1 0 1cb9e1b064257f0f16b50789eafee86e
-+                 Font.Coverage(weights = Face.Weight.Thin to Face.Weight.Black, italic = true),
-
-@ 10 1 0 109f42a57f87821b140bc3d53c7858ea
-+                 Font.Coverage(weights = Face.Weight.Thin to Face.Weight.Black, italic = true),
-
-@ 0 1 0 18a3778012bf373c0d70cf7630056eea
-+     inter.face.varying(Face.Variation.Axis.OpticalSize, 14.0).disabling(Face.Feature.Ligatures).style.text
+@ 0 34 0 151020715c639d551206621772521c72

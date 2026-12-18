@@ -1,0 +1,59 @@
+jiku 2 language
+
+@ 0 24 0 1337f0311bd119cb18ac913c5e2ad86b
++   entry #randomize   `Random` から値を引く
++   entry #apply   コンテキストの `Random` から値を引く：`summon[Int is Randomizable]()`
++   entry #map   引いた各値を変換する、別の型のためのインスタンス
++       `randomizable.map(lambda)` はこのインスタンスを通じて値を引き、ラムダを適用する。結果はその両方をキャプチャする。
++   entry .long   一様にランダムな `Long` を引く
++   entry .byte   ランダムな `Long` の下位 8 ビットである `Byte` を引く
++   entry .short   ランダムな `Long` の下位 16 ビットである `Short` を引く
++   entry .int   ランダムな `Long` の下位 32 ビットである `Int` を引く
++   entry .char   ランダムな `Long` の下位 16 ビットである `Char` を引く
++       対になっていないサロゲートや制御文字を含む、任意の UTF-16 コードユニットである。
++   entry .seed   ランダムな `Long` から、64 ビットの `Seed` を引く
++   entry .boolean   `Boolean` を引く：ランダムな `Long` が負のとき `true`
++   entry .list   スコープにある `Random.Size` から大きさを得た `List` を引く
++   entry .set   スコープにある `Random.Size` までの大きさの `Set` を引く。重複はまとめられる
++   entry .frozenArray   スコープにある `Random.Size` によって大きさが決まる、凍結済みの `Array[element]^{}` を引く
++       `Random.Size` に加えて、要素の型に対する `ClassTag` が必要である。
++   entry .double   スコープにある `Distribution` を通じて `Double` を引く
++       既定の分布はない：コードがどのような種類の `Double` を意図しているかを述べるまで `Double` は引けない。これにより、一様分布から引いた値を正規分布であるかのように扱うことが防がれる。
++       `randomDistributions` から一つをインポートするか、`Gaussian`、`Gaussian.Polar`、`Distribution.Uniform`、`Gamma` を given として宣言する。
++   entry .conjunction   直積型の導出されたインスタンス：各フィールドを同じ `Random` から順に引く
++   entry .disjunction   直和型の導出されたインスタンス：バリアントを一様に選び、それを同じ `Random` から引く
+
+@ 0 4 0 160e2b9d68dcc6f800c9d374aa8b050e
++       メソッドが一つのトレイトである：`#transform` が `Random` から `Double` を引く。
++       ランダムな `Double` にはスコープにこれが一つ必要である（`Randomizable.double`）。
++       `Gaussian`、`Gaussian.Polar`、`Distribution.Uniform`、`Gamma` が組み込みの形であり、`randomDistributions` には既製の given が四つある。
+
+% 0 1 0 1c8f2c5fc15a45a900a6bb992789f3f0
+
+@ 0 1 0 12fd35e9ab484ad20550174378aa9b84
++   entry .Uniform   始点と終点の間の平坦な分布
+
+% 1 1 0 18127e80b72388240c7445562d2fbf95
+
+@ 0 5 0 06e4db6a8c11606e14bf9b47232682f7
++         `start` と `end` を持つケースクラスである：範囲内のすべての値が等しく起こりやすい。
++         `randomDistributions.uniformUnitIntervalDistribution` は 0 から 1 の範囲であり、`uniformSymmetricUnitIntervalDistribution` は −1 から 1 の範囲である。
++     entry #start   範囲の下端
++     entry #end   範囲の上端
+
+@ 0 3 0 16d625f5c7be4bff021e76a59d2f5afd
++       `mean`（既定値 0）と `std`（既定値 1）を持つケースクラスで、標本ごとに単位区間から一様な値を二つ引く。
++       `Gaussian.Polar` は、同じ分布を極座標法で得るものである。
+
+@ 0 7 0 161058db5929c22605592953cca296ae
++   entry .Polar   平均と標準偏差による正規分布。極座標法による
++     detail
++         `mean`（既定値 0）と `std`（既定値 1）を持つケースクラスである。
++         Marsaglia の極座標法は、対称な単位区間から値の組を引き、単位円の外にあるものを棄却するので、`Gaussian` の Box–Muller 変換の三角関数を避けられる。
++     entry #mean   分布の平均
++     entry #std   分布の標準偏差
+
+@ 0 3 0 0986fbb0e39f7d8100bdf1450291bc7d
++       ランダムな `Double` にはスコープに `Distribution` が必要である。
++       これらはよくある場合を扱う。代わりに、任意の `Gaussian`、`Gaussian.Polar`、`Distribution.Uniform`、`Gamma` を given として宣言することもできる。
++       `import soundness.*` は given をインポートしないので、それぞれを名前でインポートする。

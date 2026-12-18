@@ -195,7 +195,7 @@ jiku 2 language
 
 % 0 1 0 11a1a744f8710327170dbacada1e5c90
 
-@ 0 6 0 05a7be437e89e58c1e84ca82ba572293
+@ 2 6 0 0cce8d816f13e8ad1f26c973cae98c77
 +   entry .Frequency   la cadencia de una `Rrule`: de `Secondly` a `Yearly`
 +       El `FREQ` de RFC 5545: `Secondly`, `Minutely`, `Hourly`, `Daily`, `Weekly`, `Monthly` o
 +       `Yearly`, que multiplica el `interval` de la regla, de modo que `Rrule.Frequency.Weekly` con

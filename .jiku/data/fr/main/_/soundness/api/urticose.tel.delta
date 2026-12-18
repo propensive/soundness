@@ -73,10 +73,10 @@ jiku 2 language
 +       d'extension déclarées ici se résolvent sur ces types via la portée implicite de leur
 +       préfixe.
 
-@ 0 1 0 181b1c1c3fb7cd490c9004bc331cfda7
+@ 1 1 0 0a15557a3dcb42c61dbb038cd457099b
 +       entry .Subnet   un réseau IPv4 : une adresse et une longueur de préfixe, comme `192.168.0.0/24`
 
-% 1 1 0 0bba69aedc244d800d5d3b8c2e3c16f8
+% 2 1 0 0eff1f22d149dbb20d7194bfeda527d8
 
 @ 0 5 0 1ea5732c505b93c30497e6b6a80c427f
 +             Se crée avec `address.subnet(size)` sur une `Ipv4` ou avec `Ipv4.Subnet(address, size)`,
@@ -92,29 +92,29 @@ jiku 2 language
 +             pas. Tout autre `size` est vérifié à l'exécution du programme, et requiert une
 +             `Tactic[IpAddress.Error]` là où le sous-réseau est créé.
 
-% 0 1 0 1eb058c41dab351a1f57cae0a7668e0f
+% 2 1 0 1e328f3d1a8ce4f40e04ca3ada1ed81e
 
-% 1 1 0 01011394597673ae0b322d4437872911
+% 3 1 0 07eae124f09163600dc0aa1ddf0d195c
 
-% 2 1 0 0cf6c7ffe973738d06a66e236713f5dd
+% 4 1 0 0c6ba1bda57889a01ca4e03633d411ff
 
-% 0 1 0 16c070f46aeafeb3059721ab8002737c
+% 6 1 0 0c4324c11d56efc007f0431288f5eaeb
 
 % 0 1 0 1b67181adb87304e1dc2547b6317e92f
 
-% 0 1 0 08fe1bb20c71173201f2c78bfb1067a9
+% 1 1 0 16ee17ac9754ef211d80e70f2e89d067
 
-% 0 1 0 15d35b5c05cf7fe91833eec9ec736cc7
+% 2 1 0 1ee191226ac59ac2129714ec6845dc22
 
-% 0 1 0 0886f09d22a849f8174ec96cea203f24
+% 3 1 0 18de7f0cbb2af6be1c75dc54f306dbfc
 
-@ 0 2 0 0a0f13b6d7cbcba41e9eaed32385fbd2
+@ 5 2 0 163f9aefad7306e91b0dbaa2c168f6f5
 +             La case class et son compagnon sont déclarés ici, dans le compagnon même d'`Ipv4`, et
 +             s'atteignent sous le nom `Ipv4.Subnet` par l'export d'`Ipv4` vers le package `urticose`.
 
-% 0 1 0 0bbca315dbc5128f1877b5d53193bac2
+% 7 1 0 017fcbcd0203ad770bdffbe59afb1e44
 
-% 0 1 0 02d84b715deb44fd016575db7305e707
+% 8 1 0 02257050b150832e1946a7d95d42a35b
 
 @ 0 16 0 1bcd7c8c1495e2491dd96fb96a26afb2
 +         entry .showable   rend un sous-réseau sous la forme `address/prefix`

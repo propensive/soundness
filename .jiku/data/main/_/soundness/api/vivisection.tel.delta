@@ -1,11 +1,5 @@
 jiku 2 release
 
-@ 0 3 0 11f3996c0124a7eb05744fc05432a4e6
-+     One name is deliberately *not* exported: `Variable`, a word too general for `soundness`. A
-+     debugger variable is reached as `vivisection.Variable`.
+% 0 2 0 1c611cda3ae473f20ac78e4b23644e6e
 
-@ 0 3 0 1d7e1559875e5a6d034feb705dc5bce9
-+       `Variable` is not exported to `soundness`, as a word too general for it: write
-+       `vivisection.Variable`.
-
-@ 0 1 0 0e18d8a23a727e9b0dda999b8291f834
+% 0 2 0 1961f3d7d8bebe6809b69117d74b9516

@@ -1,0 +1,194 @@
+jiku 2 language
+
+@ 0 7 0 084abd69a0e99f850c31206832f463d7
++     Di luar konversi, pustaka ini menawarkan `JsonPointer` (path RFC 6901, ditulis dengan
++     `jp"…"`), posisi sumber untuk setiap nilai ketika `parsing.trackPositions` berada dalam
++     cakupan (`locate` dan `locateKey`), akses field dinamis (`json.name`) yang diizinkan oleh
++     `dynamicAccess.dynamicJson` atau blok `dynamically[Json]`, lensa dan optik atas dokumen
++     (`json.lens(_.a.b = …)`, dengan `Each` dan `Filter` dari paket `optics`), `Json.NumberMode` yang
++     menentukan nasib angka yang terlalu panjang untuk `Long` atau `Double`, dan `Json.Provider`,
++     yang membaca dokumen JSON Schema selagi kode dikompilasi dan menghasilkan rekaman bertipe
++     dari JSON yang cocok.
+
+@ 0 14 0 18ae128b9efe969b15649a859c2527bd
++     - `jacinta.core` — `Json` dan semua yang di atas; `JsonPointer`, `Json.NumberMode`, `Inlinable`,
++       interpolator `j"…"` dan `jp"…"`, serta paket-paket pilihan `formatting`, `numberModes`,
++       `optionalityOptions`, `discriminables`, `dynamicAccess`, dan `conversions`. Dikompilasi
++       untuk JVM, Scala.js, dan Scala Native.
++     - `jacinta.schema` — `JsonSchema`, dokumen JSON Schema yang diderivasi dari tipe Scala atau
++       dibaca dari JSON; `verify`, yang memeriksa sebuah `Json` terhadap skema sebuah tipe dan
++       mengembalikannya dengan tipe sehingga field-field-nya dapat ditelusuri dengan pemeriksaan
++       waktu kompilasi; dan anotasi `@memo`.
++     - `jacinta.http` — khusus JVM: paket `postables`, `servables`, dan `construables`, yang
++       mengirim `Json` sebagai body permintaan `application/json`, menyajikannya sebagai respons,
++       dan membaca body JSON sebuah API sebagai `Json`.
++     - `jacinta.time` — paket `encodables`, `decodables`, dan `parsables`, yang membawa
++       `Instant` dan `Duration` milik aviation sebagai bilangan bulat milidetik.
++     - `jacinta.staged` — `InlinableStager`, mesin waktu kompilasi yang memungkinkan `Inlinable`
++       tulisan pengguna dievaluasi saat parser hasil generasi di-splice; tidak ada isinya yang
++       dipanggil secara manual.
+
+% 0 1 0 1c174a06f50eb4071ac26f5283fbc0a3
+
+@ 0 26 0 1257e4ec217f5de413a83b3f6931338d
++     entry .apply   pemformatan dengan unit indentasi dan pilihan baris baru akhir yang diberikan
++     entry #indent   unit spasi putih per tingkat penyarangan, atau `Unset` untuk output satu baris
++     entry #trailingNewline   apakah baris baru mengikuti karakter penutup
++   entry .JsonString   representasi pohon untuk string JSON: sebuah `String`
++   entry .JsonNumber   representasi pohon untuk angka JSON: `Long`, `Double`, `Bcd` atau `Int` yang dikemas
++       Angka hingga sekitar lima belas digit diurai menjadi `Long` atau `Double`; angka yang lebih
++       panjang menjadi `Bcd` (setiap digit dipertahankan) di bawah `Json.NumberMode` bawaan. Bentuk
++       `Int` adalah desimal berkode biner kecil yang *dikemas* hingga tujuh nibble, bukan
++       bilangan bulat, dan itulah sebabnya `Json(int)` memperlebar `Int` menjadi `Long` alih-alih
++       menyimpannya mentah.
++   entry .JsonBoolean   representasi pohon untuk boolean JSON: sebuah `Boolean`
++   entry .JsonNull   sentinel yang merepresentasikan `null` JSON di dalam pohon, beserta tipenya
++       Objek tersendiri, bukan `null` JVM, sehingga `null` eksplisit dalam dokumen tetap terpisah
++       dari nilai yang *tidak ada* (`Unset`), yaitu hasil dari kunci yang hilang;
++       `Json.Ast.isNull` mengujinya.
++   entry .JsonObject   representasi pohon untuk objek: `Array[Any]` beku berisi kunci dan nilai yang berselang-seling
++   entry .JsonArray   representasi pohon untuk array: `Array[Any]`, `Array[Long]` atau `Array[Int]` yang beku
++       Array heterogen adalah `Array[Any]`, diberi padding hingga panjangnya ganjil agar dapat
++       dibedakan dari objek (yang selalu genap); array yang hanya berisi angka disimpan tanpa
++       boxing sebagai `Long` atau `Int` BCD yang dikemas.
++   entry .aggregable   membaca `Json` dari stream `Data`: given di balik `source.read[Json]`
++       Instans `Aggregable by Data` yang mengurai sumber apa pun yang dialirkan — `Text`, `Data`,
++       sebuah berkas, body respons — menjadi `Json`. Instans ini memerlukan `Tactic[Parse.Error]`,
++       yang dimunculkan untuk input yang cacat dengan baris dan kolom kesalahannya, dan
++       `PositionTracking`: dengan `parsing.trackPositions` dalam cakupan, posisi setiap nilai
++       dicatat untuk `locate`; bawaannya tidak mencatat apa pun dan tidak membayar apa pun. Satu
++       blok dalam memori diurai di tempat; sebuah stream diurai selagi tiba.
+
+@ 0 7 0 11deb900111295530d229cbf1567433d
++         Predikat-predikatnya lebih halus daripada primitif-primitifnya: `.isLong` dan `.isDouble`
++         membedakan dua representasi numerik, `.isBcd` dan `.isSmallBcd` dua representasi yang
++         dikemas, dan `.isNumber` mencakup keempatnya. Accessor memunculkan
++         `Json.Error(NotType(found, expected))` untuk node berjenis salah, dan `Absent` untuk node
++         yang tidak ada. `Json.Ast` juga merupakan `Parse.Format` zephyrine, yang memberinya tipe
++         `Position` dan `Issue` yang dibawa setiap galat penguraian. Parser tingkat rendah dalam
++         `.parse` membangun pohon dari byte; pembacaan biasa melalui `read[Json]`.
+
+@ 0 24 0 0e20afccdb1e5606069605c813290281
++     entry .name   nama format itu, `JSON`
++     entry .apply   membungkus nilai mentah yang sudah berada dalam representasi pohon sebagai `Ast`
++     entry .obj   node objek dari array kunci dan nilai yang paralel, atau kunci dan nilai sebuah node objek
++         Dua overload. `Json.Ast.obj(keys, values)` membangun node objek dari array-array yang
++         paralel; ekstensi `node.obj` mengembalikan kunci dan nilai sebuah objek sebagai dua array
++         paralel, dengan memunculkan `Json.Error` untuk jenis lain apa pun. Ekstensi itu
++         mematerialisasi dua array baru; pilihlah `.objectKey` dan `.objectValue` untuk beberapa
++         entri saja.
++     entry .arr   node array dari elemen-elemennya
++     entry .bcdArr   array angka dalam bentuk BCD `Long` yang dikemas
++     entry .smallBcdArr   array angka dalam bentuk BCD `Int` yang dikemas
++     entry .arrayPad   sentinel yang memberi padding pada array berpanjang genap agar dapat dibedakan dari objek
++         Tidak pernah menjadi bagian dari isi array yang terlihat; `.arrayLength` mengecualikannya.
++     entry .parse   mengurai pohon dari `Data` atau dari iterator berisi blok-blok `Data`
++         Empat overload, masing-masing menerima `Json.NumberMode` dalam cakupan dan memunculkan
++         `Parse.Error`: atas satu `Data` atau `Iterator[Data]` yang dikonsumsi, masing-masing
++         dengan atau tanpa `holes`, yang menerima penanda lubang interpolator `j"…"`. Mesin di
++         balik `read[Json]`; pembacaan publik melalui instans-instans `Aggregable`.
++     entry .parserAggregable   membaca `Json.Ast` polos dari stream `Data`, memunculkan `Parse.Error`
++     entry .showable   menampilkan node sebagai teks JSON dalam `Json.Formatting` dalam cakupan
++         Serializer tunggal: `Json.showable` dan `Json.emit` keduanya melaluinya. Angka ditulis
++         langsung dari nibble-nibble BCD-nya, sehingga setiap digit yang dilihat parser
++         dipertahankan.
++     entry .inspectable   tampilan debug sebuah node: teks ringkasnya, ditandai `ᵃˢᵗ`
++         Membedakan node polos dari dokumen `Json` yang membungkusnya.
++     entry .Out   penulis tempat `Json.Printable` atau serializer menulis: teks, atau byte UTF-8
+
+@ 0 11 0 198d071688edc9d713a2c537e205c3fb
++           `Parse.Format.Position` milik JSON: `#line` dan `#column` berbasis 1; `#span` adalah rentang
++           berbasis 0. `Parse.Error` membawa satu posisi untuk kesalahannya, dan
++           `json.locate(pointer)` mengembalikan satu posisi untuk nilai dalam dokumen yang
++           dilacak, yang mencakup seluruh nilai.
++       entry #line   baris berbasis 1
++       entry #column   kolom berbasis 1
++       entry #offset   offset karakter dari awal input, jika diketahui
++       entry #length   panjang teks nilai itu, jika diketahui
++       entry #describe   posisi sebagai teks: `line 2, column 3`
++       entry #span   rentang berbasis 0 dari nilai itu
++     entry .Issue   apa yang dapat salah pada teks JSON: alasan-alasan yang dibawa `Parse.Error`
++         Setiap case memiliki pesan, melalui `#describe`: `EmptyInput` (_the input was empty_),
+
+@ 0 1 0 133ecde0714c2a81109e0ff0282ff1b5
++   entry .NumberMode   apa yang terjadi pada angka JSON yang terlalu panjang untuk jalur cepat parser
+
+% 1 1 0 02111145f2e99420098cb7c19b903ee9
+
+@ 0 3 0 0f74032edbd90c0808775e1563a65e87
++         Angka hingga sekitar lima belas digit didekode secara identik apa pun modenya, sebagai
++         `Long` atau `Double`. Mode menentukan sisanya, dan merupakan given yang dipilih dengan
++         mengimpor salah satu dari paket `numberModes` berdasarkan nama; `.default` adalah `Full`.
+
+@ 0 8 0 01d4484cc45c1c8f140a40265a07ccb1
++         `Full` mempertahankan setiap digit, mengakumulasinya sebagai desimal berkode biner
++         (`Bcd`) dengan biaya satu alokasi untuk angka itu: inilah bawaannya, karena kehilangan
++         digit tanpa suara adalah hal yang salah untuk dilakukan secara bawaan. `Double` membuang
++         kelebihannya dan menghitung `Double` IEEE-754 dari digit-digit awal — seperti yang
++         dilakukan Jawn, Circe, Jsoniter, dan Jackson — untuk perbandingan throughput yang setara,
++         atau data yang diketahui berada dalam jangkauan double. `Bcd` juga membuang kelebihannya
++         tetapi mengeluarkan akumulator terkemas mentah sebagai `Long` tanpa alokasi sama sekali:
++         `Long` itu membawa nibble BCD alih-alih nilai angkanya, sehingga angka-angka tersebut harus
++         diperlakukan sebagai opaque.
+
+% 2 1 0 16e8c5c2a1b92bc404b826d1fe854f21
+
+% 0 1 0 166c95347bd0f3d8079509cd45388f09
+
+% 1 1 0 13a6c69482bdef6a1d8bf0fef2701859
+
+% 2 1 0 1aaee78f93ae6fa819653605d0b46ffe
+
+% 3 1 0 081668b0128d1baf10a7412fdf384973
+
+% 0 1 0 0a32be13613840691d08a5ee7b964498
+
+% 0 1 0 1a0da4f761dee53c1fe0e5956e73d826
+
+% 0 1 0 1c99ab9dcc35ceba0c61b5850a509c32
+
+% 1 1 0 1adc26903dc6dbb50cefa80616f85771
+
+% 2 1 0 022534e495fa41d311675933b9d6c759
+
+% 3 1 0 12a31e8e1465a841198dad6b2f6f1957
+
+% 0 1 0 02a5e58184c3bafe057b54177d2e3158
+
+% 0 1 0 0bcb411ebb24ae7b18050cc9352efeb8
+
+% 1 1 0 120626eed5635ef50992cf10e2405349
+
+% 1 1 0 15f916aeae550be3198d58aa0afe3867
+
+% 0 1 0 1401315ff328290e1f0a0a2e020afa3e
+
+@ 0 1 0 1a1267a8587df6070d33be878a4d7a2e
++     entry .default   mode dalam cakupan jika tidak ada yang diimpor: `Full`
+
+@ 0 4 0 05c6fed98180afc7038aa2eb433ed3f5
++ entry .Bcd   desimal berkode biner milik hypotenuse, diekspor di sini: bentuk eksak dari angka JSON yang panjang
++     `export hypotenuse.Bcd`. Angka dengan digit lebih banyak daripada yang dapat ditampung
++     `Long` atau `Double` diurai menjadi `Bcd` di bawah `Json.NumberMode` bawaan, dan `Json.Ast.bcd`
++     membaca angka apa pun dalam bentuk itu. Halamannya sendiri ada di paket `hypotenuse`.
+
+@ 0 1 0 1765879ee665c91f14ec2d98769f6625
++ entry .numberModes   ketiga `Json.NumberMode`, masing-masing sebuah given yang diimpor berdasarkan nama
+
+@ 0 5 0 16a9482e1f6cf6a807d7574fcc70f5ea
++       Cara angka yang terlalu panjang untuk `Long` atau `Double` diurai: lihat `Json.NumberMode`.
++       Tanpa impor, bawaannya adalah `fullNumberMode`.
++   entry .fullNumberMode   setiap digit dipertahankan sebagai `Bcd`; bawaannya
++   entry .doubleNumberMode   digit-digit awal sebagai `Double`, seperti yang dilakukan Jackson dan Circe
++   entry .bcdNumberMode   akumulator terkemas mentah sebagai `Long` opaque, tanpa alokasi
+
+@ 0 7 0 09cee1f4520e46681bc769fdcdea1850
++       Apa yang dihasilkannya adalah `Json.Ast`: sebuah `String`, `Long`, `Double`, `Bcd` (untuk
++       angka lebih dari lima belas digit, sebagaimana ditentukan `Json.NumberMode` dalam cakupan),
++       `true`/`false`, `Json.JsonNull`, `Array[Any]` untuk objek atau array campuran, dan
++       `Array[Int]` atau `Array[Long]` terkemas untuk array yang hanya berisi angka kecil, yang
++       didekode menjadi nilai yang sama dengan bentuk boxed tetapi hanya berbiaya satu alokasi.
++       Kunci objek hingga enam belas byte ASCII di-intern melalui cache per thread, sehingga
++       bentuk rekaman yang berulang di berbagai dokumen menggunakan ulang string kuncinya.
+
+% 0 1 0 1efa772a329f60af05dcc3c855f4b29f

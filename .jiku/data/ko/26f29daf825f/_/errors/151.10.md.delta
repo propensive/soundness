@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 2 0 10717f1e18327d330180ee9b9a164568
++ 스코프에 있는 `Simd.Backend`가 루프의 코드를 결정할 수 있는 것이 아닐 때 Phalanx의 `simd`
++ 매크로가 컴파일 타임에 발생시킵니다.
+
+@ 0 5 0 0a2d679557e1d8931beb3f0f6c3ca41d
++ 루프는 작성된 곳에서, 그곳의 스코프에 있는 백엔드에 맞추어 컴파일되므로, 백엔드는 그 타입으로
++ 보아 `simdBackends`의 세 가지 중 하나여야 합니다. `Simd.Backend` 타입의 `using` 매개변수는
++ 루프가 실행될 때에야 알 수 있습니다. 또한 `simdBackends.jdkIncubatorVector`는
++ JVM의 벡터 명령만 생성하므로, Scala.js나 Scala Native용으로 컴파일되는 루프의 백엔드가
++ 될 수 없습니다.

@@ -1,8 +1,8 @@
 jiku 2 language
 
-% 0 1 0 1b58446e4d72d6460c381f14befb38ed
+% 1 1 0 00b1d95a3d568bd6096ea0e06a7eeefa
 
-% 0 1 0 16cefce456372ccb00be1950ef286f24
+% 2 1 0 1b7aa1ee407f00f61371dedf7b49073a
 
 @ 0 67 0 1ba2aeab0416459a0a88864967acadf1
 +   entry .apply   宏运行时即已知的值所对应的项：`Term(42)`
@@ -88,7 +88,7 @@ jiku 2 language
 +   entry #Closure   由方法构造函数值的项的形状
 +   entry #Lambda   函数字面量的形状：`Term.Lambda(parameters, body)`
 
-@ 0 9 0 1d39d771078ab8080f42d24276647098
+@ 2 9 0 19dfc9e3fb5e40ca0b9ada9869c8a1db
 + entry .Quotable   宏能够把其值写成项的类型：`value is Quotable`
 +   detail
 +       `Term(value)` 要求它。基本类型、`String` 和
@@ -99,7 +99,7 @@ jiku 2 language
 +       `Ledger` 还需要在宏展开处的作用域中有其元素或键的 `Discernible` 实例。
 +       标准库的 `List` 和 `Seq` 也有实例，供生成的代码仍然使用它们的宏使用。
 
-@ 0 6 0 14df4aca2ea067a00ea0689c7df71094
+@ 12 6 0 0f64d37a6fdd8f581296446b2718989f
 +       case class、枚举或密封类型在导入了
 +       `gigantism.derived` 的地方声明为 `derives Quotable`，
 +       并被写成应用于各字段之项的构造器，或者写成对某个对象的引用。
@@ -107,7 +107,7 @@ jiku 2 language
 +       例：`given [content: {Lucid, Quotable}] => Brace[content] is Quotable = Quotable.derived`。
 +   entry #quote   在宏展开处作为某个值的项
 
-@ 0 9 0 0d138551766d0d5217c6102c73f6ad13
+@ 19 9 0 19d8ab2f4a14e06d131f1d4a95355c2a
 + entry .Spliceable   宏能够把其项读作值的类型：`value is Spliceable`
 +   detail
 +       `term.value` 要求它；对于不是常量、也不是仅由常量构成的项，它是 `Unset`。
@@ -118,7 +118,7 @@ jiku 2 language
 +       还是作为重复参数写出的，也可以从它的 `empty` 读取；`Set`、`Map`
 +       或 `Ledger` 需要在编译宏的地方有其元素或键的 `Discernible` 实例。
 
-@ 0 5 0 1c77c1e69aed07c31c00afbf35e3d3ae
+@ 29 5 0 0013ac3cdff3eb841e355e21e25026f0
 +       case class、枚举或密封类型在导入了 `gigantism.derived`
 +       的地方声明为 `derives Spliceable`：把其构造器或其伴生对象的
 +       `apply` 应用于各自都是值的项的项，会被读作它们构造出的值。

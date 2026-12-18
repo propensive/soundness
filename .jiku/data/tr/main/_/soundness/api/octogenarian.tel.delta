@@ -362,15 +362,15 @@ jiku 2 language
 
 % 13 1 0 1f0cead2bd0ee5110608083120e21e8c
 
-% 0 1 0 0cfe42d81aa149a91818de54072e931f
+% 14 1 0 0d33e6e7b317017115ec2b8005448770
 
-% 0 1 0 012ce32b2639a4061d3526e97a044af5
+% 15 1 0 1423f6d9e254ad5c097e3cee19d6fe5a
 
-% 1 1 0 1ad730e3b5bff24701b8152ad73385a2
+% 16 1 0 180f30cb4d34e42b0a443aca9b9bf6a9
 
-% 0 1 0 115b351f12e5401b0d3561bcfd8df19e
+% 17 1 0 0b27bac2eee6f802162f223e48ef68b9
 
-@ 0 7 0 08faf2651a07b54f0fa0bd825928f0b8
+@ 18 7 0 01c09ae22dd17ade08e4376c6df6d8b6
 +     entry #commit   commit'in kendi karması
 +     entry #tree   anlık görüntüsünü aldığı ağacın karması
 +     entry #parents   üst commit'leri, en eski geçmiş önce: kök commit için hiç, bir birleştirme için iki
