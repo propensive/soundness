@@ -1927,14 +1927,6 @@ object Git:
           worktree.backend.checkout(worktree.gitDir, worktree.root, revision.text)
           Stale(worktree.backend.head(worktree.gitDir))
 
-        def switch(branch: Git.Branch, head: Stale[Git.Head], create: Boolean = false)
-          ( using Tactic[Git.Error] )
-        :   Stale[Git.Head] =
-
-          Operations.expectHead(worktree.backend, worktree.gitDir, head)
-          worktree.backend.switch(worktree.gitDir, worktree.root, branch, create)
-          Stale(worktree.backend.head(worktree.gitDir))
-
         def merge
           ( revision: Git.Revision,
             head:     Stale[Git.Head],
@@ -2065,6 +2057,17 @@ object Git:
     trait Handle extends Git.Repo.Handle, Directory.Handle:
       type Under = Local
       private[octogenarian] def root: Path on Local = stem
+
+      // A member, where every other operation which writes is an extension on a handle granting
+      // `Write`: the predef's `switch`, which is an extension on every value, would be chosen
+      // before an extension found through this companion. The grant is asked for as evidence.
+      def switch(branch: Git.Branch, head: Stale[Git.Head], create: Boolean = false)
+        ( using Handle.this.type <:< Granting[Grant.Write]^, Tactic[Git.Error] )
+      :   Stale[Git.Head] =
+
+        Operations.expectHead(backend, gitDir, head)
+        backend.switch(gitDir, root, branch, create)
+        Stale(backend.head(gitDir))
 
     class Openable[path <: Path on Local](using backend: Git.Backend^, tactic: Tactic[Git.Error])
     extends aperture.Openable:
