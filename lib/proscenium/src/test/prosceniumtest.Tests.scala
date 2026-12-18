@@ -163,6 +163,48 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
           . map(_.message)
         . assert(_.nil)
 
+    suite(m"Cases which cannot be switched"):
+      test(m"a switch of constants is accepted"):
+        demilitarize:
+          def act(name: String): Int = name.switch:
+            case "Hamlet"  => 5
+            case "Macbeth" => 5
+            case _         => 0
+      . assert(_ == Nil)
+
+      test(m"a case matching everything must be the last"):
+        demilitarize:
+          def act(name: String): Int = name.switch:
+            case "Hamlet" => 5
+            case other    => 0
+            case "Lear"   => 5
+        . map(_.message).exists(_.contains("cannot be switched"))
+      . assert(_ == true)
+
+      test(m"some position must be a constant in every case"):
+        demilitarize:
+          def scene(pair: (String, Int)): Int = pair.switch:
+            case ("Hamlet", _) => 1
+            case (_, 3)        => 2
+        . map(_.message).exists(_.contains("cannot be switched"))
+      . assert(_ == true)
+
+      test(m"a floating-point constant is not switched"):
+        demilitarize:
+          def sign(value: Double): Int = value.switch:
+            case 0.0 => 0
+            case 1.0 => 1
+        . map(_.message).exists(_.contains("cannot be switched"))
+      . assert(_ == true)
+
+      test(m"a test of a value's type is not switched"):
+        demilitarize:
+          def size(value: Any): Int = value.switch:
+            case text: String => 1
+            case 1            => 2
+        . map(_.message).exists(_.contains("cannot be switched"))
+      . assert(_ == true)
+
     suite(m"Non-emptiness proofs"):
       // From outside the package these are the operations that matter: `head` is total only on
       // a `Populated` receiver, and the proof comes either from a literal constructor's arity

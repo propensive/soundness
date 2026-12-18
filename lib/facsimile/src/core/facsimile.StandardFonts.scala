@@ -51,7 +51,7 @@ private[facsimile] object StandardFonts:
 
     // The canonical names are the fonts' own; these are the metric-compatible aliases.
     Standard.values.find(_.baseFont == name).optional.or:
-      name match
+      name.switch:
         case t"Arial" | t"ArialMT"             => Standard.Helvetica
         case t"Arial-BoldMT"                   => Standard.HelveticaBold
         case t"Arial-ItalicMT"                 => Standard.HelveticaOblique

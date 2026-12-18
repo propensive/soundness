@@ -281,7 +281,7 @@ object Svg:
       Svg(width, height, defs.to(List), figures.to(List), unit = unit, viewBox = viewBox)
 
     private def decodeFigure(elem: Xml.Element)(using Tactic[Svg.Error]): Optional[Figure] =
-      elem.label match
+      elem.label.switch:
         case t"rect"     => decodeRectangle(elem)
         case t"circle"   => decodeCircle(elem)
         case t"ellipse"  => decodeEllipse(elem)

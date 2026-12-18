@@ -209,7 +209,22 @@ object PerfectHash extends caps.Pure:
       cases = (slot, CaseDef(Literal(IntConstant(slot)), None, body)) :: cases
       index += 1
 
-    val ordered = cases.sortBy(_(0)).map(_(1)) :+ CaseDef(Wildcard(), None, miss.asTerm)
+    // The slots no key has are cases too, and give the miss the default gives: with them the
+    // slots are every number below the capacity, which the compiler makes a table to jump
+    // through. Without them a table that is not nearly full is searched instead.
+    val taken = cases.map(_(0))
+
+    val empty: sci.List[Term] =
+      sci.List.range(0, hash.capacity).filterNot(taken.contains).map: slot =>
+        Literal(IntConstant(slot))
+
+    val unused: sci.List[CaseDef] = empty match
+      case sci.Nil          => sci.Nil
+      case sci.List(single) => sci.List(CaseDef(single, None, miss.asTerm))
+      case several          => sci.List(CaseDef(Alternatives(several), None, miss.asTerm))
+
+    val ordered =
+      cases.sortBy(_(0)).map(_(1)) ::: unused ::: sci.List(CaseDef(Wildcard(), None, miss.asTerm))
     val slot = hash.quoted(inputs)(report.errorAndAbort("the program reads no table"))
     Match(slot.asTerm, ordered).asExprOf[Int]
 
@@ -599,6 +614,18 @@ final class PerfectHash private[proscenium]
     ( using Quotes )
   :   Expr[Int] =
 
+    quotedBy(words) { index => '{$table($index)} }
+
+  // The table as a text, one character for each entry: a constant of the class it is spliced
+  // into, which costs nothing to refer to, and so can be read where there is nowhere to bind
+  // an array once. `null` if an entry is too large to be a character of a constant.
+  def tableText: String | Null =
+    if table.exists { entry => entry < 0 || entry >= 0xD800 } then null
+    else new String(table.map(_.toChar))
+
+  // The same program, reading its table through `entry`, which gives the code for the entry
+  // at an index: for a table kept as something other than an array.
+  def quotedBy(words: List[Expr[Long]])(entry: Expr[Int] => Expr[Int])(using Quotes): Expr[Int] =
     val result = program.foldLeft('{0L}: Expr[Long]): (value, step) =>
       step match
         case Step.Load(word)       => List.at(words, word)
@@ -615,7 +642,7 @@ final class PerfectHash private[proscenium]
               val mixed = $value
 
               val scaled = (((mixed & 0xFFFFFFFFL)*${Expr(range.toLong)}) >>> 32).toInt
-              val moved = scaled + $table((mixed >>> ${Expr(64 - bits)}).toInt)
+              val moved = scaled + ${entry('{(mixed >>> ${Expr(64 - bits)}).toInt})}
 
               (if moved >= ${Expr(range)} then moved - ${Expr(range)} else moved).toLong
             }

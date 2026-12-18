@@ -516,3 +516,34 @@ object Benchmarks extends Suite("text-bench", m"Gossamer benchmarks"):
 
       bench(m"Flow a five-line txt literal")(target = 1*Second):
         '{ gossamer.Benchmarks.gossamerFlow() }
+
+    suite(m"Choosing among texts, 1024 times"):
+      bench(m"Choose among CSS's 27 value primitives, each as often as any other")
+        ( target = 1*Second, baseline = Dispatch.Matched, comparison = Baseline(compare = Min) )
+      . over(Dispatch):
+          case Dispatch.Switched => '{ gossamer.SwitchData.cssEvenSwitched() }
+          case Dispatch.Matched  => '{ gossamer.SwitchData.cssEvenMatched() }
+
+      bench(m"Choose among SVG's 8 figures, each as often as any other")
+        ( target = 1*Second, baseline = Dispatch.Matched, comparison = Baseline(compare = Min) )
+      . over(Dispatch):
+          case Dispatch.Switched => '{ gossamer.SwitchData.svgEvenSwitched() }
+          case Dispatch.Matched  => '{ gossamer.SwitchData.svgEvenMatched() }
+
+      bench(m"Choose among SVG's 8 figures, as often as drawings have them")
+        ( target = 1*Second, baseline = Dispatch.Matched, comparison = Baseline(compare = Min) )
+      . over(Dispatch):
+          case Dispatch.Switched => '{ gossamer.SwitchData.svgUsualSwitched() }
+          case Dispatch.Matched  => '{ gossamer.SwitchData.svgUsualMatched() }
+
+      bench(m"Choose among HTTP's methods, as often as requests have them")
+        ( target = 1*Second, baseline = Dispatch.Matched, comparison = Baseline(compare = Min) )
+      . over(Dispatch):
+          case Dispatch.Switched => '{ gossamer.SwitchData.httpUsualSwitched() }
+          case Dispatch.Matched  => '{ gossamer.SwitchData.httpUsualMatched() }
+
+      bench(m"Choose among 14 aliases of the standard fonts")
+        ( target = 1*Second, baseline = Dispatch.Matched, comparison = Baseline(compare = Min) )
+      . over(Dispatch):
+          case Dispatch.Switched => '{ gossamer.SwitchData.fontEvenSwitched() }
+          case Dispatch.Matched  => '{ gossamer.SwitchData.fontEvenMatched() }

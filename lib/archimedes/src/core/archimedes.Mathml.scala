@@ -441,7 +441,8 @@ object Mathml:
       val attrs = elem.attributes.to[List]
       val cs = children(elem)
 
-      elem.label match
+      // Forty-three names: reached by a hash of the label, and not by comparing it with each.
+      elem.label.switch:
         case t"mi"             => Mi(textOf(elem), attrs)
         case t"mn"             => Mn(textOf(elem), attrs)
         case t"mo"             => Mo(textOf(elem), attrs)

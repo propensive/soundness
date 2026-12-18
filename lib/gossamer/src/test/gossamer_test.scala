@@ -117,6 +117,31 @@ object Tests extends Suite("text", m"Gossamer Tests"):
     wrong
 
   def run(): Unit =
+    suite(m"Switching on text"):
+      def house(name: Text): Int = name.switch:
+        case t"Montague"  => 1
+        case t"Capulet"   => 2
+        case t"Lancaster" => 3
+        case t"York"      => 4
+        case t"Aa"        => 5
+        case t"BB"        => 6
+        case t"Percy"     => 7
+        case t"Mortimer"  => 8
+        case t"Neville"   => 9
+        case _            => 0
+
+      test(m"a switch on a text reaches each case"):
+        (house(t"Montague"), house(t"Capulet"), house(t"Lancaster"), house(t"York"))
+      . assert(_ == (1, 2, 3, 4))
+
+      test(m"texts sharing a hash code are told apart"):
+        (house(t"Aa"), house(t"BB"))
+      . assert(_ == (5, 6))
+
+      test(m"a text which is no case reaches the last"):
+        (house(t"Tudor"), house(t""))
+      . assert(_ == (0, 0))
+
     suite(m"ASCII text"):
       test(m"an ASCII literal has the length of its text"):
         a"hello".length

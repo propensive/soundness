@@ -519,6 +519,15 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
         . map(_.message)
       .assert(!_.nil)
 
+      test(m"switching branch without the Write grant does not compile"):
+        demilitarize:
+          val dir = freshRepo()
+
+          dir.open[Git.Worktree](): worktree ?=>
+            worktree.switch(Git.Branch(t"feature"), worktree.head())
+        . map(_.message)
+      .assert(!_.nil)
+
       test(m"the handle cannot be the block's result"):
         demilitarize:
           val dir = freshRepo()

@@ -503,6 +503,73 @@ object Tests extends Suite("prelude", m"Proscenium Tests"):
           PerfectHashProbe.spliced(10L, 200)(others(index)) == hash.slot(others, index)
       . assert(_ == true)
 
+      test(m"a dispatch over names with empty slots finds each name and no other"):
+        val found = PerfectHashProbe.names.map(SwitchProbe.named(_))
+        (found, SwitchProbe.named("Pericle"), SwitchProbe.named(""))
+      . assert(_ == (scala.collection.immutable.List.range(0, 9), -1, -1))
+
+    suite(m"Switching"):
+      import SwitchProbe.*
+
+      val plays = scala.collection.immutable.List
+        ( "Hamlet", "Macbeth", "Othello", "Cymbeline", "Pericles", "Coriolanus", "Aa", "BB", "",
+          "Lear", "hamlet", "Timon" )
+
+      test(m"a switch on a text agrees with the match"):
+        plays.forall { name => play(name) == playMatched(name) }
+      . assert(_ == true)
+
+      test(m"texts which share a hash code reach their own cases"):
+        (play("Aa"), play("BB"))
+      . assert(_ == (7, 8))
+
+      test(m"a switch on a pair agrees with the match"):
+        plays.forall: name =>
+          scala.collection.immutable.List('i', 'v', 'x').forall: act =>
+            pair((name, act)) == pairMatched((name, act))
+      . assert(_ == true)
+
+      test(m"a position bound in some case is left out of the hash"):
+        plays.forall: name =>
+          scala.collection.immutable.List.range(0, 6).forall: act =>
+            outcome(scene(Scene(name, act))) == outcome(sceneMatched(Scene(name, act)))
+      . assert(_ == true)
+
+      test(m"a switch on a case class of four fields agrees with the match"):
+        plays.forall: name =>
+          scala.collection.immutable.List.range(0, 6).forall: act =>
+            scala.collection.immutable.List.range(0, 3).forall: scene =>
+              line(Line(name, act, scene, true)) == lineMatched(Line(name, act, scene, true)) &&
+                line(Line(name, act, scene, false)) == lineMatched(Line(name, act, scene, false))
+      . assert(_ == true)
+
+      test(m"a switch on nested case classes agrees with the match"):
+        plays.forall: name =>
+          scala.collection.immutable.List.range(0, 4).forall: act =>
+            Genre.values.forall: genre =>
+              val subject = Cue(Line(name, act, 1, true), genre)
+              cue(subject) == cueMatched(subject)
+      . assert(_ == true)
+
+      test(m"a switch with no last case fails as a match does"):
+        outcome(scene(Scene("Timon", 1)))
+      . assert(_ == None)
+
+      test(m"a switch on an enumeration and a flag agrees with the match"):
+        Genre.values.forall: value =>
+          outcome(genre(value, false)) == outcome(genreMatched(value, false)) &&
+            outcome(genre(value, true)) == outcome(genreMatched(value, true))
+      . assert(_ == true)
+
+      test(m"alternatives reach the one case from each of their slots"):
+        scala.collection.immutable.List(1L, 10L, 100L, 1000L, -1L, 1000000000000L, 7L, 0L, 8L)
+        . forall { value => outcome(number(value)) == outcome(numberMatched(value)) }
+      . assert(_ == true)
+
+      test(m"the subject of a switch is evaluated once"):
+        evaluations()
+      . assert(_ == 1)
+
     suite(m"Frozen tables kept by an instance"):
       test(m"a table edited by copying agrees with the standard library's"):
         KeyedMapProbe.agrees(Discernible.int, 512, 4000)

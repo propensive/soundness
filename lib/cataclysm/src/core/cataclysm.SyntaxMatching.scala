@@ -286,7 +286,7 @@ trait SyntaxMatching:
     // ── leaf primitives ──────────────────────────────────────────────────────
 
     private def primitive(name: Text, tokens: List[ValueToken]): List[List[ValueToken]] =
-      name.lower match
+      name.lower.switch:
         case t"length" =>
           numeric(tokens)(lengthLeaf)
 

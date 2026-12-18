@@ -404,6 +404,23 @@ object Benchmarks extends Suite("discernible-bench", m"Proscenium key benchmarks
     assert(table(few.unboxedSet.stdlib).isInstanceOf[Unboxed.IntRoster], "the set of integers is boxed")
     assert(table(few.genericSet).isInstanceOf[KeyedSet[?]], "the generic set of integers is not a table")
 
+    assert(SwitchData.texts8Switched() == SwitchData.texts8Matched(), "a switch of 8 texts disagrees")
+    assert(SwitchData.texts32Switched() == SwitchData.texts32Matched(), "a switch of 32 texts disagrees")
+    assert(SwitchData.pairs8Switched() == SwitchData.pairs8Matched(), "a switch of 8 pairs disagrees")
+    assert(SwitchData.pairs32Switched() == SwitchData.pairs32Matched(), "a switch of 32 pairs disagrees")
+
+    assert(SwitchData.sonnets128Switched() == SwitchData.sonnets128Matched(), "a switch of 128 sonnets disagrees")
+    assert(SwitchData.lines32Switched() == SwitchData.lines32Matched(), "a switch of 32 lines disagrees")
+    assert(SwitchData.lines128Switched() == SwitchData.lines128Matched(), "a switch of 128 lines disagrees")
+    assert(SwitchData.numbers32Switched() == SwitchData.numbers32Matched(), "a switch of 32 numbers disagrees")
+    assert(SwitchData.numbers128Switched() == SwitchData.numbers128Matched(), "a switch of 128 numbers disagrees")
+    assert(SwitchData.numbers128Switched() > 1024, "the pairs of integers reach no case")
+
+    assert(SwitchData.lines16Switched() == SwitchData.lines16Matched(), "a switch of 16 lines disagrees")
+    assert(SwitchData.lines64Switched() == SwitchData.lines64Matched(), "a switch of 64 lines disagrees")
+    assert(SwitchData.numbers16Switched() == SwitchData.numbers16Matched(), "a switch of 16 numbers disagrees")
+    assert(SwitchData.numbers64Switched() == SwitchData.numbers64Matched(), "a switch of 64 numbers disagrees")
+
     val bench = Bench()
 
     bench(m"Look up 1024 keys of two integers")
@@ -663,3 +680,120 @@ object Benchmarks extends Suite("discernible-bench", m"Proscenium key benchmarks
         case Unboxing.Unboxed => '{ proscenium.Benchmarks.many.gatherUnboxed().stdlib.size }
         case Unboxing.Generic => '{ proscenium.Benchmarks.many.gatherGeneric().size }
         case Unboxing.Stdlib  => '{ proscenium.Benchmarks.many.gatherStdlib().size }
+
+    bench(m"Choose among 8 texts, 1024 times")
+      ( target = 1*Second,
+        baseline = Choice.Matched,
+        comparison = Baseline(compare = Min) )
+
+    . over(Choice):
+        case Choice.Switched => '{ proscenium.SwitchData.texts8Switched() }
+        case Choice.Matched  => '{ proscenium.SwitchData.texts8Matched() }
+
+    bench(m"Choose among 32 texts, 1024 times")
+      ( target = 1*Second,
+        baseline = Choice.Matched,
+        comparison = Baseline(compare = Min) )
+
+    . over(Choice):
+        case Choice.Switched => '{ proscenium.SwitchData.texts32Switched() }
+        case Choice.Matched  => '{ proscenium.SwitchData.texts32Matched() }
+
+    bench(m"Choose among 8 pairs of a text and a character, 1024 times")
+      ( target = 1*Second,
+        baseline = Choice.Matched,
+        comparison = Baseline(compare = Min) )
+
+    . over(Choice):
+        case Choice.Switched => '{ proscenium.SwitchData.pairs8Switched() }
+        case Choice.Matched  => '{ proscenium.SwitchData.pairs8Matched() }
+
+    bench(m"Choose among 32 pairs of a text and a character, 1024 times")
+      ( target = 1*Second,
+        baseline = Choice.Matched,
+        comparison = Baseline(compare = Min) )
+
+    . over(Choice):
+        case Choice.Switched => '{ proscenium.SwitchData.pairs32Switched() }
+        case Choice.Matched  => '{ proscenium.SwitchData.pairs32Matched() }
+
+    bench(m"Choose among 128 texts of one length, 1024 times")
+      ( target = 1*Second,
+        baseline = Choice.Matched,
+        comparison = Baseline(compare = Min) )
+
+    . over(Choice):
+        case Choice.Switched => '{ proscenium.SwitchData.sonnets128Switched() }
+        case Choice.Matched  => '{ proscenium.SwitchData.sonnets128Matched() }
+
+    bench(m"Choose among 32 pairs of a text and a character, no text twice, 1024 times")
+      ( target = 1*Second,
+        baseline = Choice.Matched,
+        comparison = Baseline(compare = Min) )
+
+    . over(Choice):
+        case Choice.Switched => '{ proscenium.SwitchData.lines32Switched() }
+        case Choice.Matched  => '{ proscenium.SwitchData.lines32Matched() }
+
+    bench(m"Choose among 128 pairs of a text and a character, no text twice, 1024 times")
+      ( target = 1*Second,
+        baseline = Choice.Matched,
+        comparison = Baseline(compare = Min) )
+
+    . over(Choice):
+        case Choice.Switched => '{ proscenium.SwitchData.lines128Switched() }
+        case Choice.Matched  => '{ proscenium.SwitchData.lines128Matched() }
+
+    bench(m"Choose among 32 pairs of integers, 1024 times")
+      ( target = 1*Second,
+        baseline = Choice.Matched,
+        comparison = Baseline(compare = Min) )
+
+    . over(Choice):
+        case Choice.Switched => '{ proscenium.SwitchData.numbers32Switched() }
+        case Choice.Matched  => '{ proscenium.SwitchData.numbers32Matched() }
+
+    bench(m"Choose among 128 pairs of integers, 1024 times")
+      ( target = 1*Second,
+        baseline = Choice.Matched,
+        comparison = Baseline(compare = Min) )
+
+    . over(Choice):
+        case Choice.Switched => '{ proscenium.SwitchData.numbers128Switched() }
+        case Choice.Matched  => '{ proscenium.SwitchData.numbers128Matched() }
+
+    bench(m"Choose among 16 pairs of a text and a character, no text twice, 1024 times")
+      ( target = 1*Second,
+        baseline = Choice.Matched,
+        comparison = Baseline(compare = Min) )
+
+    . over(Choice):
+        case Choice.Switched => '{ proscenium.SwitchData.lines16Switched() }
+        case Choice.Matched  => '{ proscenium.SwitchData.lines16Matched() }
+
+    bench(m"Choose among 64 pairs of a text and a character, no text twice, 1024 times")
+      ( target = 1*Second,
+        baseline = Choice.Matched,
+        comparison = Baseline(compare = Min) )
+
+    . over(Choice):
+        case Choice.Switched => '{ proscenium.SwitchData.lines64Switched() }
+        case Choice.Matched  => '{ proscenium.SwitchData.lines64Matched() }
+
+    bench(m"Choose among 16 pairs of integers, 1024 times")
+      ( target = 1*Second,
+        baseline = Choice.Matched,
+        comparison = Baseline(compare = Min) )
+
+    . over(Choice):
+        case Choice.Switched => '{ proscenium.SwitchData.numbers16Switched() }
+        case Choice.Matched  => '{ proscenium.SwitchData.numbers16Matched() }
+
+    bench(m"Choose among 64 pairs of integers, 1024 times")
+      ( target = 1*Second,
+        baseline = Choice.Matched,
+        comparison = Baseline(compare = Min) )
+
+    . over(Choice):
+        case Choice.Switched => '{ proscenium.SwitchData.numbers64Switched() }
+        case Choice.Matched  => '{ proscenium.SwitchData.numbers64Matched() }
