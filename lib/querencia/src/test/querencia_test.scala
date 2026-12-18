@@ -90,6 +90,17 @@ object Tests extends Suite("dom", m"Querencia tests"):
         Javascript.serialize(window.document.createElement(t"x").remove().expr)
       . assert(_ == t"window.document.createElement('x').remove()")
 
+      test(m"the named getter, setter and deleter of `Storage` are called by name"):
+        List
+          ( Javascript.serialize(window.localStorage.getItem(t"crown").expr),
+            Javascript.serialize(window.localStorage.setItem(t"crown", t"gold").expr),
+            Javascript.serialize(window.sessionStorage.removeItem(t"crown").expr) )
+      . assert:
+          _ == List
+            ( t"window.localStorage.getItem('crown')",
+              t"window.localStorage.setItem('crown', 'gold')",
+              t"window.sessionStorage.removeItem('crown')" )
+
       test(m"a string argument is escaped for the JavaScript string literal"):
         Javascript.serialize(document.getElementById(t"it's a \\ backslash").expr)
       . assert(_ == t"document.getElementById('it\\'s a \\\\ backslash')")

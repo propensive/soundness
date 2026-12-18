@@ -41,6 +41,7 @@ import fulminate.*
 import gigantism.*
 import gossamer.*
 import hypotenuse.*
+import murmuration.to
 import prepositional.*
 import rudiments.*
 import vacuous.*
@@ -227,8 +228,10 @@ object Js:
       // Whether a member of a foreign type is a method, which is called, and not a property,
       // which is read.
       def method(owner: Text, member: Text): Boolean =
-        val (members, _) = Xenophile.prototypes(navigated, origin, owner)
-        members(member).lay(false)(!_.parameters.absent)
+        // An array is defined nowhere, and what is read of it, its length, is a property.
+        if Xenophile.arrayConstructors.has(owner) then false else
+          val (members, _) = Xenophile.prototypes(navigated, origin, owner)
+          members(member).lay(false)(!_.parameters.absent)
 
       def literal(name: Text): Term = Term[String, String](name.s)(using Quotable.string)
 
@@ -599,11 +602,14 @@ object Js:
 
           case Term.Apply(Term.Select(companion, t"apply"), target, second) =>
             if companion.show.ends(t"Index") then
-              val index: Term of Int = expression(second, at(1)).narrow[Int]
+              // An index which is not a constant is read from where the navigation was bound,
+              // as any other value held in it is, and is then typed only as a value. It is the
+              // number it was written as, and the property it names is that number's text.
+              val index: Term of Any = expression(second, at(1)).narrow[Any]
 
               property
                 ( cast(expression(target, at(0)), dynamic.tpe),
-                  '{Integer.toString($index).nn}.term )
+                  '{Js.position($index)}.term )
             else if companion.show.ends(t"Construct") then
               construction(text(target), operands(listed(second), 1))
             else if companion.show.ends(t"Record") then
@@ -657,6 +663,11 @@ object Js:
     case null    => true
     case _: Unit => true
     case _       => false
+
+  // The name of the property an element of an array is, for the number it is indexed by.
+  def position(index: Any): String = index match
+    case index: Int => Integer.toString(index).nn
+    case other      => panic(m"an array was indexed by a value which is not a number")
 
   // The live JavaScript value at a place within the navigation a `Foreign` holds: each step
   // of the place is the target of the node it is at, for zero, or the argument of that
@@ -757,6 +768,20 @@ object Js:
       case null    => Unset
       case _: Unit => Unset
       case value   => decodable.decoded(Js(value))
+
+  // A JavaScript array is read as a list of what its elements are read as, in order. Anything
+  // which has a `length` and is indexed is read so, as a `sequence` and a `FrozenArray` are.
+  given listDecodable: [element]
+  =>  ( decodable: element is Decodable in Js )
+  =>  ( List[element] is Decodable in Js ) =
+    dec[List[element], Any]: value =>
+      JsArray.elements(value).map: element => decodable.decoded(Js(element))
+
+  given sequenceDecodable: [element]
+  =>  ( decodable: element is Decodable in Js )
+  =>  ( Sequence[element] is Decodable in Js ) =
+    dec[Sequence[element], Any]: value =>
+      JsArray.elements(value).map { element => decodable.decoded(Js(element)) }.to[Sequence]
 
   given intEncodable: ((Int is Encodable in Js) { type Carrier = Int }) = enc(identity)
   given intDecodable: ((Int is Decodable in Js) { type Carrier = Int }) = dec(identity)

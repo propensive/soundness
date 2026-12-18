@@ -585,7 +585,12 @@ trait PlatformCross extends BaseScalaModule:
   object js extends ScalaJSModule, Fork, SonatypeCentralPublishModule:
     def scalaVersion = settings.scalaVersion
     def scalaJSVersion = settings.scalaJsVersion
-    def scalacOptions = Task { jvm.scalacOptions() ++ jvm.patternOptions() ++ jvm.strictOptions() }
+    // Proscala specializes a tuple of primitives (`Tuple2$mcII$sp`) whatever the platform, and
+    // its Scala.js library has no such class, so a reachable `(Int, Int)` would not link.
+    def scalacOptions = Task:
+      jvm.scalacOptions() ++ jvm.patternOptions() ++ jvm.strictOptions()
+        ++ Seq("-Yskip:specializeTuples")
+
     def sources = jvm.jsSources
     def generatedSources = jvm.generatedSources
     def resources = jvm.resources
@@ -3460,6 +3465,11 @@ object stratiform extends Library:
       anticipation.codec, distillate.core, wisteria.core, prepositional.core, contextual.core,
       gigantism.core, fulminate.core, adversaria.core, aperture.core, praxinoscope.core,
       base256, gastronomy.core, ulysses.core, polyvinyl.core):
+    // What the schema resolver remembers of a document is keyed weakly by it: a `WeakHashMap`
+    // on the JVM and Scala Native, and JavaScript's `WeakMap` on Scala.js, which has no
+    // `java.util.WeakHashMap` (#2848; `jslink.fastLinkJS` holds it).
+    override def sources = Task.Sources(moduleDir, moduleDir / os.up / "core-jvm")
+    override def jsSources = Task.Sources(moduleDir, moduleDir / os.up / "core-portable")
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   // The panopticon lens/optic instances for `Tel`, and stratiform's only use of panopticon.
@@ -3918,6 +3928,11 @@ object xenophile extends Library:
   // The JavaScript materializer: emits Scala.js dynamic calls for WebIDL/TypeScript navigations.
   object js extends Component(core, hypotenuse.core, anticipation.codec, anticipation.url,
     distillate.core, prepositional.core):
+    // The macros name nothing of `scala.scalajs`, so that they compile for the JVM, where they
+    // run. What reads a JavaScript array must, and is in `src/jsruntime` for Scala.js alone;
+    // `src/jsfallback` has the same object for the platforms with no JavaScript values.
+    override def sources = Task.Sources(moduleDir, moduleDir / os.up / "jsfallback")
+    override def jsSources = Task.Sources(moduleDir, moduleDir / os.up / "jsruntime")
     override def scalacOptions = Task:
       super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium")
   // Every backend at once — which only typechecks because they now share the single `invoke` in
@@ -4525,7 +4540,8 @@ object jslink extends ScalaJSModule, Fork:
   def scalaVersion = settings.scalaVersion
   def scalaJSVersion = settings.scalaJsVersion
   def scalacOptions =
-    settings.scalaOptions ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium")
+    settings.scalaOptions
+      ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium", "-Yskip:specializeTuples")
   def sources = Task.Sources(mill.api.BuildCtx.workspaceRoot / "jslink" / "src")
   override def mainClass = Some("jslink.Main")
 
@@ -4539,7 +4555,10 @@ object jslink extends ScalaJSModule, Fork:
       mvn"io.github.scala-wasm:scalajs-sbt-test-adapter_2.13:${settings.scalaJsVersion}",
       mvn"io.github.scala-wasm:scalajs-linker_2.13:${settings.scalaJsVersion}")
       ++ scalaJSJsEnvMvnDeps())
-  override def moduleDeps = Seq(gossamer.core.js, jacinta.core.js, wisteria.core.js, ypsiloid.core.js, hypotenuse.core.js, spectacular.core.js, aviation.core.js, parasite.core.js, enigmatic.core.js, xenophile.typescript.js, xenophile.js.js)
+  override def moduleDeps = Seq(gossamer.core.js, jacinta.core.js, wisteria.core.js,
+    ypsiloid.core.js, hypotenuse.core.js, spectacular.core.js, aviation.core.js, parasite.core.js,
+    enigmatic.core.js, xenophile.typescript.js, xenophile.js.js, praxinoscope.core.js,
+    stratiform.core.js)
 
 // The programs whose linked size #2815 tracks: each `tests/sizes/<name>` is a small Scala.js
 // program which uses one slice of Soundness. `sizes[parse].fastLinkJS` links it with the
@@ -4547,6 +4566,11 @@ object jslink extends ScalaJSModule, Fork:
 // `etc/check-link-size.py` reads to attribute each definition of the output to its package;
 // `sizes[parse].fullLinkJS` is the same program through Closure, for the figure a user would
 // ship. Nothing here is run: only the size of what is linked matters.
+//
+// `fullLinkJS` compresses property names whatever `scalaJSMinify` says (#2842): Mill's worker
+// takes the setting and drops it, and its `ScalaJSConfigModule.fullOptConfig` calls
+// `withMinify(true)` for every full link (so in Mill 1.1.5, and on its `main` at 1.4.1). Until
+// Mill passes it on, the census can only be read from `fastLinkJS`.
 object sizes extends Cross[SizeProgram]("bare", "message", "text", "parse", "umbrella")
 
 trait SizeProgram extends ScalaJSModule, Fork, Cross.Module[String]:
@@ -4554,7 +4578,8 @@ trait SizeProgram extends ScalaJSModule, Fork, Cross.Module[String]:
   def scalaVersion = settings.scalaVersion
   def scalaJSVersion = settings.scalaJsVersion
   def scalacOptions =
-    settings.scalaOptions ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium")
+    settings.scalaOptions
+      ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium", "-Yskip:specializeTuples")
   def sources = Task.Sources(mill.api.BuildCtx.workspaceRoot / "tests" / "sizes" / program)
   override def mainClass = Some("sizes.Main")
 

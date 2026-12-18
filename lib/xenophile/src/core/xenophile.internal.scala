@@ -112,6 +112,13 @@ object Xenophile:
 
   // The single terminal for every ecosystem: let the backend the build selected emit the call.
   def invoke[result: Lucid](self: Term of Foreign): Macro[result] =
+    // A `call()` written without its type argument has `Nothing` inferred for it, whatever type
+    // is expected of it: a value would then be read as a type which has none, and the mistake
+    // would be found only when the code ran, as a `ClassCastException` (#2847).
+    if Type[result] <:< Type[Nothing] then
+      val advice = m"say what it is, as in `call[Text]()`, or `call[Unit]()` for its effect alone"
+      halt(m"the type of what `call` yields is not known here; $advice")
+
     val (_, origin) = receiver(self)
     materializerFor(origin).materialize[result](self)
 
@@ -1036,9 +1043,45 @@ object Xenophile:
 
       (members, locus)
 
+  // The constructor of a topic which is an array of some element type: one of the
+  // `arrayConstructors`, applied to one type.
+  private[xenophile] def arrayConstructor(topic: Type)(using Quotes): Optional[Text] =
+    topic.dealias match
+      case Type.Refinement(parent, t"Transport", _) => parent.dealias match
+        case Type.Constant(constructor: String) if arrayConstructors.has(constructor.tt) =>
+          constructor.tt
+
+        case _ =>
+          Unset
+
+      case _ =>
+        Unset
+
+  // An array has no definition among an ecosystem's, and one member which is read: its length,
+  // whose type the dialect names. Its elements are reached by indexing it.
+  private def measured(self: Term of Foreign, constructor: Text, fieldName: Text, origin: Type)
+  :   Macro[Foreign] =
+
+    if fieldName != t"length" then halt:
+      m"a foreign $constructor has a `length`, and is indexed, but has no member $fieldName"
+
+    val length = dialectFor(origin).length.or:
+      halt(m"the length of a foreign $constructor cannot be read in this ecosystem")
+
+    typed
+      ( '{Foreign.Expression.Select($self.expr, "length".tt, ${Term(constructor.s)}.tt)},
+        located(Type[Foreign], reprOf(length), origin, receiverLocus(self)) )
+
   def select(self: Term of Foreign, field: Term of String): Macro[Foreign] =
     val fieldName = field.value.or(halt(m"the name of a member must be a literal")).tt
     val (topicType, origin) = receiver(self)
+
+    arrayConstructor(topicType).lay(member(self, fieldName, topicType, origin)): constructor =>
+      measured(self, constructor, fieldName, origin)
+
+  private def member(self: Term of Foreign, fieldName: Text, topicType: Type, origin: Type)
+  :   Macro[Foreign] =
+
     val topic = topicName(topicType)
     val (typeMembers, locus) = prototypes(self, origin, topic)
 
@@ -1062,7 +1105,7 @@ object Xenophile:
   // The array constructors whose element type indexing yields: WebIDL/`sequence`, `FrozenArray`,
   // TypeScript `Array`/`ReadonlyArray`, and WIT `list`. All are encoded by `reprOf` as
   // `<constructor> { type Transport = <element> }` (the prepositional `over`).
-  private val arrayConstructors: Set[Text] =
+  private[xenophile] val arrayConstructors: Set[Text] =
     Set(t"sequence", t"FrozenArray", t"Array", t"ReadonlyArray", t"list")
 
   // Indexes into an array-typed foreign value: checks the receiver's `Topic` is one of the
