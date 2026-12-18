@@ -33,7 +33,6 @@
 package aviation
 
 import java.time as jt
-import java.util as ju
 
 import anticipation.*
 import beneficence.*
@@ -46,9 +45,6 @@ import rudiments.*
 import vacuous.*
 
 object Timezone:
-  private val ids: Set[Text] =
-    (ju.TimeZone.getAvailableIDs.nn.iterator.map(_.nn).map(_.tt)).to(Set)
-
   def apply(name: Text): Timezone raises Timezone.Error = name.as[Timezone]
 
   // The zone the platform is set to, read each time since a program can change it. Its name is

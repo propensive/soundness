@@ -132,10 +132,13 @@ wasm-e2e:
 	./etc/ci/wasm-e2e.sh
 
 # Links the programs of `tests/sizes` with Scala.js and checks that none reaches more of the
-# Java or Scala standard library than `etc/link-size-baseline.tsv` records (#2815).
+# Java or Scala standard library than `etc/link-size-baseline.tsv` records (#2815); then links
+# `jslink`, the program which reaches the libraries those do not, so that a reference to a class
+# Scala.js lacks fails here (#2837).
 sizes:
 	./mill -j $(JOBS) --ticker false 'sizes[_].fastLinkJS'
 	python3 etc/check-link-size.py
+	./mill -j $(JOBS) --ticker false jslink.fastLinkJS
 
 # Evaluate every tutorial example in doc/soundness/modules/ through the flame REPL (`make doccheck`, or
 # `make doccheck DOC=json` for one tutorial), and check the names the examples use against the

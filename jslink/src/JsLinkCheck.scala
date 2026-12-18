@@ -9,7 +9,7 @@ import codepages.utf8Codepage
 // reports any reachable reference to a `java.*`/`javax.*` class Scala.js lacks —
 // the runtime (link-level) counterpart to the static reference audit.
 // The TypeScript definitions reused from xenophile's test resources; the `Interface` given points
-// the `Foreign` navigation at them so `foo.ping()` type-checks against the `ping(): string` member.
+// the `Foreign` navigation at them so `play.ping()` type-checks against the `ping(): string` member.
 // Declared with the hellenism-free string-literal overload, so hellenism need not join the link.
 type TsDefs = Interface in Typescript at "/xenophile/definitions.ts"
 given tsDefs: TsDefs = Interface[Typescript]("/xenophile/definitions.ts")
@@ -20,11 +20,11 @@ object Main:
   def main(args: Array[String]): Unit =
     val out = java.lang.System.out.nn
 
-    // xenophile (JS materializer): `Foreign["Foo", Typescript].ping().call[Text]()` expands to a
+    // xenophile (JS materializer): `Foreign["Play", Typescript].ping().call[Text]()` expands to a
     // real Scala.js dynamic call — `js.Dynamic.global.selectDynamic("Foo").applyDynamic("ping")()` —
     // decoded through the `Text` boundary codec. Linking it proves the emitted interop is valid.
     // The chain must be inline (not bound to a `val`), exactly like the `Wasm` `call`.
-    out.println(Foreign["Foo", Typescript].ping().call[Text]().s)
+    out.println(Foreign["Play", Typescript].ping().call[Text]().s)
 
     // gossamer (Text) + kaleidoscope (regex, via interpolation/text ops)
     out.println(t"hello, ${args.length} args".s)
@@ -46,6 +46,12 @@ object Main:
 
     // aviation (calendar arithmetic — the SAM-fixed givens)
     out.println(scala.Universal.toString(calendars.gregorianCalendar.daysInYear(Year(2000))))
+
+    // aviation's clock (#2849): reading the time initializes the companions of `Instant` and,
+    // through the `soundness` exports, of `Timezone`, none of which may ask the JDK for anything.
+    locally:
+      import chronometries.unixChronometry
+      out.println(scala.Universal.toString(now().long))
 
     // parasite (the eager single-threaded JavaScript threading model, #1450): forking, gathering
     // and awaiting must link without reaching any JVM threading primitive.
