@@ -673,6 +673,13 @@ trait Json1 extends Json2:
     Codecs.strictFailure[value]("jacinta")
 
 object Json extends Json1, Dynamic:
+  // The JSON document which is a resource on the classpath of the compilation, as the code
+  // which constructs the value of type `value` it describes (see `embedding`): nothing of the
+  // document, and nothing which reads JSON, is in what is compiled. It is transparent so that
+  // it is expanded before the TASTy of its caller is written, which then has the value too.
+  transparent inline def embed[value](inline resource: String): value =
+    ${jacinta.embedding.embedded[value]('resource)}
+
   object NumberMode:
     given default: NumberMode = Full
 
