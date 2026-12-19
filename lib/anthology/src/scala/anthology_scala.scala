@@ -32,13 +32,6 @@
                                                                                                   */
 package anthology
 
-import scala.language.adhocExtensions
-
-import dotty.tools.dotc as dtd
-import dotty.tools.dotc.core as dtdc
-import dotty.tools.dotc.reporting.*
-import dotty.tools.dotc.sbt.interfaces as dtdsi
-
 import anticipation.*
 import denominative.*
 import gossamer.*
@@ -135,87 +128,6 @@ object scalacOptions:
         Scalac.Option[3.6](t"-language:experimental.quotedPatternsWithPolymorphicFunctions")
 
       val betterFors = Scalac.Option[3.6](t"-language:experimental.betterFors")
-
-private[anthology] def notice(diagnostic: Diagnostic)(using dtdc.Contexts.Context)
-:   Compiler.Notice =
-
-  val importance: Compiler.Importance = Compiler.Importance.fromOrdinal(diagnostic.level)
-  val file: Text = diagnostic.position.map(_.nn.source.nn.name.nn.tt).nn.orElse(t"unknown").nn
-  val message: Text = diagnostic.message.tt
-
-  // Under `-Zsemantic-diagnostics`, the raw message carries in-band semantic
-  // markers (stripped from the `message` accessor above); preserve it so
-  // consumers can interpret them, e.g. with the `delicious` module.
-  val markup: Optional[Text] =
-    val raw = diagnostic.msg.message
-    if raw.exists(_ == '\uE000') then raw.tt else Unset
-
-  // Under `-Zbolt-codes`, Proscala gives an error or a warning a bolt code, which it writes in
-  // the heading of its own report rather than in the message.
-  val code: Optional[fulminate.Bolt] =
-    if !BoltCodes.enabled || !BoltCodes.applies(diagnostic.level, diagnostic.msg) then Unset
-    else
-      val bolt = fulminate.Bolt.parse(BoltCodes.code(diagnostic.msg).tt)
-      if bolt.coded then bolt else Unset
-
-  diagnostic.position.map: position =>
-    position.nn.pipe: position =>
-      val span =
-        Span.area
-          ( position.startLine.nn.z,
-            position.startColumn.nn.z,
-            position.endLine.nn.z,
-            position.endColumn.nn.z )
-
-      Compiler.Notice(importance, file, message, span, markup, code)
-
-  . nn
-  . orElse(Compiler.Notice(importance, file, message, Unset, markup, code))
-  . nn
-
-// A reporter which relays each diagnostic to the given `Compiler.Process` as a `Compiler.Notice`.
-private[anthology] type ProcessReporter =
-  Reporter & UniqueMessagePositions & HideNonSensicalMessages
-
-private[anthology] def processReporter(process: Compiler.Process)
-  ( using loggable: (Compiler.Event is Loggable)^ )
-:   ProcessReporter^{loggable} =
-
-  new Reporter with UniqueMessagePositions with HideNonSensicalMessages:
-    def doReport(diagnostic: Diagnostic)(using dtdc.Contexts.Context): Unit =
-      Log.fine(Compiler.Event.Notice(Universal.toString(diagnostic).tt))
-      process.put(notice(diagnostic))
-
-// A callback which relays whole-percentage progress to the given `Compiler.Process`, and
-// polls it for cancellation.
-private[anthology] def progressCallback(process: Compiler.Process): dtdsi.ProgressCallback =
-  new dtdsi.ProgressCallback:
-    // [field-purity] progress state in anonymous ProgressCallback
-    @scala.caps.unsafe.untrackedCaptures
-    private var last: Int = -1
-
-    override def informUnitStarting(stage: String | Null, unit: dtd.CompilationUnit | Null)
-    :   Unit =
-
-      ()
-
-    override def progress
-      ( current:      Int,
-        total:        Int,
-        currentStage: String | Null,
-        nextStage:    String | Null )
-    :   Boolean =
-
-      val int = (100.0*current/total).toInt
-
-      if int > last then
-        last = int
-
-        process.put
-          ( Compiler.Progress
-            ( last/100.0, if currentStage == null then t"null" else currentStage.tt ) )
-
-      process.continue
 
 // Sugar for compiling within a session scope, `sources.compile()`, delegating to the
 // contextual session handle's own method.

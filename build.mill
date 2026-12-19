@@ -67,7 +67,7 @@ object settings:
   val universalEquality: Set[String] = Set
     ( // Built without Proscenium on the classpath (`BareComponent`), so with no `==` to take
       // the member's place, and comparing the compiler's own names and Java's nulls throughout.
-      "abscission.engine", "beneficence.plugin", "probably.coverage", "probably.instrument",
+      "abscission.engine", "anthology.driver", "beneficence.plugin", "probably.coverage", "probably.instrument",
       // A class here overrides `equals` or `hashCode`, which the flag forbids.
       "proscenium.universal" )
 
@@ -1046,7 +1046,7 @@ object soundness extends Fork:
     revolution.core, revolution.semver,
     anthology.java,
     harlequin.md, harlequin.ansi, austronesian.core, anthology.linker, anthology.link, anthology.nir,
-    anthology.`scala`, exegesis.core, espionage.core, hellenism.jvm, delicious.core,
+    anthology.driver, anthology.`scala`, exegesis.core, espionage.core, hellenism.jvm, delicious.core,
     delicious.`scala`, delicious.compiler, harlequin.compiler,
     delicious.ansi, anthology.kotlin, anthology.oci, hyperbole.stacks,
     vivisection.core, vivisection.eval, vivisection.dap, abscission.engine, abscission.core,
@@ -1409,7 +1409,15 @@ object anthology extends Library:
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
 
-  object `scala` extends Component(core, aperture.core):
+  // What drives the Scala compiler for `scala`, written against the compiler and the JDK alone,
+  // as `abscission.engine` is: `Scalac` can define these classes in whichever classloader holds
+  // the compiler it is to drive, where nothing of Soundness need be (#2854). What crosses is
+  // Austronesian's `Pojo`s.
+  object driver extends BareComponent():
+    override def scalaJs = false // drives the compiler
+    def compileMvnDeps = Seq(mvn"org.scala-lang:scala3-compiler_3:${scalaVersion()}")
+
+  object `scala` extends Component(core, driver, aperture.core, austronesian.core):
     override def scalaJs = false // wraps the Scala compiler (dotty)
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))

@@ -32,7 +32,9 @@
                                                                                                   */
 package anthology
 
+import java.lang.reflect as jlr
 import java.nio.file as jnf
+import java.util.function as juf
 
 import scala.annotation.targetName
 import scala.caps
@@ -41,9 +43,6 @@ import scala.util.control as suc
 
 import dotty.tools.dotc as dtd
 import dotty.tools.dotc.core as dtdc
-import dotty.tools.dotc.interfaces as dtdi
-import dotty.tools.dotc.util as dtdu
-import dotty.tools.io as dtio
 
 import ambience.*
 import anticipation.*
@@ -60,6 +59,7 @@ import rudiments.*
 import serpentine.*
 import spectacular.*
 import symbolism.*
+import vacuous.*
 import anthology.Toolchain.Universe
 import murmuration.to
 
@@ -68,16 +68,66 @@ object Scalac:
 
   case class Option[-version <: Versions](flags: Text*)
 
-  private val mutex: Mutex = Mutex()
-  // [synchronized] object-level mutable compiler instance
-  @scala.caps.unsafe.untrackedCaptures
-  private var Scala3: dtd.Compiler = new dtd.Compiler()
-
-  def refresh(): Unit = mutex { Scala3 = new dtd.Compiler() }
-  def compiler(): dtd.Compiler = Scala3
+  // The compiler which every compilation that is not part of a session shares, when the
+  // compiler is the one Anthology is itself linked against (`Loading.Shared`).
+  def refresh(): Unit = anthology.driver.Driver.refresh()
+  def compiler(): dtd.Compiler = anthology.driver.Driver.shared
 
   // The version of the embedded compiler, as it reports itself: `3.9.0-p16` for the fork.
-  def version: Text = dtd.config.Properties.versionNumberString.tt
+  def version: Text = anthology.driver.Driver.version.tt
+
+  // Which classloader the compiler runs in. The compiler finds the macros a compilation
+  // expands, and the plugins it is given, through a classloader whose parent is its own, and a
+  // parent is asked first: so a class which is both in the compiler's classloader and on the
+  // classpath being compiled is taken from the former. That is of no consequence until the
+  // tool which calls the compiler is made of the libraries it compiles, when the macro which
+  // runs is the tool's own copy and not the one it has just compiled (#2854).
+  //
+  // The choice is contextual. With nothing imported the compiler is the one Anthology is
+  // linked against, in Anthology's own classloader, as it always was. A tool which needs the
+  // other makes one `Isolated` for each compiler it uses, and keeps it: the compiler's classes
+  // are loaded once for each, and what the JVM has learnt of them is lost with it.
+  sealed trait Loading:
+    def version: Text
+    private[anthology] def channel(): ScalacChannel
+
+  object Loading:
+    given shared: Loading = Shared
+
+    object Shared extends Loading:
+      def version: Text = Scalac.version
+
+      private[anthology] def channel(): ScalacChannel =
+        val driver = new anthology.driver.Driver()
+        ScalacChannel(driver, driver)
+
+    object Isolated:
+      // `classloader` holds the compiler to drive, with the Scala library it needs, and need
+      // hold nothing else: a classpath of the compiler's own jars, over the platform's
+      // classloader, is enough. It is the compiler Anthology was itself compiled against, or
+      // one whose internals are the same, since what drives it is Anthology's own driver,
+      // defined afresh in a classloader beneath this one. A classloader the driver cannot be
+      // linked in is an error here, where it is chosen, and not at the first compilation.
+      def apply(classloader: Classloader)(using Tactic[Compiler.Error]): Isolated =
+        try
+          val driver: Class[?] =
+            Classloader[anthology.driver.Driver].transplant(t"anthology.driver", classloader)
+            . java.loadClass("anthology.driver.Driver").nn
+
+          val constructor = driver.getDeclaredConstructor().nn
+          new Isolated(classloader, constructor, instantiate(constructor).version)
+
+        catch
+          case error: LinkageError                 => abort(Compiler.Error())
+          case error: ReflectiveOperationException => abort(Compiler.Error())
+
+      private def instantiate(constructor: jlr.Constructor[?]): ScalacChannel =
+        ScalacChannel(Universal.cast[ScalacChannel.Function](constructor.newInstance()), Unset)
+
+    final class Isolated private
+      ( val classloader: Classloader, constructor: jlr.Constructor[?], val version: Text )
+    extends Loading:
+      private[anthology] def channel(): ScalacChannel = Isolated.instantiate(constructor)
 
   // Preserves the single-type-argument call form, `Scalac[3.6](options)`, which targets the
   // classfile universe.
@@ -92,7 +142,8 @@ object Scalac:
     =>  ( system:   System,
           emission: Universe.Emission[universe],
           tactic:   Tactic[Compiler.Error],
-          loggable: (Compiler.Event is Loggable)^ )
+          loggable: (Compiler.Event is Loggable)^,
+          loading:  Loading )
     =>  ( Sessional[version, universe]^{tactic, loggable, scala.caps.any} ) =
 
       Sessional()
@@ -112,6 +163,8 @@ object Scalac:
     // pays for none of the loading again. These are the compiler's own values, which capture
     // checking does not track: they are good only on the session's thread, and only until its
     // next crash (which replaces them), so a caller takes a `frontend` afresh for each use.
+    // They are of the classes Anthology is linked against, so there is a front end only for a
+    // session whose compiler is Anthology's own (`Loading.Shared`).
     case class Frontend
       ( compiler:  dtd.Compiler,
         context:   dtdc.Contexts.Context,
@@ -123,29 +176,18 @@ object Scalac:
     // artifacts, and `save` materializes them under a directory, only if the caller wants
     // them on disk. Since session compiles run synchronously, the result is already complete
     // by the time the process is returned.
-    class Process private[anthology] (output: dtio.AbstractFile)
-    extends Compiler.Process(Scalac.version):
+    class Process private[anthology] (version: Text, channel: ScalacChannel)
+    extends Compiler.Process(version):
       // Every artifact the compile emitted — classfiles, TASTy, `.sjsir`, `.nir` — keyed by
       // its location on the classpath this output constitutes. Empty if the compile failed
       // before the back-end ran.
       def classfiles: Map[Path on Classpath, Data] =
-        def walk(dir: dtio.AbstractFile, prefix: Text): scala.List[(Path on Classpath, Data)] =
-          dir.iterator.toList.flatMap: file =>
-            // Scala 3.10's `VirtualDirectory.fileNamed` gives the file it creates its whole path
-            // as its name (`<session output>/pkg/Name.class`), where 3.9 gave it `Name.class`;
-            // the walk supplies the package prefix, so only the last segment is wanted.
-            val leaf: String = file.name.substring(file.name.lastIndexOf('/') + 1).nn
-            val name: Text = leaf.tt
-            val path: Text = t"$prefix/$name"
+        // The compiler emits names which are valid classpath elements, so decoding cannot
+        // fail.
+        channel.emitted.map: classfile =>
+          (unsafely(classfile.path.as[Path on Classpath]), classfile.content)
 
-            if file.isDirectory then walk(file, path)
-            // The compiler emits names which are valid classpath elements, so decoding
-            // cannot fail; the bytes are fresh from `toByteArray`, so no writer is retained.
-            else
-              scala.List
-                ( (unsafely(path.as[Path on Classpath]), Array.unsafeFrozen(file.toByteArray)) )
-
-        walk(output, t"").to(Map)
+        . to[Map]
 
       def save[path: Abstractable across Paths to Text](directory: path): Unit =
         val root = jnf.Paths.get(directory.generic.s).nn
@@ -171,65 +213,39 @@ object Scalac:
   // loads at its next use from the *classpath*, not the retained symbols, so callers wanting
   // same-session macro expansion must `save` to a directory on the session's classpath.
   class Session private[anthology] (classpath: Text, options: List[Text])
-    ( using loggable: (Compiler.Event is Loggable)^, tactic: Tactic[Compiler.Error] )
+    ( using loggable: (Compiler.Event is Loggable)^,
+            tactic:   Tactic[Compiler.Error],
+            loading:  Loading )
   extends caps.ExclusiveCapability, caps.Stateful:
 
     // The trailing empty argument stops the driver from treating an argument list with no
     // source files as a request to print usage and bail out.
     private val arguments: List[Text] = List(t"-classpath", classpath) + options + List(t"")
 
-    private val driver: ScalacDriver = ScalacDriver()
+    // The warm state, a compiler and the base context its runs add to, is the driver's own,
+    // and the driver rebuilds the two together after a crash.
+    private val channel: ScalacChannel = loading.channel()
 
-    // [field-purity] dotty compiler/context var held untracked in session
-    @scala.caps.unsafe.untrackedCaptures
-    private var compiler: dtd.Compiler = new dtd.Compiler()
-
-    // [field-purity]
-    @scala.caps.unsafe.untrackedCaptures
-    private var baseContext: dtdc.Contexts.Context =
-      driver.baseContext(arguments).getOrElse(abort(Compiler.Error()))
-
-    // After a crash the whole warm state is rebuilt together: replacing only the compiler
-    // would restart its run ids against a context whose denotation validity periods already
-    // used them.
-    private update def rebuild(): Unit =
-      compiler = new dtd.Compiler()
-      baseContext = driver.baseContext(arguments).getOrElse(abort(Compiler.Error()))
+    Log.info(Compiler.Event.Running(arguments))
+    if !channel.open(arguments, warm = true) then abort(Compiler.Error())
 
     def frontend: Scalac.Session.Frontend =
-      Scalac.Session.Frontend(compiler, baseContext, classpath, options)
+      channel.local.lay(abort(Compiler.Error())): driver =>
+        Scalac.Session.Frontend(driver.compiler, driver.context, classpath, options)
 
     update def compile(sources: Map[Text, Text]): Scalac.Session.Process^{this, caps.any} =
-      val output = dtio.virtualDirectory("<session output>")
-      val process = Scalac.Session.Process(output)
-      val reporter = processReporter(process)
-
-      val context =
-        baseContext.fresh
-        . setReporter(reporter)
-        . setCompilerCallback(new dtdi.CompilerCallback {})
-        . setProgressCallback(progressCallback(process))
-
-      context.setSetting(context.settings.outputDir, output)
-
-      // stdlib bridge: `run.compileSources` takes a stdlib `List`.
-      val sourceFiles: scala.collection.immutable.List[dtdu.SourceFile] =
-        sources.to[List].map: (name, content) => dtdu.SourceFile.virtual(name.s, content.s)
-        . stdlib
+      val process = Scalac.Session.Process(loading.version, channel)
 
       try
-        given dtdc.Contexts.Context = context
-
-        compiler.newRun.tap: run =>
-          run.compileSources(sourceFiles)
-          if !reporter.hasErrors then driver.finishRun(compiler, run)
+        // [java-boundary] the driver calls the listener only until `run` returns
+        val listener = caps.unsafe.unsafeAssumePure(ScalacChannel.listener(process))
 
         process.put
-          ( if reporter.hasErrors then Compiler.Result.Failure else Compiler.Result.Success )
+          ( if channel.run(sources, listener) then Compiler.Result.Failure
+            else Compiler.Result.Success )
 
       catch case suc.NonFatal(error) =>
         process.put(Compiler.Result.Crash(error.stackTrace))
-        rebuild()
 
       process
 
@@ -239,7 +255,8 @@ object Scalac:
     ( using system:   System,
             emission: Universe.Emission[universe],
             tactic:   Tactic[Compiler.Error],
-            loggable: (Compiler.Event is Loggable)^ )
+            loggable: (Compiler.Event is Loggable)^,
+            loading:  Scalac.Loading )
   extends aperture.Sessional:
     type Self = Scalac.Setup[version, universe]
 
@@ -259,7 +276,9 @@ case class Scalac[release <: Scalac.Versions, universe <: Universe] private
   ( options: List[Scalac.Option[release]] ):
 
   def commandLineArguments: List[Text] = options.bind(_.flags)
-  def version: Text = Scalac.version
+
+  // The version of the compiler this would compile with, which the contextual `Loading` decides.
+  def version(using loading: Scalac.Loading): Text = loading.version
 
   def targeting[universe2 <: Universe]: Scalac[release, universe2] = new Scalac(options)
 
@@ -272,11 +291,10 @@ case class Scalac[release <: Scalac.Versions, universe <: Universe] private
     [ path: Abstractable across Paths to Text ]
     ( sources: Map[Text, Text], out: path )
     ( using System, Monitor, Probate, Universe.Emission[universe] )
-    ( using Tactic[Compiler.Error], (Compiler.Event is Loggable)^ )
+    ( using Tactic[Compiler.Error], (Compiler.Event is Loggable)^, Scalac.Loading )
   :   Compiler.Process =
 
     val scalacProcess: Compiler.Process = Compiler.Process(version)
-    val reporter = processReporter(scalacProcess)
 
     val arguments: List[Text] =
       summon[Universe.Emission[universe]].flags +
@@ -284,43 +302,27 @@ case class Scalac[release <: Scalac.Versions, universe <: Universe] private
         commandLineArguments +
         List(t"")
 
-    val driver = ScalacDriver()
-    val currentContext = driver.baseContext(arguments).get
-
-    given context: dtdc.Contexts.Context = currentContext.fresh.pipe: context =>
-      context
-      . setReporter(reporter)
-      . setCompilerCallback(new dtdi.CompilerCallback {})
-      . setProgressCallback(progressCallback(scalacProcess))
-
-    // stdlib bridge: `run.compileSources` takes a stdlib `List`.
-    val sourceFiles: scala.collection.immutable.List[dtdu.SourceFile] =
-      sources.to[List].map: (name, content) => dtdu.SourceFile.virtual(name.s, content.s)
-      . stdlib
+    // The arguments are processed here, on the caller's thread, so that a compiler which will
+    // not accept them is an error of this call.
+    val channel: ScalacChannel = summon[Scalac.Loading].channel()
+    Log.info(Compiler.Event.Running(arguments))
+    if !channel.open(arguments, warm = false) then abort(Compiler.Error())
 
     scalacProcess.put:
-      // The compilation context retains the reporter, and the reporter its logger, so the task
-      // owns the context and reads the reporter through it. Ascribed to its fresh form: inferred
-      // from the `given`, the owned type would name the `given` itself.
-      (context: dtdc.Contexts.Context^).transfer(n"scalac"): (context, _, _) ?=>
-        // dotty's API takes a pure `Context`; this one is the task's own, so the assertion is
-        // about the API's signature, not about aliasing.
-        // [transfer] task-owned context passed to dotty's pure-Context API
-        given dtdc.Contexts.Context = scala.caps.unsafe.unsafeAssumePure(context())
+      // The listener retains the logger, so the task owns the listener and the compiler reports
+      // through it from the task's thread.
+      (ScalacChannel.listener(scalacProcess): juf.Function[Object, Object]^)
+      . transfer(n"scalac"): (listener, _, _) ?=>
+          try
+            // The driver takes a pure function; this one is the task's own, so the assertion
+            // is about the driver's signature, not about aliasing.
+            // [transfer] task-owned listener passed to the driver's pure-function API
+            val failed = channel.run(sources, scala.caps.unsafe.unsafeAssumePure(listener()))
 
-        try
-          val run = Scalac.compiler().newRun
-          run.compileSources(sourceFiles)
+            scalacProcess.put
+              ( if failed then Compiler.Result.Failure else Compiler.Result.Success )
 
-          if !summon[dtdc.Contexts.Context].reporter.hasErrors
-          then driver.finishRun(Scalac.Scala3, run)
-
-          scalacProcess.put
-            ( if summon[dtdc.Contexts.Context].reporter.hasErrors then Compiler.Result.Failure
-              else Compiler.Result.Success )
-
-        catch case suc.NonFatal(error) =>
-          scalacProcess.put(Compiler.Result.Crash(error.stackTrace))
-          Scalac.refresh()
+          catch case suc.NonFatal(error) =>
+            scalacProcess.put(Compiler.Result.Crash(error.stackTrace))
 
     scalacProcess

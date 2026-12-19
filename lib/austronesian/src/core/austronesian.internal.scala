@@ -286,8 +286,10 @@ object internal:
         case other =>
           abort(Pojo.Error())
 
+    // The decoder may be a capability: a derived one retains the tactic it raises through.
     extension (pojo: Pojo)
-      inline def as[entity: Decodable in Pojo]: entity = entity.decoded(pojo)
+      inline def as[entity](using decodable: (entity is Decodable in Pojo)^): entity =
+        decodable.decoded(pojo)
 
     // PojoError → Pojo.Error
     case class Error()(using Diagnostics)
