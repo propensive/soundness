@@ -77,14 +77,16 @@ store's working tree, `.jiku/work/tree/`, which git ignores.
   not stored with `jiku tag` is caught there.
 - `jiku todo fr main` shows what has yet to be translated, and the translations of text that
   has since changed.
-- **A change to `doc/` brings its translations with it.** `jiku tag` reports the lines it
-  leaves to translate and the passages it leaves stale in each language, and nothing fails on
-  them, which is how nine languages each fell 1,600 lines behind. Before a PR that changes the
-  documentation is opened, translate what the change left (`jiku todo <language> --checkout`,
-  then `jiku checkin`), confirm the passages an English edit left right (`jiku confirm
-  <path>`), and run `make translations`, which fails unless every language is complete at every
-  release. If the translations really must follow later, the PR body says so, with the output of
-  `jiku grid`.
+- **Translations are made at a release, not with each change.** A PR that changes `doc/`
+  changes the English alone, and does not translate it: `jiku tag` reports the lines it leaves
+  to translate and the passages it leaves stale in each language, and between releases that is
+  expected. A reader of a translation sees the English line, or the passage as it was, until
+  the release. Before a release is tagged, one PR brings every language up to date (see
+  "Releasing"); `make translations`, which fails unless every language is complete at every
+  release, is the gate for that PR and for no other.
+- **A contributor from outside need not have Jiku at all.** Their PR changes files in `doc/`
+  and nothing else. Whoever attests and merges it runs `jiku tag` and commits `.jiku/` with
+  it, since `make docs` fails on `main` while `doc/` has an edit the store does not.
 - Do not run `jiku tag <name>`: a release here is a git tag, which `jiku sync` takes up.
 - `make docs` first runs `etc/check-doc-store.py`, which fails while a release tag that `HEAD`
   contains has no value on the `release` axis: run `jiku sync` (see "Releasing") before
@@ -113,8 +115,8 @@ a worked recipe for each:
 each is a dialect: `en/GB`, British English, and `pt/PT`, European Portuguese. A dialect stores
 only the lines it changes, and shows its parent's line wherever it has none, so it is never
 incomplete: a page not yet converted reads in the parent's spelling. That is also why nothing
-fails when a dialect falls behind, and why a change that touches the parent should bring its
-dialect along in the same PR:
+fails when a dialect falls behind, and why the PR which brings the translations up to date
+before a release must bring the dialects along with them:
 
 - **`en/GB` is generated.** `etc/spelling.py` holds the table of American and British spellings.
   After `jiku tag` stores English, check out `en/GB main --direct`, run `python3 etc/spelling.py
@@ -263,6 +265,15 @@ named `etc/migration/<version>.md` (above), so any green commit on `main` can be
 version its notes name. The tag fires
 `.github/workflows/release.yml`, which runs the shared `release.sh` in propensive/.github.
 Never publish by hand, and never create a release or upload an asset with `gh`.
+
+**The translations are the last change before the tag.** Between releases a change to `doc/`
+stores its English and leaves the translations behind. So before tagging, one PR translates
+everything `jiku todo <language>` lists in each language (`jiku todo <language> --checkout`,
+then `jiku checkin`), confirms the passages an English edit left right (`jiku confirm
+<path>`), regenerates `en/GB` and converts `pt/PT` (see "The two dialects"), and is merged
+once `make translations` passes and `jiku grid` shows nothing left. It touches only
+`.jiku/`, so it needs no new build. A release tagged without it fails in `release.docs`,
+where fuel refuses a translation which is behind its English.
 
 After the release is published, run `jiku sync` and commit the change to `.jiku/`: it
 adds the tag as a value of the `release` axis, makes everything checked in at `main` that

@@ -91,10 +91,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   (`jiku export out/doc en main`) and which fails while `doc/` has edits that are not
   tagged; `make build`, `doccheck` and `plumbing` run it first. `.jiku/readme.md` and
   `AGENTS.md` have the details.
-- A change to `doc/` brings its translations with it: `jiku tag` lists the lines it leaves to
-  translate in each language, and they are translated in the same PR (`jiku todo <language>
-  --checkout`, `jiku checkin`), until `make translations` passes. Report the `jiku grid`
-  in the PR body if any is left.
+- A change to `doc/` does **not** bring its translations with it: `jiku tag` lists the lines
+  it leaves to translate in each language, and they are left until the release. One PR before
+  the tag translates them all (`jiku todo <language> --checkout`, `jiku checkin`), until
+  `make translations` passes; `AGENTS.md` ("Releasing") has the steps. A contributor
+  from outside changes `doc/` alone; whoever merges their PR runs `jiku tag` for them.
 - After a release is tagged, `jiku sync` is the first change, before any other documentation
   is stored: `make docs` fails (`etc/check-doc-store.py`) while a release tag has no snapshot in
   the store.
@@ -122,8 +123,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - The daemon's heap is `FUEL_JAVA_OPTIONS` (the Makefile and `etc/release` give it
   `-Xmx10g`), read only when a daemon starts: `fuel quit` first. A translation which is behind
   its English fails the whole compile, because a stale passage keeps its old code and its old
-  overlay entries: `make translations` is the gate for that, and `--language en` the way to
-  check the English meanwhile.
+  overlay entries. Between releases the translations are behind, so `--language en` is the
+  check for a change; the whole compile, like `make translations`, passes only once the
+  translations have been brought up to date for a release.
 
 ## Tutorial examples
 
