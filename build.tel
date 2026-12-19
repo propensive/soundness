@@ -1,11 +1,11 @@
-tel 1.0 ᾱḩΫw6ґǼſȧƝrÇλĥfEMẙḞLƧЌkNοқżЬḋgǼңӤ
+tel 1.0 ÞKῡӝҚẂЪȐẋqȑΪḀv6qzCδĿҚȑYήιϏƧẽẽĄx1Ð
 
 # The build of Soundness, as Fury reads it: what build.mill says, without the code which says
 # it. Derived from build.mill; the project blocks are generated, one per library, in its order.
 #
 # Names here are provisional wherever Fury's registry does not yet give one: the compiler's
-# flags and settings (a scalac option without its prefix: `-Zbare-equality` is the flag
-# `bare-equality`, `-Xmax-inlines 32` is `set max-inlines 32`, each `-language:` feature a
+# flags and settings (a scalac option without its prefix: `-Zbare-equality` is
+# `set bare-equality`, `-Xmax-inlines 32` is `set max-inlines 32`, each `-language:` feature a
 # `set language`); the forms `resource`, `wit` and those of the data files; and the tools
 # named by `generate`, each of which is a few lines of build.mill and exists nowhere else.
 #
@@ -76,37 +76,37 @@ toolchain tools
     version 3.11
 
     # The fork's opt-in behaviours
-    flag alias-captures
-    flag bare-any
-    flag bare-equality          # `==`, `!=`, `hashCode` and `##` are members of no type
-    flag diagnostic-givens
-    flag distinct-unions
-    flag explanation-givens
-    flag frozen-pure
-    flag gatherable-patterns    # what a sequence pattern binds to a rest is a `List` of ours
-    flag gatherable-varargs     # a repeated parameter is a `List` in its method's body
-    flag given-prefixes
-    flag inline-source-maps
-    flag opaque-mutability
-    flag pure-iarrays
-    flag retains-bounds
-    flag retains-skolems
-    flag scrutinee-binders
-    flag spreadable-varargs
-    flag unboxed-pure-types
-    flag union-captures
+    set alias-captures
+    set bare-any
+    set bare-equality          # `==`, `!=`, `hashCode` and `##` are members of no type
+    set diagnostic-givens
+    set distinct-unions
+    set explanation-givens
+    set frozen-pure
+    set gatherable-patterns    # what a sequence pattern binds to a rest is a `List` of ours
+    set gatherable-varargs     # a repeated parameter is a `List` in its method's body
+    set given-prefixes
+    set inline-source-maps
+    set opaque-mutability
+    set pure-iarrays
+    set retains-bounds
+    set retains-skolems
+    set scrutinee-binders
+    set spreadable-varargs
+    set unboxed-pure-types
+    set union-captures
 
-    flag experimental
-    flag new-syntax
-    flag preview
-    flag no-flexible-types
-    flag explicit-nulls
-    flag check-all-patmat
+    set experimental
+    set new-syntax
+    set preview
+    set no-flexible-types
+    set explicit-nulls
+    set check-all-patmat
 
     # Diagnostics only: none of these changes what is compiled, and nor does `unused` below
-    flag feature
-    flag deprecation
-    flag implausible-patterns
+    set feature
+    set deprecation
+    set implausible-patterns
 
     set max-inlines 32
     set language experimental.modularity
@@ -140,8 +140,8 @@ toolchain tools
   # parameter or the rest of a pattern with
   toolchain bare
     tool scalac
-      unflag gatherable-varargs
-      unflag gatherable-patterns
+      unset gatherable-varargs
+      unset gatherable-patterns
 
   # A library component: checked against Consequent Style by the flare plugin as it is
   # compiled, with its givens indexed by the beneficence plugin, which this build builds
@@ -184,20 +184,20 @@ toolchain tools
     # Proscenium in place of the standard prelude
     toolchain prelude
       tool scalac
-        flag no-predef
+        set no-predef
         set imports java.lang,proscenium
 
       # Capture checking and separation checking, which is where every component is going
       toolchain checked
         tool scalac
-          flag cc-new
+          set cc-new
           set language experimental.captureChecking
           set language experimental.separationChecking
 
   # A suite: larceny supplies the compile errors it tests for
   toolchain test
     tool scalac
-      flag no-predef
+      set no-predef
       set imports java.lang,proscenium
       edge jvm
         component larceny
@@ -207,45 +207,45 @@ toolchain tools
 
     toolchain checked
       tool scalac
-        flag cc-new
+        set cc-new
         set language experimental.captureChecking
         set language experimental.separationChecking
 
   # A benchmark, whose rivals are written as their own users write them: comparing with `==`
   toolchain bench
     tool scalac
-      unflag bare-equality
+      unset bare-equality
       edge jvm
         component beneficence
           module beneficence/plugin
 
     toolchain checked
       tool scalac
-        flag cc-new
+        set cc-new
         set language experimental.captureChecking
         set language experimental.separationChecking
 
   # A program which is linked to prove that a platform links
   toolchain harness
     tool scalac
-      unflag gatherable-patterns
+      unset gatherable-patterns
 
     toolchain prelude
       tool scalac
-        flag no-predef
+        set no-predef
         set imports java.lang,proscenium
 
     # A WebAssembly guest: capture-checked, and not separation-checked
     toolchain guest
       tool scalac
-        flag cc-new
+        set cc-new
         set language experimental.captureChecking
 
     # A library's suite, compiled for Scala Native as its own suite is for the JVM
     toolchain suite
       tool scalac
-        flag no-predef
-        flag cc-new
+        set no-predef
+        set cc-new
         set imports java.lang,proscenium
         set language experimental.captureChecking
         set language experimental.separationChecking
@@ -304,7 +304,7 @@ project abscission
     # The options this build compiles with, as a source: what it recompiles must match
     generate compiler-options
     tool scalac
-      unflag bare-equality
+      unset bare-equality
 
   module core
     # JVM only: drives the compiler, through `engine`
@@ -885,7 +885,7 @@ project beneficence
     universe sjsir
     universe nir
     tool scalac
-      flag cc-new
+      set cc-new
       set language experimental.captureChecking
       set language experimental.separationChecking
 
@@ -897,7 +897,7 @@ project beneficence
     include scala-lang.org/scala3-compiler 3.11
       provided
     tool scalac
-      unflag bare-equality
+      unset bare-equality
 
   module test
     apply tools/test/checked
@@ -1019,7 +1019,7 @@ project breviloquence
     include dataformat.jackson.fasterxml.com/jackson-dataformat-cbor 2.18.2
     include bullet.io/borer-core 1.16.0
     tool scalac
-      flag cc-new
+      set cc-new
       set language experimental.captureChecking
 
 project burdock
@@ -1571,7 +1571,7 @@ project coaxial
     include enigmatic/tls
     include urticose/url
     tool scalac
-      flag cc-new
+      set cc-new
 
 project prophesy
   apply tools/library/prelude/checked
@@ -2142,7 +2142,7 @@ project enigmatic
     include gossamer/codec
     include galilei/jvm
     tool scalac
-      flag cc-new
+      set cc-new
 
 project escapade
   apply tools/library/prelude/checked
@@ -2590,7 +2590,7 @@ project frontier
     universe sjsir
     universe nir
     tool scalac
-      unflag gatherable-patterns
+      unset gatherable-patterns
 
   module test
     apply tools/test/checked
@@ -2816,8 +2816,8 @@ project gesticulate
     include jetty.eclipse.org/jetty-http 12.1.13
     include commons.apache.org/commons-fileupload2-core 2.0.0
     tool scalac
-      unflag explicit-nulls
-      unflag no-flexible-types
+      unset explicit-nulls
+      unset no-flexible-types
 
 project gigantism
   apply tools/library/prelude/checked
@@ -4208,8 +4208,8 @@ project parasite
     include fs2.co/fs2-core 3.13.0
     include getkyo.io/kyo-core 1.0.0
     tool scalac
-      unflag explicit-nulls
-      unflag no-flexible-types
+      unset explicit-nulls
+      unset no-flexible-types
 
 project perihelion
   apply tools/library/prelude/checked
@@ -4559,7 +4559,7 @@ project proscenium
     universe sjsir
     universe nir
     tool scalac
-      unflag bare-equality
+      unset bare-equality
 
   module core
     source lib/proscenium/src/core/*.scala
@@ -4573,12 +4573,12 @@ project proscenium
       omit lib/proscenium/src/core-jvm/*.scala
       source lib/proscenium/src/core-portable/*.scala
     tool scalac
-      flag no-predef
-      flag cc-new
+      set no-predef
+      set cc-new
       set language experimental.captureChecking
       set language experimental.separationChecking
-      unflag gatherable-varargs
-      unflag gatherable-patterns
+      unset gatherable-varargs
+      unset gatherable-patterns
 
   module test
     apply tools/test/checked
@@ -4609,7 +4609,7 @@ project probably
     universe sjsir
     universe nir
     tool scalac
-      unflag bare-equality
+      unset bare-equality
 
   module core
     source lib/probably/src/core/*.scala
@@ -4670,7 +4670,7 @@ project probably
     # The options this build compiles with, as a source: what it recompiles must match
     generate compiler-options
     tool scalac
-      unflag bare-equality
+      unset bare-equality
 
   module test
     apply tools/test/checked
@@ -5037,8 +5037,8 @@ project scintillate
     include vertx.io/vertx-web 5.1.8
     include core.jackson.fasterxml.com/jackson-databind 2.21.6
     tool scalac
-      unflag explicit-nulls
-      unflag no-flexible-types
+      unset explicit-nulls
+      unset no-flexible-types
 
 project sedentary
   apply tools/library/prelude
@@ -5817,8 +5817,8 @@ project turbulence
     include getkyo.io/kyo-core 1.0.0
     include brotli.org/dec 0.1.2
     tool scalac
-      unflag explicit-nulls
-      unflag no-flexible-types
+      unset explicit-nulls
+      unset no-flexible-types
 
 project typonym
   apply tools/library/prelude/checked
@@ -6139,7 +6139,7 @@ project xenophile
     universe sjsir
     universe nir
     tool scalac
-      unflag gatherable-patterns
+      unset gatherable-patterns
 
   module typescript
     source lib/xenophile/src/typescript/*.scala
@@ -6214,7 +6214,7 @@ project xenophile
     include vacuous/core
     include kotlin.jetbrains.org/kotlin-metadata-jvm 2.4.10
     tool scalac
-      unflag gatherable-patterns
+      unset gatherable-patterns
 
   module wasm
     source lib/xenophile/src/wasm/*.scala
@@ -7404,7 +7404,7 @@ project bench
     artifact suites jvm-app
       set main-class crossparse.Benchmarks
     tool scalac
-      unflag bare-equality
+      unset bare-equality
 
 # A small program which links a slice of what compiles for Scala.js, so that the linker
 # reports any reference to a class Scala.js does not have
