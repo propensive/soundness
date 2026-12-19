@@ -8,10 +8,10 @@ read as. Each part is typed. The URL is checked at [compiletime], a header's val
 header it sets, a request body carries its own media type, and the response body is read as
 whichever type is asked for.
 
-Failure is typed too. A status outside the success range and a connection that cannot be made
-are two distinct errors, and a method which makes requests declares both. A request also needs
-the [capability] `Online` in scope, so a method that reaches the network says so in its
-signature, and one that should not reach it cannot.
+Failure is typed too. A status outside the success range, a connection that cannot be made, and
+a response body that ends prematurely are distinct errors. A method which makes requests
+declares the errors it may raise. A request also needs the [capability] `Online` in scope, so a
+method that reaches the network says so in its signature, and one that should not reach it cannot.
 
 ### On HTTP requests
 
@@ -31,6 +31,7 @@ row  the request body  a typed value which supplies its own `Content-Type`
 row  the response body  read with `receive`, as the type named
 row  a failing status  an `Http.Error`, declared by the method that may raise it
 row  a failed connection  a `Connect.Error`, declared likewise
+row  a prematurely ended response body  a `Truncation.Error`, reported when its stream ends before completion
 row  access to the network  the `Online` capability, required in scope
 ```
 
@@ -163,6 +164,10 @@ program decides what a given status means.
 By default a response outside the success range is not read at all: `receive` raises an
 `Http.Error`, described under [Errors](#errors).
 
+When the response body is read as a stream, it can also end before all its data has been
+delivered. In that case, reading the stream raises a `Truncation.Error`. This is distinct from
+an HTTP status error or a connection failure.
+
 ### Sessions
 
 A single `fetch` opens a connection and closes it. Where several requests go to the same origin,
@@ -244,19 +249,20 @@ import httpRedirections.doNotFollowRedirects
 
 ### Errors
 
-A request fails in one of two ways, and each is an error of its own type:
+An HTTP request can encounter three distinct kinds of errors:
 
 ```tabular
 column  Error
 column  Raised when
 column  Carries
 row  `Http.Error`  a response is outside the success range  the status and headers
-row  `Connect.Error`  no connection can be made: an unresolvable host, a refused connection, a TLS failure  the reason
+row  `Connect.Error`  no connection can be made: an unresolvable host, a refused connection, or a TLS failure  the reason
+row  `Truncation.Error`  a response body stream ends before the expected number of bytes have been read  the total number of bytes read so far
 ```
 
-Under the `throwUnsafely` [strategy] imported above, either is thrown as an exception. A method
-that should not throw declares the errors instead, with [`raises`][raises], and its caller chooses
-what to do about them; [Errors](errors.md) covers the choices.
+Under the `throwUnsafely` [strategy] imported above, these errors are thrown as exceptions. A
+method that should not throw declares the errors instead, with [`raises`][raises], and its caller
+chooses what to do about them; [Errors](errors.md) covers the choices.
 
 `capture` runs an expression that is expected to fail, and gives the error. An `Http.Error` has
 the status, so the caller can react to what went wrong:
