@@ -1121,6 +1121,7 @@ project caesura
     include turbulence/core
     include escritoire/core
     include panopticon/core
+    include hellenism/core
     universe sjsir
     universe nir
 
@@ -3464,6 +3465,7 @@ project jacinta
     include anticipation/time
     include anticipation/net
     include anticipation/uuid
+    include hellenism/core
     universe sjsir
     universe nir
 
