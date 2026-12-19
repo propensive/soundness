@@ -1,217 +1,28 @@
 jiku 2 language
 
-% 0 1 0 10010ee03f5b42cf1595bd57243a780e
-
-% 0 2 0 0931149f36c8d8d8067e4c31cfef37d9
-
-% 0 2 0 16307cfdfe3c5c2b12f4f9f312d1bc4e
-
-@ 0 8 0 17b2f189abe885ab075c63167a583bcd
-+     WebIDL 接口未声明的成员，或在外来类型系统中没有对应物的参数，都是编译错误。
-+     这套机制是 xenophile 处理外来接口的通用机制；querencia 提供 `Browser` 生态系统、浏览器自己的定义（DOM、HTML、Fetch、URL 和 Service Workers 规范的 WebIDL，以 `/querencia/web.idl` 捆绑在类路径上）、Scala 值到 WebIDL 类型的转换、各个全局对象以及 JavaScript 渲染器。
-+     每个 given 都位于 `Browser` 伴生对象中，只要某个类型提及 `Browser`，它就在隐式作用域中，因此导航 DOM 或使用处理函数时无需导入任何东西。
-
-@ 0 4 0 0b052a2244e9e60f0e33c4e6b1c40261
-+     该库只有一个源集 `querencia.core`，适用于 JVM 和 Scala.js（不支持 Scala Native，因为它所依赖的 HTML 库在运行时加载类路径资源）。
-+     所有内容都导出到 `soundness` 总括包，其中 `document`、`window`、`worker` 和 `promise` 作为顶层名称导出。
-
-@ 2 6 0 1454217cf3f5bb50050b7777565d0e6f
-+     完整的脚本写成一个引用的 Scala 代码块，`Javascript.script` 在编译其周围代码的同时用 Scala.js 编译它。
-+     在其中，导航是写在哪里就在哪里运行的代码，
-+     Scala 函数是回调，`promise` 和 `await()` 等待浏览器的 promise，
-+     `Browser.Event(…)` 创建新值，
-+     具名元组则是字典。
-+     `Javascript.worker` 对 service worker 做同样的事，其全局对象是 `worker`。
-
-@ 9 3 0 064ce502aa4e077707a660c4783bf8c8
-+     组件 `querencia.pwa` 仅适用于 JVM，其中有 `Pwa`：
-+     渐进式 Web 应用的清单、图标、service worker 和注册脚本，
-+     在一个值中定义，并由一个方法提供。
-
-% 1 1 0 17893a6b994352291da41e8f6b42bd84
-
-@ 0 6 0 1d7ad5719aea43ef0b40412fe03cf451
-+       `Browser` 是一个 xenophile `Ecosystem`，其语法是 `WebIdl.Dialect`，其接口定义是浏览器的定义，从捆绑的 `/querencia/web.idl` 读取。
-+       类型为 `Foreign of "HTMLElement" from Browser` 的值是对 WebIDL 接口为 `HTMLElement` 的 DOM 对象的引用；选择其成员会产生声明类型的更多外来值，继承关系被展平，因此 `HTMLElement` 也提供 `Element` 和 `Node` 所声明的内容。
-
-% 0 2 0 028163981d81e6821b6a4fd45281d18f
-
-@ 2 3 0 108b3f0e683e087a18a83c98abb338c2
-+       WebIDL 声明为可空的结果，例如 `getElementById` 的结果，其 topic 为 `Optional["Element"]`。
-+       在 `or`、`let` 或 `lay` 说明它缺失时该做什么之前，
-+       它没有 `Element` 的任何成员。
-
-@ 6 4 0 0b7af366e5ab136400e403253ba2fd69
-+       把 `Browser` 应用于类型的名称，会创建该类型的新值，正如 JavaScript 的 `new`：
-+       `Browser.Event(t"exit", (bubbles = true))` 就是 `new Event('exit', {'bubbles': true})`，
-+       并依据 `Event` 声明的构造器进行检查。
-+       只选择名称本身，则得到拥有该类型静态成员的对象：`Browser.URL.canParse(t"/lear")`。
-
-@ 0 6 0 1d9d483e6db31ec50f95e23b7ee0c1a3
-+       只有在某个 `Interoperable in Browser` 实例给出其外来类型时，Scala 值才能作为参数传递：定长数字 `S8`–`S64`、`U8`–`U64`、`F32` 和 `F64` 作为相同宽度的 WebIDL 类型，`Int` 作为 `long`，`Double` 作为 `double`，`Boolean`，`Text` 作为字符串，`List` 作为 `sequence`，`Optional` 作为可空类型，其中 `Unset` 以 `null` 传递。
-+       拥有 `Constructible in Browser` 实例的值，则以由它构造出的外来值传递。
-
-@ 0 4 0 15fb30a2a6a3d2930bf50818fc5d73f6
-+   entry #Grammar   该生态系统的语法：xenophile 的 `WebIdl.Dialect`
-+   entry .document   页面的 `document` 全局对象，一个外来的 `Document`
-+       `Foreign of "Document" from Browser`，渲染为 JavaScript 标识符 `document`。
-+       它作为顶层名称导出到 `soundness` 包。
-
-@ 0 50 0 1121edb08dff611d1b86f5f2225186e3
-+   entry .worker   service worker 的全局对象，一个外来的 `ServiceWorkerGlobalScope`
-+       渲染为 JavaScript 标识符 `self`。
-+       它只存在于用 `Javascript.worker` 编译的引用块中，正如 `document` 和 `window` 只存在于为页面编译的引用块中：WebIDL 说明了每个接口在哪里公开，在为另一场所编写的脚本中提及某个全局对象是编译错误。
-+       它作为顶层名称导出到 `soundness` 包。
-+   entry .promise   一个代码块的值的 promise，块中可以等待其他 promise
-+       即 JavaScript 中立即调用的 `async` 函数：该块一直运行到它用 `await()` 等待的第一个 promise 为止，结果是其最后一个值的外来 `Promise`。
-+       `await()` 可以写在该块中，但不能写在块内编写的函数中。
-+       它作为顶层名称导出到 `soundness` 包。
-+
-+       ```scala
-+       promise:
-+         val response = window.fetch(t"/hamlet").await()
-+         val words: Text = response.text().await().call()
-+         window.alert(words)
-+       ```
-+   entry .applyDynamic   `Browser.Event(t"exit")`：一个新的外来值，由其类型的构造器创建
-+       参数依据该类型声明的构造器进行检查，与方法的参数一样。
-+       未定义的类型，或未声明构造器的类型，都是编译错误。
-+   entry .selectDynamic   `Browser.URL`：以类型名称命名的对象，拥有该类型的静态成员
-+   entry .interface   浏览器的 WebIDL 定义，从类路径上的 `/querencia/web.idl` 读取
-+       导航宏召唤这个 `Interface in Browser`，以查找每个外来类型的成员。
-+       它通过 hellenism 从 querencia 自己的 JAR 中读取。
-+   entry .scripting   让 `Foreign from Browser` 成为 HTML 脚本属性的值
-+       这个 `Attributive to Whatwg.Scripting` 实例使 DOM 表达式成为 `onclick`、`onchange` 以及 honeycomb 的 HTML 元素的其他事件处理属性的有效值，并在页面显示时用 `Javascript.serialize` 渲染。
-+       普通文本不是脚本，因此 `Button(onclick = t"…")` 无法编译。
-+   entry .s8   把 `S8` 作为 WebIDL 类型 `s8`（`byte`）传递
-+   entry .s16   把 `S16` 作为 WebIDL 类型 `s16`（`short`）传递
-+   entry .s32   把 `S32` 作为 WebIDL 类型 `s32`（`long`）传递
-+   entry .s64   把 `S64` 作为 WebIDL 类型 `s64`（`long long`）传递
-+   entry .u8   把 `U8` 作为 WebIDL 类型 `u8`（`octet`）传递
-+   entry .u16   把 `U16` 作为 WebIDL 类型 `u16`（`unsigned short`）传递
-+   entry .u32   把 `U32` 作为 WebIDL 类型 `u32`（`unsigned long`）传递
-+   entry .u64   把 `U64` 作为 WebIDL 类型 `u64`（`unsigned long long`）传递
-+   entry .f32   把 `F32` 作为 WebIDL 类型 `f32`（`float`）传递
-+   entry .f64   把 `F64` 作为 WebIDL 类型 `f64`（`double`）传递
-+   entry .int   把 `Int` 作为 WebIDL 类型 `s32`（`long`）传递
-+   entry .double   把 `Double` 作为 WebIDL 类型 `f64`（`double`）传递
-+   entry .boolean   把 `Boolean` 作为 WebIDL 类型 `boolean` 传递
-+   entry .string   把 `Text` 作为 WebIDL 字符串传递：`DOMString`、`USVString` 或 `ByteString`
-+   entry .sequence   把可互操作值的 `List` 作为 WebIDL `sequence` 传递
-+   entry .nullable   把 `Unset` 作为 WebIDL `null` 传递
-+   entry .optional   把可互操作类型的 `Optional` 作为可空的 WebIDL 类型传递
-+       `Optional[T]` 对应于 `T?`，其中 `Unset` 以 `null` 传递。
-+       该实例只适用于具有 `Mandatable` 形式的类型，因此它从不与 `T` 本身的实例相竞争。
-
-@ 1 5 0 13c68c4543f4ca0b1509762cb2ee2414
-+   entry .url   把地址作为浏览器的 `URL` 传递，由其文本构造
-+       一个 `Constructible in Browser of "URL" by Text` 实例，适用于任何
-+       `Abstractable across Urls to Text` 的类型，例如 `HttpUrl`。
-+       在形参需要 `URL` 的地方，地址以 `new URL('…')` 传递；
-+       在形参需要字符串的地方（浏览器自己的方法就是如此），它以其文本传递。
-
-@ 0 1 0 0909829a3928256302bdc3191429d679
-+ entry .Javascript   一个 JavaScript 程序：由 DOM 表达式渲染而来，或由引用的 Scala 编译而来
-
-@ 0 3 0 03e6dcfac4c2e2d40eace5ae3ce53ec2
-+       `Javascript` 值是一个脚本，由其 `source` 文本和说明它如何加载的 `kind` 组成。
-+       其伴生对象是 querencia 事件处理函数背后的渲染器，也是把引用的 Scala 编译为完整脚本的编译器。
-
-@ 1 4 0 1ecedba9e1f2d1e115c26c6b97df6f23
-+   entry .script   在编译时把一个引用的 Scala 代码块编译为经典脚本
-+       引用块在编译其周围代码的同时用 Scala.js 编译，并与它用到的一切链接在一起，
-+       因此脚本是已编译程序中的一个常量。
-+       无法为 JavaScript 编译或链接的引用块是编译错误。
-
-% 6 1 0 1a61b9dce81959e51a11e2ba1721e2df
-
-% 7 1 0 18a4b370b7fe25ff15aeb8561ccdcd60
-
-% 9 1 0 14a64db36f08aa1b1cacf77a56373db6
-
-% 10 1 0 05e13b3a1f0ff6ef0f4e8e79ce45093a
-
-% 11 1 0 1cd443559948ec810192281512e5da55
-
-@ 13 19 0 0eee42898d92a33b099ffe5b76a9a7cf
-+       引用块可以提及它自己的定义以及为 Scala.js 编译的库中的定义，
-+       但不能提及它之外的值，也不能提及它所在模块的定义。
-+       值用 `embed` 拼接进去。
-+       必须把模块各依赖项的 Scala.js 类路径以 `-Xmacro-settings:querencia.manifest=…` 传给编译器；
-+       没有它，`script` 就是编译错误。
-+   entry .module   在编译时把一个引用的 Scala 代码块编译为 ECMAScript 模块
-+       与 `script` 相同，用于作为模块加载的脚本。
-+   entry .worker   在编译时把一个引用的 Scala 代码块编译为 service worker 的脚本
-+       与 `script` 生成的一样是经典脚本，并依据 service worker 所拥有的内容进行检查：
-+       全局对象是 `worker`，而 `document` 和 `window` 是编译错误。
-+   entry .embed   把周围代码中的值拼接进编译为 JavaScript 的引用块
-+       在引用块中写作 `${Javascript.embed(value)}`。值在生成脚本时编码，
-+       并以 JSON 的形式放在编译好的脚本之前，由浏览器解析；
-+       脚本通过该值的 `Decodable in Js` 实例读取它。
-+       它还需要一个 `Encodable in Js` 实例，并且绝不会在这样的引用块之外被调用。
-+   entry .Kind   脚本如何加载：作为经典的 `Script`，或作为 `Module`
-+   entry .media   赋予 `Javascript` 值媒体类型 `text/javascript`
-+       与 `streamable` 一起，它让 HTTP 服务器可以直接用脚本作为响应。
-+   entry .streamable   把脚本的源代码作为文本流式传输
-
-@ 0 8 0 0d008a158983604f1d8d6be0bc07bf05
-+   entry .serialize   把 `Foreign.Expression` 渲染为 JavaScript 源代码文本
-+       `Reference` 渲染为其名称，`Select` 渲染为 `target.member`，`Apply` 渲染为 `target(arguments)`，`Index` 渲染为 `target[index]`，`Construct` 渲染为 `new Name(arguments)`，`Record` 渲染为对象字面量，`Literal` 则渲染为 JavaScript：文本用单引号括起，反斜杠、引号和换行都被转义，使输出可以嵌套在 HTML 属性的双引号中；布尔值为 `true` 和 `false`；数字原样输出。
-+       对可能缺失的值所做的处理渲染为对 `null` 的检测：`or` 渲染为 `??`，`present` 渲染为 `!= null`。
-
-% 0 2 0 1a54a1e0416a4e97019b366f53aa7348
-
-@ 3 4 0 0ebe05239d444606073ab6847e1ba8b3
-+ entry .embeddings   让值可以拼接为 `$name` 的转换所在的包
-+   entry .scriptEmbedding   把值转换为 `Javascript.embed` 会为它生成的拼接
-+       有了 `import embeddings.scriptEmbedding`，在编译为 JavaScript 的引用块中，`$name` 就是
-+       `${Javascript.embed(name)}`。
-
-@ 8 1 0 11115bcaa5f4bd951e6b7ff122336580
-+ entry .Pwa   渐进式 Web 应用：其清单、图标、service worker 和注册，集于一个值
-
-% 9 1 0 09e26e54f674c9c812067398e10e58de
-
-@ 10 3 0 1c6db7ad25a85b6b1fdeec2399ce000c
-+       `Pwa` 包含浏览器在应用自己的页面之外，为安装它并离线运行它所需的一切，
-+       而 `#serve` 应答对每个部分的请求。
-+       它位于组件 `querencia.pwa` 中，适用于 JVM。
-
-% 14 1 0 0c34f71b64b84524117407c9ef83e13a
-
-% 15 1 0 1ec29f03299ad0c31ddf48587541659e
-
-% 17 1 0 084e475c609034ac19835cc1b2f5478f
-
-% 19 1 0 0eac268e658acf05148a6f90272cd902
-
-% 20 1 0 0f24e8112e630deb1b13e95ea79442cd
-
-% 21 1 0 1165d91acfa4c383162cf9c179ff8e97
-
-% 22 1 0 1b9eb424cd2502ee028061aceede6d6b
-
-% 23 1 0 057c803b28dbdbfc19d16ab36d6ea326
-
-% 24 1 0 0c27d404e66e07881f479f0819f2c150
-
-% 25 1 0 1a094d470e45176810f66f16892db94b
-
-% 26 1 0 002414c801bcd0c804ce7a8e19559df6
-
-@ 28 3 0 01e4e069b46705551d449df63de22e4d
-+       只有名称是必需的。
-+       浏览器会提议安装拥有一个 192 像素的方形图标和一个 512 像素的方形图标的应用，
-+       并且只从安全来源安装：HTTPS 或 `localhost`。
-
-% 31 1 0 0cb71c9c983d835d01a76c9c4211d152
-
-@ 32 31 0 07a0098a7b46fde51ba63d0792684140
+@ 0 59 0 0f1678759d74c12617d09c5865554e24
 +   entry .Display   在应用周围显示多少浏览器自身的界面
 +     detail
 +         `Fullscreen`、`Standalone`、`MinimalUi` 或 `Browser`，在清单中分别写作
 +         `fullscreen`、`standalone`、`minimal-ui` 和 `browser`。
 +     entry .showable   按清单中的写法显示 `Display`
++   entry .Strategy   worker 如何应答请求：从缓存、从网络，或两者兼用
++     detail
++         由四个分支组成的枚举：
++
++         ```tabular
++         column  分支
++         column  应答
++         row  `CacheFirst`  缓存中有时从缓存应答；否则从网络应答
++         row  `NetworkFirst`  从网络应答；网络无法到达时从缓存应答
++         row  `Refreshing`  缓存中有时立即从缓存应答，同时取回网络的应答并留待下次使用；缓存中什么也没有时从网络应答
++         row  `NetworkOnly`  不应答：worker 把请求留给浏览器，也不保留任何东西
++         ```
++
++         来自网络的应答只有在成功时才保留在缓存中。
++         策略只适用于对应用自身来源的 `GET` 请求；
++         其他请求都留给浏览器。
++     entry .showable   把 `Strategy` 显示为 `cache-first`、`network-first`、`refreshing` 或 `network-only`
 +   entry .manifestPath   提供清单的路径：`/manifest.webmanifest`
 +   entry .workerPath   提供 service worker 的路径：`/worker.js`
 +       位于根路径，因为 worker 只能控制位于其加载路径之下的页面。
@@ -225,28 +36,27 @@ jiku 2 language
 +   entry #theme   应用周围浏览器界面的颜色
 +   entry #background   应用加载时显示的颜色
 +   entry #icons   应用的图标，每个都是 PNG 图像，按宽度区分
-+   entry #offline   worker 保留的页面，在没有网络时用来应答
-+   entry #version   应用的版本：新版本有新的缓存
++   entry #offline   worker 在安装时存储的路径，在没有网络时用来应答
++       每个路径都单独取回并存储：无法取回的会在 worker 的控制台上报告，
++       其余的则予以保留。
++   entry #version   应用的版本：新版本有新的缓存，并删除旧的缓存
++       缓存命名为 `<name>-<version>`。新版本的 worker 接管时，
++       它删除每个以该应用和另一个版本命名的缓存，不删除其他缓存。
++   entry #pages   对被导航到的页面的策略；未指定时为 `NetworkFirst`
++   entry #assets   对其他任何请求的策略；未指定时为 `CacheFirst`
++   entry #strategies   有自己策略的路径
++       策略适用于它的路径以及该路径之下的每个路径。
++       有多个策略适用时，由路径最长的那个决定。
 +   entry #manifest   Web 应用清单，即浏览器读取的 JSON
 +   entry #registration   页面为注册 service worker 而运行的脚本
 +   entry #worker   service worker
-+       安装时，它把清单、图标和 `#offline` 页面存入一个以应用及其版本命名的缓存。
-+       此后它从缓存中应答每个请求，
-+       缓存中没有答案时则从网络应答。
++       安装时，它把清单、图标和 `#offline` 路径存入一个以应用及其版本命名的缓存，
++       接管时，它删除较早版本的缓存。
++       此后它按路径的 `Pwa.Strategy` 应答对应用自身来源的每个 `GET` 请求：
++       取 `#strategies` 中的策略，否则导航用 `#pages`，
++       其他任何请求用 `#assets`。
 +   entry #head   页面为加入该应用而在其 head 中包含的内容
 +       一个指向清单的链接，以及注册脚本。
 +   entry #serve   应答对应用某一部分的请求，并把其他请求留给它的参数
 +       清单以 `application/manifest+json` 提供，两个脚本以
 +       `text/javascript` 提供，每个图标以 `image/png` 提供。
-
-% 64 1 0 1b5fb2cdf070f9940ca9dc232f07a11c
-
-% 65 1 0 16744c7b5edfbde6187f580524db5035
-
-% 66 1 0 036afd40525c7be20924149e6d4854af
-
-% 67 1 0 1254a239f10177ef11727dc2765699fb
-
-% 68 1 0 1fd704002601dc2f140f699cfb89bef2
-
-% 69 1 0 12dcffc73c488ea51e362df37c74a918

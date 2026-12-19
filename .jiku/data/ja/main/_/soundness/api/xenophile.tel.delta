@@ -1,52 +1,46 @@
 jiku 2 language
 
-@ 0 10 0 07031a785321adbe1fe977e158dfea0f
-+     ナビゲーションだけでは*何も実行しない*。式を組み立てるだけである。
-+     式を実行するのはエコシステムの役目であり、Scala のプログラムの内部で実行されるエコシステムでは、ただ一つの `call` 拡張が終端である。
-+     `library.abs(-5).call[Int]()` は、完全に適用されたナビゲーションを、ビルドがクラスパスに置いた `Materializer` に渡す。JVM では Panama のダウンコール（`PanamaInvoke`）、Scala Native では `dlsym`/`CFuncPtr` の呼び出し（`NativeInvoke`）、Wasm コンポーネントでは Component Model のインポート（`Wasm.Invoke`）、Scala.js では `js.Dynamic` の呼び出し（`Js.Invoke`）、Kotlin へは JVM の直接の呼び出し（`Kotlin.Invoke`）である。
-+     どれを使うかはエコシステムの `Emission` メンバーから読まれる。そのため `call` はすべての言語とすべてのプラットフォームに対して一つのメソッドであり、一度書いた C のバインディングは JVM でも Scala Native でも変更なしにコンパイルできる。
+@ 0 38 0 0c933c63cd21b38a1dc5f600555c78d8
++         `Dialect` がメンバーの型を記述するのに使う `enum` である。`Named(name)` は普通の型
++         （`int`、`string`、`Play`）である。`Union(members)` は選択肢のユニオンである（オプショナルな
++         WIT の値は `Union(List(Named("string"), Named("none")))`）。`Applied(constructor, arguments)` は
++         ジェネリックの適用であり、TypeScript の `Map<number, string>`、WebIDL の `sequence<T>`、
++         WIT の `list<T>`、`option<T>`、`result<ok, err>`、`tuple<…>`、C の方言の `ptr<T>`、`const<T>`、
++         `array<T, n>`、`fn<result, params…>` などがある。マクロはこれらを型に写す。
++         `Named` はそのリテラル型に、`Union` はリテラル型のユニオンに、
++         `Applied` は `constructor over arguments` に写る。
++     entry #text   ソースとして描画した型：`Map<number, string>`、`string|undefined`
++   entry #expr   このナビゲーションが組み立てた式
++       `Foreign.Expression` の木である。ルートには `Reference`、メンバーには `Select`、
++       適用には `Apply`、要素には `Index` がある。テストが調べるのはこれであり、
++       エコシステムの実行時が描画または実行するのもこれである。
++   entry #selectDynamic   `foreign.member`：宣言されたフィールドまたは引数のないメソッドを選択する
++       `Dynamic` を通じて到達する transparent inline マクロである。メンバーはレシーバの外部の型の中で
++       探され、結果はメンバーの宣言された型の `Foreign` であり、`Origin` と `Locus` が引き継がれる。
++       フィールドと引数のないメソッドはどちらもそのまま選択できる。`` `get-random-u64` `` のような
++       引数のない WIT の関数は、選択してから空の引数リストなしで `call` する。しかし、パラメーターを持つ
++       メソッドは適用しなければならない。
++       _xenophile: greet is a method of Play and must be called with arguments_ となる。
++       未知の名前は _xenophile: the foreign type Play has no member nonexistent_ である。
++   entry #applyDynamic   `foreign.method(args…)`：宣言されたメソッドを外部の型の引数に適用する
++       `Dynamic` を通じて到達する transparent inline マクロである。各引数は `Foreign from Origin`、
++       すなわち同じエコシステムからのナビゲーションか、`.converter` で変換された Scala の値であり、
++       その `Topic` は宣言されたパラメーターの型に照らして包含関係で検査される。引数の数は
++       一致しなければならず（_xenophile: greet expects 1 arguments, not 2_）、引数はシーケンスから
++       展開するのではなく直接書かなければならず、結果はメソッドの宣言された結果で型付けされる。
++       フィールドをメソッドであるかのように選択すると
++       _xenophile: scene is not a method of Play_ となる。
++   entry #apply   `foreign(index)`：配列型の外部の値の要素
++       本物の `apply` であり、`Dynamic` より優先されるので、`tags(0)` はここで解決される。
++       レシーバのトピックは、配列のコンストラクター（WebIDL の `sequence` と `FrozenArray`、
++       TypeScript の `Array` と `ReadonlyArray`、WIT の `list`）のいずれかを一つの要素型に適用したもので
++       なければならず、結果はその要素型の `Foreign` である。添字は `Int` または `Ordinal` なので、
++       `tags(Prim)` は最初の要素である。それ以外のレシーバは
++       _xenophile: this foreign type is not an indexable array type_ となる。配列は `length` も持ち、
++       その型が何であるかは `Dialect#length` が述べる。それ以外のメンバーは持たず、選択すると
++       _a foreign sequence has a length, and is indexed, but has no member …_ となる。
 
-@ 0 26 0 08c859c4ddd88f2c0cc66cc98e15a347
-+     - `xenophile.core`：`Foreign`、`Interface`、`Ecosystem`、`Dialect`、`Prototype`、`Interoperable`、`Constructible`、`Materializer`、`call`。プラットフォーム中立であり、JVM、Scala.js、Scala Native 向けにコンパイルでき、どのエコシステムにもどのバックエンドにも依存しない（どちらも、`Ecosystem` が記録する名前によって、コンパイル時にリフレクションで到達される）。
-+     - `xenophile.cffi`：C のフロントエンド。`Interoperable` のマーカーを持つ `Native` エコシステム、`CHeader` のパーサーと方言、そして不透明な生のポインターである `Address`。プラットフォーム中立である。
-+     - `xenophile.native`：C のための JVM バックエンド。`PanamaInvoke` と、Panama に裏付けられた `ForeignLibrary`（ライブラリの読み込みとシンボルの解決）と `ForeignBuffer`（手動で管理する外部のメモリー）。
-+     - `xenophile.scalanative`：C のための Scala Native バックエンドである `Native.Invoke` と、`dlopen`/`dlsym` と `malloc` の上に同じ表面を提示する `ForeignLibrary` と `ForeignBuffer` の Scala Native 版。ビルドは `xenophile.native` *または* `xenophile.scalanative` に依存し、両方に依存することはない。C のエコシステムは両方を指し、`call` は見つかった方を使う。
-+     - `xenophile.wit` と `xenophile.wasm`：`Wit` エコシステムと `Wit.Dialect`、そして Wasm バックエンド。`Wasm.Invoke`、コーデックを持つ `Wasm` のマーシャリング形式、そして WIT のリソース、バリアント、結果のための `Wasm.Handle`、`Wasm.Case`、`Wasm.Variant`、`Wasm.Error` である。
-+     - `xenophile.typescript`、`xenophile.webidl`、`xenophile.js`：方言を持つ `Typescript` と `WebIdl` のエコシステム、そして両者が共有する Scala.js バックエンドである、`Js` 形式を伴う `Js.Invoke`。
-+     - `xenophile.kotlin`：`Kotlin` エコシステム。その `Kotlin.Dialect` はファイルからではなくコンパイルのクラスパス上のクラスファイルから宣言を読む。そして `Kotlin.Invoke` と、生きた Kotlin や Java の値を包む `Facade`。これによって `make[kotlin.text.Regex](t"[0-9]+")` は静的に型付けされた JVM の直接の呼び出しでナビゲートされる。`companion`、`singleton`、`enumEntry` は Kotlin の他の種類の宣言に到達する。
-
-@ 0 30 0 0a6703a508961b671f80cacf61e9fe63
-+       別の `inline` 定義の内側では、遅延された展開によって細分化が暗黙のままになることがある。`Foreign["tcp-create-socket", Wit].asInstanceOf[Foreign of "tcp-create-socket" from Wit]` のように、明示的な型注釈を付けた `val` にルートを束縛すると、それが固定され、引数の変換がそのエコシステムを解決できるようになる。
-+   entry .make   `Expression` を、細分化なしで `Foreign` として包む
-+       `Foreign.make(expression)` はマクロが埋め込むただのコンストラクターである。結果の型は素の `Foreign` なので、ナビゲートするのではなく自分で式を組み立てるコードのためのものである。
-+   entry .completions   補完エンジンのための、レシーバの外部の型のメンバー
-+       `prophesy.Completable` を通じてリフレクションで呼び出される。
-+       レシーバの `TypeRepr` とそれまでに入力された接頭辞を与えられると、細分化から `Topic`、`Origin`、`Locus` を読み、その場所の定義をパースし、各メンバーを項またはメソッドとして、記号的に描画したシグネチャ（`(string): Play`）とともに列挙する。
-+       トピックが複合的なレシーバや、ルートが `Locus` を記録しなかったレシーバは、何も提供しない。
-+   entry .converter   `Interoperable` のインスタンスを持つ Scala の値は `Foreign` のリテラルに変換される
-+       `Conversion[value, Foreign of Topic from Ecosystem]` である。これによって、トピックが `string` の `Foreign from Typescript` が期待される場所に `t"hello"` を渡したり、`Wasm.Handle of "tcp-socket"` を `Foreign of "tcp-socket" from Wit` として束縛してからナビゲートしたりできる。
-+       値は `Foreign.Expression.Literal` の中にそのまま運ばれ、外部の型はインスタンスの `Topic` である。
-+       `#applyDynamic` でエコシステムをレシーバの `Origin` に固定することで、変換はその型パラメーターを推論できる。そのため、`Text` なら変換できる場所でも、素の `"…"` の `String` リテラルは変換できない。C と WIT のインスタンスは `Text` に対するものである。
-+   entry .Expression   ナビゲーションが組み立てる AST：参照、選択、適用、インデックス、リテラル
-+       七つのケースを持つ `enum` である。
-+       `Reference(name)` はルートであり、名前を指定した外部の型または値である。
-+       `Select(target, member, owner)` はメンバーの選択であり、選択元の外部の型 `owner` を記録する。型のレイアウトを必要とするバックエンド（C の評価器）はそれを使い、自己記述的なバックエンドは無視する。
-+       `Apply(target, arguments)` は関数の適用、`Index(target, index)` は配列型の値へのインデックスアクセス、`Literal(value)` はそのまま運ばれる Scala のオペランドであり、`.converter` が作るものである。
-
-@ 1 3 0 0dce5867e9f6374905d02e06a2c8d297
-+       `Construct(name, arguments)` は名前を指定した外部の型の新しい値であり、
-+       `Record(names, values)` は名前付きの値の辞書である。存在しないかもしれない値に対して
-+       行われることは、owner が `Optional` である `Select` である。
-
-@ 0 7 0 1ef7b40b83554cbb024d41a06c9ee1b8
-+       `Apply` のケースの引数リストは、Soundness のものではなく標準ライブラリの `List` である。
-+   entry .perform   ナビゲーションを、書かれた場所で、その効果のために行う
-+       `hold` と `recall` とともに、文であるか名前に束縛されたナビゲーションのために、クォートされたスクリプトのコンパイラが書くものである。直接使うためのものではない。
-+   entry .hold   ナビゲーションを一度だけ行い、それが生み出したものを保持する外部の値とする
-+   entry .recall   保持された外部の値を、それを作ったナビゲーションの外部の型として
-+   entry .Type   方言が報告する外部の型：名前付き、ユニオン、またはジェネリックの適用
-
-@ 1 25 0 061d5755681e20b21daa589b7d8ffc68
+@ 0 30 0 1737e9e838d8d14a13f71ff868bc254d
 +   entry #updateDynamic   `foreign.member = value`：外部の値の属性に代入する
 +       呼び出されたときに行われるナビゲーションとは違って、代入はただちに行われる。
 +       メンバーは、定義が読み取り専用にしていない属性でなければならず、値は、
@@ -61,10 +55,15 @@ jiku 2 language
 +       定義が null 許容とする型の値は、存在するときの型の `Optional[…]` というトピックを持ち、
 +       存在しないときに何をするかを `or`、`let`、`lay` が述べるまで、その型のメンバーを持たない。
 +       決して存在しないことのないレシーバは、コンパイルエラーになる。
++       引数の中で待たれるプロミスもそうである：_a promise which is waited for in what `or`
++       gives in place of an absent value is waited for whether or not the value is absent_。
++       プロミスそのものを与えるか、値を `call` で読んで条件式で選ぶ。
 +   entry #let   存在しないかもしれない値が存在する場合に、関数がその値から作るもの
 +       関数のパラメーターはその型とともに書かれる。それは、値が存在するときの
 +       外部の型である。結果そのものも存在しないかもしれない。
 +   entry #lay   存在しないかもしれない値から関数が作るもの、または存在しない場合の別の値
++       `#or` の引数の中で待てないのと同じように、最初の引数の中でプロミスを
++       待つことはできない。
 +   entry #await   外部のプロミスが決着した値。外部の値として保持される
 +       プラットフォームが待つことのできる場所にだけ書ける。JavaScript ではそれは `promise`
 +       ブロックであり、その中の関数ではない。
@@ -73,112 +72,28 @@ jiku 2 language
 +       そのプロミスが決着した値のプロミスである。
 +   entry #recover   プロミスが決着した値のプロミス、または関数がその失敗から作るもののプロミス
 
-@ 0 5 0 0def344662cdc1e700caf1bf57f06f6f
-+       召喚される `Interface` はエコシステムごとに一つなので、同じ文法の定義ファイルが二つあれば、エコシステムが二つ必要である。二つ目の `trait Dom extends Ecosystem { type Grammar = WebIdl.Dialect.type }` によって、本物の DOM の IDL と合成したサンプルが共存できる。
-+       方言がクラスファイルを読む `Kotlin` のような自己解決型のエコシステムには、`Interface` はまったく要らない。
+@ 0 2 0 0146ea08af3f1f490764c4a9db8280b0
++       関数そのものがプロミスを生み出す場合、結果は `#map` と同じく、
++       そのプロミスが決着した値のプロミスである。
 
-% 0 1 0 15a1693e260efee1057e5ad631f4aa27
-
-@ 0 6 0 162b43d5262577c91f75270b12aed3d5
-+       `Dialect` は定義のソースを、外部の型の名前からそのメンバー（それぞれ `Prototype`）への `Map` に変える。
-+       ナビゲーションのマクロは `Interface` のファイルのテキストに対して `#parse` を呼ぶか、自己解決型の方言では型の名前ごとに `#resolve` を呼ぶ。
-+       提供される方言は `CHeader.Dialect`（C のヘッダー）、`Wit.Dialect`、`Typescript.Dialect`、`WebIdl.Dialect`、`Kotlin.Dialect` である。`Ecosystem` はシングルトン型で方言を指すので、どれもオブジェクトである。
-
-@ 0 8 0 18c6ba105ff50da708e269c6021367dd
+@ 0 10 0 17a2519060d5a27a02e32c1f01de643d
 +   entry #parse   ソースの中の定義。型の名前からメンバーのプロトタイプへのマップとして
++   entry #length   配列の `length` が読まれる外部の型。その配列に読むべきものがなければ `Unset`
++       WebIDL では `"u32"`、TypeScript では `"number"` である。方言が上書きしない限り `Unset` である。
 +   entry #resolves   この方言が、ファイルをパースする代わりに型ごとに `resolve` に答えるかどうか
-+       デフォルトでは `false` である。
-+       定義がクラスパス上のコンパイル済みの成果物にある方言（クラスファイルから `@Metadata` を読む `Kotlin.Dialect`）は `true` を返し、`Interface` を必要とせず（`Locus` がない）、生成する型に `Locus` を記録しない。
++       デフォルトでは `false` である。定義がクラスパス上のコンパイル済みの成果物にある方言
++       （クラスファイルから `@Metadata` を読む `Kotlin.Dialect`）は `true` を返し、`Interface` を
++       必要とせず（`Locus` がない）、生成する型に `Locus` を記録しない。
 +   entry #resolve   自己解決型の方言のための、名前を指定した一つの型のメンバー。未知なら `Unset`
-+       デフォルトでは `Unset` であり、自己解決型の方言でも型がコンパイルのクラスパス上にないときは `Unset` である。_xenophile: the foreign type Play is not defined on the compile classpath_ となる。
++       デフォルトでは `Unset` であり、自己解決型の方言でも型がコンパイルのクラスパス上にないときは `Unset` である。
++       _xenophile: the foreign type Play is not defined on the compile classpath_ となる。
 
-@ 0 12 0 0ca32f71b2641c3919c0d7d35ccda73d
-+   entry #parameters   パラメーターの型を順に。フィールドなら `Unset`
-+   entry #result   メンバーが生成する外部の型
-+   entry #module   エコシステムが必要とする場合の、メンバーのアドレス指定に使うモジュール
-+       モジュールの修飾子のない文法では `Unset` である。
-+       WIT では完全修飾されたインターフェースの id であり、`Wasm.Invoke` はそれを Component Model のインポートに渡す。それを持たない WIT のメンバーは _xenophile: api.f is not addressable as a WIT import (it has no module id)_ となる。
-+   entry #resource   メンバーがそのメソッドである、状態を持つ外部の型（WIT の `resource`）。あれば
-+       設定されていると、`Wasm.Invoke` はメンバーを `[method]resource.name` としてインポートし、レシーバの `Wasm.Handle` を最初のパラメーターとして渡す。
-+   entry #static   リソースのメンバーがレシーバを取らないかどうか：WIT の `static` 関数または `constructor`
-+       `constructor` は `[constructor]resource` として、それ以外の static は `[static]resource.name` としてインポートされる。
+@ 0 3 0 0e6c3d81a3e288ba1376166c168727e6
++     型引数は呼び出しが生み出すものであり、推論できない。型引数なしで書かれた `call()` は
++     コンパイルエラー _the type of what `call` yields is not known here_ になる。
++     `call[Text]()` と書くか、効果だけのために行う呼び出しには `call[Unit]()` と書く。
 
-@ 1 3 0 05c2b3ba09346b4514aad7cce639345c
-+   entry #writable   フィールドに代入できるかどうか：`readonly` でない WebIDL の属性
-+   entry #optional   末尾のパラメーターのうち、いくつを省略できるか
-+   entry #alternatives   オーバーロードされたメンバーの他のシグネチャ
-
-@ 2 1 0 19b51f0801d036160b6aeb4afb23fd3f
-+ entry .Constructible   外部の値が、その型のコンストラクターによって Scala の値から作られることを記録する
-
-% 3 1 0 154431217f9b479f0bdf47ff39032156
-
-@ 4 5 0 0d1799e9ea9dcd151fda34d7beab2481
-+       `Cue is Constructible in Browser of "Event" by Text` は、`Cue` が `Text` から構築される新しい `Event` として
-+       ブラウザに与えられることを述べる。パラメーターがその外部の型を求める場所では、
-+       値はその構築として渡され、それは定義が宣言するコンストラクターに照らして
-+       検査される。パラメーターがそうではなくオペランドの型を求める場所では、
-+       値はそのオペランドとして渡される。
-
-% 10 1 0 09c6a36f6e49a9480f1c2de9819f32a9
-
-% 11 1 0 0d01a27e0848a6480c580d137933c025
-
-% 13 1 0 1ae075579f91d699181feb34c76f53c4
-
-% 15 1 0 106beb1efd53ee19150265434fe586d6
-
-% 17 1 0 1ce9d60063e3646e0a2647332f2af594
-
-% 18 1 0 0bf78f7e092b2f5d114981ab20fa8c9a
-
-% 19 1 0 0c5e975e72fe58d31a910ad55ede0ae0
-
-@ 21 2 0 1e2a7026dcfdba0807197c1884810385
-+       パラメーターに適合する `Interoperable` インスタンスを持つ値は直接渡され、
-+       それが適合しない場合にだけ構築される。
-
-% 23 1 0 1abd9d35107e6e1411fa07237e518910
-
-@ 24 3 0 0691a75f85cc003e1b007dfc4607ca5f
-+   entry .apply   `Constructible(_.name)`：値のオペランドを与える関数からのインスタンス
-+   entry #Self   インスタンスが対象とする Scala の型
-+   entry #operand   外部の値が何から構築されるか
-
-@ 0 8 0 1a285794f5e1b56f1818332727d9bb33
-+       `call` の最後の一歩である。
-+       その前の段階、すなわちナビゲーションを外部の型、メンバー、オペランドの木に分解し、呼び出しをエコシステムの定義に照らして検査することは共通である。`Materializer` はナビゲーションを `Term of Foreign` として、要求された結果の型とともに受け取り、呼び出しを生成する。
-+       バックエンドごとに一つあり、`PanamaInvoke`（JVM の Panama のダウンコール）、`NativeInvoke`（Scala Native の `dlsym`/`CFuncPtr` の呼び出し）、`Wasm.Invoke`（Component Model のインポート）、`Js.Invoke`（Scala.js の動的な呼び出し）、`Kotlin.Invoke`（JVM の直接の呼び出し）である。
-+       `Ecosystem` は自分に仕えるものを `Emission` で指し、`call` はビルドがクラスパスに置いた方を読み込む。
-
-@ 1 18 0 0e5d4866147b19931159bc4dc418bdf2
-+   entry .update   `Foreign#updateDynamic` の背後にあるマクロ
-+   entry .narrowed   `Foreign#narrow` の背後にあるマクロ
-+   entry .presence   `Foreign#present` と `Foreign#absent` の背後にあるマクロ
-+   entry .otherwise   `Foreign#or` の背後にあるマクロ
-+   entry .bound   `Foreign#let` の背後にあるマクロ
-+   entry .laid   `Foreign#lay` の背後にあるマクロ
-+   entry .await   `Foreign#await` の背後にあるマクロ
-+   entry .chained   `Foreign#map` と `Foreign#recover` の背後にあるマクロ
-+   entry .held   `Foreign.hold` の背後にあるマクロ
-+   entry .recalled   `Foreign.recall` の背後にあるマクロ
-+   entry .constructed   `Browser.Event(…)` のような、新しい外部の値の背後にあるマクロ
-+   entry .statics   `Browser.URL` のような、外部の型の名前のオブジェクトの背後にあるマクロ
-+   entry .async   `promise` ブロックの背後にあるマクロ
-+   entry .ancestors   各外部の型が継承する型。名前による
-+   entry .callbacks   定義が宣言する各コールバック型のシグネチャ
-+   entry .constructors   コンストラクターを宣言する各外部の型のコンストラクター
-+   entry .records   各辞書型の必須のメンバー
-+   entry .exposure   各外部の型が公開されるグローバルスコープ
-
-@ 0 7 0 14b7615d133cb776056fe055411e2248
-+       `Js` は、JavaScript の呼び出しを越える際のキャリア型にマーシャリングされた値を包む。`Text` には `String`、`Boolean`、そしてサイズ付きの整数には `Byte`/`Short`/`Int` であり、これらはすべて Scala.js が JavaScript の値として表現するものである。
-+       単一の形式があるので、`Js.Invoke` は JavaScript のキャリアを前もって知らなくても、任意の Scala の型に対するコーデックを召喚できる。
-+       コンパニオンには `Encodable in Js` と `Decodable in Js` の given があり、その `Carrier` 型メンバーがキャリアを示す。コーデックのない値は越えることができず、それはコードのコンパイル時に報告される：_xenophile: no way to read a T from a JavaScript boundary_。
-
-% 0 1 0 09e19bb3c969e0211807316ae5b8c6c3
-
-@ 0 31 0 12c3a4959d70f0431e711df9a6b19b79
+@ 0 35 0 0ba9f7a397a19ebd0279d40a66aebc89
 +   entry .apply   キャリアの値を `Js` として包む
 +   entry .as   包まれた値をそのキャリア型で：`js.as[String]`
 +       `Js` に対する拡張であり、検査されないキャストなので、キャリアはコーデックが示すものでなければならない。
@@ -207,151 +122,13 @@ jiku 2 language
 +   entry .foreignDecodable   JavaScript の値そのものとして読まれる `Foreign`
 +   entry .optionalEncodable   `Optional` はその値として、`Unset` の場合は `null` として越える
 +   entry .optionalDecodable   `null` または `undefined` かもしれない値から読まれる `Optional`
++   entry .listDecodable   JavaScript の配列から要素ごとに読まれる `List`
++       それ自体が `Decodable in Js` であるどの要素型にも使えるので、外部の配列を `call` の
++       型引数にできる：`window.navigator.languages.call[List[Text]]()`。
++   entry .sequenceDecodable   JavaScript の配列から要素ごとに読まれる `Sequence`
 +   entry .urlEncodable   アドレスはそのテキストとして越える
 +   entry .urlDecodable   `URL` のような JavaScript の値のテキストから読まれるアドレス
 +   entry #value   包まれたキャリアの値。型なし
-
-@ 0 8 0 0bc0f31d9b748d8815107ddc22a8dadf
-+   entry .Invoke   JavaScript のバックエンド：たどられた WebIDL または TypeScript の呼び出しが Scala.js の動的呼び出しになる
-+     detail
-+         JavaScript エコシステムのための `Materializer` であり、`xenophile.js` にある。
-+         `call[…]()` を伴う完全に適用されたナビゲーション `Foreign["Math", WebIdl].random()` は `js.Dynamic.global.Math.random()` になる。ナビゲーションの `Select` に記録された所有者が読み取るグローバルプロパティであり、メンバーはその上で適用される。
-+         結果は要求された型の `Decodable in Js` コーデックを通してデコードされ、それが `js.Dynamic` の値をその `Carrier` 型で読む。
-
-@ 0 4 0 0c329c4f1ba0c2961faf3494856f60fe
-+         `js.Dynamic` のエントリーポイントは下流のクラスパスで名前によって探されるので、モジュールは Scala.js ライブラリへの依存を必要とせず、マクロは JVM 上で実行される。
-+         呼び出しはリンク時に Scala.js によって変換されるので、JavaScript のナビゲーションに対する `call` は `.js` のコンパイルの中でのみ実体化する。
-
-@ 0 6 0 18ee6f76d75ccbbf0b8641132f333836
-+         このバックエンドが実体化するのは引数のない呼び出し `receiver.method()` である。`Encodable in Js` を通した引数のマーシャリングはまだ提供されていない。
-+         直接使うためのものではない。`call` が名前でこれに到達する。
-+     refer xenophile.Js
-+     refer xenophile.call
-+     entry .materialize   たどられた JavaScript のメソッドに対する `js.Dynamic` の呼び出しを生成する
-
-@ 0 8 0 0b5d4c443db9425814a549416cf0624b
-+       `Wasm` は、WIT の関数を越える際のキャリア型にマーシャリングされた値を包む。`Text` には `String`、`U64` には `Long`、`Data` には `Array[Byte]`、といった具合である。
-+       単一の形式があるので、`Wasm.Invoke` はキャリアを前もって知らなくても、任意の Scala の型に対するコーデックを召喚できる。
-+       コンパニオンには `Encodable in Wasm` と `Decodable in Wasm` の given があり、その `Carrier` 型メンバーは、scala-wasm コンパイラが WIT のシグネチャで受け付ける型を示す。コーデックのない値は越えることができず、それはコードのコンパイル時に報告される：_xenophile: no way to pass a T across a WIT boundary_、または _no way to read a T from a WIT boundary_。
-
-@ 0 9 0 0d6f33b02e8321771b619f6b36773896
-+       末端のコーデックは `Text`、`Boolean`、`Char`、`Data`、そして八つの `hypotenuse` の整数 `S8`…`S64` と `U8`…`U64` を扱う。
-+       構造化された WIT の形は、WIT の宣言に従って `Wasm.Invoke` がそれらから導出する。`tuple<…>` やレコードは Scala のタプルとして、`list<T>` は `List` として、`option<T>` は `Optional` として、`result<ok, err>` は `err` を `.Error` として発生させてアンラップし、`resource` は `.Handle` として扱う。
-+       コンパニオンには、WIT の状態を持つ型と直和型に対する Scala 側の値もある。リソースには `.Handle`、ペイロードのないバリアントや列挙型のケースには `.Case`、ペイロードを運ぶケースには `.Variant` があり、それぞれ WIT の型をトピックとする `Interoperable in Wit` なので、引数として渡すことができ、ハンドルであればナビゲートできる。
-
-% 0 1 0 0b62c5d0f12f3f69198025b9fbb0464d
-
-@ 0 7 0 0db64fc70180e9ad0e2d9b7fefeabdd8
-+         _the WIT import returned the error `name`_。名前は失敗したケースの小文字のケバブケースの名前（`not-permitted`、`dns-timeout`）で、`Wasm.Case` が綴るのと同じである。
-+         インポートが `err` 側を返したときに、`result<ok, err>` の結果に対して `Wasm.Invoke` が生成するデコーダーが投げる（生成されたコードから来るので、戦術を通して発生させるのではない）。
-+         エラーの値（たとえば `wasi:filesystem` の `error-code` のケース）は `#value` に型なしで保持される。`#name` はそれがどのケースであるかを復元するので、WASI のバックエンドは失敗を自身の語彙に翻訳できる：
-
-@ 0 4 0 1020f6e0d717bfe301649784763cd659
-+         リソースは所有される。`handle.dispose()`（`soundness` アンブレラが `xenophile.wasm` からエクスポートするインラインの拡張で、`Wasm.Invoke.dispose` に支えられている）は、リソースの `[resource-drop]` インポートを生成する。
-+         プログラムが得たすべてのハンドルは、使い終わったときに、通常は `finally` の中で破棄すべきである。
-
-% 0 1 0 0e45f2f42ebfec11049a7a2fcda93849
-
-@ 0 10 0 070ae30c7c0dd30c0e49929ee6512cd2
-+   entry .Invoke   Wasm のバックエンド：たどられた WIT の呼び出しが Component Model のインポートになる
-+     detail
-+         `Wit` エコシステムのための `Materializer` であり、`xenophile.wasm` にある。
-+         `call[U64]()` を伴う完全に適用されたナビゲーション（`get-random-u64` を選ぶ `Foreign["random", Wit]`）は、関数のモジュール ID（プロトタイプの `module` である `wasi:random/random@0.2.0`）と、その Component Model での名前（`name`、`[method]resource.name`、`[static]resource.name`、または `[constructor]resource`）の `witImportCall` になり、scala-wasm コンパイラがそれをインポートに変換する。
-+         インポートのシグネチャは `.wit` の宣言から構造的に記述されるので、`list<tuple<string, string>>` のような入れ子の形も正確な型を保つ。
-
-@ 0 8 0 16d174fbabdc307c17559c9cfb6434c2
-+         要求された結果の型がデコードを決め、WIT の結果に従って再帰的に行われる。
-+         `result<…>` は検査され、その `err` は `Wasm.Error` として投げられる。`option<T>` は `Optional` になる。`Wasm.Handle of "name"` として要求されたリソースは包まれる。Scala のタプルとして要求された `tuple<…>` やレコードは要素ごとにデコードされる。`List[T]` として要求された `list<T>` も同様である。`Wasm.Case of "name"` として要求されたバリアントはケースの名前を与える。`Unit` として要求された `unit` の関数は何もデコードしない。そして末端はその型の `Decodable in Wasm` を使う。
-+         `result` または void の関数以外に対して `Unit` を要求すると _xenophile: `call[Unit]` requires a WIT `result<…>` or void function_ となる。
-
-@ 0 6 0 1a6da1b3c5b3a14c14a72037add4aee9
-+         各引数はその `Encodable in Wasm` コーデックを通して越える。
-+         `option<T>` に対する `Optional[T]`（または素の `Unset`）は `java.util.Optional` として、`Wasm.Handle` はその生のハンドルとして、`Wasm.Case` は名前で選ばれたファサードのケースオブジェクトとして、`Wasm.Variant` はそのペイロードを包んで構築された名前付きのファサードのケースとして、`tuple<…>` やレコードに対する Scala のタプルは要素ごとに、`option<T>` に対する素の値は存在するオプショナルとして、`result<…>` に対する素の値はその `Ok` として越える。
-
-@ 0 11 0 139acf4b6b4772d21a67de514bdd7373
-+         scala-wasm のすべてのシンボルは下流のクラスパスで名前によって探されるので、モジュールはマクロが実行される JVM 上でコンパイルでき、呼び出しは Wasm でリンクされる呼び出し箇所でのみ実体化する。
-+         直接使うためのものではない。`call` が名前でこれに到達する。
-+     refer xenophile.Wasm
-+     refer xenophile.call
-+     entry .materialize   たどられた WIT の関数に対する Component Model のインポート呼び出しを生成する
-+     entry .dispose   `handle.dispose()` の背後にあるマクロ：リソースの `[resource-drop]` インポートを生成する
-+         `Wasm.Handle` の `Topic` からリソースの型を読み、スコープ内の `Interface in Wit` が示す WIT の定義の中からそのモジュールを見つけ、ハンドルを唯一のパラメーターとして `[resource-drop]name` を生成する。
-+         それを呼び出す `Wasm.Handle` 上の拡張 `dispose()` は `soundness` パッケージで宣言されているので、`import soundness.*` の後で使える。
-
-@ 0 8 0 19481e039326ca0a160ba94413451c3b
-+       `Facade over T` は Scala の型 `T` の JVM の値を包み（型引数も含む。そのため `Facade over kotlin.Pair[Text, Text]` は二つの構成要素がどちらも `Text` であることを知っている）、Kotlin の宣言が Scala のものであるかのようにそのメンバーに到達できるようにする。
-+       すべてのメンバーアクセスは、Kotlin コンパイラがクラスファイルに書き込んだ `@Metadata` に照らして（`Kotlin.Dialect` を通して）コードのコンパイル時に解決され、ただちに直接的で静的に型付けされた JVM の呼び出しとして実体化する。リフレクションもラッパーオブジェクトもなく、値そのものがそのまま渡される。
-+       これが `Foreign` の値との違いである。`Foreign` は別のランタイムが実行するための遅延された式であるが、ファサードは即時的である。Kotlin の世界は同じ JVM だからである。
-
-% 1 1 0 06530794eac9fda9104be10c01cd530c
-
-@ 0 8 0 014c6e759cf65a79180f34ef80881f03
-+       `Kotlin` は、定義がテキストファイルではなく、Kotlin コンパイラがすべてのクラスファイルに書き込む `@Metadata` アノテーションである `Ecosystem` である。
-+       その `#Grammar` は `Kotlin.Dialect` であり、型を名前によってコンパイルのクラスパスから必要に応じて解決するので、`Interface` は必要ない。`Foreign` の値は Kotlin のクラスを直接指し（`Foreign["kotlin.internal.ProgressionUtilKt", Kotlin]`）、`invoke` はナビゲーションを `Kotlin.Invoke` を通して直接の JVM の呼び出しとして実体化する。
-+       Kotlin のコードに入るには即時的な `Facade` のほうが普通の方法である。`Foreign` の経路は、Kotlin の世界を他のすべてのエコシステムと同じように扱えるようにするために存在する。
-
-% 0 2 0 1a711c6d4860937f1320986359029c10
-
-@ 0 17 0 1bb29ef54ab93b58170d957d26fed747
-+         Kotlin はデフォルト引数の値を合成された `name$default` ブリッジメソッドに持たせており、それらは ACC_SYNTHETIC と印付けされているのでコンパイラのシンボルテーブルからは見えず、直接の呼び出しを生成することはできない。
-+         そのため、デフォルト値を持つパラメーターを省略する呼び出しは、呼び出しの形ごとに一度ブリッジをキャッシュされた `java.lang.invoke.MethodHandle` に解決し、それを通して呼び出す。これは Panama のバックエンドが `dlsym` に対して行うのと同じ、リンク時のトレードオフである。
-+         `Runtime` には、Java の関数型インターフェースへプロキシされたラムダが必要とする支援もある。
-+         どれもユーザーのコードから呼ばれるものではない。ファサードのマクロが呼び出しを生成する。
-+     entry .dispatch   適合されたラムダから返されたファサードをアンラップし、Kotlin または Java が生の値を受け取るようにする
-+     entry .forwarder   関数型インターフェースのプロキシの背後にある呼び出しハンドラ
-+         `equals`、`hashCode`、`toString` にはその場で答え、単一の抽象メソッドをラムダに転送する。
-+     entry .invokeDefault   キャッシュされた `MethodHandle` を通して、クラスの `name$default` ブリッジを呼び出す
-+         所有者のクラス、ブリッジの名前、そして完全な引数の配列（レシーバ、存在しないものをゼロで埋めた宣言されたすべてのパラメーター、存在しない位置のビットマスク、そして null のマーカー）を受け取る。
-+         クラスにそのようなブリッジがなければ `IllegalStateException` を投げる。
-+   entry #Grammar   `Kotlin.Dialect`。クラスファイルのメタデータに対する自己解決型の文法
-+   entry #Emission   マテリアライザーの名前、`xenophile.Kotlin.Invoke`
-
-@ 0 13 0 1b7b8993b270629f1c755fa65a3963e1
-+   entry .Dialect   Kotlin の文法：型のメンバーを、コンパイルのクラスパス上の `@Metadata` から必要に応じて読む
-+     detail
-+         `Kotlin.Dialect` は、`Kotlin` エコシステムに定義を与える `Dialect` である。
-+         これは自己解決型である（`#resolves` が真である）。テキストのリソースをパースする代わりに、`#resolve` は名前付きのクラスをマクロのクラスローダーを通して（その静的初期化子を実行せずに）読み込み、その `kotlin.Metadata` アノテーションを kotlin-metadata-jvm で読み、メンバーをエコシステムに中立な `Prototype` として返す。関数、`val` と `var` のプロパティ（ゲッターを通して、あるいは `const` と `@JvmField` では素のフィールドとして）、そしてコンストラクター（`<init>` という名前で）である。
-+         マルチファイルのファサードのメンバーはその部分クラスから集められる。入れ子のクラスはドットで名指すことができ（`Regex.Companion`）、`$` で区切られたバイナリ名が導出される。
-+         サスペンド関数は除外される。その JVM 上の形は隠れた継続のパラメーターを取るからであり、そのためサスペンド関数に対する診断は `no member` となる。
-+         解決の結果は、コンパイルの存続期間中、型の名前ごとにキャッシュされる。
-
-@ 0 8 0 1e003241e8f973d1020836a02124be26
-+         型は、Kotlin が名付けるとおりに外部のモデルへ対応付けられる。クラスはその完全修飾名で、ジェネリックな適用は `Applied` を通して、null 許容の `T?` は `"null"` とのユニオンとして、型パラメーターへの参照は `#<id>` として表され、`Facade` はそれをレシーバの型引数に照らして解決する。
-+         Kotlin のメタデータを持たないクラス（JDK、`android.jar`、あらゆる素の Java ライブラリ）は、その公開されたメソッド、フィールド、コンストラクターに対するリフレクションによって構築された同じモデルにフォールバックし、Java のプリミティブと `String` は Kotlin での名前で読まれる。Java は null 許容性を宣言しないので、すべての参照型は確定したものとして読まれる。
-
-@ 0 34 0 160c3ad715b744f10ebef46a41023b60
-+     refer xenophile.Kotlin
-+     refer xenophile.Facade
-+     entry .parse   常に空：この方言がテキストのリソースをパースすることはない
-+         `Dialect` の契約が要求するものである。Kotlin の定義はクラスファイルの中にあるので、`parse` は空の `Map` を返し、`#resolve` が仕事をする。
-+     entry .resolves   `true`：方言は型の名前ごとに、必要に応じて `resolve` に答える
-+     entry .resolve   完全修飾名による Kotlin または Java のクラスのメンバー。読み込めるものがなければ `Unset`
-+         `Kotlin.Dialect.resolve(t"kotlin.text.Regex")` はメンバーの名前から `Prototype` への `Map` であり（名前がオーバーロードされている場合は最初の宣言が優先される）、その名前のクラスがコンパイルのクラスパスになければ `Unset` である。
-+     entry .JvmMember   メンバーの JVM レベルの同一性：所有者、名前、記述子、種類、デフォルト値
-+       detail
-+           マテリアライザーが生成の元にする補助テーブルのエントリーである。
-+           宣言しているクラス（`#owner`。マルチファイルのファサードでは部分クラス）、JVM の `#jvmName` と `#descriptor`、メンバーが `#static` か、`#property` か、`#field` として直接到達されるか、その `#arity`、どのパラメーターが `#defaults` を宣言しているか、パラメーター名（`#parameters`。名前付き引数のため）、そして `#vararg` かどうかを記録する。
-+           値クラスのメンバーは `-` を含むマングルされた名前を持ち、ファサードはそれによってそれらを認識して拒否する。
-+       entry #owner   宣言しているクラスの名前
-+       entry #jvmName   クラスファイルにおけるメンバーの名前
-+       entry #descriptor   メンバーの JVM 記述子、`(Ljava/lang/String;)Z`
-+       entry #static   メンバーが静的（トップレベルまたは `@JvmStatic` の関数）かどうか
-+       entry #property   メンバーが関数ではなくプロパティかどうか
-+       entry #field   プロパティがフィールドとして直接読まれるか（`const`、`@JvmField`）どうか
-+       entry #arity   宣言されたパラメーターの数
-+       entry #defaults   各パラメーターについて、デフォルト値を宣言しているかどうか
-+       entry #parameters   宣言されたパラメーター名。順に
-+       entry #vararg   最後のパラメーターが `vararg` かどうか
-+   entry .Invoke   Kotlin の `Foreign` のナビゲーションを直接の JVM 呼び出しに変えるマテリアライザー
-
-@ 0 14 0 17af588344a0fa5f094b4716fd8654ed
-+         `Kotlin` エコシステムの終端の `Materializer` であり、`Kotlin` の `Emission` がこれを名指す。
-+         完全に適用された `Foreign … from Kotlin` のナビゲーションに対する `invoke`（または `call[T]()`）は、`Kotlin.Dialect` を通して JVM のオーナー、メソッド、記述子を解決し、引数の Scala の型が満たす記述子を持つオーバーロードを選び（プリミティブは厳密に一致しなければならないので、`Int` の引数は `(JJJ)J` ではなく `(III)I` を選ぶ）、実行時のリフレクションなしに静的な呼び出しを生成する。
-+         実体化するのはトップレベル（静的）の関数の呼び出しである。インスタンスメンバーやオーバーロードされた名前はコンパイルエラー（_xenophile: kotlin.text.StringsKt.trim is an instance member, which is not yet supported_）になり、それらには eager な `Facade` を使う。
-+         マルチファイルファサードのパートクラスは kotlin-stdlib の中でパッケージプライベートなので、そのクラスに解決された呼び出しは、JVM が公開のファサードを通してなら到達できるとしても、アクセスできないことがある。
-+     refer xenophile.Kotlin
-+     refer xenophile.Facade
-+     entry .materialize   ナビゲーションに対する静的な JVM 呼び出しを生成し、要求された結果の型にキャストする
 
 @ 2 0 0 1ca46843c12329fd0e6a89556e24e1ff
 +   entry .Facade   `Facade` の背後にあるマクロエンジン
@@ -362,220 +139,3 @@ jiku 2 language
 +         直接使うためのものではない。
 +         `Facade` の `selectDynamic`、`applyDynamic`、`applyDynamicNamed`、`updateDynamic`、`tuple`、`scala`、`apply`、`update`、`k`、およびトップレベルの `make`、`companion`、`singleton`、`enumEntry` の実装であり、各アクセスを `Kotlin.Dialect` のメタデータに照らして解決し、直接の JVM 呼び出しとして実体化する。
 +         公開メンバーの `select`、`applied`、`appliedNamed`、`update`、`discarded`、`construct`、`companion`、`singleton`、`enumEntry`、`tuple`、`scalaCollection`、`unwrapped` は、それらのインラインメソッドが埋め込むマクロのエントリーポイントである。
-
-@ 0 6 0 103b8b507f0d203d06c9ff013d244637
-+       `Typescript` は、定義が TypeScript の宣言ファイルである `Ecosystem` である。
-+       `Interface in Typescript at "/path.d.ts"` の given がクラスパスから宣言ファイルを読み込み、`Foreign["Name", Typescript]` の値が宣言された型をナビゲートする。
-+       メンバーの選択、適用、インデックスはそれぞれ `#Grammar` である `Typescript.Dialect` によって宣言に照らして検査され、ナビゲーションは `#Emission` が名指す JS バックエンド（`xenophile.js` コンポーネントの `xenophile.Js.Invoke`）を通して実体化する。
-
-% 0 1 0 16ba0fc10235a9d316417f20ca33af12
-
-@ 0 13 0 166e8ae04f041d0311b68eaef0c3587c
-+         パーサーにはスコープ内の `Tactic[Typescript.Error]` が必要である。`strategies.throwUnsafely`、または読めないファイルを `Unset` として読むための `safely` を使う。
-+     entry .Token   字句トークン。`Word`、`Str` リテラル、`Num` リテラル、`Punct`（句読記号）のいずれか
-+       entry #show   トークンをテキストとして示したもの。文字列リテラルは一重引用符で囲む
-+     entry .lex   ソースのトークン。閉じていない文字列や迷い込んだ文字には `Typescript.Error` を発生させる
-+         テンプレートリテラル（バッククォート）は、この段階で `Unsupported` として拒否される。
-+     entry .parse   `.d.ts` のソースの宣言。読めなければ `Typescript.Error` を発生させる
-+         ファイルがモジュール（トップレベルに `import` か `export` を一つでも持つ）かグローバルスクリプトかは、パースの前にトークンストリーム全体を一度走査して決める。ファイルの末尾にある `export` が、先頭にある宣言の扱いを遡って決めるからである。
-+         一つのスコープで繰り返されたクラス、エイリアス、列挙型の名前は `Duplicate` エラーになる。
-+   entry #Grammar   `Typescript.Dialect`。宣言を外部のモデルに射影する文法
-+   entry #Emission   マテリアライザーの名前 `xenophile.Js.Invoke`
-
-@ 0 11 0 182e37478d7fc7061a0a854de6b8431f
-+   entry .Dialect   外部ナビゲーションのための TypeScript の文法。宣言を外部のモデルに射影する
-+     detail
-+         `Typescript.Parser` の上の `Dialect` アダプターであり、`Typescript` エコシステムの `Grammar` である。
-+         `#parse` は `.d.ts` のソースを読み、そのインターフェースとクラスを、`Foreign` のナビゲーションが読む平坦な形、すなわち各型のスコープで修飾された名前からそのメンバーの `Prototype` への `Map` に射影する。
-+         この射影は設計上情報を落とす。プロトタイプは呼び出し箇所がマーシャリングに必要とするものしか記述しない。
-+         しかしその下のパースは情報を落とさない。ジェネリックなインターフェースも読まれ、`extends`（あるいはクラスの `extends` と `implements`）を通して継承されたメンバーは同じファイルの宣言に照らして解決されるので、`B extends A` は `A` のメンバーも提示する。
-+         ファイルが宣言していない基底は何も加えないが、何も取り除きもしない。
-
-@ 0 7 0 1dd262f4578d68640d48c509ab7a9e3f
-+         インデックス、呼び出し、コンストラクトのシグネチャには選択に使える名前がなく、`private` のメンバーは利用者が呼び出すものではないので、どちらも射影されない。
-+         プロパティやゲッターはフィールドとして射影される。
-+         メソッドやセッターは関数として射影され、オーバーロードされていれば*最初に*宣言されたシグネチャを取る（プロトタイプは一つの引数の数しか記録せず、TypeScript はシグネチャを順に照らして解決する）。
-+         オプショナルなメンバーやパラメーターは `undefined` とのユニオンになり、`T[]` は `T` に適用された `Array` になり、リテラル型はその値を名前とする型になり、`null` は `undefined` として読まれる。
-
-% 2 2 0 0c970bda8dfe9252176208c212825727
-
-% 0 3 0 0c5547eb4fe092851d3f0f27a1f35829
-
-@ 0 8 0 159f3d39c0a2b60a13d049e30f68d102
-+         `parse` は全域的である。パースできないソースはエラーを発生させるのではなく何も定義せず（空の `Map`）、ナビゲーションのマクロがそこで _the foreign type is not defined_ を報告する。
-+         互換性の主張を計算するコードはその経路を取ってはならず、`Typescript.Parser.parse` を直接呼び出す。そこでは読めない宣言はエラーになる。
-+     refer xenophile.Typescript
-+     refer xenophile.Dialect
-+     entry .parse   `.d.ts` のソースのすべてのインターフェースとクラス。修飾された名前ごとに、メンバーのプロトタイプとともに
-+         全域的である。読めないソースは空の `Map` を与える。
-
-@ 0 7 0 179c89f9c613b5221e78877affa387f4
-+       `WebIdl` は、定義が WebIDL の断片である `Ecosystem` である。WebIDL は、webref が公開しているとおり、ウェブプラットフォーム自身の仕様が DOM を宣言するのに使う言語である。
-+       `Interface in WebIdl at "/path.idl"` の given がクラスパスから断片を読み込み、`Foreign["Node", WebIdl]` の値が宣言されたインターフェースをナビゲートする。
-+       属性はフィールドとして読まれ、操作は引数を検査されたうえで適用され、継承、ミックスイン、partial は `#Grammar` である `WebIdl.Dialect` によって解決される。
-+       ナビゲーションは `#Emission` が名指す JS バックエンド（`xenophile.Js.Invoke`）を通して実体化する。
-
-% 0 1 0 0f4760a34d95b1bc1f2d39b828d0e08a
-
-@ 0 11 0 0ac385d0a595d790101f7ae2f41d1aae
-+         定義の形の列挙型である。
-+         `Interface`（親、`[Exposed]` のスコープ、メンバー、`iterable<…>`、`maplike<…>`、`setlike<…>`、`stringifier` のような組み込み宣言、そして `partial` か、`mixin` か、`callback interface` か）、`Dictionary`（親、フィールド、partial）、`Namespace`、`Enumeration`（文字列の値）、`Alias`（`typedef`）、`CallbackFunction`、`Includes`（`Target includes Mixin;`）からなる。
-+         partial、ミックスイン、typedef は、ここでは意図して解決*しない*。解決はモデルを利用する者の最初の手順であり、それをパースに組み込むと、決定的なマージに必要な構造が消えてしまう。`WebIdl.Dialect` は、ナビゲーションのためにそれらを平坦化する利用者である。
-+     entry #named   定義自身の名前。`includes` 文では、取り込む側の対象
-+   entry .Error   WebIDL の断片を読めないときに発生する
-
-@ 0 11 0 0fe995612dc046c41ebbe6165068841b
-+         仕様と webref が公開しているとおりの断片を `WebIdl.Definition` 群に読み込む。インターフェース、ミックスイン、partial、コールバックインターフェース、辞書、名前空間、列挙型、typedef、コールバック関数、`includes` 文を、その属性、定数、操作（特殊な `getter`/`setter`/`deleter` 操作と `static` メンバーを含む）、コンストラクター、組み込み宣言、`[Exposed]` のスコープとともに読む。
-+         それ以外の拡張属性は、構造として認識したうえで捨てる。
-+         型は `WebIdl.Dialect` が正規化するのとまったく同じように正規化される。数値は幅を明示した名前に、文字列型は `string` に、`T?` は `null` とのユニオンに、`void` は `undefined` になるので、一つのファイルを読む二つの読み手は型の名前について一致する。
-+         語彙の外にある構文は、読み飛ばされるのではなく `WebIdl.Error` を発生させる。定義は `};` で終わらなければならない。
-
-@ 0 5 0 071818719e52952e1916b8d18bc03328
-+         パーサーにはスコープ内の `Tactic[WebIdl.Error]` が必要である。`strategies.throwUnsafely`、または読めない断片を `Unset` として読むための `safely` を使う。
-+     entry .parse   WebIDL の断片の定義を順に返す。読めなければ `WebIdl.Error` を発生させる
-+   entry #Grammar   `WebIdl.Dialect`。ナビゲーションのために宣言を平坦化する文法
-+   entry #Emission   マテリアライザーの名前 `xenophile.Js.Invoke`
-
-@ 0 9 0 02b4dae98fbc026c1757591c27d3f2ca
-+   entry .Dialect   外部ナビゲーションのための WebIDL の文法。インターフェースを平坦化し、エイリアスを解決する
-+     detail
-+         `WebIdl.Parser` の上の `Dialect` であり、`WebIdl` エコシステムの `Grammar` である。
-+         `#parse` は断片を読み、`Foreign` のナビゲーションが読む平坦な形、すなわち各型の名前からそのメンバーの `Prototype` への `Map` に射影する。
-+         `interface`（または `namespace`）は、属性、定数、名前付きの操作をメンバーとするナビゲート可能な型になり、`dictionary` はフィールドをメンバーとする型になり、`enum` は `string` に解決される。
-+         コンストラクター、匿名の特殊操作、組み込み宣言はナビゲートできない。
-
-@ 0 7 0 041cdc1e8804530002a65249797a85a8
-+         パーサーが別々に保持したものを、方言はマージする。これが実際の DOM をナビゲート可能にする。
-+         継承は平坦化されるので、各型のメンバーには基底の連鎖全体のメンバー（`HTMLElement` は `Node` の `nodeName` を提示する）と、`includes` で適用されたすべてのミックスインのメンバーが含まれ、型自身のメンバーが同じ名前の継承されたメンバーを上書きする。
-+         `partial interface` の本体は、それが拡張する型にマージされる。
-+         `typedef` と `enum` のエイリアスは推移的に解決されるので、`typedef (DOMString or long) Identifier` の属性はユニオン `string | s32` として読まれる。
-
-% 2 2 0 016e58e11f32a3a5160797a355fa39e9
-
-% 0 3 0 107ae154890cae0b0896089b51a77067
-
-@ 0 7 0 0c0017d811c92df40a3ddd3d71fd03a8
-+         `parse` は全域的である。パースできない断片はエラーを発生させるのではなく何も定義せず（空の `Map`）、その中へのナビゲーションは _the foreign type is not defined_ を報告する。理由を報告するのは `WebIdl.Parser.parse` の呼び出しである。
-+     refer xenophile.WebIdl
-+     refer xenophile.Dialect
-+     entry .parse   断片のすべてのインターフェース、名前空間、辞書。名前ごとに、継承したメンバーとミックスインのメンバーとともに
-+         全域的である。読めない断片は空の `Map` を与える。
-
-@ 0 11 0 0a33a5b77e322366167559eae8751e31
-+       `Wit` は、定義が WIT（WebAssembly Interface Types）ファイルである `Ecosystem` である。WIT は Component Model のインターフェース言語である。
-+       `Interface in Wit at "/path.wit"` の given がクラスパスからファイルを読み込み、`Foreign["api", Wit]` の値がそれをナビゲートする。
-+       インターフェースの関数はそのインターフェースにちなんだ名前の型のメンバーであり、`record` のフィールドはそのレコードにちなんだ名前の型のメンバーであり、`resource` のメソッドはそのリソースのメンバーである。
-+       各適用は `#Grammar` である `Wit.Dialect` によって宣言に照らして検査され、`invoke` はそれを `#Emission` が名指す Wasm バックエンド（`xenophile.wasm` コンポーネントの `xenophile.Wasm.Invoke`）を通して、インターフェースの Component Model のモジュール ID（`wasi:random/random@0.2.0`）で指定されるコンポーネントのインポートへの呼び出しとして実体化する。
-+       ファイルシステム、クロック、乱数、環境、標準入出力、HTTP の各ライブラリの WASI バックエンドは、このようにしてホストに到達する。
-
-@ 0 8 0 1bf3e4a3f327c6830cfdfbe0cb7da08c
-+       コンパニオンは宣言のモデルとそのパーサーも持つ。
-+       `Wit.Parser.parse` はソースを `package` セクションごとに一つの `Wit.Document` に読み込む。各ドキュメントは `Wit.Interface` 群（レコード、バリアント、列挙型、フラグ、リソース、エイリアス、関数、`use` 節を `Wit.Item` として持つ）と `Wit.WorldModel` 群を持ち、文法の外にあるものには `Wit.Error` を発生させる。
-+       `Wit.Dialect.worlds` はワールドのインポートとエクスポートを Component Model の ID として読む。パッケージャーがコンポーネントを、それがリンクされたワールドから記述するのに必要なのはこれである。
-+   refer xenophile.Wit.Dialect
-
-@ 0 37 0 00241ae7127b0e2f0dcb570034dfc130
-+   entry .s8   `S8` は `s8` を表す
-+   entry .s16   `S16` は `s16` を表す
-+   entry .s32   `S32` は `s32` を表す
-+   entry .s64   `S64` は `s64` を表す
-+   entry .u8   `U8` は `u8` を表す
-+   entry .u16   `U16` は `u16` を表す
-+   entry .u32   `U32` は `u32` を表す
-+   entry .u64   `U64` は `u64` を表す
-+   entry .f32   `F32` は `f32` を表す
-+   entry .f64   `F64` は `f64` を表す
-+   entry .b8   `B8` は `b8`、すなわちメンバーが 8 個までの `flags` 型を表す
-+       `Wit.Dialect` は `flags` 型を、そのメンバーを収める大きさの Hypotenuse のビットベクトルに解決する。8 個までなら `b8`、16 個までなら `b16`、32 個までなら `b32`、それを超えれば `b64` である。
-+   entry .b16   `B16` は `b16`、すなわちメンバーが 9 個から 16 個の `flags` 型を表す
-+   entry .b32   `B32` は `b32`、すなわちメンバーが 17 個から 32 個の `flags` 型を表す
-+   entry .b64   `B64` は `b64`、すなわちメンバーが 32 個を超える `flags` 型を表す
-+   entry .boolean   `Boolean` は `bool` を表す
-+   entry .char   `Char` は `char` を表す
-+   entry .string   `Text` は `string` を表す
-+   entry .data   `Data` は `list<u8>` を表す。不変のバイト配列としてのバイナリデータ
-+   entry .list   `List[T]` は `list<T>` を表す
-+       要素自身のインスタンスから導出される。外部の型は `"list" over topic` である。
-+       この `List` は Soundness 自身のもので、Wasm バックエンドが WIT の境界を越えてマーシャリングする。
-+   entry .none   `Unset` は `none` を表す
-+       `option<T>` はユニオン `T | none` として読まれるので、存在しない `Optional` の値は `none` の選択肢に対応する。
-+   entry .optional   `Optional[T]` は `option<T>` を表す
-+       `T` 自身のインスタンスから導出される。
-+       `Mandatable` 制約が必須の型を特定するので、このインスタンスは本物のオプショナルにのみ適用され、`T` そのもののインスタンスと競合することはない。
-+   entry .Function   WIT の関数。名前、名前付きパラメーター、オプショナルな結果、そして `static` か `constructor` か
-+     entry #name   関数の名前。リソースのコンストラクターでは `constructor`
-+     entry #parameters   パラメーター。それぞれ名前と外部の型で、順に並ぶ
-+     entry #result   結果の型。何も返さない関数では `Unset`
-+     entry #static   関数がリソースの `static` 関数かどうか
-+     entry #constructor   関数がリソースの `constructor` かどうか
-+   entry .Item   WIT のインターフェースの項目一つ
-
-@ 0 12 0 1009b44df04d69bb18e342ecd597ef0d
-+         ワールドの `#imports` と `#exports` は、それが参照するインターフェースの ID である（書かれたとおりの `wasi:io/streams@0.2.0`、または同じパッケージの素の名前）。
-+         インラインの項目（`import name: func(…)`、`export name: interface { … }`）は参照ではなく定義を行うもので、`#inlineImports` と `#inlineExports` として別に持つ。それぞれ名前とその関数の組で、インラインのインターフェースでは関数は存在しない。
-+         修飾された形は `Wit.Dialect.worlds` が与える。
-+     entry #name   ワールドの名前
-+     entry #imports   参照するインポートのインターフェース。書かれたとおりに、順に並ぶ
-+     entry #exports   参照するエクスポートのインターフェース。書かれたとおりに、順に並ぶ
-+     entry #inlineImports   インラインのインポート。それぞれ名前とその関数で、インラインのインターフェースでは `Unset`
-+     entry #inlineExports   インラインのエクスポート。それぞれ名前とその関数で、インラインのインターフェースでは `Unset`
-+   entry .Document   WIT のソースの `package` セクション一つ。パッケージ ID、バージョン、インターフェース、ワールド
-
-@ 0 10 0 1e17486ae6a5108506c2f25ccd4952e5
-+         エラー `↯/s.59.3`：_the WIT could not be read because `reason`_。`Wit.Parser.parse` と `Wit.Dialect.worlds` が発生させる。
-+         `#reason` は `Wit.Error.Reason` であり、次のいずれかである。
-+         詳細と近くにあったトークンを持つ `Syntax` エラー。
-+         `Unsupported` な構文（`@unstable` の項目、`async` 関数、`stream` 型や `future` 型、ワールドの `include`、あるいは語彙の外にある任意のキーワード）。これは読み飛ばすのではなく意図してエラーにしている。部分的に読まれた契約はファイルが宣言しているより小さな契約になり、公開された契約の中の不安定な項目は、不安定な表面についての安定した主張になってしまうからである。
-+         `Duplicate` な定義。
-+         あるいは `Unresolved` な型の名前である。
-+     entry .Reason   ソースを読めなかった理由。`Syntax`、`Unsupported`、`Duplicate`、`Unresolved` のいずれか
-+         各ケースはエラーのサブ番号を持つ。
-
-@ 0 5 0 073c6220839aaf86088778ab3f9ebda2
-+         パーサーにはスコープ内の `Tactic[Wit.Error]` が必要である。`strategies.throwUnsafely`、または読めないソースを `Unset` として読むための `safely` を使う。
-+     entry .parse   WIT のソースのドキュメント。`package` セクションごとに一つ。読めなければ `Wit.Error` を発生させる
-+   entry #Grammar   `Wit.Dialect`。宣言をマーシャリングの語彙に射影する文法
-+   entry #Emission   マテリアライザーの名前 `xenophile.Wasm.Invoke`
-
-@ 0 17 0 1778a7426d98f466004ee62486b4a201
-+   entry .Dialect   外部ナビゲーションのための WIT の文法。宣言をマーシャリングの語彙に射影し、ワールドを読む
-+     detail
-+         `Wit.Parser` の上の `Dialect` であり、`Wit` エコシステムの `Grammar` である。
-+         `#parse` はソースを読み、Wasm バックエンドがマーシャリングの拠り所とする平坦な形、すなわち各型の名前からそのメンバーの `Prototype` への `Map` に射影する。
-+         インターフェースの関数は、そのインターフェースにちなんだ名前の型のメンバーになり、それぞれインターフェースの Component Model のモジュール ID で修飾される（パッケージ `wasi:random@0.2.0` とインターフェース `random` からは `wasi:random/random@0.2.0` が得られる）。バックエンドはこれでコンポーネントのインポートを指定する。
-+         `record` のフィールドは、そのレコードにちなんだ名前の型のメンバーになる。
-+         `resource` のメソッドはそのメンバーになり、リソースと、各メソッドが `static` かコンストラクターかを記録するので、呼び出しはレシーバのハンドルを引き渡せる。
-+         `enum` はそのケースを収める符号なしの判別子に縮められ（256 までなら `u8`、65536 までなら `u16`、それを超えれば `u32`）、`flags` はそのメンバーを収めるビットベクトル（`b8`、`b16`、`b32`、`b64`）に、`option<T>` はユニオン `T | none` に縮められる。`result` は常にちょうど二つの枝を持ち（欠けた枝は `_` で埋める）、`type` エイリアスは推移的に解決される。
-+         バリアントや本体のないリソースはナビゲート可能なメンバーを持たないが、それを定義するモジュールは記録するので、それに言及する別の場所の関数は解決される。
-
-% 2 2 0 03ea2dd9b04de64f1b1522241d2e8b01
-
-% 0 4 0 04e1a1c262abb1bc1c21675717c56d11
-
-@ 0 16 0 0f1b1bc9f12abb7e01c9d588ca51e46b
-+         `parse` は全域的である。パースできないソースはエラーを発生させるのではなく何も定義しない（空の `Map`）。理由を報告するのは `Wit.Parser.parse` の呼び出しである。
-+         `#worlds` はもう一つの読み手である。ソースのすべての `world` を、そのインポートとエクスポートを完全修飾された Component Model の ID として読む。これは Wasm OCI Artifact の構成がコンポーネントについて記録するものである。
-+     refer xenophile.Wit
-+     refer xenophile.Dialect
-+     entry .parse   ソースのすべてのインターフェース、レコード、リソース、バリアント。名前ごとに、メンバーのプロトタイプとともに
-+         全域的である。読めないソースは空の `Map` を与える。
-+     entry .worlds   ソースのすべての `world`。名前ごとに、インポートとエクスポートを Component Model の ID として
-+         素のインターフェース名（同じパッケージのインターフェースを名指す `import monotonic-clock;`）はパッケージ ID で修飾されるので、結果のどの ID も完全な `namespace:package/interface@version` である。
-+         インラインの `import name: func(…)` や `export name: interface { … }` はインターフェースを参照しないので、結果に現れない。
-+         ソースを読めなければ `Wit.Error` を発生させるので、パースできないファイルを許容する呼び出し側は `safely(Wit.Dialect.worlds(source))` と書く。
-
-% 2 3 0 11c6bbb0b046a9c919dbb529ef70f122
-
-% 0 6 0 0e5b7f13b56f8a6c1932ea7e0c9435cf
-
-@ 0 11 0 0b996e7e9612e1281282e4137b2cd30a
-+         Wit.Dialect.worlds(source).at(t"service").let(_.imports)
-+         // List(t"wasi:io/streams@0.2.0", t"test:demo/helper@1.0.0")
-+         ```
-+     entry .World   ワールドの名前、インポート、エクスポート。Component Model のインターフェース ID として
-+       detail
-+           ワールドが述べるものである。コンポーネントが必要とするホストのケイパビリティ（`#imports`）と、それが提供するインターフェース（`#exports`）で、どの ID も修飾されている。
-+           パッケージャーは、コンポーネントを逆アセンブルすることなく、それがリンクされたワールドから記述できる。
-+       entry #name   ワールドの名前
-+       entry #imports   インポートするインターフェースの ID。宣言順に並ぶ
-+       entry #exports   エクスポートするインターフェースの ID。宣言順に並ぶ

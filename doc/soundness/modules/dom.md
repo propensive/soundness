@@ -164,6 +164,30 @@ typecheck
 val first: Foreign of Optional["Node"] from Browser = document.querySelectorAll(t".btn")(0)
 ```
 
+An array, which WebIDL calls a `sequence` or a `FrozenArray`, has a `length`, and is indexed
+by an `Int` or by an [ordinal](numbers.md#ordinals):
+
+```scala fuel
+typecheck
+##
+val tongues = window.navigator.languages
+val count = tongues.length
+val mother = tongues(Prim)
+```
+
+An array has no other members, and selecting one is a compile error. In a program which is
+compiled to JavaScript, a whole array is read as a `List`, or as a `Sequence`, of whatever
+its elements are read as: `tongues.call[List[Text]]()`.
+
+An operation which WebIDL declares as a getter, a setter or a deleter, and gives a name, is
+called by that name. `Storage` declares `getItem`, `setItem` and `removeItem` so:
+
+```scala fuel
+typecheck
+##
+val prompted = window.localStorage.getItem(t"cue")
+```
+
 ### Values that cross the boundary
 
 A Scala value is passed as an argument only where an `Interoperable` instance says which
@@ -483,7 +507,8 @@ row  `await()`  the value itself, in a `promise` block
 ```
 
 `map` is JavaScript's `then`. A function which yields a promise itself gives a promise of
-that one's value, not a promise of a promise:
+that one's value, not a promise of a promise, and the same is so of `recover`, and of a
+`promise` block whose last value is a promise:
 
 ```scala fuel
 parse
@@ -515,6 +540,30 @@ val waiting: Javascript = Javascript.script:
 
 `await()` may be written only in a `promise` block, and not in a function inside one, which
 runs at another time. A function which must wait has a `promise` block of its own.
+
+Every `await()` in a block is waited for, in the order they are written, whatever is done
+with its value. A promise which should be waited for only if a value is absent cannot
+therefore be awaited in the argument of that value's `or`, or in the first argument of its
+`lay`, and to do so is a compile error:
+
+```scala fuel
+parse
+##
+val hasty: Javascript = Javascript.worker:
+  '{
+    worker.addEventListener
+      ( t"fetch",
+        (event: Foreign of "FetchEvent" from Browser) =>
+          event.respondWith:
+            promise:
+              val kept = worker.caches.`match`(event.request).await()
+              kept.or(worker.fetch(event.request).await()) )
+  }
+```
+
+The compiler says that such a promise *is waited for whether or not the value is absent*.
+The promise itself is given instead. The block then settles as what that promise settles as,
+and the promise is made only if it is needed.
 
 ### New values and dictionaries
 
@@ -569,13 +618,15 @@ val prompter: Javascript = Javascript.worker:
           event.respondWith:
             promise:
               val kept = worker.caches.`match`(event.request).await()
-              kept.or(worker.fetch(event.request).await()) )
+              kept.or(worker.fetch(event.request)) )
   }
 ```
 
 The worker answers each request from its cache, and asks the network only for what the
 cache does not have. `match` gives a `Response` which may be absent, so the choice between
-the two is an `or`.
+the two is an `or`. What it gives in place of an absent response is the promise which
+`fetch` makes, and not that promise awaited, so the network is not asked when the cache has
+an answer.
 
 WebIDL says where each interface is exposed, and a script is checked against the place it
 is compiled for. A mention of `document` in a `Javascript.worker` quote, or of `worker` in a
@@ -633,9 +684,41 @@ row  `/icon-192.png`  each icon, by its width
 
 The worker is served from the root, because a worker controls only the pages beneath the
 path it is loaded from. When it is installed, it stores the manifest, the icons and the
-`offline` pages in a cache named for the application and its version, so a new version
-starts with a new cache. Afterwards it answers each request from the cache, or from the
-network if the cache has no answer.
+`offline` pages in a cache named for the application and its version. Each is stored on its
+own, so one which cannot be fetched is reported on the worker's console, and the rest are
+kept. A new version starts with a new cache, and deletes the caches of the versions before
+it when its worker takes over.
+
+Afterwards, the worker answers each `GET` request for the application's own origin by a
+*strategy*, and leaves every other request to the browser:
+
+```tabular
+column  Strategy
+column  Answers
+column  Suits
+row  `Pwa.Strategy.CacheFirst`  from the cache, or from the network if the cache has no answer  what does not change while its address does not
+row  `Pwa.Strategy.NetworkFirst`  from the network, or from the cache if the network cannot be reached  a page, which is as new as it can be, and still there offline
+row  `Pwa.Strategy.Refreshing`  from the cache at once, while the network's answer is fetched for the next time  what may be a little out of date
+row  `Pwa.Strategy.NetworkOnly`  nothing: the request is left to the browser  what must never be kept
+```
+
+A successful answer from the network is kept in the cache, by every strategy but the last.
+A page which is navigated to is answered by `pages`, which is `NetworkFirst` unless it is
+given, and anything else by `assets`, which is `CacheFirst`. `strategies` names the paths
+which differ: a strategy applies to its path and to everything beneath it, and the longest
+path which matches is the one which decides:
+
+```scala fuel
+typecheck
+##
+val stage: Pwa =
+  Pwa
+    ( name       = t"The Globe",
+      offline    = List(%.on[Www]),
+      version    = v"3.2.0",
+      assets     = Pwa.Strategy.Refreshing,
+      strategies = List((% / "prompts").on[Www] -> Pwa.Strategy.NetworkOnly) )
+```
 
 A page joins the application by including `globe.head` in its own head: a link to the
 manifest, and the registration script. The browser installs an application only from a

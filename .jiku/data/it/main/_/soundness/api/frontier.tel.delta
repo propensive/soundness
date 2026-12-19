@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1bfaeecd284c527110316d7474955bd0
++     Un tipo può rendere conto da sé della propria assenza, con un'istanza `Solvable` nel
++     suo compagno. Dove ciò che si cercava ne ha una, o ne ha una un requisito che i suoi
++     candidati hanno lasciato insoddisfatto, il messaggio si apre con il suo testo, e
++     l'albero segue. `List#size` senza il suo gate viene spiegato così: _this counts the
++     elements of a linked list by walking all of them_, insieme all'import che lo accetta.

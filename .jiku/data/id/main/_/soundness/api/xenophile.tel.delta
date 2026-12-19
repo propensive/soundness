@@ -1,90 +1,46 @@
 jiku 2 language
 
-@ 0 10 0 07031a785321adbe1fe977e158dfea0f
-+     Navigasi saja *tidak melakukan apa pun*: ia membangun sebuah ekspresi. Apa yang menjalankan
-+     ekspresi itu adalah urusan ekosistem, dan untuk ekosistem yang dieksekusi di dalam program
-+     Scala, ekstensi tunggal `call` adalah terminalnya: `library.abs(-5).call[Int]()` menyerahkan
-+     navigasi yang diterapkan sepenuhnya kepada `Materializer` yang diletakkan build di classpath
-+     — downcall Panama di JVM (`PanamaInvoke`), pemanggilan `dlsym`/`CFuncPtr` di Scala Native
-+     (`NativeInvoke`), impor Component Model dalam komponen Wasm (`Wasm.Invoke`), pemanggilan
-+     `js.Dynamic` di bawah Scala.js (`Js.Invoke`), atau pemanggilan JVM langsung ke Kotlin
-+     (`Kotlin.Invoke`). Mana yang dipakai dibaca dari anggota `Emission` milik ekosistem, sehingga
-+     `call` adalah satu metode untuk setiap bahasa dan setiap platform, dan binding C yang ditulis
-+     sekali dapat dikompilasi tanpa perubahan untuk JVM maupun Scala Native.
+@ 0 38 0 0c933c63cd21b38a1dc5f600555c78d8
++         `enum` yang dipakai `Dialect` untuk mendeskripsikan tipe anggota. `Named(name)` adalah
++         tipe polos (`int`, `string`, `Play`); `Union(members)` union dari alternatif-alternatif
++         (nilai WIT opsional adalah `Union(List(Named("string"), Named("none")))`); dan
++         `Applied(constructor, arguments)` aplikasi generik seperti `Map<number, string>` milik
++         TypeScript, `sequence<T>` milik WebIDL, `list<T>`, `option<T>`, `result<ok, err>` dan
++         `tuple<…>` milik WIT, serta `ptr<T>`, `const<T>`, `array<T, n>` dan `fn<result, params…>`
++         milik dialek C. Makro memetakannya ke tipe: `Named` ke tipe literalnya, `Union` ke union
++         dari tipe-tipe literal, dan `Applied` ke `constructor over arguments`.
++     entry #text   tipe itu ditampilkan sebagai kode sumber: `Map<number, string>`, `string|undefined`
++   entry #expr   ekspresi yang dibangun navigasi ini
++       Pohon `Foreign.Expression`: `Reference` untuk akar, `Select` untuk anggota, `Apply` untuk
++       aplikasi, `Index` untuk elemen. Inilah yang diperiksa sebuah tes, dan yang ditampilkan atau
++       dieksekusi oleh runtime sebuah ekosistem.
++   entry #selectDynamic   `foreign.member`: memilih field yang dideklarasikan atau metode tanpa parameter
++       Makro transparent inline, dijangkau melalui `Dynamic`. Anggota dicari dalam tipe asing
++       receiver; hasilnya adalah `Foreign` bertipe anggota yang dideklarasikan, dengan `Origin`
++       dan `Locus` dibawa serta. Field dan metode tanpa parameter sama-sama dapat dipilih tanpa
++       argumen — fungsi WIT nullary seperti `` `get-random-u64` `` dipilih lalu di-`call`, tanpa
++       daftar argumen kosong — tetapi metode dengan parameter harus diterapkan:
++       _xenophile: greet is a method of Play and must be called with arguments_. Nama yang tidak
++       dikenal menghasilkan _xenophile: the foreign type Play has no member nonexistent_.
++   entry #applyDynamic   `foreign.method(args…)`: menerapkan metode yang dideklarasikan pada argumen bertipe asing
++       Makro transparent inline, dijangkau melalui `Dynamic`. Setiap argumen adalah `Foreign from
++       Origin` — navigasi dari ekosistem yang sama, atau nilai Scala yang dikonversi oleh
++       `.converter` — dan `Topic`-nya diperiksa terhadap tipe parameter yang dideklarasikan
++       melalui subsumsi. Aritasnya harus cocok (_xenophile: greet expects 1 arguments, not 2_),
++       argumen harus ditulis langsung alih-alih disebar dari sebuah urutan, dan hasilnya bertipe
++       sesuai hasil yang dideklarasikan metode itu. Memilih field seolah-olah ia metode
++       menghasilkan _xenophile: scene is not a method of Play_.
++   entry #apply   `foreign(index)`: elemen dari nilai asing bertipe array
++       `apply` sungguhan, yang didahulukan atas `Dynamic`, sehingga `tags(0)` di-resolve di sini.
++       Topik receiver harus salah satu konstruktor array — `sequence` dan `FrozenArray` WebIDL,
++       `Array` dan `ReadonlyArray` TypeScript, `list` WIT — yang diterapkan pada satu tipe elemen,
++       dan hasilnya adalah `Foreign` bertipe elemen itu. Indeksnya berupa `Int` atau `Ordinal`,
++       sehingga `tags(Prim)` adalah yang pertama. Receiver lain menghasilkan _xenophile: this
++       foreign type is not an indexable array type_. Sebuah array juga memiliki `length`, bila
++       `Dialect#length`-nya menyatakan apa tipenya, dan tidak memiliki anggota lain: memilih salah
++       satunya menghasilkan _a foreign sequence has a length, and is indexed, but has no member …_.
 
-@ 0 25 0 15a751555e9b7f9f1191323fd9d4d885
-+       `Interoperable`, `Constructible`, `Materializer`, dan `call`. Netral platform: dikompilasi untuk JVM,
-+       Scala.js, dan Scala Native, dan tidak bergantung pada ekosistem maupun backend apa pun
-+       (keduanya dicapai secara reflektif pada waktu kompilasi, melalui nama-nama yang dicatat
-+       sebuah `Ecosystem`).
-+     - `xenophile.cffi` — front end C: ekosistem `Native` dengan penanda `Interoperable`-nya,
-+       parser dan dialek `CHeader`, serta `Address`, pointer mentah yang opaque. Netral
-+       platform.
-+     - `xenophile.native` — backend JVM untuk C: `PanamaInvoke`, serta `ForeignLibrary`
-+       (pemuatan pustaka dan resolusi simbol) dan `ForeignBuffer` (memori asing yang dikelola
-+       secara manual) yang didukung Panama.
-+     - `xenophile.scalanative` — `Native.Invoke`, backend Scala Native untuk C, dengan kembaran
-+       Scala Native dari `ForeignLibrary` dan `ForeignBuffer` yang menyajikan permukaan yang sama
-+       di atas `dlopen`/`dlsym` dan `malloc`. Sebuah build bergantung pada `xenophile.native`
-+       *atau* `xenophile.scalanative`, tidak pernah keduanya; ekosistem C menamai keduanya dan
-+       `call` memakai yang mana pun yang ditemukannya.
-+     - `xenophile.wit` dan `xenophile.wasm` — ekosistem `Wit` dan `Wit.Dialect`, serta backend
-+       Wasm: `Wasm.Invoke`, bentuk marshalling `Wasm` dengan codec-codecnya, dan `Wasm.Handle`,
-+       `Wasm.Case`, `Wasm.Variant`, dan `Wasm.Error` untuk resource, variant, dan result WIT.
-+     - `xenophile.typescript`, `xenophile.webidl`, dan `xenophile.js` — ekosistem `Typescript`
-+       dan `WebIdl` dengan dialek-dialeknya, serta `Js.Invoke` dengan bentuk `Js`, backend
-+       Scala.js yang dipakai bersama oleh keduanya.
-+     - `xenophile.kotlin` — ekosistem `Kotlin`, yang `Kotlin.Dialect`-nya membaca deklarasi dari
-+       classfile di classpath kompilasi alih-alih dari berkas, `Kotlin.Invoke`, dan `Facade` yang
-+       membungkus nilai Kotlin atau Java yang hidup sehingga `make[kotlin.text.Regex](t"[0-9]+")`
-+       dinavigasi dengan pemanggilan JVM langsung yang bertipe statis: `companion`, `singleton`,
-+       dan `enumEntry` menjangkau jenis-jenis deklarasi Kotlin lainnya.
-
-@ 0 27 0 0fd8b152707bd8f910830b991eacad16
-+       menyematkannya sehingga konversi argumen dapat me-resolve ekosistemnya.
-+   entry .make   membungkus sebuah `Expression` sebagai `Foreign`, tanpa penghalusan
-+       `Foreign.make(expression)` adalah konstruktor polos yang di-splice oleh makro; tipe hasilnya
-+       adalah `Foreign` tanpa penghalusan, sehingga konstruktor ini ditujukan bagi kode yang
-+       membangun ekspresi sendiri alih-alih bernavigasi.
-+   entry .completions   anggota-anggota tipe asing sebuah receiver, untuk mesin pelengkapan
-+       Dipanggil secara reflektif melalui `prophesy.Completable`: diberi `TypeRepr` receiver dan
-+       prefiks yang telah diketik sejauh ini, metode ini membaca `Topic`, `Origin` dan `Locus`
-+       dari penghalusan, mengurai definisi di locus itu, dan mendaftar setiap anggota sebagai term
-+       atau metode dengan signature-nya (`(string): Play`) ditampilkan secara simbolis. Receiver
-+       dengan topik majemuk, atau yang akarnya tidak mencatat `Locus`, tidak menawarkan apa pun.
-+   entry .converter   nilai Scala dengan instans `Interoperable` dikonversi menjadi literal `Foreign`
-+       `Conversion[value, Foreign of Topic from Ecosystem]` yang memungkinkan `t"hello"` diberikan
-+       di tempat yang mengharapkan `Foreign from Typescript` bertopik `string`, atau sebuah
-+       `Wasm.Handle of "tcp-socket"` diikat sebagai `Foreign of "tcp-socket" from Wit` lalu
-+       dinavigasi. Nilai itu dibawa apa adanya di dalam `Foreign.Expression.Literal`, dan tipe
-+       asingnya adalah `Topic` milik instans. Penyematan ekosistem ke `Origin` receiver di
-+       `#applyDynamic` itulah yang memungkinkan konversi ini menginferensi parameter tipenya,
-+       sehingga literal `String` `"…"` polos tidak dapat dikonversi di tempat `Text` dapat: instans
-+       C dan WIT ditujukan untuk `Text`.
-+   entry .Expression   AST yang dibangun navigasi: referensi, pemilihan, aplikasi, indeks, literal
-+       Sebuah `enum` dengan tujuh case. `Reference(name)` adalah akar, tipe atau nilai asing yang
-+       dinamai. `Select(target, member, owner)` adalah pemilihan anggota, yang mencatat tipe asing
-+       `owner` tempat anggota itu dipilih, yang dipakai oleh backend yang memerlukan tata letak
-+       tipe tersebut (evaluator C) dan diabaikan oleh backend yang mendeskripsikan dirinya sendiri.
-+       `Apply(target, arguments)` adalah aplikasi fungsi; `Index(target, index)` akses berindeks
-+       ke dalam nilai bertipe array; dan `Literal(value)` operand Scala yang dibawa apa adanya,
-+       sebagaimana dibuat oleh `.converter`.
-
-@ 1 3 0 0dce5867e9f6374905d02e06a2c8d297
-+       `Construct(name, arguments)` adalah nilai baru dari tipe asing yang dinamai, dan
-+       `Record(names, values)` sebuah dictionary berisi nilai-nilai bernama. Apa yang dilakukan
-+       terhadap nilai yang mungkin tidak ada adalah sebuah `Select` yang owner-nya adalah `Optional`.
-
-@ 0 7 0 1ef7b40b83554cbb024d41a06c9ee1b8
-+       Daftar argumen case `Apply` adalah `List` dari pustaka standar, bukan milik Soundness.
-+   entry .perform   melakukan sebuah navigasi demi efeknya, di tempat ia ditulis
-+       Bersama `hold` dan `recall`, ditulis oleh kompiler skrip yang dikutip untuk navigasi
-+       yang berupa pernyataan atau diikat ke sebuah nama; bukan untuk digunakan secara langsung.
-+   entry .hold   melakukan sebuah navigasi sekali, sebagai nilai asing yang memegang apa yang dihasilkannya
-+   entry .recall   nilai asing yang dipegang, dengan tipe asing navigasi yang membuatnya
-+   entry .Type   tipe asing sebagaimana dilaporkan dialek: bernama, union, atau aplikasi generik
-
-@ 1 25 0 061d5755681e20b21daa589b7d8ffc68
+@ 0 30 0 1737e9e838d8d14a13f71ff868bc254d
 +   entry #updateDynamic   `foreign.member = value`: menugaskan ke sebuah atribut nilai asing
 +       Tidak seperti navigasi, yang dilakukan ketika dipanggil, penugasan dilakukan seketika.
 +       Anggota itu harus berupa atribut yang tidak dijadikan read-only oleh definisi, dan nilainya
@@ -96,13 +52,18 @@ jiku 2 language
 +   entry #present   apakah nilai yang mungkin tidak ada itu ada, sebagai boolean asing
 +   entry #absent   apakah nilai yang mungkin tidak ada itu tidak ada, sebagai boolean asing
 +   entry #or   nilai yang mungkin tidak ada, atau nilai lain sebagai gantinya
-+       Nilai yang tipenya dijadikan nullable oleh definisi memiliki topik `Optional[…]` dari
-+       tipenya ketika ada, dan tidak memiliki anggota tipe itu sampai `or`, `let`, atau `lay`
-+       menyatakan apa yang dilakukan ketika nilai itu tidak ada. Receiver yang tidak pernah tidak ada merupakan galat kompilasi.
++       Nilai yang tipenya dijadikan nullable oleh definisi memiliki topik `Optional[…]` dari tipenya
++       ketika ada, dan tidak memiliki anggota tipe itu sampai `or`, `let`, atau `lay` menyatakan apa
++       yang dilakukan ketika nilai itu tidak ada. Receiver yang tidak pernah tidak ada merupakan galat
++       kompilasi. Begitu pula promise yang ditunggu dalam argumennya, _a promise which is waited for in
++       what `or` gives in place of an absent value is waited for whether or not the value is absent_:
++       berikan promise itu sendiri, atau baca nilainya dengan `call` dan pilih dalam sebuah kondisional.
 +   entry #let   apa yang dibuat sebuah fungsi dari nilai yang mungkin tidak ada, ketika nilai itu ada
 +       Parameter fungsi itu ditulis beserta tipenya, yaitu tipe asing nilai tersebut ketika
 +       nilai itu ada. Hasilnya sendiri mungkin tidak ada.
 +   entry #lay   apa yang dibuat sebuah fungsi dari nilai yang mungkin tidak ada, atau nilai lain ketika nilai itu tidak ada
++       Promise tidak boleh ditunggu dalam argumen pertama,
++       sebagaimana tidak boleh dalam argumen `#or`.
 +   entry #await   nilai penyelesaian sebuah promise asing, dipegang sebagai nilai asing
 +       Hanya boleh ditulis di tempat platform dapat menunggu, yang dalam JavaScript adalah blok
 +       `promise`, dan bukan fungsi di dalam blok itu.
@@ -111,135 +72,28 @@ jiku 2 language
 +       promise atas nilai penyelesaian promise tersebut.
 +   entry #recover   promise atas nilai penyelesaian sebuah promise, atau atas apa yang dibuat sebuah fungsi dari kegagalannya
 
-@ 0 5 0 0def344662cdc1e700caf1bf57f06f6f
-+       Satu `Interface` per ekosistem yang di-summon, sehingga dua berkas definisi untuk tata
-+       bahasa yang sama memerlukan dua ekosistem: `trait Dom extends Ecosystem { type Grammar =
-+       WebIdl.Dialect.type }` kedua memungkinkan IDL DOM sungguhan dan sampel sintetis hidup
-+       berdampingan. Ekosistem yang me-resolve dirinya sendiri seperti `Kotlin`, yang dialeknya
-+       membaca classfile, sama sekali tidak memerlukan `Interface`.
+@ 0 2 0 0146ea08af3f1f490764c4a9db8280b0
++       Bila fungsi itu sendiri menghasilkan promise, hasilnya adalah promise
++       atas nilai penyelesaian promise tersebut, seperti pada `#map`.
 
-% 0 1 0 15a1693e260efee1057e5ad631f4aa27
-
-@ 0 6 0 162b43d5262577c91f75270b12aed3d5
-+       Sebuah `Dialect` mengubah sumber definisi menjadi `Map` dari nama tipe asing ke
-+       anggota-anggotanya, masing-masing sebuah `Prototype`. Makro navigasi memanggil `#parse` pada
-+       teks berkas `Interface`, atau, untuk dialek yang me-resolve dirinya sendiri, `#resolve` per
-+       nama tipe. Dialek yang disediakan adalah `CHeader.Dialect` (header C), `Wit.Dialect`,
-+       `Typescript.Dialect`, `WebIdl.Dialect` dan `Kotlin.Dialect`; masing-masing adalah objek, karena
-+       sebuah `Ecosystem` menamainya melalui tipe singleton.
-
-@ 0 8 0 18c6ba105ff50da708e269c6021367dd
+@ 0 10 0 17a2519060d5a27a02e32c1f01de643d
 +   entry #parse   definisi dalam sebuah sumber, sebagai map dari nama tipe ke prototipe anggota
++   entry #length   tipe asing untuk pembacaan `length` sebuah array, atau `Unset` jika array-nya tidak memilikinya untuk dibaca
++       `"u32"` di WebIDL dan `"number"` di TypeScript; `Unset` kecuali sebuah dialek menimpanya.
 +   entry #resolves   apakah dialek ini menjawab `resolve` per tipe, alih-alih mengurai sebuah berkas
-+       `false` secara bawaan. Dialek yang definisinya berada dalam artefak terkompilasi di
-+       classpath — `Kotlin.Dialect`, yang membaca `@Metadata` dari classfile — mengembalikan `true`,
-+       tidak memerlukan `Interface` (tidak ada `Locus`), dan tidak mencatat `Locus` pada tipe-tipe
-+       yang dihasilkannya.
++       `false` secara bawaan. Dialek yang definisinya berada dalam artefak terkompilasi di classpath —
++       `Kotlin.Dialect`, yang membaca `@Metadata` dari classfile — mengembalikan `true`, tidak memerlukan
++       `Interface` (tidak ada `Locus`), dan tidak mencatat `Locus` pada tipe-tipe yang dihasilkannya.
 +   entry #resolve   anggota-anggota satu tipe bernama, untuk dialek yang me-resolve dirinya sendiri; `Unset` jika tidak dikenal
-+       `Unset` secara bawaan, dan untuk dialek yang me-resolve dirinya sendiri bila tipe itu tidak
-+       ada di classpath kompilasi: _xenophile: the foreign type Play is not defined on the compile
-+       classpath_.
++       `Unset` secara bawaan, dan untuk dialek yang me-resolve dirinya sendiri bila tipe itu tidak ada di
++       classpath kompilasi: _xenophile: the foreign type Play is not defined on the compile classpath_.
 
-@ 0 11 0 1f8547490ea5d16119740667cab15c4d
-+   entry #parameters   tipe-tipe parameter, secara berurutan, atau `Unset` untuk field
-+   entry #result   tipe asing yang dihasilkan anggota itu
-+   entry #module   modul tempat anggota itu dialamatkan, jika ekosistemnya memerlukannya
-+       `Unset` untuk tata bahasa tanpa kualifikasi modul. Untuk WIT, ini adalah id antarmuka yang
-+       sepenuhnya berkualifikasi, yang diteruskan `Wasm.Invoke` ke impor Component Model, dan
-+       anggota WIT tanpanya menghasilkan _xenophile: api.f is not addressable as a WIT import (it
-+       has no module id)_.
-+   entry #resource   tipe asing yang memiliki status (sebuah `resource` WIT) yang memiliki anggota ini sebagai metode, jika ada
-+       Bila diisi, `Wasm.Invoke` mengimpor anggota itu sebagai `[method]resource.name` dan
-+       meneruskan `Wasm.Handle` milik receiver sebagai parameter pertamanya.
-+   entry #static   apakah anggota resource tidak menerima receiver: fungsi `static` atau `constructor` WIT
-+       `constructor` diimpor sebagai `[constructor]resource`, fungsi statis lainnya sebagai
+@ 0 3 0 0e6c3d81a3e288ba1376166c168727e6
++     Argumen tipenya adalah apa yang dihasilkan pemanggilan itu, dan tidak dapat diinferensi. `call()`
++     yang ditulis tanpanya merupakan galat kompilasi _the type of what `call` yields is not known here_:
++     tulis `call[Text]()`, atau `call[Unit]()` untuk pemanggilan yang dilakukan demi efeknya saja.
 
-@ 1 3 0 05c2b3ba09346b4514aad7cce639345c
-+   entry #writable   apakah sebuah field dapat ditugasi: atribut WebIDL yang tidak `readonly`
-+   entry #optional   berapa banyak parameter terakhir yang boleh ditinggalkan
-+   entry #alternatives   signature-signature lain dari anggota yang di-overload
-
-@ 2 1 0 19b51f0801d036160b6aeb4afb23fd3f
-+ entry .Constructible   mencatat bahwa sebuah nilai asing dibuat dari nilai Scala, oleh konstruktor tipenya
-
-% 3 1 0 154431217f9b479f0bdf47ff39032156
-
-@ 4 5 0 0d1799e9ea9dcd151fda34d7beab2481
-+       `Cue is Constructible in Browser of "Event" by Text` menyatakan bahwa sebuah `Cue` diberikan
-+       kepada peramban sebagai `Event` baru, yang dikonstruksi dari sebuah `Text`. Di tempat
-+       parameter menginginkan tipe asing itu, nilai tersebut diberikan sebagai konstruksinya, yang
-+       diperiksa terhadap konstruktor yang dideklarasikan definisi. Di tempat parameter justru
-+       menginginkan tipe operand-nya, nilai tersebut diberikan sebagai operand-nya.
-
-% 10 1 0 09c6a36f6e49a9480f1c2de9819f32a9
-
-% 11 1 0 0d01a27e0848a6480c580d137933c025
-
-% 13 1 0 1ae075579f91d699181feb34c76f53c4
-
-% 15 1 0 106beb1efd53ee19150265434fe586d6
-
-% 17 1 0 1ce9d60063e3646e0a2647332f2af594
-
-% 18 1 0 0bf78f7e092b2f5d114981ab20fa8c9a
-
-% 19 1 0 0c5e975e72fe58d31a910ad55ede0ae0
-
-@ 21 2 0 1e2a7026dcfdba0807197c1884810385
-+       Nilai yang memiliki instans `Interoperable` yang cocok dengan parameter diberikan secara
-+       langsung, dan hanya dikonstruksi bila instans itu tidak cocok.
-
-% 23 1 0 1abd9d35107e6e1411fa07237e518910
-
-@ 24 3 0 0691a75f85cc003e1b007dfc4607ca5f
-+   entry .apply   `Constructible(_.name)`: instans dari fungsi yang memberikan operand sebuah nilai
-+   entry #Self   tipe Scala yang menjadi pokok instans ini
-+   entry #operand   asal konstruksi nilai asing itu
-
-@ 0 8 0 1a285794f5e1b56f1818332727d9bb33
-+       Langkah terminal dari `call`. Langkah-langkah sebelumnya — memilah navigasi menjadi tipe
-+       asing, anggota, dan pohon-pohon operand, serta memeriksa pemanggilan terhadap definisi
-+       ekosistem — dipakai bersama; sebuah `Materializer` menerima navigasi sebagai
-+       `Term of Foreign` beserta tipe hasil yang diminta, lalu menghasilkan pemanggilan. Ada satu
-+       per backend: `PanamaInvoke` (downcall Panama JVM), `NativeInvoke` (pemanggilan
-+       `dlsym`/`CFuncPtr` Scala Native), `Wasm.Invoke` (impor Component Model), `Js.Invoke`
-+       (pemanggilan dinamis Scala.js) dan `Kotlin.Invoke` (pemanggilan JVM langsung). Sebuah
-+       `Ecosystem` menamai materializer yang melayaninya dalam `Emission`-nya, dan `call` memuat
-+       mana pun yang diletakkan build di classpath.
-
-@ 1 18 0 0e5d4866147b19931159bc4dc418bdf2
-+   entry .update   makro di balik `Foreign#updateDynamic`
-+   entry .narrowed   makro di balik `Foreign#narrow`
-+   entry .presence   makro di balik `Foreign#present` dan `Foreign#absent`
-+   entry .otherwise   makro di balik `Foreign#or`
-+   entry .bound   makro di balik `Foreign#let`
-+   entry .laid   makro di balik `Foreign#lay`
-+   entry .await   makro di balik `Foreign#await`
-+   entry .chained   makro di balik `Foreign#map` dan `Foreign#recover`
-+   entry .held   makro di balik `Foreign.hold`
-+   entry .recalled   makro di balik `Foreign.recall`
-+   entry .constructed   makro di balik nilai asing baru, seperti `Browser.Event(…)`
-+   entry .statics   makro di balik objek dari nama sebuah tipe asing, seperti `Browser.URL`
-+   entry .async   makro di balik blok `promise`
-+   entry .ancestors   tipe-tipe yang diwarisi setiap tipe asing, menurut nama
-+   entry .callbacks   signature setiap tipe callback yang dideklarasikan definisi
-+   entry .constructors   konstruktor setiap tipe asing yang mendeklarasikannya
-+   entry .records   anggota-anggota wajib setiap tipe dictionary
-+   entry .exposure   cakupan-cakupan global tempat setiap tipe asing diekspos
-
-@ 0 7 0 14b7615d133cb776056fe055411e2248
-+       `Js` membungkus nilai yang di-marshal ke tipe pembawa yang dipakainya untuk melintasi
-+       pemanggilan JavaScript — `String` untuk `Text`, `Boolean`, atau `Byte`/`Short`/`Int` untuk
-+       integer berukuran, yang semuanya direpresentasikan Scala.js sebagai nilai JavaScript.
-+       Bentuk tunggal memungkinkan `Js.Invoke` men-summon codec untuk tipe Scala apa pun tanpa
-+       mengetahui pembawa JavaScript-nya lebih dulu: objek pendampingnya menyimpan given
-+       `Encodable in Js` dan `Decodable in Js` yang anggota tipe `Carrier`-nya menamai pembawa
-+       itu, dan nilai tanpa codec tidak dapat melintas, yang dilaporkan saat kode dikompilasi:
-+       _xenophile: no way to read a T from a JavaScript boundary_.
-
-% 0 1 0 09e19bb3c969e0211807316ae5b8c6c3
-
-@ 0 31 0 12c3a4959d70f0431e711df9a6b19b79
+@ 0 35 0 0ba9f7a397a19ebd0279d40a66aebc89
 +   entry .apply   membungkus nilai pembawa sebagai `Js`
 +   entry .as   nilai yang dibungkus pada tipe pembawanya: `js.as[String]`
 +       Ekstensi pada `Js`; cast yang tidak diperiksa, sehingga pembawanya harus yang dinamai oleh codec.
@@ -268,242 +122,13 @@ jiku 2 language
 +   entry .foreignDecodable   `Foreign` yang dibaca sebagai nilai JavaScript itu sendiri
 +   entry .optionalEncodable   `Optional` melintas sebagai nilainya, atau sebagai `null` bila ia `Unset`
 +   entry .optionalDecodable   `Optional` yang dibaca dari nilai yang mungkin `null` atau `undefined`
++   entry .listDecodable   `List` yang dibaca dari array JavaScript, elemen demi elemen
++       Untuk tipe elemen apa pun yang sendirinya `Decodable in Js`, sehingga array asing
++       dapat menjadi argumen tipe `call`: `window.navigator.languages.call[List[Text]]()`.
++   entry .sequenceDecodable   `Sequence` yang dibaca dari array JavaScript, elemen demi elemen
 +   entry .urlEncodable   sebuah alamat melintas sebagai teksnya
 +   entry .urlDecodable   sebuah alamat yang dibaca dari teks sebuah nilai JavaScript, seperti `URL`
 +   entry #value   nilai pembawa yang dibungkus, tanpa tipe
-
-@ 0 8 0 0bc0f31d9b748d8815107ddc22a8dadf
-+   entry .Invoke   backend JavaScript: pemanggilan WebIDL atau TypeScript hasil navigasi menjadi pemanggilan dinamis Scala.js
-+     detail
-+         `Materializer` untuk ekosistem-ekosistem JavaScript, di `xenophile.js`. Navigasi yang
-+         diterapkan sepenuhnya `Foreign["Math", WebIdl].random()` dengan `call[…]()` menjadi
-+         `js.Dynamic.global.Math.random()`: owner yang tercatat pada `Select` navigasi itu adalah
-+         properti global yang dibaca, dan anggota itu diterapkan padanya. Hasilnya didekode melalui
-+         codec `Decodable in Js` milik tipe yang diminta, yang membaca nilai `js.Dynamic` pada tipe
-+         `Carrier`-nya.
-
-@ 0 4 0 0c329c4f1ba0c2961faf3494856f60fe
-+         Titik-titik masuk `js.Dynamic` dicari di classpath hilir melalui nama, sehingga modul ini
-+         tidak memerlukan dependensi pada pustaka Scala.js dan makronya berjalan di JVM; pemanggilan
-+         itu diturunkan oleh Scala.js saat penautan, sehingga `call` pada navigasi JavaScript hanya
-+         termaterialisasi dalam kompilasi `.js`.
-
-@ 0 6 0 18ee6f76d75ccbbf0b8641132f333836
-+         Backend ini mematerialisasi pemanggilan tanpa argumen, `receiver.method()`; me-marshal
-+         argumen melalui `Encodable in Js` belum disediakan. Bukan untuk dipakai langsung: `call`
-+         mencapainya melalui nama.
-+     refer xenophile.Js
-+     refer xenophile.call
-+     entry .materialize   memancarkan pemanggilan `js.Dynamic` untuk metode JavaScript yang dinavigasi
-
-@ 0 8 0 0b5d4c443db9425814a549416cf0624b
-+       `Wasm` membungkus nilai yang di-marshal ke tipe pembawa yang dipakainya untuk melintasi
-+       fungsi WIT: `String` untuk `Text`, `Long` untuk `U64`, `Array[Byte]` untuk `Data`, dan
-+       seterusnya. Bentuk tunggal memungkinkan `Wasm.Invoke` men-summon codec untuk tipe Scala apa
-+       pun tanpa mengetahui pembawanya lebih dulu: objek pendampingnya menyimpan given
-+       `Encodable in Wasm` dan `Decodable in Wasm` yang anggota tipe `Carrier`-nya menamai tipe
-+       yang diterima kompiler scala-wasm dalam signature WIT, dan nilai tanpa codec tidak dapat
-+       melintas, yang dilaporkan saat kode dikompilasi: _xenophile: no way to pass a T across a
-+       WIT boundary_, atau _no way to read a T from a WIT boundary_.
-
-@ 0 9 0 0d6f33b02e8321771b619f6b36773896
-+       Codec-codec daun mencakup `Text`, `Boolean`, `Char`, `Data` dan delapan integer
-+       `hypotenuse` `S8`…`S64` dan `U8`…`U64`. Bentuk-bentuk WIT yang terstruktur diturunkan dari
-+       codec-codec itu oleh `Wasm.Invoke`, dipandu oleh deklarasi WIT: `tuple<…>` atau record
-+       sebagai tuple Scala, `list<T>` sebagai `List`, `option<T>` sebagai `Optional`,
-+       `result<ok, err>` dibuka dengan `err`-nya dimunculkan sebagai `.Error`, dan `resource`
-+       sebagai `.Handle`. Objek pendampingnya juga memegang nilai-nilai sisi Scala untuk tipe-tipe
-+       WIT yang memiliki status dan tipe sum: `.Handle` untuk resource, `.Case` untuk case varian
-+       atau enum tanpa payload, dan `.Variant` untuk case yang membawa payload, masing-masing
-+       `Interoperable in Wit` dengan tipe WIT sebagai topiknya sehingga dapat diberikan sebagai
-+       argumen dan, untuk handle, dapat dinavigasi.
-
-% 0 1 0 0b62c5d0f12f3f69198025b9fbb0464d
-
-@ 0 7 0 0db64fc70180e9ad0e2d9b7fefeabdd8
-+         _the WIT import returned the error `name`_, dengan nama berupa nama lower-kebab-case dari
-+         case yang gagal (`not-permitted`, `dns-timeout`), sebagaimana akan dieja oleh
-+         `Wasm.Case`. Dilempar — bukan dimunculkan melalui taktik, karena berasal dari kode hasil
-+         generasi — oleh decoder yang dihasilkan `Wasm.Invoke` untuk hasil `result<ok, err>` ketika
-+         impor mengembalikan cabang `err`. Nilai galatnya (misalnya sebuah case dari `error-code`
-+         milik `wasi:filesystem`) dipegang tanpa tipe dalam `#value`; `#name` memulihkan case mana
-+         itu, sehingga backend WASI menerjemahkan kegagalan ke dalam kosakatanya sendiri:
-
-@ 0 4 0 1020f6e0d717bfe301649784763cd659
-+         Sebuah resource dimiliki: `handle.dispose()` — ekstensi inline yang diekspor payung
-+         `soundness` dari `xenophile.wasm`, didukung oleh `Wasm.Invoke.dispose` — menghasilkan impor
-+         `[resource-drop]` milik resource itu. Setiap handle yang diperoleh program sebaiknya
-+         dibuang setelah selesai dipakai, biasanya dalam `finally`.
-
-% 0 1 0 0e45f2f42ebfec11049a7a2fcda93849
-
-@ 0 10 0 070ae30c7c0dd30c0e49929ee6512cd2
-+   entry .Invoke   backend Wasm: pemanggilan WIT hasil navigasi menjadi impor Component Model
-+     detail
-+         `Materializer` untuk ekosistem `Wit`, di `xenophile.wasm`. Navigasi yang diterapkan
-+         sepenuhnya — `Foreign["random", Wit]` yang memilih `get-random-u64` — dengan `call[U64]()`
-+         menjadi `witImportCall` atas id modul fungsi itu (`wasi:random/random@0.2.0`, `module`
-+         milik prototipe) dan nama Component Model-nya — `name`, `[method]resource.name`,
-+         `[static]resource.name` atau `[constructor]resource` — yang diturunkan kompiler scala-wasm
-+         menjadi sebuah impor. Signature impor dideskripsikan secara struktural dari deklarasi
-+         `.wit`, sehingga bentuk bersarang seperti `list<tuple<string, string>>` mempertahankan
-+         tipe-tipenya yang persis.
-
-@ 0 8 0 16d174fbabdc307c17559c9cfb6434c2
-+         Tipe hasil yang diminta memandu dekode, secara rekursif menurut hasil WIT: `result<…>`
-+         diperiksa dan `err`-nya dilempar sebagai `Wasm.Error`; `option<T>` menjadi `Optional`;
-+         resource yang diminta sebagai `Wasm.Handle of "name"` dibungkus; `tuple<…>` atau record yang
-+         diminta sebagai tuple Scala didekode elemen demi elemen; `list<T>` yang diminta sebagai
-+         `List[T]` juga demikian; varian yang diminta sebagai `Wasm.Case of "name"` memberikan nama
-+         case-nya; fungsi `unit` yang diminta sebagai `Unit` tidak mendekode apa pun; dan daun
-+         memakai `Decodable in Wasm` milik tipenya. Meminta `Unit` dari apa pun selain fungsi
-+         `result` atau void menghasilkan _xenophile: `call[Unit]` requires a WIT `result<…>` or void
-+         function_.
-
-@ 0 6 0 1a6da1b3c5b3a14c14a72037add4aee9
-+         Setiap argumen melintas melalui codec `Encodable in Wasm`-nya: `Optional[T]` (atau `Unset`
-+         polos) terhadap `option<T>` sebagai `java.util.Optional`; `Wasm.Handle` sebagai handle
-+         mentahnya; `Wasm.Case` sebagai objek case facade yang dipilih menurut nama; `Wasm.Variant`
-+         sebagai case facade bernama yang dibangun di sekitar payload-nya; tuple Scala terhadap
-+         `tuple<…>` atau record elemen demi elemen; nilai polos terhadap `option<T>` sebagai opsional
-+         yang ada, dan terhadap `result<…>` sebagai `Ok`-nya.
-
-@ 0 11 0 139acf4b6b4772d21a67de514bdd7373
-+         Setiap simbol scala-wasm dicari di classpath hilir melalui nama, sehingga modul ini dapat
-+         dikompilasi di JVM, tempat makro berjalan, dan pemanggilan itu hanya termaterialisasi di
-+         lokasi pemanggilan yang ditautkan ke Wasm. Tidak untuk dipakai langsung: `call`
-+         menjangkaunya melalui nama.
-+     refer xenophile.Wasm
-+     refer xenophile.call
-+     entry .materialize   menghasilkan pemanggilan impor Component Model untuk fungsi WIT hasil navigasi
-+     entry .dispose   makro di balik `handle.dispose()`: menghasilkan impor `[resource-drop]` milik sebuah resource
-+         Membaca tipe resource dari `Topic` milik `Wasm.Handle`, menemukan modulnya dalam definisi
-+         WIT yang dinamai oleh `Interface in Wit` dalam cakupan, dan menghasilkan
-+         `[resource-drop]name` dengan handle itu sebagai satu-satunya parameter. Ekstensi `dispose()`
-+         pada `Wasm.Handle` yang memanggilnya dideklarasikan di paket `soundness`, sehingga tersedia
-+         setelah `import soundness.*`.
-
-@ 0 8 0 19481e039326ca0a160ba94413451c3b
-+       `Facade over T` membungkus nilai JVM bertipe Scala `T` — termasuk argumen tipenya, sehingga
-+       `Facade over kotlin.Pair[Text, Text]` tahu bahwa kedua komponennya adalah `Text` — dan
-+       memungkinkan anggota-anggotanya dijangkau seolah-olah deklarasi Kotlin itu milik Scala.
-+       Setiap akses anggota di-resolve saat kode dikompilasi terhadap `@Metadata` yang ditulis
-+       kompiler Kotlin ke dalam classfile (melalui `Kotlin.Dialect`), dan langsung
-+       termaterialisasi sebagai pemanggilan JVM langsung yang bertipe statis: tanpa refleksi, tanpa
-+       objek pembungkus, dan nilai itu sendiri dikirim apa adanya. Inilah bedanya dengan nilai
-+       `Foreign`, yang merupakan ekspresi tertunda untuk dieksekusi runtime lain; facade bersifat
-+       eager, karena dunia Kotlin adalah JVM yang sama.
-
-% 1 1 0 06530794eac9fda9104be10c01cd530c
-
-@ 0 8 0 014c6e759cf65a79180f34ef80881f03
-+       `Kotlin` adalah `Ecosystem` yang definisinya bukan berkas teks melainkan anotasi
-+       `@Metadata` yang ditulis kompiler Kotlin ke setiap classfile. `#Grammar`-nya adalah
-+       `Kotlin.Dialect`, yang me-resolve tipe menurut nama dari classpath kompilasi sesuai
-+       kebutuhan, sehingga tidak diperlukan `Interface`: nilai `Foreign` menamai kelas Kotlin
-+       secara langsung, `Foreign["kotlin.internal.ProgressionUtilKt", Kotlin]`, dan `invoke`
-+       mematerialisasi navigasi melalui `Kotlin.Invoke` sebagai pemanggilan JVM langsung. `Facade`
-+       yang eager adalah jalan masuk yang lebih lazim ke kode Kotlin; jalur `Foreign` ada agar
-+       dunia Kotlin dapat dialamatkan seperti setiap ekosistem lainnya.
-
-% 0 2 0 1a711c6d4860937f1320986359029c10
-
-@ 0 17 0 1bb29ef54ab93b58170d957d26fed747
-+         Kotlin membawa nilai argumen bawaan dalam metode bridge sintetis `name$default`, yang
-+         ditandai ACC_SYNTHETIC sehingga tidak terlihat oleh tabel simbol kompiler: tidak ada
-+         pemanggilan langsung ke metode itu yang dapat dihasilkan. Karena itu, pemanggilan yang
-+         menghilangkan parameter berbawaan me-resolve bridge itu sekali per bentuk pemanggilan
-+         menjadi `java.lang.invoke.MethodHandle` yang di-cache dan memanggilnya melaluinya —
-+         pertukaran waktu penautan yang sama yang dilakukan backend Panama untuk `dlsym`.
-+         `Runtime` juga memegang dukungan yang diperlukan lambda yang diproksikan ke antarmuka
-+         fungsional Java. Tidak satu pun darinya dipanggil oleh kode pengguna; makro facade yang
-+         menghasilkan pemanggilannya.
-+     entry .dispatch   membuka facade yang dikembalikan dari lambda yang disesuaikan, sehingga Kotlin atau Java menerima nilai mentahnya
-+     entry .forwarder   handler invokasi di balik proksi antarmuka fungsional
-+         Menjawab `equals`, `hashCode` dan `toString` secara lokal dan meneruskan satu-satunya
-+         metode abstrak ke lambda.
-+     entry .invokeDefault   memanggil bridge `name$default` pada sebuah kelas melalui `MethodHandle` yang di-cache
-+         Menerima kelas pemilik, nama bridge, dan array argumen lengkap (receiver, setiap
-+         parameter yang dideklarasikan dengan yang tidak ada diisi nol, bitmask posisi-posisi yang
-+         tidak ada, dan penanda null). Melempar `IllegalStateException` jika kelas itu tidak
-+         memiliki bridge tersebut.
-+   entry #Grammar   `Kotlin.Dialect`, tata bahasa yang me-resolve dirinya sendiri atas metadata classfile
-+   entry #Emission   nama materializer, `xenophile.Kotlin.Invoke`
-
-@ 0 13 0 1b7b8993b270629f1c755fa65a3963e1
-+   entry .Dialect   tata bahasa Kotlin: anggota-anggota sebuah tipe, dibaca sesuai permintaan dari `@Metadata` di classpath kompilasi
-+     detail
-+         `Kotlin.Dialect` adalah `Dialect` yang memberi ekosistem `Kotlin` definisi-definisinya.
-+         Dialek ini me-resolve sendiri (`#resolves` bernilai true): alih-alih mengurai sumber daya
-+         teks, `#resolve` memuat kelas yang dinamai melalui classloader makro — tanpa menjalankan
-+         inisialisasi statisnya — membaca anotasi `kotlin.Metadata`-nya dengan kotlin-metadata-jvm,
-+         dan mengembalikan anggota-anggotanya sebagai `Prototype` yang netral ekosistem: fungsi,
-+         properti `val` dan `var` (melalui getter-nya, atau sebagai field polos untuk `const` dan
-+         `@JvmField`), dan konstruktor (dengan nama `<init>`). Anggota facade multi-berkas
-+         dikumpulkan dari kelas-kelas bagiannya; kelas bersarang boleh dinamai dengan titik
-+         (`Regex.Companion`), dan nama biner yang dipisahkan `$` diturunkan darinya. Fungsi
-+         suspend dihilangkan, karena bentuk JVM-nya menerima parameter continuation tersembunyi,
-+         sehingga diagnostik untuk fungsi seperti itu adalah `no member`. Hasil resolusi di-cache
-+         per nama tipe selama masa hidup sebuah kompilasi.
-
-@ 0 8 0 1e003241e8f973d1020836a02124be26
-+         Tipe dipetakan ke model asing sebagaimana Kotlin menamainya: sebuah kelas dengan nama
-+         lengkapnya (fully-qualified), aplikasi generik melalui `Applied`, `T?` yang nullable sebagai
-+         union dengan `"null"`, dan rujukan ke parameter tipe sebagai `#<id>`, yang di-resolve oleh
-+         `Facade` terhadap argumen tipe receiver. Kelas tanpa metadata Kotlin — JDK, `android.jar`,
-+         pustaka Java biasa apa pun — beralih ke model yang sama yang dibangun dengan refleksi atas
-+         metode, field, dan konstruktor publiknya, dengan tipe primitif Java dan `String` dibaca
-+         dengan nama Kotlin-nya; Java tidak mendeklarasikan nullability, sehingga setiap tipe
-+         referensi dibaca sebagai pasti (tidak nullable).
-
-@ 0 34 0 160c3ad715b744f10ebef46a41023b60
-+     refer xenophile.Kotlin
-+     refer xenophile.Facade
-+     entry .parse   selalu kosong: dialek ini tidak pernah mengurai sumber daya teks
-+         Kontrak `Dialect` mengharuskannya; definisi Kotlin hidup di dalam classfile, sehingga
-+         `parse` mengembalikan `Map` kosong dan `#resolve` yang mengerjakannya.
-+     entry .resolves   `true`: dialek ini menjawab `resolve` sesuai permintaan, per nama tipe
-+     entry .resolve   anggota-anggota sebuah kelas Kotlin atau Java berdasarkan nama lengkapnya, atau `Unset` jika tidak ada yang dapat dimuat
-+         `Kotlin.Dialect.resolve(t"kotlin.text.Regex")` adalah `Map` dari nama anggota ke
-+         `Prototype` (deklarasi pertama yang menang bila sebuah nama di-overload), atau `Unset`
-+         bila tidak ada kelas dengan nama itu di classpath kompilasi.
-+     entry .JvmMember   identitas tingkat JVM sebuah anggota: pemilik, nama, deskriptor, jenis, dan nilai bawaan
-+       detail
-+           Entri tabel samping yang menjadi sumber pemancaran materializer. Entri ini mencatat
-+           kelas yang mendeklarasikan (`#owner`, yang untuk facade multi-berkas adalah kelas
-+           bagiannya), `#jvmName` dan `#descriptor` JVM, apakah anggota itu `#static`, sebuah
-+           `#property`, dicapai langsung sebagai `#field`, `#arity`-nya, parameter mana yang
-+           mendeklarasikan `#defaults`, nama-nama parameter (`#parameters`, untuk argumen bernama),
-+           dan apakah anggota itu `#vararg`. Anggota sebuah value class membawa nama ter-mangle
-+           yang mengandung `-`, dan dari situlah facade mengenali dan menolaknya.
-+       entry #owner   nama kelas yang mendeklarasikan
-+       entry #jvmName   nama anggota di dalam classfile
-+       entry #descriptor   deskriptor JVM anggota, `(Ljava/lang/String;)Z`
-+       entry #static   apakah anggota itu statis (fungsi tingkat atas atau `@JvmStatic`)
-+       entry #property   apakah anggota itu sebuah properti, bukan fungsi
-+       entry #field   apakah properti itu dibaca langsung sebagai field (`const`, `@JvmField`)
-+       entry #arity   jumlah parameter yang dideklarasikan
-+       entry #defaults   untuk setiap parameter, apakah ia mendeklarasikan nilai bawaan
-+       entry #parameters   nama-nama parameter yang dideklarasikan, secara berurutan
-+       entry #vararg   apakah parameter terakhir adalah `vararg`
-+   entry .Invoke   materializer yang mengubah navigasi `Foreign` Kotlin menjadi pemanggilan JVM langsung
-
-@ 0 14 0 17af588344a0fa5f094b4716fd8654ed
-+         `Materializer` terminal untuk ekosistem `Kotlin`, yang dinamai oleh `Emission` milik
-+         `Kotlin`: `invoke` (atau `call[T]()`) pada navigasi `Foreign … from Kotlin` yang sudah
-+         teraplikasi penuh me-resolve pemilik, metode, dan deskriptor JVM melalui `Kotlin.Dialect`,
-+         memilih overload yang deskriptornya dipenuhi oleh tipe Scala argumen-argumennya (tipe
-+         primitif harus cocok persis, sehingga argumen `Int` memilih `(III)I` alih-alih `(JJJ)J`),
-+         dan memancarkan pemanggilan statis tanpa refleksi pada waktu eksekusi. Materializer ini
-+         mematerialisasi pemanggilan ke fungsi tingkat atas (statis); anggota instans, atau nama
-+         yang di-overload, adalah galat kompilasi — _xenophile: kotlin.text.StringsKt.trim is an
-+         instance member, which is not yet supported_ — dan `Facade` yang eager adalah jalur untuk
-+         keduanya. Kelas-kelas bagian dari facade multi-berkas bersifat package-private di
-+         kotlin-stdlib, sehingga pemanggilan yang di-resolve ke salah satunya bisa jadi tidak dapat
-+         diakses meskipun JVM dapat mencapainya melalui facade publiknya.
-+     refer xenophile.Kotlin
-+     refer xenophile.Facade
-+     entry .materialize   memancarkan pemanggilan JVM statis untuk sebuah navigasi, di-cast ke tipe hasil yang diminta
 
 @ 2 0 0 1ca46843c12329fd0e6a89556e24e1ff
 +   entry .Facade   mesin makro di balik `Facade`
@@ -519,308 +144,3 @@ jiku 2 language
 +         `discarded`, `construct`, `companion`, `singleton`, `enumEntry`, `tuple`,
 +         `scalaCollection`, dan `unwrapped` adalah titik masuk makro yang di-splice oleh
 +         metode-metode inline tersebut.
-
-@ 0 6 0 103b8b507f0d203d06c9ff013d244637
-+       `Typescript` adalah `Ecosystem` yang definisinya berupa berkas deklarasi TypeScript.
-+       Given `Interface in Typescript at "/path.d.ts"` memuat satu berkas dari classpath, lalu
-+       nilai `Foreign["Name", Typescript]` menavigasi tipe-tipe yang dideklarasikan: setiap
-+       seleksi anggota, aplikasi, dan indeks diperiksa terhadap deklarasi oleh
-+       `Typescript.Dialect`, yaitu `#Grammar`-nya, dan sebuah navigasi dimaterialisasi melalui
-+       backend JS yang dinamai oleh `#Emission` (`xenophile.Js.Invoke`, di komponen
-+       `xenophile.js`).
-
-% 0 1 0 16ba0fc10235a9d316417f20ca33af12
-
-@ 0 13 0 166e8ae04f041d0311b68eaef0c3587c
-+         Parser ini membutuhkan `Tactic[Typescript.Error]` dalam cakupan:
-+         `strategies.throwUnsafely`, atau `safely` untuk membaca berkas yang tidak terbaca sebagai
-+         `Unset`.
-+     entry .Token   token leksikal: `Word`, literal `Str`, literal `Num`, atau tanda baca `Punct`
-+       entry #show   token sebagai teks, dengan literal string dalam tanda kutip tunggal
-+     entry .lex   token-token sebuah sumber, memunculkan `Typescript.Error` untuk string yang tidak ditutup atau karakter yang nyasar
-+         Template literal (backtick) ditolak sebagai `Unsupported` pada tahap ini.
-+     entry .parse   deklarasi-deklarasi sebuah sumber `.d.ts`, memunculkan `Typescript.Error` jika tidak dapat dibaca
-+         Apakah berkas itu modul (ada `import` atau `export` tingkat atas) atau skrip global
-+         ditentukan oleh satu pemindaian atas seluruh stream token sebelum penguraian, karena
-+         `export` di akhir berkas secara retroaktif menentukan status deklarasi di bagian atas.
-+         Nama kelas, alias, atau enum yang berulang dalam satu cakupan adalah galat `Duplicate`.
-+   entry #Grammar   `Typescript.Dialect`, tata bahasa yang memproyeksikan deklarasi ke model asing
-+   entry #Emission   nama materializer, `xenophile.Js.Invoke`
-
-@ 0 11 0 182e37478d7fc7061a0a854de6b8431f
-+   entry .Dialect   tata bahasa TypeScript untuk navigasi asing: deklarasi yang diproyeksikan ke model asing
-+     detail
-+         Adaptor `Dialect` di atas `Typescript.Parser`, sekaligus `Grammar` ekosistem `Typescript`.
-+         `#parse` membaca sumber `.d.ts` dan memproyeksikan antarmuka dan kelasnya ke bentuk datar
-+         yang dibaca navigasi `Foreign`: `Map` dari nama setiap tipe yang dikualifikasi cakupan ke
-+         `Prototype` anggota-anggotanya. Proyeksi ini memang lossy menurut rancangannya — sebuah
-+         prototipe hanya menggambarkan apa yang dibutuhkan lokasi pemanggilan untuk me-marshal —
-+         tetapi penguraian di bawahnya tidak: antarmuka generik dibaca, dan anggota yang diwarisi
-+         melalui `extends` (atau `extends` dan `implements` sebuah kelas) di-resolve terhadap
-+         deklarasi di berkas yang sama, sehingga `B extends A` juga menawarkan anggota `A`. Basis
-+         yang tidak dideklarasikan berkas tidak menyumbang apa pun, tetapi juga tidak menghapus apa
-+         pun.
-
-@ 0 7 0 1dd262f4578d68640d48c509ab7a9e3f
-+         Signature indeks, pemanggilan, dan konstruksi tidak memiliki nama yang dapat dipakai sebuah
-+         seleksi, dan anggota `private` bukan hak konsumen untuk dipanggil, sehingga keduanya tidak
-+         diproyeksikan. Properti atau getter diproyeksikan sebagai field; metode atau setter sebagai
-+         fungsi, dengan mengambil signature yang dideklarasikan *pertama* bila di-overload (sebuah
-+         prototipe mencatat satu aritas, dan TypeScript me-resolve terhadap signature-signature itu
-+         secara berurutan); anggota atau parameter opsional menjadi union dengan `undefined`; `T[]`
-+         menjadi `Array` yang diaplikasikan ke `T`; tipe literal menjadi tipe bernama dari nilainya;
-+         dan `null` dibaca sebagai `undefined`.
-
-% 2 2 0 0c970bda8dfe9252176208c212825727
-
-% 0 3 0 0c5547eb4fe092851d3f0f27a1f35829
-
-@ 0 8 0 159f3d39c0a2b60a13d049e30f68d102
-+         `parse` bersifat total: sumber yang tidak dapat diurai tidak mendefinisikan apa pun (`Map`
-+         kosong) alih-alih memunculkan galat, lalu makro navigasi melaporkan _the foreign type is
-+         not defined_. Kode yang menghitung klaim kompatibilitas tidak boleh menempuh jalur itu, dan
-+         memanggil `Typescript.Parser.parse` secara langsung, di mana deklarasi yang tidak terbaca
-+         adalah galat.
-+     refer xenophile.Typescript
-+     refer xenophile.Dialect
-+     entry .parse   setiap antarmuka dan kelas sebuah sumber `.d.ts`, berdasarkan nama terkualifikasi, beserta prototipe anggota-anggotanya
-+         Total: sumber yang tidak terbaca memberikan `Map` kosong.
-
-@ 0 7 0 179c89f9c613b5221e78877affa387f4
-+       `WebIdl` adalah `Ecosystem` yang definisinya berupa fragmen WebIDL — bahasa yang dipakai
-+       spesifikasi-spesifikasi platform web sendiri untuk mendeklarasikan DOM, sebagaimana
-+       diterbitkan oleh webref. Given `Interface in WebIdl at "/path.idl"` memuat satu fragmen
-+       dari classpath, lalu nilai `Foreign["Node", WebIdl]` menavigasi antarmuka-antarmuka yang
-+       dideklarasikan: atribut dibaca sebagai field, operasi diaplikasikan dengan argumennya
-+       diperiksa, dan pewarisan, mixin, serta partial di-resolve oleh `WebIdl.Dialect`, yaitu
-+       `#Grammar`-nya. Sebuah navigasi dimaterialisasi melalui backend JS yang dinamai oleh
-+       `#Emission` (`xenophile.Js.Invoke`).
-
-% 0 1 0 0f4760a34d95b1bc1f2d39b828d0e08a
-
-@ 0 11 0 0ac385d0a595d790101f7ae2f41d1aae
-+         Enum dari bentuk-bentuk definisi: `Interface` (dengan induknya, cakupan `[Exposed]`,
-+         anggota, intrinsik seperti `iterable<…>`, `maplike<…>`, `setlike<…>`, dan
-+         `stringifier`, serta apakah ia `partial`, sebuah `mixin`, atau `callback interface`),
-+         `Dictionary` (induk, field, partial), `Namespace`, `Enumeration` (nilai-nilai
-+         string-nya), `Alias` (sebuah `typedef`), `CallbackFunction`, dan `Includes` (`Target
-+         includes Mixin;`). Partial, mixin, dan typedef sengaja *tidak* di-resolve di sini —
-+         resolusi adalah langkah pertama siapa pun yang mengonsumsi model ini, dan melipatnya ke
-+         dalam penguraian akan menghapus struktur yang dibutuhkan penggabungan deterministik;
-+         `WebIdl.Dialect` adalah konsumen yang meratakannya untuk navigasi.
-+     entry #named   nama definisi itu sendiri; untuk pernyataan `includes`, sasaran yang menyertakan
-+   entry .Error   dimunculkan ketika fragmen WebIDL tidak dapat dibaca
-
-@ 0 11 0 0fe995612dc046c41ebbe6165068841b
-+         Membaca fragmen, sebagaimana spesifikasi dan webref menerbitkannya, menjadi
-+         `WebIdl.Definition`: antarmuka, mixin, partial, callback interface, dictionary,
-+         namespace, enum, typedef, fungsi callback, dan pernyataan `includes`, beserta atribut,
-+         konstanta, operasi (termasuk operasi khusus `getter`/`setter`/`deleter` dan anggota
-+         `static`), konstruktor, deklarasi intrinsik, dan cakupan `[Exposed]`-nya. Setiap atribut
-+         diperluas lainnya dikenali sebagai struktur lalu dibuang. Tipe dikanonikalisasi persis
-+         seperti `WebIdl.Dialect` mengkanonikalisasinya — tipe numerik ke nama yang menyatakan
-+         lebarnya secara eksplisit, tipe string ke `string`, `T?` ke union dengan `null`, `void`
-+         ke `undefined` — sehingga kedua pembaca satu berkas sepakat tentang nama sebuah tipe.
-+         Konstruksi di luar kosakata memunculkan `WebIdl.Error` alih-alih dilewati; sebuah
-+         definisi harus diakhiri `};`.
-
-@ 0 5 0 071818719e52952e1916b8d18bc03328
-+         Parser ini membutuhkan `Tactic[WebIdl.Error]` dalam cakupan: `strategies.throwUnsafely`,
-+         atau `safely` untuk membaca fragmen yang tidak terbaca sebagai `Unset`.
-+     entry .parse   definisi-definisi sebuah fragmen WebIDL, secara berurutan, memunculkan `WebIdl.Error` jika tidak dapat dibaca
-+   entry #Grammar   `WebIdl.Dialect`, tata bahasa yang meratakan deklarasi untuk navigasi
-+   entry #Emission   nama materializer, `xenophile.Js.Invoke`
-
-@ 0 9 0 02b4dae98fbc026c1757591c27d3f2ca
-+   entry .Dialect   tata bahasa WebIDL untuk navigasi asing: antarmuka diratakan, alias di-resolve
-+     detail
-+         `Dialect` di atas `WebIdl.Parser`, sekaligus `Grammar` ekosistem `WebIdl`. `#parse`
-+         membaca fragmen dan memproyeksikannya ke bentuk datar yang dibaca navigasi `Foreign`:
-+         `Map` dari nama setiap tipe ke `Prototype` anggota-anggotanya. Sebuah `interface` (atau
-+         `namespace`) menjadi tipe yang dapat dinavigasi, yang anggotanya adalah atribut,
-+         konstanta, dan operasi bernamanya; sebuah `dictionary` menjadi tipe yang anggotanya adalah
-+         field-field-nya; sebuah `enum` di-resolve menjadi `string`. Konstruktor, operasi khusus
-+         yang anonim, dan deklarasi intrinsik tidak dapat dinavigasi.
-
-@ 0 7 0 041cdc1e8804530002a65249797a85a8
-+         Apa yang dipisahkan parser, digabungkan oleh dialek, dan itulah yang membuat DOM
-+         sungguhan dapat dinavigasi: pewarisan diratakan, sehingga anggota setiap tipe mencakup
-+         anggota seluruh rantai basisnya (`HTMLElement` menawarkan `nodeName` milik `Node`) dan
-+         anggota setiap mixin yang diterapkan dengan `includes`, dengan anggota milik tipe itu
-+         sendiri menimpa anggota warisan yang bernama sama; badan `partial interface` digabungkan
-+         ke tipe yang diperluasnya; dan alias `typedef` serta `enum` di-resolve secara transitif,
-+         sehingga atribut bertipe `typedef (DOMString or long) Identifier` dibaca sebagai union
-+         `string | s32`.
-
-% 2 2 0 016e58e11f32a3a5160797a355fa39e9
-
-% 0 3 0 107ae154890cae0b0896089b51a77067
-
-@ 0 7 0 0c0017d811c92df40a3ddd3d71fd03a8
-+         `parse` bersifat total: fragmen yang tidak dapat diurai tidak mendefinisikan apa pun (`Map`
-+         kosong) alih-alih memunculkan galat, dan navigasi ke dalamnya melaporkan _the foreign type
-+         is not defined_; `WebIdl.Parser.parse` adalah pemanggilan yang melaporkan alasannya.
-+     refer xenophile.WebIdl
-+     refer xenophile.Dialect
-+     entry .parse   setiap antarmuka, namespace, dan dictionary sebuah fragmen, berdasarkan nama, beserta anggota warisan dan anggota dari mixin
-+         Total: fragmen yang tidak terbaca memberikan `Map` kosong.
-
-@ 0 11 0 0a33a5b77e322366167559eae8751e31
-+       `Wit` adalah `Ecosystem` yang definisinya berupa berkas WIT (WebAssembly Interface Types),
-+       bahasa antarmuka Component Model. Given `Interface in Wit at "/path.wit"` memuat satu
-+       berkas dari classpath, lalu nilai `Foreign["api", Wit]` menavigasinya: fungsi-fungsi
-+       sebuah antarmuka menjadi anggota tipe yang dinamai menurut antarmuka itu, field-field
-+       sebuah `record` menjadi anggota tipe yang dinamai menurut record itu, dan metode-metode
-+       sebuah `resource` menjadi anggota resource tersebut. Setiap aplikasi diperiksa terhadap
-+       deklarasinya oleh `Wit.Dialect`, yaitu `#Grammar`-nya, dan `invoke` mematerialisasikannya
-+       melalui backend Wasm yang dinamai oleh `#Emission` (`xenophile.Wasm.Invoke`, di komponen
-+       `xenophile.wasm`) sebagai pemanggilan ke impor komponen, yang dialamatkan dengan id modul
-+       Component Model milik antarmuka itu (`wasi:random/random@0.2.0`). Dengan cara inilah
-+       backend WASI dari pustaka berkas sistem, jam, bilangan acak, lingkungan, stdio, dan HTTP
-+       menjangkau host.
-
-@ 0 7 0 0b7d61fbd93548ec04efe867221e25f3
-+       Objek pendamping juga menyimpan model deklarasi beserta parser-nya: `Wit.Parser.parse`
-+       membaca sumber menjadi satu `Wit.Document` per bagian `package`, masing-masing dengan
-+       `Wit.Interface`-nya (record, variant, enum, flags, resource, alias, fungsi, dan klausa
-+       `use`, sebagai `Wit.Item`) dan `Wit.WorldModel`-nya, serta memunculkan `Wit.Error` untuk
-+       apa pun di luar tata bahasanya. `Wit.Dialect.worlds` membaca impor dan ekspor sebuah world
-+       sebagai id Component Model, yang dibutuhkan pengemas untuk mendeskripsikan sebuah komponen
-+       berdasarkan world yang ditautkan dengannya.
-
-% 0 1 0 125757a774b4f48911cbda3580db28c2
-
-@ 0 37 0 00241ae7127b0e2f0dcb570034dfc130
-+   entry .s8   `S8` mewakili `s8`
-+   entry .s16   `S16` mewakili `s16`
-+   entry .s32   `S32` mewakili `s32`
-+   entry .s64   `S64` mewakili `s64`
-+   entry .u8   `U8` mewakili `u8`
-+   entry .u16   `U16` mewakili `u16`
-+   entry .u32   `U32` mewakili `u32`
-+   entry .u64   `U64` mewakili `u64`
-+   entry .f32   `F32` mewakili `f32`
-+   entry .f64   `F64` mewakili `f64`
-+   entry .b8   `B8` mewakili `b8`: tipe `flags` dengan paling banyak 8 anggota
-+       `Wit.Dialect` me-resolve tipe `flags` menjadi vektor bit Hypotenuse yang berukuran cukup
-+       untuk menampung anggotanya: `b8` hingga 8, `b16` hingga 16, `b32` hingga 32, dan `b64`
-+       di atasnya.
-+   entry .b16   `B16` mewakili `b16`: tipe `flags` dengan 9 hingga 16 anggota
-+   entry .b32   `B32` mewakili `b32`: tipe `flags` dengan 17 hingga 32 anggota
-+   entry .b64   `B64` mewakili `b64`: tipe `flags` dengan lebih dari 32 anggota
-+   entry .boolean   `Boolean` mewakili `bool`
-+   entry .char   `Char` mewakili `char`
-+   entry .string   `Text` mewakili `string`
-+   entry .data   `Data` mewakili `list<u8>`: data biner sebagai array byte imutabel
-+   entry .list   `List[T]` mewakili `list<T>`
-+       Diturunkan dari instans milik elemennya sendiri; tipe asingnya adalah `"list" over topic`.
-+       `List` ini milik Soundness sendiri, yang di-marshal oleh backend Wasm melintasi batas WIT.
-+   entry .none   `Unset` mewakili `none`
-+       `option<T>` dibaca sebagai union `T | none`, sehingga nilai `Optional` yang absen sesuai
-+       dengan alternatif `none`.
-+   entry .optional   `Optional[T]` mewakili `option<T>`
-+       Diturunkan dari instans milik `T` sendiri. Batasan `Mandatable` mengidentifikasi tipe
-+       wajibnya, sehingga instans ini hanya berlaku untuk opsional yang sejati dan tidak pernah
-+       bersaing dengan instans untuk `T` itu sendiri.
-+   entry .Function   fungsi WIT: namanya, parameter bernamanya, hasil opsionalnya, dan apakah ia `static` atau sebuah `constructor`
-+     entry #name   nama fungsi; `constructor` untuk konstruktor resource
-+     entry #parameters   parameter-parameternya, masing-masing berupa nama dan tipe asing, secara berurutan
-+     entry #result   tipe hasil, atau `Unset` untuk fungsi yang tidak mengembalikan apa pun
-+     entry #static   apakah fungsi itu fungsi `static` milik sebuah resource
-+     entry #constructor   apakah fungsi itu `constructor` milik sebuah resource
-+   entry .Item   satu item antarmuka WIT
-
-@ 0 12 0 1009b44df04d69bb18e342ecd597ef0d
-+         `#imports` dan `#exports` sebuah world adalah id antarmuka yang dirujuknya (sebagaimana
-+         ditulis, `wasi:io/streams@0.2.0` atau nama polos dari paket yang sama); item-item
-+         inline-nya — `import name: func(…)`, `export name: interface { … }` — mendefinisikan,
-+         bukan merujuk, dan dibawa terpisah sebagai `#inlineImports` dan `#inlineExports`,
-+         masing-masing berupa nama yang dipasangkan dengan fungsinya, absen untuk antarmuka
-+         inline. `Wit.Dialect.worlds` memberikan bentuk terkualifikasinya.
-+     entry #name   nama world
-+     entry #imports   antarmuka impor yang dirujuk, secara berurutan, sebagaimana ditulis
-+     entry #exports   antarmuka ekspor yang dirujuk, secara berurutan, sebagaimana ditulis
-+     entry #inlineImports   impor inline: setiap nama dengan fungsinya, atau `Unset` untuk antarmuka inline
-+     entry #inlineExports   ekspor inline: setiap nama dengan fungsinya, atau `Unset` untuk antarmuka inline
-+   entry .Document   satu bagian `package` dari sumber WIT: id paket, versi, antarmuka, dan world-nya
-
-@ 0 10 0 1e17486ae6a5108506c2f25ccd4952e5
-+         Galat `↯/s.59.3`: _the WIT could not be read because `reason`_, dimunculkan oleh
-+         `Wit.Parser.parse` dan `Wit.Dialect.worlds`. `#reason`-nya adalah `Wit.Error.Reason`:
-+         galat `Syntax` dengan detailnya dan token-token di dekatnya; konstruksi `Unsupported` —
-+         item `@unstable`, fungsi `async`, tipe `stream` atau `future`, `include` dalam world,
-+         atau kata kunci apa pun di luar kosakata — yang sengaja dijadikan galat dan bukan
-+         dilewati, karena kontrak yang dibaca sebagian adalah kontrak yang lebih kecil daripada
-+         yang dideklarasikan berkas, dan item yang tidak stabil dalam kontrak yang diterbitkan
-+         akan menjadi klaim stabil tentang permukaan yang tidak stabil; definisi `Duplicate`;
-+         atau nama tipe `Unresolved`.
-+     entry .Reason   alasan sumber tidak dapat dibaca: `Syntax`, `Unsupported`, `Duplicate`, atau `Unresolved`
-+         Setiap case membawa sub-nomor galatnya:
-
-@ 0 5 0 073c6220839aaf86088778ab3f9ebda2
-+         Parser ini membutuhkan `Tactic[Wit.Error]` dalam cakupan: `strategies.throwUnsafely`,
-+         atau `safely` untuk membaca sumber yang tidak terbaca sebagai `Unset`.
-+     entry .parse   dokumen-dokumen sebuah sumber WIT, satu per bagian `package`, memunculkan `Wit.Error` jika tidak dapat dibaca
-+   entry #Grammar   `Wit.Dialect`, tata bahasa yang memproyeksikan deklarasi ke kosakata marshalling
-+   entry #Emission   nama materializer, `xenophile.Wasm.Invoke`
-
-@ 0 17 0 1778a7426d98f466004ee62486b4a201
-+   entry .Dialect   tata bahasa WIT untuk navigasi asing: deklarasi yang diproyeksikan ke kosakata marshalling, serta world
-+     detail
-+         `Dialect` di atas `Wit.Parser`, sekaligus `Grammar` ekosistem `Wit`. `#parse` membaca
-+         sumber dan memproyeksikannya ke bentuk datar yang menjadi acuan marshalling backend Wasm:
-+         `Map` dari nama setiap tipe ke `Prototype` anggota-anggotanya. Fungsi-fungsi sebuah
-+         antarmuka menjadi anggota tipe yang dinamai menurut antarmuka itu, masing-masing
-+         dikualifikasi dengan id modul Component Model milik antarmuka — paket `wasi:random@0.2.0`
-+         dan antarmuka `random` memberikan `wasi:random/random@0.2.0` — dan dengan cara itulah
-+         backend mengalamatkan impor komponen; field-field sebuah `record` menjadi anggota tipe yang
-+         dinamai menurut record itu; metode-metode sebuah `resource` menjadi anggotanya, dengan
-+         mencatat resource-nya dan apakah masing-masing `static` atau konstruktor, sehingga sebuah
-+         invokasi dapat meneruskan handle milik receiver. Sebuah `enum` diciutkan menjadi
-+         diskriminan tak bertanda yang menampung case-case-nya (`u8` hingga 256, `u16` hingga
-+         65536, `u32` di atasnya), `flags` menjadi vektor bit yang menampung anggotanya (`b8`,
-+         `b16`, `b32`, atau `b64`), `option<T>` menjadi union `T | none`, sebuah `result` selalu
-+         membawa tepat dua cabang (yang hilang diisi dengan `_`), dan alias `type` di-resolve
-+         secara transitif. Variant atau resource tanpa badan tidak memiliki anggota yang dapat
-+         dinavigasi tetapi tetap mencatat modul yang mendefinisikannya, sehingga fungsi di tempat
-+         lain yang menyebutnya dapat di-resolve.
-
-% 2 2 0 03ea2dd9b04de64f1b1522241d2e8b01
-
-% 0 4 0 04e1a1c262abb1bc1c21675717c56d11
-
-@ 0 16 0 0f1b1bc9f12abb7e01c9d588ca51e46b
-+         `parse` bersifat total: sumber yang tidak dapat diurai tidak mendefinisikan apa pun (`Map`
-+         kosong) alih-alih memunculkan galat; `Wit.Parser.parse` adalah pemanggilan yang
-+         melaporkan alasannya. `#worlds` adalah pembaca lainnya: setiap `world` dari sebuah sumber,
-+         dengan impor dan ekspornya sebagai id Component Model yang terkualifikasi penuh, yaitu apa
-+         yang dicatat konfigurasi Wasm OCI Artifact tentang sebuah komponen.
-+     refer xenophile.Wit
-+     refer xenophile.Dialect
-+     entry .parse   setiap antarmuka, record, resource, dan variant sebuah sumber, berdasarkan nama, beserta prototipe anggota-anggotanya
-+         Total: sumber yang tidak terbaca memberikan `Map` kosong.
-+     entry .worlds   setiap `world` sebuah sumber, berdasarkan nama, dengan impor dan ekspornya sebagai id Component Model
-+         Nama antarmuka polos (`import monotonic-clock;`, yang menamai antarmuka dari paket yang
-+         sama) dikualifikasi dengan id paket, sehingga setiap id dalam hasilnya adalah
-+         `namespace:package/interface@version` yang lengkap; `import name: func(…)` atau `export
-+         name: interface { … }` yang inline tidak merujuk antarmuka apa pun dan tidak muncul.
-+         Memunculkan `Wit.Error` jika sumber tidak dapat dibaca, sehingga pemanggil yang
-+         menoleransi berkas yang tidak dapat diurai menulis `safely(Wit.Dialect.worlds(source))`.
-
-% 2 3 0 11c6bbb0b046a9c919dbb529ef70f122
-
-% 0 6 0 0e5b7f13b56f8a6c1932ea7e0c9435cf
-
-@ 0 11 0 0b996e7e9612e1281282e4137b2cd30a
-+         Wit.Dialect.worlds(source).at(t"service").let(_.imports)
-+         // List(t"wasi:io/streams@0.2.0", t"test:demo/helper@1.0.0")
-+         ```
-+     entry .World   nama, impor, dan ekspor sebuah world, sebagai id antarmuka Component Model
-+       detail
-+           Apa yang dinyatakan sebuah world: kapabilitas host mana yang dibutuhkan sebuah komponen
-+           (`#imports`) dan antarmuka mana yang ditawarkannya (`#exports`), dengan setiap id
-+           terkualifikasi. Pengemas dapat mendeskripsikan komponen berdasarkan world yang ditautkan
-+           dengannya tanpa membongkar komponen itu.
-+       entry #name   nama world
-+       entry #imports   id antarmuka yang diimpor, dalam urutan deklarasi
-+       entry #exports   id antarmuka yang diekspor, dalam urutan deklarasi

@@ -1,15 +1,24 @@
 jiku 2 language
 
-% 0 1 0 0726c8518459dc581371d5e77a730f03
+@ 0 3 0 1380e80237e4e13a004857d19b2afb77
++ Un tipo puede decir por sí mismo qué debe hacerse cuando falta. Una instancia de
++ `Solvable` en su objeto compañero contiene el consejo, y el gancho empieza su mensaje
++ por él, tanto si el tipo es el que se buscaba como si es uno que requería un candidato:
 
-% 0 1 0 1af3d05160f94dfd12f31d911506e105
+% 2 1 0 1e9f4725ce46e58406a759a27f3393e7
 
-@ 0 8 0 0b35aa2497a476cf01de29b79bb5fc62
-+ column  Formato
-+ column  Foco
-+ column  Localiza mediante
-+ row  [JSON](json.md)  `Json.Focus`  un `JsonPointer`
-+ row  [XML](xml.md)  `Xml.Focus`  un `XPath`
-+ row  [YAML](yaml.md)  `Yaml.Focus`  un `YamlPath`
-+ row  [TEL](tel.md)  `Tel.Focus`  un `Telp`
-+ row  [CSV](csv.md)  `Sheet.Cell`  una fila y un nombre de columna
+% 0 1 0 178ee95ccdcb0efd17a2873cab700ba6
+
+% 0 1 0 07d20663f0b8bb1908ec8c14aabf82be
+
+% 0 1 0 1a4e8de1d5755c3b1bd58dfb2a328692
+
+% 0 1 0 063c0351764d58d21caa23063d59ec07
+
+% 1 1 0 09851fdddca463761436442f1393dc69
+
+@ 0 4 0 08cbedea3d72f81b05b62954cee974fe
++ La instancia solo se lee cuando una búsqueda ha fallado, y nunca es candidata en una. El
++ consejo debe conocerse mientras el código compila, así que el given es `transparent inline`.
++ Puede componerse a partir de literales y de `Solvable.name`, que da el nombre de un tipo, de
++ modo que el consejo para un `Verse[metre]` puede nombrar el metro que falta.

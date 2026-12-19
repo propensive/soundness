@@ -1,34 +1,127 @@
 jiku 2 release
 
-% 0 1 0 06d006fbc8b3aaec0a57038ac6108e1b
+@ 0 2 0 1f58e6be5dd259dd1efa72a863a30a71
++ [time-zone database](https://en.wikipedia.org/wiki/Tz_database), a release of which is part of
++ the library. A misspelled zone therefore never reaches a running program:
 
-% 0 1 0 11602445c6d9f26d13e85bfb67d5d822
+@ 3 0 0 004a4c531b6bad200266a39c965a9be5
++ The literal expands to code which constructs the zone's rules. Nothing is read, and nothing is
++ parsed, when the program runs, and a program carries only the zones which it names.
++
 
-% 0 2 0 048f64f1a553fd011789ec5987177d2c
+@ 0 6 0 0284c64188d8fe6903360e8cbdf9c341
++ The rules behind all of this come from the [tz database](https://www.iana.org/time-zones), and
++ not from the platform. Its source files are read directly, in the format's own vocabulary:
++ `Rule` lines, with day specifications such as `Sun>=8`, `Zone` lines, with their offsets and
++ formats, and `Link` aliases. A zone therefore has the same rules on the JVM, in a browser and
++ in a WebAssembly component, whatever release the platform itself has.
 
-% 0 1 0 0ac1e04f073776b60f027ce89eb43e53
+@ 2 0 0 13f07a1cd47883ae0ec8d628c4ea1b79
++ #### A zone as a value
++
++ A zone's specification is an ordinary value, a `Tzdb.Zone`, and every time zone has one as its
++ `zone`. It answers what holds at an instant, counted in seconds since the start of 1970:
++
++ ```scala fuel
++ run
++ ##
++ Out.println(london.zone.at(1721044800L).abbreviation)
++ Out.println(london.zone.at(1705320000L).abbreviation)
++ ```
++
++ A zone can be written in code, with no database at all. It is a list of eras, the earliest
++ first, each with its offset from UT in seconds, the format of its abbreviation, and the rules
++ by which its clocks change. Illyria keeps time an hour ahead of UT. Since 1601, its clocks have
++ gone forward at 02:00 on the last Sunday of March, and back at 03:00 on the first Sunday on or
++ after 25 October:
++
 
-% 0 1 0 1c04ba4b729a15981a22f6c4a879b6f2
+@ 0 2 0 1d6e45e65924627b11e5b68cad772e57
++ val illyria =
++   import Tzdb.*
++
++   val forward = Rule(1601, Forever, Mar, Day.Last(Sun), 7200, save = 3600, daylight = true)
++   val back = Rule(1601, Forever, Oct, Day.After(Sun, 25), 10800)
++   val eras = List(Era(4520, t"LMT", until = Until(1601)), Era(3600, t"IT/IST", List(forward, back)))
++
++   Zone(t"Illyria/Orsino", eras)
 
-% 0 1 0 18430c9fa82740740522d43d155554d9
+@ 0 2 0 1de66352106c1502073a913a67ab0ef0
++ `Timezone` makes a time zone of it, which serves wherever one from the database would:
 
-% 0 1 0 04b0f130cfc6ee620b0db1a4d45b5b15
-
-% 0 1 0 152e5e5dab655d310dcbca56c2423ad4
-
-% 0 1 0 0e5613b28ee3877b150dfd080de781d7
-
-% 0 1 0 165b8aae43bea5c11381a1aaf2de0aad
+@ 2 0 0 133a107d0559ee891a66d7c1a337abb6
++ ```scala fuel
++ run
++ ##
++ Out.println(summer.in(Timezone(illyria)).time.show)
++ ```
++
++ Inspecting a zone, or a time zone, writes its definition as the database itself would:
++
++ ```scala fuel
++ run
++ ##
++ Out.println(illyria.inspect)
++ ```
++
++ The rule sets of a zone are named `A`, `B` and so on in what is written, since a zone does not
++ keep the names which the database's authors gave them.
++
++ #### Zones by name
++
++ A name which is known only at runtime is looked up in a `Tzdb.Database`. The one in scope by
++ default is the release which the library was built with, so nothing need be imported:
++
++ ```scala fuel
++ run
++ ##
++ Out.println(Timezone(t"Asia/Kolkata").zone.at(0L).abbreviation)
++ ```
++
++ A name which the database does not have raises a `Timezone.Error`.
++
++ A newer release can be read from its own files, which matters when a government changes its
++ rules at short notice. `Tzdb.Database.parse` takes the text of each file, and a database which
++ is given in scope is the one in which names are then found:
++
++ ```scala
++ val source = t"Zone Illyria/Viola 2:00 - VT\nLink Illyria/Viola Illyria/Cesario\n"
++ val database = Tzdb.Database.parse(List(source))
++ ```
++
++ ```scala fuel
++ run
++ ##
++ locally:
++   given Tzdb.Database = database
++
++   Out.println(Timezone(t"Illyria/Cesario").zone.at(0L).abbreviation)
++ ```
++
++ A line which the format does not permit raises a `Tzdb.Error` which names the fault and its
++ line. It never silently produces a zone with the wrong rules.
++
++ #### Platforms without resources
++
++ A program compiled to JavaScript has no resources to read, so its default database has no
++ zones. A `tz` literal is unaffected, since it constructs its own zone. A program which must
++ find zones by name there makes the whole release a part of itself, at a cost of about 155 kB:
++
++ ```scala fuel
++ run
++ ##
++ locally:
++   given Tzdb.Database = Tzdb.Database.embedded
++
++   Out.println(Timezone(t"Europe/Berlin").zone.at(0L).abbreviation)
++ ```
++
 
 @ 1 0 0 095eb669bfc8ca50123212d0144f482b
 +   import languages.en
 
-% 0 1 0 144d251fd7e65bc702143bb8961baa9c
-
 @ 1 0 0 1f8b308c6cb4738311c301e80d78cb4a
 +   import languages.fr
-
-% 0 1 0 073c06c79e0fd6710215864f99656440
 
 @ 1 0 0 1110cb7626b1e1270bc6c811075867e6
 +   import languages.en

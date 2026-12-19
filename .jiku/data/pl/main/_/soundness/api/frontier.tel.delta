@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1bfaeecd284c527110316d7474955bd0
++     Typ może sam wyjaśnić swój brak za pomocą instancji `Solvable` w swoim obiekcie
++     towarzyszącym. Gdy ma ją to, czego szukano, albo wymaganie, którego jego kandydaci nie
++     spełnili, komunikat zaczyna się od jej tekstu, a drzewo następuje po nim. `List#size` bez
++     swojej bramki jest wyjaśniane tak: _this counts the elements of a linked list by walking
++     all of them_, wraz z importem, który to akceptuje.

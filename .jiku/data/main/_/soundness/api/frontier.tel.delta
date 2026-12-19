@@ -1,0 +1,9 @@
+jiku 2 release
+
+@ 2 0 0 0068e609e554a7c11cfd68f05247af1e
++     A type may give its own account of its absence, with a `Solvable` instance in its
++     companion. Where what was sought has one, or a requirement which its candidates left
++     unmet has, the message leads with its text, and the tree follows. `List#size` without
++     its gate is explained so: _this counts the elements of a linked list by walking all of
++     them_, and the import which accepts that.
++

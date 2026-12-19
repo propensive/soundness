@@ -1,92 +1,46 @@
 jiku 2 language
 
-@ 0 10 0 07031a785321adbe1fe977e158dfea0f
-+     Sama nawigacja *niczego nie wykonuje*: buduje wyrażenie. To, co uruchamia wyrażenie,
-+     jest sprawą ekosystemu, a dla ekosystemów wykonujących się wewnątrz programu Scali
-+     końcowym krokiem jest pojedyncze rozszerzenie `call`: `library.abs(-5).call[Int]()`
-+     przekazuje w pełni zastosowaną nawigację do `Materializer`, który kompilacja umieściła
-+     na ścieżce klas – wywołanie natywne Panama na JVM (`PanamaInvoke`), wywołanie
-+     `dlsym`/`CFuncPtr` na Scala Native (`NativeInvoke`), import modelu komponentów w
-+     komponencie Wasm (`Wasm.Invoke`), wywołanie `js.Dynamic` pod Scala.js (`Js.Invoke`) lub
-+     bezpośrednie wywołanie JVM do Kotlina (`Kotlin.Invoke`). To, który z nich, odczytuje się
-+     ze składowej `Emission` ekosystemu, więc `call` jest jedną metodą dla każdego języka i
-+     każdej platformy, a wiązanie C napisane raz kompiluje się bez zmian dla JVM i dla Scala
-+     Native.
+@ 0 38 0 0c933c63cd21b38a1dc5f600555c78d8
++         `enum`, którego `Dialect` używa do opisu typów składowych. `Named(name)` to zwykły typ
++         (`int`, `string`, `Play`); `Union(members)` to unia alternatyw (opcjonalna wartość WIT
++         to `Union(List(Named("string"), Named("none")))`); a `Applied(constructor,
++         arguments)` to zastosowanie generyczne, takie jak `Map<number, string>` w TypeScripcie,
++         `sequence<T>` w WebIDL, `list<T>`, `option<T>`, `result<ok, err>` i `tuple<…>` w WIT
++         oraz `ptr<T>`, `const<T>`, `array<T, n>` i `fn<result, params…>` w dialekcie C. Makra
++         odwzorowują je na typy: `Named` na jego typ literałowy, `Union` na unię typów
++         literałowych, a `Applied` na `constructor over arguments`.
++     entry #text   typ przedstawiony jako kod źródłowy: `Map<number, string>`, `string|undefined`
++   entry #expr   wyrażenie zbudowane przez tę nawigację
++       Drzewo `Foreign.Expression`: `Reference` dla korzenia, `Select` dla składowej, `Apply`
++       dla zastosowania, `Index` dla elementu. To właśnie sprawdza test i to przedstawia lub
++       wykonuje środowisko uruchomieniowe ekosystemu.
++   entry #selectDynamic   `foreign.member`: wybiera zadeklarowane pole lub metodę bez parametrów
++       Makro transparent inline, osiągane przez `Dynamic`. Składowa jest wyszukiwana w obcym
++       typie odbiorcy; wynikiem jest `Foreign` zadeklarowanego typu składowej, z przeniesionymi
++       `Origin` i `Locus`. Zarówno pole, jak i metodę bez parametrów można wybrać bez argumentów
++       – bezargumentową funkcję WIT, taką jak `` `get-random-u64` ``, wybiera się i następnie
++       wywołuje przez `call`, bez pustej listy argumentów – ale metodę z parametrami trzeba
++       zastosować: _xenophile: greet is a method of Play and must be called with arguments_.
++       Nieznana nazwa daje _xenophile: the foreign type Play has no member nonexistent_.
++   entry #applyDynamic   `foreign.method(args…)`: stosuje zadeklarowaną metodę do argumentów obcych typów
++       Makro transparent inline, osiągane przez `Dynamic`. Każdy argument to `Foreign from
++       Origin` – nawigacja z tego samego ekosystemu lub wartość Scali skonwertowana przez
++       `.converter` – a jego `Topic` jest sprawdzany względem zadeklarowanego typu parametru
++       przez zawieranie. Liczba argumentów musi się zgadzać (_xenophile: greet expects 1
++       arguments, not 2_), argumenty muszą być zapisane bezpośrednio, a nie rozwinięte z
++       sekwencji, a wynik jest typowany zadeklarowanym wynikiem metody. Wybór pola tak, jakby
++       było metodą, daje _xenophile: scene is not a method of Play_.
++   entry #apply   `foreign(index)`: element obcej wartości typu tablicowego
++       Prawdziwe `apply`, mające pierwszeństwo przed `Dynamic`, więc `tags(0)` rozwiązuje się
++       tutaj. Temat odbiorcy musi być jednym z konstruktorów tablic – `sequence` i
++       `FrozenArray` w WebIDL, `Array` i `ReadonlyArray` w TypeScripcie, `list` w WIT –
++       zastosowanym do jednego typu elementu, a wynikiem jest `Foreign` tego typu elementu.
++       Indeks to `Int` albo `Ordinal`, więc `tags(Prim)` to pierwszy element. Każdy inny odbiorca
++       daje _xenophile: this foreign type is not an indexable array type_. Tablica ma też
++       `length`, gdy jej `Dialect#length` mówi, jakiego jest ono typu, i żadnej innej składowej:
++       wybór innej daje _a foreign sequence has a length, and is indexed, but has no member …_.
 
-@ 0 26 0 08c859c4ddd88f2c0cc66cc98e15a347
-+     - `xenophile.core` – `Foreign`, `Interface`, `Ecosystem`, `Dialect`, `Prototype`,
-+       `Interoperable`, `Constructible`, `Materializer` i `call`. Niezależny od platformy: kompiluje się dla
-+       JVM, Scala.js i Scala Native i nie zależy od żadnego ekosystemu ani backendu (do obu
-+       dociera się refleksyjnie w czasie kompilacji, po nazwach, które zapisuje `Ecosystem`).
-+     - `xenophile.cffi` – frontend C: ekosystem `Native` z jego markerami `Interoperable`,
-+       parser i dialekt `CHeader` oraz `Address`, nieprzezroczysty surowy wskaźnik. Niezależny
-+       od platformy.
-+     - `xenophile.native` – backend JVM dla C: `PanamaInvoke` oraz oparte na Panama
-+       `ForeignLibrary` (ładowanie bibliotek i rozwiązywanie symboli) i `ForeignBuffer`
-+       (ręcznie zarządzana pamięć obca).
-+     - `xenophile.scalanative` – `Native.Invoke`, backend Scala Native dla C, z bliźniakami
-+       `ForeignLibrary` i `ForeignBuffer` dla Scala Native, które udostępniają tę samą
-+       powierzchnię nad `dlopen`/`dlsym` i `malloc`. Kompilacja zależy od `xenophile.native`
-+       *albo* `xenophile.scalanative`, nigdy od obu; ekosystem C nazywa oba, a `call` używa
-+       tego, który znajdzie.
-+     - `xenophile.wit` i `xenophile.wasm` – ekosystem `Wit` i `Wit.Dialect` oraz backend Wasm:
-+       `Wasm.Invoke`, postać marshallingu `Wasm` z jej kodekami oraz `Wasm.Handle`,
-+       `Wasm.Case`, `Wasm.Variant` i `Wasm.Error` dla zasobów, wariantów i wyników WIT.
-+     - `xenophile.typescript`, `xenophile.webidl` i `xenophile.js` – ekosystemy `Typescript`
-+       i `WebIdl` z ich dialektami oraz `Js.Invoke` z postacią `Js`, backend Scala.js wspólny
-+       dla obu.
-+     - `xenophile.kotlin` – ekosystem `Kotlin`, którego `Kotlin.Dialect` czyta deklaracje z
-+       plików klas na ścieżce klas kompilacji, a nie z pliku, `Kotlin.Invoke` oraz `Facade`,
-+       która opakowuje żywą wartość Kotlina lub Javy tak, że
-+       `make[kotlin.text.Regex](t"[0-9]+")` nawiguje bezpośrednimi, statycznie typowanymi
-+       wywołaniami JVM: `companion`, `singleton` i `enumEntry` docierają do pozostałych
-+       rodzajów deklaracji Kotlina.
-
-@ 0 27 0 0fd8b152707bd8f910830b991eacad16
-+       utrwala ją, tak by konwersje argumentów mogły rozwiązać swój ekosystem.
-+   entry .make   opakowuje `Expression` jako `Foreign`, bez rafinacji
-+       `Foreign.make(expression)` to zwykły konstruktor wstawiany przez makra; jego typem
-+       wyniku jest gołe `Foreign`, więc służy kodowi, który sam buduje wyrażenia, zamiast
-+       nawigować.
-+   entry .completions   składowe obcego typu odbiorcy, dla silnika uzupełniania
-+       Wywoływane refleksyjnie przez `prophesy.Completable`: na podstawie `TypeRepr` odbiorcy i
-+       dotychczas wpisanego prefiksu odczytuje `Topic`, `Origin` i `Locus` z rafinacji, parsuje
-+       definicje w danym położeniu i wymienia każdą składową jako term lub metodę z jej
-+       sygnaturą (`(string): Play`) przedstawioną symbolicznie. Odbiorca o złożonym temacie lub
-+       taki, którego korzeń nie zapisał `Locus`, nie oferuje niczego.
-+   entry .converter   wartość Scali z instancją `Interoperable` konwertuje się do literału `Foreign`
-+       `Conversion[value, Foreign of Topic from Ecosystem]`, która pozwala przekazać `t"hello"`
-+       tam, gdzie oczekiwany jest `Foreign from Typescript` o temacie `string`, albo związać
-+       `Wasm.Handle of "tcp-socket"` jako `Foreign of "tcp-socket" from Wit`, a następnie po nim
-+       nawigować. Wartość jest niesiona dosłownie wewnątrz `Foreign.Expression.Literal`, a obcym
-+       typem jest `Topic` instancji. Przypięcie ekosystemu do `Origin` odbiorcy w
-+       `#applyDynamic` pozwala konwersji wywnioskować jej parametry typu, więc gołego literału
-+       `"…"` typu `String` nie da się skonwertować tam, gdzie da się `Text`: instancje C i WIT
-+       są dla `Text`.
-+   entry .Expression   AST budowane przez nawigację: odwołania, selekcje, zastosowania, indeksy, literały
-+       `enum` o siedmiu przypadkach. `Reference(name)` to korzeń, nazwany obcy typ lub wartość.
-+       `Select(target, member, owner)` to wybór składowej, zapisujący obcy typ `owner`, z
-+       którego ją wybrano; używa go backend potrzebujący układu typu (ewaluator C), a backend
-+       samoopisujący się go ignoruje. `Apply(target, arguments)` to zastosowanie funkcji;
-+       `Index(target, index)` – dostęp indeksowany do wartości typu tablicowego; a
-+       `Literal(value)` – operand Scali niesiony dosłownie, tak jak tworzy go `.converter`.
-
-@ 1 3 0 0dce5867e9f6374905d02e06a2c8d297
-+       `Construct(name, arguments)` to nowa wartość nazwanego obcego typu, a
-+       `Record(names, values)` – słownik nazwanych wartości. To, co się dzieje z wartością, która
-+       może być nieobecna, to `Select`, którego właścicielem jest `Optional`.
-
-@ 0 7 0 1ef7b40b83554cbb024d41a06c9ee1b8
-+       Lista argumentów przypadku `Apply` to `List` z biblioteki standardowej, a nie z
-+       Soundness.
-+   entry .perform   wykonuje nawigację dla jej efektu, tam, gdzie jest napisana
-+       Wraz z `hold` i `recall` zapisywane przez kompilator cytowanego skryptu dla nawigacji,
-+       która jest instrukcją albo jest związana z nazwą; nie do bezpośredniego użytku.
-+   entry .hold   wykonuje nawigację raz, jako obcą wartość, która przechowuje to, co nawigacja dała
-+   entry .recall   przechowywana obca wartość, jako obcy typ nawigacji, która ją utworzyła
-+   entry .Type   obcy typ tak, jak podaje go dialekt: nazwany, unia lub zastosowanie generyczne
-
-@ 1 25 0 061d5755681e20b21daa589b7d8ffc68
+@ 0 30 0 1737e9e838d8d14a13f71ff868bc254d
 +   entry #updateDynamic   `foreign.member = value`: przypisuje do atrybutu obcej wartości
 +       W odróżnieniu od nawigacji, która jest wykonywana, gdy zostanie wywołana, przypisanie jest
 +       wykonywane od razu. Składowa musi być atrybutem, którego definicje nie czynią tylko do
@@ -100,11 +54,16 @@ jiku 2 language
 +   entry #or   wartość, która może być nieobecna, albo inna w jej miejsce
 +       Wartość, której typ definicje czynią dopuszczającym null, ma temat `Optional[…]` typu,
 +       którym jest, gdy jest obecna, i nie ma składowych tego typu, dopóki `or`, `let` lub `lay`
-+       nie powie, co się dzieje, gdy jest nieobecna. Odbiorca, który nigdy nie jest nieobecny, to błąd kompilacji.
++       nie powie, co się dzieje, gdy jest nieobecna. Odbiorca, który nigdy nie jest nieobecny, to
++       błąd kompilacji. Jest nim też czekanie na obietnicę w argumencie, _a promise which is waited
++       for in what `or` gives in place of an absent value is waited for whether or not the value is
++       absent_: należy podać samą obietnicę albo odczytać wartość przez `call` i wybrać w warunku.
 +   entry #let   to, co funkcja tworzy z wartości, która może być nieobecna, tam, gdzie jest obecna
 +       Parametr funkcji zapisuje się wraz z jego typem, obcym typem wartości, gdy jest ona
 +       obecna. Sam wynik może być nieobecny.
 +   entry #lay   to, co funkcja tworzy z wartości, która może być nieobecna, albo inna wartość tam, gdzie jest nieobecna
++       W pierwszym argumencie nie można czekać na obietnicę, tak jak nie można w argumencie
++       `#or`.
 +   entry #await   to, czym zostaje rozstrzygnięta obca obietnica, przechowywane jako obca wartość
 +       Można je zapisać tylko tam, gdzie platforma może czekać, czyli w JavaScripcie w bloku
 +       `promise`, a nie w funkcji wewnątrz niego.
@@ -113,138 +72,31 @@ jiku 2 language
 +       czym tamta zostaje rozstrzygnięta.
 +   entry #recover   obietnica wartości, którą zostaje rozstrzygnięta obietnica, albo tego, co funkcja tworzy z jej niepowodzenia
 
-@ 0 5 0 0def344662cdc1e700caf1bf57f06f6f
-+       Przywoływany jest jeden `Interface` na ekosystem, więc dwa pliki definicji dla tej samej
-+       gramatyki wymagają dwóch ekosystemów: drugi `trait Dom extends Ecosystem { type Grammar =
-+       WebIdl.Dialect.type }` pozwala współistnieć prawdziwemu IDL DOM i syntetycznej próbce.
-+       Ekosystem samorozwiązujący się, taki jak `Kotlin`, którego dialekt czyta pliki klas, w
-+       ogóle nie potrzebuje `Interface`.
+@ 0 2 0 0146ea08af3f1f490764c4a9db8280b0
++       Gdy funkcja sama daje obietnicę, wynikiem jest obietnica tego, czym tamta zostaje
++       rozstrzygnięta, tak jak dla `#map`.
 
-% 0 1 0 15a1693e260efee1057e5ad631f4aa27
-
-@ 0 6 0 162b43d5262577c91f75270b12aed3d5
-+       `Dialect` zamienia źródło definicji w `Map` od nazwy obcego typu do jego składowych,
-+       każdej jako `Prototype`. Makra nawigacji wywołują `#parse` na tekście pliku
-+       `Interface` lub, dla dialektu samorozwiązującego się, `#resolve` dla każdej nazwy typu.
-+       Dostarczone dialekty to `CHeader.Dialect` (nagłówki C), `Wit.Dialect`,
-+       `Typescript.Dialect`, `WebIdl.Dialect` i `Kotlin.Dialect`; każdy jest obiektem, ponieważ
-+       `Ecosystem` nazywa go przez typ singletonowy.
-
-@ 0 8 0 18c6ba105ff50da708e269c6021367dd
+@ 0 10 0 17a2519060d5a27a02e32c1f01de643d
 +   entry #parse   definicje w źródle jako mapa od nazwy typu do prototypów składowych
++   entry #length   obcy typ, jako który odczytywane jest `length` tablicy, albo `Unset`, jeśli jego tablice nie mają żadnego do odczytania
++       `"u32"` w WebIDL i `"number"` w TypeScripcie; `Unset`, chyba że dialekt to nadpisze.
 +   entry #resolves   czy ten dialekt odpowiada przez `resolve` dla każdego typu, zamiast parsować plik
 +       Domyślnie `false`. Dialekt, którego definicje żyją w skompilowanych artefaktach na
 +       ścieżce klas – `Kotlin.Dialect`, czytający `@Metadata` z plików klas – zwraca `true`, nie
 +       potrzebuje `Interface` (nie ma `Locus`) i nie zapisuje `Locus` w typach, które wytwarza.
 +   entry #resolve   składowe jednego nazwanego typu, dla dialektu samorozwiązującego się; `Unset`, jeśli nieznany
-+       Domyślnie `Unset`, a dla dialektu samorozwiązującego się, gdy typu nie ma na ścieżce
-+       klas kompilacji: _xenophile: the foreign type Play is not defined on the compile
-+       classpath_.
++       Domyślnie `Unset`, a dla dialektu samorozwiązującego się, gdy typu nie ma na ścieżce klas
++       kompilacji: _xenophile: the foreign type Play is not defined on the compile classpath_.
 
-@ 0 11 0 1f8547490ea5d16119740667cab15c4d
-+   entry #parameters   typy parametrów, w kolejności, lub `Unset` dla pola
-+   entry #result   obcy typ wytwarzany przez składową
-+   entry #module   moduł, przez który składowa jest adresowana, tam, gdzie ekosystem go potrzebuje
-+       `Unset` dla gramatyk bez kwalifikatora modułu. Dla WIT jest to w pełni kwalifikowany
-+       identyfikator interfejsu, który `Wasm.Invoke` przekazuje do importu modelu komponentów, a
-+       składowa WIT bez niego daje _xenophile: api.f is not addressable as a WIT import (it has
-+       no module id)_.
-+   entry #resource   stanowy obcy typ (`resource` w WIT), którego metodą jest składowa, jeśli taki istnieje
-+       Gdy jest ustawiony, `Wasm.Invoke` importuje składową jako `[method]resource.name` i
-+       przekazuje `Wasm.Handle` odbiorcy jako jej pierwszy parametr.
-+   entry #static   czy składowa zasobu nie przyjmuje odbiorcy: funkcja `static` lub `constructor` w WIT
-+       `constructor` jest importowany jako `[constructor]resource`, inna funkcja statyczna jako
+@ 0 3 0 0e6c3d81a3e288ba1376166c168727e6
++     Argument typu to to, co daje wywołanie, i nie da się go wywnioskować. `call()` zapisane bez
++     niego jest błędem kompilacji _the type of what `call` yields is not known here_: należy
++     napisać `call[Text]()` albo `call[Unit]()` dla wywołania wykonanego tylko dla jego efektu.
 
-@ 1 3 0 05c2b3ba09346b4514aad7cce639345c
-+   entry #writable   czy do pola można przypisać: atrybut WebIDL, który nie jest `readonly`
-+   entry #optional   ile ostatnich parametrów można pominąć
-+   entry #alternatives   pozostałe sygnatury przeciążonej składowej
-
-@ 2 1 0 19b51f0801d036160b6aeb4afb23fd3f
-+ entry .Constructible   zapisuje, że obca wartość jest tworzona z wartości Scali, konstruktorem swojego typu
-
-% 3 1 0 154431217f9b479f0bdf47ff39032156
-
-@ 4 5 0 0d1799e9ea9dcd151fda34d7beab2481
-+       `Cue is Constructible in Browser of "Event" by Text` mówi, że `Cue` jest przekazywane
-+       przeglądarce jako nowy `Event`, skonstruowany z `Text`. Tam, gdzie parametr oczekuje obcego
-+       typu, wartość jest przekazywana jako konstrukcja, która jest sprawdzana względem
-+       konstruktora deklarowanego przez definicje. Tam, gdzie parametr oczekuje zamiast tego tego,
-+       czym jest operand, wartość jest przekazywana jako swój operand.
-
-% 10 1 0 09c6a36f6e49a9480f1c2de9819f32a9
-
-% 11 1 0 0d01a27e0848a6480c580d137933c025
-
-% 13 1 0 1ae075579f91d699181feb34c76f53c4
-
-% 15 1 0 106beb1efd53ee19150265434fe586d6
-
-% 17 1 0 1ce9d60063e3646e0a2647332f2af594
-
-% 18 1 0 0bf78f7e092b2f5d114981ab20fa8c9a
-
-% 19 1 0 0c5e975e72fe58d31a910ad55ede0ae0
-
-@ 21 2 0 1e2a7026dcfdba0807197c1884810385
-+       Wartość, która ma instancję `Interoperable` pasującą do parametru, jest przekazywana
-+       bezpośrednio i jest konstruowana tylko tam, gdzie tamta nie pasuje.
-
-% 23 1 0 1abd9d35107e6e1411fa07237e518910
-
-@ 24 3 0 0691a75f85cc003e1b007dfc4607ca5f
-+   entry .apply   `Constructible(_.name)`: instancja z funkcji, która podaje operand wartości
-+   entry #Self   typ Scali, którego dotyczy instancja
-+   entry #operand   to, z czego konstruowana jest obca wartość
-
-@ 0 8 0 1a285794f5e1b56f1818332727d9bb33
-+       Końcowy krok `call`. Kroki przed nim – rozłożenie nawigacji na obcy typ, składową i
-+       drzewa operandów oraz sprawdzenie wywołania względem definicji ekosystemu – są wspólne;
-+       `Materializer` otrzymuje nawigację jako `Term of Foreign` i żądany typ wyniku, i emituje
-+       wywołanie. Na każdy backend przypada jeden: `PanamaInvoke` (wywołanie natywne Panama na
-+       JVM), `NativeInvoke` (wywołanie `dlsym`/`CFuncPtr` w Scala Native), `Wasm.Invoke` (import
-+       modelu komponentów), `Js.Invoke` (dynamiczne wywołanie Scala.js) i `Kotlin.Invoke`
-+       (bezpośrednie wywołanie JVM). `Ecosystem` nazywa w swoim `Emission` te, które go
-+       obsługują, a `call` ładuje ten, który kompilacja umieściła na ścieżce klas.
-
-@ 1 18 0 0e5d4866147b19931159bc4dc418bdf2
-+   entry .update   makro stojące za `Foreign#updateDynamic`
-+   entry .narrowed   makro stojące za `Foreign#narrow`
-+   entry .presence   makro stojące za `Foreign#present` i `Foreign#absent`
-+   entry .otherwise   makro stojące za `Foreign#or`
-+   entry .bound   makro stojące za `Foreign#let`
-+   entry .laid   makro stojące za `Foreign#lay`
-+   entry .await   makro stojące za `Foreign#await`
-+   entry .chained   makro stojące za `Foreign#map` i `Foreign#recover`
-+   entry .held   makro stojące za `Foreign.hold`
-+   entry .recalled   makro stojące za `Foreign.recall`
-+   entry .constructed   makro stojące za nową obcą wartością, taką jak `Browser.Event(…)`
-+   entry .statics   makro stojące za obiektem o nazwie obcego typu, takim jak `Browser.URL`
-+   entry .async   makro stojące za blokiem `promise`
-+   entry .ancestors   typy, po których dziedziczy każdy obcy typ, według nazwy
-+   entry .callbacks   sygnatura każdego typu callbacku, który deklarują definicje
-+   entry .constructors   konstruktor każdego obcego typu, który go deklaruje
-+   entry .records   wymagane składowe każdego typu słownikowego
-+   entry .exposure   zakresy globalne, w których udostępniony jest każdy obcy typ
-
-@ 0 7 0 14b7615d133cb776056fe055411e2248
-+       `Js` opakowuje wartość przekształconą do typu nośnika, jako który przekracza
-+       wywołanie JavaScriptu – `String` dla `Text`, `Boolean` albo `Byte`/`Short`/`Int` dla
-+       liczb całkowitych o określonym rozmiarze; wszystkie one są w Scala.js reprezentowane
-+       jako wartości JavaScriptu. Jedna postać pozwala `Js.Invoke` przywołać kodek
-+       dla dowolnego typu Scali bez znajomości z góry jego nośnika w JavaScripcie:
-+       obiekt towarzyszący zawiera giveny `Encodable in Js` i `Decodable in Js`,
-+       których składowa typu `Carrier` go nazywa, a wartość bez kodeka nie może przejść przez
-+       granicę, co jest zgłaszane podczas kompilacji kodu: _xenophile: no way to read a T from
-+       a JavaScript boundary_.
-
-% 0 1 0 09e19bb3c969e0211807316ae5b8c6c3
-
-@ 0 31 0 12c3a4959d70f0431e711df9a6b19b79
+@ 0 35 0 0ba9f7a397a19ebd0279d40a66aebc89
 +   entry .apply   opakowuje wartość nośnika jako `Js`
 +   entry .as   opakowana wartość w typie jej nośnika: `js.as[String]`
-+       Rozszerzenie dla `Js`; niesprawdzane rzutowanie, więc nośnik musi być tym,
-+       który wskazuje kodek.
++       Rozszerzenie dla `Js`; niesprawdzane rzutowanie, więc nośnik musi być tym, który wskazuje kodek.
 +   entry .s8Encodable   `S8` przechodzi jako `Byte`
 +   entry .s8Decodable   `S8` odczytany z `Byte`
 +   entry .s16Encodable   `S16` przechodzi jako `Short`
@@ -270,241 +122,13 @@ jiku 2 language
 +   entry .foreignDecodable   `Foreign` odczytany jako sama wartość JavaScriptu
 +   entry .optionalEncodable   `Optional` przechodzi jako swoja wartość albo jako `null`, gdy jest `Unset`
 +   entry .optionalDecodable   `Optional` odczytany z wartości, która może być `null` lub `undefined`
++   entry .listDecodable   `List` odczytana z tablicy JavaScriptu, element po elemencie
++       Dla każdego typu elementu, który sam jest `Decodable in Js`, więc obca tablica może być
++       argumentem typu `call`: `window.navigator.languages.call[List[Text]]()`.
++   entry .sequenceDecodable   `Sequence` odczytana z tablicy JavaScriptu, element po elemencie
 +   entry .urlEncodable   adres przechodzi jako swój tekst
 +   entry .urlDecodable   adres odczytany z tekstu wartości JavaScriptu, takiej jak `URL`
 +   entry #value   opakowana wartość nośnika, bez typu
-
-@ 0 8 0 0bc0f31d9b748d8815107ddc22a8dadf
-+   entry .Invoke   backend JavaScriptu: nawigowane wywołanie WebIDL lub TypeScriptu staje się dynamicznym wywołaniem Scala.js
-+     detail
-+         `Materializer` dla ekosystemów JavaScriptu, w `xenophile.js`. W pełni zaaplikowana
-+         nawigacja `Foreign["Math", WebIdl].random()` z `call[…]()` staje się
-+         `js.Dynamic.global.Math.random()`: właściciel zapisany w `Select` nawigacji jest
-+         odczytywaną właściwością globalną, a składowa jest na nim aplikowana. Wynik jest
-+         dekodowany przez kodek `Decodable in Js` żądanego typu, który odczytuje wartość
-+         `js.Dynamic` w jej typie `Carrier`.
-
-@ 0 4 0 0c329c4f1ba0c2961faf3494856f60fe
-+         Punkty wejścia `js.Dynamic` są wyszukiwane po nazwie na ścieżce klas kodu zależnego, więc
-+         moduł nie potrzebuje zależności od biblioteki Scala.js, a makro działa na JVM; wywołanie
-+         jest obniżane przez Scala.js w czasie konsolidacji, więc `call` na nawigacji JavaScriptu
-+         materializuje się tylko w kompilacji `.js`.
-
-@ 0 6 0 18ee6f76d75ccbbf0b8641132f333836
-+         Ten backend materializuje wywołania bezargumentowe, `receiver.method()`; marshalling
-+         argumentów przez `Encodable in Js` nie jest jeszcze dostępny. Nie do bezpośredniego
-+         użytku: `call` sięga do niego po nazwie.
-+     refer xenophile.Js
-+     refer xenophile.call
-+     entry .materialize   emituje wywołanie `js.Dynamic` dla nawigowanej metody JavaScriptu
-
-@ 0 8 0 0b5d4c443db9425814a549416cf0624b
-+       `Wasm` opakowuje wartość przekształconą do typu nośnika, jako który przekracza funkcję
-+       WIT: `String` dla `Text`, `Long` dla `U64`, `Array[Byte]` dla `Data` i tak dalej. Jedna
-+       postać pozwala `Wasm.Invoke` przywołać kodek dla dowolnego typu Scali bez znajomości z
-+       góry jego nośnika: obiekt towarzyszący zawiera giveny `Encodable in Wasm` i
-+       `Decodable in Wasm`, których składowa typu `Carrier` nazywa typ akceptowany przez
-+       kompilator scala-wasm w sygnaturze WIT, a wartość bez kodeka nie może przejść przez
-+       granicę, co jest zgłaszane podczas kompilacji kodu: _xenophile: no way to pass a T across
-+       a WIT boundary_ lub _no way to read a T from a WIT boundary_.
-
-@ 0 9 0 0d6f33b02e8321771b619f6b36773896
-+       Kodeki liści obejmują `Text`, `Boolean`, `Char`, `Data` i osiem liczb całkowitych
-+       `hypotenuse`, `S8`…`S64` i `U8`…`U64`. Złożone kształty WIT są z nich derywowane przez
-+       `Wasm.Invoke` na podstawie deklaracji WIT: `tuple<…>` lub rekord jako krotka Scali,
-+       `list<T>` jako `List`, `option<T>` jako `Optional`, `result<ok, err>` rozpakowany, z
-+       `err` zgłaszanym jako `.Error`, a `resource` jako `.Handle`. Obiekt towarzyszący zawiera
-+       też wartości po stronie Scali dla stanowych typów i typów sumy WIT: `.Handle` dla
-+       zasobu, `.Case` dla przypadku wariantu lub wyliczenia bez ładunku oraz `.Variant` dla
-+       przypadku z ładunkiem; każdy z nich jest `Interoperable in Wit` z typem WIT jako
-+       tematem, więc przechodzi jako argument, a w przypadku uchwytu – umożliwia nawigację.
-
-% 0 1 0 0b62c5d0f12f3f69198025b9fbb0464d
-
-@ 0 7 0 0db64fc70180e9ad0e2d9b7fefeabdd8
-+         _the WIT import returned the error `name`_, gdzie nazwa jest nazwą nieudanego
-+         przypadku w zapisie lower-kebab-case (`not-permitted`, `dns-timeout`), tak jak
-+         zapisałby ją `Wasm.Case`. Rzucany – a nie zgłaszany przez taktykę, ponieważ pochodzi z
-+         wygenerowanego kodu – przez dekoder, który `Wasm.Invoke` emituje dla wyniku
-+         `result<ok, err>`, gdy import zwraca gałąź `err`. Wartość błędu (np. przypadek
-+         `error-code` z `wasi:filesystem`) jest przechowywana bez typu w `#value`; `#name`
-+         ustala, który to przypadek, więc backend WASI tłumaczy niepowodzenia na własne
-+         słownictwo:
-
-@ 0 4 0 1020f6e0d717bfe301649784763cd659
-+         Zasób ma właściciela: `handle.dispose()` – rozszerzenie inline eksportowane przez
-+         moduł zbiorczy `soundness` z `xenophile.wasm`, oparte na `Wasm.Invoke.dispose` – emituje
-+         import `[resource-drop]` zasobu. Każdy uchwyt uzyskany przez program powinien zostać
-+         zwolniony, gdy program przestaje go używać, zwykle w `finally`.
-
-% 0 1 0 0e45f2f42ebfec11049a7a2fcda93849
-
-@ 0 10 0 070ae30c7c0dd30c0e49929ee6512cd2
-+   entry .Invoke   backend Wasm: nawigowane wywołanie WIT staje się importem Component Model
-+     detail
-+         `Materializer` dla ekosystemu `Wit`, w `xenophile.wasm`. W pełni zaaplikowana nawigacja
-+         – `Foreign["random", Wit]` wybierająca `get-random-u64` – z `call[U64]()` staje się
-+         `witImportCall` z identyfikatorem modułu funkcji (`wasi:random/random@0.2.0`, `module`
-+         prototypu) i jej nazwą w Component Model – `name`, `[method]resource.name`,
-+         `[static]resource.name` lub `[constructor]resource` – którą kompilator scala-wasm obniża
-+         do importu. Sygnatura importu jest opisywana strukturalnie na podstawie deklaracji
-+         `.wit`, więc zagnieżdżone kształty, takie jak `list<tuple<string, string>>`, zachowują
-+         dokładne typy.
-
-@ 0 8 0 16d174fbabdc307c17559c9cfb6434c2
-+         Żądany typ wyniku steruje dekodowaniem, rekurencyjnie według wyniku WIT: `result<…>`
-+         jest sprawdzany, a jego `err` rzucany jako `Wasm.Error`; `option<T>` staje się
-+         `Optional`; zasób, którego zażądano jako `Wasm.Handle of "name"`, jest opakowywany;
-+         `tuple<…>` lub rekord, którego zażądano jako krotki Scali, jest dekodowany element po
-+         elemencie; `list<T>`, której zażądano jako `List[T]`, podobnie; wariant, którego
-+         zażądano jako `Wasm.Case of "name"`, daje nazwę przypadku; funkcja `unit`, której wyniku
-+         zażądano jako `Unit`, niczego nie dekoduje; a liść używa `Decodable in Wasm` danego typu.
-+         Żądanie `Unit` od czegokolwiek innego niż `result` lub funkcja void daje
-+         _xenophile: `call[Unit]` requires a WIT `result<…>` or void function_.
-
-@ 0 6 0 1a6da1b3c5b3a14c14a72037add4aee9
-+         Każdy argument przechodzi przez swój kodek `Encodable in Wasm`: `Optional[T]` (lub samo
-+         `Unset`) wobec `option<T>` jako `java.util.Optional`; `Wasm.Handle` jako surowy uchwyt;
-+         `Wasm.Case` jako obiekt przypadku fasady wybrany według nazwy; `Wasm.Variant` jako
-+         nazwany przypadek fasady zbudowany wokół ładunku; krotka Scali wobec `tuple<…>` lub
-+         rekordu element po elemencie; zwykła wartość wobec `option<T>` jako obecna wartość
-+         opcjonalna, a wobec `result<…>` jako jej `Ok`.
-
-@ 0 11 0 139acf4b6b4772d21a67de514bdd7373
-+         Każdy symbol scala-wasm jest wyszukiwany po nazwie na ścieżce klas kodu zależnego, więc
-+         moduł kompiluje się na JVM, gdzie działa makro, a wywołanie materializuje się tylko w
-+         miejscu wywołania konsolidowanym do Wasm. Nie do bezpośredniego użytku: `call` sięga do niego
-+         po nazwie.
-+     refer xenophile.Wasm
-+     refer xenophile.call
-+     entry .materialize   emituje wywołanie importu Component Model dla nawigowanej funkcji WIT
-+     entry .dispose   makro stojące za `handle.dispose()`: emituje import `[resource-drop]` zasobu
-+         Odczytuje typ zasobu z `Topic` uchwytu `Wasm.Handle`, znajduje jego moduł w definicjach
-+         WIT wskazanych przez `Interface in Wit` w zasięgu i emituje `[resource-drop]name` z
-+         uchwytem jako jedynym parametrem. Rozszerzenie `dispose()` dla `Wasm.Handle`, które je
-+         wywołuje, jest zadeklarowane w pakiecie `soundness`, więc jest dostępne po
-+         `import soundness.*`.
-
-@ 0 8 0 19481e039326ca0a160ba94413451c3b
-+       `Facade over T` opakowuje wartość JVM typu Scali `T` – łącznie z argumentami typu, więc
-+       `Facade over kotlin.Pair[Text, Text]` wie, że oba jego komponenty są `Text` – i pozwala
-+       sięgać do jej składowych tak, jakby deklaracje Kotlina były deklaracjami Scali. Każdy
-+       dostęp do składowej jest rozwiązywany podczas kompilacji kodu na podstawie `@Metadata`,
-+       które kompilator Kotlina zapisał w pliku klasy (przez `Kotlin.Dialect`), i od razu
-+       materializuje się jako bezpośrednie, statycznie typowane wywołanie JVM: bez refleksji, bez
-+       obiektu opakowującego, a sama wartość jest przekazywana bez zmian. Na tym polega różnica
-+       wobec wartości `Foreign`, która jest odroczonym wyrażeniem do wykonania przez inne
-+       środowisko; fasada jest gorliwa, ponieważ świat Kotlina to ta sama JVM.
-
-% 1 1 0 06530794eac9fda9104be10c01cd530c
-
-@ 0 8 0 014c6e759cf65a79180f34ef80881f03
-+       `Kotlin` to `Ecosystem`, którego definicje nie są plikiem tekstowym, lecz adnotacją
-+       `@Metadata`, którą kompilator Kotlina zapisuje w każdym pliku klasy. Jego `#Grammar` to
-+       `Kotlin.Dialect`, który na żądanie rozwiązuje typ po nazwie ze ścieżki klas kompilacji,
-+       więc `Interface` nie jest potrzebny: wartość `Foreign` nazywa klasę Kotlina
-+       bezpośrednio, `Foreign["kotlin.internal.ProgressionUtilKt", Kotlin]`, a `invoke`
-+       materializuje nawigację przez `Kotlin.Invoke` jako bezpośrednie wywołanie JVM. Gorliwa
-+       `Facade` jest zwyklejszą drogą do kodu Kotlina; ścieżka `Foreign` istnieje po to, by
-+       świat Kotlina był adresowalny jak każdy inny ekosystem.
-
-% 0 2 0 1a711c6d4860937f1320986359029c10
-
-@ 0 17 0 1bb29ef54ab93b58170d957d26fed747
-+         Kotlin przechowuje wartości domyślne argumentów w syntetycznych metodach-mostach
-+         `name$default`, które są oznaczone ACC_SYNTHETIC, a więc niewidoczne w tablicy symboli
-+         kompilatora: nie można wyemitować bezpośredniego wywołania żadnej z nich. Wywołanie,
-+         które pomija parametry z wartościami domyślnymi, rozwiązuje więc most raz dla każdego
-+         kształtu wywołania do zapamiętanego `java.lang.invoke.MethodHandle` i wywołuje go
-+         przez niego – ten sam kompromis czasu konsolidacji, który backend Panamy przyjmuje dla
-+         `dlsym`. `Runtime` zawiera też wsparcie potrzebne lambdzie przekazanej przez proxy do
-+         interfejsu funkcyjnego Javy. Nic z tego nie jest wywoływane przez kod użytkownika;
-+         wywołania emitują makra fasad.
-+     entry .dispatch   rozpakowuje fasadę zwróconą z dopasowanej lambdy, by Kotlin lub Java otrzymały surową wartość
-+     entry .forwarder   handler wywołań stojący za proxy interfejsu funkcyjnego
-+         Odpowiada lokalnie na `equals`, `hashCode` i `toString`, a jedyną metodę abstrakcyjną
-+         przekazuje do lambdy.
-+     entry .invokeDefault   wywołuje most `name$default` na klasie przez zapamiętany `MethodHandle`
-+         Przyjmuje klasę właściciela, nazwę mostu i pełną tablicę argumentów (odbiorca, każdy
-+         zadeklarowany parametr z nieobecnymi wypełnionymi zerami, maska bitowa nieobecnych
-+         pozycji i znacznik null). Rzuca `IllegalStateException`, jeśli klasa nie ma takiego
-+         mostu.
-+   entry #Grammar   `Kotlin.Dialect`, samorozwiązująca się gramatyka nad metadanymi plików klas
-+   entry #Emission   nazwa materializatora, `xenophile.Kotlin.Invoke`
-
-@ 0 13 0 1b7b8993b270629f1c755fa65a3963e1
-+   entry .Dialect   gramatyka Kotlina: składowe typu, odczytywane na żądanie z `@Metadata` na ścieżce klas kompilacji
-+     detail
-+         `Kotlin.Dialect` to `Dialect`, który daje ekosystemowi `Kotlin` jego definicje. Jest
-+         samorozwiązujący się (`#resolves` jest prawdą): zamiast parsować zasób tekstowy,
-+         `#resolve` ładuje nazwaną klasę przez classloader makr – bez uruchamiania jej
-+         statycznych inicjalizatorów – odczytuje jej adnotację `kotlin.Metadata` za pomocą
-+         kotlin-metadata-jvm i zwraca składowe jako neutralne wobec ekosystemu `Prototype`:
-+         funkcje, właściwości `val` i `var` (przez ich gettery albo jako same pola dla `const` i
-+         `@JvmField`) oraz konstruktory (pod nazwą `<init>`). Składowe fasady wieloplikowej są
-+         zbierane z jej klas częściowych; klasę zagnieżdżoną można nazwać z kropkami
-+         (`Regex.Companion`), a nazwa binarna rozdzielana `$` jest wyprowadzana. Funkcje
-+         zawieszające są pomijane, ponieważ ich kształt w JVM przyjmuje ukryty parametr
-+         kontynuacji, więc diagnostyka dla takiej funkcji to `no member`. Rozwiązania są
-+         zapamiętywane według nazwy typu na czas trwania kompilacji.
-
-@ 0 8 0 1e003241e8f973d1020836a02124be26
-+         Typy są odwzorowywane na model obcy tak, jak nazywa je Kotlin: klasa przez w pełni
-+         kwalifikowaną nazwę, aplikacja generyczna przez `Applied`, dopuszczający null `T?` jako
-+         unia z `"null"`, a odwołanie do parametru typu jako `#<id>`, które `Facade` rozwiązuje
-+         względem argumentów typu odbiorcy. Klasa bez metadanych Kotlina – JDK, `android.jar`,
-+         dowolna zwykła biblioteka Javy – przechodzi na ten sam model zbudowany przez refleksję
-+         nad jej publicznymi metodami, polami i konstruktorami, z prymitywami Javy i `String`
-+         odczytywanymi pod ich nazwami z Kotlina; Java nie deklaruje dopuszczalności null, więc
-+         każdy typ referencyjny jest odczytywany jako określony.
-
-@ 0 34 0 160c3ad715b744f10ebef46a41023b60
-+     refer xenophile.Kotlin
-+     refer xenophile.Facade
-+     entry .parse   zawsze puste: ten dialekt nigdy nie parsuje zasobu tekstowego
-+         Wymaga tego kontrakt `Dialect`; definicja Kotlina znajduje się w plikach klas, więc
-+         `parse` zwraca pustą `Map`, a pracę wykonuje `#resolve`.
-+     entry .resolves   `true`: dialekt odpowiada na `resolve` na żądanie, dla każdej nazwy typu
-+     entry .resolve   składowe klasy Kotlina lub Javy według w pełni kwalifikowanej nazwy albo `Unset`, jeśli żadnej nie da się załadować
-+         `Kotlin.Dialect.resolve(t"kotlin.text.Regex")` to `Map` z nazwy składowej na `Prototype`
-+         (przy przeciążonej nazwie wygrywa pierwsza deklaracja) albo `Unset`, gdy na ścieżce klas
-+         kompilacji nie ma klasy o tej nazwie.
-+     entry .JvmMember   tożsamość składowej na poziomie JVM: właściciel, nazwa, deskryptor, rodzaj i wartości domyślne
-+       detail
-+           Wpis tablicy pomocniczej, z którego emitują materializatory. Zapisuje klasę
-+           deklarującą (`#owner`, która dla fasady wieloplikowej jest klasą częściową), `#jvmName`
-+           i `#descriptor` w JVM, czy składowa jest `#static`, czy jest `#property`, czy jest
-+           odczytywana bezpośrednio jako `#field`, jej `#arity`, które parametry deklarują
-+           `#defaults`, nazwy parametrów (`#parameters`, dla argumentów nazwanych) oraz czy jest
-+           `#vararg`. Składowe klasy wartości mają zniekształcone nazwy zawierające `-`, po czym
-+           fasada je rozpoznaje i odrzuca.
-+       entry #owner   nazwa klasy deklarującej
-+       entry #jvmName   nazwa składowej w pliku klasy
-+       entry #descriptor   deskryptor JVM składowej, `(Ljava/lang/String;)Z`
-+       entry #static   czy składowa jest statyczna (funkcja najwyższego poziomu lub `@JvmStatic`)
-+       entry #property   czy składowa jest właściwością, a nie funkcją
-+       entry #field   czy właściwość jest odczytywana bezpośrednio jako pole (`const`, `@JvmField`)
-+       entry #arity   liczba zadeklarowanych parametrów
-+       entry #defaults   dla każdego parametru, czy deklaruje wartość domyślną
-+       entry #parameters   zadeklarowane nazwy parametrów, po kolei
-+       entry #vararg   czy ostatni parametr jest `vararg`
-+   entry .Invoke   materializator, który zamienia nawigację `Foreign` Kotlina w bezpośrednie wywołanie JVM
-
-@ 0 14 0 17af588344a0fa5f094b4716fd8654ed
-+         Końcowy `Materializer` ekosystemu `Kotlin`, wymieniony w `Emission` ekosystemu `Kotlin`:
-+         `invoke` (lub `call[T]()`) na w pełni zaaplikowanej nawigacji `Foreign … from Kotlin`
-+         rozwiązuje właściciela, metodę i deskryptor JVM przez `Kotlin.Dialect`, wybiera
-+         przeciążenie, którego deskryptor spełniają typy Scali argumentów (typy prymitywne muszą
-+         zgadzać się dokładnie, więc argumenty `Int` wybierają `(III)I` zamiast `(JJJ)J`), i emituje
-+         wywołanie statyczne bez refleksji w czasie wykonania. Materializuje wywołania funkcji
-+         najwyższego poziomu (statycznych); składowa instancji lub przeciążona nazwa to błąd
-+         kompilacji – _xenophile: kotlin.text.StringsKt.trim is an instance member, which is not yet
-+         supported_ – a drogą dla nich jest gorliwa `Facade`. Klasy części fasady wieloplikowej są
-+         w kotlin-stdlib prywatne w pakiecie, więc wywołanie rozwiązane do jednej z nich może być
-+         niedostępne, mimo że JVM dotarłaby do niej przez publiczną fasadę.
-+     refer xenophile.Kotlin
-+     refer xenophile.Facade
-+     entry .materialize   emituje statyczne wywołanie JVM dla nawigacji, rzutowane na żądany typ wyniku
 
 @ 2 0 0 1ca46843c12329fd0e6a89556e24e1ff
 +   entry .Facade   silnik makr stojący za `Facade`
@@ -519,304 +143,3 @@ jiku 2 language
 +         bezpośrednie wywołanie JVM. Publiczne składowe `select`, `applied`, `appliedNamed`,
 +         `update`, `discarded`, `construct`, `companion`, `singleton`, `enumEntry`, `tuple`,
 +         `scalaCollection` i `unwrapped` to punkty wejścia makr, które wstawiają te metody inline.
-
-@ 0 6 0 103b8b507f0d203d06c9ff013d244637
-+       `Typescript` to `Ecosystem`, którego definicjami są pliki deklaracji TypeScriptu. Given
-+       `Interface in Typescript at "/path.d.ts"` wczytuje taki plik ze ścieżki klas, a wartość
-+       `Foreign["Name", Typescript]` nawiguje następnie po zadeklarowanych typach: każdy wybór
-+       składowej, aplikacja i indeksowanie są sprawdzane względem deklaracji przez
-+       `Typescript.Dialect`, czyli `#Grammar`, a nawigacja materializuje się przez backend JS
-+       wymieniony w `#Emission` (`xenophile.Js.Invoke`, w komponencie `xenophile.js`).
-
-% 0 1 0 16ba0fc10235a9d316417f20ca33af12
-
-@ 0 13 0 166e8ae04f041d0311b68eaef0c3587c
-+         Parser wymaga w zasięgu `Tactic[Typescript.Error]`: `strategies.throwUnsafely` lub
-+         `safely`, by odczytać nieczytelny plik jako `Unset`.
-+     entry .Token   token leksykalny: `Word`, literał `Str`, literał `Num` lub `Punct`uation
-+       entry #show   token jako tekst, z literałem napisowym w pojedynczych cudzysłowach
-+     entry .lex   tokeny źródła; zgłasza `Typescript.Error` dla niezakończonego napisu lub zbłąkanego znaku
-+         Literał szablonowy (odwrotny apostrof) jest odrzucany na tym etapie jako `Unsupported`.
-+     entry .parse   deklaracje źródła `.d.ts`; zgłasza `Typescript.Error`, jeśli nie można go odczytać
-+         To, czy plik jest modułem (jakikolwiek `import` lub `export` najwyższego poziomu), czy
-+         skryptem globalnym, rozstrzyga jedno przejrzenie całego strumienia tokenów przed
-+         parsowaniem, ponieważ `export` na końcu pliku wstecznie decyduje o statusie deklaracji
-+         na jego początku. Powtórzona nazwa klasy, aliasu lub wyliczenia w jednym zasięgu to błąd
-+         `Duplicate`.
-+   entry #Grammar   `Typescript.Dialect`, gramatyka, która rzutuje deklaracje na model obcy
-+   entry #Emission   nazwa materializatora, `xenophile.Js.Invoke`
-
-@ 0 11 0 182e37478d7fc7061a0a854de6b8431f
-+   entry .Dialect   gramatyka TypeScriptu dla nawigacji obcej: deklaracje rzutowane na model obcy
-+     detail
-+         Adapter `Dialect` nad `Typescript.Parser` i `Grammar` ekosystemu `Typescript`. `#parse`
-+         odczytuje źródło `.d.ts` i rzutuje jego interfejsy i klasy na płaską postać, którą
-+         odczytuje nawigacja `Foreign`: `Map` z kwalifikowanej zasięgiem nazwy każdego typu na
-+         `Prototype` jego składowych. Rzutowanie jest z założenia stratne – prototyp opisuje
-+         tylko to, czego miejsce wywołania potrzebuje do marshallingu – ale parsowanie pod nim
-+         takie nie jest: generyczne interfejsy są odczytywane, a składowa dziedziczona przez
-+         `extends` (albo przez `extends` i `implements` klasy) jest rozwiązywana względem
-+         deklaracji z tego samego pliku, więc `B extends A` oferuje także składowe `A`. Typ
-+         bazowy, którego plik nie deklaruje, niczego nie wnosi, ale też niczego nie usuwa.
-
-@ 0 7 0 1dd262f4578d68640d48c509ab7a9e3f
-+         Sygnatury indeksu, wywołania i konstrukcji nie mają nazwy, której mógłby użyć wybór
-+         składowej, a składowa `private` nie jest do wywołania przez konsumenta, więc żadna z
-+         nich nie jest rzutowana. Właściwość lub getter rzutuje się jako pole; metoda lub setter
-+         – jako funkcja, z *pierwszą* zadeklarowaną sygnaturą, jeśli jest przeciążona (prototyp
-+         zapisuje jedną liczbę argumentów, a TypeScript rozwiązuje względem sygnatur po kolei);
-+         opcjonalna składowa lub parametr staje się unią z `undefined`; `T[]` staje się `Array`
-+         zaaplikowanym do `T`; typ literału staje się typem nazwanym jego wartością; a `null`
-+         jest odczytywane jako `undefined`.
-
-% 2 2 0 0c970bda8dfe9252176208c212825727
-
-% 0 3 0 0c5547eb4fe092851d3f0f27a1f35829
-
-@ 0 8 0 159f3d39c0a2b60a13d049e30f68d102
-+         `parse` jest totalne: źródło, którego nie da się sparsować, niczego nie definiuje (pusta
-+         `Map`), zamiast zgłaszać błąd, a makro nawigacji zgłasza wtedy _the foreign type is not
-+         defined_. Kod obliczający twierdzenie o zgodności nie może iść tą drogą i wywołuje
-+         bezpośrednio `Typescript.Parser.parse`, gdzie nieczytelna deklaracja jest błędem.
-+     refer xenophile.Typescript
-+     refer xenophile.Dialect
-+     entry .parse   każdy interfejs i klasa źródła `.d.ts`, według nazwy kwalifikowanej, z prototypami składowych
-+         Totalne: nieczytelne źródło daje pustą `Map`.
-
-@ 0 7 0 179c89f9c613b5221e78877affa387f4
-+       `WebIdl` to `Ecosystem`, którego definicjami są fragmenty WebIDL – języka, w którym
-+       specyfikacje platformy webowej deklarują DOM, w postaci publikowanej przez webref. Given
-+       `Interface in WebIdl at "/path.idl"` wczytuje taki fragment ze ścieżki klas, a wartość
-+       `Foreign["Node", WebIdl]` nawiguje po zadeklarowanych interfejsach: atrybuty są
-+       odczytywane jako pola, operacje są aplikowane ze sprawdzeniem argumentów, a
-+       dziedziczenie, mixiny i deklaracje częściowe rozwiązuje `WebIdl.Dialect`, czyli
-+       `#Grammar`. Nawigacja materializuje się przez backend JS wymieniony w `#Emission`
-+       (`xenophile.Js.Invoke`).
-
-% 0 1 0 0f4760a34d95b1bc1f2d39b828d0e08a
-
-@ 0 11 0 0ac385d0a595d790101f7ae2f41d1aae
-+         Wyliczenie kształtów definicji: `Interface` (z rodzicem, zasięgami `[Exposed]`,
-+         składowymi, elementami wewnętrznymi takimi jak `iterable<…>`, `maplike<…>`,
-+         `setlike<…>` i `stringifier` oraz informacją, czy jest `partial`, `mixin` lub
-+         `callback interface`), `Dictionary` (rodzic, pola, częściowość), `Namespace`,
-+         `Enumeration` (jego wartości napisowe), `Alias` (`typedef`), `CallbackFunction` i
-+         `Includes` (`Target includes Mixin;`). Deklaracje częściowe, mixiny i typedefy celowo
-+         *nie* są tu rozwiązywane – rozwiązywanie to pierwszy krok tego, kto konsumuje model, a
-+         włączenie go do parsowania zatarłoby strukturę, której potrzebuje deterministyczne
-+         scalanie; `WebIdl.Dialect` to konsument, który spłaszcza je na potrzeby nawigacji.
-+     entry #named   własna nazwa definicji; dla instrukcji `includes` – dołączający cel
-+   entry .Error   zgłaszany, gdy nie można odczytać fragmentu WebIDL
-
-@ 0 11 0 0fe995612dc046c41ebbe6165068841b
-+         Odczytuje fragment, w postaci publikowanej przez specyfikacje i webref, jako
-+         `WebIdl.Definition`: interfejsy, mixiny, deklaracje częściowe, interfejsy callbacków,
-+         słowniki, przestrzenie nazw, wyliczenia, typedefy, funkcje callbacków i instrukcje
-+         `includes`, wraz z ich atrybutami, stałymi, operacjami (w tym operacjami specjalnymi
-+         `getter`/`setter`/`deleter` i składowymi `static`), konstruktorami, deklaracjami
-+         wewnętrznymi i zasięgami `[Exposed]`. Każdy inny atrybut rozszerzony jest rozpoznawaną
-+         strukturą i zostaje odrzucony. Typy są sprowadzane do postaci kanonicznej dokładnie
-+         tak, jak robi to `WebIdl.Dialect` – typy liczbowe do nazw jawnie określających
-+         szerokość, typy napisowe do `string`, `T?` do unii z `null`, `void` do `undefined` –
-+         więc obaj czytelnicy jednego pliku zgadzają się co do nazwy typu. Konstrukcja spoza
-+         słownictwa zgłasza `WebIdl.Error`, zamiast zostać pominięta; definicja musi kończyć
-+         się `};`.
-
-@ 0 5 0 071818719e52952e1916b8d18bc03328
-+         Parser wymaga w zasięgu `Tactic[WebIdl.Error]`: `strategies.throwUnsafely` lub
-+         `safely`, by odczytać nieczytelny fragment jako `Unset`.
-+     entry .parse   definicje fragmentu WebIDL, po kolei; zgłasza `WebIdl.Error`, jeśli nie można go odczytać
-+   entry #Grammar   `WebIdl.Dialect`, gramatyka, która spłaszcza deklaracje na potrzeby nawigacji
-+   entry #Emission   nazwa materializatora, `xenophile.Js.Invoke`
-
-@ 0 9 0 02b4dae98fbc026c1757591c27d3f2ca
-+   entry .Dialect   gramatyka WebIDL dla nawigacji obcej: interfejsy spłaszczone, aliasy rozwiązane
-+     detail
-+         `Dialect` nad `WebIdl.Parser` i `Grammar` ekosystemu `WebIdl`. `#parse` odczytuje
-+         fragment i rzutuje go na płaską postać, którą odczytuje nawigacja `Foreign`: `Map` z
-+         nazwy każdego typu na `Prototype` jego składowych. `interface` (lub `namespace`) staje
-+         się typem nawigowalnym, którego składowymi są jego atrybuty, stałe i nazwane operacje;
-+         `dictionary` – typem, którego składowymi są jego pola; `enum` rozwiązuje się do
-+         `string`. Konstruktory, anonimowe operacje specjalne i deklaracje wewnętrzne nie są
-+         nawigowalne.
-
-@ 0 7 0 041cdc1e8804530002a65249797a85a8
-+         To, co parser trzymał osobno, dialekt scala, i to właśnie czyni prawdziwy DOM
-+         nawigowalnym: dziedziczenie jest spłaszczane, więc składowe każdego typu obejmują
-+         składowe całego jego łańcucha bazowego (`HTMLElement` oferuje `nodeName` z `Node`) i
-+         każdego mixinu zastosowanego przez `includes`, przy czym własne składowe typu
-+         przesłaniają odziedziczone o tej samej nazwie; ciało `partial interface` scala się z
-+         typem, który rozszerza; a aliasy `typedef` i `enum` rozwiązują się przechodnio, więc
-+         atrybut typu `typedef (DOMString or long) Identifier` jest odczytywany jako unia
-+         `string | s32`.
-
-% 2 2 0 016e58e11f32a3a5160797a355fa39e9
-
-% 0 3 0 107ae154890cae0b0896089b51a77067
-
-@ 0 7 0 0c0017d811c92df40a3ddd3d71fd03a8
-+         `parse` jest totalne: fragment, którego nie da się sparsować, niczego nie definiuje
-+         (pusta `Map`), zamiast zgłaszać błąd, a nawigacja do niego zgłasza _the foreign type is
-+         not defined_; to `WebIdl.Parser.parse` jest wywołaniem, które podaje przyczynę.
-+     refer xenophile.WebIdl
-+     refer xenophile.Dialect
-+     entry .parse   każdy interfejs, przestrzeń nazw i słownik fragmentu, według nazwy, ze składowymi odziedziczonymi i z mixinów
-+         Totalne: nieczytelny fragment daje pustą `Map`.
-
-@ 0 11 0 0a33a5b77e322366167559eae8751e31
-+       `Wit` to `Ecosystem`, którego definicjami są pliki WIT (WebAssembly Interface Types),
-+       języka interfejsów Component Model. Given `Interface in Wit at "/path.wit"` wczytuje
-+       taki plik ze ścieżki klas, a wartość `Foreign["api", Wit]` po nim nawiguje: funkcje
-+       interfejsu są składowymi typu nazwanego od interfejsu, pola `record` są składowymi typu
-+       nazwanego od rekordu, a metody `resource` są składowymi zasobu. Każda aplikacja jest
-+       sprawdzana względem deklaracji przez `Wit.Dialect`, czyli `#Grammar`, a `invoke`
-+       materializuje ją przez backend Wasm wymieniony w `#Emission` (`xenophile.Wasm.Invoke`, w
-+       komponencie `xenophile.wasm`) jako wywołanie importu komponentu, adresowanego
-+       identyfikatorem modułu Component Model interfejsu (`wasi:random/random@0.2.0`). W ten
-+       sposób backendy WASI bibliotek systemu plików, zegara, losowości, środowiska, stdio i
-+       HTTP docierają do hosta.
-
-@ 0 7 0 0b7d61fbd93548ec04efe867221e25f3
-+       Obiekt towarzyszący zawiera też model deklaracji i jego parser: `Wit.Parser.parse`
-+       odczytuje źródło jako jeden `Wit.Document` na każdą sekcję `package`, każdy z jego
-+       `Wit.Interface` (rekordami, wariantami, wyliczeniami, flagami, zasobami, aliasami,
-+       funkcjami i klauzulami `use`, jako `Wit.Item`) i `Wit.WorldModel`, i zgłasza `Wit.Error`
-+       dla wszystkiego spoza swojej gramatyki. `Wit.Dialect.worlds` odczytuje importy i
-+       eksporty świata jako identyfikatory Component Model, czego potrzebuje narzędzie
-+       pakujące, by opisać komponent na podstawie świata, z którym został skonsolidowany.
-
-% 0 1 0 125757a774b4f48911cbda3580db28c2
-
-@ 0 37 0 00241ae7127b0e2f0dcb570034dfc130
-+   entry .s8   `S8` odpowiada `s8`
-+   entry .s16   `S16` odpowiada `s16`
-+   entry .s32   `S32` odpowiada `s32`
-+   entry .s64   `S64` odpowiada `s64`
-+   entry .u8   `U8` odpowiada `u8`
-+   entry .u16   `U16` odpowiada `u16`
-+   entry .u32   `U32` odpowiada `u32`
-+   entry .u64   `U64` odpowiada `u64`
-+   entry .f32   `F32` odpowiada `f32`
-+   entry .f64   `F64` odpowiada `f64`
-+   entry .b8   `B8` odpowiada `b8`: typowi `flags` o co najwyżej 8 składowych
-+       `Wit.Dialect` rozwiązuje typ `flags` do wektora bitowego z Hypotenuse o rozmiarze
-+       wystarczającym dla jego składowych: `b8` dla co najwyżej 8, `b16` dla co najwyżej 16,
-+       `b32` dla co najwyżej 32 i `b64` powyżej.
-+   entry .b16   `B16` odpowiada `b16`: typowi `flags` o 9 do 16 składowych
-+   entry .b32   `B32` odpowiada `b32`: typowi `flags` o 17 do 32 składowych
-+   entry .b64   `B64` odpowiada `b64`: typowi `flags` o więcej niż 32 składowych
-+   entry .boolean   `Boolean` odpowiada `bool`
-+   entry .char   `Char` odpowiada `char`
-+   entry .string   `Text` odpowiada `string`
-+   entry .data   `Data` odpowiada `list<u8>`: dane binarne jako niemutowalna tablica bajtów
-+   entry .list   `List[T]` odpowiada `list<T>`
-+       Derywowane z własnej instancji elementu; typem obcym jest `"list" over topic`. `List`
-+       jest własną listą Soundness, którą backend Wasm poddaje marshallingowi przez granicę
-+       WIT.
-+   entry .none   `Unset` odpowiada `none`
-+       `option<T>` jest odczytywane jako unia `T | none`, więc nieobecna wartość `Optional`
-+       odpowiada alternatywie `none`.
-+   entry .optional   `Optional[T]` odpowiada `option<T>`
-+       Derywowane z własnej instancji `T`. Ograniczenie `Mandatable` identyfikuje typ
-+       obowiązkowy, więc instancja ma zastosowanie tylko do rzeczywistej wartości opcjonalnej
-+       i nigdy nie konkuruje z instancją dla samego `T`.
-+   entry .Function   funkcja WIT: jej nazwa, nazwane parametry, opcjonalny wynik oraz to, czy jest `static` lub `constructor`
-+     entry #name   nazwa funkcji; `constructor` dla konstruktora zasobu
-+     entry #parameters   parametry, każdy jako nazwa i typ obcy, po kolei
-+     entry #result   typ wyniku lub `Unset` dla funkcji, która niczego nie zwraca
-+     entry #static   czy funkcja jest funkcją `static` zasobu
-+     entry #constructor   czy funkcja jest `constructor` zasobu
-+   entry .Item   jeden element interfejsu WIT
-
-@ 0 12 0 1009b44df04d69bb18e342ecd597ef0d
-+         `#imports` i `#exports` świata to identyfikatory interfejsów, do których się odwołuje
-+         (tak jak zapisano, `wasi:io/streams@0.2.0` lub sama nazwa z tego samego pakietu); jego
-+         elementy inline – `import name: func(…)`, `export name: interface { … }` – definiują
-+         zamiast się odwoływać i są przechowywane osobno jako `#inlineImports` i
-+         `#inlineExports`, każdy jako nazwa w parze ze swoją funkcją, nieobecną dla interfejsu
-+         inline. `Wit.Dialect.worlds` podaje postać kwalifikowaną.
-+     entry #name   nazwa świata
-+     entry #imports   interfejsy importowane przez odwołanie, po kolei, tak jak zapisano
-+     entry #exports   interfejsy eksportowane przez odwołanie, po kolei, tak jak zapisano
-+     entry #inlineImports   importy inline: każda nazwa ze swoją funkcją lub `Unset` dla interfejsu inline
-+     entry #inlineExports   eksporty inline: każda nazwa ze swoją funkcją lub `Unset` dla interfejsu inline
-+   entry .Document   jedna sekcja `package` źródła WIT: identyfikator pakietu, wersja, interfejsy i światy
-
-@ 0 10 0 1e17486ae6a5108506c2f25ccd4952e5
-+         Błąd `↯/s.59.3`: _the WIT could not be read because `reason`_, zgłaszany przez
-+         `Wit.Parser.parse` i `Wit.Dialect.worlds`. `#reason` to `Wit.Error.Reason`: błąd
-+         `Syntax` ze szczegółami i tokenami, przy których wystąpił; konstrukcja `Unsupported` –
-+         element `@unstable`, funkcja `async`, typ `stream` lub `future`, `include` świata albo
-+         dowolne słowo kluczowe spoza słownictwa – która celowo jest błędem, a nie pominięciem,
-+         ponieważ częściowo odczytany kontrakt jest mniejszym kontraktem, niż deklaruje plik, a
-+         niestabilny element w opublikowanym kontrakcie byłby stabilnym twierdzeniem o
-+         niestabilnej powierzchni; definicja `Duplicate`; albo nazwa typu `Unresolved`.
-+     entry .Reason   dlaczego nie można było odczytać źródła: `Syntax`, `Unsupported`, `Duplicate` lub `Unresolved`
-+         Każdy przypadek niesie swój podnumer błędu:
-
-@ 0 5 0 073c6220839aaf86088778ab3f9ebda2
-+         Parser wymaga w zasięgu `Tactic[Wit.Error]`: `strategies.throwUnsafely` lub `safely`,
-+         by odczytać nieczytelne źródło jako `Unset`.
-+     entry .parse   dokumenty źródła WIT, po jednym na sekcję `package`; zgłasza `Wit.Error`, jeśli nie można go odczytać
-+   entry #Grammar   `Wit.Dialect`, gramatyka, która rzutuje deklaracje na słownictwo marshallingu
-+   entry #Emission   nazwa materializatora, `xenophile.Wasm.Invoke`
-
-@ 0 17 0 1778a7426d98f466004ee62486b4a201
-+   entry .Dialect   gramatyka WIT dla nawigacji obcej: deklaracje rzutowane na słownictwo marshallingu oraz światy
-+     detail
-+         `Dialect` nad `Wit.Parser` i `Grammar` ekosystemu `Wit`. `#parse` odczytuje źródło i
-+         rzutuje je na płaską postać, względem której backend Wasm wykonuje marshalling: `Map` z
-+         nazwy każdego typu na `Prototype` jego składowych. Funkcje interfejsu stają się
-+         składowymi typu nazwanego od interfejsu, każda kwalifikowana identyfikatorem modułu
-+         Component Model interfejsu – pakiet `wasi:random@0.2.0` i interfejs `random` dają
-+         `wasi:random/random@0.2.0` – i w ten sposób backend adresuje import komponentu; pola
-+         `record` stają się składowymi typu nazwanego od rekordu; metody `resource` stają się
-+         jego składowymi, z zapisem zasobu i tego, czy każda jest `static` lub jest
-+         konstruktorem, dzięki czemu wywołanie może przekazać dalej uchwyt odbiorcy. `enum`
-+         sprowadza się do dyskryminatora bez znaku mieszczącego jego przypadki (`u8` do 256,
-+         `u16` do 65536, `u32` powyżej), `flags` – do wektora bitowego mieszczącego jego
-+         składowe (`b8`, `b16`, `b32` lub `b64`), `option<T>` – do unii `T | none`, `result`
-+         zawsze niesie dokładnie dwa ramiona (brakujące są dopełniane przez `_`), a aliasy
-+         `type` rozwiązują się przechodnio. Wariant lub zasób bez ciała nie ma nawigowalnych
-+         składowych, ale nadal zapisuje moduł, który go definiuje, więc funkcja w innym miejscu,
-+         która o nim wspomina, zostaje rozwiązana.
-
-% 2 2 0 03ea2dd9b04de64f1b1522241d2e8b01
-
-% 0 4 0 04e1a1c262abb1bc1c21675717c56d11
-
-@ 0 16 0 0f1b1bc9f12abb7e01c9d588ca51e46b
-+         `parse` jest totalne: źródło, którego nie da się sparsować, niczego nie definiuje (pusta
-+         `Map`), zamiast zgłaszać błąd; to `Wit.Parser.parse` jest wywołaniem, które podaje
-+         przyczynę. `#worlds` to drugi czytnik: każdy `world` źródła wraz z jego importami i
-+         eksportami jako w pełni kwalifikowanymi identyfikatorami Component Model, czyli tym, co
-+         konfiguracja Wasm OCI Artifact zapisuje o komponencie.
-+     refer xenophile.Wit
-+     refer xenophile.Dialect
-+     entry .parse   każdy interfejs, rekord, zasób i wariant źródła, według nazwy, z prototypami jego składowych
-+         Totalne: nieczytelne źródło daje pustą `Map`.
-+     entry .worlds   każdy `world` źródła, według nazwy, z jego importami i eksportami jako identyfikatorami Component Model
-+         Sama nazwa interfejsu (`import monotonic-clock;`, wskazująca interfejs z tego samego
-+         pakietu) jest kwalifikowana identyfikatorem pakietu, więc każdy identyfikator w wyniku
-+         jest pełnym `namespace:package/interface@version`; `import name: func(…)` lub `export
-+         name: interface { … }` inline nie odwołuje się do żadnego interfejsu i się nie pojawia.
-+         Zgłasza `Wit.Error`, jeśli nie można odczytać źródła, więc wywołujący, który toleruje
-+         plik niedający się sparsować, pisze `safely(Wit.Dialect.worlds(source))`.
-
-% 2 3 0 11c6bbb0b046a9c919dbb529ef70f122
-
-% 0 6 0 0e5b7f13b56f8a6c1932ea7e0c9435cf
-
-@ 0 11 0 0b996e7e9612e1281282e4137b2cd30a
-+         Wit.Dialect.worlds(source).at(t"service").let(_.imports)
-+         // List(t"wasi:io/streams@0.2.0", t"test:demo/helper@1.0.0")
-+         ```
-+     entry .World   nazwa świata, jego importy i eksporty jako identyfikatory interfejsów Component Model
-+       detail
-+           Co stwierdza świat: jakich zdolności hosta potrzebuje komponent (`#imports`) i jakie
-+           interfejsy oferuje (`#exports`), każdy identyfikator kwalifikowany. Narzędzie pakujące
-+           może opisać komponent na podstawie świata, z którym został skonsolidowany, bez
-+           deasemblowania komponentu.
-+       entry #name   nazwa świata
-+       entry #imports   identyfikatory importowanych interfejsów, w kolejności deklaracji
-+       entry #exports   identyfikatory eksportowanych interfejsów, w kolejności deklaracji

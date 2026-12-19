@@ -142,6 +142,39 @@ jiku 2 release
 +     on every value, it hides any other extension called `switch` which is not in lexical
 +     scope; a member of that name is preferred to it.
 +
++ entry .Solvable   says, for a type, what to do when no given of it is found
++   detail
++       A type which is asked for as a contextual value, and is often not there for a reason
++       its author knows, says what to do about it with a `Solvable` instance for itself, in
++       its companion:
++
++       ```scala
++       import soundness.*
++
++       trait Prologue
++
++       object Prologue:
++         transparent inline given solvable: (Prologue is Solvable) =
++           Solvable("a play begins with its prologue: import prologues.chorus")
++       ```
++
++       The instance is never a candidate in a search for the type itself, so it changes
++       nothing about what resolves. It is read only by whatever explains a search which has
++       failed: Frontier's catch-all, `explainMissingContext`, looks for the `Solvable` of
++       what was sought, and of each requirement its candidates left unmet, and leads its
++       message with the text. Unlike an `@implicitNotFound` message, the text may be constructed: it is
++       read from the given as the code which lacks the value is compiled, and nothing is run
++       to compute it, so the given must be `transparent inline`, and its text a literal once
++       it has been inlined. That is one written out, one put together from literals and
++       `.name`, or one which a macro has computed.
++   entry .apply   `Solvable[self](text)`: an instance whose account is a text
++   entry .name   `Solvable.name[subject]`: the name of a type as it would be written, as a literal
++       For a text which names the type it is about, such as a type parameter of the given:
++       `Solvable("there is no verse in "+Solvable.name[metre])`.
++   entry .named   the macro behind `.name`
++   entry #Self   the type whose absence the instance explains
++   entry #text   what to do about the absence
++
 + entry .Switchable   says which patterns of a type are constants a `switch` can hash
 +     `T is Switchable` is consulted by the `switch` macro while it expands, for each
 +     position of type `T` in the cases: `constant` reads a pattern's tree and gives the
@@ -152,3 +185,5 @@ jiku 2 release
 +     compiled before the code which switches on its type. The companion has those of the
 +     integral types, `Char`, `Boolean`, `String` and enumerations; `Text` has its own.
 +
+
+@ 0 1 0 19f8ab7bc09f664b18f8d72907a6165a

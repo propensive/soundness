@@ -1,9 +1,45 @@
 jiku 2 language
 
-@ 0 6 0 04c55404246936330693583e04edf149
-+     interfaces estrangeiras; o querencia fornece o ecossistema `Browser`, as definições do próprio
-+     navegador (o WebIDL das especificações DOM, HTML, Fetch, URL e Service Workers,
-+     empacotado como `/querencia/web.idl` no classpath), as conversões de valores Scala para tipos
-+     WebIDL, os globais e o renderizador de JavaScript. Cada given mora no objeto
-+     companheiro `Browser`, que está no âmbito implícito onde quer que um tipo mencione
-+     `Browser`, de modo que nada precisa de ser importado para navegar pelo DOM ou para usar um
+@ 0 1 0 059d95899dba2cf91b02a92cae814c5c
++   entry .Strategy   como o worker responde a um pedido: a partir da sua cache, da rede, ou de ambos
+
+@ 0 4 0 0ae3d8b4b784d9af15ec9b4bfbe49df3
++         row  `CacheFirst`  a partir da cache, se estiver lá; caso contrário, da rede
++         row  `NetworkFirst`  a partir da rede; da cache, se a rede não puder ser alcançada
++         row  `Refreshing`  a partir da cache de imediato, se estiver lá, enquanto a resposta da rede é obtida e guardada para a próxima vez; da rede, se a cache não tiver nada
++         row  `NetworkOnly`  nada: o worker deixa o pedido para o navegador, e não guarda nada
+
+@ 0 3 0 1807f946bbaee3001d47cfb4a47b76a4
++         Uma resposta da rede só é guardada na cache se for um sucesso.
++         Uma estratégia só se aplica a um pedido `GET` à própria
++         origem da aplicação; qualquer outro é deixado para o navegador.
+
+@ 0 1 0 138cdaf0d42549f0122b865f42d8e0f0
++   entry .registrationPath   de onde é servido o script que regista o worker: `/register.js`
+
+@ 0 5 0 19a978fa227c770916428a7cf11482cc
++       Cada um é obtido e armazenado separadamente: um que não possa ser
++       obtido é relatado na consola do worker, e os restantes são guardados.
++   entry #version   a versão da aplicação: uma nova versão tem uma nova cache, e apaga as antigas
++       A cache chama-se `<name>-<version>`. Quando o worker de uma nova versão assume,
++       ele apaga cada cache nomeada pela aplicação e por outra versão, e nenhuma outra.
+
+@ 0 1 0 0177540edf60c177124e6d34543514e2
++   entry #assets   a estratégia para qualquer outro pedido; `CacheFirst`, a menos que seja dada
+
+@ 0 1 0 06e3f4d1090a98b515373ab992b72098
++       Uma estratégia aplica-se ao seu caminho e a cada caminho abaixo dele.
+
+@ 0 1 0 014d27139dd305280c4747357f7c14f9
++   entry #registration   o script que uma página executa para registar o service worker
+
+@ 0 4 0 0274bf02ddff0f4210f78554cfeb2079
++       Quando é instalado, ele armazena o manifesto, os ícones e os caminhos `#offline` numa
++       cache nomeada pela aplicação e pela sua versão, e, quando assume, apaga as caches
++       das versões anteriores. Depois disso, ele responde a cada pedido `GET` à própria
++       origem da aplicação pela `Pwa.Strategy` do seu caminho: uma em `#strategies`, ou
+
+@ 0 3 0 0c3bfdb474eea36c15fdf1dd1709f558
++   entry #head   o que uma página inclui no seu head para se juntar à aplicação
++       Um link para o manifesto, e o script de registo.
++   entry #serve   responde a um pedido de uma parte da aplicação, e deixa qualquer outro para o seu argumento

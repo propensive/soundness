@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 3 0 083880b589e6930b1fcbe1d622a60ba6
++ Um tipo pode dizer por si próprio o que deve ser feito quando ele falta. Uma instância
++ de `Solvable` no seu objeto companheiro guarda o conselho, e o gancho começa a sua
++ mensagem com ele, seja o tipo aquele que era procurado ou um que um candidato exigia:
+
+@ 0 2 0 0e51d6b36cf1f3c80bd8adecc3b036f3
++ A instância só é lida quando uma procura falhou, e nunca é candidata numa. O conselho
++ precisa de ser conhecido enquanto o código compila, pelo que o given é `transparent inline`.

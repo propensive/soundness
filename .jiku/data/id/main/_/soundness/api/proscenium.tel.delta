@@ -1,149 +1,5 @@
 jiku 2 language
 
-@ 0 14 0 174808779811ba6b01f006c531c1b920
-+     **Koleksi.** `List`, `Sequence`, `Set`, `Map`, `Ledger`, dan `Array` adalah tipe
-+     *opaque* yang tidak memaparkan satu pun anggota stdlib. Sebuah `Sequence` adalah `Vector`
-+     milik pustaka standar di baliknya dan sebuah `Array` adalah array JVM, yang tidak memakan
-+     biaya untuk dibungkus; sebuah `List` adalah linked list dari sel-sel milik Proscenium
-+     sendiri, dan `Set`, `Map`, serta `Ledger` adalah tabel miliknya sendiri. `Chain` adalah
-+     urutan malas milik Proscenium sendiri, yang tipenya menyatakan apa yang disimpan oleh bagiannya
-+     yang belum dievaluasi. Objek
-+     pendampingnya memuat konstruksi (`apply`, `empty`, `from`, `fill`, `tabulate`, `range`),
-+     dukungan pola, pengangkatan makro, dan jembatan `stdlib` yang mudah di-grep; setiap operasi
-+     lainnya — `map`, `filter`, `fold`, `head`, `at`, `size`, `sort` — adalah ekstensi berbasis
-+     typeclass yang didefinisikan di pustaka-pustaka di atasnya (`murmuration`, `denominative`,
-+     `concordance`, `rudiments`), yang dijangkau dengan `import soundness.*`. Kosakata total
-+     menggantikan kosakata parsial: `head` mengembalikan `Optional` kecuali receiver terbukti
-+     `Populated`, dan operasi yang biayanya tidak sesuai dengan namanya (`size` sebuah `List`,
-+     atau sebuah `Chain`) digerbangi di balik impor bernama dari `dysasymptotics`.
-
-% 0 1 0 10c4cb6b8ca60b7d1fcba4dfd903500b
-
-@ 0 10 0 09e57e5d24c7d72c105c4a047aee1398
-+     Dengan sengaja tidak ada konversi implisit antara koleksi opaque dan bentuk stdlib-nya ke
-+     arah mana pun: konversi juga berlaku saat seleksi anggota dan akan diam-diam memulihkan
-+     seluruh API parsial. Menyeberang ke API stdlib atau Java ditulis sebagai `xs.stdlib` —
-+     penanda yang mudah di-grep untuk setiap sambungan, yang menyalin sebuah `List` dan
-+     merupakan tampilan dari sebuah `Set`, `Map`, atau `Ledger` — dan kembali
-+     dengan `from` milik objek pendamping atau `.to(List)`. Splice varargs, `f(xs*)`, bekerja
-+     langsung pada koleksi opaque, melalui given `Spreadable` di samping setiap koleksi. Jangan
-+     gunakan `stdlib` untuk menghindari gerbang biaya: `xs.stdlib.length` menyembunyikan tepat
-+     biaya yang ingin diakui oleh `dysasymptotics.linearSize`; bukalah gerbang dengan komentar
-+     yang menjelaskan mengapa biayanya dapat diterima, atau ubah strukturnya.
-
-@ 0 12 0 08f200657801e82002a9fdc092aabc20
-+     **Nama-nama yang direstui.** `proscenium.prelude.scala` hanya mengekspor ulang dari `scala`
-+     apa yang dibutuhkan kode Soundness tanpa impor: tipe-tipe fundamental dan primitif,
-+     `&`/`|`/`<:<`/`=:=` infiks, `Option`/`Either` dan tipe-tipe tuple, `Conversion`,
-+     `PartialFunction`, `StringContext`, abstraksi numerik, anotasi, `Iterable`, dan (untuk saat
-+     ini) `StringBuilder`. `proscenium_core.scala` menambahkan anggota Predef yang layak
-+     dipertahankan (`nn`, `summon`, `identity`, `locally`, `valueOf`, `is`, `ArrowAssoc`,
-+     pembungkus primitif dan operasi array, `assert`, `???`), `ClassTag`, `Typeable`, `TreeMap`,
-+     `TreeSet`, `TrieMap`, `NonFatal`, `boundary`/`break`, konverter
-+     `…HasAsScala`/`…HasAsJava`, `tailrec`/`targetName`/`switch`/`missingContext`, anotasi
-+     `unchecked…`, dan beberapa miliknya sendiri: `classOf` (versi inline yang benar melalui
-+     ekspor), `absolve` (`runtimeChecked` milik Predef), `Void`, `Nat`, `Label`, `Zero`, `Mono`,
-+     `~>`, `prohibits`, `infer`, `provide`, `->`, dan anotasi `unexported`.
-
-@ 0 3 0 1d0dc6b72872998f098ad6ab2dd1a5db
-+     Pustaka ini adalah satu set sumber, `proscenium.core`, tanpa dependensi, yang dikompilasi
-+     untuk JVM, Scala.js, dan Scala Native. Di setiap platform, koleksinya adalah struktur
-+     yang sama di baliknya; `Array` adalah array native platform.
-
-@ 0 60 0 034ebc3e3e72bfe60c1a10c88b532e2a
-+   entry .thaw   salinan eksklusif dari array apa pun yang dapat dibaca, kebalikan dari `freeze`
-+       `Array.thaw(array)` mengalokasikan array eksklusif yang baru dan menyalin sumbernya ke
-+       dalamnya, sehingga pemanggil dapat menulis beberapa slot (`copy(i) = value`) lalu
-+       melakukan `freeze` lagi. Selalu berupa salinan, tidak pernah sumbernya sendiri: sumber itu
-+       mungkin beku atau dipakai bersama, sehingga pembaca lain tetap melihatnya tanpa perubahan.
-+       Untuk menyunting satu slot, gunakan `define` dari rudiments; untuk splice, `.concat`.
-+       Memerlukan `ClassTag`.
-+   entry .grow   array eksklusif yang lebih besar berisi konten sebuah buffer eksklusif, yang dikonsumsinya
-+       `Array.grow(buffer, size)` adalah langkah dari sebuah builder akumulatif yang linear: ia
-+       mengonsumsi `buffer`, menyalin bagian yang muat ke dalam array baru berukuran `size`
-+       (ukuran yang lebih kecil memotongnya), lalu mengembalikannya dalam keadaan eksklusif.
-+       Karena buffer lama dikonsumsi, idiomnya adalah rekursi yang meneruskan buffer melalui
-+       parameter `consume` — sebuah `var` tidak dapat menampung buffer eksklusif.
-+   entry .place   menyalin array yang dapat dibaca ke dalam array eksklusif, pada suatu offset
-+       Ekstensi pada `Array[element]^`: `buffer.place(source)` menyalin `source` ke awal,
-+       `buffer.place(source, at)` ke offset `at`, dan `buffer.place(source, sourceStart,
-+       targetStart, count)` menyalin sebuah jendela. Sumber yang beku maupun yang dipakai
-+       bersama sama-sama dapat dipakai. Di baliknya adalah `System.arraycopy`, dan inilah yang
-+       digunakan setiap konstruktor beku untuk mengisi hasilnya.
-+   entry .length   jumlah slot, pada referensi apa pun
-+   entry .readUnchecked   membaca slot dari array bersama atau beku, tanpa pemeriksaan batas
-+       Pembacaan yang parsial terhadap batas, di-inline: `array.readUnchecked(index)` pada
-+       referensi apa pun yang dapat dibaca. Membaca melalui referensi bersama itu aman karena
-+       separasi menyingkirkan penulis yang masih hidup di mana pun para pembaca saling
-+       beralias. Ini adalah primitif di bawah `at` yang total dari concordance; di lokasi
-+       pemanggilan biasa, utamakan itu atau ordinal terkurung, dan pemanggilan langsung disertai
-+       komentar yang menyebutkan bukti bahwa indeksnya berada dalam rentang.
-+   entry .raw   array JVM yang mendasari sebuah referensi eksklusif, untuk interop
-+       `buffer.raw` adalah `scala.Array[element]^` di balik array eksklusif, untuk API Java
-+       yang mengisinya (`random.nextBytes`, `stream.read`). Hasilnya beralias dengan array itu
-+       dan turut memiliki eksklusivitasnya alih-alih meloloskannya.
-+   entry .stdlib   tampilan `ArraySeq` tanpa penyalinan dan hanya-baca atas array apa pun yang dapat dibaca
-+       Jembatan yang mudah di-grep ke stdlib dan API Java yang menginginkan `Seq`, seperti
-+       `List.stdlib` untuk list. Bukan untuk mengakses elemen: `apply` generiknya melakukan
-+       boxing dan merupakan pembacaan parsial yang tidak ditawarkan kosakata koleksi.
-+   entry .map   array beku berisi hasil sebuah fungsi, dari array apa pun yang dapat dibaca
-+       `array.map(lambda)` pada referensi apa pun yang dapat dibaca menghasilkan array beku
-+       yang baru; ia memerlukan `ClassTag` untuk elemen hasilnya, itulah sebabnya ia berupa
-+       ekstensi pendamping dan bukan instans `Mappable` (tidak ada slot typeclass yang dapat
-+       membawa kewajiban itu). Tipe hasil lambda adalah parameter tipe eksplisit agar capture
-+       dari array beku bersarang tidak dicetak ulang pada pemanggilan.
-+   entry .scratch   array JVM polos, untuk ruang sementara internal di bawah disiplin eksklusivitas
-+       `Array.scratch[element](size)` adalah `new scala.Array[element](size)`, melalui objek
-+       pendamping agar field dari mesin keadaan `caps.Mutable` dan kode lain di bawah jangkauan
-+       `Array` memakai kosakata ini tanpa menuliskan `new`. Bukan sebuah `Array`; lihat `.raw`
-+       untuk tampilan interop yang eksklusif.
-+   entry .unsafeFrozen   menegaskan bahwa sebuah array JVM tidak memiliki penulis dan mengembalikannya dalam keadaan beku
-+       Cast batas tepercaya untuk tepi interop yang tidak dapat meneruskan `consume`: pemanggil
-+       menegaskan bahwa ia tidak menyimpan penulis untuk `scala.Array` yang diberikannya. Diberi
-+       nama `unsafe…` karena penegasan itu tidak diperiksa.
-+   entry .unsafeJvm   array JVM di balik referensi yang dapat dibaca, untuk API Java yang hanya membaca
-+       `Array.unsafeJvm(array)` menyerahkan `scala.Array[element]` ke permukaan byte-array JDK
-+       — `OutputStream.write`, `MessageDigest.update`, `SecretKeySpec` — yang membaca tetapi
-+       tidak pernah menulis argumennya. Tidak ada yang ditegaskan di sisi ini; seluruh klaimnya
-+       menyangkut pihak yang dipanggil, yang tidak dapat diungkapkan oleh signature Java,
-+       sehingga ia menjadi satu pemanggilan yang mudah di-grep dan dapat diperiksa terhadap satu
-+       Javadoc alih-alih `Unsafe` yang ambien.
-+   entry .unapplySeq   `case Array(a, b, c)`: dukungan pola untuk array apa pun yang dapat dibaca
-+       Pola membaca tetapi tidak pernah menulis, sehingga receiver beku, bersama, maupun
-+       eksklusif semuanya cocok; pola dengan aritas yang salah gagal cocok.
-+   entry .arrayIsSpreadable   memungkinkan array beku di-splice ke varargs: `f(array*)`
-+       Given `Spreadable` (sebuah `scala.Spreadable`, dari kompiler proscala) yang membuat
-+       `f(array*)` bekerja pada `Array[element]^{}` tanpa melintas lewat `stdlib`.
-
-@ 0 1 0 09382cf4fac5d5a60b180d798c26a7ed
-+ entry .List   list berantai yang imutabel, tersusun dari sel-sel milik Proscenium sendiri
-
-@ 0 7 0 14df35eb01c456290ebf3bdc8bd0d687
-+       `List[element]` adalah koleksi pekerja keras: murah untuk ditambah di depan dan untuk
-+       ditelusuri, linear untuk diindeks atau dihitung. Ia adalah list berantai dari sel-sel
-+       milik Proscenium sendiri, dan bukan koleksi pustaka standar: tidak satu pun anggota
-+       stdlib terlihat padanya, pola stdlib tidak cocok dengannya, dan cast di antara keduanya
-+       gagal. API-nya adalah kosakata berbasis typeclass dari
-+       pustaka-pustaka di atas (`map`, `filter`, `bind`, `fold`, `each`, `head`, `at`, `sort`, …),
-+       yang bersifat total. Objek pendampingnya memuat konstruksi, dukungan pola, jembatan
-+       `stdlib`, dan pengangkatan makro.
-
-@ 0 5 0 1a4431c35ba3b22b13fc77e82297d85d
-+       Literal berisi satu hingga dua belas elemen diberi brand `& Populated` — aritas pemanggilan
-+       itu *adalah* bukti bahwa ia tidak kosong — sehingga `head`, `last`, `tail`, dan `reduce`
-+       bersifat total padanya. Literal tiga belas elemen, `List(elements*)` dari sebuah `Seq`, dan
-+       hasil transformasi apa pun adalah `List[element]` biasa, yang padanya `head` berupa
-+       `Optional`; `occupied` dari rudiments memulihkan bukti itu dengan satu pemeriksaan.
-
-@ 0 6 0 1424972b5660966d136e08c474023ddc
-+       Melintas ke stdlib dilakukan dengan `list.stdlib`, yang menyalin list tersebut, atau
-+       `list.view`, yang tidak menyalinnya; dan
-+       kembali dengan `List.from` atau `.to(List)` pada koleksi stdlib apa pun (melalui
-+       `.factory`); tidak ada konversi implisit ke arah mana pun. Splice varargs `f(list*)`
-+       bekerja secara langsung. Operasi primitif objek pendamping (`.size`, `.head`, `.at`,
-+       `.map`, …) adalah metode biasa untuk dipanggil oleh instans typeclass di atas; di lokasi
-+       pemanggilan biasa, kosakata ekstensilah yang digunakan.
-
 @ 0 29 0 04db43bdfd48455304f94eedd2653509
 +   entry .apply   `List(a, b, c)`: list berisi argumen-argumennya, diberi brand `Populated` hingga dua belas
 +       Satu overload beraritas tetap untuk setiap aritas dari satu hingga dua belas mengembalikan
@@ -198,37 +54,6 @@ jiku 2 language
 +   entry .slice   elemen-elemen di antara dua indeks `Int`: primitif untuk `excerpt`
 +   entry .iterator   iterator stdlib atas list itu: primitif untuk `Traversable`
 
-@ 1 5 0 1d044351c21433590bb47aa255c57158
-+   entry .listIsSpreadable   memungkinkan list di-splice ke varargs: `f(list*)`
-+       Given `Spreadable` (sebuah `scala.Spreadable`, dari kompiler proscala) yang membuat
-+       `f(list*)` bekerja pada `List` opaque tanpa melintas lewat `stdlib`: list itu diteruskan sebagai
-+       tampilan atas dirinya sendiri, yang tidak menyalin apa pun. Ia parametrik terhadap subtipe, sehingga
-+       `List[a] & Populated` yang diberi brand juga dapat di-splice.
-
-@ 0 21 0 11643d6c832d089e1dd141da287ac904
-+   entry .sequenceIsSpreadable   memungkinkan urutan di-splice ke varargs: `f(sequence*)`
-+       Parametrik terhadap subtipe, sehingga `Sequence[a] & Populated` yang diberi brand juga
-+       dapat di-splice.
-+   entry .size   panjangnya, waktu konstan: primitif untuk `Countable`
-+       Operasi primitif objek pendamping adalah metode biasa untuk instans typeclass di atas;
-+       kode di lokasi pemanggilan menggunakan kosakata ekstensi.
-+   entry .nil   apakah urutan itu kosong: sebuah primitif
-+   entry .head   elemen pertama, parsial: primitif untuk `head` yang digerbangi `Populated`
-+   entry .tail   semua setelah elemen pertama, parsial: sebuah primitif
-+   entry .last   elemen terakhir, parsial: sebuah primitif
-+   entry .lead   semua sebelum elemen terakhir, parsial: sebuah primitif
-+   entry .at   elemen pada indeks `Int`, parsial: primitif untuk `Indexable`
-+   entry .define   urutan dengan elemen pada suatu indeks diganti: sebuah primitif
-+   entry .has   apakah suatu elemen ada: sebuah primitif
-+   entry .drop   urutan tanpa `n` elemen pertamanya: sebuah primitif
-+   entry .append   urutan dengan satu elemen di akhir: sebuah primitif
-+   entry .prepend   urutan dengan satu elemen di depan: sebuah primitif
-+   entry .concat   dua urutan yang digabungkan: sebuah primitif
-+   entry .invert   urutan yang dibalik: primitif untuk `Reversible`
-+   entry .map   urutan dengan sebuah fungsi diterapkan ke setiap elemen: sebuah primitif
-+   entry .slice   elemen-elemen di antara dua indeks `Int`: sebuah primitif
-+   entry .iterator   iterator stdlib atas urutan itu: primitif untuk `Traversable`
-
 @ 0 5 0 1e31e03e68f1d3e5154ed4c05dbf1a6a
 +   entry .apply   `Set(a, b, c)`: set berisi argumen-argumennya, dengan duplikat dibuang
 +   entry .empty   set kosong, bertipe: `Set.empty[Int]`
@@ -249,287 +74,6 @@ jiku 2 language
 +   entry .map   set berisi hasil sebuah fungsi atas elemen-elemennya: primitif untuk `Mappable`
 +   entry .iterator   iterator stdlib atas elemen-elemennya: primitif untuk `Traversable`
 
-@ 0 21 0 186416012685183a0e46fc1636103da2
-+   entry .apply   `Map(k1 -> v1, k2 -> v2)`: map berisi pasangan-pasangannya; pasangan yang belakangan untuk suatu kunci menang
-+   entry .empty   map kosong, bertipe: `Map.empty[Text, Int]`
-+   entry .from   map yang dibangun dari `IterableOnce` apa pun berisi pasangan
-+   entry .stdlib   `scala.collection.immutable.Map` yang mendasarinya, tanpa penyalinan
-+   entry .factory   `.to(Map)` pada koleksi stdlib berisi pasangan membangun sebuah `Map`
-+   entry .size   jumlah entri, waktu konstan: primitif untuk `Countable`
-+       Operasi primitif objek pendamping adalah metode biasa untuk instans typeclass di atas;
-+       kode di lokasi pemanggilan menggunakan kosakata ekstensi. `.read` mencerminkan `get`
-+       milik stdlib yang mengembalikan `Option`; `at` yang mengembalikan `Optional` dilapisi di
-+       atasnya, di pustaka-pustaka yang mengenal `vacuous`.
-+   entry .nil   apakah map itu kosong: sebuah primitif
-+   entry .defines   apakah suatu kunci ada: primitif untuk `Applicable`
-+   entry .at   nilai untuk suatu kunci, parsial: sebuah primitif
-+   entry .read   nilai untuk suatu kunci sebagai `Option`: sebuah primitif, mencerminkan `get` milik stdlib
-+   entry .define   map dengan suatu kunci diatur ke suatu nilai: primitif untuk `Definable`
-+   entry .omit   map tanpa suatu kunci: primitif untuk `Omissible`
-+   entry .keys   kunci-kuncinya, sebagai `Set`: sebuah primitif
-+   entry .values   nilai-nilainya, sebagai `List`: sebuah primitif
-+   entry .concat   dua map yang digabungkan, dengan entri map kanan yang menang: sebuah primitif
-+   entry .map   map dengan sebuah fungsi diterapkan ke setiap nilai, kunci tidak berubah: primitif untuk `Mappable`
-+   entry .iterator   iterator stdlib atas entri-entrinya sebagai pasangan: primitif untuk `Traversable`
-
-@ 0 19 0 153306036945896819a46549168cd84e
-+   entry .apply   `Ledger(k1 -> v1, k2 -> v2)`: ledger berisi pasangan-pasangannya, sesuai urutan
-+   entry .empty   ledger kosong, bertipe: `Ledger.empty[Text, Int]`
-+   entry .from   ledger yang dibangun dari `IterableOnce` apa pun berisi pasangan, sesuai urutannya
-+   entry .stdlib   `scala.collection.immutable.VectorMap` yang mendasarinya, tanpa penyalinan
-+   entry .factory   `.to(Ledger)` pada koleksi stdlib berisi pasangan membangun sebuah `Ledger`
-+   entry .size   jumlah entri: primitif untuk `Countable`
-+       Operasi primitif objek pendamping adalah metode biasa untuk instans typeclass di atas;
-+       kode di lokasi pemanggilan menggunakan kosakata ekstensi.
-+   entry .nil   apakah ledger itu kosong: sebuah primitif
-+   entry .defines   apakah suatu kunci ada: sebuah primitif
-+   entry .at   nilai untuk suatu kunci, parsial: sebuah primitif
-+   entry .read   nilai untuk suatu kunci sebagai `Option`: sebuah primitif, mencerminkan `get` milik stdlib
-+   entry .define   ledger dengan suatu kunci diatur ke suatu nilai, mempertahankan posisinya jika sudah ada: sebuah primitif
-+   entry .omit   ledger tanpa suatu kunci: sebuah primitif
-+   entry .keys   kunci-kuncinya sebagai `List`, dalam urutan penyisipan: sebuah primitif
-+   entry .values   nilai-nilainya sebagai `List`, dalam urutan penyisipan: sebuah primitif
-+   entry .concat   dua ledger yang digabungkan, dengan entri ledger kanan ditambahkan di akhir atau menimpa: sebuah primitif
-+   entry .map   ledger dengan sebuah fungsi diterapkan ke setiap nilai, urutan dipertahankan: sebuah primitif
-+   entry .iterator   iterator stdlib atas entri-entrinya, dalam urutan penyisipan: sebuah primitif
-
-@ 0 1 0 19efb76a467686da0a938ea7dfe327d1
-+ entry .Chain   urutan yang malas dan mungkin tak terhingga, yang tipenya menyatakan apa yang belum dijalankannya
-
-@ 0 27 0 0f95de4c3cdfb9290ec6d319ee9419d8
-+       `Chain` adalah sebuah kelas milik Proscenium, dan bukan koleksi pustaka standar: sebuah sel
-+       yang memuat entah komputasi yang belum dijalankan, entah kepala yang dihasilkannya beserta
-+       chain yang mengikutinya. Sebuah sel dievaluasi satu kali, dan melepaskan komputasinya setelah
-+       komputasi itu dijalankan. Setiap operasi yang menunda pekerjaan mencatat apa yang dipegangnya
-+       di dalam hasilnya, sehingga `chain.map(lambda)` adalah `Chain[element2]^{chain, lambda}`:
-+       chain yang dibangun dengan fungsi yang memakai suatu kapabilitas tidak dapat hidup lebih lama
-+       daripada kapabilitas itu. Chain yang tersusun dari bagian-bagian murni adalah
-+       `Chain[element]` biasa. `strict` mengevaluasi sebuah chain sepenuhnya dan mengembalikannya
-+       sebagai chain yang tidak menyimpan apa pun, dan begitulah chain yang memegang suatu
-+       kapabilitas dihabiskan selagi kapabilitas itu masih hidup.
-+
-+       ```scala
-+       import soundness.*
-+
-+       var count = 0
-+       val counted = Chain(1, 2, 3).map { number => count += 1; number }   // retains `count`
-+       val kept: Chain[Int] = counted.strict   // evaluated in full, and retains nothing
-+       ```
-+
-+       Selebihnya, desainnya sama seperti `List` — anggota pustaka standar tidak ada di sana,
-+       jembatan `stdlib` ada di objek pendamping, dan tidak ada konversi
-+       implisit — dengan satu perbedaan: literal `Chain` tidak pernah diberi brand `Populated`,
-+       karena bentuk streaming tidak boleh membiarkan ekspansi transparent masuk ke lokasi
-+       pemanggilan yang diperiksa capture-nya; buktikan ketidakkosongan dengan `occupied` atau
-+       pencocokan `#::`. Ia `Quotable` tetapi tidak `Spliceable`, karena membacanya secara eager akan
-+       salah merepresentasikan bentuk yang malas. `Chain` sengaja tidak memiliki instans
-+       `Segmentable`: yang dimilikinya adalah `keep`/`skip` yang malas di `chainSegments`, dan
-+       instans yang ketat akan memaksa evaluasi chain yang tak terbatas.
-
-@ 0 28 0 115bdb320019895d1f1cbaa0cd8d0aad
-+   entry .apply   `Chain(a, b, c)`: chain terhingga berisi argumen-argumennya, tanpa brand
-+   entry .empty   chain kosong, bertipe: `Chain.empty[Int]`
-+   entry .from   chain atas `IterableOnce` apa pun, dievaluasi secara malas bila sumbernya memungkinkan
-+   entry .continually   chain tak terhingga yang mengulang sebuah nilai by-name: `Chain.continually(7)`
-+   entry .iterate   chain tak terhingga dari sebuah seed dan sebuah langkah: `Chain.iterate(0)(_ + 1)`
-+       Seed-nya by-name; tidak ada yang dievaluasi sampai dipaksa.
-+   entry .unfold   chain yang dibangkitkan dari sebuah state oleh fungsi yang menghasilkan `Option[(element, state)]`
-+       `Chain.unfold(init)(state => …)` berlanjut selama fungsi itu mengembalikan `Some` berisi
-+       elemen dan state berikutnya, dan berakhir pada `None`.
-+   entry .range   `Chain.range(start, end)`: nilai-nilai bulat dari `start` hingga `end`
-+   entry .cons   cons malas yang primitif: `Chain.cons(head, tail)`, dengan `tail` by-name
-+       Bentuk metode dari `#::`.
-+   entry .defer   chain yang evaluasinya ditunda sampai dipaksa
-+       `Chain.defer(chain)` membiarkan `chain` yang by-name tidak dievaluasi sampai hasilnya
-+       diminta, untuk definisi rekursif yang body-nya tidak boleh dijalankan secara eager.
-+   entry .lazily   chain yang sel pertamanya adalah apa pun yang dihasilkan sebuah thunk, begitu diminta
-+       `Chain.lazily(thunk)` adalah primitif yang menjadi bahan setiap operasi malas; hasilnya
-+       menyimpan thunk itu.
-+   entry .cell   sel yang telah dievaluasi: `Chain.cell(head, tail)`, yang menyimpan `tail`
-+   entry .unapplySeq   `case Chain(a, b)`: dukungan pola, mengevaluasi sebanyak sel yang disebutkannya
-+   entry .Elements   perantara yang dilalui pola `Chain(a, b)` untuk membaca sebuah chain
-+   entry .Spliceable   koleksi ketat yang elemen-elemennya dapat dialirkan `bind` dan `flat` ke dalam sebuah chain
-+       Instans diberikan untuk `List`, `Sequence`, `Array` beku, dan `Iterable` pustaka standar.
-+       Lambda yang mengembalikan chain diterima oleh `bind` yang menerima chain.
-+   entry .stdlib   `scala.collection.immutable.LazyList` berisi elemen-elemen chain, dibuat secara malas
-+       `LazyList` dideklarasikan murni, sehingga di sinilah apa yang disimpan sebuah chain berhenti
-+       dicatat.
-+   entry .factory   `.to(Chain)` pada koleksi stdlib membangun sebuah `Chain`
-
-@ 0 15 0 0ddb238f121ee54419683aa2fcc25151
-+   entry .chainIsSpreadable   memungkinkan chain di-splice ke varargs: `f(chain*)`, dengan memaksa evaluasinya
-+   entry .size   panjangnya, dengan memaksa evaluasi seluruh chain: primitif untuk `size` yang digerbangi `unboundedSize`
-+       Operasi primitif objek pendamping adalah metode biasa untuk instans typeclass di atas;
-+       `size`, `last`, dan `lead` memaksa evaluasi seluruh chain dan tidak pernah selesai pada
-+       chain yang tak terhingga, itulah sebabnya ekstensinya digerbangi.
-+   entry .nil   apakah chain itu kosong, hanya memaksa evaluasi node pertama: sebuah primitif
-+   entry .head   elemen pertama, parsial: primitif untuk `head` yang digerbangi `Populated`
-+   entry .tail   chain setelah elemen pertamanya, tanpa memaksa evaluasi isi ekornya: sebuah primitif
-+   entry .last   elemen terakhir, dengan memaksa evaluasi seluruh chain: sebuah primitif
-+   entry .lead   semua sebelum elemen terakhir, dengan memaksa evaluasi seluruh chain: sebuah primitif
-+   entry .append   chain dengan satu elemen ditambahkan di akhir secara malas: sebuah primitif
-+   entry .prepend   chain dengan satu elemen ditambahkan di depan, secara malas: sebuah primitif
-+   entry .concat   dua chain yang digabungkan secara malas: sebuah primitif
-+   entry .map   chain dengan sebuah fungsi diterapkan secara malas ke setiap elemen: sebuah primitif
-+   entry .iterator   iterator stdlib atas chain itu: primitif untuk `Traversable`
-
-@ 1 11 0 0b4fe3c29973ca2514d1e6a58de02148
-+   entry #map   setiap elemen ditransformasi, secara malas: hasilnya menyimpan chain dan lambda itu
-+   entry #filter   elemen-elemen yang memenuhi sebuah predikat, secara malas
-+   entry #withFilter   `filter`, dengan nama yang dipakai untuk menuliskan guard sebuah komprehensi `for`
-+   entry #bind   chain atau koleksi ketat milik setiap elemen, satu demi satu, secara malas
-+   entry #flatMap   `bind`, dengan nama yang dipakai untuk menuliskan sebuah komprehensi `for`
-+   entry #flat   elemen-elemen dari chain berisi koleksi, satu koleksi demi satu koleksi, secara malas
-+   entry #span   prefiks terpanjang yang elemen-elemennya memenuhi sebuah predikat, dan apa yang mengikutinya
-+   entry #strict   seluruh chain, dievaluasi: chain yang tidak menyimpan apa pun
-+       Ia tidak pernah selesai pada chain yang tak terhingga.
-+   entry #nil   apakah chain itu kosong, yang mengevaluasi sel pertamanya dan tidak lebih
-+   entry #computed   apakah sel pertama telah dievaluasi, tanpa mengevaluasinya
-
-@ 0 4 0 0cc4b47c8af830c10263f784ccc93302
-+       Extractor berbasis nama yang `isEmpty` dan `_1`-nya hanya memaksa evaluasi node pertama,
-+       dan yang `_2`-nya adalah ekor, yang tidak satu pun bagiannya dievaluasi, dan yang menyimpan
-+       apa yang disimpan chain itu dan tidak lebih — sehingga mencocokkan chain untuk membaca
-+       kepalanya menghitung tepat satu elemen. Konstruktor `head #:: tail` adalah ekstensi di
-+       `lazyCons`.
-
-@ 2 4 0 08dffe116ed1785d043308a842621de7
-+ entry .nan   apakah sebuah `Double` atau `Float` adalah NaN
-+     Satu-satunya bilangan yang tidak berimpit dengan dirinya sendiri: `coincides` adalah perbandingan
-+     IEEE 754, yang di bawahnya NaN tidak sama dengan apa pun. `F64`, `F32`, dan `F16` milik Hypotenuse
-+     memiliki `nan` sendiri, dan nilai tak terdefinisi sebuah bilangan rasional diuji dengan `nar`.
-
-@ 7 1 0 1420bc5bee0d50f20568fc14a5bf72f0
-+ entry .Dysasymptotic   tipe-tipe penanda yang menggerbangi operasi yang biayanya tumbuh bersama data di luar subjeknya
-
-% 8 1 0 0ccc22272993711a14261138ddf02b75
-
-@ 9 8 0 0616d553b0f466161e9b89e6654f2b08
-+       Sebuah operasi pada struktur data bersifat *disasimtotik* bila biayanya tumbuh (lebih dari
-+       secara logaritmik) bersama data yang bukan subjeknya — ukuran struktur yang memuatnya, atau
-+       jarak subjek dari titik akses — sementara subjek itu sendiri tetap terbatas. `size` pada
-+       `List` (subjeknya satu bilangan, biayanya seluruh list), `at(n)` pada `List` (satu elemen,
-+       perjalanan sejauh `n`), `size` pada `Chain` (satu bilangan, stream yang dipaksa sampai
-+       ujungnya) bersifat disasimtotik; `fold` atas `List` tidak, karena biayanya mengikuti
-+       subjeknya, sebesar apa pun. Ini adalah sifat operasi pada suatu *representasi*: `size`
-+       gratis pada `Sequence`.
-
-@ 18 5 0 067dd5a103d703130f881b9d3bd0fea9
-+       Maka instans typeclass dari operasi semacam itu menerima salah satu tipe penanda ini sebagai
-+       parameter `using`, dan sebuah program memilih untuk ikut dengan mengimpor given yang sesuai dari
-+       paket `dysasymptotics` dengan namanya. Semuanya penanda polos, bukan kapabilitas: tidak membawa
-+       wewenang apa pun dan tidak membatasi apa pun selain resolusi, sehingga setiap pengakuan atas
-+       biaya tersembunyi adalah impor yang dapat di-grep, idealnya bercakupan blok dan diberi komentar.
-
-% 24 1 0 0e83189b39e0db991f0a7821e10cddc9
-
-% 25 1 0 08e534b9e6485a9f15618b870117d03e
-
-% 27 1 0 07020e18604521c10fe3a8a354cbcc4a
-
-% 28 1 0 1fe672a9c978bd2f03087b7471edc773
-
-% 29 1 0 1d094579a21bff610d6d5d6b0121ce76
-
-% 30 1 0 0121cd267e52808303bc52a3532af815
-
-% 31 1 0 1c6e988a4186dff50d27e8d3444d058b
-
-@ 32 21 0 178e52c698d8ce8a106d51500a2ac4de
-+   entry .LinearSize   biaya menghitung panjang sebuah struktur bertaut yang strict
-+       Menggerbangi `size` pada `List` dan semua yang diturunkan darinya (`gamut`, `limit`, `ult`,
-+       `pen`, `ant`, `extent`, `iterate`, `retrace`), serta `last` pada `List`, yang berjalan
-+       sampai ujungnya. Diaktifkan oleh `dysasymptotics.linearSize`.
-+   entry .LinearEdit   biaya membangun ulang seluruh struktur untuk mengubah salah satu elemennya
-+       Menggerbangi `define` dan `omit` pada `Map` atau `Ledger`, penambahan elemen pada `Set` atau
-+       `List`, `lead` pada `List`, serta suntingan copy-on-write pada array beku (`define`, `omit`,
-+       `lead`, dan menambahkan elemen di belakang atau di depan): satu elemen itulah subjeknya, dan
-+       setiap elemen lain disalin. Struktur yang dibuat melalui banyak perubahan semacam itu berbiaya
-+       O(n²), sehingga struktur yang diisi satu elemen demi satu elemen sebaiknya diisi di tempat lalu
-+       dibekukan. Diaktifkan oleh `dysasymptotics.linearEdit`.
-+   entry .LinearAccess   biaya mencapai suatu posisi dalam struktur bertaut yang strict dengan berjalan dari kepalanya
-+       Menggerbangi pembacaan posisional pada `List` (`at`, `apply` dan `confine` dengan ordinal)
-+       dan `define` pada `List`, yang membangun ulang prefiksnya. Kepalanya gratis: membacanya
-+       adalah perjalanan yang terbatas. Diaktifkan oleh `dysasymptotics.linearAccess`.
-+   entry .UnboundedSize   biaya memaksa struktur lazy sampai ujungnya, yang tidak pernah kembali pada struktur tak hingga
-+       Menggerbangi `size`, `last` dan `lead` pada `Chain`. Diaktifkan oleh `dysasymptotics.unboundedSize`.
-+       Kekosongan (`nil`) hanya memaksa sel pertama dan tidak pernah digerbangi.
-+   entry .LinearScan   biaya menemukan subjek dengan memindai struktur yang tidak menyimpan indeks untuknya
-+       Misalnya pendahulu sebuah node dalam graf yang hanya menyimpan suksesor: linear terhadap
-+       seluruh graf, betapapun sedikitnya pendahulu yang ada. Diaktifkan oleh
-
-% 53 1 0 014680476786baa0061402c8982a1b30
-
-@ 55 1 0 12720d62b4b6657d0822daefae242a7e
-+ entry .dysasymptotics   kelima pengakuan atas biaya tersembunyi, masing-masing sebuah given untuk diimpor dengan namanya
-
-% 56 1 0 0c068b7f19f6834109604471ef92c8f7
-
-@ 57 7 0 16032ca2a737666c184b6f0dbbdeb88b
-+       Mengimpor salah satu given ini membuka setiap operasi yang digerbangi oleh penanda `Dysasymptotic`-nya
-+       di dalam cakupan impor itu. Semuanya harus diimpor dengan namanya — `import dysasymptotics.linearSize`
-+       — karena impor wildcard `import dysasymptotics.*` tidak membawa given ke dalam cakupan. Paket ini
-+       bergabung dengan milik payung sendiri, sehingga `import soundness.*` yang diikuti impor bernama itulah
-+       yang dibutuhkan. Batasi cakupan impor pada blok yang menerima biayanya, dengan komentar yang
-+       menjelaskan mengapa biaya itu dapat diterima; dan jangan menghindari gerbang dengan `.stdlib.length`
-+       atau sejenisnya, yang menyembunyikan biaya yang sama di tempat yang tidak dapat ditemukan siapa pun.
-
-% 65 1 0 1f3a244fe057528014a01ed217e6e8d9
-
-% 66 1 0 1679732977cbdeed1bfa16b6d2c63cbe
-
-@ 67 1 0 142daebbad60d32806acfcd0d1864bf8
-+         label Tidak digerbangi: kekosongan adalah O(1) pada setiap bentuk
-
-% 68 1 0 0f394e9640b5c6911fdbd96419fc48d7
-
-% 69 1 0 19d5136744eec5081f653d99190b09c7
-
-% 70 1 0 07deca3ae96640721b23127e7f7cd67d
-
-% 71 1 0 1bbac873e072a747025c93f92ae4e7ec
-
-% 72 1 0 098502fa5d581c620951839f98936a33
-
-@ 73 1 0 0013be5dddfa24cd175f7ad3ae1d6c00
-+         label Digerbangi: ukuran list adalah penelusuran
-
-% 74 1 0 0125b24809bbbc30197cfd2729ace45e
-
-% 75 1 0 0aeecfbdacfdf2ab1afc5fa3796281d0
-
-% 76 1 0 13030e61b791ddc10900069301f0c97d
-
-% 77 1 0 00efc553ecc7068a1306d12d651aed4c
-
-% 78 1 0 141fbd72ae47b6a81ea7ce12587d1349
-
-@ 79 1 0 164d017beb4b699a1dde9b5e50f112d6
-+         label Diakui di dalam blok yang menanggung biayanya
-
-% 80 1 0 132bcf728b939b8d184dfb255e95955b
-
-% 81 1 0 0fc0d45093119c0f1c5ed7eee09b0f62
-
-% 82 1 0 0daebf211b9c1dec1579423bab9126ef
-
-% 83 1 0 1b5a5fdeb8f6495c192b3b09881ae73c
-
-% 84 1 0 08d2853b3ba0abf01f9c0b0e2140b469
-
-% 85 1 0 1595d6ce74c1856f0d563db146661387
-
-% 86 1 0 1170c0275857ed011041ba26c8fd45de
-
-% 87 1 0 1dec5385f6ce43f204a9617a161a66f5
-
-@ 88 5 0 14bdddb071d954c8099b7b5dfae8fc0b
-+   entry .linearSize   membuka `size`, `last` dan operasi turunan ukuran pada `List`
-+   entry .linearEdit   membuka suntingan yang menyalin seluruh `Map`, `Ledger`, `Set`, `List` atau array beku untuk mengubah satu elemen
-+   entry .linearAccess   membuka akses posisional ke dalam `List`: `at`, `apply` dengan ordinal, dan `define`
-+   entry .unboundedSize   membuka `size`, `last` dan `lead` pada `Chain`, yang tidak pernah kembali pada chain tak hingga
-+   entry .linearScan   membuka operasi yang menemukan subjeknya dengan memindai struktur tanpa indeks
-
 @ 0 10 0 00ace03b7ca5e8aa0068a064ff1da560
 + entry .switch   `value.switch { case … => … }`: sebuah `match` yang case-casenya dicapai melalui perfect hash
 +     Menerima case-case sebuah `match` dan, saat kode dikompilasi, menemukan perfect hash dari
@@ -542,6 +86,48 @@ jiku 2 language
 +     bergiliran. Karena ia adalah ekstensi pada setiap nilai, ia menyembunyikan ekstensi lain bernama
 +     `switch` yang tidak berada dalam cakupan leksikal; anggota dengan nama itu lebih diutamakan daripadanya.
 
+@ 0 1 0 0ffc86fa800959da1ccb3de34db3ddc1
++ entry .Solvable   menyatakan, untuk sebuah tipe, apa yang harus dilakukan bila tidak ada given untuknya yang ditemukan
+
+% 1 1 0 14155c96b9b96ecd04436186b90f1544
+
+@ 0 3 0 187bdacf2eba5b901e707adaf57cb312
++       Tipe yang diminta sebagai nilai kontekstual, dan sering tidak ada karena
++       alasan yang diketahui penulisnya, menyatakan apa yang harus dilakukan
++       dengan instans `Solvable` untuk dirinya sendiri, di objek pendampingnya:
+
+% 2 1 0 181324c5047b53960fe9075f213ceff9
+
+% 3 1 0 1f87b4070fbec0ca0bcf038c15b1498c
+
+% 0 1 0 1e0debbf453377d0033b9b14fd1d71c1
+
+% 0 1 0 08ce4265beb106e305b5b63bf611754e
+
+% 0 1 0 11b10aa3eaa1864206661f19fe92c9ee
+
+% 0 1 0 11de8b1b832278401a0f30b41a5ec659
+
+% 1 1 0 150e6fd779cf76f21b4efda6f88c0617
+
+@ 0 16 0 176145f9dbaedd20026fcfbd279e8fe5
++       Instans itu tidak pernah menjadi kandidat dalam pencarian tipe itu sendiri, sehingga tidak
++       mengubah apa pun tentang apa yang ter-resolve. Ia hanya dibaca oleh apa pun yang menjelaskan
++       pencarian yang telah gagal: catch-all milik Frontier, `explainMissingContext`, mencari `Solvable`
++       dari apa yang dicari, dan dari setiap persyaratan yang tidak dipenuhi kandidat-kandidatnya, lalu
++       mengawali pesannya dengan teks itu. Tidak seperti pesan `@implicitNotFound`, teks itu boleh
++       disusun: ia dibaca dari given saat kode yang kekurangan nilai itu dikompilasi, dan tidak ada yang
++       dijalankan untuk menghitungnya, sehingga given itu harus `transparent inline`, dan teksnya berupa
++       literal setelah di-inline. Artinya teks yang ditulis langsung, teks yang dirangkai dari literal
++       dan `.name`, atau teks yang telah dihitung oleh makro.
++   entry .apply   `Solvable[self](text)`: instans yang keterangannya berupa sebuah teks
++   entry .name   `Solvable.name[subject]`: nama sebuah tipe sebagaimana akan dituliskan, sebagai literal
++       Untuk teks yang menyebut tipe yang dibicarakannya, seperti parameter tipe
++       dari given itu: `Solvable("there is no verse in "+Solvable.name[metre])`.
++   entry .named   makro di balik `.name`
++   entry #Self   tipe yang ketiadaannya dijelaskan oleh instans itu
++   entry #text   apa yang harus dilakukan atas ketiadaan itu
+
 @ 0 9 0 11aa84703be4960419ce5bd212060698
 + entry .Switchable   menyatakan pola mana dari sebuah tipe yang merupakan konstanta yang dapat di-hash oleh `switch`
 +     `T is Switchable` dirujuk oleh makro `switch` saat ia berekspansi, untuk setiap posisi bertipe `T`
@@ -553,79 +139,13 @@ jiku 2 language
 +     sebelum kode yang melakukan switch pada tipenya. Objek pendampingnya memuat instans untuk tipe-tipe
 +     bilangan bulat, `Char`, `Boolean`, `String`, dan enumerasi; `Text` memiliki instansnya sendiri.
 
-@ 0 75 0 0d62c33fdfc617d90149a71945fccbbf
-+ entry .Any   `scala.Any`, diekspor ulang
-+ entry .AnyKind   `scala.AnyKind`, diekspor ulang: batas yang menerima tipe dari kind apa pun
-+ entry .AnyRef   `scala.AnyRef`, diekspor ulang
-+ entry .AnyVal   `scala.AnyVal`, diekspor ulang
-+ entry .Matchable   `scala.Matchable`, diekspor ulang
-+ entry .Nothing   `scala.Nothing`, diekspor ulang
-+     Tipe dari ekspresi yang tidak pernah menghasilkan nilai — `panic`, `abort`, dan `raise`
-+     milik sebuah taktik mengembalikannya — sehingga ia sesuai dengan setiap tipe.
-+ entry .Null   `scala.Null`, diekspor ulang
-+     Tipe dari `null` di bawah null eksplisit; `T | Null` yang nullable dari API Java dijadikan
-+     `Optional` dengan `Optional(value)` atau ditegaskan dengan `nn`.
-+ entry .Singleton   `scala.Singleton`, diekspor ulang: batas untuk parameter tipe literal
-+ entry .&   tipe interseksi infiks, `A & B`, diekspor ulang
-+ entry .|   tipe union infiks, `A | B`, diekspor ulang
-+ entry .<:<   bukti subtipe `A <:< B`, diekspor ulang
-+ entry .=:=   bukti kesamaan tipe `A =:= B`, diekspor ulang
-+ entry .Boolean   `scala.Boolean`, diekspor ulang
-+ entry .Byte   `scala.Byte`, diekspor ulang
-+ entry .Char   `scala.Char`, diekspor ulang
-+ entry .Double   `scala.Double`, diekspor ulang
-+ entry .Float   `scala.Float`, diekspor ulang
-+ entry .Int   `scala.Int`, diekspor ulang
-+ entry .Long   `scala.Long`, diekspor ulang
-+ entry .Short   `scala.Short`, diekspor ulang
-+ entry .Either   `scala.Either`, diekspor ulang
-+ entry .Left   `scala.Left`, diekspor ulang
-+ entry .Right   `scala.Right`, diekspor ulang
-+ entry .Option   `scala.Option`, diekspor ulang, untuk batas dengan kode yang menggunakannya
-+     Kode Soundness merepresentasikan ketiadaan sebagai `Optional`; `Option` dipertahankan
-+     untuk API stdlib dan pihak ketiga, dikonversi di sambungan dengan `optional` dan `option`.
-+ entry .Some   `scala.Some`, diekspor ulang
-+ entry .None   `scala.None`, diekspor ulang
-+ entry .Tuple   `scala.Tuple`, diekspor ulang
-+ entry .EmptyTuple   `scala.EmptyTuple`, diekspor ulang; juga tersedia sebagai `Zero`
-+ entry .NonEmptyTuple   `scala.NonEmptyTuple`, diekspor ulang
-+ entry .Tuple1   `scala.Tuple1`, diekspor ulang
-+ entry .Tuple2   `scala.Tuple2`, diekspor ulang
-+ entry .*:   tipe cons tuple dan extractor `head *: tail`, diekspor ulang
-+ entry .Conversion   `scala.Conversion`, diekspor ulang: kelas dari konversi implisit
-+ entry .Dynamic   `scala.Dynamic`, diekspor ulang: penanda untuk anggota `selectDynamic`
-+ entry .Function   `scala.Function`, diekspor ulang
-+ entry .PartialFunction   `scala.PartialFunction`, diekspor ulang; juga ditulis secara infiks sebagai `~>`
-+ entry .Product   `scala.Product`, diekspor ulang
-+ entry .Selectable   `scala.Selectable`, diekspor ulang: seleksi struktural
-+ entry .StringContext   `scala.StringContext`, diekspor ulang: yang diperluas oleh sebuah interpolator
-+ entry .BigDecimal   `scala.BigDecimal`, diekspor ulang
-+ entry .BigInt   `scala.BigInt`, diekspor ulang
-+ entry .Fractional   `scala.Fractional`, diekspor ulang
-+ entry .Integral   `scala.Integral`, diekspor ulang
-+ entry .Numeric   `scala.Numeric`, diekspor ulang
-+     Abstraksi numerik dipertahankan untuk sambungan stdlib yang menerimanya; `Ordering` dan
-+     `Ordered` sengaja tidak, karena perbandingan di Soundness adalah `Comparable`.
-+ entry .deprecated   `scala.deprecated`, diekspor ulang
-+ entry .unchecked   `scala.unchecked`, diekspor ulang
-+ entry .volatile   `scala.volatile`, diekspor ulang
-+ entry .transient   `scala.transient`, diekspor ulang
-+ entry .native   `scala.native`, diekspor ulang
-+ entry .main   `scala.main`, diekspor ulang: anotasi untuk metode titik masuk sebuah program
-+ entry .unsafeExceptions   `scala.unsafeExceptions`, diekspor ulang: `import unsafeExceptions.canThrowAny`
-+     Objek yang given `canThrowAny`-nya memungkinkan eksepsi apa pun dilempar tanpa
-+     `CanThrow`, untuk kode yang telah memutuskan untuk tidak melacaknya.
-+ entry .CanThrow   `scala.CanThrow`, diekspor ulang: kapabilitas untuk melempar suatu tipe eksepsi
-+ entry .DummyImplicit   `scala.DummyImplicit`, diekspor ulang; juga tersedia sebagai `Void`
-+ entry .MatchError   `scala.MatchError`, diekspor ulang
-+ entry .NamedTuple   `scala.NamedTuple`, diekspor ulang
-+ entry .Specializable   `scala.Specializable`, diekspor ulang
-+ entry .ValueOf   `scala.ValueOf`, diekspor ulang: nilai dari sebuah tipe singleton, sebagai bukti
-+ entry .NoSuchElementException   `scala.NoSuchElementException`, diekspor ulang
-+ entry .Iterable   `scala.Iterable`, diekspor ulang: satu-satunya antarmuka koleksi stdlib yang dipertahankan
-+     Antarmuka abstrak itu adalah alat tukar internal dari typeclass koleksi (`compact`,
-+     `entire`, dan receiver `Iterable` di rudiments menerimanya); koleksi stdlib yang konkret
-+     tidak diekspor ulang. `Iterator` *tidak* ada di sini: di bawah `import soundness.*`,
-+     yang dipakai adalah milik murmuration.
-+ entry .StringBuilder   `scala.StringBuilder`, diekspor ulang, untuk sementara, sebagai akumulator teks yang mutabel
-+     Ditandai sementara di prelude, menunggu tinjauan atas akumulasi teks yang mutabel.
+@ 0 9 0 0d818e3e17d2a1b417f8f22527c60783
++ entry .tailrec   `scala.annotation.tailrec`, diekspor ulang
++ entry .targetName   `scala.annotation.targetName`, diekspor ulang
++ entry .StaticAnnotation   `scala.annotation.StaticAnnotation`, diekspor ulang: dasar dari anotasi pengguna
++ entry .missingContext   `scala.annotation.implicitNotFound`, diganti namanya: pesan untuk given yang tidak ada
++     `@missingContext("…")` pada sebuah typeclass atau tipe sebuah given menetapkan galat yang
++     dilaporkan ketika tidak ada instans yang ditemukan.
++ entry .uncheckedVariance   `scala.annotation.unchecked.uncheckedVariance`, diekspor ulang
++ entry .uncheckedCaptures   `scala.annotation.unchecked.uncheckedCaptures`, diekspor ulang
++ entry .uncheckedStable   `scala.annotation.unchecked.uncheckedStable`, diekspor ulang

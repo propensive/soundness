@@ -1,244 +1,28 @@
 jiku 2 language
 
-% 0 1 0 10010ee03f5b42cf1595bd57243a780e
-
-% 0 2 0 0931149f36c8d8d8067e4c31cfef37d9
-
-% 0 2 0 16307cfdfe3c5c2b12f4f9f312d1bc4e
-
-@ 0 8 0 17b2f189abe885ab075c63167a583bcd
-+     WebIDL arayüzünün bildirmediği bir üye ya da yabancı tür sisteminde karşılığı olmayan bir
-+     argüman bir derleme hatasıdır. Mekanizma, xenophile'ın yabancı arayüzler için genel
-+     mekanizmasıdır; querencia `Browser` ekosistemini, tarayıcının kendi tanımlarını
-+     (DOM, HTML, Fetch, URL ve Service Workers belirtimlerinin, sınıf yolunda `/querencia/web.idl`
-+     olarak paketlenmiş WebIDL'i), Scala değerlerinin WebIDL türlerine dönüşümlerini,
-+     global değerleri ve JavaScript dönüştürücüsünü sağlar. Her given, bir türün `Browser`'dan
-+     söz ettiği her yerde örtük kapsamda olan `Browser` companion nesnesinde yer alır; bu yüzden
-+     DOM'da gezinmek ya da bir işleyici kullanmak için hiçbir şeyin içe aktarılması gerekmez.
-
-@ 0 4 0 0b052a2244e9e60f0e33c4e6b1c40261
-+     Kütüphanenin JVM ve Scala.js için tek bir kaynak kümesi vardır, `querencia.core` (Scala
-+     Native için değil, çünkü üzerine kurulduğu HTML kütüphaneleri çalışma zamanında sınıf yolu kaynaklarını yükler).
-+     Her şey `soundness` şemsiye modülüne aktarılır; orada `document`, `window`, `worker`
-+     ve `promise` üst düzey adlar olarak dışa aktarılır.
-
-@ 2 6 0 1454217cf3f5bb50050b7777565d0e6f
-+     Bütün bir betik, alıntılanmış bir Scala bloğu olarak yazılır; `Javascript.script` bunu,
-+     çevresindeki kod derlenirken Scala.js ile derler. İçinde bir gezinme, yazıldığı yerde
-+     çalışan koddur, bir Scala fonksiyonu bir geri çağırmadır, `promise` ve `await()` tarayıcının
-+     promise'lerini bekler, `Browser.Event(…)` yeni bir değer yapar ve adlandırılmış bir demet bir
-+     sözlüktür. `Javascript.worker` aynısını, global değeri `worker` olan bir hizmet çalışanı
-+     için yapar.
-
-@ 9 3 0 064ce502aa4e077707a660c4783bf8c8
-+     Yalnızca JVM için olan `querencia.pwa` bileşeninde `Pwa` bulunur: bir progresif web
-+     uygulamasının, tek bir değerde tanımlanan ve tek bir metotla sunulan manifesti, simgeleri,
-+     hizmet çalışanı ve kayıt betiği.
-
-% 1 1 0 17893a6b994352291da41e8f6b42bd84
-
-@ 0 6 0 1d7ad5719aea43ef0b40412fe03cf451
-+       `Browser`, dilbilgisi `WebIdl.Dialect` olan ve arayüz tanımları tarayıcınınkiler olan,
-+       paketlenmiş `/querencia/web.idl`'den okunan bir xenophile `Ecosystem`'idir. `Foreign of "HTMLElement" from Browser`
-+       türünde bir değer, WebIDL arayüzü `HTMLElement` olan bir DOM nesnesine
-+       referanstır; üyelerini seçmek, kalıtım düzleştirilmiş olarak bildirilen türlerde başka yabancı
-+       değerler verir; bu yüzden bir `HTMLElement`, `Element` ve `Node`'un bildirdiklerini de
-+       sunar.
-
-% 0 2 0 028163981d81e6821b6a4fd45281d18f
-
-@ 2 3 0 108b3f0e683e087a18a83c98abb338c2
-+       WebIDL'in boş değer alabilir olarak bildirdiği, `getElementById`'ninki gibi bir sonucun
-+       konusu `Optional["Element"]`'tir. `or`, `let` ya da `lay` bulunmadığında ne yapılacağını
-+       söyleyene dek `Element`'in hiçbir üyesine sahip değildir.
-
-@ 6 4 0 0b7af366e5ab136400e403253ba2fd69
-+       `Browser`'ı bir türün adına uygulamak, JavaScript'in `new`'ünün yaptığı gibi, o türden yeni bir değer
-+       yapar: `Browser.Event(t"exit", (bubbles = true))`, `new Event('exit', {'bubbles': true})`'dur
-+       ve `Event`'in bildirdiği kurucuya karşı denetlenir. Yalnızca adı seçmek, türün statik
-+       üyelerine sahip olan nesneyi verir: `Browser.URL.canParse(t"/lear")`.
-
-@ 0 6 0 1d9d483e6db31ec50f95e23b7ee0c1a3
-+       Bir Scala değeri, yalnızca bir `Interoperable in Browser` örneğinin yabancı türünü verdiği
-+       yerde argüman olarak geçer: boyutlu sayılar `S8`–`S64`, `U8`–`U64`, `F32` ve `F64`, aynı
-+       genişlikteki WebIDL türleri olarak, bir `long` olarak `Int` ve bir `double` olarak `Double`,
-+       `Boolean`, bir dize olarak `Text`, bir `sequence` olarak bir `List` ve boş değer alabilen bir
-+       tür olarak bir `Optional`; `Unset` ise `null` olarak geçer. `Constructible in Browser` örneği
-+       olan bir değer, ondan yapılan yabancı değer olarak geçirilir.
-
-@ 0 4 0 15fb30a2a6a3d2930bf50818fc5d73f6
-+   entry #Grammar   ekosistemin dilbilgisi: xenophile'ın `WebIdl.Dialect`'i
-+   entry .document   sayfanın `document` global değeri, yabancı bir `Document`
-+       `Foreign of "Document" from Browser`; JavaScript tanımlayıcısı `document` olarak
-+       gösterilir. `soundness` paketine üst düzey bir ad olarak dışa aktarılır.
-
-@ 0 50 0 1121edb08dff611d1b86f5f2225186e3
-+   entry .worker   bir hizmet çalışanının global değeri, yabancı bir `ServiceWorkerGlobalScope`
-+       JavaScript tanımlayıcısı `self` olarak yazılır. Yalnızca `Javascript.worker` ile derlenmiş
-+       bir alıntıda bulunur; tıpkı `document` ve `window`'un yalnızca bir sayfa için derlenmiş
-+       bir alıntıda bulunması gibi: WebIDL her arayüzün nerede sunulduğunu söyler ve başka bir yer
-+       için olan bir betikte bir global değerden söz etmek bir derleme hatasıdır. `soundness` paketine
-+       üst düzey bir ad olarak dışa aktarılır.
-+   entry .promise   içinde başka promise'lerin beklenebildiği bir bloğun değerinin promise'i
-+       JavaScript'in hemen çağrılan `async` fonksiyonu: blok, `await()` ile beklediği ilk
-+       promise'e kadar çalışır ve sonuç, son değerinin yabancı bir `Promise`'idir.
-+       `await()` blokta yazılabilir, ama blokta yazılmış bir fonksiyonda yazılamaz. `soundness`
-+       paketine üst düzey bir ad olarak dışa aktarılır.
-+
-+       ```scala
-+       promise:
-+         val response = window.fetch(t"/hamlet").await()
-+         val words: Text = response.text().await().call()
-+         window.alert(words)
-+       ```
-+   entry .applyDynamic   `Browser.Event(t"exit")`: türünün kurucusuyla yapılan yeni bir yabancı değer
-+       Argümanlar, bir metodunkiler gibi, türün bildirdiği kurucuya karşı denetlenir.
-+       Tanımlanmamış ya da hiçbir kurucu bildirmeyen bir tür bir derleme hatasıdır.
-+   entry .selectDynamic   `Browser.URL`: bir türün adının, statik üyelerine sahip olan nesnesi
-+   entry .interface   tarayıcının WebIDL tanımları, sınıf yolundaki `/querencia/web.idl`'den okunur
-+       Gezinme makrosunun her yabancı türün üyelerini bulmak için celbettiği
-+       `Interface in Browser`. hellenism aracılığıyla querencia'nın kendi JAR'ından okunur.
-+   entry .scripting   bir `Foreign from Browser`'ın bir HTML betik özniteliğinin değeri olmasını sağlar
-+       Bir DOM ifadesini, honeycomb'un HTML öğelerindeki `onclick`, `onchange` ve diğer olay işleyici
-+       öznitelikleri için geçerli bir değer yapan `Attributive to Whatwg.Scripting` örneği;
-+       sayfa gösterildiğinde `Javascript.serialize` ile dönüştürülür. Yalın metin
-+       bir betik değildir; bu yüzden `Button(onclick = t"…")` derlenmez.
-+   entry .s8   bir `S8`'i WebIDL türü `s8` (`byte`) olarak geçirir
-+   entry .s16   bir `S16`'yı WebIDL türü `s16` (`short`) olarak geçirir
-+   entry .s32   bir `S32`'yi WebIDL türü `s32` (`long`) olarak geçirir
-+   entry .s64   bir `S64`'ü WebIDL türü `s64` (`long long`) olarak geçirir
-+   entry .u8   bir `U8`'i WebIDL türü `u8` (`octet`) olarak geçirir
-+   entry .u16   bir `U16`'yı WebIDL türü `u16` (`unsigned short`) olarak geçirir
-+   entry .u32   bir `U32`'yi WebIDL türü `u32` (`unsigned long`) olarak geçirir
-+   entry .u64   bir `U64`'ü WebIDL türü `u64` (`unsigned long long`) olarak geçirir
-+   entry .f32   bir `F32`'yi WebIDL türü `f32` (`float`) olarak geçirir
-+   entry .f64   bir `F64`'ü WebIDL türü `f64` (`double`) olarak geçirir
-+   entry .int   bir `Int`'i WebIDL türü `s32` (`long`) olarak geçirir
-+   entry .double   bir `Double`'ı WebIDL türü `f64` (`double`) olarak geçirir
-+   entry .boolean   bir `Boolean`'ı WebIDL türü `boolean` olarak geçirir
-+   entry .string   `Text`'i bir WebIDL dizesi olarak geçirir: `DOMString`, `USVString` ya da `ByteString`
-+   entry .sequence   birlikte çalışabilir değerlerden oluşan bir `List`'i bir WebIDL `sequence`'ı olarak geçirir
-+   entry .nullable   `Unset`'i WebIDL `null`'ı olarak geçirir
-+   entry .optional   birlikte çalışabilir bir türün `Optional`'ını boş değer alabilen bir WebIDL türü olarak geçirir
-+       `Optional[T]`, `T?`'ye karşılık gelir; `Unset` ise `null` olarak geçer. Örnek
-+       yalnızca `Mandatable` biçimi olan türlere uygulanır; bu yüzden hiçbir zaman `T`'nin kendisi için olan
-+       örnekle rekabet etmez.
-
-@ 1 5 0 13c68c4543f4ca0b1509762cb2ee2414
-+   entry .url   bir adresi, metninden yapılan, tarayıcının `URL`'i olarak geçirir
-+       `HttpUrl` gibi, `Abstractable across Urls to Text` olan herhangi bir tür için bir
-+       `Constructible in Browser of "URL" by Text` örneği. Bir parametrenin bir `URL` istediği yerde
-+       adres `new URL('…')` olarak geçirilir; tarayıcının kendi metotlarının yaptığı gibi bir dize
-+       istediği yerde ise metni olarak geçirilir.
-
-@ 0 1 0 0909829a3928256302bdc3191429d679
-+ entry .Javascript   bir JavaScript programı: bir DOM ifadesinden dönüştürülmüş ya da alıntılanmış Scala'dan derlenmiş
-
-@ 0 3 0 03e6dcfac4c2e2d40eace5ae3ce53ec2
-+       Bir `Javascript` değeri, `source` metni ve nasıl yüklendiğini söyleyen `kind`'ı ile bir betiktir.
-+       Companion nesnesi, querencia'nın olay işleyicilerinin arkasındaki dönüştürücü ve
-+       alıntılanmış Scala'yı bütün betiklere derleyen derleyicidir.
-
-@ 1 4 0 1ecedba9e1f2d1e115c26c6b97df6f23
-+   entry .script   alıntılanmış bir Scala bloğunu derleme zamanında klasik bir betiğe derler
-+       Alıntı, çevresindeki kod derlenirken Scala.js ile derlenir ve kullandığı her şeyle
-+       bağlanır; bu yüzden betik, derlenmiş programın bir sabitidir. JavaScript için
-+       derlenemeyen ya da bağlanamayan bir alıntı bir derleme hatasıdır.
-
-% 6 1 0 1a61b9dce81959e51a11e2ba1721e2df
-
-% 7 1 0 18a4b370b7fe25ff15aeb8561ccdcd60
-
-% 9 1 0 14a64db36f08aa1b1cacf77a56373db6
-
-% 10 1 0 05e13b3a1f0ff6ef0f4e8e79ce45093a
-
-% 11 1 0 1cd443559948ec810192281512e5da55
-
-@ 13 19 0 0eee42898d92a33b099ffe5b76a9a7cf
-+       Alıntı kendi tanımlarından ve Scala.js için derlenmiş kütüphanelerin tanımlarından söz edebilir,
-+       ama dışından bir değerden ya da yazıldığı modülün bir tanımından söz edemez. Bir
-+       değer ona `embed` ile yerleştirilir. Derleyiciye, modülün bağımlılıklarının Scala.js sınıf
-+       yolu `-Xmacro-settings:querencia.manifest=…` olarak aktarılmalıdır; bu olmadan
-+       `script` bir derleme hatasıdır.
-+   entry .module   alıntılanmış bir Scala bloğunu derleme zamanında bir ECMAScript modülüne derler
-+       `script` gibidir; modül olarak yüklenen bir betik içindir.
-+   entry .worker   alıntılanmış bir Scala bloğunu derleme zamanında bir hizmet çalışanının betiğine derler
-+       `script`'in yaptığı gibi klasik bir betiktir ve bir hizmet çalışanının sahip olduklarına karşı
-+       denetlenir: global değer `worker`'dır; `document` ve `window` ise derleme hatasıdır.
-+   entry .embed   çevredeki kodun bir değerini JavaScript'e derlenen bir alıntıya yerleştirir
-+       Alıntıda `${Javascript.embed(value)}` olarak yazılır. Değer, betik oluşturulduğunda
-+       kodlanır ve derlenmiş betiğin önüne, tarayıcının ayrıştırdığı JSON olarak konur;
-+       betik onu değerin `Decodable in Js` örneği aracılığıyla okur. Bir
-+       `Encodable in Js` örneği de gerekir ve böyle bir alıntının dışında asla çağrılmaz.
-+   entry .Kind   bir betiğin nasıl yüklendiği: klasik bir `Script` ya da bir `Module` olarak
-+   entry .media   bir `Javascript` değerine `text/javascript` ortam türünü verir
-+       `streamable` ile birlikte, bir HTTP sunucusunun doğrudan bir betikle yanıt vermesini sağlar.
-+   entry .streamable   bir betiğin kaynağını metin olarak akıtır
-
-@ 0 8 0 0d008a158983604f1d8d6be0bc07bf05
-+   entry .serialize   bir `Foreign.Expression`'ı JavaScript kaynak metni olarak dönüştürür
-+       Bir `Reference` adı olarak, bir `Select` `target.member` olarak, bir `Apply`
-+       `target(arguments)` olarak, bir `Index` `target[index]` olarak, bir `Construct`
-+       `new Name(arguments)` olarak, bir `Record` bir nesne sabiti olarak, bir `Literal` ise JavaScript olarak yazılır:
-+       metin tek tırnak içinde, ters eğik çizgiler, tırnaklar ve satır sonları kaçışlanarak; böylece
-+       çıktı bir HTML özniteliğinin çift tırnakları içine yerleşebilir; boolean'lar `true` ve `false` olarak;
-+       sayılar olduğu gibi. Bulunmayabilen bir değerle yapılan şey bir `null` sınaması olarak
-+       yazılır: `or` `??` olarak, `present` `!= null` olarak.
-
-% 0 2 0 1a54a1e0416a4e97019b366f53aa7348
-
-@ 3 4 0 0ebe05239d444606073ab6847e1ba8b3
-+ entry .embeddings   bir değerin `$name` olarak yerleştirilmesini sağlayan dönüşümün paketi
-+   entry .scriptEmbedding   bir değeri, `Javascript.embed`'in ondan yapacağı yerleştirmeye dönüştürür
-+       `import embeddings.scriptEmbedding` ile, JavaScript'e derlenen bir alıntıdaki `$name`,
-+       `${Javascript.embed(name)}`'dir.
-
-@ 8 1 0 11115bcaa5f4bd951e6b7ff122336580
-+ entry .Pwa   bir progresif web uygulaması: manifesti, simgeleri, hizmet çalışanı ve kaydı, tek bir değerde
-
-% 9 1 0 09e26e54f674c9c812067398e10e58de
-
-@ 10 3 0 1c6db7ad25a85b6b1fdeec2399ce000c
-+       Bir `Pwa`, bir tarayıcının bir uygulamayı kurmak ve çevrimdışı çalıştırmak için, uygulamanın
-+       kendi sayfalarının yanında gerek duyduğu her şeyi tutar; `#serve` de her parçaya gelen istekleri
-+       yanıtlar. JVM için olan `querencia.pwa` bileşenindedir.
-
-% 14 1 0 0c34f71b64b84524117407c9ef83e13a
-
-% 15 1 0 1ec29f03299ad0c31ddf48587541659e
-
-% 17 1 0 084e475c609034ac19835cc1b2f5478f
-
-% 19 1 0 0eac268e658acf05148a6f90272cd902
-
-% 20 1 0 0f24e8112e630deb1b13e95ea79442cd
-
-% 21 1 0 1165d91acfa4c383162cf9c179ff8e97
-
-% 22 1 0 1b9eb424cd2502ee028061aceede6d6b
-
-% 23 1 0 057c803b28dbdbfc19d16ab36d6ea326
-
-% 24 1 0 0c27d404e66e07881f479f0819f2c150
-
-% 25 1 0 1a094d470e45176810f66f16892db94b
-
-% 26 1 0 002414c801bcd0c804ce7a8e19559df6
-
-@ 28 3 0 01e4e069b46705551d449df63de22e4d
-+       Yalnızca ad zorunludur. Bir tarayıcı, 192 piksellik kare bir simgesi ve 512 piksellik
-+       bir başka simgesi olan bir uygulamayı kurmayı önerir; bunu da yalnızca güvenli bir kökenden
-+       yapar: HTTPS ya da `localhost`.
-
-% 31 1 0 0cb71c9c983d835d01a76c9c4211d152
-
-@ 32 31 0 07a0098a7b46fde51ba63d0792684140
+@ 0 59 0 0f1678759d74c12617d09c5865554e24
 +   entry .Display   uygulamanın çevresinde tarayıcının kendi arayüzünün ne kadarının gösterildiği
 +     detail
 +         `Fullscreen`, `Standalone`, `MinimalUi` ya da `Browser`; manifestte
 +         `fullscreen`, `standalone`, `minimal-ui` ve `browser` olarak yazılır.
 +     entry .showable   bir `Display`'i manifestin yazdığı biçimde gösterir
++   entry .Strategy   çalışanın bir isteği nasıl yanıtladığı: önbelleğinden, ağdan ya da her ikisinden
++     detail
++         Dört durumlu bir enum:
++
++         ```tabular
++         column  Durum
++         column  Yanıt
++         row  `CacheFirst`  varsa önbellekten; yoksa ağdan
++         row  `NetworkFirst`  ağdan; ağa ulaşılamıyorsa önbellekten
++         row  `Refreshing`  varsa hemen önbellekten, bu sırada ağın yanıtı getirilir ve bir sonraki sefer için saklanır; önbellekte hiçbir şey yoksa ağdan
++         row  `NetworkOnly`  hiçbir şey: çalışan isteği tarayıcıya bırakır ve hiçbir şey saklamaz
++         ```
++
++         Ağdan gelen bir yanıt yalnızca başarılıysa önbellekte saklanır. Bir strateji
++         yalnızca uygulamanın kendi kökenine yapılan bir `GET` isteğine uygulanır; diğer her
++         istek tarayıcıya bırakılır.
++     entry .showable   bir `Strategy`'yi `cache-first`, `network-first`, `refreshing` ya da `network-only` olarak gösterir
 +   entry .manifestPath   manifestin sunulduğu yer: `/manifest.webmanifest`
 +   entry .workerPath   hizmet çalışanının sunulduğu yer: `/worker.js`
 +       Köktür, çünkü bir çalışan yalnızca yüklendiği yolun altındaki sayfaları yönetir.
@@ -252,28 +36,27 @@ jiku 2 language
 +   entry #theme   uygulamanın çevresindeki tarayıcı arayüzünün rengi
 +   entry #background   uygulama yüklenirken gösterilen renk
 +   entry #icons   uygulamanın simgeleri; her biri bir PNG görüntüsüdür ve genişliğiyle ayırt edilir
-+   entry #offline   çalışanın, ağ olmadığında yanıt olarak vermek üzere sakladığı sayfalar
-+   entry #version   uygulamanın sürümü: yeni bir sürümün yeni bir önbelleği olur
++   entry #offline   çalışanın, ağ olmadığında yanıt olarak vermek üzere kurulurken sakladığı yollar
++       Her biri ayrı ayrı getirilip saklanır: getirilemeyen biri çalışanın konsolunda
++       bildirilir, geri kalanlar saklanır.
++   entry #version   uygulamanın sürümü: yeni bir sürümün yeni bir önbelleği olur ve eskilerini siler
++       Önbelleğin adı `<name>-<version>`'dır. Yeni bir sürümün çalışanı denetimi devraldığında,
++       uygulamanın ve başka bir sürümün adını taşıyan her önbelleği siler, başka hiçbirini silmez.
++   entry #pages   gidilen bir sayfa için strateji; verilmedikçe `NetworkFirst`
++   entry #assets   diğer her istek için strateji; verilmedikçe `CacheFirst`
++   entry #strategies   kendi stratejisi olan yollar
++       Bir strateji kendi yoluna ve onun altındaki her yola uygulanır. Birkaçı uygulandığında
++       en uzun yola sahip olan belirleyicidir.
 +   entry #manifest   tarayıcının okuduğu JSON olarak web uygulaması manifesti
 +   entry #registration   bir sayfanın hizmet çalışanını kaydetmek için çalıştırdığı betik
 +   entry #worker   hizmet çalışanı
-+       Kurulduğunda manifesti, simgeleri ve `#offline` sayfalarını, uygulamanın ve sürümünün
-+       adını taşıyan bir önbellekte saklar. Sonrasında her isteği önbellekten ya da
-+       önbellekte yanıt yoksa ağdan yanıtlar.
++       Kurulduğunda manifesti, simgeleri ve `#offline` yollarını, uygulamanın ve sürümünün
++       adını taşıyan bir önbellekte saklar; denetimi devraldığında ise önceki sürümlerin
++       önbelleklerini siler. Sonrasında uygulamanın kendi kökenine yapılan her `GET` isteğini
++       yolunun `Pwa.Strategy`'sine göre yanıtlar: `#strategies` içindeki biri, yoksa
++       bir gezinme için `#pages`, başka her şey için `#assets`.
 +   entry #head   bir sayfanın uygulamaya katılmak için kendi head bölümüne eklediği şey
 +       Manifeste bir bağlantı ve kayıt betiği.
 +   entry #serve   uygulamanın bir parçası için gelen bir isteği yanıtlar, diğerlerini argümanına bırakır
 +       Manifest `application/manifest+json` olarak, iki betik
 +       `text/javascript` olarak ve her simge `image/png` olarak sunulur.
-
-% 64 1 0 1b5fb2cdf070f9940ca9dc232f07a11c
-
-% 65 1 0 16744c7b5edfbde6187f580524db5035
-
-% 66 1 0 036afd40525c7be20924149e6d4854af
-
-% 67 1 0 1254a239f10177ef11727dc2765699fb
-
-% 68 1 0 1fd704002601dc2f140f699cfb89bef2
-
-% 69 1 0 12dcffc73c488ea51e362df37c74a918

@@ -1,149 +1,5 @@
 jiku 2 language
 
-@ 0 14 0 174808779811ba6b01f006c531c1b920
-+     **Le collezioni.** `List`, `Sequence`, `Set`, `Map`, `Ledger` e `Array` sono tipi *opachi* che
-+     non espongono nessuno dei membri della stdlib. Una `Sequence` è, sotto, il `Vector` della
-+     libreria standard e un `Array` un array JVM, che non costano nulla da avvolgere; una `List` è
-+     una lista concatenata di celle proprie di Proscenium, e un `Set`, una `Map` e un `Ledger` sono
-+     tabelle proprie. `Chain` è una sequenza pigra propria di Proscenium, il cui tipo dice che cosa
-+     trattiene la sua parte non valutata. I loro oggetti compagni contengono la costruzione
-+     (`apply`, `empty`, `from`, `fill`, `tabulate`, `range`), il supporto ai pattern, il
-+     sollevamento per le macro e il ponte `stdlib` facilmente cercabile con grep; ogni altra
-+     operazione — `map`, `filter`, `fold`, `head`, `at`, `size`, `sort` — è un'estensione guidata
-+     da typeclass definita nelle librerie superiori (`murmuration`, `denominative`, `concordance`,
-+     `rudiments`), raggiunta con `import soundness.*`. Un vocabolario totale sostituisce quello
-+     parziale: `head` restituisce un `Optional` a meno che il ricevente non sia dimostrato
-+     `Populated`, e le operazioni il cui costo smentisce il nome (la `size` di una `List`, o quella
-+     di una `Chain`) sono subordinate a un import con nome da `dysasymptotics`.
-
-% 0 1 0 10c4cb6b8ca60b7d1fcba4dfd903500b
-
-@ 0 10 0 09e57e5d24c7d72c105c4a047aee1398
-+     Di proposito non c'è alcuna conversione implicita tra una collezione opaca e la sua forma
-+     stdlib, in nessuna delle due direzioni: una conversione si applica anche alla selezione dei
-+     membri e ripristinerebbe silenziosamente l'intera API parziale. Il passaggio verso un'API
-+     stdlib o Java si scrive `xs.stdlib` — un marcatore cercabile con grep di ogni giuntura, che
-+     copia una `List` ed è una vista di un `Set`, di una `Map` o di un `Ledger` — e il ritorno con
-+     il `from` dell'oggetto compagno o con `.to(List)`. Uno splice di varargs, `f(xs*)`, funziona
-+     direttamente su una collezione opaca, tramite i given `Spreadable` accanto a ogni collezione.
-+     Non si usa `stdlib` per aggirare un cancello di costo: `xs.stdlib.length` nasconde esattamente
-+     il costo che `dysasymptotics.linearSize` esiste per riconoscere; si apre il cancello con un
-+     commento che spiega perché il costo è accettabile, oppure si ristruttura.
-
-@ 0 12 0 08f200657801e82002a9fdc092aabc20
-+     **I nomi consacrati.** `proscenium.prelude.scala` riesporta da `scala` solo ciò di cui il
-+     codice di Soundness ha bisogno senza un import: i tipi fondamentali e primitivi, gli infissi
-+     `&`/`|`/`<:<`/`=:=`, `Option`/`Either` e i tipi tupla, `Conversion`, `PartialFunction`,
-+     `StringContext`, le astrazioni numeriche, le annotazioni, `Iterable` e (per ora)
-+     `StringBuilder`. `proscenium_core.scala` aggiunge i membri di Predef che vale la pena tenere
-+     (`nn`, `summon`, `identity`, `locally`, `valueOf`, `is`, `ArrowAssoc`, i wrapper dei
-+     primitivi e le operazioni sugli array, `assert`, `???`), `ClassTag`, `Typeable`, `TreeMap`,
-+     `TreeSet`, `TrieMap`, `NonFatal`, `boundary`/`break`, i convertitori
-+     `…HasAsScala`/`…HasAsJava`, `tailrec`/`targetName`/`switch`/`missingContext`, le annotazioni
-+     `unchecked…`, e alcuni nomi propri: `classOf` (una versione inline che è corretta anche
-+     attraverso un export), `absolve` (il `runtimeChecked` di Predef), `Void`, `Nat`, `Label`,
-+     `Zero`, `Mono`, `~>`, `prohibits`, `infer`, `provide`, `->` e l'annotazione `unexported`.
-
-@ 0 3 0 1d0dc6b72872998f098ad6ab2dd1a5db
-+     La libreria è un unico insieme di sorgenti, `proscenium.core`, senza dipendenze, compilato
-+     per la JVM, Scala.js e Scala Native. Su ogni piattaforma le collezioni sono, sotto, le
-+     stesse strutture; `Array` è l'array nativo della piattaforma.
-
-@ 0 60 0 034ebc3e3e72bfe60c1a10c88b532e2a
-+   entry .thaw   una copia esclusiva di qualunque array leggibile, l'inverso di `freeze`
-+       `Array.thaw(array)` alloca un array esclusivo nuovo e vi copia la sorgente, così il
-+       chiamante può scrivere più posizioni (`copy(i) = value`) e poi di nuovo `freeze`. È sempre
-+       una copia, mai la sorgente stessa: la sorgente può essere congelata o condivisa, quindi
-+       gli altri lettori continuano a vederla invariata. Per modificare una sola posizione si usa
-+       il `define` di rudiments; per uno splice, `.concat`. Richiede un `ClassTag`.
-+   entry .grow   un array esclusivo più grande che contiene il contenuto di un buffer esclusivo, consumandolo
-+       `Array.grow(buffer, size)` è il passo di un builder cumulativo lineare: consuma `buffer`,
-+       ne copia quanto ci sta in un array nuovo di dimensione `size` (una dimensione minore
-+       tronca) e lo restituisce, esclusivo. Poiché il vecchio buffer viene consumato, l'idioma è
-+       la ricorsione che fa passare il buffer attraverso parametri `consume` — una `var` non può
-+       contenere un buffer esclusivo.
-+   entry .place   copia un array leggibile in uno esclusivo, a un offset
-+       Estensioni su `Array[element]^`: `buffer.place(source)` copia `source` all'inizio,
-+       `buffer.place(source, at)` all'offset `at`, e `buffer.place(source, sourceStart,
-+       targetStart, count)` copia una finestra. Vanno bene sia sorgenti congelate sia
-+       condivise. Sotto c'è `System.arraycopy`, ed è ciò che ogni costruttore congelato usa
-+       per riempire il proprio risultato.
-+   entry .length   il numero di posizioni, su qualunque riferimento
-+   entry .readUnchecked   legge una posizione di un array condiviso o congelato, senza controllo dei limiti
-+       La lettura parziale rispetto ai limiti, resa inline: `array.readUnchecked(index)` su
-+       qualunque riferimento leggibile. Leggere tramite un riferimento condiviso è corretto perché
-+       la separazione esclude uno scrittore vivo ovunque i lettori abbiano alias. È la primitiva
-+       sotto l'`at` totale di concordance; in un punto di chiamata ordinario si preferisce
-+       quello o un ordinale confinato, e una chiamata nuda porta un commento che nomina la prova
-+       che l'indice è nell'intervallo.
-+   entry .raw   l'array JVM sottostante di un riferimento esclusivo, per l'interoperabilità
-+       `buffer.raw` è lo `scala.Array[element]^` dietro un array esclusivo, per un'API Java che
-+       lo riempie (`random.nextBytes`, `stream.read`). Il risultato è un alias dell'array e ne
-+       condivide l'esclusività anziché farla sfuggire.
-+   entry .stdlib   una vista `ArraySeq` senza copia e in sola lettura di qualunque array leggibile
-+       Il ponte cercabile con grep verso le API stdlib e Java che vogliono una `Seq`, come lo è
-+       `List.stdlib` per le liste. Non serve per l'accesso agli elementi: il suo `apply`
-+       generico fa boxing ed è una lettura parziale che il vocabolario delle collezioni non
-+       offre.
-+   entry .map   un array congelato dei risultati di una funzione, da qualunque array leggibile
-+       `array.map(lambda)` su qualunque riferimento leggibile dà un nuovo array congelato; ha
-+       bisogno di un `ClassTag` per l'elemento del risultato, ed è per questo che è
-+       un'estensione dell'oggetto compagno anziché un'istanza di `Mappable` (nessuno slot di
-+       typeclass può portare l'obbligo). Il tipo del risultato della lambda è un parametro di tipo
-+       esplicito così che la cattura di un array congelato annidato non venga coniata di nuovo
-+       alla chiamata.
-+   entry .scratch   un array JVM nudo, per uno spazio temporaneo interno al di sotto della disciplina dell'esclusività
-+       `Array.scratch[element](size)` è `new scala.Array[element](size)`, tramite l'oggetto
-+       compagno così che i campi delle macchine a stati `caps.Mutable` e altro codice al di
-+       fuori della portata di `Array` condividano questo vocabolario senza scrivere `new`. Non è
-+       un `Array`; per la vista di interoperabilità esclusiva si veda `.raw`.
-+   entry .unsafeFrozen   asserisce che un array JVM non ha scrittori e lo restituisce congelato
-+       Il cast di confine fidato per i margini di interoperabilità che non possono far passare
-+       `consume`: il chiamante asserisce di non conservare alcuno scrittore dello `scala.Array`
-+       che passa. Si chiama `unsafe…` perché l'asserzione non è verificata.
-+   entry .unsafeJvm   l'array JVM dietro un riferimento leggibile, per le API Java che si limitano a leggere
-+       `Array.unsafeJvm(array)` consegna uno `scala.Array[element]` alla superficie ad array di
-+       byte del JDK — `OutputStream.write`, `MessageDigest.update`, `SecretKeySpec` — che legge
-+       ma non scrive mai il suo argomento. Da questa parte non si asserisce nulla; l'intera
-+       affermazione riguarda il chiamato, cosa che una firma Java non può esprimere, quindi è
-+       un'unica chiamata cercabile con grep e verificabile rispetto a un'unica Javadoc anziché un
-+       `Unsafe` ambientale.
-+   entry .unapplySeq   `case Array(a, b, c)`: supporto ai pattern per qualunque array leggibile
-+       Un pattern legge ma non scrive mai, quindi corrispondono riceventi congelati, condivisi ed
-+       esclusivi; un pattern di arità sbagliata non corrisponde.
-+   entry .arrayIsSpreadable   permette di inserire un array congelato nei varargs: `f(array*)`
-+       Il given `Spreadable` (uno `scala.Spreadable`, dal compilatore proscala) che fa
-+       funzionare `f(array*)` su un `Array[element]^{}` senza attraversare `stdlib`.
-
-@ 0 1 0 09382cf4fac5d5a60b180d798c26a7ed
-+ entry .List   una lista concatenata immutabile, fatta di celle proprie di Proscenium
-
-@ 0 7 0 14df35eb01c456290ebf3bdc8bd0d687
-+       `List[element]` è la collezione di uso quotidiano: costa poco aggiungervi in testa e
-+       percorrerla, mentre indicizzarla o contarla è lineare. È una lista concatenata di celle
-+       proprie di Proscenium, e non una collezione della libreria standard: nessuno dei membri
-+       della stdlib è visibile su di essa, un pattern della stdlib non le corrisponde, e un cast
-+       tra le due fallisce. La sua API è il vocabolario guidato da typeclass delle librerie
-+       superiori (`map`, `filter`, `bind`, `fold`, `each`, `head`, `at`, `sort`, …), che è totale.
-+       L'oggetto compagno contiene la costruzione, il supporto ai pattern, il ponte `stdlib` e il
-+       sollevamento per le macro.
-
-@ 0 5 0 1a4431c35ba3b22b13fc77e82297d85d
-+       Un letterale da uno a dodici elementi riceve il marchio `& Populated` — l'arità della
-+       chiamata *è* la prova di non vuotezza — quindi `head`, `last`, `tail` e `reduce` sono
-+       totali su di esso. Un letterale di tredici elementi, `List(elements*)` da una `Seq`, e il
-+       risultato di qualunque trasformazione sono semplici `List[element]`, su cui `head` è un
-+       `Optional`; l'`occupied` di rudiments recupera la prova con un solo controllo.
-
-@ 0 6 0 1424972b5660966d136e08c474023ddc
-+       Il passaggio verso la stdlib è `list.stdlib`, che copia la lista, oppure `list.view`, che
-+       non la copia; e il ritorno è `List.from` o `.to(List)` su qualunque collezione della stdlib
-+       (tramite `.factory`); non c'è alcuna conversione implicita in nessuna delle due direzioni.
-+       Uno splice di varargs `f(list*)` funziona direttamente. Le operazioni primitive dell'oggetto
-+       compagno (`.size`, `.head`, `.at`, `.map`, …) sono semplici metodi che le istanze di
-+       typeclass superiori chiamano; in un punto di chiamata ordinario si usa il vocabolario delle
-+       estensioni.
-
 @ 0 29 0 04db43bdfd48455304f94eedd2653509
 +   entry .apply   `List(a, b, c)`: una lista dei suoi argomenti, con il marchio `Populated` fino a dodici
 +       Un overload ad arità fissa per ogni arità da uno a dodici restituisce `List[element] &
@@ -198,37 +54,6 @@ jiku 2 language
 +   entry .slice   gli elementi tra due indici `Int`: una primitiva per `excerpt`
 +   entry .iterator   un iteratore della stdlib sulla lista: una primitiva per `Traversable`
 
-@ 1 5 0 1d044351c21433590bb47aa255c57158
-+   entry .listIsSpreadable   permette di inserire una lista nei varargs: `f(list*)`
-+       Il given `Spreadable` (uno `scala.Spreadable`, dal compilatore proscala) che fa funzionare
-+       `f(list*)` su una `List` opaca senza attraversare `stdlib`: la lista viene passata come
-+       una vista di se stessa, che non copia nulla. È parametrico rispetto ai sottotipi, quindi
-+       si inserisce anche una `List[a] & Populated` con marchio.
-
-@ 0 21 0 11643d6c832d089e1dd141da287ac904
-+   entry .sequenceIsSpreadable   permette di inserire una sequenza nei varargs: `f(sequence*)`
-+       Parametrico rispetto ai sottotipi, quindi si inserisce anche una `Sequence[a] & Populated`
-+       con marchio.
-+   entry .size   la lunghezza, in tempo costante: una primitiva per `Countable`
-+       Le operazioni primitive dell'oggetto compagno sono semplici metodi per le istanze di
-+       typeclass superiori; il codice nei punti di chiamata usa il vocabolario delle estensioni.
-+   entry .nil   se la sequenza è vuota: una primitiva
-+   entry .head   il primo elemento, parziale: una primitiva per l'`head` subordinato a `Populated`
-+   entry .tail   tutto ciò che segue il primo elemento, parziale: una primitiva
-+   entry .last   l'ultimo elemento, parziale: una primitiva
-+   entry .lead   tutto ciò che precede l'ultimo elemento, parziale: una primitiva
-+   entry .at   l'elemento a un indice `Int`, parziale: una primitiva per `Indexable`
-+   entry .define   una sequenza con l'elemento a un indice sostituito: una primitiva
-+   entry .has   se un elemento è presente: una primitiva
-+   entry .drop   la sequenza senza i suoi primi `n` elementi: una primitiva
-+   entry .append   la sequenza con un elemento in fondo: una primitiva
-+   entry .prepend   la sequenza con un elemento in testa: una primitiva
-+   entry .concat   due sequenze unite: una primitiva
-+   entry .invert   la sequenza invertita: una primitiva per `Reversible`
-+   entry .map   la sequenza con una funzione applicata a ogni elemento: una primitiva
-+   entry .slice   gli elementi tra due indici `Int`: una primitiva
-+   entry .iterator   un iteratore della stdlib sulla sequenza: una primitiva per `Traversable`
-
 @ 0 5 0 1e31e03e68f1d3e5154ed4c05dbf1a6a
 +   entry .apply   `Set(a, b, c)`: un insieme dei suoi argomenti, con i duplicati scartati
 +   entry .empty   l'insieme vuoto, tipizzato: `Set.empty[Int]`
@@ -249,289 +74,6 @@ jiku 2 language
 +   entry .map   l'insieme dei risultati di una funzione sugli elementi: una primitiva per `Mappable`
 +   entry .iterator   un iteratore della stdlib sugli elementi: una primitiva per `Traversable`
 
-@ 0 21 0 186416012685183a0e46fc1636103da2
-+   entry .apply   `Map(k1 -> v1, k2 -> v2)`: una mappa delle sue coppie; per una chiave vince la coppia successiva
-+   entry .empty   la mappa vuota, tipizzata: `Map.empty[Text, Int]`
-+   entry .from   una mappa costruita da qualunque `IterableOnce` di coppie
-+   entry .stdlib   la `scala.collection.immutable.Map` sottostante, senza copia
-+   entry .factory   `.to(Map)` su una collezione di coppie della stdlib costruisce una `Map`
-+   entry .size   il numero di voci, in tempo costante: una primitiva per `Countable`
-+       Le operazioni primitive dell'oggetto compagno sono semplici metodi per le istanze di
-+       typeclass superiori; il codice nei punti di chiamata usa il vocabolario delle estensioni.
-+       `.read` rispecchia il `get` della stdlib che restituisce un'`Option`; l'`at` che
-+       restituisce un `Optional` sta a un livello superiore, nelle librerie che conoscono
-+       `vacuous`.
-+   entry .nil   se la mappa è vuota: una primitiva
-+   entry .defines   se una chiave è presente: una primitiva per `Applicable`
-+   entry .at   il valore per una chiave, parziale: una primitiva
-+   entry .read   il valore per una chiave come `Option`: una primitiva, che rispecchia il `get` della stdlib
-+   entry .define   una mappa con una chiave impostata a un valore: una primitiva per `Definable`
-+   entry .omit   una mappa senza una chiave: una primitiva per `Omissible`
-+   entry .keys   le chiavi, come `Set`: una primitiva
-+   entry .values   i valori, come `List`: una primitiva
-+   entry .concat   due mappe fuse, con la vittoria delle voci di destra: una primitiva
-+   entry .map   la mappa con una funzione applicata a ogni valore, chiavi invariate: una primitiva per `Mappable`
-+   entry .iterator   un iteratore della stdlib sulle voci come coppie: una primitiva per `Traversable`
-
-@ 0 19 0 153306036945896819a46549168cd84e
-+   entry .apply   `Ledger(k1 -> v1, k2 -> v2)`: un ledger delle sue coppie, in ordine
-+   entry .empty   il ledger vuoto, tipizzato: `Ledger.empty[Text, Int]`
-+   entry .from   un ledger costruito da qualunque `IterableOnce` di coppie, nel loro ordine
-+   entry .stdlib   la `scala.collection.immutable.VectorMap` sottostante, senza copia
-+   entry .factory   `.to(Ledger)` su una collezione di coppie della stdlib costruisce un `Ledger`
-+   entry .size   il numero di voci: una primitiva per `Countable`
-+       Le operazioni primitive dell'oggetto compagno sono semplici metodi per le istanze di
-+       typeclass superiori; il codice nei punti di chiamata usa il vocabolario delle estensioni.
-+   entry .nil   se il ledger è vuoto: una primitiva
-+   entry .defines   se una chiave è presente: una primitiva
-+   entry .at   il valore per una chiave, parziale: una primitiva
-+   entry .read   il valore per una chiave come `Option`: una primitiva, che rispecchia il `get` della stdlib
-+   entry .define   un ledger con una chiave impostata a un valore, mantenendone la posizione se presente: una primitiva
-+   entry .omit   un ledger senza una chiave: una primitiva
-+   entry .keys   le chiavi come `List`, in ordine di inserimento: una primitiva
-+   entry .values   i valori come `List`, in ordine di inserimento: una primitiva
-+   entry .concat   due ledger fusi, con le voci di destra aggiunte in fondo o prevalenti: una primitiva
-+   entry .map   il ledger con una funzione applicata a ogni valore, ordine preservato: una primitiva
-+   entry .iterator   un iteratore della stdlib sulle voci, in ordine di inserimento: una primitiva
-
-@ 0 1 0 19efb76a467686da0a938ea7dfe327d1
-+ entry .Chain   una sequenza pigra, potenzialmente infinita, il cui tipo dice che cosa deve ancora eseguire
-
-@ 0 27 0 0f95de4c3cdfb9290ec6d319ee9419d8
-+       Una `Chain` è una classe di Proscenium, e non una collezione della libreria standard: una
-+       cella che contiene o un calcolo non ancora eseguito, oppure la testa che esso ha prodotto
-+       e la catena che segue. Una cella viene valutata una sola volta, e abbandona il proprio
-+       calcolo una volta eseguito. Ogni operazione che differisce del lavoro registra nel proprio
-+       risultato ciò che trattiene, quindi `chain.map(lambda)` è una
-+       `Chain[element2]^{chain, lambda}`: una catena costruita con una funzione che usa una
-+       capability non può sopravvivere a quella capability. Una catena fatta di parti pure è una
-+       semplice `Chain[element]`. `strict` valuta una catena per intero e la restituisce come
-+       una catena che non trattiene nulla, ed è così che una catena che trattiene una capability
-+       viene esaurita mentre la capability è viva.
-+
-+       ```scala
-+       import soundness.*
-+
-+       var count = 0
-+       val counted = Chain(1, 2, 3).map { number => count += 1; number }   // retains `count`
-+       val kept: Chain[Int] = counted.strict   // evaluated in full, and retains nothing
-+       ```
-+
-+       Per il resto il suo design è quello di `List` — i membri della libreria standard non ci
-+       sono, il ponte `stdlib` è nell'oggetto compagno, e non c'è alcuna conversione implicita —
-+       con una differenza: un letterale `Chain` non riceve mai il marchio `Populated`, poiché la
-+       forma in streaming non deve lasciar passare un'espansione transparent in un punto di
-+       chiamata con capture checking; la non vuotezza si dimostra con `occupied` o con un match
-+       `#::`. È `Quotable` ma non `Spliceable`, poiché leggerla in modo eager traviserebbe la
-+       forma pigra. Una `Chain` di proposito non ha alcuna istanza di `Segmentable`: ciò che ha
-+       sono i `keep`/`skip` pigri in `chainSegments`, e un'istanza stretta forzerebbe una catena
-+       illimitata.
-
-@ 0 28 0 115bdb320019895d1f1cbaa0cd8d0aad
-+   entry .apply   `Chain(a, b, c)`: una catena finita dei suoi argomenti, senza marchio
-+   entry .empty   la catena vuota, tipizzata: `Chain.empty[Int]`
-+   entry .from   una catena su qualunque `IterableOnce`, valutata in modo pigro dove la sorgente lo consente
-+   entry .continually   una catena infinita che ripete un valore by-name: `Chain.continually(7)`
-+   entry .iterate   una catena infinita da un seme e un passo: `Chain.iterate(0)(_ + 1)`
-+       Il seme è by-name; nulla viene valutato finché non è forzato.
-+   entry .unfold   una catena generata da uno stato tramite una funzione che produce `Option[(element, state)]`
-+       `Chain.unfold(init)(state => …)` continua finché la funzione restituisce `Some` del
-+       prossimo elemento e stato, e termina a `None`.
-+   entry .range   `Chain.range(start, end)`: i valori interi da `start` fino a `end`
-+   entry .cons   il cons pigro primitivo: `Chain.cons(head, tail)`, con `tail` by-name
-+       La forma a metodo di `#::`.
-+   entry .defer   una catena la cui valutazione è differita finché non viene forzata
-+       `Chain.defer(chain)` mantiene non valutata la `chain` by-name finché il risultato non
-+       viene richiesto, per una definizione ricorsiva il cui corpo non deve essere eseguito in
-+       modo eager.
-+   entry .lazily   una catena la cui prima cella è ciò che un thunk produce, una volta che viene richiesta
-+       `Chain.lazily(thunk)` è la primitiva da cui è fatta ogni operazione pigra; il suo
-+       risultato trattiene il thunk.
-+   entry .cell   una cella valutata: `Chain.cell(head, tail)`, che trattiene `tail`
-+   entry .unapplySeq   `case Chain(a, b)`: supporto ai pattern, che valuta tante celle quante ne nomina
-+   entry .Elements   ciò attraverso cui il pattern `Chain(a, b)` legge una catena
-+   entry .Spliceable   una collezione stretta i cui elementi `bind` e `flat` possono riversare in una catena
-+       Sono date istanze per `List`, `Sequence`, un `Array` congelato e un `Iterable` della
-+       libreria standard. Una lambda che restituisce una catena viene presa dal `bind` che ne
-+       accetta una.
-+   entry .stdlib   una `scala.collection.immutable.LazyList` degli elementi della catena, costruita in modo pigro
-+       Una `LazyList` è dichiarata pura, quindi è qui che ciò che una catena trattiene smette di
-+       essere registrato.
-+   entry .factory   `.to(Chain)` su una collezione della stdlib costruisce una `Chain`
-
-@ 0 15 0 0ddb238f121ee54419683aa2fcc25151
-+   entry .chainIsSpreadable   permette di inserire una catena nei varargs: `f(chain*)`, forzandola
-+   entry .size   la lunghezza, che forza l'intera catena: una primitiva per la `size` subordinata a `unboundedSize`
-+       Le operazioni primitive dell'oggetto compagno sono semplici metodi per le istanze di
-+       typeclass superiori; `size`, `last` e `lead` forzano l'intera catena e divergono su una
-+       infinita, ed è per questo che le loro estensioni sono subordinate.
-+   entry .nil   se la catena è vuota, forzando solo il primo nodo: una primitiva
-+   entry .head   il primo elemento, parziale: una primitiva per l'`head` subordinato a `Populated`
-+   entry .tail   la catena dopo il suo primo elemento, senza forzare il contenuto della coda: una primitiva
-+   entry .last   l'ultimo elemento, che forza l'intera catena: una primitiva
-+   entry .lead   tutto ciò che precede l'ultimo elemento, che forza l'intera catena: una primitiva
-+   entry .append   la catena con un elemento aggiunto in fondo in modo pigro: una primitiva
-+   entry .prepend   la catena con un elemento aggiunto in testa, in modo pigro: una primitiva
-+   entry .concat   due catene unite in modo pigro: una primitiva
-+   entry .map   la catena con una funzione applicata in modo pigro a ogni elemento: una primitiva
-+   entry .iterator   un iteratore della stdlib sulla catena: una primitiva per `Traversable`
-
-@ 1 11 0 0b4fe3c29973ca2514d1e6a58de02148
-+   entry #map   ogni elemento trasformato, in modo pigro: il risultato trattiene la catena e la lambda
-+   entry #filter   gli elementi che soddisfano un predicato, in modo pigro
-+   entry #withFilter   `filter`, sotto il nome con cui si scrive la guardia di una comprensione `for`
-+   entry #bind   la catena o la collezione stretta propria di ogni elemento, una dopo l'altra, in modo pigro
-+   entry #flatMap   `bind`, sotto il nome con cui si scrive una comprensione `for`
-+   entry #flat   gli elementi di una catena di collezioni, una collezione dopo l'altra, in modo pigro
-+   entry #span   il prefisso più lungo i cui elementi soddisfano un predicato, e ciò che lo segue
-+   entry #strict   l'intera catena, valutata: una catena che non trattiene nulla
-+       Non termina su una catena infinita.
-+   entry #nil   se la catena è vuota, il che valuta la sua prima cella e nient'altro
-+   entry #computed   se la prima cella è stata valutata, senza valutarla
-
-@ 0 4 0 0cc4b47c8af830c10263f784ccc93302
-+       Un estrattore basato sui nomi i cui `isEmpty` e `_1` forzano solo il primo nodo, e il
-+       cui `_2` è la coda, di cui nulla viene valutato, e che trattiene ciò che trattiene la
-+       catena e nient'altro — quindi fare il match di una catena per leggerne la testa calcola
-+       esattamente un elemento. Il costruttore `head #:: tail` è l'estensione in `lazyCons`.
-
-@ 2 4 0 08dffe116ed1785d043308a842621de7
-+ entry .nan   se un `Double` o un `Float` è un NaN
-+     L'unico numero che non coincide con se stesso: `coincides` è il confronto di IEEE 754,
-+     secondo cui un NaN non è uguale a nulla. `F64`, `F32` e `F16` di hypotenuse hanno un `nan`
-+     proprio, e il valore indefinito di un razionale si verifica invece con `nar`.
-
-@ 7 1 0 1420bc5bee0d50f20568fc14a5bf72f0
-+ entry .Dysasymptotic   i tipi marcatore che subordinano un'operazione il cui costo cresce con dati esterni al suo soggetto
-
-% 8 1 0 0ccc22272993711a14261138ddf02b75
-
-@ 9 8 0 0616d553b0f466161e9b89e6654f2b08
-+       Un'operazione su una struttura dati è *disasintotica* quando il suo costo cresce (più che
-+       logaritmicamente) con dati che non sono il suo soggetto (la dimensione della struttura che
-+       lo contiene, o la distanza del soggetto dal punto di accesso) mentre il soggetto stesso
-+       resta limitato. `size` su una `List` (il soggetto è un numero, il costo è l'intera lista),
-+       `at(n)` su una `List` (un elemento, un cammino di `n`), `size` su una `Chain` (un numero,
-+       uno stream forzato fino alla fine) sono disasintotiche; `fold` su una `List` non lo è,
-+       poiché il suo costo segue il suo soggetto, per quanto grande. È una proprietà
-+       dell'operazione su una *rappresentazione*: `size` è gratuita su una `Sequence`.
-
-@ 18 5 0 067dd5a103d703130f881b9d3bd0fea9
-+       Quindi l'istanza di typeclass di una tale operazione prende uno di questi tipi marcatore come
-+       parametro `using`, e un programma vi aderisce importando per nome il given corrispondente dal
-+       package `dysasymptotics`. Sono semplici marcatori, non capability: non portano alcuna
-+       autorità e non vincolano altro che la risoluzione, quindi ogni riconoscimento di un costo
-+       nascosto è un import che si trova con grep, idealmente limitato a un blocco e commentato.
-
-% 24 1 0 0e83189b39e0db991f0a7821e10cddc9
-
-% 25 1 0 08e534b9e6485a9f15618b870117d03e
-
-% 27 1 0 07020e18604521c10fe3a8a354cbcc4a
-
-% 28 1 0 1fe672a9c978bd2f03087b7471edc773
-
-% 29 1 0 1d094579a21bff610d6d5d6b0121ce76
-
-% 30 1 0 0121cd267e52808303bc52a3532af815
-
-% 31 1 0 1c6e988a4186dff50d27e8d3444d058b
-
-@ 32 21 0 178e52c698d8ce8a106d51500a2ac4de
-+   entry .LinearSize   il costo di calcolare la lunghezza di una struttura concatenata stretta
-+       Subordina `size` su una `List` e tutto ciò che ne deriva (`gamut`, `limit`, `ult`, `pen`,
-+       `ant`, `extent`, `iterate`, `retrace`), e `last` su una `List`, che cammina fino alla fine.
-+       Abilitato da `dysasymptotics.linearSize`.
-+   entry .LinearEdit   il costo di ricostruire un'intera struttura per modificarne uno degli elementi
-+       Subordina `define` e `omit` su una `Map` o un `Ledger`, l'aggiunta di un elemento a un `Set` o
-+       a una `List`, `lead` su una `List`, e le modifiche con copia in scrittura di un array
-+       congelato (`define`, `omit`, `lead`, e l'aggiunta di un elemento in coda o in testa):
-+       l'unico elemento è il soggetto, e ogni altro viene copiato. Una struttura costruita con
-+       molte modifiche simili costa O(n²), quindi una che si riempie un elemento alla volta va
-+       riempita sul posto e poi congelata. Abilitato da `dysasymptotics.linearEdit`.
-+   entry .LinearAccess   il costo di raggiungere una posizione in una struttura concatenata stretta camminando dalla sua testa
-+       Subordina le letture posizionali di una `List` (`at`, `apply` e `confine` con un ordinale)
-+       e `define` su una `List`, che ne ricostruisce il prefisso. La testa è gratuita: leggerla è
-+       un cammino limitato. Abilitato da `dysasymptotics.linearAccess`.
-+   entry .UnboundedSize   il costo di forzare una struttura pigra fino alla fine, che non torna mai su una infinita
-+       Subordina `size`, `last` e `lead` su una `Chain`. Abilitato da `dysasymptotics.unboundedSize`.
-+       La vuotezza (`nil`) forza solo la prima cella e non è mai subordinata.
-+   entry .LinearScan   il costo di trovare un soggetto scandendo una struttura che non tiene alcun indice per esso
-+       Per esempio i predecessori di un nodo in un grafo che memorizza solo i successori: lineare
-+       nell'intero grafo, per quanto pochi siano i predecessori. Abilitato da
-
-% 53 1 0 014680476786baa0061402c8982a1b30
-
-@ 55 1 0 12720d62b4b6657d0822daefae242a7e
-+ entry .dysasymptotics   i cinque riconoscimenti di un costo nascosto, ciascuno un given da importare per nome
-
-% 56 1 0 0c068b7f19f6834109604471ef92c8f7
-
-@ 57 7 0 16032ca2a737666c184b6f0dbbdeb88b
-+       Importare uno di questi given apre ogni operazione subordinata al suo marcatore `Dysasymptotic`
-+       nell'ambito dell'import. Vanno importati per nome (`import dysasymptotics.linearSize`) perché
-+       un import con wildcard `import dysasymptotics.*` non porta i given in ambito. Il package si
-+       fonde con quello dell'ombrello stesso, quindi `import soundness.*` seguito dall'import per nome
-+       è tutto ciò che serve. Si limiti l'import al blocco che accetta il costo, con un commento che
-+       dice perché è accettabile; e non si aggiri un cancello con `.stdlib.length` o simili, che
-+       nasconde lo stesso costo dove nessuno può trovarlo.
-
-% 65 1 0 1f3a244fe057528014a01ed217e6e8d9
-
-% 66 1 0 1679732977cbdeed1bfa16b6d2c63cbe
-
-@ 67 1 0 142daebbad60d32806acfcd0d1864bf8
-+         label Non subordinata: la vuotezza è O(1) su ogni forma
-
-% 68 1 0 0f394e9640b5c6911fdbd96419fc48d7
-
-% 69 1 0 19d5136744eec5081f653d99190b09c7
-
-% 70 1 0 07deca3ae96640721b23127e7f7cd67d
-
-% 71 1 0 1bbac873e072a747025c93f92ae4e7ec
-
-% 72 1 0 098502fa5d581c620951839f98936a33
-
-@ 73 1 0 0013be5dddfa24cd175f7ad3ae1d6c00
-+         label Subordinata: la dimensione di una lista è un attraversamento
-
-% 74 1 0 0125b24809bbbc30197cfd2729ace45e
-
-% 75 1 0 0aeecfbdacfdf2ab1afc5fa3796281d0
-
-% 76 1 0 13030e61b791ddc10900069301f0c97d
-
-% 77 1 0 00efc553ecc7068a1306d12d651aed4c
-
-% 78 1 0 141fbd72ae47b6a81ea7ce12587d1349
-
-@ 79 1 0 164d017beb4b699a1dde9b5e50f112d6
-+         label Riconosciuta nel blocco che ne paga il costo
-
-% 80 1 0 132bcf728b939b8d184dfb255e95955b
-
-% 81 1 0 0fc0d45093119c0f1c5ed7eee09b0f62
-
-% 82 1 0 0daebf211b9c1dec1579423bab9126ef
-
-% 83 1 0 1b5a5fdeb8f6495c192b3b09881ae73c
-
-% 84 1 0 08d2853b3ba0abf01f9c0b0e2140b469
-
-% 85 1 0 1595d6ce74c1856f0d563db146661387
-
-% 86 1 0 1170c0275857ed011041ba26c8fd45de
-
-% 87 1 0 1dec5385f6ce43f204a9617a161a66f5
-
-@ 88 5 0 14bdddb071d954c8099b7b5dfae8fc0b
-+   entry .linearSize   apre `size`, `last` e le operazioni derivate dalla dimensione su una `List`
-+   entry .linearEdit   apre le modifiche che copiano un'intera `Map`, `Ledger`, `Set`, `List` o array congelato per cambiarne un elemento
-+   entry .linearAccess   apre l'accesso posizionale in una `List`: `at`, un `apply` con ordinale, e `define`
-+   entry .unboundedSize   apre `size`, `last` e `lead` su una `Chain`, che non tornano mai su una infinita
-+   entry .linearScan   apre le operazioni che trovano il loro soggetto scandendo una struttura non indicizzata
-
 @ 0 10 0 00ace03b7ca5e8aa0068a064ff1da560
 + entry .switch   `value.switch { case … => … }`: un `match` i cui casi sono raggiunti da un hash perfetto
 +     Prende i casi di un `match` e, durante la compilazione del codice, trova un hash perfetto
@@ -544,6 +86,48 @@ jiku 2 language
 +     vengono confrontati a turno. Essendo un'estensione su ogni valore, nasconde qualunque altra
 +     estensione chiamata `switch` che non sia nell'ambito lessicale; un membro con quel nome le è preferito.
 
+@ 0 1 0 0ffc86fa800959da1ccb3de34db3ddc1
++ entry .Solvable   dice, per un tipo, che cosa fare quando non se ne trova alcun given
+
+% 1 1 0 14155c96b9b96ecd04436186b90f1544
+
+@ 0 3 0 187bdacf2eba5b901e707adaf57cb312
++       Un tipo che viene richiesto come valore contestuale, e che spesso
++       non c'è per una ragione nota al suo autore, dice che cosa fare al
++       riguardo con un'istanza `Solvable` per se stesso, nel suo compagno:
+
+% 2 1 0 181324c5047b53960fe9075f213ceff9
+
+% 3 1 0 1f87b4070fbec0ca0bcf038c15b1498c
+
+% 0 1 0 1e0debbf453377d0033b9b14fd1d71c1
+
+% 0 1 0 08ce4265beb106e305b5b63bf611754e
+
+% 0 1 0 11b10aa3eaa1864206661f19fe92c9ee
+
+% 0 1 0 11de8b1b832278401a0f30b41a5ec659
+
+% 1 1 0 150e6fd779cf76f21b4efda6f88c0617
+
+@ 0 16 0 176145f9dbaedd20026fcfbd279e8fe5
++       L'istanza non è mai un candidato in una ricerca del tipo stesso, quindi non cambia
++       nulla di ciò che si risolve. Viene letta solo da ciò che spiega una ricerca fallita:
++       il catch-all di Frontier, `explainMissingContext`, cerca il `Solvable` di ciò che si
++       cercava, e di ogni requisito che i suoi candidati hanno lasciato insoddisfatto, e apre
++       il suo messaggio con il testo. A differenza di un messaggio `@implicitNotFound`, il
++       testo può essere costruito: viene letto dal given mentre si compila il codice a cui
++       manca il valore, e nulla viene eseguito per calcolarlo, quindi il given deve essere
++       `transparent inline`, e il suo testo un letterale una volta reso inline. Cioè uno
++       scritto per esteso, uno composto da letterali e `.name`, o uno calcolato da una macro.
++   entry .apply   `Solvable[self](text)`: un'istanza il cui resoconto è un testo
++   entry .name   `Solvable.name[subject]`: il nome di un tipo come lo si scriverebbe, come letterale
++       Per un testo che nomina il tipo di cui parla, come un parametro di tipo
++       del given: `Solvable("there is no verse in "+Solvable.name[metre])`.
++   entry .named   la macro dietro `.name`
++   entry #Self   il tipo di cui l'istanza spiega l'assenza
++   entry #text   che cosa fare riguardo all'assenza
+
 @ 0 9 0 11aa84703be4960419ce5bd212060698
 + entry .Switchable   dice quali pattern di un tipo sono costanti di cui uno `switch` può calcolare l'hash
 +     `T is Switchable` è consultato dalla macro `switch` durante la sua espansione, per ogni
@@ -555,79 +139,13 @@ jiku 2 language
 +     prima del codice che fa lo switch sul suo tipo. L'oggetto compagno ha quelle dei tipi
 +     integrali, `Char`, `Boolean`, `String` e delle enumerazioni; `Text` ha la propria.
 
-@ 0 75 0 0d62c33fdfc617d90149a71945fccbbf
-+ entry .Any   `scala.Any`, riesportato
-+ entry .AnyKind   `scala.AnyKind`, riesportato: il limite che ammette un tipo di qualsiasi kind
-+ entry .AnyRef   `scala.AnyRef`, riesportato
-+ entry .AnyVal   `scala.AnyVal`, riesportato
-+ entry .Matchable   `scala.Matchable`, riesportato
-+ entry .Nothing   `scala.Nothing`, riesportato
-+     Il tipo di un'espressione che non produce mai nulla — `panic`, `abort` e il `raise` di una
-+     tattica lo restituiscono — quindi è conforme a ogni tipo.
-+ entry .Null   `scala.Null`, riesportato
-+     Il tipo di `null` con i null espliciti; un `T | Null` annullabile di un'API Java si rende
-+     un `Optional` con `Optional(value)` o si asserisce con `nn`.
-+ entry .Singleton   `scala.Singleton`, riesportato: il limite per un parametro di tipo letterale
-+ entry .&   il tipo intersezione infisso, `A & B`, riesportato
-+ entry .|   il tipo unione infisso, `A | B`, riesportato
-+ entry .<:<   la prova di sottotipo `A <:< B`, riesportata
-+ entry .=:=   la prova di uguaglianza di tipo `A =:= B`, riesportata
-+ entry .Boolean   `scala.Boolean`, riesportato
-+ entry .Byte   `scala.Byte`, riesportato
-+ entry .Char   `scala.Char`, riesportato
-+ entry .Double   `scala.Double`, riesportato
-+ entry .Float   `scala.Float`, riesportato
-+ entry .Int   `scala.Int`, riesportato
-+ entry .Long   `scala.Long`, riesportato
-+ entry .Short   `scala.Short`, riesportato
-+ entry .Either   `scala.Either`, riesportato
-+ entry .Left   `scala.Left`, riesportato
-+ entry .Right   `scala.Right`, riesportato
-+ entry .Option   `scala.Option`, riesportato, per il confine con il codice che lo usa
-+     Il codice Soundness rappresenta l'assenza come un `Optional`; `Option` è mantenuto per la
-+     stdlib e le API di terze parti, convertito nella giuntura con `optional` e `option`.
-+ entry .Some   `scala.Some`, riesportato
-+ entry .None   `scala.None`, riesportato
-+ entry .Tuple   `scala.Tuple`, riesportato
-+ entry .EmptyTuple   `scala.EmptyTuple`, riesportato; disponibile anche come `Zero`
-+ entry .NonEmptyTuple   `scala.NonEmptyTuple`, riesportato
-+ entry .Tuple1   `scala.Tuple1`, riesportato
-+ entry .Tuple2   `scala.Tuple2`, riesportato
-+ entry .*:   il tipo cons delle tuple e l'estrattore `head *: tail`, riesportati
-+ entry .Conversion   `scala.Conversion`, riesportato: la classe di una conversione implicita
-+ entry .Dynamic   `scala.Dynamic`, riesportato: il marcatore per i membri `selectDynamic`
-+ entry .Function   `scala.Function`, riesportato
-+ entry .PartialFunction   `scala.PartialFunction`, riesportato; si scrive anche in forma infissa come `~>`
-+ entry .Product   `scala.Product`, riesportato
-+ entry .Selectable   `scala.Selectable`, riesportato: la selezione strutturale
-+ entry .StringContext   `scala.StringContext`, riesportato: ciò che un interpolatore estende
-+ entry .BigDecimal   `scala.BigDecimal`, riesportato
-+ entry .BigInt   `scala.BigInt`, riesportato
-+ entry .Fractional   `scala.Fractional`, riesportato
-+ entry .Integral   `scala.Integral`, riesportato
-+ entry .Numeric   `scala.Numeric`, riesportato
-+     Le astrazioni numeriche sono mantenute per le giunture con la stdlib che le richiedono;
-+     `Ordering` e `Ordered` deliberatamente no, dato che in Soundness il confronto è `Comparable`.
-+ entry .deprecated   `scala.deprecated`, riesportato
-+ entry .unchecked   `scala.unchecked`, riesportato
-+ entry .volatile   `scala.volatile`, riesportato
-+ entry .transient   `scala.transient`, riesportato
-+ entry .native   `scala.native`, riesportato
-+ entry .main   `scala.main`, riesportato: l'annotazione del metodo di ingresso di un programma
-+ entry .unsafeExceptions   `scala.unsafeExceptions`, riesportato: `import unsafeExceptions.canThrowAny`
-+     L'oggetto il cui given `canThrowAny` permette di lanciare qualsiasi eccezione senza un
-+     `CanThrow`, per il codice che ha deciso di non tracciarle.
-+ entry .CanThrow   `scala.CanThrow`, riesportato: la capability di lanciare un tipo di eccezione
-+ entry .DummyImplicit   `scala.DummyImplicit`, riesportato; disponibile anche come `Void`
-+ entry .MatchError   `scala.MatchError`, riesportato
-+ entry .NamedTuple   `scala.NamedTuple`, riesportato
-+ entry .Specializable   `scala.Specializable`, riesportato
-+ entry .ValueOf   `scala.ValueOf`, riesportato: il valore di un tipo singleton, come prova
-+ entry .NoSuchElementException   `scala.NoSuchElementException`, riesportato
-+ entry .Iterable   `scala.Iterable`, riesportato: l'unica interfaccia di collezione della stdlib mantenuta
-+     L'interfaccia astratta è la moneta interna delle typeclass di collezione (`compact`,
-+     `entire` e i riceventi `Iterable` in rudiments ne prendono una); le collezioni concrete
-+     della stdlib non sono riesportate. `Iterator` *non* è qui: con `import soundness.*` è
-+     quello di murmuration.
-+ entry .StringBuilder   `scala.StringBuilder`, riesportato, per ora, come accumulatore di testo mutabile
-+     Segnato come temporaneo nel preludio, in attesa di una revisione dell'accumulo di testo mutabile.
+@ 0 9 0 0d818e3e17d2a1b417f8f22527c60783
++ entry .tailrec   `scala.annotation.tailrec`, riesportato
++ entry .targetName   `scala.annotation.targetName`, riesportato
++ entry .StaticAnnotation   `scala.annotation.StaticAnnotation`, riesportato: la base di un'annotazione utente
++ entry .missingContext   `scala.annotation.implicitNotFound`, rinominato: il messaggio per un given mancante
++     `@missingContext("…")` su una typeclass o sul tipo di un given imposta l'errore segnalato
++     quando non si trova alcuna istanza.
++ entry .uncheckedVariance   `scala.annotation.unchecked.uncheckedVariance`, riesportato
++ entry .uncheckedCaptures   `scala.annotation.unchecked.uncheckedCaptures`, riesportato
++ entry .uncheckedStable   `scala.annotation.unchecked.uncheckedStable`, riesportato

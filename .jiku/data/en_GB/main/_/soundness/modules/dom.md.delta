@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 123b6d74870b11ec17637789d755868d
++ Each part has a type of its own. An icon is a [PNG image](images.md), a colour is a
++ [colour](colors.md), the version is a [semantic version](versioning.md), and each page to

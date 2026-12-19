@@ -16,6 +16,13 @@ jiku 2 release
 
 @ 0 5 0 03b84076667a2b7a1f4eb859118513f1
 
+@ 0 2 0 08d3de9af22b60c10d0272b67aed521c
++       element type, and the result is a `Foreign` of that element type. The index is an
++       `Int` or an `Ordinal`, so `tags(Prim)` is the first. Any other receiver is _xenophile:
++       this foreign type is not an indexable array type_. An array also has a `length`, where
++       its `Dialect#length` says what type that is, and no other member: selecting one is _a
++       foreign sequence has a length, and is indexed, but has no member …_.
+
 @ 1 0 0 0913b1c72b1b97ac0bff9f4d3620ada6
 +   entry #updateDynamic   `foreign.member = value`: assigns to an attribute of a foreign value
 +       Unlike a navigation, which is made when it is called, an assignment is made at once. The
@@ -31,10 +38,15 @@ jiku 2 release
 +       A value whose type the definitions make nullable has the topic `Optional[…]` of the
 +       type it is when present, and no members of that type until `or`, `let` or `lay` says
 +       what is done when it is absent. A receiver which is never absent is a compile error.
++       So is a promise awaited in the argument, _a promise which is waited for in what `or`
++       gives in place of an absent value is waited for whether or not the value is absent_:
++       give the promise itself, or read the value with `call` and choose in a conditional.
 +   entry #let   what a function makes of a value which may be absent, where it is present
 +       The function's parameter is written with its type, the foreign type of the value when
 +       it is present. The result may be absent itself.
 +   entry #lay   what a function makes of a value which may be absent, or another value where it is absent
++       A promise may not be awaited in the first argument, as it may not in the argument of
++       `#or`.
 +   entry #await   what a foreign promise settles as, held as a foreign value
 +       It may be written only where the platform can wait, which in JavaScript is a `promise`
 +       block, and not a function within one.
@@ -42,8 +54,14 @@ jiku 2 release
 +       JavaScript's `then`: where the function yields a promise itself, the result is a
 +       promise of what that one settles as.
 +   entry #recover   a promise of the value a promise settles as, or of what a function makes of its failure
++       Where the function yields a promise itself, the result is a promise of what that one
++       settles as, as for `#map`.
 
 @ 0 25 0 1dc00415b1df710a177e8850fc8149c1
+
+@ 1 0 0 13f1dfb6ac97c6e91cab1a16d9179024
++   entry #length   the foreign type an array's `length` is read as, or `Unset` if its arrays have none to read
++       `"u32"` in WebIDL and `"number"` in TypeScript; `Unset` unless a dialect overrides it.
 
 @ 1 0 0 17c5dc30689b69b713affe34b87db312
 +   entry #writable   whether a field may be assigned to: a WebIDL attribute which is not `readonly`
@@ -82,6 +100,12 @@ jiku 2 release
 
 @ 0 26 0 1e53902db7f59d5507c8182cb3a2593f
 
+@ 2 0 0 0248da3474999df11cb940fe0128c8d8
++     The type argument is what the call yields, and it cannot be inferred. A `call()` written
++     without it is the compile error _the type of what `call` yields is not known here_:
++     write `call[Text]()`, or `call[Unit]()` for a call made for its effect alone.
++
+
 @ 1 0 0 130a7e7d984860461ae78799495f515c
 +   entry .update   the macro behind `Foreign#updateDynamic`
 +   entry .narrowed   the macro behind `Foreign#narrow`
@@ -118,6 +142,10 @@ jiku 2 release
 +   entry .foreignDecodable   a `Foreign` read as the JavaScript value itself
 +   entry .optionalEncodable   an `Optional` crosses as its value, or as `null` where it is `Unset`
 +   entry .optionalDecodable   an `Optional` read from a value which may be `null` or `undefined`
++   entry .listDecodable   a `List` read from a JavaScript array, element by element
++       For any element type which is `Decodable in Js` itself, so a foreign array can be the
++       type argument of `call`: `window.navigator.languages.call[List[Text]]()`.
++   entry .sequenceDecodable   a `Sequence` read from a JavaScript array, element by element
 +   entry .urlEncodable   an address crosses as its text
 +   entry .urlDecodable   an address read from the text of a JavaScript value, such as a `URL`
 

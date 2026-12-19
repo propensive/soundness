@@ -244,8 +244,11 @@ entry .Foreign   a value of a foreign type, navigated against its language's own
       A real `apply`, taking precedence over `Dynamic`, so `tags(0)` resolves here. The
       receiver's topic must be one of the array constructors — WebIDL `sequence` and
       `FrozenArray`, TypeScript `Array` and `ReadonlyArray`, WIT `list` — applied to one
-      element type, and the result is a `Foreign` of that element type. Any other receiver is
-      _xenophile: this foreign type is not an indexable array type_.
+      element type, and the result is a `Foreign` of that element type. The index is an
+      `Int` or an `Ordinal`, so `tags(Prim)` is the first. Any other receiver is _xenophile:
+      this foreign type is not an indexable array type_. An array also has a `length`, where
+      its `Dialect#length` says what type that is, and no other member: selecting one is _a
+      foreign sequence has a length, and is indexed, but has no member …_.
   entry #updateDynamic   `foreign.member = value`: assigns to an attribute of a foreign value
       Unlike a navigation, which is made when it is called, an assignment is made at once. The
       member must be an attribute the definitions do not make read-only, and the value is
@@ -260,10 +263,15 @@ entry .Foreign   a value of a foreign type, navigated against its language's own
       A value whose type the definitions make nullable has the topic `Optional[…]` of the
       type it is when present, and no members of that type until `or`, `let` or `lay` says
       what is done when it is absent. A receiver which is never absent is a compile error.
+      So is a promise awaited in the argument, _a promise which is waited for in what `or`
+      gives in place of an absent value is waited for whether or not the value is absent_:
+      give the promise itself, or read the value with `call` and choose in a conditional.
   entry #let   what a function makes of a value which may be absent, where it is present
       The function's parameter is written with its type, the foreign type of the value when
       it is present. The result may be absent itself.
   entry #lay   what a function makes of a value which may be absent, or another value where it is absent
+      A promise may not be awaited in the first argument, as it may not in the argument of
+      `#or`.
   entry #await   what a foreign promise settles as, held as a foreign value
       It may be written only where the platform can wait, which in JavaScript is a `promise`
       block, and not a function within one.
@@ -271,6 +279,8 @@ entry .Foreign   a value of a foreign type, navigated against its language's own
       JavaScript's `then`: where the function yields a promise itself, the result is a
       promise of what that one settles as.
   entry #recover   a promise of the value a promise settles as, or of what a function makes of its failure
+      Where the function yields a promise itself, the result is a promise of what that one
+      settles as, as for `#map`.
 
 entry .Interface   binds an ecosystem to a definitions file on the compiler's classpath, as a given
   detail
@@ -369,6 +379,8 @@ entry .Dialect   a grammar for a foreign type system: parses definitions into ea
   refer xenophile.Prototype
   refer xenophile.Ecosystem
   entry #parse   the definitions in a source, as a map from type name to member prototypes
+  entry #length   the foreign type an array's `length` is read as, or `Unset` if its arrays have none to read
+      `"u32"` in WebIDL and `"number"` in TypeScript; `Unset` unless a dialect overrides it.
   entry #resolves   whether this dialect answers `resolve` per type, instead of parsing a file
       `false` by default. A dialect whose definitions live in compiled artefacts on the
       classpath — `Kotlin.Dialect`, reading `@Metadata` from classfiles — returns `true`, needs
@@ -483,6 +495,10 @@ entry .call   `navigation.call[Result]()`: executes a fully-applied foreign call
     as `Result`. Which backend that is follows from the build: a C navigation becomes a Panama
     downcall when `xenophile.native` is on the classpath and a `dlsym`/`CFuncPtr` call when
     `xenophile.scalanative` is, so one source compiles for both.
+
+    The type argument is what the call yields, and it cannot be inferred. A `call()` written
+    without it is the compile error _the type of what `call` yields is not known here_:
+    write `call[Text]()`, or `call[Unit]()` for a call made for its effect alone.
 
     ```scala fuel
     typecheck
@@ -1015,6 +1031,10 @@ entry .Js   the uniform form a value takes crossing a JavaScript boundary, with 
   entry .foreignDecodable   a `Foreign` read as the JavaScript value itself
   entry .optionalEncodable   an `Optional` crosses as its value, or as `null` where it is `Unset`
   entry .optionalDecodable   an `Optional` read from a value which may be `null` or `undefined`
+  entry .listDecodable   a `List` read from a JavaScript array, element by element
+      For any element type which is `Decodable in Js` itself, so a foreign array can be the
+      type argument of `call`: `window.navigator.languages.call[List[Text]]()`.
+  entry .sequenceDecodable   a `Sequence` read from a JavaScript array, element by element
   entry .urlEncodable   an address crosses as its text
   entry .urlDecodable   an address read from the text of a JavaScript value, such as a `URL`
   entry #value   the wrapped carrier value, untyped

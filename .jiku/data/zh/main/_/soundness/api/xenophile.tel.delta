@@ -1,50 +1,46 @@
 jiku 2 language
 
-@ 0 10 0 07031a785321adbe1fe977e158dfea0f
-+     仅仅导航*不执行任何操作*：它只构建一个表达式。
-+     如何运行表达式是生态系统的事，对于在 Scala 程序内部执行的生态系统，唯一的 `call` 扩展方法就是终端操作：`library.abs(-5).call[Int]()` 把完全应用的导航交给构建放在类路径上的 `Materializer`，即 JVM 上的 Panama 下行调用（`PanamaInvoke`）、Scala Native 上的 `dlsym`/`CFuncPtr` 调用（`NativeInvoke`）、Wasm 组件中的组件模型导入（`Wasm.Invoke`）、Scala.js 下的 `js.Dynamic` 调用（`Js.Invoke`），或对 Kotlin 的直接 JVM 调用（`Kotlin.Invoke`）。
-+     具体是哪一个，从生态系统的 `Emission` 成员读取，因此 `call` 对每种语言和每个平台都是同一个方法，只写一次的 C 绑定无需修改即可为 JVM 和 Scala Native 编译。
+@ 0 38 0 0c933c63cd21b38a1dc5f600555c78d8
++         `Dialect` 用来描述成员类型的 `enum`。`Named(name)` 是普通类型
++         （`int`、`string`、`Play`）；`Union(members)` 是若干备选的联合（可选的 WIT 值是
++         `Union(List(Named("string"), Named("none")))`）；`Applied(constructor, arguments)`
++         是泛型应用，例如 TypeScript 的 `Map<number, string>`，WebIDL 的
++         `sequence<T>`，WIT 的 `list<T>`、`option<T>`、`result<ok, err>` 和 `tuple<…>`，
++         以及 C 方言的 `ptr<T>`、`const<T>`、`array<T, n>` 和 `fn<result, params…>`。
++         宏把这些映射为类型：`Named` 映射为其字面量类型，`Union` 映射为字面量类型的联合，
++         `Applied` 映射为 `constructor over arguments`。
++     entry #text   以源码形式渲染的类型：`Map<number, string>`、`string|undefined`
++   entry #expr   此次导航构建的表达式
++       即 `Foreign.Expression` 树：根是 `Reference`，成员是 `Select`，
++       应用是 `Apply`，元素是 `Index`。这是测试所检查的东西，
++       也是生态系统的运行时所渲染或执行的东西。
++   entry #selectDynamic   `foreign.member`：选择一个已声明的字段或无参数方法
++       一个透明内联宏，经由 `Dynamic` 获得。在接收者的外来类型中查找成员；
++       结果是该成员声明类型的 `Foreign`，并沿用 `Origin` 和 `Locus`。
++       字段和无参数方法都可以裸选择（像 `` `get-random-u64` `` 这样的零元 WIT 函数
++       先被选择，然后被 `call`，无需空参数列表），但带参数的方法必须应用：
++       _xenophile: greet is a method of Play and must be called with arguments_。
++       未知名称则报告
++       _xenophile: the foreign type Play has no member nonexistent_。
++   entry #applyDynamic   `foreign.method(args…)`：把一个已声明的方法应用于外来类型的参数
++       一个透明内联宏，经由 `Dynamic` 获得。每个参数都是一个 `Foreign from Origin`
++       （来自同一生态系统的导航，或由 `.converter` 转换的 Scala 值），
++       其 `Topic` 按包含关系与声明的参数类型对照检查。
++       元数必须相符（_xenophile: greet expects 1 arguments, not 2_），
++       参数必须直接写出，而不能从序列展开，结果以方法声明的结果为类型。
++       把字段当作方法选择会报告
++       _xenophile: scene is not a method of Play_。
++   entry #apply   `foreign(index)`：数组类型外来值的一个元素
++       一个真正的 `apply`，优先于 `Dynamic`，因此 `tags(0)` 在此解析。
++       接收者的 topic 必须是应用于一个元素类型的数组构造器之一（WebIDL 的 `sequence` 和
++       `FrozenArray`，TypeScript 的 `Array` 和 `ReadonlyArray`，WIT 的 `list`），
++       结果是该元素类型的 `Foreign`。索引是 `Int` 或 `Ordinal`，
++       因此 `tags(Prim)` 是第一个元素。其他任何接收者都会报告
++       _xenophile: this foreign type is not an indexable array type_。数组还有 `length`
++       （只要它的 `Dialect#length` 说明了其类型），此外没有其他成员：选择其他成员会报告
++       _a foreign sequence has a length, and is indexed, but has no member …_。
 
-@ 0 26 0 08c859c4ddd88f2c0cc66cc98e15a347
-+     - `xenophile.core`：`Foreign`、`Interface`、`Ecosystem`、`Dialect`、`Prototype`、`Interoperable`、`Constructible`、`Materializer` 和 `call`。它与平台无关：可编译到 JVM、Scala.js 和 Scala Native，并且不依赖任何生态系统和任何后端（两者都在编译时通过 `Ecosystem` 记录的名称以反射方式获得）。
-+     - `xenophile.cffi`：C 前端，即 `Native` 生态系统及其 `Interoperable` 标记、`CHeader` 解析器和方言，以及不透明的原始指针 `Address`。与平台无关。
-+     - `xenophile.native`：C 的 JVM 后端，即 `PanamaInvoke`，以及基于 Panama 的 `ForeignLibrary`（库加载和符号解析）和 `ForeignBuffer`（手动管理的外来内存）。
-+     - `xenophile.scalanative`：C 的 Scala Native 后端 `Native.Invoke`，以及 `ForeignLibrary` 和 `ForeignBuffer` 的 Scala Native 孪生实现，它们在 `dlopen`/`dlsym` 和 `malloc` 之上提供相同的接口。构建依赖 `xenophile.native` *或* `xenophile.scalanative`，绝不同时依赖两者；C 生态系统同时指明两者，`call` 使用它找到的那一个。
-+     - `xenophile.wit` 和 `xenophile.wasm`：`Wit` 生态系统和 `Wit.Dialect`，以及 Wasm 后端，即 `Wasm.Invoke`、带有编解码器的 `Wasm` 编组形式，以及用于 WIT 资源、变体和结果的 `Wasm.Handle`、`Wasm.Case`、`Wasm.Variant` 和 `Wasm.Error`。
-+     - `xenophile.typescript`、`xenophile.webidl` 和 `xenophile.js`：`Typescript` 和 `WebIdl` 生态系统及其方言，以及 `Js.Invoke` 和 `Js` 形式，即两者共用的 Scala.js 后端。
-+     - `xenophile.kotlin`：`Kotlin` 生态系统，其 `Kotlin.Dialect` 从编译类路径上的类文件而不是从某个文件读取声明；`Kotlin.Invoke`；以及包装活动的 Kotlin 或 Java 值的 `Facade`，使 `make[kotlin.text.Regex](t"[0-9]+")` 可以用直接的、静态类型的 JVM 调用来导航：`companion`、`singleton` 和 `enumEntry` 可以获得其他种类的 Kotlin 声明。
-
-@ 0 30 0 0a6703a508961b671f80cacf61e9fe63
-+       在另一个 `inline` 定义之内，细化可能因延迟展开而保持隐式；把根绑定到带显式类型标注的 `val`，如 `Foreign["tcp-create-socket", Wit].asInstanceOf[Foreign of "tcp-create-socket" from Wit]`，可以把它固定下来，使参数转换能够解析出其生态系统。
-+   entry .make   把 `Expression` 包装为 `Foreign`，不带细化
-+       `Foreign.make(expression)` 是宏所拼接的普通构造器；其结果类型是裸 `Foreign`，因此它供自行构建表达式而不是导航的代码使用。
-+   entry .completions   接收者的外来类型的成员，供补全引擎使用
-+       通过 `prophesy.Completable` 以反射方式调用：给定接收者的 `TypeRepr` 和目前已输入的前缀，它从细化中读取 `Topic`、`Origin` 和 `Locus`，解析位于该 locus 的定义，并把每个成员列为项或方法，附带以符号形式渲染的签名（`(string): Play`）。
-+       topic 为复合的接收者，或根未记录 `Locus` 的接收者，不提供任何补全。
-+   entry .converter   有 `Interoperable` 实例的 Scala 值转换为 `Foreign` 字面量
-+       即 `Conversion[value, Foreign of Topic from Ecosystem]`，它使 `t"hello"` 可以在需要 topic 为 `string` 的 `Foreign from Typescript` 的地方传递，或使 `Wasm.Handle of "tcp-socket"` 可以绑定为 `Foreign of "tcp-socket" from Wit` 然后导航。
-+       值原样携带在 `Foreign.Expression.Literal` 之内，外来类型是实例的 `Topic`。
-+       正是 `#applyDynamic` 中把生态系统固定为接收者的 `Origin`，才使转换能够推断其类型参数，因此在接受 `Text` 的地方，裸的 `"…"` `String` 字面量不可转换：C 和 WIT 的实例是针对 `Text` 的。
-+   entry .Expression   导航所构建的 AST：引用、选择、应用、索引、字面量
-+       一个有七个分支的 `enum`。
-+       `Reference(name)` 是根，即所指名的外来类型或值。
-+       `Select(target, member, owner)` 是成员选择，记录它从中选择的外来类型 `owner`，需要该类型布局的后端（C 求值器）会使用它，而自描述的后端会忽略它。
-+       `Apply(target, arguments)` 是函数应用；`Index(target, index)` 是对数组类型值的索引访问；`Literal(value)` 是原样携带的 Scala 操作数，由 `.converter` 创建。
-
-@ 1 3 0 0dce5867e9f6374905d02e06a2c8d297
-+       `Construct(name, arguments)` 是所指名的外来类型的新值，
-+       `Record(names, values)` 是由具名值组成的字典。
-+       对可能缺失的值所做的处理是一个 owner 为 `Optional` 的 `Select`。
-
-@ 0 7 0 1ef7b40b83554cbb024d41a06c9ee1b8
-+       `Apply` 分支的参数列表是标准库的 `List`，而不是 Soundness 的。
-+   entry .perform   在编写之处为其效果执行一次导航
-+       与 `hold` 和 `recall` 一起，由引用脚本的编译器为作为语句或绑定到名称的导航而写出；不供直接使用。
-+   entry .hold   只执行一次导航，得到一个持有其产生结果的外来值
-+   entry .recall   一个被持有的外来值，具有产生它的导航的外来类型
-+   entry .Type   方言所报告的外来类型：具名类型、联合或泛型应用
-
-@ 1 25 0 061d5755681e20b21daa589b7d8ffc68
+@ 0 30 0 1737e9e838d8d14a13f71ff868bc254d
 +   entry #updateDynamic   `foreign.member = value`：对外来值的属性赋值
 +       导航在被调用时才执行，赋值则不同，它立即执行。
 +       该成员必须是定义未设为只读的属性，
@@ -59,10 +55,15 @@ jiku 2 language
 +       定义使其类型可空的值，其 topic 为 `Optional[…]`，内含它存在时的类型；
 +       在 `or`、`let` 或 `lay` 说明它缺失时该做什么之前，它没有该类型的任何成员。
 +       从不缺失的接收者是编译错误。
++       在参数中等待的 promise 也是编译错误：_a promise which is waited for in what `or`
++       gives in place of an absent value is waited for whether or not the value is absent_；
++       应给出 promise 本身，或用 `call` 读取该值并在条件表达式中选择。
 +   entry #let   可能缺失的值存在时，函数对它处理的结果
 +       函数的参数要写明其类型，即该值存在时的外来类型。
 +       结果本身也可能缺失。
 +   entry #lay   函数对可能缺失的值处理的结果，或在它缺失时的另一个值
++       在第一个参数中不能等待 promise，正如在
++       `#or` 的参数中不能等待一样。
 +   entry #await   外来 promise 兑现后的值，作为外来值持有
 +       它只能写在平台能够等待的地方，在 JavaScript 中即 `promise` 块，
 +       而不是块内的函数。
@@ -71,111 +72,28 @@ jiku 2 language
 +       结果是那个 promise 兑现后的值的 promise。
 +   entry #recover   一个 promise，给出另一个 promise 兑现后的值，或函数对其失败处理的结果
 
-@ 0 5 0 0def344662cdc1e700caf1bf57f06f6f
-+       每个生态系统只召唤一个 `Interface`，因此同一语法的两个定义文件需要两个生态系统：再写一个 `trait Dom extends Ecosystem { type Grammar = WebIdl.Dialect.type }`，就能让真实的 DOM IDL 和一个合成示例共存。
-+       像 `Kotlin` 这样自行解析的生态系统（其方言读取类文件）根本不需要 `Interface`。
+@ 0 2 0 0146ea08af3f1f490764c4a9db8280b0
++       函数本身产生 promise 时，结果是那个 promise 兑现后的值的 promise，
++       与 `#map` 相同。
 
-% 0 1 0 15a1693e260efee1057e5ad631f4aa27
-
-@ 0 6 0 162b43d5262577c91f75270b12aed3d5
-+       `Dialect` 把定义源转换为一个 `Map`，从外来类型名映射到它的成员，每个成员都是一个 `Prototype`。
-+       导航宏对 `Interface` 文件的文本调用 `#parse`，对于自行解析的方言，则按类型名调用 `#resolve`。
-+       所提供的方言是 `CHeader.Dialect`（C 头文件）、`Wit.Dialect`、`Typescript.Dialect`、`WebIdl.Dialect` 和 `Kotlin.Dialect`；每个都是一个对象，因为 `Ecosystem` 通过单例类型指明它。
-
-@ 0 8 0 18c6ba105ff50da708e269c6021367dd
+@ 0 10 0 17a2519060d5a27a02e32c1f01de643d
 +   entry #parse   源中的定义，作为从类型名到成员原型的映射
++   entry #length   读取数组的 `length` 时所用的外来类型，如果其数组没有可读取的长度则为 `Unset`
++       在 WebIDL 中为 `"u32"`，在 TypeScript 中为 `"number"`；除非方言覆盖它，否则为 `Unset`。
 +   entry #resolves   该方言是否按类型回答 `resolve`，而不是解析文件
-+       默认为 `false`。
-+       定义位于类路径上已编译制品中的方言（`Kotlin.Dialect`，从类文件读取 `@Metadata`）返回 `true`，不需要 `Interface`（没有 `Locus`），也不在它产生的类型上记录 `Locus`。
++       默认为 `false`。定义位于类路径上已编译制品中的方言
++       （`Kotlin.Dialect`，从类文件读取 `@Metadata`）返回 `true`，不需要 `Interface`
++       （没有 `Locus`），也不在它产生的类型上记录 `Locus`。
 +   entry #resolve   对于自行解析的方言，某个具名类型的成员；未知时为 `Unset`
-+       默认为 `Unset`；对于自行解析的方言，当类型不在编译类路径上时也为 `Unset`：_xenophile: the foreign type Play is not defined on the compile classpath_。
++       默认为 `Unset`；对于自行解析的方言，当类型不在编译类路径上时也为 `Unset`：
++       _xenophile: the foreign type Play is not defined on the compile classpath_。
 
-@ 0 12 0 0ca32f71b2641c3919c0d7d35ccda73d
-+   entry #parameters   参数类型，按顺序；字段则为 `Unset`
-+   entry #result   该成员产生的外来类型
-+   entry #module   在生态系统需要时，为成员寻址所经由的模块
-+       对于没有模块限定符的语法为 `Unset`。
-+       对于 WIT，它是全限定的接口 id，`Wasm.Invoke` 把它传给组件模型导入；没有模块 id 的 WIT 成员会报告 _xenophile: api.f is not addressable as a WIT import (it has no module id)_。
-+   entry #resource   以该成员为方法的有状态外来类型（WIT `resource`），如果有的话
-+       设置时，`Wasm.Invoke` 把该成员导入为 `[method]resource.name`，并把接收者的 `Wasm.Handle` 作为第一个参数传递。
-+   entry #static   资源成员是否不接收接收者：WIT 的 `static` 函数或 `constructor`
-+       `constructor` 导入为 `[constructor]resource`，其他静态成员导入为 `[static]resource.name`。
+@ 0 3 0 0e6c3d81a3e288ba1376166c168727e6
++     类型参数是调用产生的结果的类型，它无法推断。不带类型参数的 `call()`
++     是编译错误 _the type of what `call` yields is not known here_：
++     应写 `call[Text]()`，对于只为其效果而执行的调用则写 `call[Unit]()`。
 
-@ 1 3 0 05c2b3ba09346b4514aad7cce639345c
-+   entry #writable   字段是否可以赋值：不是 `readonly` 的 WebIDL 属性
-+   entry #optional   末尾有多少个参数可以省略
-+   entry #alternatives   重载成员的其他签名
-
-@ 2 1 0 19b51f0801d036160b6aeb4afb23fd3f
-+ entry .Constructible   记录外来值由 Scala 值经其类型的构造器构造而来
-
-% 3 1 0 154431217f9b479f0bdf47ff39032156
-
-@ 4 5 0 0d1799e9ea9dcd151fda34d7beab2481
-+       `Cue is Constructible in Browser of "Event" by Text` 说明，
-+       `Cue` 作为一个新的 `Event` 交给浏览器，它由一个 `Text` 构造。
-+       在形参需要该外来类型的地方，值以这一构造传递，
-+       该构造依据定义所声明的构造器进行检查。
-+       而在形参需要的是操作数本身的类型的地方，值以其操作数传递。
-
-% 10 1 0 09c6a36f6e49a9480f1c2de9819f32a9
-
-% 11 1 0 0d01a27e0848a6480c580d137933c025
-
-% 13 1 0 1ae075579f91d699181feb34c76f53c4
-
-% 15 1 0 106beb1efd53ee19150265434fe586d6
-
-% 17 1 0 1ce9d60063e3646e0a2647332f2af594
-
-% 18 1 0 0bf78f7e092b2f5d114981ab20fa8c9a
-
-% 19 1 0 0c5e975e72fe58d31a910ad55ede0ae0
-
-@ 21 2 0 1e2a7026dcfdba0807197c1884810385
-+       拥有符合该形参的 `Interoperable` 实例的值会直接传递，
-+       只有在不符合时才进行构造。
-
-% 23 1 0 1abd9d35107e6e1411fa07237e518910
-
-@ 24 3 0 0691a75f85cc003e1b007dfc4607ca5f
-+   entry .apply   `Constructible(_.name)`：由给出值的操作数的函数创建的实例
-+   entry #Self   该实例所针对的 Scala 类型
-+   entry #operand   构造外来值所用的东西
-
-@ 0 8 0 1a285794f5e1b56f1818332727d9bb33
-+       `call` 的终端步骤。
-+       它之前的步骤（把导航拆分为外来类型、成员和操作数树，并依照生态系统的定义检查调用）是共用的；`Materializer` 以 `Term of Foreign` 接收导航以及所请求的结果类型，并生成调用。
-+       每个后端一个：`PanamaInvoke`（JVM Panama 下行调用）、`NativeInvoke`（Scala Native `dlsym`/`CFuncPtr` 调用）、`Wasm.Invoke`（组件模型导入）、`Js.Invoke`（Scala.js 动态调用）和 `Kotlin.Invoke`（直接 JVM 调用）。
-+       `Ecosystem` 在它的 `Emission` 中指明为它服务的那些物化器，`call` 加载构建放在类路径上的那一个。
-
-@ 1 18 0 0e5d4866147b19931159bc4dc418bdf2
-+   entry .update   `Foreign#updateDynamic` 背后的宏
-+   entry .narrowed   `Foreign#narrow` 背后的宏
-+   entry .presence   `Foreign#present` 和 `Foreign#absent` 背后的宏
-+   entry .otherwise   `Foreign#or` 背后的宏
-+   entry .bound   `Foreign#let` 背后的宏
-+   entry .laid   `Foreign#lay` 背后的宏
-+   entry .await   `Foreign#await` 背后的宏
-+   entry .chained   `Foreign#map` 和 `Foreign#recover` 背后的宏
-+   entry .held   `Foreign.hold` 背后的宏
-+   entry .recalled   `Foreign.recall` 背后的宏
-+   entry .constructed   新外来值（例如 `Browser.Event(…)`）背后的宏
-+   entry .statics   以外来类型名称命名的对象（例如 `Browser.URL`）背后的宏
-+   entry .async   `promise` 块背后的宏
-+   entry .ancestors   每个外来类型所继承的类型，按名称
-+   entry .callbacks   定义所声明的每个回调类型的签名
-+   entry .constructors   每个声明了构造器的外来类型的构造器
-+   entry .records   每个字典类型的必需成员
-+   entry .exposure   每个外来类型公开于其中的全局作用域
-
-@ 0 7 0 14b7615d133cb776056fe055411e2248
-+       `Js` 包装一个已编组为某载体类型的值，该值以此类型跨越 JavaScript 调用——`Text` 对应 `String`，还有 `Boolean`，定长整数对应 `Byte`/`Short`/`Int`，Scala.js 将这些都表示为 JavaScript 值。
-+       单一形式使 `Js.Invoke` 能为任何 Scala 类型召唤编解码器，而无需预先知道其 JavaScript 载体：伴生对象持有 `Encodable in Js` 和 `Decodable in Js` 的 given，其 `Carrier` 类型成员指明该载体；没有编解码器的值无法跨越，并在编译时报告：_xenophile: no way to read a T from a JavaScript boundary_。
-
-% 0 1 0 09e19bb3c969e0211807316ae5b8c6c3
-
-@ 0 31 0 12c3a4959d70f0431e711df9a6b19b79
+@ 0 35 0 0ba9f7a397a19ebd0279d40a66aebc89
 +   entry .apply   将载体值包装为 `Js`
 +   entry .as   以其载体类型取出被包装的值：`js.as[String]`
 +       `Js` 上的扩展；它是未经检查的类型转换，因此载体必须是编解码器指明的那一个。
@@ -204,146 +122,13 @@ jiku 2 language
 +   entry .foreignDecodable   按 JavaScript 值本身读取的 `Foreign`
 +   entry .optionalEncodable   `Optional` 以其值跨越，为 `Unset` 时以 `null` 跨越
 +   entry .optionalDecodable   从可能为 `null` 或 `undefined` 的值读取的 `Optional`
++   entry .listDecodable   从 JavaScript 数组逐个元素读取的 `List`
++       适用于本身是 `Decodable in Js` 的任何元素类型，因此外来数组可以作为
++       `call` 的类型参数：`window.navigator.languages.call[List[Text]]()`。
++   entry .sequenceDecodable   从 JavaScript 数组逐个元素读取的 `Sequence`
 +   entry .urlEncodable   地址以其文本跨越
 +   entry .urlDecodable   从 JavaScript 值（例如 `URL`）的文本读取的地址
 +   entry #value   被包装的载体值，无类型
-
-@ 0 8 0 0bc0f31d9b748d8815107ddc22a8dadf
-+   entry .Invoke   JavaScript 后端：导航得到的 WebIDL 或 TypeScript 调用变为 Scala.js 动态调用
-+     detail
-+         JavaScript 生态系统的 `Materializer`，位于 `xenophile.js`。
-+         完全应用的导航 `Foreign["Math", WebIdl].random()` 配合 `call[…]()` 变为 `js.Dynamic.global.Math.random()`：导航的 `Select` 上记录的所有者是要读取的全局属性，成员在其上应用。
-+         结果经由所请求类型的 `Decodable in Js` 编解码器解码，该编解码器以其 `Carrier` 类型读取 `js.Dynamic` 值。
-
-@ 0 4 0 0c329c4f1ba0c2961faf3494856f60fe
-+         `js.Dynamic` 入口点在下游类路径中按名称查找，因此本模块不依赖 Scala.js 库，宏运行在 JVM 上；调用由 Scala.js 在链接时降级，因此对 JavaScript 导航的 `call` 只在 `.js` 编译中物化。
-
-@ 0 6 0 18ee6f76d75ccbbf0b8641132f333836
-+         本后端物化无参调用 `receiver.method()`；通过 `Encodable in Js` 编组参数目前尚未提供。
-+         不供直接使用：`call` 按名称找到它。
-+     refer xenophile.Js
-+     refer xenophile.call
-+     entry .materialize   为导航得到的 JavaScript 方法生成 `js.Dynamic` 调用
-
-@ 0 8 0 0b5d4c443db9425814a549416cf0624b
-+       `Wasm` 包装一个已编组为某载体类型的值，该值以此类型跨越 WIT 函数：`Text` 对应 `String`，`U64` 对应 `Long`，`Data` 对应 `Array[Byte]`，依此类推。
-+       单一形式使 `Wasm.Invoke` 能为任何 Scala 类型召唤编解码器，而无需预先知道其载体：伴生对象持有 `Encodable in Wasm` 和 `Decodable in Wasm` 的 given，其 `Carrier` 类型成员指明 scala-wasm 编译器在 WIT 签名中接受的类型；没有编解码器的值无法跨越，并在编译时报告：_xenophile: no way to pass a T across a WIT boundary_，或 _no way to read a T from a WIT boundary_。
-
-@ 0 9 0 0d6f33b02e8321771b619f6b36773896
-+       叶子编解码器覆盖 `Text`、`Boolean`、`Char`、`Data` 以及八种 `hypotenuse` 整数 `S8`…`S64` 和 `U8`…`U64`。
-+       结构化的 WIT 形状由 `Wasm.Invoke` 依据 WIT 声明从它们派生：`tuple<…>` 或记录对应 Scala 元组，`list<T>` 对应 `List`，`option<T>` 对应 `Optional`，`result<ok, err>` 被解开，其 `err` 作为 `.Error` 抛出，`resource` 对应 `.Handle`。
-+       伴生对象还持有 WIT 有状态类型和和类型在 Scala 一侧的值：`.Handle` 对应资源，`.Case` 对应无载荷的 variant 或 enum 分支，`.Variant` 对应携带载荷的分支；它们都是以 WIT 类型为主题的 `Interoperable in Wit`，因此可作为参数传递，句柄还可以导航。
-
-% 0 1 0 0b62c5d0f12f3f69198025b9fbb0464d
-
-@ 0 7 0 0db64fc70180e9ad0e2d9b7fefeabdd8
-+         _the WIT import returned the error `name`_，其中 name 是失败分支的小写 kebab 式名称（`not-permitted`、`dns-timeout`），与 `Wasm.Case` 的拼写方式相同。
-+         当导入返回 `err` 分支时，由 `Wasm.Invoke` 为 `result<ok, err>` 结果生成的解码器抛出——是 throw，而不是通过战术抛出，因为它来自生成的代码。
-+         错误值（例如 `wasi:filesystem` 的 `error-code` 的某个分支）以无类型形式保存在 `#value` 中；`#name` 可恢复它是哪个分支，因此 WASI 后端可以将失败转换为自己的词汇：
-
-@ 0 4 0 1020f6e0d717bfe301649784763cd659
-+         资源是有所有权的：`handle.dispose()`——由 `soundness` 总括包从 `xenophile.wasm` 导出的内联扩展，由 `Wasm.Invoke.dispose` 支撑——生成资源的 `[resource-drop]` 导入。
-+         程序获得的每个句柄都应在用完后释放，通常在 `finally` 中进行。
-
-% 0 1 0 0e45f2f42ebfec11049a7a2fcda93849
-
-@ 0 10 0 070ae30c7c0dd30c0e49929ee6512cd2
-+   entry .Invoke   Wasm 后端：导航得到的 WIT 调用变为 Component Model 导入
-+     detail
-+         `Wit` 生态系统的 `Materializer`，位于 `xenophile.wasm`。
-+         完全应用的导航——`Foreign["random", Wit]` 选择 `get-random-u64`——配合 `call[U64]()`，变为对函数的模块 id（`wasi:random/random@0.2.0`，即原型的 `module`）及其 Component Model 名称——`name`、`[method]resource.name`、`[static]resource.name` 或 `[constructor]resource`——的 `witImportCall`，scala-wasm 编译器将其降级为一个导入。
-+         导入的签名依据 `.wit` 声明以结构化方式描述，因此 `list<tuple<string, string>>` 这样的嵌套形状保持其确切类型。
-
-@ 0 8 0 16d174fbabdc307c17559c9cfb6434c2
-+         所请求的结果类型驱动解码，按 WIT 结果递归进行：`result<…>` 会被检查，其 `err` 作为 `Wasm.Error` 抛出；`option<T>` 变为 `Optional`；以 `Wasm.Handle of "name"` 请求的资源被包装；以 Scala 元组请求的 `tuple<…>` 或记录被逐元素解码；以 `List[T]` 请求的 `list<T>` 同样如此；以 `Wasm.Case of "name"` 请求的 variant 给出分支的名称；以 `Unit` 请求的 `unit` 函数不解码任何内容；叶子则使用该类型的 `Decodable in Wasm`。
-+         对 `result` 或 void 函数以外的任何东西请求 `Unit`，会报告 _xenophile: `call[Unit]` requires a WIT `result<…>` or void function_。
-
-@ 0 6 0 1a6da1b3c5b3a14c14a72037add4aee9
-+         每个参数经由其 `Encodable in Wasm` 编解码器跨越：对应 `option<T>` 的 `Optional[T]`（或单独的 `Unset`）作为 `java.util.Optional`；`Wasm.Handle` 作为其原始句柄；`Wasm.Case` 作为按名称选择的门面分支对象；`Wasm.Variant` 作为围绕其载荷构建的具名门面分支；对应 `tuple<…>` 或记录的 Scala 元组逐元素传递；对应 `option<T>` 的普通值作为存在的可选值，对应 `result<…>` 的则作为其 `Ok`。
-
-@ 0 11 0 139acf4b6b4772d21a67de514bdd7373
-+         每个 scala-wasm 符号都在下游类路径中按名称查找，因此本模块在宏运行所在的 JVM 上编译，调用只在 Wasm 链接的调用点物化。
-+         不供直接使用：`call` 按名称找到它。
-+     refer xenophile.Wasm
-+     refer xenophile.call
-+     entry .materialize   为导航得到的 WIT 函数生成 Component Model 导入调用
-+     entry .dispose   `handle.dispose()` 背后的宏：生成资源的 `[resource-drop]` 导入
-+         从 `Wasm.Handle` 的 `Topic` 中读取资源类型，在作用域中 `Interface in Wit` 所指名的 WIT 定义中找到其模块，并生成以句柄为唯一参数的 `[resource-drop]name`。
-+         调用它的 `Wasm.Handle` 上的 `dispose()` 扩展声明在 `soundness` 包中，因此在 `import soundness.*` 之后即可使用。
-
-@ 0 8 0 19481e039326ca0a160ba94413451c3b
-+       `Facade over T` 包装一个 Scala 类型为 `T` 的 JVM 值——包括类型参数，因此 `Facade over kotlin.Pair[Text, Text]` 知道它的两个分量都是 `Text`——并让它的成员可以像 Kotlin 声明就是 Scala 声明那样被访问。
-+       每次成员访问都在编译时依据 Kotlin 编译器写入类文件的 `@Metadata`（通过 `Kotlin.Dialect`）解析，并立即物化为直接的、静态类型化的 JVM 调用：没有反射，没有包装对象，值本身原样传递。
-+       这正是它与 `Foreign` 值的区别：后者是交给另一个运行时执行的延迟表达式；门面是即时的，因为 Kotlin 世界就是同一个 JVM。
-
-% 1 1 0 06530794eac9fda9104be10c01cd530c
-
-@ 0 8 0 014c6e759cf65a79180f34ef80881f03
-+       `Kotlin` 是一个 `Ecosystem`，其定义不是文本文件，而是 Kotlin 编译器写入每个类文件的 `@Metadata` 注解。
-+       它的 `#Grammar` 是 `Kotlin.Dialect`，按需从编译类路径中按名称解析类型，因此不需要 `Interface`：`Foreign` 值直接指名 Kotlin 类，`Foreign["kotlin.internal.ProgressionUtilKt", Kotlin]`，而 `invoke` 通过 `Kotlin.Invoke` 将导航物化为直接的 JVM 调用。
-+       即时的 `Facade` 是进入 Kotlin 代码更常用的方式；`Foreign` 路径的存在，是为了让 Kotlin 世界能像其他所有生态系统一样被寻址。
-
-% 0 2 0 1a711c6d4860937f1320986359029c10
-
-@ 0 17 0 1bb29ef54ab93b58170d957d26fed747
-+         Kotlin 将默认参数值放在合成的 `name$default` 桥接方法中，这些方法标记为 ACC_SYNTHETIC，因此在编译器的符号表中不可见：无法生成对它的直接调用。
-+         因此，省略了带默认值形参的调用会针对每种调用形状解析一次桥接方法，存入缓存的 `java.lang.invoke.MethodHandle`，并通过它调用——这与 Panama 后端对 `dlsym` 所做的链接期权衡相同。
-+         `Runtime` 还持有被代理为 Java 函数式接口的 lambda 所需的支持代码。
-+         这些都不由用户代码调用；门面宏会生成这些调用。
-+     entry .dispatch   解包由适配后的 lambda 返回的门面，使 Kotlin 或 Java 收到原始值
-+     entry .forwarder   函数式接口代理背后的调用处理器
-+         在本地应答 `equals`、`hashCode` 和 `toString`，并将唯一的抽象方法转发给 lambda。
-+     entry .invokeDefault   通过缓存的 `MethodHandle` 调用类上的 `name$default` 桥接方法
-+         接受所有者类、桥接方法的名称以及完整的参数数组（接收者、每个已声明形参——缺失的以零填充、缺失位置的位掩码以及一个 null 标记）。
-+         若该类没有这样的桥接方法，则抛出 `IllegalStateException`。
-+   entry #Grammar   `Kotlin.Dialect`，基于类文件元数据的自解析语法
-+   entry #Emission   物化器的名称，`xenophile.Kotlin.Invoke`
-
-@ 0 13 0 1b7b8993b270629f1c755fa65a3963e1
-+   entry .Dialect   Kotlin 语法：类型的成员，按需从编译类路径上的 `@Metadata` 读取
-+     detail
-+         `Kotlin.Dialect` 是为 `Kotlin` 生态系统提供定义的 `Dialect`。
-+         它是自解析的（`#resolves` 为 true）：`#resolve` 不解析文本资源，而是通过宏类加载器加载具名类——不运行其静态初始化器——用 kotlin-metadata-jvm 读取其 `kotlin.Metadata` 注解，并将成员作为与生态系统无关的 `Prototype` 返回：函数、`val` 和 `var` 属性（通过其 getter，对 `const` 和 `@JvmField` 则作为裸字段）以及构造器（名为 `<init>`）。
-+         多文件门面的成员从其各部分类中收集；嵌套类可以用点号指名（`Regex.Companion`），并由此推导出以 `$` 分隔的二进制名称。
-+         挂起函数被省略，因为其 JVM 形状带有一个隐藏的后续代码形参，所以对它的诊断是 `no member`。
-+         解析结果按类型名称缓存，在一次编译的生命周期内有效。
-
-@ 0 8 0 1e003241e8f973d1020836a02124be26
-+         类型按 Kotlin 的命名方式映射到外部模型：类用其完全限定名，泛型应用通过 `Applied`，可空的 `T?` 作为与 `"null"` 的联合，类型参数引用作为 `#<id>`，由 `Facade` 依据接收者的类型参数解析。
-+         没有 Kotlin 元数据的类——JDK、`android.jar`、任何普通 Java 库——回退到通过反射其公共方法、字段和构造器构建的同一模型，Java 的基本类型和 `String` 以其 Kotlin 名称读取；Java 不声明可空性，因此每个引用类型都读作确定存在。
-
-@ 0 34 0 160c3ad715b744f10ebef46a41023b60
-+     refer xenophile.Kotlin
-+     refer xenophile.Facade
-+     entry .parse   始终为空：本方言从不解析文本资源
-+         `Dialect` 契约要求它；Kotlin 定义存在于类文件中，因此 `parse` 返回空的 `Map`，由 `#resolve` 完成工作。
-+     entry .resolves   `true`：方言按需针对每个类型名称应答 `resolve`
-+     entry .resolve   按完全限定名给出 Kotlin 或 Java 类的成员，若无可加载的类则为 `Unset`
-+         `Kotlin.Dialect.resolve(t"kotlin.text.Regex")` 是从成员名称到 `Prototype` 的 `Map`（名称有重载时取第一个声明），当编译类路径上没有该名称的类时为 `Unset`。
-+     entry .JvmMember   成员在 JVM 层面的身份：所有者、名称、描述符、种类和默认值
-+       detail
-+           物化器据以生成代码的附表条目。
-+           它记录声明类（`#owner`，对多文件门面而言是部分类）、JVM 的 `#jvmName` 和 `#descriptor`、成员是否为 `#static`、是否为 `#property`、是否作为 `#field` 直接访问、其 `#arity`、哪些形参声明了 `#defaults`、形参名称（`#parameters`，用于具名参数）以及是否为 `#vararg`。
-+           值类的成员带有包含 `-` 的修饰名称，门面正是借此识别并拒绝它们。
-+       entry #owner   声明类的名称
-+       entry #jvmName   成员在类文件中的名称
-+       entry #descriptor   成员的 JVM 描述符，`(Ljava/lang/String;)Z`
-+       entry #static   成员是否为静态（顶层函数或 `@JvmStatic` 函数）
-+       entry #property   成员是否为属性而非函数
-+       entry #field   属性是否作为字段直接读取（`const`、`@JvmField`）
-+       entry #arity   已声明形参的个数
-+       entry #defaults   每个形参是否声明了默认值
-+       entry #parameters   已声明的形参名称，按顺序
-+       entry #vararg   最后一个形参是否为 `vararg`
-+   entry .Invoke   把 Kotlin `Foreign` 导航转换为直接 JVM 调用的物化器
-
-@ 0 14 0 17af588344a0fa5f094b4716fd8654ed
-+         `Kotlin` 生态系统的终端 `Materializer`，由 `Kotlin` 的 `Emission` 命名：在一个完全应用的 `Foreign … from Kotlin` 导航上调用 `invoke`（或 `call[T]()`），会通过 `Kotlin.Dialect` 解析出 JVM 所有者、方法和描述符，选择参数的 Scala 类型所满足的那个描述符对应的重载（原始类型必须精确匹配，因此 `Int` 参数选择 `(III)I` 而不是 `(JJJ)J`），并生成不带运行时反射的静态调用。
-+         它物化对顶层（静态）函数的调用；实例成员或重载的名称是编译错误（_xenophile: kotlin.text.StringsKt.trim is an instance member, which is not yet supported_），这些情况要走及早的 `Facade` 路径。
-+         多文件门面的部分类在 kotlin-stdlib 中是包私有的，因此解析到其中之一的调用可能无法访问，尽管 JVM 可以通过公共门面到达它。
-+     refer xenophile.Kotlin
-+     refer xenophile.Facade
-+     entry .materialize   为导航生成静态 JVM 调用，并转换为所请求的结果类型
 
 @ 2 0 0 1ca46843c12329fd0e6a89556e24e1ff
 +   entry .Facade   `Facade` 背后的宏引擎
@@ -353,201 +138,3 @@ jiku 2 language
 +     detail
 +         不供直接使用：`Facade` 的 `selectDynamic`、`applyDynamic`、`applyDynamicNamed`、`updateDynamic`、`tuple`、`scala`、`apply`、`update` 和 `k`，以及顶层 `make`、`companion`、`singleton` 和 `enumEntry` 的实现，它们根据 `Kotlin.Dialect` 的元数据解析每次访问，并将其物化为直接 JVM 调用。
 +         公共成员 `select`、`applied`、`appliedNamed`、`update`、`discarded`、`construct`、`companion`、`singleton`、`enumEntry`、`tuple`、`scalaCollection` 和 `unwrapped` 是这些内联方法所拼接的宏入口。
-
-@ 0 6 0 103b8b507f0d203d06c9ff013d244637
-+       `Typescript` 是以 TypeScript 声明文件为定义的 `Ecosystem`。
-+       一个 `Interface in Typescript at "/path.d.ts"` given 从类路径加载这样一个文件，然后一个 `Foreign["Name", Typescript]` 值就可以导航其中声明的类型：每次成员选择、应用和索引都由 `Typescript.Dialect`（即 `#Grammar`）对照声明进行检查，导航通过 `#Emission` 所命名的 JS 后端（`xenophile.js` 组件中的 `xenophile.Js.Invoke`）物化。
-
-% 0 1 0 16ba0fc10235a9d316417f20ca33af12
-
-@ 0 13 0 166e8ae04f041d0311b68eaef0c3587c
-+         解析器需要作用域中有一个 `Tactic[Typescript.Error]`：`strategies.throwUnsafely`，或者用 `safely` 把无法读取的文件读作 `Unset`。
-+     entry .Token   词法单元：`Word`、`Str` 字面量、`Num` 字面量或 `Punct`（标点）
-+       entry #show   以文本表示的词法单元，字符串字面量用单引号括起
-+     entry .lex   源码的词法单元，遇到未终止的字符串或游离字符时抛出 `Typescript.Error`
-+         模板字面量（反引号）在这一阶段以 `Unsupported` 被拒绝。
-+     entry .parse   `.d.ts` 源码的声明，无法读取时抛出 `Typescript.Error`
-+         文件是模块（带有任何顶层 `import` 或 `export`）还是全局脚本，在解析之前通过对整个词法单元流的一次扫描确定，因为文件末尾的 `export` 会追溯地决定顶部声明的状态。
-+         同一作用域中重复的类、别名或枚举名称是 `Duplicate` 错误。
-+   entry #Grammar   `Typescript.Dialect`，把声明投影到外来模型上的语法
-+   entry #Emission   物化器的名称，`xenophile.Js.Invoke`
-
-@ 0 11 0 182e37478d7fc7061a0a854de6b8431f
-+   entry .Dialect   用于外来导航的 TypeScript 语法：投影到外来模型上的声明
-+     detail
-+         基于 `Typescript.Parser` 的 `Dialect` 适配器，也是 `Typescript` 生态系统的 `Grammar`。
-+         `#parse` 读取 `.d.ts` 源码，并把其中的接口和类投影到 `Foreign` 导航所读取的扁平形式上：一个从每个类型的作用域限定名称到其成员 `Prototype` 的 `Map`。
-+         这种投影在设计上是有损的（原型只描述调用处编组所需的内容），但它底下的解析并不是：泛型接口会被读取，通过 `extends`（或类的 `extends` 和 `implements`）继承的成员会对照同一文件中的声明解析，因此 `B extends A` 也提供 `A` 的成员。
-+         文件中未声明的基类不贡献任何东西，但也不移除任何东西。
-
-@ 0 7 0 1dd262f4578d68640d48c509ab7a9e3f
-+         索引签名、调用签名和构造签名没有可供选择使用的名称，而 `private` 成员不是供使用者调用的，因此两者都不投影。
-+         属性或 getter 投影为字段；方法或 setter 投影为函数，重载时取*第一个*声明的签名（原型只记录一种参数个数，而 TypeScript 按顺序对照各签名解析）；可选的成员或参数变为与 `undefined` 的联合类型；`T[]` 变为应用于 `T` 的 `Array`；字面量类型变为以其值命名的类型；`null` 读作 `undefined`。
-
-% 2 2 0 0c970bda8dfe9252176208c212825727
-
-% 0 3 0 0c5547eb4fe092851d3f0f27a1f35829
-
-@ 0 8 0 159f3d39c0a2b60a13d049e30f68d102
-+         `parse` 是全函数的：无法解析的源码不定义任何东西（一个空 `Map`），而不是抛出错误，随后导航宏报告 _the foreign type is not defined_。
-+         计算兼容性声明的代码不能走这条路，而应直接调用 `Typescript.Parser.parse`，在那里无法读取的声明是一个错误。
-+     refer xenophile.Typescript
-+     refer xenophile.Dialect
-+     entry .parse   `.d.ts` 源码中的每个接口和类，按限定名称，带有其成员的原型
-+         全函数：无法读取的源码给出空 `Map`。
-
-@ 0 7 0 179c89f9c613b5221e78877affa387f4
-+       `WebIdl` 是以 WebIDL 片段为定义的 `Ecosystem`；WebIDL 是 Web 平台自身的规范用来声明 DOM 的语言，由 webref 发布。
-+       一个 `Interface in WebIdl at "/path.idl"` given 从类路径加载这样一个片段，一个 `Foreign["Node", WebIdl]` 值则导航其中声明的接口：属性读作字段，操作在检查参数后应用，继承、混入和部分定义由 `WebIdl.Dialect`（即 `#Grammar`）解析。
-+       导航通过 `#Emission` 所命名的 JS 后端（`xenophile.Js.Invoke`）物化。
-
-% 0 1 0 0f4760a34d95b1bc1f2d39b828d0e08a
-
-@ 0 11 0 0ac385d0a595d790101f7ae2f41d1aae
-+         定义形状的枚举：`Interface`（带有其父接口、`[Exposed]` 作用域、成员、`iterable<…>`、`maplike<…>`、`setlike<…>` 和 `stringifier` 等内在声明，以及它是否为 `partial`、`mixin` 或 `callback interface`）、`Dictionary`（父字典、字段、是否部分定义）、`Namespace`、`Enumeration`（其字符串值）、`Alias`（`typedef`）、`CallbackFunction` 和 `Includes`（`Target includes Mixin;`）。
-+         部分定义、混入和 typedef 有意*不*在这里解析：解析是模型的使用者要做的第一步，而把它并入解析过程会抹去确定性合并所需的结构；`WebIdl.Dialect` 就是为导航而把它们展平的使用者。
-+     entry #named   定义自身的名称；对于 `includes` 语句，是进行包含的目标
-+   entry .Error   无法读取 WebIDL 片段时抛出
-
-@ 0 11 0 0fe995612dc046c41ebbe6165068841b
-+         把规范和 webref 所发布的片段读取为 `WebIdl.Definition`：接口、混入、部分定义、回调接口、字典、命名空间、枚举、typedef、回调函数和 `includes` 语句，连同它们的属性、常量、操作（包括特殊的 `getter`/`setter`/`deleter` 操作和 `static` 成员）、构造器、内在声明和 `[Exposed]` 作用域。
-+         其他每个扩展属性都作为已识别的结构被丢弃。
-+         类型的规范化方式与 `WebIdl.Dialect` 完全相同（数值类型规范化为显式标明宽度的名称，字符串类型规范化为 `string`，`T?` 规范化为与 `null` 的联合类型，`void` 规范化为 `undefined`），因此同一文件的两个读取者对类型的名称看法一致。
-+         词汇之外的构造会抛出 `WebIdl.Error`，而不是被跳过；定义必须以 `};` 结尾。
-
-@ 0 5 0 071818719e52952e1916b8d18bc03328
-+         解析器需要作用域中有一个 `Tactic[WebIdl.Error]`：`strategies.throwUnsafely`，或者用 `safely` 把无法读取的片段读作 `Unset`。
-+     entry .parse   WebIDL 片段的定义，按顺序，无法读取时抛出 `WebIdl.Error`
-+   entry #Grammar   `WebIdl.Dialect`，为导航而展平声明的语法
-+   entry #Emission   物化器的名称，`xenophile.Js.Invoke`
-
-@ 0 9 0 02b4dae98fbc026c1757591c27d3f2ca
-+   entry .Dialect   用于外来导航的 WebIDL 语法：展平接口，解析别名
-+     detail
-+         基于 `WebIdl.Parser` 的 `Dialect`，也是 `WebIdl` 生态系统的 `Grammar`。
-+         `#parse` 读取片段，并把它投影到 `Foreign` 导航所读取的扁平形式上：一个从每个类型名称到其成员 `Prototype` 的 `Map`。
-+         `interface`（或 `namespace`）变为可导航的类型，其成员是它的属性、常量和具名操作；`dictionary` 变为其成员为字段的类型；`enum` 解析为 `string`。
-+         构造器、匿名特殊操作和内在声明不可导航。
-
-@ 0 7 0 041cdc1e8804530002a65249797a85a8
-+         解析器分开保存的内容，方言加以合并，正是这一点使真实的 DOM 可以导航：继承被展平，因此每个类型的成员包括其整条基类链的成员（`HTMLElement` 提供 `Node` 的 `nodeName`）以及通过 `includes` 应用的每个混入的成员，类型自身的成员覆盖继承来的同名成员；`partial interface` 的主体并入它所扩展的类型；`typedef` 和 `enum` 别名被传递地解析，因此 `typedef (DOMString or long) Identifier` 类型的属性读作联合类型 `string | s32`。
-
-% 2 2 0 016e58e11f32a3a5160797a355fa39e9
-
-% 0 3 0 107ae154890cae0b0896089b51a77067
-
-@ 0 7 0 0c0017d811c92df40a3ddd3d71fd03a8
-+         `parse` 是全函数的：无法解析的片段不定义任何东西（一个空 `Map`），而不是抛出错误，对它的导航会报告 _the foreign type is not defined_；`WebIdl.Parser.parse` 才是报告原因的调用。
-+     refer xenophile.WebIdl
-+     refer xenophile.Dialect
-+     entry .parse   片段中的每个接口、命名空间和字典，按名称，带有继承来的和混入的成员
-+         全函数：无法读取的片段给出空 `Map`。
-
-@ 0 11 0 0a33a5b77e322366167559eae8751e31
-+       `Wit` 是以 WIT（WebAssembly Interface Types）文件为定义的 `Ecosystem`；WIT 是组件模型（Component Model）的接口语言。
-+       一个 `Interface in Wit at "/path.wit"` given 从类路径加载这样一个文件，一个 `Foreign["api", Wit]` 值则导航它：接口的函数是以该接口命名的类型的成员，`record` 的字段是以该记录命名的类型的成员，`resource` 的方法是该资源的成员。
-+       每次应用都由 `Wit.Dialect`（即 `#Grammar`）对照声明进行检查，`invoke` 通过 `#Emission` 所命名的 Wasm 后端（`xenophile.wasm` 组件中的 `xenophile.Wasm.Invoke`）把它物化为对组件导入的调用，以接口的组件模型模块 id（`wasi:random/random@0.2.0`）寻址。
-+       文件系统、时钟、随机数、环境、stdio 和 HTTP 库的 WASI 后端正是这样到达宿主的。
-
-@ 0 8 0 1bf3e4a3f327c6830cfdfbe0cb7da08c
-+       伴生对象还持有声明模型及其解析器：`Wit.Parser.parse` 把源码按每个 `package` 段读取为一个 `Wit.Document`，每个文档带有其 `Wit.Interface`（记录、变体、枚举、标志集、资源、别名、函数和 `use` 子句，作为 `Wit.Item`）和 `Wit.WorldModel`，并对其语法之外的任何内容抛出 `Wit.Error`。
-+       `Wit.Dialect.worlds` 把一个 world 的导入和导出读取为组件模型 id，打包工具正需要这些，以便根据组件链接时所针对的 world 来描述该组件。
-+   refer xenophile.Wit.Dialect
-
-@ 0 37 0 00241ae7127b0e2f0dcb570034dfc130
-+   entry .s8   `S8` 代表 `s8`
-+   entry .s16   `S16` 代表 `s16`
-+   entry .s32   `S32` 代表 `s32`
-+   entry .s64   `S64` 代表 `s64`
-+   entry .u8   `U8` 代表 `u8`
-+   entry .u16   `U16` 代表 `u16`
-+   entry .u32   `U32` 代表 `u32`
-+   entry .u64   `U64` 代表 `u64`
-+   entry .f32   `F32` 代表 `f32`
-+   entry .f64   `F64` 代表 `f64`
-+   entry .b8   `B8` 代表 `b8`：至多 8 个成员的 `flags` 类型
-+       `Wit.Dialect` 把 `flags` 类型解析为大小足以容纳其成员的 Hypotenuse 位向量：至多 8 个为 `b8`，至多 16 个为 `b16`，至多 32 个为 `b32`，更多则为 `b64`。
-+   entry .b16   `B16` 代表 `b16`：9 到 16 个成员的 `flags` 类型
-+   entry .b32   `B32` 代表 `b32`：17 到 32 个成员的 `flags` 类型
-+   entry .b64   `B64` 代表 `b64`：超过 32 个成员的 `flags` 类型
-+   entry .boolean   `Boolean` 代表 `bool`
-+   entry .char   `Char` 代表 `char`
-+   entry .string   `Text` 代表 `string`
-+   entry .data   `Data` 代表 `list<u8>`：作为不可变字节数组的二进制数据
-+   entry .list   `List[T]` 代表 `list<T>`
-+       由元素自身的实例派生；外来类型是 `"list" over topic`。
-+       这个 `List` 是 Soundness 自己的，Wasm 后端会跨越 WIT 边界编组它。
-+   entry .none   `Unset` 代表 `none`
-+       `option<T>` 读作联合类型 `T | none`，因此缺失的 `Optional` 值对应于 `none` 这一备选项。
-+   entry .optional   `Optional[T]` 代表 `option<T>`
-+       由 `T` 自身的实例派生。
-+       `Mandatable` 约束确定必需的类型，因此该实例只适用于真正的可选值，绝不会与 `T` 本身的实例竞争。
-+   entry .Function   WIT 函数：它的名称、具名参数、可选的结果，以及它是否为 `static` 或 `constructor`
-+     entry #name   函数的名称；资源构造器为 `constructor`
-+     entry #parameters   各参数，每个参数是一个名称和一个外来类型，按顺序
-+     entry #result   结果类型，不返回任何东西的函数为 `Unset`
-+     entry #static   函数是否为资源的 `static` 函数
-+     entry #constructor   函数是否为资源的 `constructor`
-+   entry .Item   WIT 接口的一项
-
-@ 0 12 0 1009b44df04d69bb18e342ecd597ef0d
-+         world 的 `#imports` 和 `#exports` 是它所引用的接口 id（按写法，`wasi:io/streams@0.2.0` 或同一包中的裸名称）；它的内联项（`import name: func(…)`、`export name: interface { … }`）是定义而不是引用，分别作为 `#inlineImports` 和 `#inlineExports` 携带，每一个都是一个名称与其函数的配对，内联接口则没有函数。
-+         `Wit.Dialect.worlds` 给出限定形式。
-+     entry #name   world 的名称
-+     entry #imports   所引用的导入接口，按顺序，按写法
-+     entry #exports   所引用的导出接口，按顺序，按写法
-+     entry #inlineImports   内联导入：每个名称及其函数，内联接口为 `Unset`
-+     entry #inlineExports   内联导出：每个名称及其函数，内联接口为 `Unset`
-+   entry .Document   WIT 源码的一个 `package` 段：它的包 id、版本、接口和 world
-
-@ 0 10 0 1e17486ae6a5108506c2f25ccd4952e5
-+         错误 `↯/s.59.3`：_the WIT could not be read because `reason`_，由 `Wit.Parser.parse` 和 `Wit.Dialect.worlds` 抛出。
-+         `#reason` 是一个 `Wit.Error.Reason`：带有详细信息及其附近词法单元的 `Syntax` 错误；`Unsupported` 构造（`@unstable` 项、`async` 函数、`stream` 或 `future` 类型、world 的 `include`，或词汇之外的任何关键字），有意作为错误而不是跳过，因为只读取了一部分的契约是一份比文件所声明的更小的契约，而已发布契约中的不稳定项会成为关于不稳定接口的稳定声明；`Duplicate` 定义；或者 `Unresolved` 类型名称。
-+     entry .Reason   无法读取源码的原因：`Syntax`、`Unsupported`、`Duplicate` 或 `Unresolved`
-+         每个分支都带有它的错误子编号：
-
-@ 0 5 0 073c6220839aaf86088778ab3f9ebda2
-+         解析器需要作用域中有一个 `Tactic[Wit.Error]`：`strategies.throwUnsafely`，或者用 `safely` 把无法读取的源码读作 `Unset`。
-+     entry .parse   WIT 源码的文档，每个 `package` 段一个，无法读取时抛出 `Wit.Error`
-+   entry #Grammar   `Wit.Dialect`，把声明投影到编组词汇上的语法
-+   entry #Emission   物化器的名称，`xenophile.Wasm.Invoke`
-
-@ 0 17 0 1778a7426d98f466004ee62486b4a201
-+   entry .Dialect   用于外来导航的 WIT 语法：投影到编组词汇上的声明，以及 world
-+     detail
-+         基于 `Wit.Parser` 的 `Dialect`，也是 `Wit` 生态系统的 `Grammar`。
-+         `#parse` 读取源码，并把它投影到 Wasm 后端编组时所依据的扁平形式上：一个从每个类型名称到其成员 `Prototype` 的 `Map`。
-+         接口的函数成为以该接口命名的类型的成员，每个都用接口的组件模型模块 id 限定（包 `wasi:random@0.2.0` 和接口 `random` 给出 `wasi:random/random@0.2.0`），后端正是以此寻址组件的导入；`record` 的字段成为以该记录命名的类型的成员；`resource` 的方法成为它的成员，并记录所属资源以及每个方法是 `static` 还是构造器，以便调用时可以传递接收者的句柄。
-+         `enum` 折叠为容纳其分支的无符号判别值（至多 256 个为 `u8`，至多 65536 个为 `u16`，更多则为 `u32`），`flags` 折叠为容纳其成员的位向量（`b8`、`b16`、`b32` 或 `b64`），`option<T>` 折叠为联合类型 `T | none`，`result` 总是恰好带有两个分支（缺少的用 `_` 填充），`type` 别名被传递地解析。
-+         变体或无主体的资源没有可导航的成员，但仍记录定义它的模块，因此别处提到它的函数可以解析。
-
-% 2 2 0 03ea2dd9b04de64f1b1522241d2e8b01
-
-% 0 4 0 04e1a1c262abb1bc1c21675717c56d11
-
-@ 0 16 0 0f1b1bc9f12abb7e01c9d588ca51e46b
-+         `parse` 是全函数的：无法解析的源码不定义任何东西（一个空 `Map`），而不是抛出错误；`Wit.Parser.parse` 才是报告原因的调用。
-+         `#worlds` 是另一个读取器：源码中的每个 `world`，连同其以完全限定的组件模型 id 表示的导入和导出，这正是 Wasm OCI 制品的配置所记录的关于组件的信息。
-+     refer xenophile.Wit
-+     refer xenophile.Dialect
-+     entry .parse   源码中的每个接口、记录、资源和变体，按名称，带有其成员的原型
-+         全函数：无法读取的源码给出空 `Map`。
-+     entry .worlds   源码中的每个 `world`，按名称，带有以组件模型 id 表示的导入和导出
-+         裸接口名称（`import monotonic-clock;`，指同一包中的一个接口）会用包 id 限定，因此结果中的每个 id 都是完整的 `namespace:package/interface@version`；内联的 `import name: func(…)` 或 `export name: interface { … }` 不引用任何接口，不会出现。
-+         无法读取源码时抛出 `Wit.Error`，因此能容忍无法解析文件的调用者写 `safely(Wit.Dialect.worlds(source))`。
-
-% 2 3 0 11c6bbb0b046a9c919dbb529ef70f122
-
-% 0 6 0 0e5b7f13b56f8a6c1932ea7e0c9435cf
-
-@ 0 11 0 0b996e7e9612e1281282e4137b2cd30a
-+         Wit.Dialect.worlds(source).at(t"service").let(_.imports)
-+         // List(t"wasi:io/streams@0.2.0", t"test:demo/helper@1.0.0")
-+         ```
-+     entry .World   world 的名称、导入和导出，以组件模型接口 id 表示
-+       detail
-+           world 所陈述的内容：组件需要哪些宿主能力（`#imports`），以及它提供哪些接口（`#exports`），每个 id 都经过限定。
-+           打包工具可以根据组件链接时所针对的 world 来描述该组件，而无需反汇编组件。
-+       entry #name   world 的名称
-+       entry #imports   导入的接口 id，按声明顺序
-+       entry #exports   导出的接口 id，按声明顺序
