@@ -1134,11 +1134,14 @@ project caesura
     universe sjsir
     universe nir
 
+  module fixtures
+    source lib/caesura/req/test/**
+      form resource
+
   module test
     apply tools/test/checked
     source lib/caesura/src/test/*.scala
-    source lib/caesura/req/test/**
-      form requirement
+    require fixtures
     include larceny/plugin
     include probably/cli
     include probably/events
@@ -1294,13 +1297,16 @@ project cataclysm
   apply tools/library/prelude
   host adoptium.net jdk-25
 
+  module datasets
+    source lib/cataclysm/req/core/**
+      form resource
+
   module core
     source lib/cataclysm/src/core/*.scala
 
     # The MDN CSS datasets (CC0), read by `Json.embed` as the module is compiled, which is
     # all it asks of Jacinta.
-    source lib/cataclysm/req/core/**
-      form requirement
+    require datasets
     require jacinta/core
     include beneficence/core
     include proscenium/core
@@ -3198,13 +3204,16 @@ project honeycomb
   apply tools/library/prelude/checked
   host adoptium.net jdk-25
 
+  module entities
+    source lib/honeycomb/req/core/**
+      form resource
+
   module core
     source lib/honeycomb/src/core/*.scala
 
     # The HTML entity tables, read by `Dsv.embed` as the module is compiled, which is all
     # it asks of Caesura.
-    source lib/honeycomb/req/core/**
-      form requirement
+    require entities
     require caesura/core
     include beneficence/core
     include proscenium/core
@@ -3506,13 +3515,16 @@ project jacinta
     include scala-lang.org/scala3-compiler 3.11
     include scala-lang.org/scala3-staging 3.11
 
+  module fixtures
+    source lib/jacinta/req/test/**
+      form resource
+
   module test
     apply tools/test
     source lib/jacinta/src/test/*.scala
     source lib/jacinta/res/test/**
       form resource
-    source lib/jacinta/req/test/**
-      form requirement
+    require fixtures
     include larceny/plugin
     include probably/cli
     include probably/events
@@ -5253,6 +5265,7 @@ project stratiform
     include gastronomy/core
     include ulysses/core
     include polyvinyl/core
+    include hellenism/core
     universe sjsir
     universe nir
 
@@ -5315,7 +5328,12 @@ project stratiform
     universe sjsir
     universe nir
 
+  module fixtures
+    source lib/stratiform/req/test/**
+      form resource
+
   module test
+    require fixtures
     apply tools/test
     source lib/stratiform/src/test/*.scala
     source lib/stratiform/res/test/**
@@ -6337,6 +6355,7 @@ project xylophone
     include polyvinyl/core
     include anticipation/time
     include anticipation/url
+    include hellenism/core
     universe sjsir
     universe nir
 
@@ -6360,7 +6379,12 @@ project xylophone
     include scala-lang.org/scala3-compiler 3.11
     include scala-lang.org/scala3-staging 3.11
 
+  module fixtures
+    source lib/xylophone/req/test/**
+      form resource
+
   module test
+    require fixtures
     apply tools/test
     source lib/xylophone/src/test/*.scala
     source lib/xylophone/res/test/**
@@ -6436,6 +6460,7 @@ project ypsiloid
     include contextual/core
     include hypotenuse/core
     include adversaria/core
+    include hellenism/core
     universe sjsir
     universe nir
 
@@ -6448,7 +6473,12 @@ project ypsiloid
     universe sjsir
     universe nir
 
+  module fixtures
+    source lib/ypsiloid/req/test/**
+      form resource
+
   module test
+    require fixtures
     apply tools/test
     source lib/ypsiloid/src/test/*.scala
     include larceny/plugin
