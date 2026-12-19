@@ -1,0 +1,20 @@
+Hamlet:
+  genre: tragedy
+  acts: 5
+  roles:
+    - {name: Hamlet, lines: 1495, royal: true}
+    - {name: Ophelia, lines: 173, royal: false}
+  first-performed: 1601.5
+  source: Saxo Grammaticus
+Othello:
+  genre: tragedy
+  acts: 5
+  roles:
+    - name: Iago
+      lines: 1088
+      royal: false
+  first-performed: 1604.0
+Tempest:
+  genre: romance
+  acts: 5
+  first-performed: 1611.0

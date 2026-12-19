@@ -493,6 +493,10 @@ trait Yaml1 extends Yaml2:
     Codecs.strictFailure[value]("ypsiloid")
 
 object Yaml extends Yaml1, Dynamic:
+  // A YAML document which is a resource on the classpath of the compilation is embedded as
+  // the code which constructs the value it describes (see `embedding`).
+  given embeddable: Yaml is hellenism.Embeddable = ypsiloid.embedding.embeddable
+
   // What a value is, in a form in which two values can be compared and hashed. In the
   // canonical form, two values are the same when YAML says they are: scalars with the same
   // tag and the same canonical form, so that an integer is not a floating-point number of the

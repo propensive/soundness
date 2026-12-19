@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<!-- Three plays, each with its roles -->
+<plays>
+  <play title="Hamlet" acts="5">
+    <genre>tragedy</genre>
+    <role name="Hamlet" lines="1495" royal="true"/>
+    <role name="Ophelia" lines="173" royal="false"/>
+    <first-performed>1601.5</first-performed>
+    <source>Saxo Grammaticus</source>
+  </play>
+  <play title="Othello" acts="5">
+    <genre>tragedy</genre>
+    <role name="Iago" lines="1088" royal="false"/>
+    <first-performed>1604.0</first-performed>
+  </play>
+  <play title="Tempest" acts="5">
+    <genre>romance</genre>
+    <first-performed>1611.0</first-performed>
+  </play>
+</plays>

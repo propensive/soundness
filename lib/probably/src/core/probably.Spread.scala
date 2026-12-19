@@ -98,6 +98,7 @@ object Spread:
             -1,
             "".tt,
             "".tt,
+            "".tt,
             Unset )
 
 // A test spread over the domain of one axis: its body runs once per axis value, and each
@@ -175,6 +176,7 @@ object Spread2:
               "".tt,
               -1,
               -1,
+              "".tt,
               "".tt,
               "".tt,
               Unset )

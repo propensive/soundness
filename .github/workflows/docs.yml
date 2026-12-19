@@ -1,0 +1,132 @@
+name: Documentation
+
+# Add the documentation to a release which is already published.
+#
+# A release is published without `soundness-docs`: the documentation is compiled by Fuel, which
+# must be built with the compiler the release is built with, and Fuel is built upon Soundness
+# (through Pyrocosm). So when a release changes the compiler, no Fuel which could compile its
+# documentation exists until after it. Once one does:
+#
+#     gh workflow run docs.yml -f version=X.Y.Z -f fuel=A.B.C
+#
+# This checks out the tag X.Y.Z, compiles its documentation with that Fuel against the code as
+# it was released, and adds `soundness-docs-X.Y.Z.jar` to the release, with its descriptor on
+# the `ivy` branch (etc/release-docs.sh, taken from the commit this workflow runs at, so that
+# it can be put right without a new release). Nothing else about the release changes.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The release to add documentation to (X.Y.Z)
+        required: true
+        type: string
+      fuel:
+        description: The Fuel to compile it with (default, the one etc/tools pins on this branch)
+        required: false
+        type: string
+      docs-ref:
+        description: >-
+          A commit to take the documentation itself from (.jiku, doc, .pyrocosm/fuel,
+          etc/fixtures), for text corrected or translated since the tag (default, the tag)
+        required: false
+        type: string
+      replace:
+        description: Replace documentation the release already has
+        type: boolean
+        default: false
+      dry-run:
+        description: Compile and check everything, and upload nothing
+        type: boolean
+        default: false
+
+# One at a time for a release: two runs would upload the same asset.
+concurrency:
+  group: docs-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    # An asset of the release, and a file on the `ivy` branch.
+    permissions:
+      contents: write
+    steps:
+      # The release's code, at its tag, with the history its build reads.
+      - uses: actions/checkout@v5
+        with:
+          ref: refs/tags/${{ inputs.version }}
+          fetch-depth: 0
+
+      # The script, and the Fuel pinned beside it, from the commit this workflow runs at.
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: .docs-workflow
+          sparse-checkout: |
+            etc/release-docs.sh
+            etc/tools
+          sparse-checkout-cone-mode: false
+
+      - name: Take the documentation from another commit
+        if: inputs.docs-ref != ''
+        run: |
+          git fetch --quiet origin "${{ inputs.docs-ref }}"
+          git checkout FETCH_HEAD -- .jiku doc .pyrocosm/fuel etc/fixtures
+
+      - name: Choose the Fuel
+        id: pins
+        run: |
+          fuel="${{ inputs.fuel }}"
+          [ -n "$fuel" ] || fuel=$(awk -F'\t' '$1 == "propensive/fuel" { print $2 }' .docs-workflow/etc/tools)
+          [ -n "$fuel" ] || { echo "no Fuel was named, and etc/tools pins none" >&2; exit 1; }
+          echo "fuel=$fuel" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Cache coursier
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/coursier
+          key: coursier-${{ hashFiles('build.mill') }}
+          restore-keys: coursier-
+
+      # A fence may commit in a scratch repository, and Fuel's daemon keeps HOME alone of the
+      # environment: the identity must be in the configuration file.
+      - name: Give Git an identity
+        run: |
+          git config --global user.name >/dev/null || git config --global user.name 'github-actions[bot]'
+          git config --global user.email >/dev/null || git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
+      # The tools the tag pins (Jiku among them, which Fuel reads the store with), and then the
+      # Fuel asked for in place of the one the tag pins.
+      - name: Install the tools
+        run: |
+          ./etc/shared tools.sh
+          curl -fsSL "https://github.com/propensive/fuel/releases/download/${{ steps.pins.outputs.fuel }}/install.sh" | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Compile the documentation and add it to the release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RELEASE_DOCS_REPLACE: ${{ inputs.replace && '1' || '0' }}
+          RELEASE_DRY_RUN: ${{ inputs.dry-run && '1' || '0' }}
+        run: bash .docs-workflow/etc/release-docs.sh "${{ inputs.version }}"
+
+      # Fuel's daemon logs to its state directory, and a process killed for want of memory says
+      # nothing itself.
+      - name: Report what the machine saw
+        if: failure()
+        run: |
+          free -m || true
+          sudo dmesg -T 2>/dev/null | grep -iE 'out of memory|oom-kill|killed process' | tail -20 || true
+          for log in ~/.local/state/*/daemon.log; do
+            [ -f "$log" ] || continue
+            echo "::group::$log"
+            tail -200 "$log"
+            echo "::endgroup::"
+          done

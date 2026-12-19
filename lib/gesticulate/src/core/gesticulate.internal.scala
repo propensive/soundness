@@ -42,6 +42,7 @@ import proscenium.dysasymptotics.linearSize
 import fulminate.*
 import gigantism.*
 import gossamer.*
+import murmuration.to
 import prepositional.*
 import rudiments.*
 import vacuous.*
@@ -57,12 +58,16 @@ object internal:
   // sibling class. Keep this self-contained: only depend on classes from
   // other modules (anticipation/gossamer/fulminate/vacuous), never on
   // gesticulate's own types.
-  // The registered media types, from the string table compiled from the IANA registry at build
-  // time (`MediaTypeData`).
+  // The registered media types: the IANA registry, a resource of this component, which is on
+  // the classpath of whatever is being compiled when the `media"…"` macro checks a literal.
+  // Each line names a type before its first tab. It is read once for a compilation, and
+  // never at run time; where it is not to be had, nothing is known to be unregistered.
   private lazy val systemMediaTypes: Set[Text] =
-    scala.Range(0, MediaTypeData.registered.length)
-    . map(MediaTypeData.registered.readUnchecked(_).tt)
-    . to(Set)
+    Optional(runtimeClass(this).getResourceAsStream("/gesticulate/media.types")).lay(Set()): stream =>
+      val registry: Text =
+        try String(stream.readAllBytes(), "UTF-8").tt finally stream.close()
+
+      registry.cut(t"\n").map(_.cut(t"\t").head.trim.lower).filter(_ != t"").to[Set]
 
   private val validGroups: Set[Text] =
     Set

@@ -65,4 +65,5 @@ tests/JSONTestSuite
 # etc/release and etc/downstream configure the release rather than the build or the tests.
 etc/github-ref
 etc/release
+etc/release-docs.sh
 etc/downstream

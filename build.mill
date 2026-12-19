@@ -54,7 +54,7 @@ object settings:
   // below like the tools, and resolved from its GitHub release by crux, which also forces every
   // `org.scala-lang` artifact to it: the flare plugin names the release it was built with, and
   // the fork stays TASTy-compatible across its patch releases.
-  val scalaVersion = "3.11.0-e03f5153e37b9268-pro-1.8.0"
+  val scalaVersion = "3.11.0-993525155de81015-pro-1.8.1"
 
   // Under `-Zbare-equality`, `==`, `!=`, `hashCode` and `##` are members of no type: a
   // comparison is the extension method `==` which Proscenium gives, and is made by the
@@ -577,6 +577,7 @@ trait PlatformCross extends BaseScalaModule:
   def scalaNative: Boolean = scalaJs
   def jsModuleDeps: Seq[ScalaJSModule & PublishModule]
   def nativeModuleDeps: Seq[ScalaModule & PublishModule]
+  def requirements: T[Seq[PathRef]]
   // The sources of the cross-modules: the JVM module's sources by default, overridable for
   // components with platform-specific implementations (e.g. `pneumatic.flate`).
   def jsSources: T[Seq[PathRef]] = sources
@@ -595,9 +596,11 @@ trait PlatformCross extends BaseScalaModule:
     def generatedSources = jvm.generatedSources
     def resources = jvm.resources
     def compileResources = jvm.compileResources
+    override def compileClasspath = Task(super.compileClasspath() ++ jvm.requirements())
     def mvnDeps = jvm.mvnDeps
     def compileMvnDeps = jvm.compileMvnDeps
     override def moduleDeps = jvm.jsModuleDeps
+    override def compileModuleDeps = jsDeps(jvm.compileModuleDeps)
     // Published as `<jvm-artifact>_sjs1_3`: it does NOT extend `BaseScalaModule`, so it keeps mill's
     // Scala.js platform suffix instead of inheriting `artifactSuffix = ""`. Coordinate base, release
     // version and POM are shared with the JVM module; the docJar is the same empty jar it uses.
@@ -615,11 +618,13 @@ trait PlatformCross extends BaseScalaModule:
     def generatedSources = jvm.generatedSources
     def resources = jvm.resources
     def compileResources = jvm.compileResources
+    override def compileClasspath = Task(super.compileClasspath() ++ jvm.requirements())
     def mvnDeps = jvm.mvnDeps
     // The Native stdlib/`javalib` are compiled against directly (they carry the `.nir` the linker
     // consumes); the fork's JVM stdlib remains present for the compiler itself via `Fork`.
     def compileMvnDeps = Task { jvm.compileMvnDeps() ++ nativeToolchain.runtimeDeps }
     override def moduleDeps = jvm.nativeModuleDeps
+    override def compileModuleDeps = nativeDeps(jvm.compileModuleDeps)
     // Published as `<jvm-artifact>_native0.5_3`. It is a plain `ScalaModule` (the NIR comes from the
     // nscplugin, not a `ScalaNativeModule`), so mill would otherwise give it a JVM-style `_3` and it
     // would masquerade as the JVM coordinate — force the Scala Native platform suffix. Coordinate
@@ -636,6 +641,8 @@ extends BaseScalaModule, SonatypeCentralPublishModule, PlatformCross:
   def moduleId: String = moduleDir.last
   def resources = Task.Sources(moduleDir / ".." / ".." / "res" / moduleId)
   def compileResources = Task.Sources(moduleDir / ".." / ".." / "res" / moduleId)
+  def requirements = Task.Sources(moduleDir / ".." / ".." / "req" / moduleId)
+  override def compileClasspath = Task(super.compileClasspath() ++ requirements())
   def sources = Task.Sources(moduleDir)
   override def moduleDeps = dependencies
   def jsModuleDeps = jsDeps(moduleDeps)
@@ -650,11 +657,20 @@ extends BaseScalaModule, SonatypeCentralPublishModule, PlatformCross:
 
   override def patternOptions: T[Seq[String]] = Task(Nil)
 
+// A module's resources are of two kinds, which lie in two directories beside its sources. Those
+// in `res/<module>` are its inclusions: they are on the classpath it is compiled with, and that
+// it runs with, and they are in its JAR. Those in `req/<module>` are its requirements: they are
+// on the classpath it is compiled with and nowhere else, for a macro to read as the module is
+// compiled (`cp"…".embed`), so that what is compiled has their content and not
+// the files. They are added to `compileClasspath` and are not `compileResources`, which mill
+// puts in a module's JAR and on the classpath it runs with.
 trait Component(dependencies: PublishModule*)
 extends BaseScalaModule, SonatypeCentralPublishModule, PlatformCross:
   def moduleId: String = moduleDir.last
   def resources = Task.Sources(moduleDir / ".." / ".." / "res" / moduleId)
   def compileResources = Task.Sources(moduleDir / ".." / ".." / "res" / moduleId)
+  def requirements = Task.Sources(moduleDir / ".." / ".." / "req" / moduleId)
+  override def compileClasspath = Task(super.compileClasspath() ++ requirements())
   def sources = Task.Sources(moduleDir)
   override def moduleDeps = beneficence.core +: proscenium.core +: dependencies
   def jsModuleDeps = jsDeps(moduleDeps)
@@ -688,23 +704,6 @@ extends BaseScalaModule, SonatypeCentralPublishModule, PlatformCross:
 // cannot compile on. The published artifact name stays stable across streams this way too.
 def shimSources(moduleDir: os.Path): os.Path =
   moduleDir / os.up / s"scala-${settings.scalaStream}"
-
-// Renders `values` as a Scala source declaration of an immutable string array, one literal per
-// line, escaping every character outside printable ASCII as a `\uXXXX` sequence so the output is
-// byte-for-byte reproducible whatever the platform encoding. Used by the components that compile
-// a data file (a JSON or TSV table under `lib/<library>/data`) into a string table at build time,
-// rather than parsing the file from the classpath at run time — which needed a JSON parser or a
-// classloader at the point of use, and kept those components off Scala Native.
-def stringTable(name: String, values: Seq[String]): String =
-  def escape(string: String): String =
-    val builder = new StringBuilder("\"")
-    string.foreach: char =>
-      if char == '"' then builder.append("\\\"")
-      else if char == '\\' then builder.append("\\\\")
-      else if char >= ' ' && char <= '~' then builder.append(char)
-      else builder.append(f"\\u${char.toInt}%04x")
-    builder.append('"').toString
-  values.map(escape).mkString(s"  val $name = proscenium.Array(\n    ", ",\n    ", ")\n")
 
 // A JVM module which compiles quotes to JavaScript with `querencia.Javascript.script`. The macro
 // compiles each quote again with Scala.js, as the module is compiled, so it needs the classpath
@@ -758,6 +757,8 @@ trait Internal(dependencies: JavaModule*) extends BaseScalaModule:
   def moduleId: String = moduleDir.last
   def resources = Task.Sources(moduleDir / ".." / ".." / "res" / moduleId)
   def compileResources = Task.Sources(moduleDir / ".." / ".." / "res" / moduleId)
+  def requirements = Task.Sources(moduleDir / ".." / ".." / "req" / moduleId)
+  override def compileClasspath = Task(super.compileClasspath() ++ requirements())
   def sources = Task.Sources(moduleDir)
   override def moduleDeps: Seq[JavaModule] = beneficence.core +: proscenium.core +: dependencies
 
@@ -771,6 +772,8 @@ trait Tests(dependencies: JavaModule*) extends BaseScalaModule:
   def moduleId: String = moduleDir.last
   def resources = Task.Sources(moduleDir / ".." / ".." / "res" / moduleId)
   def compileResources = Task.Sources(moduleDir / ".." / ".." / "res" / moduleId)
+  def requirements = Task.Sources(moduleDir / ".." / ".." / "req" / moduleId)
+  override def compileClasspath = Task(super.compileClasspath() ++ requirements())
   // `larceny.plugin` supplies the `demilitarize`/`Subcompiler` symbols that test sources import
   // (`import larceny.*`); it is also applied as an `-Xplugin` below. This used to reach the test
   // classpath transitively via `chiaroscuro`, but chiaroscuro no longer depends on it (so it can
@@ -796,6 +799,8 @@ trait Benchmarks(dependencies: PublishModule*) extends BaseScalaModule:
   def moduleId: String = moduleDir.last
   def resources = Task.Sources(moduleDir / ".." / ".." / "res" / moduleId)
   def compileResources = Task.Sources(moduleDir / ".." / ".." / "res" / moduleId)
+  def requirements = Task.Sources(moduleDir / ".." / ".." / "req" / moduleId)
+  override def compileClasspath = Task(super.compileClasspath() ++ requirements())
   // `probably.events` rides along for the same reason it does in `Tests`: a host process (fume)
   // streams a benchmark run's `TestEvent`s out of the suite's classloader world via
   // `probably.Streamer`, which therefore has to be ON the benchmark assembly's classpath.
@@ -1675,7 +1680,8 @@ object caduceus extends Library:
   object test extends Tests(core)
 
 object caesura extends Library:
-  object core extends Component(turbulence.core, escritoire.core, panopticon.core):
+  object core extends Component(turbulence.core, escritoire.core, panopticon.core,
+      hellenism.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   // The media types `Sheet` construes
@@ -1739,32 +1745,11 @@ object cataclysm extends Library:
       quantitative.units, iridescence.core, gesticulate.core, rudiments.core,
       contextual.core, nomenclature.core,
       anticipation.color, anticipation.focus, parasite.core):
-    // The MDN `css/properties.json`, `syntaxes.json` and `at-rules.json` datasets (CC0), compiled
-    // into string tables: only each entry's `syntax` is used, by the `css"…"` macro and at run
-    // time alike. A descriptor of an at-rule is named `rule/descriptor`, as `font-face/src`.
-    def cssData = Task.Sources(moduleDir / os.up / os.up / "data")
-    def generatedSources = Task:
-      val data = cssData().head.path
-      def table(file: String): Seq[(String, String)] =
-        ujson.read(os.read(data / file)).obj.toSeq.map { (name, entry) => (name, entry("syntax").str) }
-      val properties = table("properties.json")
-      val syntaxes = table("syntaxes.json")
-      val descriptors: Seq[(String, String)] =
-        ujson.read(os.read(data / "at-rules.json")).obj.toSeq.flatMap { (rule, entry) =>
-          entry.obj.get("descriptors").toSeq.flatMap(_.obj.toSeq).map { (name, descriptor) =>
-            (s"${rule.stripPrefix("@")}/$name", descriptor("syntax").str)
-          }
-        }
-      val source =
-        "package cataclysm\n\nprivate[cataclysm] object CssData:\n"
-        + stringTable("propertyNames", properties.map(_._1))
-        + stringTable("propertySyntaxes", properties.map(_._2))
-        + stringTable("syntaxNames", syntaxes.map(_._1))
-        + stringTable("syntaxSyntaxes", syntaxes.map(_._2))
-        + stringTable("descriptorNames", descriptors.map(_._1))
-        + stringTable("descriptorSyntaxes", descriptors.map(_._2))
-      os.write.over(Task.dest / "cataclysm" / "cataclysm.CssData.scala", source, createFolders = true)
-      Seq(PathRef(Task.dest))
+    // The MDN `css/properties.json`, `syntaxes.json` and `at-rules.json` datasets (CC0) are
+    // requirements (`req/core/cataclysm`), read as the component is compiled by `embed`,
+    // which is all it asks of Jacinta: only each entry's `syntax` is kept, as a value, for the
+    // `css"…"` macro and at run time alike.
+    override def compileModuleDeps = Seq(jacinta.core)
     override def scalacOptions = Task:
       super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium")
   // The `@font-face`/`@import` rules and the `Web` typesetting medium: the font half of CSS,
@@ -2385,18 +2370,8 @@ object geodesy extends Library:
 object gesticulate extends Library:
   object core extends Component(gossamer.core, contextual.core, anticipation.path,
       turbulence.core, zephyrine.core):
-    // The IANA media-type registry, compiled into a string table for the `media"…"` macro's
-    // "did you mean" check.
-    def mediaTypeData = Task.Sources(moduleDir / os.up / os.up / "data")
-    def generatedSources = Task:
-      val registered =
-        os.read.lines(mediaTypeData().head.path / "media.types").map(_.split("\t")(0).trim.toLowerCase)
-        . filter(_.nonEmpty)
-      val source =
-        "package gesticulate\n\nprivate[gesticulate] object MediaTypeData:\n"
-        + stringTable("registered", registered)
-      os.write.over(Task.dest / "gesticulate" / "gesticulate.MediaTypeData.scala", source, createFolders = true)
-      Seq(PathRef(Task.dest))
+    // The IANA media-type registry is a resource (`res/core/gesticulate/media.types`), which
+    // the `media"…"` macro reads from the classpath for its "did you mean" check.
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object test extends Tests(core)
@@ -2581,23 +2556,9 @@ object hellenism extends Library:
 object honeycomb extends Library:
   object core extends Component(panopticon.core, gesticulate.core, typonym.core, adversaria.core,
       anticipation.url, nomenclature.core, gossamer.lexicon, anticipation.focus, digression.core, parasite.core):
-    // The HTML 4 and WHATWG named character references, compiled into string tables.
-    def entityData = Task.Sources(moduleDir / os.up / os.up / "data")
-    def generatedSources = Task:
-      val data = entityData().head.path
-      def table(file: String): Seq[(String, String)] =
-        os.read.lines(data / file).filter(_.nonEmpty).map(_.split("\t", 2)).collect:
-          case Array(name, value) => (name, value)
-      val html4 = table("entities-html4.tsv")
-      val extra = table("entities-extra.tsv")
-      val source =
-        "package honeycomb\n\nprivate[honeycomb] object EntityData:\n"
-        + stringTable("html4Names", html4.map(_._1))
-        + stringTable("html4Values", html4.map(_._2))
-        + stringTable("extraNames", extra.map(_._1))
-        + stringTable("extraValues", extra.map(_._2))
-      os.write.over(Task.dest / "honeycomb" / "honeycomb.EntityData.scala", source, createFolders = true)
-      Seq(PathRef(Task.dest))
+    // The HTML 4 and WHATWG named character references are requirements (`req/core/honeycomb`),
+    // read as the component is compiled by `embed`, which is all it asks of Caesura.
+    override def compileModuleDeps = Seq(caesura.core)
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   // The tests write `url"…"` attributes, which `core` itself no longer needs `urticose` for.
@@ -2689,7 +2650,7 @@ object iridescence extends Library:
 object jacinta extends Library:
   object core extends Component(zephyrine.core, turbulence.core, serpentine.core, adversaria.core,
       hypotenuse.core, phalanx.core, polyvinyl.core, parasite.core, panopticon.core,
-      anticipation.url, anticipation.time, anticipation.net, anticipation.uuid):
+      anticipation.url, anticipation.time, anticipation.net, anticipation.uuid, hellenism.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object time extends Component(core, aviation.core):
@@ -3209,21 +3170,11 @@ object probably extends Library:
       mvn"org.scala-lang:scala3-compiler_3:${scalaVersion()}",
       mvn"org.scala-lang:scala3-staging_3:${scalaVersion()}"
     )
-    // The staged compilation of a diagnosis expands inline methods written for this build's
-    // compiler options — the fork's opt-in behaviours and the language features — so it must
-    // run with them: without `-Zdiagnostic-givens`, for one, a derivation which resolves here
-    // does not resolve there. They are compiled in, so the engine and the libraries cannot
-    // disagree; warnings, and options which name a path, are left out.
-    def generatedSources = Task:
-      val options = settings.scalaOptions.filter: option =>
-        option.startsWith("-Z") || option.startsWith("-language:") ||
-          Set("-experimental", "-preview", "-Yno-flexible-types", "-Yexplicit-nulls")(option)
-      val literals = options.map("\"" + _ + "\"").mkString("scala.List(\n    ", ",\n    ", ")\n")
-      val source =
-        "package probably\n\nprivate[probably] object DissectorOptions:\n" +
-          "  val options: scala.List[String] =\n    " + literals
-      os.write.over(Task.dest / "probably" / "probably.DissectorOptions.scala", source, createFolders = true)
-      Seq(PathRef(Task.dest))
+    // The staged compilation of a diagnosis expands inline methods written for the compiler
+    // options of the suite which failed — the fork's opt-in behaviours and the language
+    // features — so it must run with them: without `-Zdiagnostic-givens`, for one, a derivation
+    // which resolves there does not resolve here. Each assertion records them as it is
+    // compiled (`probably.internal.compilationOptions`), so nothing is said of them here.
 
   // What recompiles classes from their TASTy with coverage probes (`probably.Instrumenter`),
   // for a host which runs tests. It depends on the compiler and on nothing else, `coverage`
@@ -3477,7 +3428,7 @@ object stratiform extends Library:
       contingency.core,
       anticipation.codec, distillate.core, wisteria.core, prepositional.core, contextual.core,
       gigantism.core, fulminate.core, adversaria.core, aperture.core, praxinoscope.core,
-      base256, gastronomy.core, ulysses.core, polyvinyl.core):
+      base256, gastronomy.core, ulysses.core, polyvinyl.core, hellenism.core):
     // What the schema resolver remembers of a document is keyed weakly by it: a `WeakHashMap`
     // on the JVM and Scala Native, and JavaScript's `WeakMap` on Scala.js, which has no
     // `java.util.WeakHashMap` (#2848; `jslink.fastLinkJS` holds it).
@@ -3980,7 +3931,7 @@ object querencia extends Library:
 object xylophone extends Library:
   object core extends Component(zephyrine.core, adversaria.core, typonym.core, wisteria.core,
       contextual.core, panopticon.core, turbulence.core, gossamer.lexicon, anticipation.focus,
-      parasite.core, polyvinyl.core, anticipation.time, anticipation.url):
+      parasite.core, polyvinyl.core, anticipation.time, anticipation.url, hellenism.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   // The HTTP-facing contextual values: the media types `Xml` construes, and its `Postable`
@@ -4018,7 +3969,7 @@ object yossarian extends Library:
   object test extends Tests(core)
 
 object ypsiloid extends Library:
-  object core extends Component(distillate.core, turbulence.core, gossamer.core, contingency.core, vacuous.core, wisteria.core, zephyrine.core, panopticon.core, serpentine.core, gigantism.core, contextual.core, hypotenuse.core, adversaria.core):
+  object core extends Component(distillate.core, turbulence.core, gossamer.core, contingency.core, vacuous.core, wisteria.core, zephyrine.core, panopticon.core, serpentine.core, gigantism.core, contextual.core, hypotenuse.core, adversaria.core, hellenism.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
 
@@ -4351,7 +4302,9 @@ object release extends Module:
   // Compiles the documentation with the `fuel` command (FUEL names another), which `make tools`
   // installs at the version pinned in etc/tools. Fuel keeps its output in `out/fuel`, outside
   // this task's own directory, and compiles again only what has changed since it last ran. A
-  // fence which does not do as its preamble says fails the task, and so a release.
+  // fence which does not do as its preamble says fails the task. It is not a part of the
+  // release (etc/release): the `Documentation` workflow runs it at a release's tag, once a Fuel
+  // built with this compiler exists, and adds the jar to the published release.
   //
   // With SOUNDNESS_SKIP_DOCS set, nothing is compiled and there is no documentation to stage:
   // that is for a snapshot of the code alone (`make snapshot`), made while a document is at
@@ -4688,38 +4641,14 @@ object nativelink extends Module:
         :+ s"-Xplugin:${larceny.plugin.assembly().path}"
         :+ s"-Xplugin:${beneficence.plugin.assembly().path}"
         :+ s"-Xplugin:${nativeToolchain.nscplugin().path}"
-    def sources = Task.Sources(mill.api.BuildCtx.workspaceRoot / "lib" / crossValue / "src" / "test")
+    def sources = Task.Sources(
+      mill.api.BuildCtx.workspaceRoot / "lib" / crossValue / "src" / "test",
+      mill.api.BuildCtx.workspaceRoot / "tests" / "native" / "main",
+      mill.api.BuildCtx.workspaceRoot / "tests" / "native" / crossValue)
     def compileMvnDeps = nativeToolchain.runtimeDeps
 
-    // A `Suite` has no `main`: fume drives suites through `Suite#invoke` and renders their
-    // event stream, but fume runs JVM classpaths only, so the native binary needs an entry
-    // point of its own. This one invokes the suite with the command-line selection terms,
-    // discards the events, and exits with the suite's status (0 passed, 1 failures, 2 threw)
-    // — which is all `testSuites` checks.
-    def generatedSources = Task:
-      val source = Task.dest / "nativemain" / "NativeMain.scala"
-      os.write.over(
-        source,
-        s"""package nativemain
-           |
-           |import anticipation.*
-           |
-           |object NativeMain:
-           |  def main(arguments: scala.Array[String]): Unit =
-           |    val builder = java.lang.StringBuilder()
-           |    var index = 0
-           |    while index < arguments.length do
-           |      if index > 0 then builder.append('\\n')
-           |      builder.append(arguments(index))
-           |      index += 1
-           |    val terms: String = new String(builder)
-           |    val status: Int = ${crossValue}.Tests.invoke(terms.tt, { (event: probably.TestEvent) => () })
-           |    java.lang.System.exit(status)
-           |""".stripMargin,
-        createFolders = true)
-
-      Seq(PathRef(Task.dest))
-
+    // A `Suite` has no `main`, so the native binary has an entry point of its own: the same
+    // source for every suite (`tests/native/main`), beside one line which names the suite.
     override def mainClass = Some("nativemain.NativeMain")
     override def moduleDeps = nativeDeps(testModule.moduleDeps)
 

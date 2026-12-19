@@ -34,5 +34,5 @@ package soundness
 
 export
   contextual
-  . { Embeddable, Extrapolable, Extrapolation, Insertion, Interpolable, Interpolation,
+  . { Extrapolable, Extrapolation, Insertable, Insertion, Interpolable, Interpolation,
       interpolation, Substitution }

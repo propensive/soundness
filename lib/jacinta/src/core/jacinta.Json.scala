@@ -673,6 +673,10 @@ trait Json1 extends Json2:
     Codecs.strictFailure[value]("jacinta")
 
 object Json extends Json1, Dynamic:
+  // A JSON document which is a resource on the classpath of the compilation is embedded as
+  // the code which constructs the value it describes (see `embedding`).
+  given embeddable: Json is hellenism.Embeddable = jacinta.embedding.embeddable
+
   object NumberMode:
     given default: NumberMode = Full
 

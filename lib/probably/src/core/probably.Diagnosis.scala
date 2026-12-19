@@ -80,8 +80,10 @@ object Diagnosis:
 
   // Where a predicate is written: the binary name of the top-level class enclosing it, and
   // the offsets of its first and last characters in that class's source file, which are the
-  // offsets its tree has in the class's TASTy. `source` is the predicate as written.
-  case class Site(owner: Text, start: Int, end: Int, source: Text):
+  // offsets its tree has in the class's TASTy. `source` is the predicate as written, and
+  // `options` are the compiler options it was compiled with which decide what code is
+  // generated, which whoever compiles it again must give too.
+  case class Site(owner: Text, start: Int, end: Int, source: Text, options: List[Text] = Nil):
     def known: Boolean = start >= 0 && end > start && owner != t""
 
 object Diagnostician:

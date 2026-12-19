@@ -67,7 +67,9 @@ JAR of data, and no classes, which holds every document of the `doc` directory a
 [Fuel](https://github.com/propensive/fuel) compiled it, with its code already
 checked and run. A site which shows the documentation reads it from there. It is
 among the release's assets on GitHub, with the component JARs, and is not on
-Maven Central.
+Maven Central. It is added some time after the release is published, since the
+Fuel which compiles it is itself built upon that release: a new release may be
+without it for a while.
 
 Version numbers are synchronized across all bundles, and the latest release
 version is shown at the top of this page. Binary compatibility is not guaranteed

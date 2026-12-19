@@ -272,8 +272,34 @@ everything `jiku todo <language>` lists in each language (`jiku todo <language> 
 then `jiku checkin`), confirms the passages an English edit left right (`jiku confirm
 <path>`), regenerates `en/GB` and converts `pt/PT` (see "The two dialects"), and is merged
 once `make translations` passes and `jiku grid` shows nothing left. It touches only
-`.jiku/`, so it needs no new build. A release tagged without it fails in `release.docs`,
-where fuel refuses a translation which is behind its English.
+`.jiku/`, so it needs no new build. A release tagged without it is published all the same,
+since its documentation is compiled afterwards (below); that compile then fails in
+`release.docs`, where fuel refuses a translation which is behind its English, until it is run
+with a `docs-ref` which has the translations.
+
+**The documentation is added to a release after it is published.** `soundness-docs`, the jar of
+what `fuel compile` writes, is not one of the release's parts: Fuel must be built with the
+compiler this build uses (`etc/check-fuel-compiler.py`), and Fuel is built upon Soundness,
+through Pyrocosm, so a release which changes the compiler has no Fuel that could compile its
+documentation until that release exists. Once such a Fuel is released, run the `Documentation`
+workflow:
+
+```sh
+gh workflow run docs.yml -f version=X.Y.Z -f fuel=A.B.C
+```
+
+It checks out the tag, compiles the documentation with that Fuel against the code as it was
+released (`test.assembly`, then `release.docs`), uploads `soundness-docs-X.Y.Z.jar` to the
+release, checks the digest GitHub records for it, and adds its descriptor to the version's
+directory on the `ivy` branch (`etc/release-docs.sh`, which the workflow takes from the commit
+it runs at, so a fault in the script is put right on `main`). Without `fuel` it uses the Fuel
+which `etc/tools` pins on the branch the workflow runs from. It refuses a release which has
+documentation already, unless `replace` is set; `dry-run` compiles and uploads nothing; and
+`docs-ref` takes the documentation itself (`.jiku`, `doc`, `.pyrocosm/fuel`, `etc/fixtures`)
+from another commit, for a fence corrected or a translation finished since the tag. This is the
+one upload to a release which is not the release pipeline's. Where the pinned Fuel does suit
+the compiler, `make fuelcheck` before tagging still finds a fault in a document before the
+release rather than after it.
 
 After the release is published, run `jiku sync` and commit the change to `.jiku/`: it
 adds the tag as a value of the `release` axis, makes everything checked in at `main` that

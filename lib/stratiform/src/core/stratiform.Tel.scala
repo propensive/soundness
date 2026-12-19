@@ -70,6 +70,10 @@ import murmuration.to
 // without case analysis.
 
 object Tel extends Tel2, TelMutation, TelRevision:
+  // A TEL document which is a resource on the classpath of the compilation is embedded as
+  // the code which constructs the value it describes (see `embedding`).
+  given embeddable: Tel is hellenism.Embeddable = stratiform.embedding.embeddable
+
   object Reader:
     // Sentinels of `keywordWord()`; impossible as packed keywords, whose bytes
     // are all printable ASCII.

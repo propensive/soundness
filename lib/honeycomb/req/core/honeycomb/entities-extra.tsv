@@ -388,8 +388,8 @@ Product;	∏
 Proportion;	∷
 Proportional;	∝
 Pscr;	𝒫
-QUOT	"
-QUOT;	"
+QUOT	""""
+QUOT;	""""
 Qfr;	𝔔
 Qopf;	ℚ
 Qscr;	𝒬
@@ -1558,7 +1558,7 @@ quaternions;	ℍ
 quatint;	⨖
 quest;	?
 questeq;	≟
-quot	"
+quot	""""
 rAarr;	⇛
 rAtail;	⤜
 rBarr;	⤏
