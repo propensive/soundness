@@ -42,25 +42,45 @@ given decimalizer: Decimalizer = Decimalizer(1)
 
 case class Staging(title: Text, acts: Int, tragic: Boolean, performed: Double)
 
+// A format with a quote which no cell has, so that a cell may begin with `"`.
+object Unquoted:
+  inline given format: Dsv.Format = Dsv.Format(false, '\t', '\u0000', '\u0000')
+
 object Tests extends Suite("dsv", m"Caesura tests"):
   def run(): Unit =
     suite(m"Embedded sheets"):
       // The sheet is a resource of the tests' compilation alone (`req/test`).
       test(m"a row is a case class of its cells, in order"):
-        Dsv.embed[List[Staging]]("/caesura/plays.tsv", '\t', '\u0000').map(_.title)
+        import Unquoted.format
+        Dsv.embed[List[Staging]](cp"/caesura/plays.tsv").map(_.title)
 
       . assert(_ == List(t"Hamlet", t"Twelfth Night", t"\"Quoted\""))
 
       test(m"a cell is a number or a boolean where its field is"):
-        Dsv.embed[List[Staging]]("/caesura/plays.tsv", '\t', '\u0000').map: staging =>
+        import Unquoted.format
+
+        Dsv.embed[List[Staging]](cp"/caesura/plays.tsv").map: staging =>
           (staging.acts, staging.tragic, staging.performed)
 
       . assert(_ == List((5, true, 1601.5), (5, false, 1602.0), (1, false, 0.5)))
 
       test(m"a row is a tuple of its cells"):
-        Dsv.embed[List[(Text, Int)]]("/caesura/plays.tsv", '\t', '\u0000').map(_(1))
+        import Unquoted.format
+        Dsv.embed[List[(Text, Int)]](cp"/caesura/plays.tsv").map(_(1))
 
       . assert(_ == List(5, 5, 1))
+
+      test(m"a sheet is read in a format which is imported"):
+        import dsvFormats.tsvFormat
+        Dsv.embed[List[Staging]](cp"/caesura/plays.tsv").map(_.title)
+
+      . assert(_ == List(t"Hamlet", t"Twelfth Night", t"Quoted"))
+
+      test(m"the heading of a format which has one is not a row"):
+        import dsvFormats.tsvWithHeaderFormat
+        Dsv.embed[List[Staging]](cp"/caesura/plays.tsv").map(_.title)
+
+      . assert(_ == List(t"Twelfth Night", t"Quoted"))
 
       test(m"the sheet is not on the classpath the tests run with"):
         Optional(runtimeClass(this).getResourceAsStream("/caesura/plays.tsv")).absent

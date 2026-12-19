@@ -33,6 +33,7 @@
 package cataclysm
 
 import anticipation.*
+import hellenism.cp
 import jacinta.Json
 
 // What Cataclysm knows of CSS, from MDN's datasets (CC0): every property, every composite
@@ -48,10 +49,10 @@ private[cataclysm] object CssData:
   case class Rule(descriptors: List[(Text, Entry)])
 
   lazy val properties: List[(Text, Entry)] =
-    Json.embed[List[(Text, Entry)]]("/cataclysm/properties.json")
+    Json.embed[List[(Text, Entry)]](cp"/cataclysm/properties.json")
 
   lazy val syntaxes: List[(Text, Entry)] =
-    Json.embed[List[(Text, Entry)]]("/cataclysm/syntaxes.json")
+    Json.embed[List[(Text, Entry)]](cp"/cataclysm/syntaxes.json")
 
   lazy val rules: List[(Text, Rule)] =
-    Json.embed[List[(Text, Rule)]]("/cataclysm/at-rules.json")
+    Json.embed[List[(Text, Rule)]](cp"/cataclysm/at-rules.json")

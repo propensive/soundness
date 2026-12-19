@@ -60,21 +60,52 @@ object internal extends Hellenism2:
   extension (classRef: ClassRef)
     def classloader: Classloader = new Classloader(classRef.getClassLoader().nn)
 
+  // Whether the classpath of the compilation has a resource: that of the thread which compiles,
+  // where a build tool sets one, or the classpath the macro itself was loaded from, which has
+  // what the module is compiled against and so its requirements, which it does not run with.
+  private def stream(name: String): Optional[java.io.InputStream] =
+    val relativeName = if name.startsWith("/") then name.substring(1).nn else name
+
+    Optional(Thread.currentThread.nn.getContextClassLoader()).let: loader =>
+      Optional(loader.getResourceAsStream(relativeName))
+
+    . or(Optional(classOf[hellenism.internal.type].getResourceAsStream("/"+relativeName)))
+
+  private def present(name: String): Boolean = stream(name).lay(false): stream =>
+    stream.close()
+    true
+
+  // For a macro which is given a resource, `cp"…"`, to read as it is expanded: the path the
+  // resource names, which its type has, so that the term is never evaluated.
+  def locus(resource: Term of Resource)(using Quotes): Text =
+    def recur(tpe: Type): Optional[Text] = tpe.dealias match
+      case Type.Refinement(parent, name, member) =>
+        if name != "Locus".tt then recur(parent) else member match
+          case Type.Constant(path: String) => path.tt
+          case _                           => Unset
+
+      case _ =>
+        Unset
+
+    recur(resource.tpe.widen).or:
+      halt(m"the resource must be written as a classpath reference, cp\"…\"")
+
+  // What that resource holds, on the classpath of the compilation, as the text it encodes.
+  def content(resource: Term of Resource)(using Quotes): Text =
+    val path = locus(resource)
+
+    val input = stream(path.s).or:
+      halt(m"there is no resource $path on the classpath of this compilation")
+
+    try String(input.readAllBytes(), "UTF-8").tt finally input.close()
+
   def classpath(context: Term of StringContext): Macro[Resource] =
     val name: String = context.value.or(halt(m"the path is not a literal")).parts.head
 
     val path = safely(name.tt.as[Path on Classpath]).or:
       halt(m"the path $name is not a valid classpath path")
 
-    val relativeName = if name.startsWith("/") then name.substring(1) else name
-    val contextLoader = Thread.currentThread.nn.getContextClassLoader()
-
-    val stream =
-      if contextLoader != null then contextLoader.getResourceAsStream(relativeName)
-      else classOf[hellenism.internal.type].getResourceAsStream(name)
-
-    Optional(stream).or:
-      halt(m"the path $name is not on the classpath")
+    if !present(name) then halt(m"the path $name is not on the classpath")
 
     // Lift the path components as `String`s and convert to `Text` at runtime (`.tt`), rather than
     // splicing lifted opaque-`Text` trees into the `Path` descent. Under capture checking a spliced

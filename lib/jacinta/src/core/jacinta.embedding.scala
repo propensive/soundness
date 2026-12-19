@@ -41,6 +41,7 @@ import proscenium.dysasymptotics.linearSize
 import fulminate.*
 import gigantism.*
 import gossamer.*
+import hellenism.*
 import hieroglyph.*
 import murmuration.to
 import prepositional.*
@@ -48,7 +49,7 @@ import rudiments.*
 import vacuous.*
 
 // A JSON document which is known as its reader is compiled, as the code which constructs the
-// value it describes: `Json.embed[Map[Text, Property]]("/cataclysm/properties.json")` is the
+// value it describes: `Json.embed[Map[Text, Property]](cp"/cataclysm/properties.json")` is the
 // map itself, written out, in whatever calls it.
 //
 // The document is a resource on the classpath of the compilation, and need be nowhere else:
@@ -66,24 +67,14 @@ import vacuous.*
 //
 // A list of any length is constructed a run of elements at a time (`Term.listed`).
 object embedding:
-  def embedded[result: Lucid](resource: Term of String): Macro[result] =
-    def unwrap(term: Term): Term = term match
-      case Term.Inlined(bindings, term) if bindings.nil => unwrap(term)
-      case term                                         => term
-
-    val path: String = unwrap(resource) match
-      case Term.Literal(path: String) => path
-      case _                          => halt(m"the resource to embed must be named by a literal")
-
-    val stream = Optional(runtimeClass(this).getResourceAsStream(path)).or:
-      halt(m"there is no resource ${path.tt} on the classpath of this compilation")
-
-    val source: Text = try String(stream.readAllBytes(), "UTF-8").tt finally stream.close()
+  def embedded[result: Lucid](resource: Term of Resource): Macro[result] =
+    val path: Text = hellenism.internal.locus(resource)
+    val source: Text = hellenism.internal.content(resource)
 
     abortive:
       import hieroglyph.codepages.utf8Codepage
       val ast: Json.Ast = Json.Ast.parse(source.in[Data], false)
-      made(Type[result].dealias, ast, path.tt).narrow[result]
+      made(Type[result].dealias, ast, path).narrow[result]
 
   private def admits[topic: Lucid](tpe: Type)(using Quotes): Boolean = Type[topic] <:< tpe
 
