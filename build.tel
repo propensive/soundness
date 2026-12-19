@@ -13,7 +13,7 @@ tel 1.0 ąΎûÃAǽiĒƠШęẉλṛЂЖΫQґAưṛῚЪƕӜBΔVẘӟżḢ
 # without a Scala suffix: `org.scala-lang:scala3-compiler_3` is `scala-lang.org/scala3-compiler`.
 # A selector has no qualifier, so `33.4.8-jre` is written `33.4.8`.
 
-command build
+command compile
   build soundness/all
   build soundness/benches
 
