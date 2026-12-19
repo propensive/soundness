@@ -58,7 +58,8 @@ import vacuous.*
 // The type says what is taken from the document, and it is followed, not instantiated: the
 // class of a value which is being compiled does not exist yet. A case class is made from the
 // members of an object which have the names of its fields, and the rest are passed over; a
-// `Map[Text, value]` is every member of an object; a `List[value]` is an array; and a `Text`,
+// `Map[Text, value]` is every member of an object, and a `List[(Text, value)]` is the same in
+// the document's order; a `List[value]` is an array; and a `Text`,
 // a `String`, a `Boolean`, an `Int`, a `Long` and a `Double` are themselves. A field with no
 // member is `Unset` where its type admits that, or an empty list or map, and is otherwise an
 // error, as is a member which is not what its type says.
@@ -131,6 +132,16 @@ object embedding:
     else if tpe =:= Type[Double] then
       if !ast.isNumber then wrong(t"a number") else Term(ast.double)
     else tpe.arguments match
+      // An object is also the list of its members, each with its name, in the document's order.
+      case element :: Nil if listOf(tpe, element) && ast.isObject =>
+        element.dealias.arguments match
+          case key :: member :: Nil if pairOf(element, key, member) =>
+            member.absolve match
+              case '[member] => listed[(Text, member)](pairs[member](ast, place))
+
+          case _ =>
+            wrong(t"an array")
+
       case element :: Nil if listOf(tpe, element) =>
         if !ast.isArray then wrong(t"an array")
         val elements: List[Json.Ast] = ast.array.to[List]
@@ -143,19 +154,27 @@ object embedding:
 
       case key :: member :: Nil if mapOf(tpe, key, member) =>
         if !ast.isObject then wrong(t"an object")
-        val (names, members) = ast.obj
 
         member.absolve match
-          case '[member] =>
-            val pairs: List[Term] = names.to[List].zip(members.to[List]).map: (name, item) =>
-              val label: Term of String = Term(name)
-              val entry: Term of member = made(member, item, t"$place.${name.tt}").narrow[member]
-              '{($label.tt, $entry)}
-
-            '{${listed[(Text, member)](pairs)}.to[Map]}
+          case '[member] => '{${listed[(Text, member)](pairs[member](ast, place))}.to[Map]}
 
       case _ =>
         product(tpe, ast, place)
+
+  // The members of an object, each a pair of its name and its value.
+  private def pairs[member: Lucid](ast: Json.Ast, place: Text)(using Quotes, Tactic[Json.Error])
+  :   List[Term] =
+
+    val (names, members) = ast.obj
+
+    names.to[List].zip(members.to[List]).map: (name, item) =>
+      val label: Term of String = Term(name)
+      val entry: Term of member = made(Type[member], item, t"$place.${name.tt}").narrow[member]
+      '{($label.tt, $entry)}
+
+  private def pairOf(tpe: Type, key: Type, member: Type)(using Quotes): Boolean =
+    key =:= Type[Text] && member.absolve.match
+      case '[member] => tpe =:= Type[(Text, member)]
 
   private def listOf(tpe: Type, element: Type)(using Quotes): Boolean =
     element.absolve match

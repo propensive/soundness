@@ -48,11 +48,9 @@ import cataclysm.Css.Outcome
 // The implementation of `Css.Syntax.Matcher`, kept in a file of its own with its own imports (the
 // keyword tables deliberately use the stdlib `Set`) and mixed into that object.
 trait SyntaxMatching:
-  // The composite syntaxes, from the string tables compiled from the bundled dataset at build
-  // time (`CssData`).
+  // The composite syntaxes, from the bundled dataset (`CssData`).
   private lazy val rawComposites: Dictionary[Text] =
-    val pairs = List.tabulate(CssData.syntaxNames.length): index =>
-      (CssData.syntaxNames.readUnchecked(index).tt, CssData.syntaxSyntaxes.readUnchecked(index).tt)
+    val pairs = CssData.syntaxes.map { (name, entry) => (name, entry.syntax) }
 
     Dictionary(pairs*)
 
