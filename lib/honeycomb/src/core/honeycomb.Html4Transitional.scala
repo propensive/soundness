@@ -518,12 +518,7 @@ class Html4Transitional() extends Dom:
   val elements: Dictionary[Tag] =
     Dictionary(this.membersOfType[Tag].map { tag => tag.label -> tag }*)
 
-  val entities: Dictionary[Text] =
-    val pairs = List.tabulate(EntityData.html4Names.length): index =>
-      ( EntityData.html4Names.readUnchecked(index).tt,
-        EntityData.html4Values.readUnchecked(index).tt )
-
-    Dictionary(pairs*)
+  val entities: Dictionary[Text] = Dictionary(EntityData.html4*)
 
   val attributes: Dictionary[Attribute] =
     val list: List[(Text, Attribute)] =

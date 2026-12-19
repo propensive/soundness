@@ -705,23 +705,6 @@ extends BaseScalaModule, SonatypeCentralPublishModule, PlatformCross:
 def shimSources(moduleDir: os.Path): os.Path =
   moduleDir / os.up / s"scala-${settings.scalaStream}"
 
-// Renders `values` as a Scala source declaration of an immutable string array, one literal per
-// line, escaping every character outside printable ASCII as a `\uXXXX` sequence so the output is
-// byte-for-byte reproducible whatever the platform encoding. Used by the components that compile
-// a data file (a JSON or TSV table under `lib/<library>/data`) into a string table at build time,
-// rather than parsing the file from the classpath at run time — which needed a JSON parser or a
-// classloader at the point of use, and kept those components off Scala Native.
-def stringTable(name: String, values: Seq[String]): String =
-  def escape(string: String): String =
-    val builder = new StringBuilder("\"")
-    string.foreach: char =>
-      if char == '"' then builder.append("\\\"")
-      else if char == '\\' then builder.append("\\\\")
-      else if char >= ' ' && char <= '~' then builder.append(char)
-      else builder.append(f"\\u${char.toInt}%04x")
-    builder.append('"').toString
-  values.map(escape).mkString(s"  val $name = proscenium.Array(\n    ", ",\n    ", ")\n")
-
 // A JVM module which compiles quotes to JavaScript with `querencia.Javascript.script`. The macro
 // compiles each quote again with Scala.js, as the module is compiled, so it needs the classpath
 // the module's dependencies have when *they* are compiled for Scala.js, and the build passes it
@@ -2572,23 +2555,9 @@ object hellenism extends Library:
 object honeycomb extends Library:
   object core extends Component(panopticon.core, gesticulate.core, typonym.core, adversaria.core,
       anticipation.url, nomenclature.core, gossamer.lexicon, anticipation.focus, digression.core, parasite.core):
-    // The HTML 4 and WHATWG named character references, compiled into string tables.
-    def entityData = Task.Sources(moduleDir / os.up / os.up / "data")
-    def generatedSources = Task:
-      val data = entityData().head.path
-      def table(file: String): Seq[(String, String)] =
-        os.read.lines(data / file).filter(_.nonEmpty).map(_.split("\t", 2)).collect:
-          case Array(name, value) => (name, value)
-      val html4 = table("entities-html4.tsv")
-      val extra = table("entities-extra.tsv")
-      val source =
-        "package honeycomb\n\nprivate[honeycomb] object EntityData:\n"
-        + stringTable("html4Names", html4.map(_._1))
-        + stringTable("html4Values", html4.map(_._2))
-        + stringTable("extraNames", extra.map(_._1))
-        + stringTable("extraValues", extra.map(_._2))
-      os.write.over(Task.dest / "honeycomb" / "honeycomb.EntityData.scala", source, createFolders = true)
-      Seq(PathRef(Task.dest))
+    // The HTML 4 and WHATWG named character references are requirements (`req/core/honeycomb`),
+    // read as the component is compiled by `Dsv.embed`, which is all it asks of Caesura.
+    override def compileModuleDeps = Seq(caesura.core)
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   // The tests write `url"…"` attributes, which `core` itself no longer needs `urticose` for.
