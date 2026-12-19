@@ -267,7 +267,7 @@ marked as untranslated, and `jiku todo en/GB` reports no work. Only the lines wh
 dialect changes are stored, and every other line follows the parent: a later edit to the English
 appears in `en/GB` without further work, unless it touches a line the dialect has changed, which
 then becomes a stale passage to check. A *new* line arrives in the parent's form, and nothing
-reports it: bring the dialect along with the change that adds it.
+reports it: bring the dialect up to date with the translations, before a release.
 
 `jiku checkout en/GB main --indirect` shows only the differences, as `-` and `+` pairs, and
 is the quickest way to review them.
@@ -334,9 +334,11 @@ a release: on a branch from the tagged commit, before any branch which changes `
 while a release tag which `HEAD` contains is not a value of the `release` axis.
 
 **The translations.** `jiku tag` says what it leaves to translate, and nothing fails on it: the
-English shows where a line has no translation. The work is small when it is done with the change
-which made it, and that is the rule: a change to `doc/` brings its translations with it, in the
-same pull request.
+English shows where a line has no translation. A change to `doc/` does not bring its
+translations with it. They are made at a release: one pull request, the last before the tag,
+brings every language and both dialects up to date, and `make translations` is its gate. A
+contributor changes the English in `doc/` and nothing more; if they do not have Jiku, whoever
+merges the change runs `jiku tag` for them.
 
 ```
 jiku grid                  # every language at every release
