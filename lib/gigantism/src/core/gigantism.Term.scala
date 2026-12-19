@@ -281,6 +281,38 @@ object Term extends scala.caps.Pure, TermShapes:
     val repeated = Symbols.defn.RepeatedParamType.appliedTo(element.rawType)
     positioned(tpd.Typed(Repeated(element, terms*).tree, typeTree(repeated)))
 
+  // The list some terms are the elements of, however many they are. A method holds 64 KB of
+  // code and no more, which the construction of a few hundred values exceeds, so the list is
+  // made a run of elements at a time, each run in a method of its own, and the runs are joined.
+  def listed[element: Lucid](terms: List[Term], run: Int = 48)(using Quotes)
+  :   Term of List[element] =
+
+    def runs(rest: List[Term], count: Int, current: List[Term], done: List[List[Term]])
+    :   List[List[Term]] =
+
+      rest match
+        case Nil =>
+          current match
+            case Nil => done.reverse
+            case _   => (current.reverse :: done).reverse
+
+        case head :: tail =>
+          if count < run then runs(tail, count + 1, head :: current, done)
+          else runs(tail, 1, List(head), current.reverse :: done)
+
+    def one(terms: List[Term]): Term of List[element] =
+      ' {
+          def elements: List[element] =
+            List[element](${variadic[element](terms.map(_.narrow[element]))}*)
+
+          elements
+        }
+
+    runs(terms, 0, Nil, Nil) match
+      case Nil         => '{List[element]()}
+      case sole :: Nil => one(sole)
+      case several     => '{List[List[element]](${variadic(several.map(one(_)))}*).bind { run => run }}
+
   extension [element](term: Term of (? <: scala.Seq[element]))
     // A term which is a sequence, read as the repeated argument it was written as; its elements
     // are then matched with `Term.Variadic`.

@@ -139,6 +139,16 @@ trait Dsv1 extends Dsv2:
     Codecs.strictFailure[value]("caesura")
 
 object Dsv extends Dsv1:
+  // The sheet which is a resource on the classpath of the compilation, as the code which
+  // constructs the list of its rows, of type `value` (see `embedding`): nothing of the sheet,
+  // and nothing which reads one, is in what is compiled. It is transparent so that it is
+  // expanded before the TASTy of its caller is written, which then has the rows too.
+  transparent inline def embed[value]
+    ( inline resource: String, inline delimiter: Char, inline quote: Char )
+  :   value =
+
+    ${caesura.embedding.embedded[value]('resource, 'delimiter, 'quote)}
+
   // A row is its cells: the headings it was read under are no part of it.
   given discernible: Dsv is Discernible = Discernible.by[Dsv](_.data)
 

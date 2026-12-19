@@ -64,12 +64,8 @@ import vacuous.*
 // member is `Unset` where its type admits that, or an empty list or map, and is otherwise an
 // error, as is a member which is not what its type says.
 //
-// A method holds 64 KB of code and no more, which a table of a few hundred entries exceeds,
-// so a list is constructed a run of elements at a time, each run in a method of its own.
+// A list of any length is constructed a run of elements at a time (`Term.listed`).
 object embedding:
-  // How many elements one method constructs.
-  private val run: Int = 48
-
   def embedded[result: Lucid](resource: Term of String): Macro[result] =
     def unwrap(term: Term): Term = term match
       case Term.Inlined(bindings, term) if bindings.nil => unwrap(term)
@@ -90,26 +86,6 @@ object embedding:
       made(Type[result].dealias, ast, path.tt).narrow[result]
 
   private def admits[topic: Lucid](tpe: Type)(using Quotes): Boolean = Type[topic] <:< tpe
-
-  // The list of some terms, each run of them constructed in a method of its own.
-  private def listed[element: Lucid](terms: List[Term])(using Quotes): Term of List[element] =
-    def runs(terms: List[Term]): List[List[Term]] =
-      if terms.nil then Nil else terms.keep(run) :: runs(terms.skip(run))
-
-    def one(terms: List[Term]): Term of List[element] =
-      ' {
-          def elements: List[element] =
-            List[element](${Term.variadic[element](terms.map(_.narrow[element]))}*)
-
-          elements
-        }
-
-    def all(runs: List[List[Term]]): Term of List[element] = runs match
-      case Nil          => '{List[element]()}
-      case last :: Nil  => one(last)
-      case head :: tail => '{List.concat[element](${one(head)}, ${all(tail)})}
-
-    all(runs(terms))
 
   private def made(tpe: Type, ast: Json.Ast, place: Text)(using Quotes, Tactic[Json.Error])
   :   Term =
@@ -137,7 +113,7 @@ object embedding:
         element.dealias.arguments match
           case key :: member :: Nil if pairOf(element, key, member) =>
             member.absolve match
-              case '[member] => listed[(Text, member)](pairs[member](ast, place))
+              case '[member] => Term.listed[(Text, member)](pairs[member](ast, place))
 
           case _ =>
             wrong(t"an array")
@@ -148,7 +124,7 @@ object embedding:
 
         element.absolve match
           case '[element] =>
-            listed[element]:
+            Term.listed[element]:
               elements.indexed.map: (item, index) =>
                 made(element, item, t"$place[${index.n0}]")
 
@@ -156,7 +132,7 @@ object embedding:
         if !ast.isObject then wrong(t"an object")
 
         member.absolve match
-          case '[member] => '{${listed[(Text, member)](pairs[member](ast, place))}.to[Map]}
+          case '[member] => '{${Term.listed[(Text, member)](pairs[member](ast, place))}.to[Map]}
 
       case _ =>
         product(tpe, ast, place)
