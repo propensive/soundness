@@ -175,6 +175,10 @@ object Xml extends Tag.Container
   ( label = "xml", admissible = Set("head", "body") ), Parse.Format, Xml1:
   private[xylophone] type BaseText = anticipation.Text
 
+  // An XML document which is a resource on the classpath of the compilation is embedded as
+  // the code which constructs the value it describes (see `embedding`).
+  given embeddable: Xml is hellenism.Embeddable = xylophone.embedding.embeddable
+
   // What a node or a fragment is, in a form in which two can be compared and hashed. In the
   // canonical form, an element's attributes are in no order, the namespaces in scope where it
   // was read are no part of it, and a fragment of one node is that node. In the literal form,

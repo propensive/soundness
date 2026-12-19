@@ -56,130 +56,28 @@ import vacuous.*
 // what is compiled has the value and no trace of the document, and nothing parses JSON when it
 // runs, on any platform. Nor does it need Jacinta, which is asked for only by the compiler.
 //
-// The type says what is taken from the document, and it is followed, not instantiated: the
-// class of a value which is being compiled does not exist yet. A case class is made from the
-// members of an object which have the names of its fields, and the rest are passed over; a
-// `Map[Text, value]` is every member of an object, and a `List[(Text, value)]` is the same in
-// the document's order; a `List[value]` is an array; and a `Text`,
-// a `String`, a `Boolean`, an `Int`, a `Long` and a `Double` are themselves. A field with no
-// member is `Unset` where its type admits that, or an empty list or map, and is otherwise an
-// error, as is a member which is not what its type says.
-//
-// A list of any length is constructed a run of elements at a time (`Term.listed`).
+// How a type is followed through a document is `Embeddable.Structural`'s to say, for every
+// format; here a document is only read as what that follows. An object is its members, an
+// array its items, and a number is an integer where it is written as one.
 object embedding:
-  val embeddable: Json is Embeddable = new Embeddable:
+  import Embeddable.Datum
+
+  val embeddable: Json is Embeddable = new Embeddable.Structural:
     type Self = Json
 
-    def embed(target: Type, content: Text, locus: Text)(using Quotes): Term =
+    def datum(content: Text, locus: Text)(using Quotes): Datum =
       abortive:
         import hieroglyph.codepages.utf8Codepage
-        made(target.dealias, Json.Ast.parse(content.in[Data], false), locus)
+        read(Json.Ast.parse(content.in[Data], false))
 
-  private def admits[topic: Lucid](tpe: Type)(using Quotes): Boolean = Type[topic] <:< tpe
+  private def read(ast: Json.Ast)(using Tactic[Json.Error]): Datum =
+    if ast.isString then Datum.Words(ast.string)
+    else if ast.isBoolean then Datum.Flag(ast.boolean)
+    else if ast.isLong then Datum.Whole(ast.long)
+    else if ast.isNumber then Datum.Real(ast.double)
+    else if ast.isArray then Datum.Items(ast.array.to[List].map(read(_)))
+    else if ast.isObject then
+      val (names, members) = ast.obj
 
-  private def made(tpe: Type, ast: Json.Ast, place: Text)(using Quotes, Tactic[Json.Error])
-  :   Term =
-
-    def wrong(expected: Text): Nothing =
-      halt(m"$place is not $expected, which ${tpe.show} needs")
-
-    if admits[Text](tpe) then
-      if !ast.isString then wrong(t"a string")
-      val text: Term of String = Term(ast.string.s)
-      '{$text.tt}
-    else if tpe =:= Type[String] then
-      if !ast.isString then wrong(t"a string") else Term(ast.string.s)
-    else if tpe =:= Type[Boolean] then
-      if !ast.isBoolean then wrong(t"a boolean") else Term(ast.boolean)
-    else if tpe =:= Type[Int] then
-      if !ast.isNumber then wrong(t"a number") else Term(ast.long.toInt)
-    else if tpe =:= Type[Long] then
-      if !ast.isNumber then wrong(t"a number") else Term(ast.long)
-    else if tpe =:= Type[Double] then
-      if !ast.isNumber then wrong(t"a number") else Term(ast.double)
-    else tpe.arguments match
-      // An object is also the list of its members, each with its name, in the document's order.
-      case element :: Nil if listOf(tpe, element) && ast.isObject =>
-        element.dealias.arguments match
-          case key :: member :: Nil if pairOf(element, key, member) =>
-            member.absolve match
-              case '[member] => Term.listed[(Text, member)](pairs[member](ast, place))
-
-          case _ =>
-            wrong(t"an array")
-
-      case element :: Nil if listOf(tpe, element) =>
-        if !ast.isArray then wrong(t"an array")
-        val elements: List[Json.Ast] = ast.array.to[List]
-
-        element.absolve match
-          case '[element] =>
-            Term.listed[element]:
-              elements.indexed.map: (item, index) =>
-                made(element, item, t"$place[${index.n0}]")
-
-      case key :: member :: Nil if mapOf(tpe, key, member) =>
-        if !ast.isObject then wrong(t"an object")
-
-        member.absolve match
-          case '[member] => '{${Term.listed[(Text, member)](pairs[member](ast, place))}.to[Map]}
-
-      case _ =>
-        product(tpe, ast, place)
-
-  // The members of an object, each a pair of its name and its value.
-  private def pairs[member: Lucid](ast: Json.Ast, place: Text)(using Quotes, Tactic[Json.Error])
-  :   List[Term] =
-
-    val (names, members) = ast.obj
-
-    names.to[List].zip(members.to[List]).map: (name, item) =>
-      val label: Term of String = Term(name)
-      val entry: Term of member = made(Type[member], item, t"$place.${name.tt}").narrow[member]
-      '{($label.tt, $entry)}
-
-  private def pairOf(tpe: Type, key: Type, member: Type)(using Quotes): Boolean =
-    key =:= Type[Text] && member.absolve.match
-      case '[member] => tpe =:= Type[(Text, member)]
-
-  private def listOf(tpe: Type, element: Type)(using Quotes): Boolean =
-    element.absolve match
-      case '[element] => tpe =:= Type[List[element]]
-
-  private def mapOf(tpe: Type, key: Type, member: Type)(using Quotes): Boolean =
-    key =:= Type[Text] && member.absolve.match
-      case '[member] => tpe =:= Type[Map[Text, member]]
-
-  private def product(tpe: Type, ast: Json.Ast, place: Text)(using Quotes, Tactic[Json.Error])
-  :   Term =
-
-    val owner: Symbol.Class = tpe.classSymbol.or:
-      halt(m"$place cannot be embedded as ${tpe.show}, which is not a case class")
-
-    if !ast.isObject then halt(m"$place is not an object, which ${tpe.show} needs")
-    val (names, members) = ast.obj
-    val named: List[(String, Json.Ast)] = names.to[List].zip(members.to[List])
-
-    val arguments: List[Term] = owner.fields.map: field =>
-      val fieldType: Type = tpe.memberType(field).dealias
-      val name: Text = field.name
-
-      named.seek(_(0) == name.s).lay(absent(fieldType, t"$place.$name")): (_, member) =>
-        made(fieldType, member, t"$place.$name")
-
-    Term.construct(tpe, arguments*)
-
-  // What a field is when the document has no member for it.
-  private def absent(tpe: Type, place: Text)(using Quotes): Term =
-    if admits[Unset.type](tpe) then '{Unset}
-    else tpe.arguments match
-      case element :: Nil if listOf(tpe, element) =>
-        element.absolve match
-          case '[element] => '{List[element]()}
-
-      case key :: member :: Nil if mapOf(tpe, key, member) =>
-        member.absolve match
-          case '[member] => '{Map[Text, member]()}
-
-      case _ =>
-        halt(m"$place is not in the document, and ${tpe.show} cannot be without it")
+      Datum.Entries(Nil, names.to[List].zip(members.to[List]).map { (name, item) => (name.tt, read(item)) })
+    else Datum.Absent

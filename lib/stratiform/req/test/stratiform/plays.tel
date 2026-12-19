@@ -1,0 +1,18 @@
+play Hamlet
+  genre tragedy
+  acts 5
+  role Hamlet 1495 true
+  role Ophelia 173 false
+  first-performed 1601.5
+  source Saxo
+
+play Othello
+  genre tragedy
+  acts 5
+  role Iago 1088 false
+  first-performed 1604.0
+
+play Tempest
+  genre romance
+  acts 5
+  first-performed 1611.0

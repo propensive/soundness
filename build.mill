@@ -3428,7 +3428,7 @@ object stratiform extends Library:
       contingency.core,
       anticipation.codec, distillate.core, wisteria.core, prepositional.core, contextual.core,
       gigantism.core, fulminate.core, adversaria.core, aperture.core, praxinoscope.core,
-      base256, gastronomy.core, ulysses.core, polyvinyl.core):
+      base256, gastronomy.core, ulysses.core, polyvinyl.core, hellenism.core):
     // What the schema resolver remembers of a document is keyed weakly by it: a `WeakHashMap`
     // on the JVM and Scala Native, and JavaScript's `WeakMap` on Scala.js, which has no
     // `java.util.WeakHashMap` (#2848; `jslink.fastLinkJS` holds it).
@@ -3931,7 +3931,7 @@ object querencia extends Library:
 object xylophone extends Library:
   object core extends Component(zephyrine.core, adversaria.core, typonym.core, wisteria.core,
       contextual.core, panopticon.core, turbulence.core, gossamer.lexicon, anticipation.focus,
-      parasite.core, polyvinyl.core, anticipation.time, anticipation.url):
+      parasite.core, polyvinyl.core, anticipation.time, anticipation.url, hellenism.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   // The HTTP-facing contextual values: the media types `Xml` construes, and its `Postable`
@@ -3969,7 +3969,7 @@ object yossarian extends Library:
   object test extends Tests(core)
 
 object ypsiloid extends Library:
-  object core extends Component(distillate.core, turbulence.core, gossamer.core, contingency.core, vacuous.core, wisteria.core, zephyrine.core, panopticon.core, serpentine.core, gigantism.core, contextual.core, hypotenuse.core, adversaria.core):
+  object core extends Component(distillate.core, turbulence.core, gossamer.core, contingency.core, vacuous.core, wisteria.core, zephyrine.core, panopticon.core, serpentine.core, gigantism.core, contextual.core, hypotenuse.core, adversaria.core, hellenism.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
 
