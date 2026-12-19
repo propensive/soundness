@@ -549,7 +549,13 @@ object Js:
           Term.Block(statements, foreign(body))
 
         case other =>
-          val held: Term of Foreign = other.narrow[Foreign]
+          // A cast was peeled from the term, which may have been all that made it a foreign
+          // value to the compiler: what `Optional#or` expands to is a match, of no type but
+          // that which it is cast to.
+          val held: Term of Foreign =
+            if other.tpe <:< Type[Foreign] then other.narrow[Foreign]
+            else '{Universal.cast[Foreign](${other.narrow[Any]})}
+
           cast('{Js.held($held)}.term, dynamic.tpe)
 
       def reached(root: Term of Foreign, place: List[Int]): Term =

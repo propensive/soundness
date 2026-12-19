@@ -1119,16 +1119,209 @@ object Tests extends Suite("dom", m"Querencia tests"):
             staged(globe.registration)
           . assert(_ == t"register /worker.js")
 
-          test(m"the worker stocks its store, claims its pages and answers requests"):
-            staged(globe.worker).cut(t"\n")
+          // A stand-in for what a service worker is given: the stores it keeps, a network
+          // which is up or down, and the events of its life, each of which is run to its
+          // end before the next. `config` says what the stores hold, which paths cannot be
+          // fetched to be kept, and which events happen; every call to the platform is a line
+          // of what is printed.
+          val theatre: Text = t"""
+            const origin = "https://globe.example";
+            const log = (line) => console.log(line);
+            const stores = new Map();
+            for (const name of Object.keys(config.stores || {}))
+              stores.set(name, new Map(Object.entries(config.stores[name])));
 
+            function cacheOf(name) {
+              if (!stores.has(name)) stores.set(name, new Map());
+              const entries = stores.get(name);
+              return {
+                add(path) {
+                  if ((config.missing || []).includes(path)) return Promise.reject(new TypeError("no " + path));
+                  entries.set(origin + path, "stock of " + path);
+                  log("add " + name + " " + path);
+                  return Promise.resolve();
+                },
+                put(request, response) {
+                  return response.text().then((text) => {
+                    entries.set(request.url, text);
+                    log("put " + request.url + " = " + text);
+                  });
+                },
+                match(request) {
+                  const kept = entries.get(request.url);
+                  return Promise.resolve(kept === undefined ? undefined : new Response("kept " + kept));
+                }
+              };
+            }
+
+            const listeners = {};
+            globalThis.self = {
+              location: { origin },
+              caches: {
+                open(name) { return Promise.resolve(cacheOf(name)); },
+                keys() { return Promise.resolve([...stores.keys()]); },
+                delete(name) { log("delete " + name); return Promise.resolve(stores.delete(name)); }
+              },
+              clients: { claim() { log("claim"); return Promise.resolve(); } },
+              skipWaiting() { log("skip waiting"); return Promise.resolve(); },
+              fetch(request) {
+                if (config.down) { log("network down"); return Promise.reject(new TypeError("the network is down")); }
+                log("fetch " + request.url);
+                return Promise.resolve(new Response("fresh " + request.url, { status: config.status || 200 }));
+              },
+              addEventListener(type, listener) { listeners[type] = listener; }
+            };
+
+            async function perform() {
+              for (const happening of config.events) {
+                const waits = [];
+                const settle = async () => {
+                  while (waits.length > 0) await Promise.all(waits.splice(0));
+                  await new Promise((done) => setTimeout(done, 0));
+                  if (waits.length > 0) await settle();
+                };
+
+                if (typeof happening === "string") {
+                  listeners[happening]({
+                    waitUntil(work) {
+                      waits.push(work.then(() => log(happening + " done"), (error) => log(happening + " failed: " + error.message)));
+                    }
+                  });
+                  await settle();
+                } else {
+                  let answered = false;
+                  const request = { url: origin + happening.path, method: happening.method || "GET", mode: happening.mode || "no-cors" };
+                  if (happening.url) request.url = happening.url;
+                  listeners.fetch({
+                    request,
+                    respondWith(response) {
+                      answered = true;
+                      waits.push(response.then((made) => made.text()).then((text) => log("answer " + text), (error) => log("failed: " + error.message)));
+                    },
+                    waitUntil(work) { waits.push(work.then(() => log("refreshed"), () => log("not refreshed"))); }
+                  });
+                  await settle();
+                  if (!answered) log("left to the browser");
+                }
+              }
+            }
+          """
+
+          def performed(config: Text, pwa: Pwa): List[Text] =
+            val script: Text = t"const config = $config;\n$theatre\n${pwa.worker.source}\nperform();"
+            sh"node -e $script".exec[Text]().trim.cut(t"\n")
+
+          // An application which says how some of its paths are served.
+          val playhouse: Pwa =
+            globe.copy
+              ( strategies =
+                  List
+                    ( (% / "live").on[Www]            -> Pwa.Strategy.NetworkOnly,
+                      (% / "sonnets").on[Www]         -> Pwa.Strategy.Refreshing,
+                      (% / "sonnets" / "new").on[Www] -> Pwa.Strategy.NetworkFirst ) )
+
+          test(m"the worker keeps each address on its own, and one failure stops nothing"):
+            performed(t"""{ missing: ["/hamlet"], events: ["install"] }""", globe)
+          . assert:
+              _ == List
+                    ( t"add Globe-3.1.0 /icon-512.png",
+                      t"add Globe-3.1.0 /icon-192.png",
+                      t"add Globe-3.1.0 /manifest.webmanifest",
+                      t"add Globe-3.1.0 /",
+                      t"skip waiting",
+                      t"install done" )
+
+          test(m"the worker deletes the stores of its own earlier versions, and no others"):
+            performed
+              ( t"""{ stores: { "Globe-3.0.0": {}, "Globe-3.1.0": {}, "Globe-Theatre-1.0.0": {},
+                               "Globe-": {}, "sonnets": {} },
+                      events: ["activate"] }""",
+                globe )
+          . assert(_ == List(t"delete Globe-3.0.0", t"claim", t"activate done"))
+
+          test(m"a page is fetched from the network, and what is fetched is kept"):
+            performed(t"""{ events: [{ path: "/hamlet", mode: "navigate" }] }""", globe)
+          . assert:
+              _ == List
+                    ( t"fetch https://globe.example/hamlet",
+                      t"put https://globe.example/hamlet = fresh https://globe.example/hamlet",
+                      t"answer fresh https://globe.example/hamlet" )
+
+          test(m"a page which was kept is served when the network is down"):
+            performed
+              ( t"""{ stores: { "Globe-3.1.0": { "https://globe.example/hamlet": "Hamlet" } },
+                      down: true,
+                      events: [{ path: "/hamlet", mode: "navigate" }] }""",
+                globe )
+          . assert(_ == List(t"network down", t"answer kept Hamlet"))
+
+          test(m"a page which was not kept fails when the network is down"):
+            performed(t"""{ down: true, events: [{ path: "/lear", mode: "navigate" }] }""", globe)
+          . assert(_ == List(t"network down", t"failed: the network is down"))
+
+          test(m"what is kept and is not a page is served without the network"):
+            performed
+              ( t"""{ stores: { "Globe-3.1.0": { "https://globe.example/icon-192.png": "icon" } },
+                      events: [{ path: "/icon-192.png" }] }""",
+                globe )
+          . assert(_ == List(t"answer kept icon"))
+
+          test(m"what is not kept is fetched, and kept for the next time"):
+            performed(t"""{ events: [{ path: "/style.css" }, { path: "/style.css" }] }""", globe)
+          . assert:
+              _ == List
+                    ( t"fetch https://globe.example/style.css",
+                      t"put https://globe.example/style.css = fresh https://globe.example/style.css",
+                      t"answer fresh https://globe.example/style.css",
+                      t"answer kept fresh https://globe.example/style.css" )
+
+          test(m"an answer which is not a success is not kept"):
+            performed(t"""{ status: 404, events: [{ path: "/style.css" }] }""", globe)
+          . assert:
+              _ == List
+                    ( t"fetch https://globe.example/style.css",
+                      t"answer fresh https://globe.example/style.css" )
+
+          test(m"a request which is not a GET is left to the browser"):
+            performed(t"""{ events: [{ path: "/hamlet", method: "POST" }] }""", globe)
+          . assert(_ == List(t"left to the browser"))
+
+          test(m"a request for another origin is left to the browser"):
+            performed(t"""{ events: [{ url: "https://rose.example/hamlet" }] }""", globe)
+          . assert(_ == List(t"left to the browser"))
+
+          test(m"a path whose strategy is the network alone is left to the browser"):
+            performed(t"""{ events: [{ path: "/live/now" }, { path: "/live" }] }""", playhouse)
+          . assert(_ == List(t"left to the browser", t"left to the browser"))
+
+          test(m"a path beneath one which is refreshed is served at once, and fetched again"):
+            performed
+              ( t"""{ stores: { "Globe-3.1.0": { "https://globe.example/sonnets/18": "summer" } },
+                      events: [{ path: "/sonnets/18" }] }""",
+                playhouse )
           . assert: lines =>
-              val paths = t"/icon-512.png /icon-192.png /manifest.webmanifest / /hamlet"
-              val stock = t"stock Globe-3.1.0: $paths"
+              lines.has(t"answer kept summer") && lines.has(t"fetch https://globe.example/sonnets/18")
+              && lines.has(t"put https://globe.example/sonnets/18 = fresh https://globe.example/sonnets/18")
+              && lines.has(t"refreshed") && !lines.has(t"left to the browser")
 
-              lines.has(stock) && lines.has(t"skip waiting")
-              && lines.has(t"install done") && lines.has(t"claim") && lines.has(t"activate done")
-              && lines.has(t"fetched https://globe.example/lear")
+          test(m"the strategy of the longest path a request is beneath is the one it has"):
+            performed
+              ( t"""{ stores: { "Globe-3.1.0": { "https://globe.example/sonnets/new/1": "old" } },
+                      events: [{ path: "/sonnets/new/1" }] }""",
+                playhouse )
+          . assert:
+              _ == List
+                    ( t"fetch https://globe.example/sonnets/new/1",
+                      t"put https://globe.example/sonnets/new/1 = fresh https://globe.example/sonnets/new/1",
+                      t"answer fresh https://globe.example/sonnets/new/1" )
+
+          test(m"a path which only begins as one with a strategy does is not beneath it"):
+            performed(t"""{ events: [{ path: "/livery" }] }""", playhouse)
+          . assert:
+              _ == List
+                    ( t"fetch https://globe.example/livery",
+                      t"put https://globe.example/livery = fresh https://globe.example/livery",
+                      t"answer fresh https://globe.example/livery" )
 
       test(m"an address is rendered as its text"):
         Javascript.serialize(window.fetch(address).expr)
