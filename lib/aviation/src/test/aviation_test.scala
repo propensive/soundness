@@ -3181,21 +3181,12 @@ object Tests extends Suite("time", m"Aviation Tests"):
           recur(lines, wanted, 0)
       . assert(_ == Nil)
 
-      test(m"The lines which define a zone read back as that zone"):
+      test(m"Every zone is inspected as lines which read back as that zone"):
         reference.filter: (name, count, hash) =>
-          val zone = database.excerpt(name).let: source =>
-            safely(Tzdb.Database.zone(name, source))
+          val read = database.zones.at(name).let: zone =>
+            safely(Tzdb.Database.zone(name, zone.inspect))
 
-          zone.lay(true)(digest.compose(canonical)(_) != hash)
-
-        . map(_(0))
-      . assert(_ == Nil)
-
-      // A `tz"…"` literal carries those lines as one constant, which a class file holds in no
-      // more than 65535 bytes.
-      test(m"The lines which define a zone fit in a constant"):
-        reference.filter: (name, _, _) =>
-          database.excerpt(name).lay(true)(_.s.getBytes("UTF-8").nn.length > 60000)
+          read.lay(true)(digest.compose(canonical)(_) != hash)
 
         . map(_(0))
       . assert(_ == Nil)
@@ -3298,12 +3289,33 @@ object Tests extends Suite("time", m"Aviation Tests"):
         Instant.of[Unix](1721044800000L).in(Timezone(illyria)).time
       . assert(_ == Clockface(14, 0, 0))
 
-      test(m"The lines which define a link read back as the zone it links to"):
-        val read = database.excerpt(t"Europe/Belfast").let: source =>
-          safely(Tzdb.Database.zone(t"Europe/Belfast", source))
+      test(m"A zone found by a link is inspected under the link's name"):
+        val read = database.zone(t"Europe/Belfast").let: zone =>
+          safely(Tzdb.Database.zone(t"Europe/Belfast", zone.inspect))
 
         read.let { zone => (zone.name, canonical(zone)) }
       . assert(_ == (t"Europe/Belfast", canonical(london)))
+
+      test(m"A zone written in code is inspected as the database would write it"):
+        illyria.inspect
+      . assert:
+          _ == t"""Rule A 1601 max - Mar lastSun 2:00 1:00 S
+Rule A 1601 max - Oct Sun>=25 3:00 0:00 -
+Zone Illyria/Orsino 1:15:20 - LMT 1601 Jan 1 0:00
+     1:00 A I%sT"""
+
+      test(m"A time zone is inspected as its zone is"):
+        (Timezone(illyria).inspect == illyria.inspect, tz"+05:30".inspect)
+      . assert(_ == (true, t"Zone +05:30 5:30 - +05:30"))
+
+      test(m"Eras which follow the same rules are inspected with one set of them"):
+        tz"Europe/London".inspect.cut(t"\n").filter(_.starts(t"     ")).map(_.cut(t" ").filter(_.length > 0))
+      . assert:
+          _ == List
+                ( List(t"0:00", t"A", t"%s", t"1968", t"Oct", t"27", t"0:00"),
+                  List(t"1:00", t"-", t"BST", t"1971", t"Oct", t"31", t"2:00u"),
+                  List(t"0:00", t"A", t"%s", t"1996", t"Jan", t"1", t"0:00"),
+                  List(t"0:00", t"B", t"GMT/BST") )
 
       // The JDK has its own copy of the database, and its own code to read it with. Wherever
       // the two releases say the same, what `Tzdb` works out and what `java.time` does must be
@@ -3393,9 +3405,15 @@ object Tests extends Suite("time", m"Aviation Tests"):
         Timezone(t"Europe/London") == tz"Europe/London"
       . assert(_ == true)
 
-      test(m"A zone written as a literal carries its own definition"):
-        tz"Australia/Lord_Howe".zone.at(1721044800L)
-      . assert(_ == lordHowe.at(1721044800L))
+      // A literal expands to the code which constructs its zone: nothing is read as it runs.
+      test(m"A zone written as a literal is the zone the database has"):
+        List
+          ( tz"Australia/Lord_Howe", tz"Europe/London", tz"Africa/Casablanca", tz"Asia/Gaza",
+            tz"America/St_Johns", tz"Europe/Dublin", tz"Asia/Tehran", tz"Antarctica/Troll" )
+
+        . filter { timezone => canonical(timezone.zone) != canonical(zone(timezone.name)) }
+        . map(_.name)
+      . assert(_ == Nil)
 
       test(m"A link written as a literal is the zone it links to"):
         (tz"GB".name, tz"GB".zone.at(1721044800L))

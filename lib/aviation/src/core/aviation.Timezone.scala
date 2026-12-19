@@ -43,11 +43,12 @@ import fulminate.*
 import gossamer.*
 import prepositional.*
 import rudiments.*
+import spectacular.*
 import vacuous.*
 
 object Timezone:
-  // The zones of `tz"…"` literals which have been asked something, by name: a literal carries
-  // the lines of the database which define its zone, and they are read once.
+  // The zones of `tz"…"` literals which have been asked something, by name: a literal
+  // constructs its zone, once.
   private val embedded: Registry.Shared[Text, Tzdb.Zone] = Registry.Shared()
 
   // A zone of the contextual database, by any name it has there, or a fixed offset from UT,
@@ -116,16 +117,19 @@ object Timezone:
     fixed(name, offset(name.s).or(0))
 
   // For the `tz"…"` macro, which has found the zone in the database at expansion, and passes
-  // the lines which define it: what it makes needs no database where it runs, so a program
-  // links only the zones it names. The gate asserts that the lines are a zone of that name.
-  def unsafeEmbedded(name: Text, source: Text)(using erased unsafe: Unsafe): Timezone =
-    def read: Tzdb.Zone = unsafely(Tzdb.Database.zone(name, source))
-
+  // the code which constructs it: what it makes needs no database where it runs, and reads
+  // nothing, so a program links only the zones it names. The zone is constructed when it is
+  // first asked anything, and once for all the literals of its name: the gate asserts that
+  // the zone is the one the database has under that name, which is what lets them share it.
+  def unsafeEmbedded(name: Text)(zone: => Tzdb.Zone)(using erased unsafe: Unsafe): Timezone =
     new Timezone
       ( name,
         () => embedded: registry =>
-          if !registry.defines(name) then registry(name) = read
-          registry.fetch(name, read) )
+          if !registry.defines(name) then registry(name) = zone
+          registry.fetch(name, zone) )
+
+  // A time zone is inspected as the definition of its zone, in the database's own notation.
+  given inspectable: Timezone is Inspectable = _.zone.inspect
 
   given discernible: Timezone is Discernible = Discernible.by[Timezone](_.name)
 

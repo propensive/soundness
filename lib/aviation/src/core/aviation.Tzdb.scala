@@ -41,6 +41,7 @@ import fulminate.*
 import gossamer.*
 import murmuration.to
 import rudiments.*
+import spectacular.*
 import symbolism.*
 import vacuous.*
 
@@ -483,6 +484,119 @@ object Tzdb:
         settled(ordered, initial).to[Sequence],
         days(last + 1, 1, 1)*86400L )
 
+  // ---- a zone, as the database would write it
+
+  private val monthNames: String = "JanFebMarAprMayJunJulAugSepOctNovDec"
+  private val weekdayNames: String = "MonTueWedThuFriSatSun"
+
+  private def monthName(month: Month): String =
+    monthNames.substring(3*month.ordinal, 3*month.ordinal + 3).nn
+
+  private def weekdayName(weekday: Weekday): String =
+    weekdayNames.substring(3*weekday.ordinal, 3*weekday.ordinal + 3).nn
+
+  // A length of time as the database writes one: `2:00`, `-0:01:15`, `25:00`.
+  private def span(seconds: Int): String =
+    val size: Int = Math.abs(seconds)
+    val base: String = Integer.toString(size/3600).nn+":"+figures(size/60%60)
+    val whole: String = if size%60 == 0 then base else base+":"+figures(size%60)
+    if seconds < 0 then "-"+whole else whole
+
+  private def dayName(day: Day): String = day match
+    case Day.Exact(day)           => Integer.toString(day).nn
+    case Day.Last(weekday)        => "last"+weekdayName(weekday)
+    case Day.After(weekday, day)  => weekdayName(weekday)+">="+Integer.toString(day).nn
+    case Day.Before(weekday, day) => weekdayName(weekday)+"<="+Integer.toString(day).nn
+
+  private def reckoned(time: Int, reckoning: Reckoning): String = reckoning match
+    case Reckoning.Wall      => span(time)
+    case Reckoning.Standard  => span(time)+"s"
+    case Reckoning.Universal => span(time)+"u"
+
+  // A saving: it is daylight saving time if there is any, unless a last letter says otherwise.
+  private def saved(save: Int, daylight: Boolean): String =
+    if daylight == (save != 0) then span(save) else if daylight then span(save)+"d" else span(save)+"s"
+
+  // A rule, as the fields which follow the name of its set on a `Rule` line.
+  private def fields(rule: Rule): String =
+    val last: String =
+      if rule.to == Forever then "max"
+      else if rule.to == rule.from then "only"
+      else Integer.toString(rule.to).nn
+
+    val letters: String = if rule.letters.s.length == 0 then "-" else rule.letters.s
+
+    Integer.toString(rule.from).nn+" "+last+" - "+monthName(rule.month)+" "+dayName(rule.day)+" "
+    + reckoned(rule.time, rule.reckoning)+" "+saved(rule.save, rule.daylight)+" "+letters
+
+  // The rule sets of a zone's eras, each once, in the order they are first used. A set has no
+  // name in a `Zone`, and is told from another by what its rules are: the text is those,
+  // written out, and two eras whose rules are the same have the same set.
+  private[aviation] def sets(zone: Zone): List[(Text, List[Rule])] =
+    def recur(eras: List[Era], found: List[(Text, List[Rule])]): List[(Text, List[Rule])] =
+      eras match
+        case era :: rest =>
+          val key: Text = signature(era.rules)
+
+          if era.rules.nil || found.exists(_(0) == key) then recur(rest, found)
+          else recur(rest, (key, era.rules) :: found)
+
+        case _ =>
+          found.reverse
+
+    recur(zone.eras, Nil)
+
+  private[aviation] def signature(rules: List[Rule]): Text = rules.map(fields(_).tt).join(t"\n")
+
+  // The lines which define a zone, as the database would have them: a `Rule` line for each
+  // rule of each set its eras follow, and a `Zone` line, continued for each era after the
+  // first. The sets are named `A`, `B` and so on, since a `Zone` does not keep the names the
+  // database gives them. `Database.zone` reads the lines back as the same zone.
+  private def written(zone: Zone): Text =
+    val found: List[(Text, List[Rule])] = sets(zone)
+
+    def named(key: Text, todo: List[(Text, List[Rule])], index: Int): String = todo match
+      case (other, _) :: rest =>
+        if other == key then Character.toString('A' + index).nn else named(key, rest, index + 1)
+
+      case _ =>
+        "-"
+
+    def rules(todo: List[(Text, List[Rule])], index: Int, done: List[Text]): List[Text] =
+      todo match
+        case (_, set) :: rest =>
+          val name: String = Character.toString('A' + index).nn
+          rules(rest, index + 1, set.map(rule => ("Rule "+name+" "+fields(rule)).tt).reverse + done)
+
+        case _ =>
+          done.reverse
+
+    def until(until: Until): String =
+      " "+Integer.toString(until.year).nn+" "+monthName(until.month)+" "+dayName(until.day)+" "
+      + reckoned(until.time, until.reckoning)
+
+    def era(era: Era): String =
+      val policy: String =
+        if !era.rules.nil then named(signature(era.rules), found, 0)
+        else if era.save == 0 && !era.daylight then "-"
+        else saved(era.save, era.daylight)
+
+      span(era.offset)+" "+policy+" "+era.format.s+era.until.lay("")(until(_))
+
+    def eras(todo: List[Era], first: Boolean, done: List[Text]): List[Text] = todo match
+      case next :: rest =>
+        val start: String = if first then "Zone "+zone.name.s+" " else "     "
+        eras(rest, false, (start+era(next)).tt :: done)
+
+      case _ =>
+        done.reverse
+
+    (rules(found, 0, Nil) + eras(zone.eras, true, Nil)).join(t"\n")
+
+  object Zone:
+    // A zone is inspected as its definition, in the database's own notation.
+    given inspectable: Zone is Inspectable = written(_)
+
   // The specification of one time zone: its name, and its eras, the earliest first.
   case class Zone(name: Text, eras: List[Era]):
     private lazy val known: Table = table(eras, horizon)
@@ -548,13 +662,8 @@ object Tzdb:
   // ---- the database's own text
 
   // The time zones of a release of the database: each zone by its name, and each other name
-  // which stands for one. `excerpts` has, for each zone, the lines of the database which define
-  // it and no others, which read back as that zone alone.
-  case class Database
-    ( version:  Optional[Text],
-      zones:    Map[Text, Zone],
-      links:    Map[Text, Text],
-      excerpts: Map[Text, Text] ):
+  // which stands for one.
+  case class Database(version: Optional[Text], zones: Map[Text, Zone], links: Map[Text, Text]):
 
     // The name of the zone a name stands for, which is itself if it is a zone's.
     def canonical(name: Text): Optional[Text] =
@@ -570,12 +679,6 @@ object Tzdb:
       zones.at(target).let: found =>
         if target == name then found else Zone(name, found.eras)
 
-    // The lines of the database which define the zone a name stands for, and, if the name is
-    // not the zone's own, a line which links it to the zone.
-    def excerpt(name: Text): Optional[Text] = canonical(name).let: target =>
-      excerpts.at(target).let: lines =>
-        if target == name then lines else t"$lines\nLink $target $name"
-
   object Database:
     // The files of a release which define its zones and its links.
     val files: List[Text] =
@@ -585,7 +688,8 @@ object Tzdb:
 
     // The release this version of Soundness was built with, read from where the platform keeps
     // resources. A platform which keeps none, as Scala.js does not, has a database of no zones:
-    // a zone written as `tz"Europe/London"` carries its own definition, and needs none.
+    // a zone written as `tz"Europe/London"` is constructed by the code it expands to, and needs
+    // none.
     lazy val bundled: Database = load(TzdbResources.read(_))
 
     // The release whose files `read` gives, each by its name.
@@ -593,7 +697,7 @@ object Tzdb:
       val sources: List[Text] = files.map(read(_)).compact
       val version: Optional[Text] = read(t"version").let(_.trim)
       val database: Database = unsafely(parse(sources))
-      Database(version, database.zones, database.links, database.excerpts)
+      Database(version, database.zones, database.links)
 
     given default: Database = bundled
 
@@ -608,7 +712,7 @@ object Tzdb:
     // For `embedded`, which passes the release's own lines: the gate asserts they are those.
     def unsafeRead(version: Text, pieces: List[Text])(using erased unsafe: Unsafe): Database =
       val database: Database = unsafely(parse(List(pieces.join)))
-      Database(version, database.zones, database.links, database.excerpts)
+      Database(version, database.zones, database.links)
 
     // The lines of a release which say anything, without their comments, in pieces
     // of about `size` characters, each of whole lines: a class file holds a constant of no
@@ -640,7 +744,7 @@ object Tzdb:
 
       recur(files, Nil).reverse
 
-    // A zone, from the lines of the database which define it: what `excerpt` gives.
+    // A zone, from lines which define it as the database would: what a zone's `inspect` gives.
     def zone(name: Text, source: Text): Zone raises Tzdb.Error =
       parse(List(source)).zone(name).or:
         abort(Tzdb.Error(Tzdb.Error.Reason.BadName(name), 0))
@@ -794,9 +898,7 @@ object Tzdb:
           fail(Tzdb.Error.Reason.BadZoneInfo(fields.map(_.tt)), line)
 
       val rules: Registry[Text, List[Rule]] = Registry()
-      val ruleLines: Registry[Text, List[Text]] = Registry()
       val drafts: Registry[Text, List[Draft]] = Registry()
-      val zoneLines: Registry[Text, List[Text]] = Registry()
       val links: Registry[Text, Text] = Registry()
 
       // The lines of one source: `zone` is the zone whose eras are still being read, which is
@@ -805,12 +907,10 @@ object Tzdb:
       def read(lines: List[Text], number: Int, zone: Optional[Text]): Unit = lines match
         case line :: rest =>
           val fields: List[String] = words(line.s)
-          val written: Text = fields.map(_.tt).join(t" ")
 
           def era(name: Text, fields: List[String]): Optional[Text] =
             val made: Draft = draft(fields, number)
             drafts(name) = made :: drafts.fetch(name, Nil)
-            zoneLines(name) = written :: zoneLines.fetch(name, Nil)
             if made.until.present then name else Unset
 
           // The zone still being read after this line. The lines of a source are a long
@@ -824,7 +924,6 @@ object Tzdb:
               else if abbreviates(keyword, "Rule") then
                 val (name, made) = rule(tail, number)
                 rules(name) = made :: rules.fetch(name, Nil)
-                ruleLines(name) = written :: ruleLines.fetch(name, Nil)
                 Unset
               else if abbreviates(keyword, "Zone") then tail match
                 case name :: fields => era(name.tt, fields)
@@ -863,29 +962,11 @@ object Tzdb:
           if named.nil then fail(Tzdb.Error.Reason.UnknownRules(made.policy.tt), 0)
           Era(made.offset, made.format.tt, named, 0, false, made.until)
 
-      // The lines which define a zone: those of each rule set it names, once, and its own.
-      def excerpt(name: Text, drafts: List[Draft]): Text =
-        def sets(todo: List[Draft], seen: List[Text], lines: List[Text]): List[Text] = todo match
-          case made :: rest =>
-            val set: Text = made.policy.tt
-
-            if fixed(made.policy) || seen.has(set) then sets(rest, seen, lines)
-            else sets(rest, set :: seen, lines + ruleLines.fetch(set, Nil).reverse)
-
-          case _ =>
-            lines
-
-        (sets(drafts, Nil, Nil) + zoneLines.fetch(name, Nil).reverse).join(t"\n")
-
       val zones: Map[Text, Zone] = Map.build[Text, Zone]: map =>
         drafts.each: (name, made) =>
           map(name) = Zone(name, made.reverse.map(era(_)))
 
-      val excerpts: Map[Text, Text] = Map.build[Text, Text]: map =>
-        drafts.each: (name, made) =>
-          map(name) = excerpt(name, made.reverse)
-
-      Database(Unset, zones, links.snapshot(), excerpts)
+      Database(Unset, zones, links.snapshot())
 
   // TzdbError → Tzdb.Error
   object Error:
