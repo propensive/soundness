@@ -306,7 +306,7 @@ object Ductile:
               else
                 Duct.Progress(src - sourceOffset, dst - targetOffset)
 
-          update def step(source: Region[Data])(range: Interval in source.type)
+          update def step(source: Region[Data]^{scala.caps.any.rd})(range: Interval in source.type)
             (target: Slate[Text])(space: Interval in target.type)
           :   Duct.Progress =
 
@@ -405,7 +405,7 @@ object Ductile:
 
           override def quantum: Int = worst
 
-          def step(source: Region[Text])(range: Interval in source.type)
+          def step(source: Region[Text]^{scala.caps.any.rd})(range: Interval in source.type)
             (target: Slate[Data])(space: Interval in target.type)
           :   Duct.Progress =
 

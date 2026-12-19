@@ -192,13 +192,15 @@ object CaptureTests extends Suite("streams-capture", m"Lending confinement tests
           first.hold(second.cue(first.mark))
       . assert(_ == Nil)
 
-      // The token is not a capability, and `hold` is inline, so a closure which reads a mark
-      // may leave the hold.
-      test(m"GAP: a closure which reads a mark may leave its hold"):
+      // The token is not a capability, but the body of `hold` is checked where it is written:
+      // a closure which reads a mark captures the cursor, and may not leave the hold as a
+      // value which hides it.
+      test(m"a closure which reads a mark may not leave its hold"):
         demilitarize:
           val cursor = Cursor(Iterator(t"hello", t"world"))
 
           val later: () => Text = cursor.hold:
             val start = cursor.mark
             () => cursor.grab(start, start)
-      . assert(_ == Nil)
+        . map(_.message)
+      . assert(_.exists(_.contains("Separation failure")))

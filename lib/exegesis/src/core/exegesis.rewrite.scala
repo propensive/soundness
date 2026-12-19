@@ -47,6 +47,9 @@ import Lsp.*
 // method, decodes the payload with the same `Lsp` types the server side uses, applies the
 // function, and re-encodes; a method with no rewriter registered is forwarded untouched.
 object rewrite:
+  // Each takes a pure function: the rewriter made of it is retained by the proxy's registry,
+  // for as long as the proxy lasts, so it may capture nothing.
+  //
   // Each rewriter is retained by the proxy's registry and runs on the listener's thread, so it
   // may hold no tactic of its own: it takes one at each call, from `rewriteResult`/`rewriteParams`,
   // which pass the message through unchanged when the rewriter raises — a result that does not
@@ -54,7 +57,7 @@ object rewrite:
   // The upstream server's advertised capabilities, amended before the editor sees them: a proxy
   // that adds a feature must say so, and one that removes a feature must stop claiming it.
   transparent inline def capabilities
-    ( inline adjust: ServerCapabilities => ServerCapabilities )
+    ( inline adjust: ServerCapabilities -> ServerCapabilities )
     ( using proxy: Lsp.Proxy^ )
   :   Unit =
 
@@ -66,12 +69,12 @@ object rewrite:
   // Applied only when the server had something to say: a result that does not decode as a hover
   // is the `null` a server sends when it has none, and is passed on as it stands, so a rewriter
   // never has to spell out the empty case.
-  transparent inline def hover(inline lambda: Hover => Hover)(using proxy: Lsp.Proxy^): Unit =
+  transparent inline def hover(inline lambda: Hover -> Hover)(using proxy: Lsp.Proxy^): Unit =
     proxy.results(t"textDocument/hover") = new Lsp.Proxy.Rewriter:
       def rewrite(json: Json)(using Tactic[Json.Error]): Json =
         lambda(json.as[Hover]).in[Json]
 
-  transparent inline def completions(inline lambda: CompletionList => CompletionList)
+  transparent inline def completions(inline lambda: CompletionList -> CompletionList)
     ( using proxy: Lsp.Proxy^ )
   :   Unit =
 
@@ -79,7 +82,7 @@ object rewrite:
       def rewrite(json: Json)(using Tactic[Json.Error]): Json =
         lambda(json.as[CompletionList]).in[Json]
 
-  transparent inline def definitions(inline lambda: List[Location] => List[Location])
+  transparent inline def definitions(inline lambda: List[Location] -> List[Location])
     ( using proxy: Lsp.Proxy^ )
   :   Unit =
 
@@ -87,7 +90,7 @@ object rewrite:
       def rewrite(json: Json)(using Tactic[Json.Error]): Json =
         lambda(json.as[List[Location]]).in[Json]
 
-  transparent inline def symbols(inline lambda: List[DocumentSymbol] => List[DocumentSymbol])
+  transparent inline def symbols(inline lambda: List[DocumentSymbol] -> List[DocumentSymbol])
     ( using proxy: Lsp.Proxy^ )
   :   Unit =
 
@@ -95,7 +98,7 @@ object rewrite:
       def rewrite(json: Json)(using Tactic[Json.Error]): Json =
         lambda(json.as[List[DocumentSymbol]]).in[Json]
 
-  transparent inline def codeActions(inline lambda: List[CodeAction] => List[CodeAction])
+  transparent inline def codeActions(inline lambda: List[CodeAction] -> List[CodeAction])
     ( using proxy: Lsp.Proxy^ )
   :   Unit =
 
@@ -103,7 +106,7 @@ object rewrite:
       def rewrite(json: Json)(using Tactic[Json.Error]): Json =
         lambda(json.as[List[CodeAction]]).in[Json]
 
-  transparent inline def codeLenses(inline lambda: List[CodeLens] => List[CodeLens])
+  transparent inline def codeLenses(inline lambda: List[CodeLens] -> List[CodeLens])
     ( using proxy: Lsp.Proxy^ )
   :   Unit =
 
@@ -111,7 +114,7 @@ object rewrite:
       def rewrite(json: Json)(using Tactic[Json.Error]): Json =
         lambda(json.as[List[CodeLens]]).in[Json]
 
-  transparent inline def inlayHints(inline lambda: List[InlayHint] => List[InlayHint])
+  transparent inline def inlayHints(inline lambda: List[InlayHint] -> List[InlayHint])
     ( using proxy: Lsp.Proxy^ )
   :   Unit =
 
@@ -119,7 +122,7 @@ object rewrite:
       def rewrite(json: Json)(using Tactic[Json.Error]): Json =
         lambda(json.as[List[InlayHint]]).in[Json]
 
-  transparent inline def signatureHelp(inline lambda: SignatureHelp => SignatureHelp)
+  transparent inline def signatureHelp(inline lambda: SignatureHelp -> SignatureHelp)
     ( using proxy: Lsp.Proxy^ )
   :   Unit =
 
@@ -130,7 +133,7 @@ object rewrite:
   // The diagnostics a server publishes unbidden. Unlike the rest, this is a notification, so the
   // `params` are rewritten rather than a result: the `uri` and `version` the server reported are
   // kept, and only the reports are the proxy's to change.
-  transparent inline def diagnostics(inline lambda: List[Diagnostic] => List[Diagnostic])
+  transparent inline def diagnostics(inline lambda: List[Diagnostic] -> List[Diagnostic])
     ( using proxy: Lsp.Proxy^ )
   :   Unit =
 
@@ -148,7 +151,7 @@ object rewrite:
   // The escape hatches, for methods this library does not model, or for a payload a proxy would
   // rather treat as JSON: `result` amends the answer to a request, `notification` the parameters
   // of a message the server sends unbidden.
-  transparent inline def result(method: Text)(inline lambda: Tactic[Json.Error] ?=> Json => Json)
+  transparent inline def result(method: Text)(inline lambda: Tactic[Json.Error] ?-> Json -> Json)
     ( using proxy: Lsp.Proxy^ )
   :   Unit =
 
@@ -156,7 +159,7 @@ object rewrite:
       def rewrite(json: Json)(using Tactic[Json.Error]): Json = lambda(json)
 
   transparent inline def notification(method: Text)
-    ( inline lambda: Tactic[Json.Error] ?=> Json => Json )
+    ( inline lambda: Tactic[Json.Error] ?-> Json -> Json )
     ( using proxy: Lsp.Proxy^ )
   :   Unit =
 

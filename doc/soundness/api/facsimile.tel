@@ -43,7 +43,7 @@ detail
 
     val path = temporaryDirectory[Path on Linux] / "example.pdf"
 
-    path.create[Pdf](CreateFlag.Replace): doc ?=>
+    path.create[Pdf^{}](CreateFlag.Replace): doc ?=>
       doc.appendPage(a4)
 
     PdfFile(path).open():
@@ -58,7 +58,7 @@ detail
     are available, and the edits are committed as an *incremental update* when the scope
     closes: the original bytes stay where they were, and the changed objects are appended
     with a fresh cross-reference section, so a reader which only understands the original
-    file still sees a valid document. `create[Pdf]` authors a fresh document with the same
+    file still sees a valid document. `create[Pdf^{}]` authors a fresh document with the same
     surface and writes it whole, to a temporary sibling moved atomically onto the target.
 
     Stream payloads decode through whatever filter chain the stream declares —
@@ -82,8 +82,8 @@ detail
       `Pdf`. JVM only, since on-disk documents are read through a memory-mapped `Ram`.
 
     Everything is exported to the `soundness` umbrella. `PdfFile(…).open(…)` needs no import
-    (its `Openable` is in `PdfFile`'s companion), but `path.open[Pdf]()`, `data.open[Pdf]()`
-    and `path.create[Pdf]()` resolve through top-level givens which are imported by name
+    (its `Openable` is in `PdfFile`'s companion), but `path.open[Pdf^{}]()`, `data.open[Pdf^{}]()`
+    and `path.create[Pdf^{}]()` resolve through top-level givens which are imported by name
     (`import soundness.pdfCreatable`), because `import soundness.*` does not import givens.
     Within a scope, `pdf` is the contextual document; a block opened with `doc ?=>` names it
     instead, which the editing extensions need since they are typed on the write-granted
@@ -99,8 +99,8 @@ entry .Pdf   an open PDF document: the scoped capability every read and edit res
   detail
       A `Pdf` is an open document: it owns the byte source and a cache of resolved objects,
       and no stream's payload is ever dereferenced except through it. It exists only inside a
-      scope opened by `PdfFile#open`, `path.open[Pdf]()`, `data.open[Pdf]()` or
-      `path.create[Pdf]()`, where it is the contextual value the package-level `pdf` accessor
+      scope opened by `PdfFile#open`, `path.open[Pdf^{}]()`, `data.open[Pdf^{}]()` or
+      `path.create[Pdf^{}]()`, where it is the contextual value the package-level `pdf` accessor
       returns, and it is a capability: the compiler confines it, and every value which still
       resolves through it, to the scope.
 
@@ -122,7 +122,7 @@ entry .Pdf   an open PDF document: the scoped capability every read and edit res
       ```
 
       Editing is an extension surface on `(Pdf & Granting[Grant.Write])^`, the handle a scope
-      opened with `Read & Write` (or `create[Pdf]`) provides: `set`, `allocate`, `newStream`,
+      opened with `Read & Write` (or `create[Pdf^{}]`) provides: `set`, `allocate`, `newStream`,
       `free`, `setContents`, `setRotation`, `setBox`, `setPageEntry`, `setInfo`, `embedFont`,
       `useFont`, `addResource`, `setAnnotations`, `addLink`, `setBookmarks`, `appendPage` and
       `removePage`. Edits accumulate in an overlay which every read consults first, so a
@@ -148,7 +148,7 @@ entry .Pdf   an open PDF document: the scoped capability every read and edit res
     detail
         A case class of two `Int`s. The header is read before anything else is trusted, and a
         file without one raises `Pdf.Error` with `NotPdf`. A document authored with
-        `create[Pdf]` is version 1.7.
+        `create[Pdf^{}]` is version 1.7.
     entry #major   the major version, `1` for every document ISO 32000-1 covers
     entry #minor   the minor version
   entry .Attachment   an embedded file from the document's `/EmbeddedFiles` name tree
@@ -1025,7 +1025,7 @@ entry .Print   the print medium: fonts a PDF reader can show, including the stan
 
 entry .pdf   the contextual document within an open scope: `pdf.pageCount`, not `summon[Pdf]`
     A transparent inline accessor for the `Pdf^` in scope, following parasite's `monitor`.
-    Every scope opened with `PdfFile#open`, `path.open[Pdf]()` or `data.open[Pdf]()` makes
+    Every scope opened with `PdfFile#open`, `path.open[Pdf^{}]()` or `data.open[Pdf^{}]()` makes
     the document contextual, so a block which does not name it writes `pdf.page(Prim)`;
     one which does — `open(Read & Write): doc ?=>` — may use either.
 
@@ -1042,7 +1042,7 @@ entry .pdf   the contextual document within an open scope: `pdf.pageCount`, not 
 
 entry .set   replaces, or defines, an object by reference
     An extension on the write-granted handle `(Pdf & Granting[Grant.Write])^`, available
-    inside a scope opened with `Read & Write` or `create[Pdf]`. `doc.set(ref, value)` records
+    inside a scope opened with `Read & Write` or `create[Pdf^{}]`. `doc.set(ref, value)` records
     `value` as the object `ref` names, in the overlay every read consults first, so the
     change is visible to `Pdf#apply` at once; it is written as part of the incremental
     update when the scope closes. An object previously freed is un-freed. (It is `set`
@@ -1422,8 +1422,8 @@ entry .PdfFile   an unopened PDF: a locator for a path or for bytes in memory, o
       or cannot be read raises `Io`.
 
       The same scopes are reachable without naming `PdfFile`, through the top-level givens
-      `pdfPathOpenable` (`path.open[Pdf]()`), `pdfDataOpenable` (`data.open[Pdf]()`) and
-      `pdfCreatable` (`path.create[Pdf]()`), each imported by name.
+      `pdfPathOpenable` (`path.open[Pdf^{}]()`), `pdfDataOpenable` (`data.open[Pdf^{}]()`) and
+      `pdfCreatable` (`path.create[Pdf^{}]()`), each imported by name.
   refer facsimile.Pdf
   refer facsimile.pdf
   refer facsimile.pdfPathOpenable
@@ -1444,20 +1444,20 @@ entry .PdfFile   an unopened PDF: a locator for a path or for bytes in memory, o
         `Pdf` granted what the mode grants. `.openable` is its instance; the class is public
         so that the given can be named by type.
     entry #open   opens the file in the mode, with the password flags, for the block
-  entry .PdfPathOpenable   the `Openable` class behind `path.open[Pdf]()`
+  entry .PdfPathOpenable   the `Openable` class behind `path.open[Pdf^{}]()`
     detail
         `Self` is any path type `Abstractable across Paths to Text`, `Form = Pdf`,
-        `Operand = Password`: `path.open[Pdf]()` is `PdfFile(path).open()`. The form must
+        `Operand = Password`: `path.open[Pdf^{}]()` is `PdfFile(path).open()`. The form must
         be written, since a path is openable in several forms. The top-level given
         `pdfPathOpenable` is its instance.
     entry #open   opens the path as a PDF in the mode, with the password flags, for the block
-  entry .PdfDataOpenable   the `Openable` class behind `data.open[Pdf]()`
+  entry .PdfDataOpenable   the `Openable` class behind `data.open[Pdf^{}]()`
     detail
-        `Self = Data`, `Form = Pdf`, `Operand = Password`: `data.open[Pdf]()` is
+        `Self = Data`, `Form = Pdf`, `Operand = Password`: `data.open[Pdf^{}]()` is
         `PdfFile(data).open()`, reading only. The top-level given `pdfDataOpenable` is its
         instance.
     entry #open   opens the bytes as a PDF in the mode, with the password flags, for the block
-  entry .PdfCreatable   the `Creatable` class behind `path.create[Pdf]()`
+  entry .PdfCreatable   the `Creatable` class behind `path.create[Pdf^{}]()`
     detail
         `Self` is any path type `Abstractable across Paths to Text`, `Form = Pdf`,
         `Operand = CreateFlag`, `Grants = Grant.Read & Grant.Write`: the block edits a
@@ -1470,7 +1470,7 @@ entry .PdfFile   an unopened PDF: a locator for a path or for bytes in memory, o
         `pdfCreatable` is its instance.
     entry #create   authors a new document in the block and writes it to the path
 
-entry .pdfPathOpenable   lets a path be opened as `Pdf`: `path.open[Pdf]()`
+entry .pdfPathOpenable   lets a path be opened as `Pdf`: `path.open[Pdf^{}]()`
     A top-level given in `facsimile.file`, imported by name — `import
     soundness.pdfPathOpenable` — since `import soundness.*` does not import givens, and
     `Openable` has no generic fallback, so a call site which forgets it fails to compile. It
@@ -1484,11 +1484,11 @@ entry .pdfPathOpenable   lets a path be opened as `Pdf`: `path.open[Pdf]()`
     import strategies.throwUnsafely
 
     def pages(path: Path on Linux): Int =
-      path.open[Pdf]():
+      path.open[Pdf^{}]():
         pdf.pageCount
     ```
 
-entry .pdfDataOpenable   lets bytes in memory be opened as `Pdf`: `data.open[Pdf]()`
+entry .pdfDataOpenable   lets bytes in memory be opened as `Pdf`: `data.open[Pdf^{}]()`
     A top-level given in `facsimile.file`, imported by name as `import
     soundness.pdfDataOpenable`. An instance of `PdfFile.PdfDataOpenable`, needing a
     `Tactic[Pdf.Error]`; reading only, since in-memory bytes have nowhere to be written
@@ -1500,11 +1500,11 @@ entry .pdfDataOpenable   lets bytes in memory be opened as `Pdf`: `data.open[Pdf
     import strategies.throwUnsafely
 
     def pages(data: Data): Int =
-      data.open[Pdf]():
+      data.open[Pdf^{}]():
         pdf.pageCount
     ```
 
-entry .pdfCreatable   lets a path be created as `Pdf`: `path.create[Pdf](): doc ?=> …`
+entry .pdfCreatable   lets a path be created as `Pdf`: `path.create[Pdf^{}](): doc ?=> …`
     A top-level given in `facsimile.file`, imported by name as `import
     soundness.pdfCreatable`. An instance of `PdfFile.PdfCreatable` for any path type
     `Abstractable across Paths to Text`, needing a `Tactic[Pdf.Error]`. The block receives
@@ -1522,7 +1522,7 @@ entry .pdfCreatable   lets a path be created as `Pdf`: `path.create[Pdf](): doc 
         Quantity[Points[1]](595.0), Quantity[Points[1]](842.0) )
 
     def blank(path: Path on Linux): Unit =
-      path.create[Pdf](CreateFlag.Replace): doc ?=>
+      path.create[Pdf^{}](CreateFlag.Replace): doc ?=>
         doc.appendPage(a4)
         doc.setInfo(Pdf.Info(t"Blank", Unset, Unset, Unset, Unset, Unset, Unset, Unset))
     ```

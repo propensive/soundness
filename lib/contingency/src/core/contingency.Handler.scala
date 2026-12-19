@@ -37,8 +37,8 @@ import scala.language.experimental.pureFunctions
 import fulminate.*
 
 object Handler:
-  extension [lambda[_]](inline handler: Handler[lambda])
-    inline def protect[result](inline body: lambda[result])(using diagnostics: Diagnostics)
+  extension [lambda[_] <: Any^](inline handler: Handler[lambda])
+    inline def protect[result](inline body: lambda[result]^)(using diagnostics: Diagnostics)
     :   result =
 
       ${contingency.internal.protectBody[lambda, result]('handler, 'body, 'diagnostics)}
@@ -48,4 +48,4 @@ object Handler:
 // handler-backed `Emit` per covered type into the block, so an `emit`/`raise` of a covered error
 // runs its case body as a side-effect, while any *uncovered* (or *re-emitted*) error stays a free
 // `Emit` requirement and propagates outward as `emits …`. The case bodies return `Unit`.
-class Handler[lambda[_]](val handler: PartialFunction[Exception, Unit])
+class Handler[lambda[_] <: Any^](val handler: PartialFunction[Exception, Unit])

@@ -211,7 +211,8 @@ object Producer:
   // that function's capture set) but which nothing can keep: it cannot flow into a variable
   // or a value outside the call.
   type Lending[medium] =
-    (region: Region[medium]^) => (Interval in region.type) ->{caps.any, region} Unit
+    (region: Region[medium]^{scala.caps.any.rd}) =>
+      (Interval in region.type) ->{caps.any, region} Unit
 
   // Streaming text as UTF-8: characters are encoded straight into a byte block, and each full
   // block is lent to `lending` inline, so a text serializer writes bytes to a socket or an

@@ -170,10 +170,12 @@ object Tests extends Suite("java", m"Diuretic Tests"):
 
       test(m"A java.nio.file.Path represents the Paths domain"):
         demilitarize:
-          erased val representative = summon[jnf.Path is Representative of Paths]
+          erased val representative =
+            scala.compiletime.summonInline[jnf.Path is Representative of Paths]
       . assert(_ == Nil)
 
       test(m"A java.io.File represents the Paths domain"):
         demilitarize:
-          erased val representative = summon[ji.File is Representative of Paths]
+          erased val representative =
+            scala.compiletime.summonInline[ji.File is Representative of Paths]
       . assert(_ == Nil)

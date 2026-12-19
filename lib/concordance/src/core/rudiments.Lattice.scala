@@ -39,7 +39,8 @@ import vacuous.*
 // The 2-D geometry helper for confined indexing (issue #1666): a `Lattice` brands nothing
 // itself, but derives *linear* branded intervals and ordinals for its underlying collection
 // from two-dimensional coordinates, so all access flows through the existing confined
-// machinery — and since `Scribe` is `Countable`, the same lattice addresses a write handle.
+// machinery. (A `Scribe`, being a capability, is not addressed by one: passed for the type
+// parameter `collection` it is boxed, and `value.type` no longer names it.)
 //
 // The dangerous arithmetic it replaces is `y*stride + x` with stride ≠ width: pixel planes,
 // interlaced rows, subsampled chroma. The lender clamps the height so that every row it can

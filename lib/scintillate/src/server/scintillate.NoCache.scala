@@ -42,6 +42,6 @@ object NoCache:
     val expiry = Http.Header("expires", "0")
     val headers = noStore :: noCache :: expiry :: response.textHeaders
 
-    response.status(headers, response.body)
+    response.withHeaders(headers)
 
 case class NoCache[content](content: content)

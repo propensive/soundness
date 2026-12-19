@@ -145,13 +145,13 @@ object Detectable:
 
     scala.compiletime.summonFrom:
       case detectable: (`label` is Detectable under (? <: (floor & Certain)) over Probe) =>
-        detection[label, detectable.Limit, detectable.Result](sequential(detectable, cursor))
+        detection[label](detectable)(sequential(detectable, cursor))
 
       case detectable: (`label` is Detectable under (? <: (floor & Likely)) over Probe) =>
-        detection[label, detectable.Limit, detectable.Result](sequential(detectable, cursor))
+        detection[label](detectable)(sequential(detectable, cursor))
 
       case detectable: (`label` is Detectable under (? <: floor) over Probe) =>
-        detection[label, detectable.Limit, detectable.Result](sequential(detectable, cursor))
+        detection[label](detectable)(sequential(detectable, cursor))
 
       case _ =>
         gesticulate.internal.undetectable[label, floor, Probe]
@@ -165,32 +165,30 @@ object Detectable:
 
     scala.compiletime.summonFrom:
       case detectable: (`label` is Detectable under (? <: (floor & Certain)) over Expanse) =>
-        detection[label, detectable.Limit, detectable.Result](positional(detectable, expanse))
+        detection[label](detectable)(positional(detectable, expanse))
 
       case detectable: (`label` is Detectable under (? <: (floor & Certain)) over Probe) =>
-        detection[label, detectable.Limit, detectable.Result](positional(detectable, expanse))
+        detection[label](detectable)(positional(detectable, expanse))
 
       case detectable: (`label` is Detectable under (? <: (floor & Likely)) over Expanse) =>
-        detection[label, detectable.Limit, detectable.Result](positional(detectable, expanse))
+        detection[label](detectable)(positional(detectable, expanse))
 
       case detectable: (`label` is Detectable under (? <: (floor & Likely)) over Probe) =>
-        detection[label, detectable.Limit, detectable.Result](positional(detectable, expanse))
+        detection[label](detectable)(positional(detectable, expanse))
 
       case detectable: (`label` is Detectable under (? <: floor) over Expanse) =>
-        detection[label, detectable.Limit, detectable.Result](positional(detectable, expanse))
+        detection[label](detectable)(positional(detectable, expanse))
 
       case detectable: (`label` is Detectable under (? <: floor) over Probe) =>
-        detection[label, detectable.Limit, detectable.Result](positional(detectable, expanse))
+        detection[label](detectable)(positional(detectable, expanse))
 
       case _ =>
         gesticulate.internal.undetectable[label, floor, Expanse]
 
-  inline def detection[label <: Label, limit <: Plausible, result](matched: Boolean)
-  :   Option[Detection of label under limit to result] =
+  inline def detection[label <: Label](detectable: Detectable)(matched: Boolean)
+  :   Option[Detection of detectable.Self under detectable.Limit to detectable.Result] =
 
-    if matched
-    then Some(Detection.Bound[label, limit, result](scala.compiletime.constValue[label].tt))
-    else None
+    if matched then Some(detectable.detection(scala.compiletime.constValue[label].tt)) else None
 
   // Data in memory, as content with random access. Public, because the inlined `unapply` calls
   // it wherever it is expanded, and an accessor synthesized for a private method cannot take
@@ -211,3 +209,9 @@ sealed trait Detectable extends Typeclass.Pure, Resultant, Limited, Transportive
   type Self <: Label
   type Limit <: Plausible
   type Transport <: Probe | Expanse
+
+  // The evidence of a match by this detector. Its types are this detector's own members: passed
+  // as type arguments instead, a `Result` which is a capability class would be taken for one
+  // with a capture set, and would no longer be the type the detector names.
+  def detection(name: Text): Detection of Self under Limit to Result =
+    Detection.Bound[Self, Limit, Result](name)

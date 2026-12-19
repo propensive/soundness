@@ -118,7 +118,8 @@ object JavaBaseWatcher extends Watcher uses parasite.unsupervised:
       case _: ji.IOException            => abort(Watch.Error(Watch.Error.Reason.LimitExceeded))
 
   def watch(directories: Map[jnf.Path, Text -> Boolean], spool: Relay[Watch.Event])
-  :   Watcher.Registration^{this} raises Watch.Error =
+    ( using Tactic[Watch.Error] )
+  :   Watcher.Registration^ =
 
     val pathWatches: scala.collection.immutable.Set[PathWatch] = watchesMutex:
       val watches0 = watches

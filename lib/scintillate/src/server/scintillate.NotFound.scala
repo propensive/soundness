@@ -37,6 +37,6 @@ import telekinesis.*
 object NotFound:
   given servable: [content: Servable] => NotFound[content] is Servable = notFound =>
     val response = content.serve(notFound.content)
-    Http.NotFound(response.textHeaders, response.body)
+    response.withStatus(Http.NotFound)
 
 case class NotFound[content](content: content)

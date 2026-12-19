@@ -51,6 +51,11 @@ trait Sensor extends caps.ExclusiveCapability
 trait Reader extends caps.SharedCapability, caps.Classifier
 trait Store extends caps.Mutable
 
+// A capture set makes sense only on a type which can capture something, so the tests which
+// render one use these rather than a pure type such as `Text`.
+class Crate
+class Shelf[item]
+
 // A dependent method applied to an argument which is not a stable path has its result selected
 // from a skolem: `?1.Alias`, in the compiler's notation, where `?1` stands for the argument. The
 // typer reduces such a selection itself when it can see the member in the argument's type, so
@@ -514,28 +519,28 @@ object Tests extends Suite("typenames", m"Stenography Tests"):
   // render capture sets take them as parameters rather than referring to globals.
   def captures(alpha: Sensor, beta: Sensor, sensors: List[Sensor], store: Store): Unit =
     test(m"Capture set with one capability"):
-      Syntax.name[Text^{alpha}]
-    . assert(_ == t"Text^{alpha}")
+      Syntax.name[Crate^{alpha}]
+    . assert(_ == t"Crate^{alpha}")
 
     test(m"Capture set with two capabilities"):
-      Syntax.name[Text^{alpha, beta}]
-    . assert(_ == t"Text^{alpha, beta}")
+      Syntax.name[Crate^{alpha, beta}]
+    . assert(_ == t"Crate^{alpha, beta}")
 
     test(m"Universal capture set"):
-      Syntax.name[Text^]
-    . assert(_ == t"Text^")
+      Syntax.name[Crate^]
+    . assert(_ == t"Crate^")
 
     test(m"Empty capture set"):
-      Syntax.name[Text^{}]
-    . assert(_ == t"Text^{}")
+      Syntax.name[Crate^{}]
+    . assert(_ == t"Crate^{}")
 
     test(m"Capture set on an applied type"):
-      Syntax.name[scala.collection.immutable.List[Text]^{alpha}]
-    . assert(_ == t"collection.immutable.List[Text]^{alpha}")
+      Syntax.name[Shelf[Text]^{alpha}]
+    . assert(_ == t"Shelf[Text]^{alpha}")
 
     test(m"Capture set on a union type"):
-      Syntax.name[(Int | Text)^{alpha}]
-    . assert(_ == t"(Int | Text)^{alpha}")
+      Syntax.name[(Int | Crate)^{alpha}]
+    . assert(_ == t"(Int | Crate)^{alpha}")
 
     test(m"Function capturing one capability"):
       Syntax.name[Int ->{alpha} String]
@@ -554,25 +559,25 @@ object Tests extends Suite("typenames", m"Stenography Tests"):
     . assert(_ == t"caps.CapSet^{alpha, beta}")
 
     test(m"Restricted capability in a capture set"):
-      Syntax.name[Text^{alpha.only[Reader]}]
-    . assert(_ == t"Text^{alpha.only[Reader]}")
+      Syntax.name[Crate^{alpha.only[Reader]}]
+    . assert(_ == t"Crate^{alpha.only[Reader]}")
 
     test(m"Capability excluding a classifier in a capture set"):
-      Syntax.name[Text^{alpha.except[Reader]}]
-    . assert(_ == t"Text^{alpha.except[Reader]}")
+      Syntax.name[Crate^{alpha.except[Reader]}]
+    . assert(_ == t"Crate^{alpha.except[Reader]}")
 
     test(m"Read-only capability in a capture set"):
-      Syntax.name[Text^{store.rd}]
-    . assert(_ == t"Text^{store.rd}")
+      Syntax.name[Crate^{store.rd}]
+    . assert(_ == t"Crate^{store.rd}")
 
     test(m"Universal capability in a capture set"):
-      Syntax.name[Text^{caps.any}]
-    . assert(_ == t"Text^{any}")
+      Syntax.name[Crate^{caps.any}]
+    . assert(_ == t"Crate^{any}")
 
     test(m"Capture-set type parameter"):
-      Syntax.name[[cap^] =>> Text^{cap}]
-    . assert(_ == t"[cap^] =>> Text^{cap}")
+      Syntax.name[[cap^] =>> Crate^{cap}]
+    . assert(_ == t"[cap^] =>> Crate^{cap}")
 
     test(m"Bounded capture-set type parameter"):
-      Syntax.name[[cap^ >: {alpha}] =>> Text^{cap}]
-    . assert(_ == t"[cap^ >: {alpha}] =>> Text^{cap}")
+      Syntax.name[[cap^ >: {alpha}] =>> Crate^{cap}]
+    . assert(_ == t"[cap^ >: {alpha}] =>> Crate^{cap}")

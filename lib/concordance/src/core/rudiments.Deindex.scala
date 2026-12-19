@@ -155,8 +155,8 @@ extension [self](value: self)(using applicable: Applicable { type Self = self })
             applicable.probe(value, key)
 
           case _ =>
-            optimizable[applicable.Result]: default =>
-              if applicable.contains(value, key) then applicable.access(value, key) else default
+            optimizable[Optional[applicable.Result]](applicable.contains(value, key)):
+              applicable.access(value, key)
 
   transparent inline def at[index](ordinal: index)(using sub: index <:< applicable.Operand)
   :   Optional[applicable.Result] =
@@ -181,8 +181,8 @@ extension [self](value: self)(using applicable: Applicable { type Self = self })
             applicable.probe(value, key)
 
           case _ =>
-            optimizable[applicable.Result]: default =>
-              if applicable.contains(value, key) then applicable.access(value, key) else default
+            optimizable[Optional[applicable.Result]](applicable.contains(value, key)):
+              applicable.access(value, key)
 
 // The `Sized` producer, the counterpart of `occupied`: one length check, recorded in the type.
 // A plain method, not `inline`: an inline body returning the `Optional` union of a frozen

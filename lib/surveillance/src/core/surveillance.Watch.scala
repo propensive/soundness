@@ -53,8 +53,9 @@ object Watch:
   def apply[paths, path](paths: paths)
     ( using traversable:  paths is murmuration.Traversable by path,
             abstractable: path is Abstractable across Paths to Text,
-            watcher:      Watcher )
-  :   Watch^{watcher} raises Watch.Error =
+            watcher:      Watcher,
+            tactic:       Tactic[Watch.Error] )
+  :   Watch^ =
 
     val pathGroups =
       traversable.traverse(paths).map(_.generic.s).map(jnf.Paths.get(_).nn).to[List].stdlib

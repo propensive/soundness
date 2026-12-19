@@ -54,9 +54,10 @@ object Stream:
     // `Source(expression)`: a source which evaluates `expression` anew at each `apply()`. Inline,
     // so that the expression becomes the body of a method, which may mint a fresh stream where
     // a function value may not.
-    transparent inline def apply[medium]
-      ( inline stream: Tactic[Truncation.Error] ?=> (Stream[medium] over Credit)^ )
-    :   Source[medium]^ =
+    // The source keeps the expression, and so captures what the expression does: `cap`.
+    transparent inline def apply[medium, cap^]
+      ( inline stream: Tactic[Truncation.Error] ?->{cap} (Stream[medium] over Credit)^ )
+    :   Source[medium]^{cap} =
 
       new Source[medium]:
         def apply()(using Tactic[Truncation.Error]): (Stream[medium] over Credit)^ = stream
@@ -219,7 +220,8 @@ extends caps.ExclusiveCapability, caps.Stateful:
   // the same single-owner discipline as `Cursor.unsafeBuffer`, and the hook by
   // which separation checking will later enforce it.
   final inline def lend[result]
-    ( inline lambda: (region: Region[medium]) => (Interval in region.type) => result )
+    ( inline lambda: (region: Region[medium]^{scala.caps.any.rd}) =>
+        (Interval in region.type) ->{scala.caps.any, region} result )
   :   result =
 
     Region.over[medium, result](Universal.cast[addressable.Storage](storage0), start, limit)(lambda)

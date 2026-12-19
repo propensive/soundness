@@ -357,7 +357,7 @@ def venture[error <: Hazard](using tactic: Tactic[error]^)[value]
   ( block: Venturer[error] ?=> value )
 :   Venture[value] =
 
-  boundary: label ?=>
+  boundary[Venture[value]]: label ?=>
     val inner = Tactic.Venture[error, value](tactic, label)
     val value = block(using inner)
 
@@ -381,7 +381,9 @@ def guard[error <: Hazard](using tactic: Tactic[error]^)[result]
   else block(using new Guard { def escape(): Nothing = surrender() })
 
 
-transparent inline def recover(inline handler: PartialFunction[Exception, Any]): Recovery[?] =
+transparent inline def recover(consume inline handler: PartialFunction[Exception, Any]^)
+:   Recovery[?]^ =
+
   ${contingency.internal.recoverBuild('handler)}
 
 // The transparent forms take their error set from the handler's cases, but a transparent call is
@@ -391,31 +393,33 @@ transparent inline def recover(inline handler: PartialFunction[Exception, Any]):
 // one tactic of the union serves every raise, since `Tactic` is contravariant. The handler must
 // still cover each member of the union, which `.protect` checks when it expands. They are not
 // overloads of the transparent forms: with both applicable, `val r = recover { … }` is ambiguous.
-inline def deferRecover[errors <: Hazard](inline handler: PartialFunction[Exception, Any])
-:   Recovery[[result] =>> Tactic[errors] ?=> result] =
+inline def deferRecover[errors <: Hazard](consume inline handler: PartialFunction[Exception, Any]^)
+:   Recovery[[result] =>> Tactic[errors] ?=> result]^ =
 
   Recovery(handler)
 
-transparent inline def mitigate(inline handler: PartialFunction[Exception, Any]): Mitigation[?] =
+transparent inline def mitigate(consume inline handler: PartialFunction[Exception, Any]^)
+:   Mitigation[?]^ =
+
   ${contingency.internal.mitigateBuild('handler)}
 
-inline def deferMitigate[errors <: Hazard](inline handler: PartialFunction[Exception, Any])
-:   Mitigation[[result] =>> Tactic[errors] ?=> result] =
+inline def deferMitigate[errors <: Hazard](consume inline handler: PartialFunction[Exception, Any]^)
+:   Mitigation[[result] =>> Tactic[errors] ?=> result]^ =
 
   Mitigation(handler)
 
 
 transparent inline def accrue[accrual <: Hazard](initial: accrual)
   ( combine: (accrual, Exception) -> accrual )
-  ( inline handler: PartialFunction[Exception, Any] )
-:   Accrual[accrual, ?] =
+  ( consume inline handler: PartialFunction[Exception, Any]^ )
+:   Accrual[accrual, ?]^ =
 
   ${contingency.internal.accrueBuild[accrual]('initial, 'combine, 'handler)}
 
 inline def deferAccrue[accrual <: Hazard, errors <: Hazard](initial: accrual)
   ( combine: (accrual, Exception) -> accrual )
-  ( inline handler: PartialFunction[Exception, Any] )
-:   Accrual[accrual, [result] =>> Tactic[errors] ?=> result] =
+  ( consume inline handler: PartialFunction[Exception, Any]^ )
+:   Accrual[accrual, [result] =>> Tactic[errors] ?=> result]^ =
 
   Accrual(handler, initial, combine)
 

@@ -807,8 +807,9 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // value span is asked for afterwards against the ordinal captured with it:
     // it answers only if the entry read was this one. A leaf field gets its
     // value; a record field, whose block descended, gets its keyword.
+    // The block reads on with the reader it is given the position of.
     inline def focusing[result](foci: Foci[Tel.Focus], reader: Tel.Reader^, keyword: Text)
-      ( inline block: => result )
+      ( inline block: ->{caps.any, reader} result )
     :   result =
 
       if !foci.active then block else
@@ -3828,18 +3829,12 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
   private object Serializer:
     // Runs of spaces for indentation and atom spacing, so that none is built per line.
-    private val runs: scala.Array[String] =
-      val array = new scala.Array[String](65)
-      var count = 0
+    // The array is frozen: one which could be written to would make this object a capability.
+    private val runs: Array[String]^{} = Array.tabulate[String](65)(" "*_)
 
-      // Shape 1: `count` rises to the array's last index.
-      while count <= 64 do
-        array(count) = " "*count
-        count += 1
-
-      array
-
-    def spaces(count: Int): String = if count <= 64 then runs(count) else " "*count
+    // `count` is at most 64, the array's last index.
+    def spaces(count: Int): String =
+      if count <= 64 then runs.readUnchecked(count) else " "*count
 
   // The single TEL serializer: `documentShowable` collects it into one `Text`, `Tel.emit`
   // streams it from a fiber or pushes it as it fills, and `Tel.lend` writes it as UTF-8. Each
@@ -5028,7 +5023,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // The continuation MUST advance the cursor past the offending input (or the
     // surrounding flow must), otherwise an enclosing scan loop would not progress.
     private update inline def recoverHere[T](reason: Reason, length: Int = 1)
-      ( continuation: => T )
+      ( continuation: ->{caps.any, this} T )
       ( using Tactic[Tel.Error]^ )
     :   T =
 
@@ -5036,7 +5031,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       continuation
 
     private update inline def recoverAt[T](reason: Reason, line: Int, column: Int, length: Int = 1)
-      ( continuation: => T )
+      ( continuation: ->{caps.any, this} T )
       ( using Tactic[Tel.Error]^ )
     :   T =
 
@@ -5059,7 +5054,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // body the hold's token, which the mark helpers below take: a mark is
     // branded with the token it was made under (`Cursor.Mark in held.type`),
     // so it can be read only where that same hold is in scope (#2679).
-    private update inline def inHold[T](inline body: Cursor.Held ?=> T): T =
+    private update inline def inHold[T](inline body: Cursor.Held ?->{caps.any, this} T): T =
       syncTo()
 
       cursor.hold:

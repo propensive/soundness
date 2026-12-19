@@ -652,7 +652,8 @@ object Acp:
     registry.terminal0 = Acp.Registry.Slot[Terminals](handler)
 
   // An escape hatch: adjusts the derived capabilities, applied last, at initialization.
-  transparent inline def capabilities(adjust: ClientCapabilities => ClientCapabilities)
+  // The function is pure: the registry retains it, for as long as the registry lasts.
+  transparent inline def capabilities(adjust: ClientCapabilities -> ClientCapabilities)
     ( using registry: Acp.Registry^ )
   :   Unit =
 
@@ -717,11 +718,13 @@ object Acp:
         // through the caller's tactic.
         import logging.silentLogging
 
-        val job =
-          mitigate:
-            case error: Exec.Error => Acp.Error(Acp.Error.Reason.Internal, error.message.text)
+        // The job retains the tactic it was started under, so that tactic is made here, from
+        // the caller's: a `mitigate` block has a result of the one type, which a new job cannot
+        // be.
+        given Tactic[Exec.Error] = summon[Tactic[Acp.Error]].contramap: error =>
+          Acp.Error(Acp.Error.Reason.Internal, error.message.text)
 
-          . protect(command.fork[Exit]())
+        val job = command.fork[Exit]()
 
         // The child is killed rather than waited for: an agent that never notices its input
         // closing — or that outlives an exchange that ended early — would otherwise outlive the

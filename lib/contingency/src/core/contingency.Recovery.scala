@@ -64,8 +64,12 @@ object Recovery:
 
     def certify(): Unit = ()
 
-  extension [lambda[_]](inline recovery: Recovery[lambda])
-    inline def protect[result](inline body: lambda[result]): result =
+  // The handler runs only once the body has stopped, so the two may use the same
+  // capabilities, an exclusive one included, which is what the shared capture parameter says:
+  // with a capture-polymorphic parameter for each, each would hide what it captures from the
+  // other.
+  extension [lambda[_] <: Any^, cap^](inline recovery: Recovery[lambda]^{cap})
+    inline def protect[result](inline body: lambda[result]^{cap}): result =
       ${contingency.internal.recoverBody[lambda, result]('recovery, 'body)}
 
-class Recovery[lambda[_]](val handler: PartialFunction[Exception, Any])
+class Recovery[lambda[_] <: Any^](val handler: PartialFunction[Exception, Any]^)

@@ -169,7 +169,8 @@ extends caps.Mutable:
   // continuation is expanded in place: no closure, and the words stay unboxed.
   //
   // A filter which hashes by a `Discernible` has the two words at once, as its two seeded hashes.
-  private inline def positions[result](value: element)(inline fold: (Long, Long) => result)
+  private inline def positions[result](value: element)
+    ( inline fold: (Long, Long) ->{caps.any, this} result )
   :   result =
 
     source match

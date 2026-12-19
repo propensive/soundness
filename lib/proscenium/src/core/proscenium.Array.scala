@@ -295,7 +295,7 @@ object Array:
     java.lang.System.arraycopy(buffer, 0, bigger, 0, count)
     bigger
 
-  extension [element, C^](buffer: Array[element]^{C})
+  extension [element](buffer: Array[element]^{scala.caps.any.rd})
     inline def length: Int = buffer.length
 
     // The bounds-partial shared read. `concordance`'s total `at` wraps it in a bounds check,
@@ -309,17 +309,21 @@ object Array:
   // the word's lowest. For SWAR loops, which test or combine eight bytes in one operation. The
   // shared read is bounds-partial in the same way as `readUnchecked`, and a word reaching past
   // the end raises as an element would; the JVM reads the word in one load.
-  extension [C^](bytes: Array[Byte]^{C})
+  extension (bytes: Array[Byte]^{scala.caps.any.rd})
     inline def readWordUnchecked(index: Int): Long = ByteWords.read(bytes, index)
 
-  // An exclusive reference has sole ownership, so it may also read without the `Optional`
-  // guard: nobody else can have resized or replaced the content. Inline, so that a call with a
+  // The bounds-partial read by index, of any reference which may read the array: reading needs
+  // no more than that, and an array's length never changes. Inline, so that a call with a
   // concrete element type compiles to the JVM's own array access rather than the boxing
-  // `ScalaRunTime` path; with an inline receiver, because an inline method with an ordinary
-  // receiver binds it to a proxy whose capture set is read-only, which cannot be written through.
-  // An inline receiver is evaluated where it is used, after the index and value arguments.
-  extension [element](inline buffer: Array[element]^)
+  // `ScalaRunTime` path.
+  extension [element](inline buffer: Array[element]^{scala.caps.any.rd})
     inline def apply(index: Int): element = buffer(index)
+
+  // Writing takes an exclusive reference. With an inline receiver, because an inline method
+  // with an ordinary receiver binds it to a proxy whose capture set is read-only, which cannot
+  // be written through. An inline receiver is evaluated where it is used, after the index and
+  // value arguments.
+  extension [element](inline buffer: Array[element]^)
     inline def update(index: Int, value: element): Unit = buffer(index) = value
 
   extension [element](buffer: Array[element]^)

@@ -1,5 +1,25 @@
 jiku 2 release
 
+@ 0 1 0 09bdf88126d0507516408a3a6c2d6cb8
++     path.create[Pdf^{}](CreateFlag.Replace): doc ?=>
+
+@ 0 1 0 1c2aeeee51facfb30ba8fcbdf430c14e
++     file still sees a valid document. `create[Pdf^{}]` authors a fresh document with the same
+
+@ 0 2 0 130b8ba4a31a932b0550c723cb192da0
++     (its `Openable` is in `PdfFile`'s companion), but `path.open[Pdf^{}]()`, `data.open[Pdf^{}]()`
++     and `path.create[Pdf^{}]()` resolve through top-level givens which are imported by name
+
+@ 0 2 0 1778e0a84314c6f71b91bae26a5e5216
++       scope opened by `PdfFile#open`, `path.open[Pdf^{}]()`, `data.open[Pdf^{}]()` or
++       `path.create[Pdf^{}]()`, where it is the contextual value the package-level `pdf` accessor
+
+@ 0 1 0 0e99aaa9ee1a6cd70e21bff1439fad5f
++       opened with `Read & Write` (or `create[Pdf^{}]`) provides: `set`, `allocate`, `newStream`,
+
+@ 0 1 0 1c6239d81011e9ec12530b111fcbec25
++         `create[Pdf^{}]` is version 1.7.
+
 @ 2 0 0 16eb19823554424b0799960b2d9a40a6
 +         ```scala
 +         import soundness.*
@@ -92,3 +112,46 @@ jiku 2 release
 +
 
 @ 0 89 0 1e632950b301cb3c08b260513a64edc7
+
+@ 0 1 0 17d8f566558f7b831402256563faa29f
++     Every scope opened with `PdfFile#open`, `path.open[Pdf^{}]()` or `data.open[Pdf^{}]()` makes
+
+@ 0 1 0 0247b6221caec9cf0a8e5e8991ab6e84
++     inside a scope opened with `Read & Write` or `create[Pdf^{}]`. `doc.set(ref, value)` records
+
+@ 0 2 0 185a234f05f709591c01a3746a136382
++       `pdfPathOpenable` (`path.open[Pdf^{}]()`), `pdfDataOpenable` (`data.open[Pdf^{}]()`) and
++       `pdfCreatable` (`path.create[Pdf^{}]()`), each imported by name.
+
+@ 0 1 0 1f2567d1cded2e27196d73a5e3591873
++   entry .PdfPathOpenable   the `Openable` class behind `path.open[Pdf^{}]()`
+
+@ 0 1 0 13b7fbdcaffa42be10bfc56e70314bff
++         `Operand = Password`: `path.open[Pdf^{}]()` is `PdfFile(path).open()`. The form must
+
+@ 0 1 0 0ca335b0d8c0eaa908fc719b3e01bb62
++   entry .PdfDataOpenable   the `Openable` class behind `data.open[Pdf^{}]()`
+
+@ 0 1 0 18ea4af4dc191c1c025a744ad22d4b96
++         `Self = Data`, `Form = Pdf`, `Operand = Password`: `data.open[Pdf^{}]()` is
+
+@ 0 1 0 138796147b3b4b24107634db7cc88b17
++   entry .PdfCreatable   the `Creatable` class behind `path.create[Pdf^{}]()`
+
+@ 0 1 0 0abb9ce0101cf08a0f1608ec7a007d7a
++ entry .pdfPathOpenable   lets a path be opened as `Pdf`: `path.open[Pdf^{}]()`
+
+@ 0 1 0 0f629badb7ab23510f86b17c622f34e0
++       path.open[Pdf^{}]():
+
+@ 0 1 0 14ee86be8affd4961025d1a0c35f063a
++ entry .pdfDataOpenable   lets bytes in memory be opened as `Pdf`: `data.open[Pdf^{}]()`
+
+@ 0 1 0 0bac349b55aacae51cb7153d6bbf290e
++       data.open[Pdf^{}]():
+
+@ 0 1 0 0a64903756f7d5f71206c93506957045
++ entry .pdfCreatable   lets a path be created as `Pdf`: `path.create[Pdf^{}](): doc ?=> …`
+
+@ 0 1 0 08f1f4b1076d386d0e8c93af27e17f58
++       path.create[Pdf^{}](CreateFlag.Replace): doc ?=>

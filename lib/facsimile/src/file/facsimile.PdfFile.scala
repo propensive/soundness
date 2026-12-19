@@ -112,7 +112,7 @@ object PdfFile:
       value.openAs[grants, result](flags.head, mode.atoms.has(Write))(block)
 
   // Opening a path or in-memory data directly as `Pdf`, without naming the `PdfFile` locator:
-  // `path.open[Pdf]()`. (The form must be explicit for these targets, which are openable in
+  // `path.open[Pdf^{}]()`. (The form must be explicit for these targets, which are openable in
   // several forms.)
   class PdfPathOpenable[path: Abstractable across Paths to Text]
     ( using pdfError: Tactic[Pdf.Error] )
@@ -147,7 +147,7 @@ object PdfFile:
   // infers the `Pdf` form — with no import.
   given openable: (tactic: Tactic[Pdf.Error]) => (PdfOpenable^{tactic}) = PdfOpenable()
 
-  // Authoring a new document: `path.create[Pdf](): doc ?=> doc.appendPage(...)`. The block
+  // Authoring a new document: `path.create[Pdf^{}](): doc ?=> doc.appendPage(...)`. The block
   // edits a fresh, empty document — the same write surface as editing an existing one — and
   // the result is written in full, to a temporary sibling moved atomically onto the target,
   // so a failure leaves nothing behind. `Replace`/`Parents` govern a pre-existing target.

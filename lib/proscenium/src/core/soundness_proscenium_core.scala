@@ -53,7 +53,7 @@ export proscenium.Solvable
 // Written out, and not exported: the annotation `switch` is exported below, and an export of
 // the method would be a second definition of the name.
 extension [value](inline subject: value)
-  inline def switch[result](inline cases: PartialFunction[value, result]): result =
+  inline def switch[result](inline cases: PartialFunction[value, result]^): result =
     ${proscenium.Switchable.expand[value, result]('subject, 'cases)}
 
 export proscenium.{Discernible, Equatable}

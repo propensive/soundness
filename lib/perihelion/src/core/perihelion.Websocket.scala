@@ -85,8 +85,9 @@ object Websocket:
       val connection = duplexable.connect(target, Unset)
       try lambda(using connection) finally connection.close()
 
-  given servable: [message, state] => Websocket[message, state] is Servable:
-    def serve(websocket: Websocket[message, state]): Http.Response =
+  // A websocket retains its handler, and the monitor its task runs under.
+  given servable: [message, state, cap^] => (Websocket[message, state]^{cap}) is Servable:
+    def serve(websocket: Websocket[message, state]^{cap}): Http.Response =
       given accept: ("secWebsocketAccept" is Directive of Text) = identity(_)
       given version: ("secWebsocketVersion" is Directive of Int) = _.show
 
@@ -620,8 +621,10 @@ class Websocket[message, state]
         // the instance under construction.
         given Websocket.Masking = Websocket.Masking.Server
 
-        def loop(messages: Chain[Message]^, state: state): state =
-          messages.flow(channel0.stop() yet state):
+        // The chain retains the reader it is read from, which `flow`, for a chain that retains
+        // nothing, does not take: it is matched directly.
+        def loop(messages: Chain[Message]^, state: state): state = messages match
+          case next #:: more =>
             Log.fine(Websocket.Event.Received(next.bytes.length))
 
             Universal.cast[state => message => Control[state]](handleRef)
@@ -641,5 +644,8 @@ class Websocket[message, state]
                 channel0.enqueue(bytes)
                 channel0.stop()
                 state2.or(state)
+
+          case _ =>
+            channel0.stop() yet state
 
         loop(Reader(Universal.cast[Stream.Source[Data]^](bodyRef), channel0).messages, initial0)

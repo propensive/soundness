@@ -56,7 +56,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
     suite(m"URL sessions under capture checking"):
       import socketBackends.javaBaseSockets
       val request = Http.Request(Http.Get, 1.1, t"example.com".as[Host], t"/", Nil,
-          Stream.Source[Data](Http.emptyBody()))
+          Stream.Source[Data, {}](Http.emptyBody()))
 
       test(m"A status read within a URL's session compiles"):
         demilitarize:
@@ -139,7 +139,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
       test(m"A request is still fetched as it was"):
         val session = Recording()
         val request = Http.Request(Http.Get, 1.1, t"example.com".as[Host], t"/", Nil,
-            Stream.Source[Data](Http.emptyBody()))
+            Stream.Source[Data, {}](Http.emptyBody()))
         session.fetch(request)
         sent(session).target
       . assert(_ == t"/")

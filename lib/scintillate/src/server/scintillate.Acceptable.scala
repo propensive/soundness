@@ -64,7 +64,11 @@ object Acceptable:
 
           // The parts are lent from the request body as it arrives: a handler reads each
           // part's body before moving on to the next (see `gesticulate.Part`).
-          Multipart.parse(request.body, boundary)
+          // A handler's `Http.Request` is a pure view of the request (as `Http.Response` is,
+          // where `Response.Protoresponse` seals a served response's body): the seal only
+          // discharges the capture-polymorphic declared type of its `body` field.
+          // [field-fresh-param] body field's capture-polymorphic declared type
+          Multipart.parse(caps.unsafe.unsafeAssumePure(request.body), boundary)
         else
           abort(Multipart.Error(Multipart.Error.Reason.MediaType))
 

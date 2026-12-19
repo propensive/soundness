@@ -987,7 +987,9 @@ object Registry:
   // other goes to the boxed method of the registry. (The type parameters are in backticks in
   // the patterns because a lower-case name in a type pattern would otherwise bind a new
   // type, which anything matches.)
-  extension [key, value](registry: Registry[key, value]^)
+  //
+  // Reading takes any reference which may read the registry; writing, an exclusive one.
+  extension [key, value](registry: Registry[key, value]^{scala.caps.any.rd})
     inline def defines(key: key): Boolean =
       scala.compiletime.summonFrom:
         case given (`key` =:= Int) => scala.compiletime.summonFrom:
@@ -1135,6 +1137,7 @@ object Registry:
         case _ =>
           registry.lookup(key, absent)
 
+  extension [key, value](registry: Registry[key, value]^)
     inline def update(key: key, value: value): Unit =
       scala.compiletime.summonFrom:
         case given (`key` =:= Int) => scala.compiletime.summonFrom:

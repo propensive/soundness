@@ -64,7 +64,7 @@ object inlining:
   // skipping the `Field.Adapter` the fallback chain would otherwise
   // construct per occurrence. An inline method because `summonFrom` may
   // only live in one; it expands where the generated parser is spliced.
-  inline def fieldSeam[fieldType](reader: Json.Reader): fieldType =
+  inline def fieldSeam[fieldType](reader: Json.Reader^): fieldType =
     scala.compiletime.summonFrom:
       case parsable: (`fieldType` is Json.Parsable) => parsable.parse(reader)
 

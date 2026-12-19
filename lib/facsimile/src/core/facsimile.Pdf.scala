@@ -1678,8 +1678,11 @@ extends caps.ExclusiveCapability:
         // Both branches build the pipeline over this document's own single-owner data.
         // [by-name-receiver] lay lambda builds pipeline over same document's data
         scala.caps.unsafe.unsafeAssumeSeparate:
-          decrypted.lay(pipeline(steps, Stream(ranges(start, end)))): data =>
-            pipeline(steps, Stream(Iterator(data)))
+          // Each branch makes a stream of its own: a fresh stream is scoped, and cannot be the
+          // one result type of a `lay`.
+          decrypted.absolve match
+            case Unset                 => pipeline(steps, Stream(ranges(start, end)))
+            case data: Data @unchecked => pipeline(steps, Stream(Iterator(data)))
 
   // The tactic a decompressing duct retains: data which does not decompress is raised, as the
   // stream is read, as a corrupt stream of the filter which could not read it.

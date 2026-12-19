@@ -1017,7 +1017,7 @@ object Tests extends Suite("core", m"Rudiments Tests"):
 
     suite(m"Scribe tests"):
       test(m"`Array.scribe` fills through branded indices"):
-        Array.scribe[Int](4) { scribe => range => scribe.iterate { i => scribe(i) = i.n0*2 } }
+        Array.scribe[Int](4) { scribe => extent => extent.each { i => scribe(i) = i.n0*2 } }
         . to[List]
       . assert(_ == List(0, 2, 4, 6))
 
@@ -1025,9 +1025,9 @@ object Tests extends Suite("core", m"Rudiments Tests"):
         var last = -1
 
         Array.scribe[Int](3): scribe =>
-          range =>
-            scribe.iterate { i => scribe(i) = 7 }
-            scribe.iterate { i => last = scribe(i) }
+          extent =>
+            extent.each { i => scribe(i) = 7 }
+            extent.each { i => last = scribe(i) }
 
         last
       . assert(_ == 7)
@@ -1036,7 +1036,7 @@ object Tests extends Suite("core", m"Rudiments Tests"):
         val source = Array(1, 2, 3, 4, 5)
 
         val target = Array.scribe[Int](4): scribe =>
-          range => scribe.iterate { i => if i == Sec then scribe.place(source, i) }
+          extent => extent.each { i => if i == Sec then scribe.place(source, i) }
 
         target.to[List]
       . assert(_ == List(0, 1, 2, 3))
@@ -1253,14 +1253,6 @@ object Tests extends Suite("core", m"Rudiments Tests"):
         sum
       . assert(_ == 206)
 
-      test(m"a lattice over a scribe writes through branded rows"):
-        Array.scribe[Int](6): scribe =>
-          _ =>
-            scribe.lattice(2, 3, 0): lattice =>
-              lattice.rows { (y, row) => scribe.iterate(row) { i => scribe(i) = y + 1 } }
-        . to[List]
-      . assert(_ == List(1, 1, 0, 2, 2, 0))
-
       test(m"an exhausted surveyor has no point and an empty remainder"):
         val text = t"ab"
 
@@ -1269,13 +1261,13 @@ object Tests extends Suite("core", m"Rudiments Tests"):
           (surveyor.more, surveyor.point, (surveyor.remainder: Interval).size)
       . assert(_ == ((false, Unset, 0)))
 
-      test(m"the scan family applies to a scribe"):
-        var kept = -1
+      test(m"a scribe's extent scans what was written"):
+        var kept = 0
 
         Array.scribe[Int](5): scribe =>
-          range =>
-            scribe.iterate { i => scribe(i) = i.n0 }
-            kept = (scribe.pare(0) { i => scribe(i) > 2 }: Interval).size
+          extent =>
+            extent.each { i => scribe(i) = i.n0 }
+            extent.each { i => if scribe(i) <= 2 then kept += 1 }
 
         kept
       . assert(_ == 3)

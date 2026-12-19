@@ -1258,6 +1258,14 @@ object Http:
           body )
 
 
+    // This response with another status, or with other headers. Its body is this one's, so it
+    // retains what this one does, and no more: of a pure response, it is a pure response.
+    def withStatus(status: Status): Response^{this} =
+      new Response(version, status, textHeaders, body)
+
+    def withHeaders(headers: List[Header]): Response^{this} =
+      new Response(version, status, headers, body)
+
     // The successful response's body as a single-owner pull endpoint (explicit
     // `memoize` replaces the former implicit whole-body caching).
     def successBody(using Tactic[Truncation.Error]): Optional[(Stream[Data] over Credit)^] =
@@ -1491,7 +1499,9 @@ object Http:
       ( using Tactic[telekinesis.Connect.Error] )
     :   Response^{this, caps.any} =
 
-      val source: Stream.Source[Data] = Stream.Source[Data](Http.emptyBody())
+      // The type arguments are written out: left to be inferred, `Data`'s empty capture set is
+      // lost, and the source would be one of mutable arrays.
+      val source: Stream.Source[Data] = Stream.Source[Data, {}](Http.emptyBody())
 
       fetch:
         Request

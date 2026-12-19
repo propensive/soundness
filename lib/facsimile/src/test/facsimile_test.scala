@@ -487,7 +487,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
       . assert(_ == Pdf.Error.Reason.WriteUnsupported)
 
       test(m"in-memory data opens directly in Pdf form"):
-        document(catalog).open[Pdf]():
+        document(catalog).open[Pdf^{}]():
           pdf.version.major
       . assert(_ == 1)
 
@@ -510,7 +510,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
         PdfFile(path).open(Read & Write): doc ?=>
           doc.set(Cos.Ref(2, 0), Cos.Dictionary(Map(t"Value" -> Cos.Chars(t"edited".in[Data]))))
 
-        PdfFile(fileBytes(path)).open[Pdf]():
+        PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf.resolved(pdf(2, 0))(t"Value").let(_.text)
       . check(_ == t"edited")
 
@@ -540,7 +540,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
           val ref = doc.allocate(Cos.Dictionary(Map(t"Kind" -> Cos.Name(t"New"))))
           allocated = ref.number
 
-        PdfFile(fileBytes(path)).open[Pdf]():
+        PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf(allocated)(t"Kind")
       . check(_ == Cos.Name(t"New"))
 
@@ -557,7 +557,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
         PdfFile(path).open(Read & Write): doc ?=>
           doc.free(Cos.Ref(2, 0))
 
-        PdfFile(fileBytes(path)).open[Pdf]():
+        PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf(2, 0)
       . check(_ == Cos.Nil)
 
@@ -601,7 +601,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
           // [by-name-receiver] page argument derived from receiver doc
           scala.caps.unsafe.unsafeAssumeSeparate(doc.setContents(doc.page(Prim), operators))
 
-        PdfFile(fileBytes(path)).open[Pdf]():
+        PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf.page(Prim).text
       . check(_ == t"Written")
 
@@ -612,7 +612,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
           // [by-name-receiver] page argument derived from receiver doc
           scala.caps.unsafe.unsafeAssumeSeparate(doc.setRotation(doc.page(Prim), Pdf.Page.Rotation.Quarter))
 
-        PdfFile(fileBytes(path)).open[Pdf]():
+        PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf.page(Prim).rotation
       . check(_ == Pdf.Page.Rotation.Quarter)
 
@@ -626,7 +626,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
           // [by-name-receiver] page argument derived from receiver doc
           scala.caps.unsafe.unsafeAssumeSeparate(doc.setBox(doc.page(Prim), t"CropBox", target))
 
-        PdfFile(fileBytes(path)).open[Pdf]():
+        PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf.page(Prim).cropBox.width
       . check(_ == Quantity[Points[1]](200.0))
 
@@ -639,7 +639,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
         PdfFile(path).open(Read & Write): doc ?=>
           doc.appendPage(a4)
 
-        PdfFile(fileBytes(path)).open[Pdf]():
+        PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf.pageCount
       . check(_ == 2)
 
@@ -662,7 +662,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
 
           doc.appendPage(a4, operators, resources)
 
-        PdfFile(fileBytes(path)).open[Pdf]():
+        PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf.page(Sec).text
       . check(_ == t"Second")
 
@@ -679,7 +679,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
           // [by-name-receiver] page argument derived from receiver doc
           scala.caps.unsafe.unsafeAssumeSeparate(doc.removePage(doc.page(Prim)))
 
-        PdfFile(fileBytes(path)).open[Pdf]():
+        PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf.pageCount
       . check(_ == 1)
 
@@ -689,7 +689,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
         PdfFile(path).open(Read & Write): doc ?=>
           doc.setInfo(Pdf.Info(t"A Title", t"An Author", Unset, Unset, Unset, Unset, Unset, Unset))
 
-        PdfFile(fileBytes(path)).open[Pdf]():
+        PdfFile(fileBytes(path)).open[Pdf^{}]():
           (pdf.info.title, pdf.info.author)
       . check(_ == (t"A Title", t"An Author"))
 
@@ -706,7 +706,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
 
           doc.setInfo(info)
 
-        PdfFile(fileBytes(path)).open[Pdf]():
+        PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf.info.created.let(_.timestamp)
       . check: created =>
           import calendars.gregorianCalendar
@@ -723,7 +723,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
 
           doc.setBookmarks(marks)
 
-        PdfFile(fileBytes(path)).open[Pdf]():
+        PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf.bookmarks.map(bookmark => (bookmark.title, bookmark.children.size))
       . check(_ == List((t"Chapter 1", 1), (t"Chapter 2", 0)))
 
@@ -733,7 +733,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
         PdfFile(path).open(Read & Write): doc ?=>
           doc.setBookmarks(List(Pdf.Bookmark(t"Start", Pdf.Destination.Fit(Prim), Nil)))
 
-        PdfFile(fileBytes(path)).open[Pdf]():
+        PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf.bookmarks.head.let(_.destination)
       . check(_ == Pdf.Destination.Fit(Prim))
 
@@ -752,7 +752,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
           // [by-name-receiver] page argument derived from receiver doc
           scala.caps.unsafe.unsafeAssumeSeparate(doc.addLink(doc.page(Prim), rect, uri = t"https://soundness.dev/"))
 
-        PdfFile(fileBytes(path)).open[Pdf]():
+        PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf.page(Prim).annotations.head match
             case Pdf.Annotation.Link(_, _, uri, _) => uri
             case _                             => Unset
@@ -777,7 +777,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
           // [by-name-receiver] page argument derived from receiver doc
           scala.caps.unsafe.unsafeAssumeSeparate(doc.addResource(doc.page(Prim), t"Font", t"F1", font))
 
-        PdfFile(fileBytes(path)).open[Pdf]():
+        PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf.page(Prim).fonts(t"F1").let(_.embedded).let(_.data.to[List])
       . check(_ == fontProgram.to[List])
 
@@ -789,7 +789,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
           // [by-name-receiver] page argument derived from receiver doc
           scala.caps.unsafe.unsafeAssumeSeparate(doc.useFont(doc.page(Prim), t"F1", font))
 
-        PdfFile(fileBytes(path)).open[Pdf]():
+        PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf.page(Prim).fonts(t"F1").let(_.baseFont)
       . check(_ == t"Helvetica-Bold")
 
@@ -804,7 +804,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
           // [by-name-receiver] page argument derived from receiver doc
           scala.caps.unsafe.unsafeAssumeSeparate(doc.useFont(doc.page(Prim), t"F1", font))
 
-        PdfFile(fileBytes(path)).open[Pdf]():
+        PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf.page(Prim).fonts(t"F1").let(_.embedded).let(_.data.to[List])
       . check(_ == fontProgram.to[List])
 
@@ -830,7 +830,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
           // [by-name-receiver]
           scala.caps.unsafe.unsafeAssumeSeparate(doc.setContents(doc.page(Prim), operators))
 
-        PdfFile(fileBytes(path)).open[Pdf]():
+        PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf.page(Prim).text
       . check(_ == t"Embedded text")
 
@@ -842,7 +842,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
           // [by-name-receiver] page argument derived from receiver doc
           scala.caps.unsafe.unsafeAssumeSeparate(doc.addResource(doc.page(Prim), t"Font", t"F1", font))
 
-        PdfFile(fileBytes(path)).open[Pdf]():
+        PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf.page(Prim).fonts(t"F1") match
             case _: Pdf.Font.TrueType => true
             case _                   => false
@@ -856,7 +856,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
           // [by-name-receiver] page argument derived from receiver doc
           scala.caps.unsafe.unsafeAssumeSeparate(doc.addResource(doc.page(Prim), t"Font", t"F1", font))
 
-        PdfFile(fileBytes(path)).open[Pdf]():
+        PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf.page(Prim).fonts(t"F1").let(_.baseFont)
       . check(_ == t"TestSans")
 
@@ -897,7 +897,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
           // [by-name-receiver] page argument derived from receiver doc
           scala.caps.unsafe.unsafeAssumeSeparate(doc.addResource(doc.page(Prim), t"Font", t"F1", font))
 
-        PdfFile(fileBytes(path)).open[Pdf]():
+        PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf.page(Prim).fonts(t"F1").let(_.baseFont)
       . check(_.lay(false)(_.s.matches("[A-Z]{6}\\+TestSans")))
 
@@ -909,7 +909,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
           // [by-name-receiver] page argument derived from receiver doc
           scala.caps.unsafe.unsafeAssumeSeparate(doc.addResource(doc.page(Prim), t"Font", t"F1", font))
 
-        PdfFile(fileBytes(path)).open[Pdf]():
+        PdfFile(fileBytes(path)).open[Pdf^{}]():
           // The embedded program is read back as the `Sfnt` its tables say it is; these
           // assertions are about TrueType outlines, so narrow to `Truetype`.
           pdf.page(Prim).fonts(t"F1").let(_.embedded).let:
@@ -924,7 +924,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
           // [by-name-receiver] page argument derived from receiver doc
           scala.caps.unsafe.unsafeAssumeSeparate(doc.addResource(doc.page(Prim), t"Font", t"F1", font))
 
-        PdfFile(fileBytes(path)).open[Pdf]():
+        PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf.page(Prim).fonts(t"F1").let(_.embedded).let:
             case ttf: Truetype => (ttf.glyf(1).empty, ttf.glyf(2).empty, ttf.glyf(3).composite)
       . check(_ == (false, false, true))
@@ -939,19 +939,19 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
 
       test(m"a created document is a valid, openable PDF"):
         val path = freshPath
-        path.create[Pdf](): doc ?=>
+        path.create[Pdf^{}](): doc ?=>
           doc.appendPage(a4)
 
-        PdfFile(fileBytes(path)).open[Pdf]():
+        PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf.pageCount
       . check(_ == 1)
 
       test(m"a created page carries its media box"):
         val path = freshPath
-        path.create[Pdf](): doc ?=>
+        path.create[Pdf^{}](): doc ?=>
           doc.appendPage(a4)
 
-        PdfFile(fileBytes(path)).open[Pdf]():
+        PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf.page(Prim).mediaBox.width
       . check(_ == Quantity[Points[1]](595.0))
 
@@ -963,7 +963,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
 
         val resources = Cos.Dictionary(Map(t"Font" -> Cos.Dictionary(Map(t"F1" -> helvetica))))
 
-        path.create[Pdf](): doc ?=>
+        path.create[Pdf^{}](): doc ?=>
           val operators = List
             ( Pdf.Operator.BeginText, Pdf.Operator.SetFont(t"F1", 12),
               Pdf.Operator.Offset(72, 720), Pdf.Operator.ShowText(t"From scratch".in[Data]),
@@ -971,27 +971,27 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
 
           doc.appendPage(a4, operators, resources)
 
-        PdfFile(fileBytes(path)).open[Pdf]():
+        PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf.page(Prim).text
       . check(_ == t"From scratch")
 
       test(m"document information set at creation round-trips"):
         val path = freshPath
-        path.create[Pdf](): doc ?=>
+        path.create[Pdf^{}](): doc ?=>
           doc.appendPage(a4)
           doc.setInfo(Pdf.Info(t"Made", Unset, Unset, Unset, Unset, Unset, Unset, Unset))
 
-        PdfFile(fileBytes(path)).open[Pdf]():
+        PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf.info.title
       . check(_ == t"Made")
 
       test(m"creating over an existing file needs the Replace flag"):
         val path = freshPath
-        path.create[Pdf](): doc ?=>
+        path.create[Pdf^{}](): doc ?=>
           doc.appendPage(a4)
 
         capture[Pdf.Error]:
-          (path.create[Pdf]() { doc ?=> doc.appendPage(a4) })
+          (path.create[Pdf^{}]() { doc ?=> doc.appendPage(a4) })
         . reason
       . check(_ == Pdf.Error.Reason.Io(t"the file already exists"))
 
@@ -1143,7 +1143,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
               (Map(t"Type" -> Cos.Name(t"Catalog"), t"Answer" -> Cos.Ref(4, 0),
                    t"Edited" -> Cos.Name(t"yes"))) )
 
-        PdfFile(fileBytes(path)).open[Pdf]():
+        PdfFile(fileBytes(path)).open[Pdf^{}]():
           ( pdf(1, 0)(t"Edited").or(Cos.Nil),
             pdf.resolved(pdf(1, 0)(t"Answer").or(Cos.Nil)) )
       . check(_ == (Cos.Name(t"yes"), Cos.Integral(42)))

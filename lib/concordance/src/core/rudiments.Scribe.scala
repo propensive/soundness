@@ -46,8 +46,10 @@ import prepositional.*
 // gossamer's `Array.build`, which lends the raw mutable array instead: gossamer sits below
 // this module and cannot reach a `Scribe`, so it keeps a lender of its own.
 //
-// A `Scribe` is `Countable`, so the whole confined-scan family (`iterate`, `spot`, `lead`,
-// `pare`, `retrace`) applies to it directly: `scribe.iterate { i => scribe(i) = ... }`.
+// A scribe is written through the branded extent it is lent with, `extent.each { i =>
+// scribe(i) = ... }`, or a part of it. The confined-scan family (`iterate`, `spot`, `lead`,
+// `pare`, `retrace`) does not apply to it: a scribe is a capability, which is boxed where it is
+// taken for a type parameter, and the `Countable` instance is for a `Scribe`, not a boxed one.
 //
 // The accessors live in the companion (found through implicit scope) rather than at the top
 // level, so same-named extensions imported by wildcard cannot shadow them.
@@ -193,13 +195,14 @@ object Scribe:
       core.buffer = Universal.cast[AnyRef](bigger)
 
   private[rudiments] inline def over[element, result](buffer: scala.Array[element]^)
-    ( inline lambda: (scribe: Scribe[element]) => (Interval in scribe.type) => result )
+    ( inline lambda: (scribe: Scribe[element]^) =>
+        (Interval in scribe.type) ->{scala.caps.any, scribe} result )
   :   result =
 
     val scribe = Scribe[element](buffer)
     lambda(scribe)(Universal.cast[Interval in scribe.type](Interval.initial(buffer.length)))
 
-  extension [element](scribe: Scribe[element])
+  extension [element](scribe: Scribe[element]^)
     inline def update(index: Ordinal in scribe.type, value: element): Unit =
       val ordinal: Ordinal = index
       // The cast re-asserts the exclusivity the carrier forgot: the array is reached only
@@ -275,7 +278,7 @@ object Scribe:
 // check rather than one per byte, which is what the per-byte `append` costs a varint or a
 // string. The exact-size scribe (`Array.scribe`) clamps as `append` does: a value that does
 // not fit is dropped whole.
-extension (scribe: Scribe[Byte])
+extension (scribe: Scribe[Byte]^)
   // A LEB128 varint of `value` as an unsigned 64-bit quantity: one to ten bytes. A one-byte
   // value — a tag, a short length, a small number — is the common case, appended as the byte
   // it is.
@@ -334,7 +337,8 @@ extension (companion: Array.type)
   // Allocate, lend, freeze: `lambda` receives the scribe and its branded extent, and the
   // frozen result is returned once the only writer has been retired.
   inline def scribe[element: ClassTag](size: Int)
-    ( inline lambda: (scribe: Scribe[element]) => (Interval in scribe.type) => Unit )
+    ( inline lambda: (scribe: Scribe[element]^) =>
+        (Interval in scribe.type) ->{scala.caps.any, scribe} Unit )
   :   Array[element]^{} =
 
     val buffer: scala.Array[element]^ = new scala.Array[element](size.max(0))

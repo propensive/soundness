@@ -2201,7 +2201,7 @@ object Xml extends Tag.Container
         val fallback: Optional[() => derivation] = summonFrom:
           case derivationDefault: Default[`derivation`] =>
             val instantiate: () => derivation = () => derivationDefault()
-            Optional(instantiate)
+            instantiate
 
           case _ =>
             Unset
@@ -3442,6 +3442,12 @@ object Xml extends Tag.Container
     // as the opaque `Attributes`. Geometric growth.
     private var attrBuf: scala.Array[String]^ = new scala.Array[String](16)
 
+    // A copy of the buffer, twice as long: a new array, which is its caller's alone.
+    private def grown(buffer: scala.Array[String]): scala.Array[String]^ =
+      val next = new scala.Array[String](buffer.length*2)
+      System.arraycopy(buffer, 0, next, 0, buffer.length)
+      next
+
     // The attribute names of the tag being read, by their hashes, once it has `AttrLinear` of
     // them: each entry is one more than a name's position among the attributes, in an
     // open-addressed table at least four times as long as there are names. `attrTabled` is
@@ -4079,12 +4085,7 @@ object Xml extends Tag.Container
 
       inline def ensureCapacity(): Unit =
         if 2*n >= attrBuf.length then
-          // `Arrays.copyOf` (a Java method) yields an array that adapts to the pure field
-          // type; a Scala-side fresh array could not be assigned inside the parse loop.
-          attrBuf = Universal.cast[scala.Array[String]]:
-            java.util.Arrays
-            . copyOf(Universal.cast[scala.Array[AnyRef | Null]](attrBuf), attrBuf.length*2)
-            . nn
+          attrBuf = grown(attrBuf)
 
       while !done do
         skipWs()
@@ -4634,12 +4635,7 @@ object Xml extends Tag.Container
 
       inline def ensureCapacity(): Unit =
         if 2*n >= attrBuf.length then
-          // `Arrays.copyOf` (a Java method) yields an array that adapts to the pure field
-          // type; a Scala-side fresh array could not be assigned inside the parse loop.
-          attrBuf = Universal.cast[scala.Array[String]]:
-            java.util.Arrays
-            . copyOf(Universal.cast[scala.Array[AnyRef | Null]](attrBuf), attrBuf.length*2)
-            . nn
+          attrBuf = grown(attrBuf)
 
       while !done do
         skipWs()

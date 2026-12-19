@@ -55,6 +55,9 @@ object Watcher extends anticipation.Durable uses JavaBaseWatcher:
 // A capability: a backend detects changes on supervised tasks of its own.
 trait Watcher extends anticipation.Durable:
   // Pure (`->`) filters: they are constructed by `Watch.apply` from path names alone, and
-  // registrations are retained in backend-global state, which must not capture.
+  // registrations are retained in backend-global state, which must not capture. The registration
+  // is the backend's own: it may retain whatever that backend needs to end the watch — a task of
+  // its own, say — and not just the backend.
   def watch(directories: Map[jnf.Path, Text -> Boolean], spool: Relay[Watch.Event])
-  :   Watcher.Registration^{this} raises Watch.Error
+    ( using Tactic[Watch.Error] )
+  :   Watcher.Registration^

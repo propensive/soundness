@@ -52,7 +52,8 @@ import turbulence.*
 import vacuous.*
 import murmuration.to
 
-object Benchmarks extends Suite("cbor-bench", m"Breviloquence CBOR parser benchmarks"):
+object Benchmarks extends Suite("cbor-bench", m"Breviloquence CBOR parser benchmarks")
+uses parasite.threads:
   given decimalizer: Decimalizer     = Decimalizer(2)
   given device:      BenchmarkDevice = LocalhostDevice
   given prefixes:    Prefixes        = Prefixes(List(Kilo, Mega, Giga, Tera))

@@ -703,7 +703,7 @@ object internal:
               fields(product).each: field =>
                 val fieldType = product.memberType(field)
 
-                context.lay(visit(fieldType, false, seen, reachable)): context =>
+                context.let: context =>
                   // Spine field → specialised carrier sibling; overridden leaf → no sibling (the
                   // value comes from the given's runtime map); else a shared default sibling.
                   val childPath = context.child(field.name.s)
@@ -717,6 +717,7 @@ object internal:
                     visit(carrierType(fieldType, context.root, childPath), false, seen, reachable)
                   else
                     visit(fieldType, false, seen, reachable)
+                . or(visit(fieldType, false, seen, reachable))
           else
             tpe match
               // An alias like `Optional[P]` dealiases to a union (`Unset | P`) with no type

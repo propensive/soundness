@@ -58,7 +58,7 @@ import zephyrine.*
 //
 // A loop is compiled for the `Simd.Backend` in scope, which is one of `simdBackends`: there is
 // no loop without one.
-extension [collection](inline source: collection)
+extension [collection](inline source: collection^)
   transparent inline def simd[element, result]
     ( using inline vectorizable: Vectorizable.For[collection, element],
             inline backend:      Simd.Backend )
@@ -75,7 +75,7 @@ extension [collection](inline source: collection)
 // The binder for a window of bytes which has been lent: a `Region` with the interval of it
 // which may be read, as a cursor, a stream or a duct lends. The window is one more kind of
 // collection, which a loop can read and cannot store into.
-extension (region: Region[Data])
+extension (region: Region[Data]^{scala.caps.any.rd})
   transparent inline def simd[result](range: Interval in region.type)
     ( using inline backend: Simd.Backend )
     ( inline body: phalanx.internal.Scope ?=> Lane[Byte] => result )

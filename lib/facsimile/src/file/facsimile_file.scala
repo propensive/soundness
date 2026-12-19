@@ -36,7 +36,7 @@ import anticipation.*
 import contingency.*
 import prepositional.*
 
-// These were anchored in `Pdf`'s companion so that `path.open[Pdf]()` and `data.open[Pdf]()`
+// These were anchored in `Pdf`'s companion so that `path.open[Pdf^{}]()` and `data.open[Pdf^{}]()`
 // resolved with no import. They live here now, with `PdfFile`, so that reading and writing PDF
 // documents in memory does not drag in a filesystem and an environment; the cost is that
 // opening a PDF from a path needs these imported. `Openable` has no generic fallback, so a call
@@ -49,7 +49,7 @@ given pdfPathOpenable: [path: Abstractable across Paths to Text]
 given pdfDataOpenable: (tactic: Tactic[Pdf.Error]) => (PdfFile.PdfDataOpenable^{tactic}) =
   PdfFile.PdfDataOpenable()
 
-// Anchored here so `path.create[Pdf](): doc ?=> …` resolves the `Pdf` form with no import.
+// Anchored here so `path.create[Pdf^{}](): doc ?=> …` resolves the `Pdf` form with no import.
 given pdfCreatable: [path: Abstractable across Paths to Text]
 =>  ( tactic: Tactic[Pdf.Error] )
 =>  ( PdfFile.PdfCreatable[path]^{tactic} ) =

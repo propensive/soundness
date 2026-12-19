@@ -171,7 +171,7 @@ object LineSeparation:
 
             if found < 0 then stop else found
 
-          update def step(source: Region[Text])(range: Interval in source.type)
+          update def step(source: Region[Text]^{scala.caps.any.rd})(range: Interval in source.type)
             (target: Slate[Array[Text]^{}])(space: Interval in target.type)
           :   Duct.Progress =
 
@@ -443,7 +443,7 @@ object LineSeparation:
 
         index
 
-      update def step(source: Region[Data])(range: Interval in source.type)
+      update def step(source: Region[Data]^{scala.caps.any.rd})(range: Interval in source.type)
         (target: Slate[Array[Text]^{}])(space: Interval in target.type)
       :   Duct.Progress =
 

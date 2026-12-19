@@ -344,43 +344,51 @@ object Grpc:
 
       header + payload
 
+    // The explicit `new` and the relabelling cast follow `CarriageReturn.framable`.
     given framable: (tactic: Tactic[Error])
-    =>  ( (Data is Framable by Framing)^{tactic} ) = input =>
-      def truncated(): Nothing =
-        abort(Error(Grpc.Status.Internal, t"the gRPC message frame was truncated"))
+    =>  ( (Data is Framable by Framing)^{tactic} ) = new Framable:
+      type Self = Data
+      type Operand = Framing
 
-      val cursor = Cursor(input)
+      def frames(input: Iterator[Data]^): Iterator[Data]^{input, this} =
+        def truncated(): Nothing =
+          abort(Error(Grpc.Status.Internal, t"the gRPC message frame was truncated"))
 
-      // Read the 5-byte prefix: a compression flag plus a big-endian length. `Unset`
-      // at a clean message boundary (the stream is exhausted) ends the iterator.
-      def header: Optional[(Boolean, Int)] =
-        cursor.lay(Unset): flag =>
-          cursor.next()
+        val cursor = Cursor(input)
 
-          cursor.lay(truncated()): byte0 =>
+        // Read the 5-byte prefix: a compression flag plus a big-endian length. `Unset`
+        // at a clean message boundary (the stream is exhausted) ends the iterator.
+        def header: Optional[(Boolean, Int)] =
+          cursor.lay(Unset): flag =>
             cursor.next()
 
-            cursor.lay(truncated()): byte1 =>
+            cursor.lay(truncated()): byte0 =>
               cursor.next()
 
-              cursor.lay(truncated()): byte2 =>
+              cursor.lay(truncated()): byte1 =>
                 cursor.next()
 
-                cursor.lay(truncated()): byte3 =>
+                cursor.lay(truncated()): byte2 =>
                   cursor.next()
-                  // Masked before shifting, as in `LengthPrefix.framable`: an unmasked signed
-                  // `Byte` sign-extends and corrupts every length of 128 or more.
-                  ( Universal.cast[Byte](flag) != 0,
-                    (Universal.cast[Byte](byte0) & 0xff) << 24 |
-                      (Universal.cast[Byte](byte1) & 0xff) << 16 |
-                      (Universal.cast[Byte](byte2) & 0xff) << 8 |
-                      (Universal.cast[Byte](byte3) & 0xff) )
 
-      Framable.frames[Data]:
-        header.let: (compressed, length) =>
-          // The inline `take` expansion re-infers a fresh `any.rd` on the frozen chunk;
-          // the cast reasserts the frozen form, which `take` already guarantees.
-          val payload = Universal.cast[Data](cursor.take(truncated())(length))
-          if compressed then gunzip(payload) else payload
+                  cursor.lay(truncated()): byte3 =>
+                    cursor.next()
+                    // Masked before shifting, as in `LengthPrefix.framable`: an unmasked signed
+                    // `Byte` sign-extends and corrupts every length of 128 or more.
+                    ( Universal.cast[Byte](flag) != 0,
+                      (Universal.cast[Byte](byte0) & 0xff) << 24 |
+                        (Universal.cast[Byte](byte1) & 0xff) << 16 |
+                        (Universal.cast[Byte](byte2) & 0xff) << 8 |
+                        (Universal.cast[Byte](byte3) & 0xff) )
+
+        val framed =
+          Framable.frames[Data]:
+            header.let: (compressed, length) =>
+              // The inline `take` expansion re-infers a fresh `any.rd` on the frozen chunk;
+              // the cast reasserts the frozen form, which `take` already guarantees.
+              val payload = Universal.cast[Data](cursor.take(truncated())(length))
+              if compressed then gunzip(payload) else payload
+
+        Universal.cast[Iterator[Data]^{input, this}](framed)
 
   sealed trait Framing
