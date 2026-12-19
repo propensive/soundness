@@ -134,18 +134,24 @@ object Dissector extends Diagnostician:
 
   // `-Yretain-trees` is what makes the compiler keep the trees of the classes it loads from
   // TASTy: without it a class's `rootTree` is empty.
-  // The rest are the options this build compiles with (see `diagnosis` in `build.mill`):
-  // the inline methods a diagnosis expands were written for them.
+  // The rest are the options the predicate was compiled with, which its site records
+  // (`Diagnosis.Site`): the inline methods a diagnosis expands were written for them.
   // The loader which defined this class is the suite's own (or one that sees everything it
   // sees), which is where the diagnosis must be compiled and loaded: the values it is applied
   // to are instances of that loader's classes.
   // A compiler which has failed to compile a diagnosis is not used again.
-  private def makeCompiler(): staging.Compiler =
-    staging.Compiler.make(runtimeClass(this).getClassLoader.nn)
-      ( using staging.Compiler.Settings.make
-                ( None, "-Yretain-trees" :: DissectorOptions.options ) )
+  private def makeCompiler(options: List[Text]): staging.Compiler =
+    // The compiler takes a list of the standard library's.
+    var arguments: scala.List[String] = scala.Nil
+    options.reverse.each { option => arguments = option.s :: arguments }
 
-  private var compiler: staging.Compiler | Null = null
+    staging.Compiler.make(runtimeClass(this).getClassLoader.nn)
+      (using staging.Compiler.Settings.make(None, "-Yretain-trees" :: arguments))
+
+  // A compiler for each set of options a site has been compiled with: one, for the suites of
+  // one module.
+  private val compilers: juc.ConcurrentHashMap[List[Text], staging.Compiler] =
+    juc.ConcurrentHashMap()
 
   // A diagnosis which cannot be made is not an error of the run, so its cause is discarded —
   // unless the `probably.diagnosis.debug` system property is set, when it is printed.
@@ -252,7 +258,7 @@ object Dissector extends Diagnostician:
       try stage(site, shown, contrasted, depth)
       catch case Survivable(error) =>
         discard(error)
-        compiler = null
+        compilers.remove(site.options)
 
         depth match
           case Depth.Full    => attempt(Depth.Shallow)
@@ -264,8 +270,8 @@ object Dissector extends Diagnostician:
   private def stage(site: Diagnosis.Site, shown: Boolean, contrasted: Boolean, depth: Depth)
   :   Compiled =
 
-    given staging.Compiler = compiler match
-      case null                       => makeCompiler().tap: made => compiler = made
+    given staging.Compiler = compilers.get(site.options) match
+      case null                       => makeCompiler(site.options).tap(compilers.put(site.options, _))
       case compiler: staging.Compiler => compiler
 
     var nodes: scala.List[Node] = scala.Nil

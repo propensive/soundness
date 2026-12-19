@@ -2377,18 +2377,8 @@ object geodesy extends Library:
 object gesticulate extends Library:
   object core extends Component(gossamer.core, contextual.core, anticipation.path,
       turbulence.core, zephyrine.core):
-    // The IANA media-type registry, compiled into a string table for the `media"…"` macro's
-    // "did you mean" check.
-    def mediaTypeData = Task.Sources(moduleDir / os.up / os.up / "data")
-    def generatedSources = Task:
-      val registered =
-        os.read.lines(mediaTypeData().head.path / "media.types").map(_.split("\t")(0).trim.toLowerCase)
-        . filter(_.nonEmpty)
-      val source =
-        "package gesticulate\n\nprivate[gesticulate] object MediaTypeData:\n"
-        + stringTable("registered", registered)
-      os.write.over(Task.dest / "gesticulate" / "gesticulate.MediaTypeData.scala", source, createFolders = true)
-      Seq(PathRef(Task.dest))
+    // The IANA media-type registry is a resource (`res/core/gesticulate/media.types`), which
+    // the `media"…"` macro reads from the classpath for its "did you mean" check.
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object test extends Tests(core)
@@ -3201,21 +3191,11 @@ object probably extends Library:
       mvn"org.scala-lang:scala3-compiler_3:${scalaVersion()}",
       mvn"org.scala-lang:scala3-staging_3:${scalaVersion()}"
     )
-    // The staged compilation of a diagnosis expands inline methods written for this build's
-    // compiler options — the fork's opt-in behaviours and the language features — so it must
-    // run with them: without `-Zdiagnostic-givens`, for one, a derivation which resolves here
-    // does not resolve there. They are compiled in, so the engine and the libraries cannot
-    // disagree; warnings, and options which name a path, are left out.
-    def generatedSources = Task:
-      val options = settings.scalaOptions.filter: option =>
-        option.startsWith("-Z") || option.startsWith("-language:") ||
-          Set("-experimental", "-preview", "-Yno-flexible-types", "-Yexplicit-nulls")(option)
-      val literals = options.map("\"" + _ + "\"").mkString("scala.List(\n    ", ",\n    ", ")\n")
-      val source =
-        "package probably\n\nprivate[probably] object DissectorOptions:\n" +
-          "  val options: scala.List[String] =\n    " + literals
-      os.write.over(Task.dest / "probably" / "probably.DissectorOptions.scala", source, createFolders = true)
-      Seq(PathRef(Task.dest))
+    // The staged compilation of a diagnosis expands inline methods written for the compiler
+    // options of the suite which failed — the fork's opt-in behaviours and the language
+    // features — so it must run with them: without `-Zdiagnostic-givens`, for one, a derivation
+    // which resolves there does not resolve here. Each assertion records them as it is
+    // compiled (`probably.internal.compilationOptions`), so nothing is said of them here.
 
   // What recompiles classes from their TASTy with coverage probes (`probably.Instrumenter`),
   // for a host which runs tests. It depends on the compiler and on nothing else, `coverage`
@@ -4680,38 +4660,14 @@ object nativelink extends Module:
         :+ s"-Xplugin:${larceny.plugin.assembly().path}"
         :+ s"-Xplugin:${beneficence.plugin.assembly().path}"
         :+ s"-Xplugin:${nativeToolchain.nscplugin().path}"
-    def sources = Task.Sources(mill.api.BuildCtx.workspaceRoot / "lib" / crossValue / "src" / "test")
+    def sources = Task.Sources(
+      mill.api.BuildCtx.workspaceRoot / "lib" / crossValue / "src" / "test",
+      mill.api.BuildCtx.workspaceRoot / "tests" / "native" / "main",
+      mill.api.BuildCtx.workspaceRoot / "tests" / "native" / crossValue)
     def compileMvnDeps = nativeToolchain.runtimeDeps
 
-    // A `Suite` has no `main`: fume drives suites through `Suite#invoke` and renders their
-    // event stream, but fume runs JVM classpaths only, so the native binary needs an entry
-    // point of its own. This one invokes the suite with the command-line selection terms,
-    // discards the events, and exits with the suite's status (0 passed, 1 failures, 2 threw)
-    // — which is all `testSuites` checks.
-    def generatedSources = Task:
-      val source = Task.dest / "nativemain" / "NativeMain.scala"
-      os.write.over(
-        source,
-        s"""package nativemain
-           |
-           |import anticipation.*
-           |
-           |object NativeMain:
-           |  def main(arguments: scala.Array[String]): Unit =
-           |    val builder = java.lang.StringBuilder()
-           |    var index = 0
-           |    while index < arguments.length do
-           |      if index > 0 then builder.append('\\n')
-           |      builder.append(arguments(index))
-           |      index += 1
-           |    val terms: String = new String(builder)
-           |    val status: Int = ${crossValue}.Tests.invoke(terms.tt, { (event: probably.TestEvent) => () })
-           |    java.lang.System.exit(status)
-           |""".stripMargin,
-        createFolders = true)
-
-      Seq(PathRef(Task.dest))
-
+    // A `Suite` has no `main`, so the native binary has an entry point of its own: the same
+    // source for every suite (`tests/native/main`), beside one line which names the suite.
     override def mainClass = Some("nativemain.NativeMain")
     override def moduleDeps = nativeDeps(testModule.moduleDeps)
 
