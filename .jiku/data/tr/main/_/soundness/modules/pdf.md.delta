@@ -1,23 +1,3 @@
 jiku 2 language
 
-% 0 1 0 0c131bf97a341dec09efa36c41b87b4f
-
-% 0 1 0 1842f150f5cece85089477ddb7710845
-
-@ 0 4 0 1affb7ca1cb61a60103cdfbb2b4eb6f7
-+ Belge bilgi sözlüğü bir `Pdf.Info` olarak okunur; tarihleri PDF'nin `D:` biçiminden,
-+ verilmişse farkıyla birlikte ayrıştırılır. Hatalı biçimlendirilmiş bir tarih hata olarak değil,
-+ yok olarak bildirilir. Adlandırılmış hedefler ya modern ad ağacı ya da eski `/Dests`
-+ sözlüğü üzerinden çözümlenir; yer imleri `Pdf.Bookmark` değerlerinden oluşan bir ağaç oluşturur:
-
-@ 0 6 0 02b6077c50ea5f3f03720f41fe1734c4
-+ column  Verdiği
-+ row  `info`  bir `Pdf.Info` olarak belge bilgisi
-+ row  `destinations`  bir `Map[Text, Pdf.Destination]` olarak adlandırılmış hedefler
-+ row  `bookmarks`  `Pdf.Bookmark` değerlerinden oluşan bir ağaç olarak ana hat
-+ row  `attachments`  gömülü dosyalar
-+ row  bir sayfada `annotations`  bir `List[Pdf.Annotation]` olarak sayfanın ek açıklamaları
-
-@ 0 2 0 0a2e300d15d92a921c0facf1344e609b
-+ Bir ek açıklama, anahtarla incelenecek bir sözlük değil; dikdörtgeni ve URI'siyle `Pdf.Annotation.Link` ya da
-+ içeriğiyle `Pdf.Annotation.Note` gibi türlendirilmiş bir durumdur.
+% 0 1 0 16573ce43843dae6193b21bf56b7a54a

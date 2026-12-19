@@ -1,11 +1,16 @@
 jiku 2 language
 
-@ 0 11 0 0ca501ae0021eec7079d330607823c55
-+   entry .encodable   将类路径渲染为使用平台分隔符的 `java.class.path` 文本
-+       需要作用域中有 `System`，以读取 `path.separator` 属性。
-+       `JavaRuntime` 条目会被丢弃，因为该属性无法表示它们。
-+   entry .inspectable   调试渲染：`classpath⟨/x.jar:/a/b/⟩`，始终使用 `:`
-+       始终可用，无需 `System`，因此不会与 `.encodable` 产生的平台文本相混淆：无论在什么平台上，条目都用 `:` 连接，`JavaRuntime` 显示为 `‹jrt›`。
-+   entry .decodable   从 `java.class.path` 文本读取类路径
-+       按平台的 `path.separator` 拆分文本（需要 `System`，若该属性未设置则抛出 `System.Property.Error`）。
-+       以 `/` 结尾的元素是 `Directory`，匹配 `*.jar` 的是 `Jar`，其他任何元素是 `Directory`。
+@ 0 1 0 1a0b0b29a53d39df1afd8222468bf8dd
++ entry .transplant   构建一个类加载器，在另一个父加载器之下重新定义某些包的类
+
+% 1 1 0 0cc1c2060797eecc03e6dedd1207939d
+
+@ 0 7 0 00ae2be1025aa0710b8d9a3aff575adb
++       `Classloader` 上的仅限 JVM 的扩展方法。`loader.transplant(List(t"verona"), parent)` 给出一个类加载器，它从 `loader` 作为资源提供的字节定义包 `verona` 及其子包中的每个类，并从 `parent` 获取其他所有类。
++       这些包的类优先于 `parent` 中同名的任何类，并且每个类在首次需要时才被读取。
++       位于这些包之一中的资源会随包一起转移，`resources` 中指明的资源也是如此；`loader` 的其他资源均不可见。
+
+@ 0 4 0 0b8e39b00d4e41f004163e49d4381619
++       它把代码移到必须链接的地方：被移植的包中的类引用的是 `parent` 所持有的内容，而不是 `loader` 中同名的内容。
++       当程序是单个 JAR 时，它还能为程序的一部分提供一份与其余部分隔离的独立副本。
++       Anthology 就是以这种方式，将 Scala 编译器与调用它的工具隔离开来运行的。

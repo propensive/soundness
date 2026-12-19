@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 2 0 0fc2860b200715c81a12b2bd142eda20
++       dá um classloader que define cada classe do pacote `verona`, e dos seus subpacotes, a
++       partir dos bytes que `loader` serve como recursos, e obtém qualquer outra classe de `parent`.
+
+@ 0 1 0 038098656b7bc8710b3e097e3a1bc747
++       nomes, e cada uma é lida quando é necessária pela primeira vez. Um recurso num dos
+
+@ 0 2 0 1754e3238136ca730d5db400764fdeec
++       Leva o código para onde tem de ser vinculado: uma classe de um pacote
++       transplantado refere-se ao que `parent` contém, e não ao que `loader` contém com os

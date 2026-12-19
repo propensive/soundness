@@ -1,0 +1,29 @@
+jiku 2 language
+
+@ 0 6 0 0b0fbb68c4ae693f158b90344c4b8537
++   refer contextual.Insertable
++   entry .insertable   모든 `Insertable` 타입에 대한 `"x"` 레이블의 `Substitution`, 암시적 스코프에 있음
++       `Insertable`인 `value`에 대해 `Insertable#embed`를 통해 임베딩하는
++       `Substitution[value.Operand, value, "x"]`를 주므로, 치환을 요구하는 보간자는 자체
++       인스턴스 없이도 모든 삽입 가능한 타입에 대해 하나를 찾습니다.
++   entry #embed   치환된 값을 보간자의 입력 타입으로 변환함
+
+@ 0 1 0 1660a165dea865fb196847847ee5afa9
++ entry .Insertable   대상이 `Form`인 보간자의 `Operand`로 값을 임베딩하는 타입클래스
+
+@ 0 4 0 1dcda160f2f41ca01d61d25f70a178ba
++       `T is Insertable by Operand in Form`은 `T`를 `Form`을 대상으로 하는 보간자에 치환할 수
++       있으며, `Operand`로 들어간다는 뜻입니다. `Insertion`의 타입클래스 스타일 형태입니다.
++       치환되는 타입의 컴패니언에 인스턴스 하나를 두면, `Insertion.insertable`이 그로부터
++       대응하는 `Substitution`을 파생합니다.
+
+% 0 1 0 140cadb1d13167c20ab628acbd5564a3
+
+% 0 1 0 0ef879188d46b86b0a987fea701018dc
+
+@ 0 5 0 1f6fd396f19a793404e8fa67f4f6692f
++   entry #embed   값을 보간자의 피연산자 타입으로 변환함
++   entry #contramap   다른 타입을 위한 임베딩, 이 타입으로 가는 함수를 거침
++       `insertable.contramap[Int](count => Tag(count.show))`는
++       `Int is Insertable by Text in Slug`로, `Int`를 먼저 `Tag`로 만든 뒤 임베딩합니다.
++       결과는 이 인스턴스와 함수를 모두 포착합니다.

@@ -1,279 +1,125 @@
 jiku 2 language
 
-@ 0 26 0 15e4f78e21648aee01e3090f02a1ac6d
-+     - `anthology.core`: el vocabulario: `Compiler`, `Compiler.Process`, `Compiler.Notice`,
-+       `Compiler.Importance`, `Compiler.Result`, `Compiler.Event`, `Artifact`, `Toolchain.Universe`,
-+       `Deliverable`, `Toolchain.Edge`, `Toolchain.Tool`, `Toolchain`, `EntryPoint`, `Link`, `Link.Event`,
-+       `Toolchain.Triple`, `NirPlugin` y los dos nodos sin aristas `Component` y `WasmObject`.
-+       Solo para la JVM (necesita el classpath de hellenism).
-+     - `anthology.scala`: `Scalac`, sus `scalacOptions`, las `Scalac.Session`s en caliente y las
-+       aristas de compilación `scalacEdges`. El compilador de Scala (`scala3-compiler`) es una
-+       dependencia *solo de compilación*: el programa que lo maneja pone el compilador que
-+       quiere en su propio classpath de ejecución, y `Scalac.version` informa de cuál era.
-+     - `anthology.java`: `Javac` y `javacEdges`, sobre el propio compilador del JDK en ejecución.
-+     - `anthology.kotlin`: `Kotlinc`, `kotlincOptions` y `kotlincEdges`, sobre
-+       `kotlin-compiler-embeddable`, de nuevo solo de compilación: el llamante aporta el
-+       compilador.
-+     - `anthology.linker`: `jarEdges`, `jarOptions`, `Library` y `Bundler`: el empaquetado en
-+       JAR, que no necesita ninguna herramienta externa.
-+     - `anthology.link`: `sjsEdges`, `linkerOptions`, `Wasi`, `WasiToolchain` (y los nodos no
-+       exportados `anthology.Js` y `anthology.Wasm`), que manejan el enlazador de Scala.js, una
-+       biblioteca de la JVM incluida en el componente. Enlazar un componente WASI recurre además
-+       a `wasm-tools` y a la bifurcación scala-wasm de `wit-bindgen`, cuya presencia sondea
-+       `WasiToolchain()`.
-+     - `anthology.nir`: `nativeEdges` y `nativeOptions`, que manejan la compilación de Scala
-+       Native (`tools_3`, incluido) mediante `clang` y `clang++`, cuya presencia en el `PATH`
-+       sondea `nativeEdges()`. Compilar *hacia* `Toolchain.Universe.Nir` necesita el plugin de
-+       compilador de Scala Native, nombrado por un given `NirPlugin`.
-+     - `anthology.dex`: `Dex`, `dexEdges` y `dexOptions`, que manejan el dexer D8 de R8
-+       (incluido).
-+     - `anthology.apk`: `Apk`, `apkEdges`, `apkOptions` y `Axml`: un paquete de Android
-+       completo, firmado y alineado con zipalign, sin ninguna herramienta de compilación del SDK
-+       de Android; solo un almacén de claves.
-+     - `anthology.oci`: `OciImage`, `ociEdges`, `ociOptions` y `OciConfiguration`: un
-+       componente WASI envuelto como artefacto OCI de Wasm.
-
-@ 0 7 0 0d0af014c4f47187018f2e6472698d5d
-+     Todos los componentes son solo para la JVM, y todo se exporta al paraguas `soundness`
-+     salvo dos nombres que colisionarían allí: `anthology.Js` y `anthology.Wasm` (los `Js` y
-+     `Wasm` del paraguas son los de xenophile, las interfaces de funciones externas de
-+     JavaScript y Wasm). Bajo `import soundness.*`, estos dos se escriben completamente
-+     cualificados, `anthology.Js(anthology.Js.Module.Es)`. Los objetos de opciones
-+     `scalacOptions` y `kotlincOptions` se reflejan como paquetes del paraguas, así que
-+     `scalacOptions.experimental` se lee igual desde cualquiera de los dos.
-
-@ 0 7 0 07aff7a933059c890ec2b6652c3c1909
-+     Los valores contextuales que necesita una compilación son un `System`
-+     (`systems.javaBaseSystem`), un `Monitor` (dentro de `supervise`, con un given de
-+     `threads`) y una `Probate` (`probates.cancelProbate`), un `Compiler.Event is Loggable`
-+     (`logging.silentLogging` para descartar los eventos) y una `Tactic[Compiler.Error]`; un
-+     `Toolchain#produce` necesita un `Monitor`, un `System`, un `WorkingDirectory`, una
-+     `Tactic[Link.Error]` y un `Link.Event is Loggable`. Los constructores que sondean
-+     herramientas, `WasiToolchain()` y `nativeEdges()`, necesitan además un `WorkingDirectory`
-+     y un `Environment`.
-
-@ 0 7 0 0a52477c749580370921b3c86e34a9c3
-+         Todo `Compiler.Event` lleva la etiqueta `Log.Compiler`. `Running(arguments)` se
-+         registra en `info` con la lista completa de argumentos del compilador antes de que
-+         empiece; `Notice(diagnostic)`, en `fine` por cada diagnóstico según se indica;
-+         `CompilerCrash`, en `fail` cuando el compilador lanza una excepción; y `Start`, en
-+         `info`, lo registran `Javac` y `Kotlinc` antes de ejecutarse. Para toda compilación debe
-+         haber un `Compiler.Event is Loggable` en el ámbito; `logging.silentLogging` los
-+         descarta, y `Event.relay` los reenvía a un canal de `Link.Event`.
-+     entry .communicable   representa cada evento como un mensaje
-
-@ 0 9 0 03697d8548b6cc800c7ef1e7f31e42f7
-+         `diagnostic`_ y _running the compiler with arguments `arguments`_.
-+     entry .relay   un `Event is Loggable` que reenvía cada evento como un `Link.Event.Message`
-+         Las aristas de compilación de una `Toolchain` reciben el `Link.Event is Loggable` de la
-+         cadena de herramientas, mientras que los compiladores que manejan hablan `Event`;
-+         `Event.relay(using linkEvents)` une ambos mientras dura una compilación, de modo que una
-+         compilación de proyecto que observa los eventos de un camino ve por igual la
-+         compilación y el enlazado. Cada evento se representa mediante `Event.communicable` y se
-+         registra en el mismo nivel como un `Link.Event.Message`. Captura lo que capture el canal
-+         de enlazado.
-+   entry .Progress   un tic de progreso: la fracción completada y la etapa actual del compilador
-
-@ 2 5 0 165fe60a2676e18a15e2659dc9d9eb3e
-+   entry .Importance   el nivel de un diagnóstico: `Info`, `Warning` o `Error`
-+       Ordenados como los niveles del propio compilador de Scala (su ordinal es el del
-+       compilador), de modo que un aviso cuenta como error cuando su importancia es
-+       `Compiler.Importance.Error`. `Link.Error.Reason .CompilationFailed` cuenta sus errores de la misma
-+       manera: `notices.filter(_.importance == Compiler.Importance.Error).length`.
-
-@ 0 5 0 1d651b35f76ed58e088303d37600bd6c
-+ entry .ProgrammingLanguage   los lenguajes fuente, como los nodos de origen de una cadena de herramientas: `Scala`, `Java`, `Kotlin`
-+     Un `Artifact.Source` por cada lenguaje para el que la biblioteca tiene un compilador, con
-+     los ids `scala`, `java` y `kotlin`: el nodo en el que se sitúa un `Deliverable.Sources`,
-+     desde el que `scalacEdges`, `javacEdges` y `kotlincEdges` llevan a los universos que puede
-+     emitir cada compilador. `Artifact.source(t"scala")` es el mismo nodo que
-+     `ProgrammingLanguage.Scala`.
-
-% 0 1 0 11902ce2b50dcc690e96cb96c9f7c62d
-
-@ 0 5 0 0aaf491e66b3994a0ce04260cb24419c
-+       Todo nodo de una `Toolchain` es un `Artifact`, en uno de tres niveles: un `.Source`, como
-+       `ProgrammingLanguage.Scala`, que consumen los compiladores; un `.Ir`, como un
-+       `Toolchain.Universe`, que contiene contenido de mundo abierto, previo al enlazado, en el
-+       que se componen las bibliotecas; o un `.Application`, como `Artifact.Jar` o `Apk`, un
-+       formato cerrado que ejecuta un anfitrión. Las herramientas consumen cualquier formato,
-+       pero solo producen un `Ir` o un `Application`, y `Toolchain.Edge` lo dice en sus tipos.
-
-% 1 1 0 0930caf87b839c0c0ef56e65d1f129dc
-
-@ 0 19 0 062bafa51bd46673137eba29f1d2ebdb
-+   entry .Kind   el nivel al que pertenece un formato: `Source`, `Ir` o `Application`
-+       El tipo con el que se declara un formato, como datos. Dos formatos solo son iguales
-+       cuando lo son sus tipos, así que una fuente y una aplicación pueden compartir nombre.
-+   entry .Source   el nivel de los formatos que consumen los compiladores: un lenguaje fuente
-+       `kind` está fijado a `Kind.Source`. Las fuentes integradas son los casos de
-+       `ProgrammingLanguage`; `Artifact.source(id)` declara otra.
-+   entry .Ir   el nivel de las representaciones intermedias: classfiles, `.sjsir`, `.nir`, componentes
-+       `kind` está fijado a `Kind.Ir`. Las representaciones intermedias integradas son los
-+       `Toolchain.Universe`s que emite una compilación de Scala, más los `Component` y
-+       `WasmObject` sin aristas; `Artifact.ir(id)` declara otra.
-+   entry .Application   el nivel de los formatos cerrados que ejecuta un anfitrión: un JAR, un APK, un bundle, un binario
-+       `kind` está fijado a `Kind.Application`. Las aplicaciones integradas son
-+       `Artifact.Jar`, `Artifact.Binary`, `Library`, `anthology.Js`, `anthology.Wasm`, `Wasi`,
-+       `OciImage`, `Dex` y `Apk`; `Artifact.application(id)` declara otra.
-+   entry .Jar   un JAR ejecutable, ligado al JDK: el nodo al que llega `jarEdges` desde `Classfile`
-+       El nodo de aplicación con id `jar`: un JAR ejecutable con la salida de una compilación
-+       junto con todo su classpath, con el único `EntryPoint` como su `Main-Class`. Está
-+       anidado aquí como `Artifact.Jar` porque el `Jar` del paraguas `soundness` es el de
-+       zeppelin.
-+   entry .Binary   un ejecutable de código máquina para una `Triple` de destino: un nodo por tripleta
-
-% 1 1 0 115b2c26ba48460918ae5c8571c73b94
-
-@ 0 14 0 18057cd613fdda880066a5c4f50e34aa
-+     entry .apply   `Toolchain.Setting[settings](appliesTo)(edit)`: un ajuste sobre un tipo de ajustes
-+         El primer argumento dice qué formatos configura el ajuste; el segundo edita los ajustes
-+         de toda arista cuyo destino es uno de ellos, con el tipo `settings`. Un `edit` que lanza
-+         una excepción hace fallar la producción con `Link.Error` con el motivo `Failed`.
-+     entry #appliesTo   si el ajuste configura la producción de un formato
-+     entry #edit   el ajuste aplicado a los ajustes de una arista, dado el formato que produce esa arista
-+   entry #edges   las aristas de la cadena de herramientas
-+   entry #path   el único camino más corto entre dos formatos, como las aristas que hay que ejecutar en orden
-+       `toolchain.path(Toolchain.Universe.Classfile, Apk)` es la lista de `Toolchain.Edge`s del primero al
-+       segundo; un formato es un camino de longitud cero desde sí mismo. Lanza `Link.Error` con
-+       el motivo `NoPath(source, target)` cuando no existe ninguna ruta —en contra de la
-+       dirección de las aristas, o hasta un nodo cuya arista nunca se registró— y
-+       `AmbiguousPath(source, target)` cuando dos o más rutas son igual de cortas. Un formato
-+       declarado (`Artifact.ir(t"classfile")`) se enruta exactamente igual que el integrado al
-+       que es igual.
-
-@ 0 4 0 163c33720951b85c15e376f9adab754a
-+       Necesita un `Monitor`, un `System` y un `WorkingDirectory`, lanza `Link.Error`, y
-+       registra en el log `Link.Event.Start` antes de la primera herramienta y
-+       `Link.Event.Linked`, con la ruta de la salida, después de la última; una arista de
-+       compilación del camino retransmite sus `Compiler.Event`s al mismo canal.
-
-% 0 1 0 10587fe4d9e3e4b30f72f944925b2b95
-
-@ 0 3 0 01b85cc1510c028b0683703766c2f357
-+         Las herramientas integradas son privadas de sus proveedores de aristas; lo que tiene un
-+         usuario es la `Toolchain.Edge`, cuyo `tool.name` es lo que informa un camino.
-+     refer anthology.Toolchain.Edge
-
-@ 0 14 0 02b40ee970776d0a16829c620ef560ad
-+     entry #Settings   el tipo de configuración que maneja esta herramienta
-+         `Unit` para las aristas de compilación (el compilador lleva sus propias opciones),
-+         `Text` para las aristas de JAR (el nombre del fichero), el `StandardConfig` de
-+         Scala.js para `sjsEdges`, el `NativeConfig` de Scala Native para `nativeEdges`,
-+         `Apk.Configuration` para `apkEdges` y `OciConfiguration` para `ociEdges`.
-+     entry #name   el nombre de la herramienta, tal como lo indica un camino: `scalac`, `jar`, `dex`, `apk`, `oci`, …
-+     entry #initial   los ajustes por defecto, antes de aplicar ningún `Toolchain.Setting`
-+     entry #run   ejecuta la herramienta sobre un entregable, escribiendo en un directorio, y devuelve lo que produjo
-+         `run(settings, input, entryPoints, out)`: `input` es el `Deliverable` en el nodo de
-+         origen de la arista, `entryPoints` son ambientales a lo largo de todo el camino (cada
-+         herramienta los aplica o los ignora según exija su formato), y `out` es el directorio en
-+         el que escribir. Necesita un `Monitor`, un `System` y un `WorkingDirectory`, lanza
-+         `Link.Error` y registra en el log `Link.Event`s.
-+   entry .Triple   una plataforma de destino para un enlazado nativo, representada como una tripleta de destino de LLVM
-
-@ 2 1 0 10f57a929a0b9c160dbc28b0392cf476
-+   entry .Edge   una arista de una cadena de herramientas: una herramienta que produce el formato `target` a partir del formato `source`
-
-% 3 1 0 04f24eaa3047b8341c22d0cf264ecbbd
-
-@ 4 6 0 1e46bf20b9a1902505f14b47aa30b064
-+         `Toolchain.Edge(source, target, tool)`. El destino tiene el tipo `Artifact.Ir |
-+         Artifact.Application`, ya que las fuentes nunca se producen. Los proveedores de aristas
-+         —`jarEdges()`, `dexEdges()`, `apkEdges()`, `sjsEdges()`, `nativeEdges()`, `ociEdges()`,
-+         `scalacEdges.classfile(…)`, `javacEdges(…)`, `kotlincEdges(…)`— devuelven cada uno las
-+         aristas de su herramienta, y `Toolchain(…)` ensambla cualquier número de esas listas;
-+         una arista para un formato nuevo se escribe directamente, con un `Toolchain.Tool` propio.
-
-% 11 1 0 038be366fda7384002f8142be8fa9d4a
-
-% 12 1 0 0cd689fbd36360b00154759517d77cd1
-
-% 13 1 0 05a5bed8b26df353123a1ee34d58f918
-
-% 14 1 0 126eeacb5c7336c813f3bc903e10cbe8
-
-% 16 1 0 1e5470d2eb802dc516b9a76caaab51e7
-
-% 17 1 0 11c9dd929e5502a00fe7aa2f791b6eba
-
-% 19 1 0 1daa7b8cd82507431d745869b3fc7b7e
-
-% 20 1 0 1eaad5dec26a93980764cd1854af5b38
-
-% 21 1 0 18f49b5dc3fddd75051914995d97f61e
-
-@ 22 3 0 1217cd9c5672820c0fa60ab4cbc06aae
-+     entry #source   el formato que consume la herramienta
-+     entry #target   el formato que produce la herramienta: una representación intermedia o una aplicación
-+     entry #tool   la herramienta que ejecuta la arista
-
-@ 0 11 0 01ffb5d6ab2eab1d11f9da712aa48b22
-+   entry .Event   lo que registra una cadena de herramientas mientras enlaza: el inicio, cada mensaje y la ruta de la salida
+@ 0 54 0 1d04af555ea4f79101f2fe9876ebb2ca
++     entry #flags   los argumentos de línea de comandos que aporta la opción, en orden
++   entry .refresh   sustituye la instancia compartida del compilador, como ocurre tras un fallo grave
++       Las compilaciones sin estado comparten un único `dotty.tools.dotc.Compiler`; un fallo grave
++       lo sustituye automáticamente, y `refresh()` lo hace a petición.
++   entry .compiler   la instancia compartida del compilador sobre la que se ejecutan las compilaciones sin estado
++   entry .version   la versión del compilador incrustado, tal como la informa él mismo
++       `dotty.tools.dotc.config.Properties.versionNumberString`: la versión del
++       `scala3-compiler` que hay en el classpath de tiempo de ejecución, que es la que informan
++       el `#version` de cada `Scalac` y el `version` de cada proceso.
++   entry .Loading   en qué cargador de clases se ejecuta el compilador: uno propio, uno que se le da, o el de la herramienta
 +     detail
-+         Todo `Link.Event` lleva la etiqueta `Log.Compiler`. `Toolchain#produce` registra `Start` en
-+         `info` antes de la primera herramienta y `Linked(path)` en `info` después de la última;
-+         cada herramienta retransmite la salida de su propio enlazador como `Message(message)`: los
-+         errores y advertencias del enlazador de Scala.js en `warn`, su información en `info` y el
-+         resto en `fine`; los errores y advertencias de D8 en `warn`; y, mediante
-+         `Compiler.Event.relay`, los `Compiler.Event`s de una arista de compilación en sus propios
-+         niveles. Debe haber un `Link.Event is Loggable` en el ámbito para cada `produce`.
-+     entry .communicable   representa cada evento como un mensaje
-+         _starting linking_, _the linker reported: `message`_ y _linked output written to
-+         `path`_.
++         El compilador encuentra las macros y los plugins de una compilación a través de un
++         cargador de clases cuyo padre es el suyo propio, así que una clase que está tanto en el
++         cargador de clases del compilador como en el classpath que se compila se toma del
++         primero. Una herramienta construida a partir de las bibliotecas que compila ejecutaría,
++         por tanto, su propia copia de una macro, y no la que acaba de compilar, así que el
++         compilador se ejecuta en un cargador de clases que no contiene nada de la herramienta.
++
++         Un `Loading` es contextual: `#apply`, `#version`, `Setup.sessional` y los
++         `scalacEdges` toman uno cada uno, y el given de este objeto compañero, `.own`, no
++         necesita ninguna importación. Los ficheros fuente, las opciones, los avisos con su
++         marcado y sus códigos bolt, el progreso y la cancelación pasan al compilador como valores
++         del JDK, así que los dos cargadores de clases no comparten ninguna clase.
++
++         ```scala fuel
++         typecheck
++         ##
++         import soundness.*
++         import strategies.throwUnsafely
++
++         val jars: LocalClasspath = Bundler.applicationClasspath
++         given Scalac.Loading = Scalac.Loading(jars.classloader(Classloader.Delegation.Deferential))
++         Scalac[3.8](Nil).version
++         ```
++     entry #version   la versión del compilador en este cargador de clases, tal como la informa él mismo
++     entry .own   el given predeterminado: `Own`
++     entry .apply   el compilador en un cargador de clases que se le da, bajo el cual se define su controlador
++         `Scalac.Loading(classloader)` toma un cargador de clases que contiene el compilador y la
++         biblioteca de Scala que necesita, y no necesita contener nada más: bastan los propios jars
++         del compilador sobre el cargador de clases de la plataforma. El compilador debe ser aquel
++         contra el que se compiló Anthology, o uno con los mismos elementos internos, ya que lo
++         que lo controla es el propio controlador de Anthology. Un cargador de clases en el que no
++         puede enlazarse el controlador lanza `Compiler.Error` aquí, donde se elige. Crea uno por
++         compilador y consérvalo: cada uno vuelve a cargar las clases del compilador.
++     entry .Own   una copia del compilador contra el que está enlazado Anthology, en un cargador de clases propio
++         Las clases del compilador, las de la biblioteca de Scala y las del controlador se
++         definen de nuevo, a partir de los bytes que contiene la herramienta, bajo el cargador de
++         clases de la plataforma. Se eligen por paquete, así que da igual que la herramienta sean
++         muchos jars o uno solo. Se crea una vez, cuando una compilación lo necesita por primera
++         vez.
++     entry .Shared   el compilador contra el que está enlazado Anthology, en el cargador de clases de Anthology
++         Sus macros y plugins se encuentran en la herramienta antes que en el classpath. Solo una
++         sesión abierta bajo él tiene un `Session#frontend`.
++   entry .apply   `Scalac[version](options)`: un compilador para el universo de los classfiles
++       La forma con un solo argumento de tipo, que fija el universo a
++       `Toolchain.Universe.Classfile`; `#targeting` lo cambia. Las versiones de cada opción deben
++       incluir la nombrada.
++   entry .Setup   un compilador ligado a un classpath: el sujeto de una sesión caliente
 
-@ 0 1 0 018272c75921524406164e888703cde1
-+ entry .scalacEdges   las aristas de compilación de Scala de una cadena de herramientas: de `ProgrammingLanguage.Scala` a cada universo
+@ 0 12 0 0b4da417c33858e5060af184c8cf15f0
++         `scalac.on(classpath)` crea uno, y `.session` sobre él abre una `Scalac.Session` a través
++         del `Sessional` de aperture —el given `.sessional` de aquí—, en la que la tabla de
++         símbolos del classpath, cargada una sola vez, se conserva entre compilaciones. Un
++         `Setup` es solo el par; la sesión es donde vive el estado.
++     entry .sessional   el given `Sessional` que abre una `Scalac.Session` a partir de un `Setup`
++         Está en el objeto compañero, así que no hace falta ninguna importación. Necesita un
++         `System`, la `Toolchain.Universe.Emission` del universo del setup, una
++         `Tactic[Compiler.Error]`, un `Compiler.Event is Loggable` y un `Scalac.Loading`, y es
++         aquello a lo que se resuelve `setup.session: …`.
++     entry #scalac   el compilador, con sus opciones y su universo
++     entry #classpath   el classpath contra el que compila la sesión
++   entry .Session   una sesión caliente del compilador: una única tabla de símbolos conservada a lo largo de varias compilaciones
 
-% 0 1 0 07579802919c051600f29bfe91356146
+@ 0 13 0 036672b3e194240a0cd0af1ded6a6741
++           Para una herramienta que tipa ficheros fuente en la sesión sin compilarlos —el given
++           `highlighting.sessionScala` de harlequin toma uno— y que así ve lo que han definido las
++           compilaciones de la sesión, sin volver a pagar nada de la carga. Son los propios
++           valores del compilador: válidos solo en el hilo de la sesión, y solo hasta su siguiente
++           fallo grave (que los sustituye), así que quien llama toma `Session#frontend` de nuevo
++           para cada uso en lugar de guardar uno. Son de las clases contra las que está enlazado
++           Anthology, así que `Session#frontend` lanza `Compiler.Error` a menos que la sesión se
++           haya abierto bajo `Scalac.Loading.Shared`.
++       entry #compiler   el `dotty.tools.dotc.Compiler` de la sesión
++       entry #context   el contexto base cuya tabla de símbolos ha cargado y ampliado la sesión
++       entry #classpath   el classpath con el que se abrió la sesión, como texto
++       entry #options   los argumentos del compilador con los que se abrió la sesión
++     entry .Process   el proceso de una compilación dentro de una sesión, con su salida guardada en memoria
 
-@ 0 6 0 193b37724b2475ee106a1fe8311cc17f
-+       La herramienta, llamada `scalac`, crea el directorio de salida, retransmite los
-+       `Compiler.Event`s del compilador al canal `Link.Event` de la cadena de herramientas y
-+       traduce el resultado: un fallo lanza `Link.Error` con el motivo
-+       `CompilationFailed(notices)`, que lleva todos los diagnósticos; un fallo grave,
-+       `CompilerCrash`; y un compilador que no puede configurarse ni esperarse,
-+       `CompilerUnusable(t"scalac")`. Al given `Scalac` se le cambia el destino al universo de
-+       la arista, fuera cual fuera aquel para el que se declaró.
+@ 0 18 0 14b86d0dbf35dfd518f658cf5ea6300b
++         La clase con nombre que hay detrás de `Scalac.Setup.sessional`; un usuario solo llega a
++         ella mediante `setup.session: …`. Su `#Self` es `Scalac.Setup[version, universe]` y su
++         `#Result`, el descriptor nuevo `Scalac.Session^` que cada llamada a `session` confina a
++         su bloque.
++     entry #Self   el sujeto: `Scalac.Setup[version, universe]`
++     entry #Result   el descriptor que recibe un bloque de sesión: una `Scalac.Session^` nueva
++     entry #session   ejecuta un bloque con una sesión nueva como su descriptor contextual
++         No se desmonta nada a nivel del sistema operativo cuando termina el bloque: el contexto
++         caliente es solo memoria, que se recupera junto con el descriptor.
++   entry #options   las opciones del compilador, en orden
++   entry #commandLineArguments   los indicadores de todas las opciones, concatenados en orden
++       Lo que aportan las opciones; los indicadores de emisión del universo, `-d`, `-classpath`
++       y los ficheros fuente se añaden en la llamada.
++   entry #version   la versión del compilador que elige el `Scalac.Loading` contextual
++   entry #targeting   el mismo compilador con otro universo de destino: `scalac.targeting[Toolchain.Universe.Sjsir]`
++       Las opciones se conservan; solo cambia el universo, y con él los indicadores de emisión
++       que añade la compilación (`-scalajs`, o `-Xplugin:` para Native, que entonces necesita un
++       given `NirPlugin` en la llamada).
++   entry #on   liga el compilador a un classpath, como un `Scalac.Setup`, listo para abrir una sesión
 
-@ 0 5 0 04f53b35888e993e16b334849917aa53
-+   entry .classfile   la arista de `ProgrammingLanguage.Scala` a `Toolchain.Universe.Classfile`, que maneja el `Scalac` dado
-+   entry .sjsir   la arista de `ProgrammingLanguage.Scala` a `Toolchain.Universe.Sjsir`, que añade `-scalajs`
-+   entry .nir   la arista de `ProgrammingLanguage.Scala` a `Toolchain.Universe.Nir`; necesita un given `NirPlugin`
-+       El NIR lo emite el plugin de compilador de Scala Native, así que esta arista solo existe
-+       dada la evidencia de la ubicación del plugin, que suministra su indicador `-Xplugin:`.
-
-@ 0 1 0 08917b4aa90e491319691388786b7924
-+ entry .javacEdges   la arista de compilación de Java de una cadena de herramientas: de `ProgrammingLanguage.Java` a `Toolchain.Universe.Classfile`
-
-@ 0 5 0 160e4a58fc22969b0fb14d5fe25b3cb9
-+       `javacEdges(javac)` es una lista de una sola arista que lleva el `Javac` que maneja. La
-+       herramienta, llamada `javac`, crea el directorio de salida, retransmite los eventos del
-+       compilador al canal `Link.Event` de la cadena de herramientas y traduce un fallo a
-+       `Link.Error` con el motivo `CompilationFailed(notices)`, un fallo grave a `CompilerCrash`
-+       y un compilador que no puede configurarse a `CompilerUnusable(t"javac")`.
-
-% 0 1 0 1b53222e55982cb60084d86e9f7ac4df
-
-@ 0 1 0 1fef88db8effd1e90b7f82c36cad4778
-+ entry .kotlincEdges   la arista de compilación de Kotlin de una cadena de herramientas: de `ProgrammingLanguage.Kotlin` a `Toolchain.Universe.Classfile`
-
-@ 0 8 0 071af27435c3d840093088c31ab3117a
-+       `sjsEdges()` registra cuatro aristas desde `Toolchain.Universe.Sjsir`: a `anthology.Js` con
-+       los sistemas de módulos ES, CommonJS y script, y a `anthology.Wasm`; `.wasi()` añade la
-+       quinta, a `Wasi(Wasi.Version.Wasip2)`, y solo existe si se dan un `WasiToolchain` y un
-+       `Wasi.World`. Todas conducen el enlazador de Scala.js (una biblioteca JVM incluida en
-+       `anthology.link`) sobre el directorio de emisión y los directorios y JAR de su classpath,
-+       con cada `EntryPoint` como inicializador de módulo que invoca su `main`, y escriben
-+       `main.js` o `main.wasm` en el directorio de salida. Los mensajes del enlazador se registran
-+       como `Link.Event.Message`, y un enlazador que lanza una excepción lanza `Link.Error` con el
-+       motivo `Failed`.
-
-@ 0 7 0 11cf8982769bd7c90003dcb09f84c7bf
-+       `dexEdges()` es una lista de una sola arista. La herramienta, llamada `dex`, alimenta a D8
-+       (una biblioteca JVM incluida en `anthology.dex`) con los ficheros de clase del directorio de
-+       emisión y todo el classpath (los archivos enteros, los directorios como sus ficheros
-+       `.class` enumerados, excluido `module-info.class`) y escribe `main.dex.jar` en el
-+       directorio de salida. Los errores y las advertencias de D8 se registran como
-+       `Link.Event.Message` en `warn`; una ejecución que lanza una excepción lanza `Link.Error` con
-+       el motivo `Failed`.
-+   entry .apply   la arista de conversión a dex
+@ 0 12 0 0b7265ef3b146abc17a577f54bd7a913
++   entry #apply   compila ficheros fuente con nombre contra un classpath en un directorio, en una tarea propia
++       `scalac(classpath)(sources, out)`: los argumentos del compilador son los indicadores de
++       emisión del universo, `-d out`, `-classpath` y después `#commandLineArguments`; los
++       registra como `Compiler.Event.Running`, inicia una tarea llamada `scalac` que ejecuta la
++       compilación en el compilador compartido, y devuelve el `Compiler.Process` al instante.
++       Necesita un `System`, un `Monitor`, una `Probate`, la `Toolchain.Universe.Emission` del
++       universo del compilador, una `Tactic[Compiler.Error]`, un `Compiler.Event is Loggable` y un
++       `Scalac.Loading`, que elige el cargador de clases en el que se ejecuta el compilador. Los
++       argumentos que el compilador no acepta lanzan `Compiler.Error` desde la llamada. El
++       directorio de salida ya debe existir: el compilador rechaza un `-d` que no encuentra, y
++       una llamada directa no lo crea (las herramientas de `scalacEdges` sí). Un fallo grave se
++       convierte en `Compiler.Result.Crash` y sustituye al compilador compartido.

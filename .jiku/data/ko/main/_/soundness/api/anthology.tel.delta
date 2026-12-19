@@ -32,239 +32,119 @@ jiku 2 language
 +     - `anthology.oci`: `OciImage`, `ociEdges`, `ociOptions`, `OciConfiguration`. Wasm OCI
 +       아티팩트로 감싼 WASI 컴포넌트입니다.
 
-@ 0 7 0 0d0af014c4f47187018f2e6472698d5d
-+     모든 컴포넌트는 JVM 전용이며, 모든 것이 `soundness` 우산 패키지로
-+     익스포트되지만, 거기서 충돌할 두 이름은 예외입니다. `anthology.Js`와
-+     `anthology.Wasm`입니다(우산 패키지의 `Js`와 `Wasm`은 JavaScript와 Wasm 외부
-+     함수 인터페이스인 xenophile의 것). `import soundness.*` 아래에서 이 둘은
-+     `anthology.Js(anthology.Js.Module.Es)`처럼 완전한 이름으로 씁니다. 옵션 객체
-+     `scalacOptions`와 `kotlincOptions`는 우산 패키지의 패키지로 반영되어 있으므로,
-+     `scalacOptions.experimental`은 어느 쪽에서든 똑같이 읽힙니다.
-
-@ 0 7 0 07aff7a933059c890ec2b6652c3c1909
-+     컴파일에 필요한 컨텍스트 값은 `System`(`systems.javaBaseSystem`), `Monitor`(`threads`
-+     given과 함께 `supervise` 안에서), `Probate`(`probates.cancelProbate`),
-+     `Compiler.Event is Loggable`(이벤트를 버리려면 `logging.silentLogging`),
-+     `Tactic[Compiler.Error]`입니다. `Toolchain#produce`에는 `Monitor`, `System`,
-+     `WorkingDirectory`, `Tactic[Link.Error]`, `Link.Event is
-+     Loggable`이 필요합니다. 도구를 탐지하는 생성자 `WasiToolchain()`과 `nativeEdges()`에는
-+     `WorkingDirectory`와 `Environment`도 필요합니다.
-
-@ 0 7 0 0a52477c749580370921b3c86e34a9c3
-+         모든 `Compiler.Event`는 `Log.Compiler` 태그를 담습니다. `Running(arguments)`는
-+         컴파일러가 시작하기 전에 전체 인자 목록과 함께 `info`로 로깅되고,
-+         `Notice(diagnostic)`은 각 진단이 보고될 때 `fine`으로, `CompilerCrash`는 컴파일러가
-+         예외를 던질 때 `fail`로, `Start`는 `Javac`과 `Kotlinc`이 실행되기 전에 `info`로
-+         로깅됩니다. 모든 컴파일에는 스코프 안에 `Compiler.Event is Loggable`이 있어야
-+         합니다. `logging.silentLogging`은 이벤트를 버리고, `Event.relay`는 이벤트를
-+         `Link.Event` 채널로 전달합니다.
-+     entry .communicable   각 이벤트를 메시지로 렌더링함
-
-@ 0 9 0 03697d8548b6cc800c7ef1e7f31e42f7
-+         `diagnostic`_, _running the compiler with arguments `arguments`_.
-+     entry .relay   각 이벤트를 `Link.Event.Message`로 전달하는 `Event is Loggable`
-+         `Toolchain`의 컴파일 간선은 툴체인의 `Link.Event is Loggable`을 받지만, 그 간선이
-+         구동하는 컴파일러들은 `Event`로 말합니다. `Event.relay(using linkEvents)`는 컴파일이
-+         진행되는 동안 둘을 이으므로, 한 경로의 이벤트를 지켜보는 빌드는 컴파일과 링크를 똑같이
-+         봅니다. 각 이벤트는 `Event.communicable`을 통해 렌더링되어 `Link.Event.Message`와 같은
-+         수준으로 로깅됩니다. 링크 채널이 캡처하는 것은 무엇이든 캡처합니다.
-+   entry .Progress   진행 틱: 완료된 비율과 컴파일러의 현재 단계
-
-@ 2 4 0 07e515f524298f2006790c38585a1f73
-+   entry .Importance   진단의 수준: `Info`, `Warning`, `Error`
-+       Scala 컴파일러 자체의 수준과 같은 순서이므로(그 서수는 컴파일러의 것), 알림은 중요도가
-+       `Compiler.Importance.Error`일 때 오류로 셉니다. `Link.Error.Reason
-+       .CompilationFailed`도 같은 방식으로 오류를 셉니다.
-
-% 6 1 0 165fe60a2676e18a15e2659dc9d9eb3e
-
-@ 8 0 0 1f365adeddb2b3ea090a4ae69de86633
-+
-
-@ 0 6 0 00a366825982449603f214de55c20dfe
-+ entry .ProgrammingLanguage   툴체인의 소스 노드로서의 소스 언어: `Scala`, `Java`, `Kotlin`
-+     라이브러리에 컴파일러가 있는 언어마다 하나씩 있는 `Artifact.Source`로, ID는
-+     `scala`, `java`, `kotlin`입니다. `Deliverable.Sources`가 놓이는 노드이며, 거기서
-+     `scalacEdges`, `javacEdges`, `kotlincEdges`가 각 컴파일러가 내보낼 수 있는
-+     유니버스로 이어집니다. `Artifact.source(t"scala")`는
-+     `ProgrammingLanguage.Scala`와 같은 노드입니다.
-+
-
-% 0 1 0 11902ce2b50dcc690e96cb96c9f7c62d
-
-@ 0 5 0 0aaf491e66b3994a0ce04260cb24419c
-+       `Toolchain`의 모든 노드는 `Artifact`이며, 세 계층 중 하나에 속합니다. 컴파일러가
-+       소비하는 `ProgrammingLanguage.Scala` 같은 `.Source`, 라이브러리들이 조합되는 개방형의
-+       링크 전 내용을 담는 `Toolchain.Universe` 같은 `.Ir`, 그리고 호스트가 실행하는 폐쇄형
-+       형식인 `Artifact.Jar`나 `Apk` 같은 `.Application`입니다. 도구는 어떤 형식이든
-+       소비하지만 생산하는 것은 언제나 `Ir`이나 `Application`뿐이며, `Toolchain.Edge`가 이를 타입으로
-+       나타냅니다.
-
-% 1 1 0 0930caf87b839c0c0ef56e65d1f129dc
-
-@ 0 12 0 12c95e1aa57773c31d7a1ac6890866ad
-+   entry .Kind   형식이 속한 계층: `Source`, `Ir` 또는 `Application`
-+       형식을 선언할 때 쓴 종류를 데이터로 나타낸 것입니다. 두 형식은 종류가 같을 때만 같으므로,
-+       소스와 애플리케이션이 같은 이름을 가질 수 있습니다.
-+   entry .Source   컴파일러가 소비하는 형식의 계층: 소스 언어
-+       `kind`는 `Kind.Source`로 고정됩니다. 내장 소스는 `ProgrammingLanguage`의 케이스들이며,
-+       `Artifact.source(id)`로 다른 것을 선언합니다.
-+   entry .Ir   중간 표현의 계층: 클래스 파일, `.sjsir`, `.nir`, 컴포넌트
-+       `kind`는 `Kind.Ir`로 고정됩니다. 내장 중간 표현은 Scala 컴파일이 방출하는
-+       `Toolchain.Universe`들과 엣지가 없는 `Component`, `WasmObject`이며,
-+       `Artifact.ir(id)`로 다른 것을 선언합니다.
-+   entry .Application   호스트가 실행하는 폐쇄형 형식의 계층: JAR, APK, 번들, 바이너리
-+       `kind`는 `Kind.Application`으로 고정됩니다. 내장 애플리케이션은 `Artifact.Jar`,
-
-% 1 1 0 115b2c26ba48460918ae5c8571c73b94
-
-@ 0 14 0 18057cd613fdda880066a5c4f50e34aa
-+     entry .apply   `Toolchain.Setting[settings](appliesTo)(edit)`: 하나의 설정 타입에 대한 설정
-+         첫 번째 인자는 설정이 어떤 형식을 구성하는지 말하고, 두 번째 인자는 그중 하나를
-+         타깃으로 하는 모든 엣지의 설정을 `settings` 타입으로 편집합니다. 예외를 던지는
-+         `edit`는 사유 `Failed`의 `Link.Error`로 생산을 실패시킵니다.
-+     entry #appliesTo   설정이 어떤 형식의 생산을 구성하는지 여부
-+     entry #edit   엣지의 설정에 적용되는 설정, 그 엣지가 생산하는 형식이 주어짐
-+   entry #edges   툴체인의 엣지들
-+   entry #path   두 형식 사이의 유일한 최단 경로, 실행할 엣지들을 순서대로
-+       `toolchain.path(Toolchain.Universe.Classfile, Apk)`는 첫 번째에서 두 번째로 가는
-+       `Toolchain.Edge`들의 목록입니다. 형식은 자기 자신에서 길이가 0인 경로입니다. 경로가 없으면(엣지
-+       방향을 거스르거나, 엣지가 등록되지 않은 노드로 가는 경우) 사유 `NoPath(source,
-+       target)`와 함께, 둘 이상의 경로가 똑같이 짧으면 `AmbiguousPath(source, target)`와
-+       함께 `Link.Error`를 일으킵니다. 선언된 형식(`Artifact.ir(t"classfile")`)은 그와 같은
-+       내장 형식과 똑같이 경로를 찾습니다.
-
-@ 0 4 0 163c33720951b85c15e376f9adab754a
-+       `Monitor`, `System`, `WorkingDirectory`가 필요하고, `Link.Error`를 일으키며, 첫 도구
-+       앞에서 `Link.Event.Start`를, 마지막 도구 뒤에서 출력의 경로와 함께 `Link.Event.Linked`를
-+       기록합니다. 경로 위의 컴파일 엣지는 자신의 `Compiler.Event`들을 같은 채널로
-+       전달합니다.
-
-% 0 1 0 10587fe4d9e3e4b30f72f944925b2b95
-
-@ 0 3 0 01b85cc1510c028b0683703766c2f357
-+         내장 도구는 각 엣지 제공자에 비공개이며, 사용자가 쥐는 것은 `Toolchain.Edge`이고 경로가
-+         보고하는 것은 그 `tool.name`입니다.
-+     refer anthology.Toolchain.Edge
-
-@ 0 14 0 02b40ee970776d0a16829c620ef560ad
-+     entry #Settings   이 도구를 구동하는 구성 타입
-+         컴파일 엣지는 `Unit`(컴파일러가 자기 옵션을 가짐), JAR 엣지는 `Text`(파일 이름),
-+         `sjsEdges`는 Scala.js의 `StandardConfig`, `nativeEdges`는 Scala Native의
-+         `NativeConfig`, `apkEdges`는 `Apk.Configuration`, `ociEdges`는
-+         `OciConfiguration`입니다.
-+     entry #name   경로가 보고하는 도구의 이름: `scalac`, `jar`, `dex`, `apk`, `oci`, …
-+     entry #initial   `Toolchain.Setting`이 적용되기 전의 기본 설정
-+     entry #run   산출물에 대해 도구를 실행해 디렉터리에 쓰고, 생산한 것을 반환함
-+         `run(settings, input, entryPoints, out)`: `input`은 엣지의 소스 노드에 놓인
-+         `Deliverable`이고, `entryPoints`는 경로 전체에 걸쳐 공유되며(각 도구는 자기 형식이
-+         요구하는 대로 이를 적용하거나 무시함), `out`은 쓸 디렉터리입니다. `Monitor`,
-+         `System`, `WorkingDirectory`가 필요하고, `Link.Error`를 일으키며, `Link.Event`를
-+         기록합니다.
-+   entry .Triple   네이티브 링크의 타깃 플랫폼, LLVM 타깃 트리플로 표현됨
-
-@ 2 1 0 10f57a929a0b9c160dbc28b0392cf476
-+   entry .Edge   툴체인의 엣지 하나: `source` 형식에서 `target` 형식을 생산하는 도구
-
-% 3 1 0 04f24eaa3047b8341c22d0cf264ecbbd
-
-@ 4 2 0 11fd26160d5f14d604f3d6881b6fcde3
-+         `Toolchain.Edge(source, target, tool)`. 소스는 결코 생산되지 않으므로 타깃의 타입은
-+         `Artifact.Ir | Artifact.Application`입니다. 엣지 제공자인 `jarEdges()`, `dexEdges()`,
-
-% 6 1 0 0be9b83d9acdc68504968e0073ef1540
-
-@ 7 3 0 1e46bf20b9a1902505f14b47aa30b064
-+         `javacEdges(…)`, `kotlincEdges(…)`는 각각 자기 도구의 엣지를 반환하고,
-+         `Toolchain(…)`은 그런 목록을 몇 개든 조립합니다. 새 형식을 위한 엣지는 자신만의
-+         `Toolchain.Tool`과 함께 직접 작성합니다.
-
-% 11 1 0 038be366fda7384002f8142be8fa9d4a
-
-% 12 1 0 0cd689fbd36360b00154759517d77cd1
-
-% 13 1 0 05a5bed8b26df353123a1ee34d58f918
-
-% 14 1 0 126eeacb5c7336c813f3bc903e10cbe8
-
-% 16 1 0 1e5470d2eb802dc516b9a76caaab51e7
-
-% 17 1 0 11c9dd929e5502a00fe7aa2f791b6eba
-
-% 19 1 0 1daa7b8cd82507431d745869b3fc7b7e
-
-% 20 1 0 1eaad5dec26a93980764cd1854af5b38
-
-% 21 1 0 18f49b5dc3fddd75051914995d97f61e
-
-@ 22 3 0 1217cd9c5672820c0fa60ab4cbc06aae
-+     entry #source   도구가 소비하는 형식
-+     entry #target   도구가 생산하는 형식: 중간 표현 또는 애플리케이션
-+     entry #tool   엣지를 실행하는 도구
-
-@ 0 11 0 01ffb5d6ab2eab1d11f9da712aa48b22
-+   entry .Event   툴체인이 링크하면서 기록하는 것: 시작, 각 메시지, 출력의 경로
+@ 0 54 0 1d04af555ea4f79101f2fe9876ebb2ca
++     entry #flags   옵션이 기여하는 명령줄 인자, 순서대로
++   entry .refresh   크래시 뒤에 일어나듯 공유 컴파일러 인스턴스를 교체함
++       상태 없는 컴파일들은 `dotty.tools.dotc.Compiler` 하나를 공유합니다. 크래시가 나면 이것이
++       자동으로 교체되며, `refresh()`는 필요할 때 교체합니다.
++   entry .compiler   상태 없는 컴파일들이 실행되는 공유 컴파일러 인스턴스
++   entry .version   내장된 컴파일러가 스스로 보고하는 버전
++       `dotty.tools.dotc.config.Properties.versionNumberString`: 런타임 클래스패스에 있는
++       `scala3-compiler`의 버전이며, 모든 `Scalac`의 `#version`과 모든 프로세스의 `version`이
++       보고하는 것입니다.
++   entry .Loading   컴파일러가 실행되는 클래스로더: 컴파일러 전용의 것, 주어진 것, 또는 도구의 것
 +     detail
-+         모든 `Link.Event`는 `Log.Compiler` 태그를 가집니다. `Toolchain#produce`는 첫 도구 앞에서
-+         `Start`를 `info`로, 마지막 도구 뒤에서 `Linked(path)`를 `info`로 기록합니다. 모든 도구는
-+         자기 링커의 출력을 `Message(message)`로 전달합니다. Scala.js 링커의 오류와 경고는
-+         `warn`, 정보는 `info`, 나머지는 `fine`으로, D8의 오류와 경고는 `warn`으로, 그리고
-+         `Compiler.Event.relay`를 통해 컴파일 엣지의 `Compiler.Event`는 각자의 레벨로
-+         전달됩니다. 모든 `produce`에는 `Link.Event is Loggable`이 스코프에 있어야 합니다.
-+     entry .communicable   각 이벤트를 메시지로 표현함
-+         _starting linking_, _the linker reported: `message`_, _linked output written to
-+         `path`_.
++         컴파일러는 컴파일의 매크로와 플러그인을, 자신의 클래스로더를 부모로 하는 클래스로더를
++         통해 찾습니다. 그래서 컴파일러의 클래스로더에도 있고 컴파일되는 클래스패스에도 있는
++         클래스는 앞의 것에서 가져옵니다. 따라서 자신이 컴파일하는 라이브러리로 만든 도구는 방금
++         컴파일한 매크로가 아니라 자기가 가진 매크로 사본을 실행하게 되므로, 컴파일러는 도구의
++         어떤 것도 담지 않은 클래스로더에서 실행됩니다.
++
++         `Loading`은 컨텍스트 값입니다. `#apply`, `#version`, `Setup.sessional`, `scalacEdges`가
++         각각 하나를 받으며, 이 컴패니언에 있는 given인 `.own`은 임포트가 필요 없습니다. 소스,
++         옵션, 마크업과 볼트 코드가 붙은 알림, 진행 상황, 취소는 JDK 값으로 컴파일러에 건너가므로,
++         두 클래스로더는 어떤 클래스도 공유하지 않습니다.
++
++         ```scala fuel
++         typecheck
++         ##
++         import soundness.*
++         import strategies.throwUnsafely
++
++         val jars: LocalClasspath = Bundler.applicationClasspath
++         given Scalac.Loading = Scalac.Loading(jars.classloader(Classloader.Delegation.Deferential))
++         Scalac[3.8](Nil).version
++         ```
++     entry #version   이 클래스로더에 있는 컴파일러가 스스로 보고하는 버전
++     entry .own   기본 given: `Own`
++     entry .apply   주어진 클래스로더 안의 컴파일러로, 그 아래에 드라이버가 정의됨
++         `Scalac.Loading(classloader)`는 컴파일러와 그것이 필요로 하는 Scala 라이브러리를 담은
++         클래스로더를 받으며, 그 밖의 것은 담지 않아도 됩니다. 플랫폼 클래스로더 위에 컴파일러
++         자체의 jar만 있으면 충분합니다. 컴파일러는 Anthology가 컴파일될 때 대상으로 삼은 것이거나
++         내부 구조가 같은 것이어야 합니다. 그것을 구동하는 것은 Anthology 자체의 드라이버이기
++         때문입니다. 드라이버를 링크할 수 없는 클래스로더는 그것이 선택되는 이곳에서
++         `Compiler.Error`를 일으킵니다. 컴파일러마다 하나를 만들어 보관하십시오. 만들 때마다
++         컴파일러의 클래스를 다시 로드합니다.
++     entry .Own   Anthology가 링크된 컴파일러의 사본으로, 전용 클래스로더 안에 있음
++         컴파일러의 클래스, Scala 라이브러리의 클래스, 드라이버의 클래스가 도구가 가진 바이트로부터
++         플랫폼 클래스로더 아래에서 새로 정의됩니다. 이 클래스들은 패키지 단위로 선택되므로 도구가
++         여러 jar이든 하나의 jar이든 차이가 없습니다. 컴파일이 처음 필요로 할 때 한 번 만들어집니다.
++     entry .Shared   Anthology가 링크된 컴파일러로, Anthology의 클래스로더 안에 있음
++         매크로와 플러그인은 클래스패스에서보다 도구 안에서 먼저 찾아집니다. `Session#frontend`를
++         가지는 것은 이것 아래에서 열린 세션뿐입니다.
++   entry .apply   `Scalac[version](options)`: 클래스 파일 유니버스용 컴파일러
++       유니버스를 `Toolchain.Universe.Classfile`로 고정하는 타입 인자 하나짜리 형태이며,
++       `#targeting`이 이를 바꿉니다. 각 옵션의 버전에는 지정한 버전이 포함되어야 합니다.
++   entry .Setup   클래스패스에 묶인 컴파일러: 웜 세션의 대상
 
-@ 0 1 0 018272c75921524406164e888703cde1
-+ entry .scalacEdges   툴체인의 Scala 컴파일 엣지: `ProgrammingLanguage.Scala`에서 각 유니버스로
+@ 0 12 0 0b4da417c33858e5060af184c8cf15f0
++         `scalac.on(classpath)`가 이것을 만들며, 여기에 `.session`을 쓰면 aperture의
++         `Sessional`(여기 있는 `.sessional` given)을 통해 `Scalac.Session`이 열립니다. 그 안에서
++         한 번 로드된 클래스패스의 심벌 테이블이 여러 컴파일에 걸쳐 유지됩니다. `Setup`은
++         한 쌍일 뿐이며, 상태는 세션에 있습니다.
++     entry .sessional   `Setup`에서 `Scalac.Session`을 여는 `Sessional` given
++         컴패니언에 있으므로 임포트가 필요 없습니다. `System`, 설정의 유니버스에 대한
++         `Toolchain.Universe.Emission`, `Tactic[Compiler.Error]`, `Compiler.Event is Loggable`,
++         `Scalac.Loading`이 필요하며, `setup.session: …`이 이것으로 해석됩니다.
++     entry #scalac   옵션과 유니버스를 가진 컴파일러
++     entry #classpath   세션이 컴파일할 때 쓰는 클래스패스
++   entry .Session   웜 컴파일러 세션: 여러 컴파일에 걸쳐 유지되는 심벌 테이블 하나
 
-% 0 1 0 07579802919c051600f29bfe91356146
+@ 0 13 0 036672b3e194240a0cd0af1ded6a6741
++           세션 안에서 소스를 컴파일하지 않고 타입 검사하는 도구를 위한 것입니다(harlequin의
++           `highlighting.sessionScala` given이 하나를 받습니다). 그래서 이 도구는 세션의
++           컴파일들이 정의한 것을 보면서도 로딩 비용을 다시 치르지 않습니다. 이것들은 컴파일러
++           자체의 값이므로 세션의 스레드에서만, 그리고 다음 크래시(이 값들을 교체함) 전까지만
++           유효합니다. 그래서 호출자는 하나를 보관하지 말고 쓸 때마다 `Session#frontend`를 새로
++           가져옵니다. 이 값들은 Anthology가 링크된 클래스의 것이므로, 세션이
++           `Scalac.Loading.Shared` 아래에서 열리지 않았다면 `Session#frontend`는
++           `Compiler.Error`를 일으킵니다.
++       entry #compiler   세션의 `dotty.tools.dotc.Compiler`
++       entry #context   세션이 심볼 테이블을 로드하고 덧붙여 온 기본 컨텍스트
++       entry #classpath   세션을 열 때 쓴 클래스패스, 텍스트로
++       entry #options   세션을 열 때 쓴 컴파일러 인자
++     entry .Process   세션 안에서 이루어진 컴파일 하나의 프로세스, 출력을 메모리에 담음
 
-@ 0 6 0 193b37724b2475ee106a1fe8311cc17f
-+       `scalac`라는 이름의 도구는 출력 디렉터리를 만들고, 컴파일러의 `Compiler.Event`들을
-+       툴체인의 `Link.Event` 채널로 전달하며, 결과를 대응시킵니다. 실패는 모든 진단을 담은
-+       사유 `CompilationFailed(notices)`의 `Link.Error`를, 크래시는 `CompilerCrash`를, 구성하거나
-+       기다릴 수 없는 컴파일러는 `CompilerUnusable(t"scalac")`를 일으킵니다. 주어진 `Scalac`는
-+       무엇용으로 선언되었든 엣지의 유니버스로 타깃이 바뀝니다.
+@ 0 18 0 14b86d0dbf35dfd518f658cf5ea6300b
++         `Scalac.Setup.sessional` 뒤에 있는 이름 붙은 클래스이며, 사용자는
++         `setup.session: …`을 통해서만 이것에 닿습니다. `#Self`는
++         `Scalac.Setup[version, universe]`이고 `#Result`는 각 `session` 호출이 자신의 블록에
++         가두는 새 `Scalac.Session^` 핸들입니다.
++     entry #Self   대상: `Scalac.Setup[version, universe]`
++     entry #Result   세션 블록이 받는 핸들: 새 `Scalac.Session^`
++     entry #session   새 세션을 컨텍스트 핸들로 삼아 블록을 실행함
++         블록이 끝날 때 OS 수준에서 해체되는 것은 없습니다. 준비된 컨텍스트는 메모리일 뿐이며,
++         핸들과 함께 회수됩니다.
++   entry #options   컴파일러의 옵션, 순서대로
++   entry #commandLineArguments   모든 옵션의 플래그를 순서대로 이어 붙인 것
++       옵션들이 기여하는 부분입니다. 유니버스의 방출 플래그, `-d`, `-classpath`, 소스는 호출할 때
++       추가됩니다.
++   entry #version   컨텍스트의 `Scalac.Loading`이 선택하는 컴파일러의 버전
++   entry #targeting   다른 유니버스로 다시 겨냥한 같은 컴파일러: `scalac.targeting[Toolchain.Universe.Sjsir]`
++       옵션은 유지되며 유니버스만 바뀝니다. 그와 함께 컴파일이 추가하는 방출 플래그(`-scalajs`,
++       또는 Native의 경우 `-Xplugin:`이며, 이때는 호출 시점에 `NirPlugin` given이 필요함)도
++       바뀝니다.
++   entry #on   컴파일러를 클래스패스에 묶어 세션을 열 준비가 된 `Scalac.Setup`으로 만듦
 
-@ 0 5 0 04f53b35888e993e16b334849917aa53
-+   entry .classfile   `ProgrammingLanguage.Scala`에서 `Toolchain.Universe.Classfile`로 가는 엣지, 주어진 `Scalac`를 구동함
-+   entry .sjsir   `ProgrammingLanguage.Scala`에서 `Toolchain.Universe.Sjsir`로 가는 엣지, `-scalajs`를 추가함
-+   entry .nir   `ProgrammingLanguage.Scala`에서 `Toolchain.Universe.Nir`로 가는 엣지, `NirPlugin` given이 필요함
-+       NIR은 Scala Native 컴파일러 플러그인이 방출하므로, 이 엣지는 플러그인 위치의 증거가
-+       주어질 때만 존재하며 그 증거가 `-Xplugin:` 플래그를 제공합니다.
-
-@ 0 1 0 08917b4aa90e491319691388786b7924
-+ entry .javacEdges   툴체인의 Java 컴파일 엣지: `ProgrammingLanguage.Java`에서 `Toolchain.Universe.Classfile`로
-
-@ 0 5 0 160e4a58fc22969b0fb14d5fe25b3cb9
-+       `javacEdges(javac)`는 자신이 구동하는 `Javac`를 가진 엣지 하나짜리 목록입니다.
-+       `javac`라는 이름의 도구는 출력 디렉터리를 만들고, 컴파일러의 이벤트를 툴체인의
-+       `Link.Event` 채널로 전달하며, 실패를 사유 `CompilationFailed(notices)`의 `Link.Error`로,
-+       크래시를 `CompilerCrash`로, 구성할 수 없는 컴파일러를 `CompilerUnusable(t"javac")`로
-+       대응시킵니다.
-
-% 0 1 0 1b53222e55982cb60084d86e9f7ac4df
-
-@ 0 1 0 1fef88db8effd1e90b7f82c36cad4778
-+ entry .kotlincEdges   툴체인의 Kotlin 컴파일 엣지: `ProgrammingLanguage.Kotlin`에서 `Toolchain.Universe.Classfile`로
-
-@ 0 8 0 071af27435c3d840093088c31ab3117a
-+       `sjsEdges()`는 `Toolchain.Universe.Sjsir`에서 나가는 엣지 네 개를 등록합니다. ES,
-+       CommonJS, 스크립트 모듈 시스템의 `anthology.Js`로 가는 엣지와 `anthology.Wasm`으로 가는
-+       엣지입니다. `.wasi()`는 다섯 번째로 `Wasi(Wasi.Version.Wasip2)`로 가는 엣지를 추가하며,
-+       이는 `WasiToolchain`과 `Wasi.World`가 주어질 때만 존재합니다. 모두 `anthology.link`에
-+       번들된 JVM 라이브러리인 Scala.js 링커를 방출 디렉터리와 그 클래스패스의 디렉터리 및
-+       JAR들에 대해 구동하며, 각 `EntryPoint`를 그 `main`을 호출하는 모듈 초기화자로 삼고,
-+       출력 디렉터리에 `main.js` 또는 `main.wasm`을 씁니다. 링커의 메시지는
-+       `Link.Event.Message`로 기록되며, 예외를 던지는 링커는 사유 `Failed`의 `Link.Error`를
-+       일으킵니다.
-
-@ 0 7 0 11cf8982769bd7c90003dcb09f84c7bf
-+       `dexEdges()`는 엣지 하나짜리 목록입니다. `dex`라는 이름의 도구는 D8(`anthology.dex`에
-+       번들된 JVM 라이브러리)에 방출 디렉터리의 클래스 파일과 클래스패스 전체(아카이브는
-+       통째로, 디렉터리는 열거한 `.class` 파일로, `module-info.class`는 제외)를 넣고, 출력
-+       디렉터리에 `main.dex.jar`를 씁니다. D8의 오류와 경고는 `warn` 레벨의
-+       `Link.Event.Message`로 기록되며, 예외를 던지는 실행은 사유 `Failed`의 `Link.Error`를
-+       일으킵니다.
-+   entry .apply   dex 변환 엣지
+@ 0 12 0 0b7265ef3b146abc17a577f54bd7a913
++   entry #apply   이름 붙은 소스를 클래스패스를 대상으로 디렉터리에 컴파일하며, 자체 작업 안에서 실행함
++       `scalac(classpath)(sources, out)`: 컴파일러의 인자는 유니버스의 방출 플래그, `-d out`,
++       `-classpath`, 그리고 `#commandLineArguments`입니다. 이 인자들을
++       `Compiler.Event.Running`으로 로깅하고, 공유 컴파일러에서 컴파일을 실행하는 `scalac`라는
++       이름의 작업을 시작한 뒤, `Compiler.Process`를 즉시 반환합니다. `System`, `Monitor`,
++       `Probate`, 컴파일러 유니버스의 `Toolchain.Universe.Emission`,
++       `Tactic[Compiler.Error]`, `Compiler.Event is Loggable`, 그리고 컴파일러가 실행될
++       클래스로더를 선택하는 `Scalac.Loading`이 필요합니다. 컴파일러가 받아들이지 않는 인자는
++       호출에서 `Compiler.Error`를 일으킵니다. 출력 디렉터리는 미리 존재해야 합니다. 컴파일러는
++       찾을 수 없는 `-d`를 거부하며, 직접 호출은 디렉터리를 만들지 않습니다(`scalacEdges` 도구는
++       만듭니다). 크래시는 `Compiler.Result.Crash`가 되고 공유 컴파일러를 교체합니다.

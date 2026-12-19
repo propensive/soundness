@@ -1,15 +1,22 @@
 jiku 2 language
 
-@ 0 11 0 0ca501ae0021eec7079d330607823c55
-+   entry .encodable   rende un classpath come testo `java.class.path`, con il separatore della piattaforma
-+       Richiede un `System` nell'ambito per la proprietà `path.separator`. Le voci
-+       `JavaRuntime` vengono scartate, poiché la proprietà non ha un modo di scriverle.
-+   entry .inspectable   una resa di debug: `classpath⟨/x.jar:/a/b/⟩`, sempre con `:`
-+       Sempre disponibile, senza `System`, quindi non può essere scambiata per il testo di
-+       piattaforma prodotto da `.encodable`: le voci sono unite con `:` qualunque sia la
-+       piattaforma, e `JavaRuntime` appare come `‹jrt›`.
-+   entry .decodable   legge un classpath da testo `java.class.path`
-+       Divide il testo sul `path.separator` della piattaforma (richiedendo un `System`, e
-+       sollevando `System.Property.Error` se non è impostato). Un elemento che termina con `/` è una
-+       `Directory`, uno che corrisponde a `*.jar` un `Jar`, e qualsiasi altra cosa una
-+       `Directory`.
+@ 0 1 0 1a0b0b29a53d39df1afd8222468bf8dd
++ entry .transplant   costruisce un classloader che definisce di nuovo le classi di alcuni package, sotto un altro genitore
+
+% 1 1 0 0cc1c2060797eecc03e6dedd1207939d
+
+@ 0 7 0 00ae2be1025aa0710b8d9a3aff575adb
++       Un'estensione su `Classloader`, solo per la JVM. `loader.transplant(List(t"verona"), parent)`
++       dà un classloader che definisce ogni classe del package `verona`, e dei suoi sottopackage,
++       a partire dai byte che `loader` serve come risorse, e prende ogni altra classe da
++       `parent`. Le classi dei package sono preferite a quelle che `parent` ha con gli stessi
++       nomi, e ciascuna viene letta quando serve per la prima volta. Una risorsa in uno dei
++       package viene con esso, così come quelle nominate in `resources`; nessun'altra risorsa di
++       `loader` è visibile.
+
+@ 0 4 0 0b8e39b00d4e41f004163e49d4381619
++       Sposta il codice dove deve essere collegato: una classe di un package trapiantato si
++       riferisce a ciò che contiene `parent`, e non a ciò che `loader` contiene con gli stessi
++       nomi. Dà anche a una parte di un programma una copia propria, separata dal resto, quando
++       il programma è un unico JAR. È così che Anthology esegue il compilatore Scala separato
++       dallo strumento che lo chiama.

@@ -1,260 +1,86 @@
 jiku 2 language
 
-@ 0 7 0 182143473a8960b605d996043fbfdfde
-+     _Facsimile_ は、外部の PDF ライブラリに委ねずに [PDF](https://en.wikipedia.org/wiki/PDF) 文書を読み書きする。
-+     文書のオブジェクト構文（COS）、相互参照表、ストリームのフィルター、暗号化はすべてここで実装されており、プログラムに見えるものは型付きである。ページとその幾何はポイント単位のボックスを持つ `Pdf.Page` の値として、その上に配置されたテキストは `Text` や位置付きの `TextRun` として、フォントは `Pdf.Font` として、情報辞書は `Pdf.Info` として、ブックマークは `Pdf.Bookmark` の木として、リンクと注記は `Pdf.Annotation` として、埋め込みファイルは `Pdf.Attachment` として見える。
+% 0 1 0 07c9f7a3147efc53170ac13a1f72c008
 
-@ 0 7 0 1ae49c3b479cec4412264a57744c990b
-+     文書はスコープの中で**開かれる**。
-+     開くことでファイルがマップされ、そのヘッダーと相互参照の連鎖が読まれ（暗号化されたファイルではパスワードが確かめられ）、ブロックはコンテキストの `Pdf` とともに実行される。それにはパッケージレベルの `pdf` アクセサーで到達する。
-+     `Pdf` はキャプチャ検査によってブロックに閉じ込められたケイパビリティであり、まだそれを通して解決するもの（`Pdf.Page`、`Attachment`、ストリームのペイロードの上の `Stream.Source`）も同様である。一方、デコードされたものすべて（`Data`、`Cos` の値、`Text`、`Pdf.Info`、`Pdf.Font`、`Pdf.Bookmark`）は純粋で、自由にスコープから出られる。
+@ 0 8 0 002ed525443f4ff21f3ff99c0186d57e
++     `Read & Write` で開くと、**編集**の拡張（`setContents`、`appendPage`、`removePage`、`setInfo`、`setBookmarks`、`addLink`、`embedFont`、`useFont`、そして低レベルの `set`、`allocate`、`newStream`、`free`）が使えるハンドルが得られ、編集はスコープが閉じるときに*増分更新*としてコミットされる。元のバイトは元の場所に残り、変更されたオブジェクトは新しい相互参照セクションとともに追加されるので、元のファイルしか理解しないリーダーにも有効な文書が見える。
++     `create[Pdf^{}]` は同じ面で新しい文書を作成して丸ごと書き出す。書き出し先は一時的な兄弟ファイルで、それが対象へアトミックに移動される。
 
-@ 0 8 0 1276c5413045528b068222821a964576
-+     - `facsimile.core`：メモリ上の文書に関するすべて。`Pdf`、`Pdf.Page`、`Cos`、`Pdf.Operator`、`Pdf.Font`、`Print` と標準 14 フォント、編集の拡張、`winAnsi`。JVM と Scala Native 向けにコンパイルされる（暗号化の層が JCE を使うので、Scala.js 向けではない）。
-+     - `facsimile.file`：ファイルシステムとバイトへの橋渡し。文書を開く元となるロケーターである `PdfFile`、そしてパスや `Data` を `Pdf` として開き、パスを `Pdf` として作成できるようにする given の `pdfPathOpenable`、`pdfDataOpenable`、`pdfCreatable`。ディスク上の文書はメモリマップされた `Ram` を通して読まれるので、JVM 専用である。
+@ 0 7 0 006a11d7e7ed4e6f069d081e40dd7e9f
++     すべては `soundness` アンブレラにエクスポートされる。
++     `PdfFile(…).open(…)` にはインポートが要らない（その `Openable` は `PdfFile` のコンパニオンにある）が、`path.open[Pdf^{}]()`、`data.open[Pdf^{}]()`、`path.create[Pdf^{}]()` はトップレベルの given を通して解決し、それらは名前でインポートする（`import soundness.pdfCreatable`）。`import soundness.*` は given をインポートしないからである。
++     スコープの中では `pdf` がコンテキストの文書である。`doc ?=>` で開いたブロックでは代わりにそれに名前が付く。編集の拡張は書き込みの権限を与えられたハンドルに対して型付けされているので、それが必要である。
 
-% 0 1 0 02e7eec258039f251aee9a83687af563
+@ 0 6 0 15ffa5db4fb9f7380d6452d1af115e13
++       `Pdf` は開いた文書である。バイトのソースと解決済みオブジェクトのキャッシュを所有し、ストリームのペイロードはこれを通してしか参照されない。
++       これは `PdfFile#open`、`path.open[Pdf^{}]()`、`data.open[Pdf^{}]()`、`path.create[Pdf^{}]()` が開いたスコープの中にだけ存在し、そこではパッケージレベルの `pdf` アクセサーが返すコンテキスト値である。またこれはケイパビリティなので、コンパイラはこれと、まだこれを通して解決するすべての値を、そのスコープに閉じ込める。
 
-% 1 1 0 03dfb102d5a9959d136cce8a19771678
+@ 0 7 0 152c2dc5f739c2140405978544092818
++       編集は `(Pdf & Granting[Grant.Write])^` に対する拡張の面である。これは `Read & Write`（または `create[Pdf^{}]`）で開いたスコープが与えるハンドルで、`set`、`allocate`、`newStream`、`free`、`setContents`、`setRotation`、`setBox`、`setPageEntry`、`setInfo`、`embedFont`、`useFont`、`addResource`、`setAnnotations`、`addLink`、`setBookmarks`、`appendPage`、`removePage` がある。
++       編集は、すべての読み取りが最初に参照するオーバーレイに蓄積されるので、変更はすぐに `#apply` と `#page` に見え、スコープが閉じるときに増分更新として書き出される。
 
-@ 0 7 0 0079c10478fab1ca086224a26e7bb6f9
-+         `Pdf.Font` は純粋で完全に実体化された値であり、スコープより長く生きる。`Pdf.Page#fonts` がページの `/Font` リソースから読み、`SetFont` 演算子（`Tf`）が参照するリソース名をキーとする。
-+         これは ISO 32000-2 §9 のフォントのサブタイプの列挙型である。`Type1`、`MmType1`、`TrueType`、`Type3`（グリフ空間からテキスト空間への変換である `matrix` も持つ）、`Type0`（コードが 2 バイトである複合フォント）がある。
-+         五つすべてが `#baseFont`、`#standard`、`#embedded`、`#descriptor`、`#width`、`#codes`、`#decode` を共有する。
+@ 0 6 0 0c83242ef707257e1b9547c7e567ff09
++         二つの `Int` からなるケースクラスである。
++         ヘッダーは他の何よりも先に読まれ、ヘッダーのないファイルは `NotPdf` を伴う `Pdf.Error` を発生させる。
++         `create[Pdf^{}]` で作成した文書のバージョンは 1.7 である。
++     entry #major   メジャーバージョン。ISO 32000-1 が扱うすべての文書で `1` である
++     entry #minor   マイナーバージョン
++   entry .Attachment   文書の `/EmbeddedFiles` 名前木にある埋め込みファイル
 
-% 1 1 0 199f4bf8c60b6ad0140a79c9b9c32865
+@ 0 5 0 13c6962586b29c4009313d83f997b5a5
++ entry .pdf   開かれたスコープの中のコンテキストの文書：`summon[Pdf]` ではなく `pdf.pageCount`
++     スコープにある `Pdf^` に対する透過的なインラインのアクセサーで、parasite の `monitor` にならったものである。
++     `PdfFile#open`、`path.open[Pdf^{}]()`、`data.open[Pdf^{}]()` で開かれたどのスコープも文書をコンテキストにするので、それに名前を付けないブロックは `pdf.page(Prim)` と書く。名前を付けるブロック（`open(Read & Write): doc ?=>`）はどちらを使ってもよい。
 
-@ 0 27 0 122b2182edd19d3b07e6e9a68d305a66
-+           `Helvetica`、`HelveticaBold`、`HelveticaOblique`、`HelveticaBoldOblique`、`TimesRoman`、`TimesBold`、`TimesItalic`、`TimesBoldItalic`、`Courier`、`CourierBold`、`CourierOblique`、`CourierBoldOblique`、`Symbol`、`ZapfDingbats`（ISO 32000-2 §9.6.2.2）である。
-+           `/BaseFont` がこれらの名前の一つ、またはメトリクス互換の別名の一つ（Helvetica に対する `ArialMT`、Times に対する `TimesNewRomanPSMT`、Courier に対する `CourierNewPSMT`、およびそれらの太字と斜体のバリアント）であるフォントは、`ABCDEF+` のようなサブセットタグの有無にかかわらず `#standard` として認識され、辞書が幅を宣言していなければその組み込みの幅が使われる。
-+           `Print.standard` は `Font in Print` をその一つに対応付ける。
-+       entry #baseFont   `/BaseFont` エントリーがこのフォントに与える PostScript 名。`Helvetica-Bold` など
-+     entry #baseFont   フォントの `/BaseFont` 名
-+     entry #standard   これが標準 14 フォントのどれか。他のフォントでは `Unset`
-+     entry #embedded   埋め込まれたフォントプログラムがあれば、それを `Sfnt` として表したもの
-+         フォント記述子の `/FontFile2`（またはサブタイプが `OpenType` の `/FontFile3`）を phoenicia の `Sfnt` としてパースしたもの。二次曲線のアウトラインなら `Truetype`、CFF なら `Opentype` である。
-+         複合フォントでは、子孫フォントのプログラムである。
-+     entry #descriptor   生の `/FontDescriptor` 辞書。なければ空のマップ
-+     entry #width   コードの送り幅。1 em の千分の一単位
-+         単純フォントでは `/FirstChar` だけずらして `/Widths` 配列から得る。複合フォントでは `/W`（または `/DW`。デフォルトは 1000）から得る。辞書にそのコードの幅がなければ標準フォントの組み込みのメトリクスから得て、それ以外の場合は `/MissingWidth`、それもなければ 500 となる。
-+     entry #codes   テキスト表示のオペランドの文字コード。バイト、または複合フォントではビッグエンディアンの対
-+     entry #decode   テキスト表示のオペランドを、フォントが許す限りで Unicode テキストとして表したもの
-+         各コードを `/ToUnicode`、`/Differences`、基本エンコーディング、最後に印字可能な ASCII の順で対応付け、どれにも当てはまらないコードには U+FFFD を書く。
-+         これは `Pdf.Page#text` と `Pdf.Page#runs` が使うデコードである。
+@ 0 7 0 17ce3250fce15d061adc46961dd487a1
++ entry .set   参照によってオブジェクトを置き換える、または定義する
++     書き込みを許可されたハンドル `(Pdf & Granting[Grant.Write])^` に対する拡張で、`Read & Write` または `create[Pdf^{}]` で開かれたスコープの中で使える。
++     `doc.set(ref, value)` は、`value` を `ref` が名付けるオブジェクトとして、あらゆる読み込みが最初に参照するオーバーレイに記録するので、変更はただちに `Pdf#apply` から見える。それはスコープが閉じるときに増分更新の一部として書かれる。
++     以前に解放されたオブジェクトは解放が取り消される。
++     （これは `update` ではなく `set` である。`update` の代入の糖衣構文は他の `update` と衝突するからである。）
 
-@ 0 6 0 1a419311d96a70c2056b74deb9e55c4f
-+         ページのコンテンツストリームは演算子の列（ISO 32000-2 §8–9、§14.6）であり、`Pdf.Page#operators` がそれを `List[Pdf.Operator]` として読み、`setContents` と `appendPage` がそれから書き戻す。
-+         座標は `Double` のままである。それはユーザー空間の値であり、現在の変換行列のもとでのみ意味を持つ。
-+         テキスト表示のオペランドはエンコードされた `Data` のままである。それをテキストに対応付けるにはフォントが必要だからである（`winAnsi` は単純な WinAnsi フォント向けにテキストをエンコードする）。
-+         この列挙型は十分に対称的なので、正確に直列化して戻せる。
+@ 0 3 0 07549d277e7c6086126f7b375141763c
++       同じスコープには、`PdfFile` を名付けずに、トップレベルの given `pdfPathOpenable`（`path.open[Pdf^{}]()`）、`pdfDataOpenable`（`data.open[Pdf^{}]()`）、`pdfCreatable`（`path.create[Pdf^{}]()`）を通じても到達できる。それぞれ名前でインポートする。
 
-% 1 1 0 0a19777646be8a2d104e939bdbc286c7
+@ 0 6 0 04ee11509feb0a5c0968294fa8386c43
++         `Self = PdfFile`、`Form = Pdf`、`Operand = Password`、`Result = Pdf`：`PdfFile` をあるモードで、省略可能な `Password` フラグとともに開き、そのモードが許可するものを許可された `Pdf` とともにブロックを実行する。
++         `.openable` がそのインスタンスである。given を型で名付けられるように、クラスは公開されている。
++     entry #open   ブロックのために、ファイルをそのモードで、パスワードのフラグとともに開く
++   entry .PdfPathOpenable   `path.open[Pdf^{}]()` の背後にある `Openable` クラス
 
-@ 0 13 0 0b8ef294033277660a7314e80a004f34
-+     entry .LineCap   線の端の形：`Butt`、`Round`、`Square`
-+         `SetLineCap`（`J`）のオペランドで、序数で表す。フォーマットの番号どおり 0、1、2 である。
-+     entry .LineJoin   パスの角の形：`Miter`、`Round`、`Bevel`
-+         `SetLineJoin`（`j`）のオペランドで、序数で表す。
-+     entry .FillRule   パスが囲む領域：`NonZero` ワインディングまたは `EvenOdd`
-+         `Fill`、`FillStroke`、`CloseFillStroke`、`Clip` が持つ。フォーマットではこれらに二つの規則のための二つの演算子（`f` と `f*`、`W` と `W*`）がある。
-+     entry .TextRenderMode   グリフの塗り方：塗り、線、両方、不可視。それぞれクリッピングの有無がある
-+         `Fill`、`Stroke`、`FillStroke`、`Invisible`、`FillClip`、`StrokeClip`、`FillStrokeClip`、`Clip` で、`SetRenderMode`（`Tr`）のオペランドを序数 0 から 7 で表す。
-+         `Invisible` モードのテキスト（スキャンしたページの上に OCR の層を置く普通の方法）も、`Pdf.Page#text` で抽出される。
-+   entry .Rect   既定のユーザー空間の矩形。ポイント単位の四つの型安全な長さで表す
+@ 0 6 0 011a2a53dacce10604e385c2162cd0f1
++         `Self` は `Abstractable across Paths to Text` である任意のパスの型、`Form = Pdf`、`Operand = Password`：`path.open[Pdf^{}]()` は `PdfFile(path).open()` である。
++         パスは複数の形式で開けるので、形式は書かなければならない。
++         トップレベルの given `pdfPathOpenable` がそのインスタンスである。
++     entry #open   ブロックのために、パスを PDF としてそのモードで、パスワードのフラグとともに開く
++   entry .PdfDataOpenable   `data.open[Pdf^{}]()` の背後にある `Openable` クラス
 
-@ 0 20 0 073471e8999d538e08623842866a754a
-+   entry #version   `%PDF-` ヘッダーのバージョン
-+   entry #trailer   最も新しい相互参照セクションが残したままのトレーラー辞書
-+       最も新しいトレーラーのエントリーで、その下に古いセクションのエントリーが重なる。`/Root`、`/Info`、`/ID`、`/Encrypt`、`/Size` がある。
-+       表が走査で再構築された文書では、トレーラーは残っている `trailer` 辞書から復元されるか、走査で見つけたカタログから組み立てられる。
-+   entry #encrypted   トレーラーに `/Encrypt` エントリーがあるかどうか
-+       暗号化された文書は、スコープのブロックが実行される時点ですでに解錠されている（パスワードが与えられなければ空のパスワードが試され、これはパーミッションを制限するためだけに暗号化されたファイルに対応する）ので、これはファイルが何であるかを示すのであって、まだ何かが施錠されているかどうかを示すのではない。
-+   entry #catalog   文書カタログ。`/Root` 辞書
-+       トレーラーに `/Root` がないか、それが辞書でなければ、`MissingEntry(Root)` を伴う `Pdf.Error` を発生させる。
-+   entry #page   平らにしたページの木の、序数の位置にあるページ
-+       `pdf.page(Prim)` は最初のページである。
-+       ページの木は深さ優先で読む順にたどられ、継承可能な属性（`/Resources`、`/MediaBox`、`/CropBox`、`/Rotate`）が蓄積されるので、`Pdf.Page` はそれらが葉に設定されていても祖先に設定されていても答えられる。
-+       循環する木は `CircularPageTree` を伴う `Pdf.Error` を発生させ、最後のページを越えた序数は、1 から数えた番号を伴う `MissingPage` を発生させる。
+@ 0 5 0 181f3ed9a34669851d0b85271ce3cfc5
++         `Self = Data`、`Form = Pdf`、`Operand = Password`：`data.open[Pdf^{}]()` は読み込みのみの `PdfFile(data).open()` である。
++         トップレベルの given `pdfDataOpenable` がそのインスタンスである。
++     entry #open   ブロックのために、バイト列を PDF としてそのモードで、パスワードのフラグとともに開く
++   entry .PdfCreatable   `path.create[Pdf^{}]()` の背後にある `Creatable` クラス
 
-@ 0 2 0 19e92c98cb19d9d51d00db7b94e3c640
-+       `Pdf.Page` は文書を捕捉するので、スコープから出られない。そのボックス、テキスト、フォント、注釈は出られる。
+@ 0 7 0 1b8f4caa626073fd18fcc121acbd46f6
++ entry .pdfPathOpenable   パスを `Pdf` として開けるようにする：`path.open[Pdf^{}]()`
++     `facsimile.file` にあるトップレベルの given で、名前でインポートする（`import soundness.pdfPathOpenable`）。`import soundness.*` は given をインポートせず、`Openable` には汎用の代替がないので、これを忘れた呼び出し箇所はコンパイルに失敗する。
++     これは `Abstractable across Paths to Text` である任意のパスの型に対する `PdfFile.PdfPathOpenable` のインスタンスで、`Tactic[Pdf.Error]` を必要とする。
++     `PdfFile(path).open()` は、インポートなしの同じスコープである。
 
-@ 0 30 0 1d08f859e796c43a1212f12a9c0aeaac
-+   entry #bookmarks   文書のアウトラインを `Pdf.Bookmark` の木として表したもの
-+       `/First` と `/Next` を通して `/Outlines` の木をたどり、各項目のタイトル、宛先（`/Dest` から、または `/GoTo` アクションの `/D` から。名前付きの宛先は検索される）、子を実体化する。
-+       兄弟や子の連鎖に循環があると、ループせずにたどるのをやめる。
-+       結果は純粋で、スコープから出られる。`setBookmarks` は木を書き戻す。
-+   entry #attachments   文書に埋め込まれたファイル。`/EmbeddedFiles` 名前木から得る
-+       それぞれは `Pdf.Attachment` で、そのメタデータはこの時点で読まれるが、`data` はまだ文書を通して読むので、このリストはスコープに閉じ込められる。
-+   entry #pageLabel   ビューアーがページに表示するラベル。`/PageLabels` から得る
-+       カタログの `/PageLabels` 数値木（ISO 32000-2 §12.4.2）のもとでのページのラベルである。接頭辞 `/P` の後に、`/S` で書式を決めた番号が続く。`D` は十進数、`R` と `r` は大文字と小文字のローマ数字、`A` と `a` は大文字と小文字のアルファベットで、範囲の始まりで `/St`（デフォルトは 1）から数える。
-+       `/PageLabels` の木がない場合や、最初の範囲より前のページでは、1 から数えた普通のページ番号となる。
-+   entry #xmp   カタログに XMP メタデータのストリームがあれば、そのバイト
-+       カタログの `/Metadata` ストリームのデコードされたペイロードで、XML である。なければ `Unset`。
-+   entry #info   `Pdf.Info` としての情報辞書
-+       トレーラーの `/Info` を読み、テキストのエントリーはそれぞれ PDFDocEncoding か UTF-16 からデコードし、日付はそれぞれ `D:` 形式からパースする。
-+       `/Info` のない文書では、すべてのフィールドが `Unset` の `Info` となる。
-+   entry #apply   参照、または番号と世代で指定したオブジェクト
-+       `pdf(ref)` と `pdf(number, generation = 0)` は間接オブジェクトを解決する。まず書き込みのオーバーレイから（進行中の編集が見えるように）、次にキャッシュから、次にファイル内の記録されたオフセットから、または圧縮されて入っているオブジェクトストリームから解決する。
-+       解放された、欠けた、無効なエントリーや、世代が一致しないものは、ISO 32000-2 §7.3.10 のとおり `Cos.Nil` であり、エラーではない。
-+       記録されたオフセットに別のものがあるオブジェクトは、代わりにファイルを走査して見つけられる。
-+       読み込み中に自身を参照するオブジェクトは、`CircularReference` を伴う `Pdf.Error` を発生させる。
+% 0 1 0 153f9eaba3e6ce6f1b72f78bbe9f0fa7
 
-@ 0 8 0 0714a445ec63d350123456cd4a0c24f6
-+   entry #spring   ストリームのデコードされたバイトを、再実体化可能なチャンクの `Stream.Source` として表したもの
-+       `#payload` がストリームを丸ごと実体化するのに対し、`spring` は `Stream.Source[Data]` を返す。その `apply()` はそのたびに新しいプル型のエンドポイントを作り、それは生の範囲を 64 KiB のチャンクで読み、同じフィルターの連鎖をストリーミングのパイプライン（pneumatic のインフレーターと LZW 展開器、その後ろに予測子と ASCII デコーダーを集めたもの）としてデコードするので、大きな埋め込みファイルや画像が丸ごと保持されることはない。
-+       エンドポイントは文書を通して読むので、スコープより長く生きられない。
-+       暗号化されたストリームは、暗号がペイロード全体にわたるので、フィルターの前に丸ごと復号される。
+@ 0 5 0 0f2d74af2ded21b00fc7f63fae14e72c
++ entry .pdfDataOpenable   メモリー上のバイト列を `Pdf` として開けるようにする：`data.open[Pdf^{}]()`
++     `facsimile.file` にあるトップレベルの given で、`import soundness.pdfDataOpenable` として名前でインポートする。
++     `Tactic[Pdf.Error]` を必要とする `PdfFile.PdfDataOpenable` のインスタンスである。メモリー上のバイト列には書き戻す先がないので、読み込みのみである。
++     `PdfFile(data).open()` は、インポートなしの同じスコープである。
 
-@ 0 6 0 14721f0ded66d86f001ec1294c9d09e1
-+         宛先は、明示的な配列、`/D` にそれを包む辞書、または文書の名前付きの宛先の中で検索される名前や文字列から読まれる（検索は一度だけなので、自己参照的な名前がループすることはない）。
-+         `Pdf#destinations` は名前付きのものを与え、`Pdf.Annotation.Link` と `Pdf.Bookmark` はそれぞれ自分の宛先を持ち、`addLink` と `setBookmarks` はそれを書く。
-+     refer facsimile.Pdf.Bookmark
-+     refer facsimile.Pdf.Annotation
+% 0 1 0 118368db21429bec0cc5a4f9e16ebcd4
 
-@ 0 6 0 0bfb356afe1381240636bacdaf6fc90c
-+   entry .Annotation   ページの注釈：リンク、注記、フォームのウィジェット、またはその他の任意のサブタイプとその辞書
-+     detail
-+         ページの `/Annots` 配列が保持するもの（ISO 32000-2 §12.5）の列挙型で、`Pdf.Page#annotations` が読む。
-+         三つのサブタイプは型付けされ、残りの二十あまりは `Other` として保持される。どのケースもポイント単位の矩形と、逃げ道としての生の辞書を持つ。
+@ 0 7 0 0a3c74c5e0020aa108aea0f6e14c5bd5
++ entry .pdfCreatable   パスを `Pdf` として作成できるようにする：`path.create[Pdf^{}](): doc ?=> …`
++     `facsimile.file` にあるトップレベルの given で、`import soundness.pdfCreatable` として名前でインポートする。
++     `Abstractable across Paths to Text` である任意のパスの型に対する `PdfFile.PdfCreatable` のインスタンスで、`Tactic[Pdf.Error]` を必要とする。
++     ブロックは読み書きの権限を持つ新しい文書を受け取り、ブロックが戻ると、結果は丸ごと、アトミックに書かれる。`CreateFlag.Replace` と `CreateFlag.Parents` は、既存の対象とそのディレクトリーを扱う。
 
-% 0 9 0 020b338598bac3840e832f7deca64d4f
-
-% 2 3 0 02ff43e45101e4191eb1e57b7d17f385
-
-% 0 6 0 1a63c02dda70c1b206b44636fc11f515
-
-@ 0 9 0 086733e5be223240173b6e16531ed8cd
-+         `addLink` はリンクの注釈を書く。`setAnnotations` はページの注釈を生の辞書で置き換える。
-+     refer facsimile.Pdf.Page
-+     refer facsimile.Pdf.Destination
-+     refer facsimile.addLink
-+     entry .rect   注釈の矩形（ポイント単位）。どのケースでも
-+         `Pdf.Annotation` に対する拡張である。どのケースもそれぞれ自分の `rect` フィールドを持つからである。
-+     entry .dictionary   注釈の生の辞書。どのケースでも
-+         `Pdf.Annotation` に対する拡張である。
-
-@ 0 6 0 0e5c90011f7d0cc00677194f293fe29b
-+   entry .Bookmark   文書のアウトラインの一つのエントリー。その宛先と子を持つ
-+     detail
-+         PDF の「アウトライン」は、どのビューアーもブックマークとして示すものである。
-+         `Pdf#bookmarks` は木を完全に実体化された `List[Pdf.Bookmark]` として読むので、それはスコープから出られる純粋な値である。`setBookmarks` は木を書き戻し、`/First`/`/Last`/`/Next`/`/Prev`/`/Parent`/`/Count` のつながり全体を組み立て直す。
-
-% 2 2 0 1eceea091dfd794c1dc976c2f6f9f886
-
-@ 0 11 0 19769f90ec6d7bc41ce157bbeb3ca258
-+         val outline = List
-+           ( Pdf.Bookmark(t"Introduction", Pdf.Destination.Fit(Prim), Nil),
-+             Pdf.Bookmark
-+               ( t"Chapters", Unset,
-+                 List(Pdf.Bookmark(t"One", Pdf.Destination.Fit(Sec), Nil)) ) )
-+         ```
-+     refer facsimile.Pdf.Destination
-+     refer facsimile.setBookmarks
-+     entry #title   ブックマークのテキスト
-+     entry #destination   その行き先。子をまとめるだけの見出しでは `Unset`
-+     entry #children   その下に入れ子になったブックマーク
-
-@ 0 8 0 1462de265f0d29ed0c8d1db3804f0173
-+   entry .Page   文書の一ページ。継承された属性が適用されている
-+     detail
-+         `Pdf.Page` はページの木の葉であり、`Pdf#page` で序数の位置から到達する。フォーマットがページに祖先から継承させる属性（`/Resources`、`/MediaBox`、`/CropBox`、`/Rotate`）はすでに解決されており、子自身のエントリーが祖先のものに優先する。
-+         これは文書を通して遅延して解決するので、`Pdf` を捕捉し、スコープより長く生きられない。そこから取り出したもの（ボックス、回転、フォント、テキスト、注釈）はすべて純粋で持ち運べる。
-
-% 2 3 0 03b713bcf0c6c4aa1c6f20750d7297e2
-
-% 6 5 0 15bd2103c244fb1c1f3a641d33f37a0c
-
-@ 12 6 0 0816278589c4b5901df10121d6bcdd50
-+         ボックスはフォーマットのデフォルトに従う。`/MediaBox` は（ページか祖先に）必須であり、クロップボックスのデフォルトはメディアボックスであり、継承できないブリードボックス、トリムボックス、アートボックスのデフォルトはクロップボックスである。
-+         すべてのボックスはページの `/UserUnit` で拡大縮小されるので、読まれる値はポイント単位である。
-+         `#width` と `#height` は表示される大きさで、クロップボックスの大きさだが、ページがどちらかの向きに四分の一回転しているときは軸が入れ替わる。
-
-@ 19 3 0 036053896c22b7fe14b7f7859ad45f42
-+         編集の拡張は、どのページを変更するかを示すために `Pdf.Page` を取る。`setContents`、`setRotation`、`setBox`、`setPageEntry`、`addResource`、`useFont`、`setAnnotations`、`addLink`、`removePage` がある。
-
-% 22 1 0 0d9bc29c138a22270d86f741c93b9f03
-
-% 23 1 0 0eeaaf8a70c3d6bd160b5f25b3e218fa
-
-% 24 1 0 1380b8cb230b793c02d38ebb0c0fd16f
-
-@ 25 23 0 0ad0ccd74fa4dd6f1975443438662112
-+     entry .Rotation   表示のためにページをどう回すか：`None`、`Quarter`、`Half`、`ThreeQuarters`
-+         ページの `/Rotate` を正規化したものである。フォーマットはこれを時計回りの度数で 90 の倍数として与える。`Quarter` は 90、`Half` は 180、`ThreeQuarters` は 270 であり、これらのどれでもない値（またはエントリーがない場合）は `None` である。
-+         `setRotation` はこれを書き戻す。
-+     entry #index   平らにしたページの列でのページの序数の位置
-+     entry #dictionary   継承されたエントリーを含まない、ページ自身の辞書
-+     entry #userUnit   ユーザー空間の単位の大きさを 1/72 インチの倍数で表したもの：`/UserUnit`、デフォルトは 1
-+         継承されない。
-+         ページ上のすべてのボックスにこれが掛けられるので、300 ポイントのメディアボックスに対して `/UserUnit 2` を宣言したページは、幅 600 ポイントとして読まれる。
-+     entry #mediaBox   ポイント単位のメディアボックス。ページ自身のものか継承されたもの
-+         ページもどの祖先もそれを宣言していなければ、`MissingEntry(MediaBox)` を伴う `Pdf.Error` を発生させる。
-+     entry #cropBox   クロップボックス。デフォルトはメディアボックス
-+     entry #bleedBox   ブリードボックス。デフォルトはクロップボックス
-+     entry #trimBox   トリムボックス。デフォルトはクロップボックス
-+     entry #artBox   アートボックス。デフォルトはクロップボックス
-+     entry #rotation   ページの回転。自身のものか継承されたもの
-+     entry #width   表示される幅：クロップボックスの幅。ページが四分の一回転していればその高さ
-+     entry #height   表示される高さ：クロップボックスの高さ。ページが四分の一回転していればその幅
-+     entry #fonts   ページのフォント。`Tf` 演算子が参照するリソース名をキーとする
-+         ページのリソース（自身のものか継承されたもの）の `/Font` 辞書を `Pdf.Font` に読む。
-+         解釈できないフォント辞書は、失敗せずに除外される。フォントはテキスト抽出の間に機会があれば参照されるものだからである。
-
-% 49 3 0 04bbb250aa3eae830004bcdb1086a80c
-
-% 53 1 0 088287d30dc20d1115ec5337fbd189e2
-
-% 54 1 0 007b77e3ceb80589005749a85834b44d
-
-% 55 1 0 134aa661e5824d3406561ca1bedc55f2
-
-% 56 1 0 029631dea6db925b003fb7b2e5fce868
-
-@ 57 19 0 0f3d3addcdba2ffd1e997044675cd746
-+     entry #content   デコードされたページのコンテンツストリーム
-+         ページの `/Contents`（一つのストリーム、またはフォーマットが一つとして扱うよう求めるストリームの配列）を、各ストリームのフィルターを通してデコードし、間に改行を挟んで連結したバイトである。
-+     entry #operators   型付きの `Pdf.Operator` としてのコンテンツストリーム
-+         `#content` を字句解析して各命令を解釈し、ライブラリが知らない演算子には `Unrecognized` を与え、知っている演算子でオペランドが誤っているものには `MalformedOperator` を伴う `Pdf.Error` を発生させる。
-+     entry #runs   すべてのテキスト表示操作を、デコードし位置付けた `TextRun` として表したもの
-+         コンテンツストリームのテキスト状態（フォント、サイズ、行列、間隔、ライズ、行送り）を `#operators` に通して実行し、各 `ShowText`、`ShowTexts`、`NextLineShow`、`NextLineShowSpaced` を、Unicode テキスト、フォント、実効サイズ、ベースラインの原点、送り幅をポイント単位で持つ `TextRun` として与える。
-+         段落ではなく座標を必要とするリーダーのためのものである。
-+     entry #text   ページのプレーンテキスト。コンテンツの順に並ぶ
-+         グリフの位置から読む順を再構成する。隣接する表示はつながり、ベースラインに沿った隙間は空白になり、ベースラインの変化は改行になる。忠実度は `pdftotext -raw` と同程度である。
-+         不可視の描画モード（OCR の層）のテキストも含まれる。
-
-% 77 3 0 140fe45563d97be31ae8cfee97a2207d
-
-% 81 1 0 043ee4c0ea7bb53b1f6eeaa0f7b7abf1
-
-% 82 1 0 05c82a55ce8b1a400056fd96089eb384
-
-% 83 1 0 0bc2cef5c135645d08666b8bf22d2f8c
-
-% 84 1 0 14587f198532c4cf05a39eafffb22c8c
-
-@ 85 5 0 1a43164d565a8e09092e6a6060b13bd1
-+     entry #annotations   型付きの `Pdf.Annotation` としてのページの注釈
-+         ページの `/Annots` 配列を読む。宛先（明示的なもの、`/GoTo` アクションを通したもの、名前付きのもの）と URI を持つ `/Link`、内容を持つ `/Text` 注記、フィールド名を持つ `/Widget`、そしてその他のものはサブタイプを持つ `Pdf.Annotation.Other` となる。
-+         それぞれはポイント単位の矩形と生の辞書を持つ。
-
-@ 0 5 0 1185326d18f5b36b076f9082994ed250
-+       `Pdf.Page#runs` は、`ShowText`、`ShowTexts`、`NextLineShow`、`NextLineShowSpaced` の演算子ごとに一つの `TextRun` を与える。その Unicode の `#text`、それが描画されるフォント `#font`、実効的な大きさ `#size`（テキスト行列と変換行列で拡大縮小されたフォントサイズ）、回転していないページ空間でのベースラインの原点 `#x` と `#y`、そして送り幅 `#width` であり、すべて `Quantity[Points[1]]` である。
-+       `TextRun` は純粋な値で、スコープから出られる。
-
-% 1 1 0 03c8b2a03228a32e1afb4599e1b5b921
-
-@ 0 3 0 10583a0dce539c5709c4a6275431b918
-+ entry .setRotation   ページの回転を設定する
-+     書き込みを許可されたハンドルに対する拡張である。
-+     `Pdf.Page.Rotation.None`、`Quarter`、`Half`、`ThreeQuarters` に対して、ページの `/Rotate` を 0、90、180、270 として書く。
-
-@ 0 5 0 1808097d435c6e880b8bf83b3d404bc0
-+ entry .setBookmarks   文書のアウトラインを `Pdf.Bookmark` の木で置き換える
-+     書き込みを許可されたハンドルに対する拡張である。
-+     木は、完全な `/First`/`/Last`/`/Next`/`/Prev`/`/Parent`/`/Count` のつながりと、明示的な配列としての各宛先を持つ新しいオブジェクトとして組み立て直され、カタログの `/Outlines` は新しいルートを指すようになる。
-+     以前のアウトラインのオブジェクトは参照されないまま残される。
-
-% 0 1 0 1591e6c7a11285b41c469cfce5d696f2
-
-% 0 1 0 11c4c51217211f910500f3c85dcfdc21
+% 0 1 0 06f709bca5de5bac1c81f492924e6740

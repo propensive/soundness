@@ -1,37 +1,15 @@
 jiku 2 language
 
-@ 0 2 0 06b05ae600e14608155c32deaaf0f60e
-+     `SourceCode.Token`s, where a token has its text, a `SourceCode.Accent` (the colour category a
-+     palette maps to a colour), an optional `Token.Role` (binding or usage), its position as a `Span`, and,
+@ 0 1 0 1a9774901c3f405015cde102d6449acb
++       The tokenised parse needs no classpath, with one exception: for a capture set of two
 
-@ 0 10 0 0a111553cb8ab93e02ac8280742bdc13
-+   entry .Accent   the colour category of a token, which a palette maps to one colour
-+     detail
-+         An accent is a colour category and nothing more. `Error` is a token the scanner could
-+         not read (an unterminated literal, say); `Number` a numeric literal; `String` a string,
-+         character or interpolated-string literal; `Term` a term identifier, including symbolic
-+         operators such as `+` and `::`, which Scala treats as identifiers; `Typal` a type
-+         identifier; `Keyword` a hard keyword; `Modifier` a modifier keyword (`private`,
-+         `lazy`, `override`, and a soft modifier such as `inline` where it is one); `Symbol` a
-+         punctuation token such as `=`, `=>`, `:` or `,`; `Parens` a bracket; and `Unparsed`
-+         whitespace, comments and anything else the scanner skipped.
-
-@ 0 5 0 1e64aaded23269150bcfba36f87caa4e
-+         Whether a `Term` or `Typal` token defines a name or uses one is a separate annotation,
-+         `Token.Role`, so a `val`'s name and a use of it share one accent and a styling policy may add
-+         italic or bold to bindings on top of the colour. In the terminal, `ScalaSyntaxPalette`
-+         gives each accent its colour; in HTML, `CommonFormattable` makes each accent a CSS class
-+         of the same name in lower case.
-
-@ 0 8 0 15c885aae0d8ed790941bbc47897d5e1
-+   entry .Depth   the three depths of highlighting: tokenised, typechecked, compiled
-+       `Tokenized` classifies tokens with the scanner and parser alone and needs no classpath.
-+       `Typechecked` runs the compiler frontend as far as the typer, so identifiers carry their
-+       types (`SourceCode.Token.Meta`), diagnostics are collected, and a caret yields the compiler's
-+       completions. `Compiled` additionally runs the phases after the typer (stopping before
-+       bytecode generation, so nothing is written) purely to surface the diagnostics only they
-+       can produce; the types are still read from the typer-stopped run, so they stay
-+       source-level. The `Highlight` given in scope carries the depth.
-
-@ 0 1 0 0f6daa968a2a066f185c6b2c8b174869
-+     with `Form = Srgb`, refined with a colour for each `SourceCode.Accent` — `scalaError`,
+@ 0 9 0 1e52b402d5521f940b0285787a5b687e
++           name — and `Usage` is an identifier referring to a name bound elsewhere. `Capture`
++           is a reference in a capture set, such as `lights` and `curtain` in
++           `Scene^{lights, curtain}` or `prompter` in `Actor -> {prompter} Line`: it names a
++           capability a type retains, and is not evaluated. Of a selected reference
++           (`stage.lights`) the last name is the capture. The parser reads every reference of a
++           capture set as a term, a capture-set variable too, so each has `Accent.Term`. Capture
++           sets are read only under capture checking, which is among the default
++           `Highlight#features`. A role is decided from the parse tree alone, so it is present
++           at tokenised depth, and it is `Unset` on a token which is neither a term nor a type.

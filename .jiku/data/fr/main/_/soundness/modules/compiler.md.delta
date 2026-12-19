@@ -1,7 +1,41 @@
 jiku 2 language
 
-@ 0 4 0 002754d532ea4ac1131e143ac7187346
-+ L'ensemble des nœuds est ouvert. `Artifact`, `Toolchain.Tool` et `Toolchain.Edge` sont des types publics
-+ ordinaires, si bien qu'une arête enregistrée pour un format dont ces bibliothèques n'ont jamais
-+ entendu parler étend le graphe. Un format peut être déclaré sous forme de données, par son
-+ genre et son nom, et c'est ainsi qu'un registre lu à l'exécution en déclare un :
+@ 0 1 0 1c3dbf6dbe38cf51118524ee6f72a407
++ ### Le chargeur de classes du compilateur
+
+@ 0 5 0 036bc3dde86541821411da85b8d188cd
++ Le compilateur trouve les macros qu'il expanse, et les plugins qui lui sont donnés, par un
++ chargeur de classes dont le parent est le sien. Une classe présente à la fois dans le chargeur
++ de classes du compilateur et sur le classpath compilé est donc prise dans le premier. Un outil
++ construit à partir des bibliothèques qu'il compile exécuterait sa propre copie d'une macro, et
++ non celle qu'il a compilée un instant plus tôt.
+
+@ 0 4 0 1c2810f6edebcaef13020b9d04114f8b
++ C'est pourquoi `Scalac` exécute le compilateur dans un chargeur de classes qui lui est propre,
++ qui contient le compilateur et la bibliothèque Scala, et rien d'autre de l'outil. Il n'y a rien
++ à importer pour cela. Les options, les diagnostics avec leur balisage sémantique, la progression
++ et les sessions chaudes sont les mêmes, où que s'exécute le compilateur.
+
+@ 0 2 0 183978a0f57ff88e125c10be01f2814c
++ Le choix est un `Scalac.Loading` contextuel. Un outil qui dispose des jars du compilateur peut
++ donner au compilateur un chargeur de classes construit à partir de ceux-ci, une seule fois, et
++ le conserver :
+
+% 2 1 0 0542a7bbad932c8d16a3afebd86580f9
+
+% 0 1 0 1ff1c0128ca8c35b188b1a39d8b72339
+
+% 0 1 0 1876f3a1e066aea31e8105a1505ba8e2
+
+% 1 1 0 15df16b7f55a744e0220efffbb8ffe20
+
+% 0 1 0 04d202b636466f7d1e7ed50cd962ff33
+
+% 0 1 0 0d8fa40d834d32fe081866c946dc03fe
+
+% 1 1 0 0049ee4dd4cb2dde1ac472525d8f780d
+
+@ 0 3 0 124b347afba5ddae143b9c260a06ccc3
++ `Scalac.Loading.Shared` est le compilateur dans le chargeur de classes propre à l'outil, pour un
++ outil qui travaille avec les valeurs propres du compilateur, comme le fait la [coloration
++ typée](syntax-highlighting.md) avec le frontend d'une session.

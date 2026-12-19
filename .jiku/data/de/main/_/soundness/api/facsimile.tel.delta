@@ -1,361 +1,131 @@
 jiku 2 language
 
-@ 0 7 0 182143473a8960b605d996043fbfdfde
-+     _Facsimile_ liest und schreibt [PDF](https://en.wikipedia.org/wiki/PDF)-Dokumente, ohne
-+     an eine externe PDF-Bibliothek zu delegieren. Die Objektsyntax eines Dokuments (COS), seine
-+     Querverweistabellen, seine Stream-Filter und seine Verschlüsselung sind alle hier
-+     implementiert, und was ein Programm sieht, ist typisiert: Seiten und ihre Geometrie als
-+     `Pdf.Page`-Werte mit Boxen in Punkt, der darauf gesetzte Text als `Text` oder positionierte
-+     `TextRun`s, Schriften als `Pdf.Font`, das Informationsverzeichnis als `Pdf.Info`,
-+     Lesezeichen als Baum von `Pdf.Bookmark`s, Links und Notizen als `Pdf.Annotation`s und eingebettete
-+     Dateien als `Pdf.Attachment`s.
+% 0 1 0 07c9f7a3147efc53170ac13a1f72c008
 
-@ 0 7 0 1ae49c3b479cec4412264a57744c990b
-+     Ein Dokument wird innerhalb eines Geltungsbereichs **geöffnet**. Das Öffnen mappt die
-+     Datei und liest ihren Header und ihre Querverweiskette (und prüft bei einer
-+     verschlüsselten Datei das Passwort), und der Block läuft mit einem `Pdf` als Kontextwert,
-+     erreicht über den Accessor `pdf` auf Paketebene. Das `Pdf` ist eine Capability, die durch
-+     Capture-Checking auf den Block beschränkt ist, ebenso wie alles, was noch über sie
-+     aufgelöst wird (eine `Pdf.Page`, ein `Attachment`, eine `Stream.Source` über den Nutzdaten eines
-+     Streams), während alles Dekodierte — `Data`, `Cos`-Werte, `Text`, `Pdf.Info`, `Pdf.Font`,
-+     `Pdf.Bookmark`s — rein ist und frei entweicht:
+@ 0 8 0 002ed525443f4ff21f3ff99c0186d57e
++     Das Öffnen mit `Read & Write` liefert ein Handle, auf dem die **Bearbeitungs**erweiterungen
++     — `setContents`, `appendPage`, `removePage`, `setInfo`, `setBookmarks`, `addLink`,
++     `embedFont`, `useFont` und die niedrigstufigen `set`, `allocate`, `newStream` und `free` —
++     verfügbar sind, und die Bearbeitungen werden beim Schließen des Geltungsbereichs als
++     *inkrementelles Update* festgeschrieben: Die ursprünglichen Bytes bleiben, wo sie waren,
++     und die geänderten Objekte werden mit einem neuen Querverweisabschnitt angehängt, sodass
++     ein Leser, der nur die ursprüngliche Datei versteht, weiterhin ein gültiges Dokument sieht.
++     `create[Pdf^{}]` erstellt ein neues Dokument mit derselben Oberfläche und schreibt es
++     vollständig, in eine temporäre Geschwisterdatei, die atomar auf das Ziel verschoben wird.
 
-@ 0 8 0 1276c5413045528b068222821a964576
-+     - `facsimile.core` — alles über ein Dokument im Speicher: `Pdf`, `Pdf.Page`, `Cos`,
-+       `Pdf.Operator`, `Pdf.Font`, `Print` und die vierzehn Standardschriften, die
-+       Bearbeitungserweiterungen und `winAnsi`. Es kompiliert für die JVM und Scala Native
-+       (nicht für Scala.js, da die Verschlüsselungsschicht die JCE verwendet).
-+     - `facsimile.file` — die Brücke zum Dateisystem und zu Bytes: `PdfFile`, der Lokator, aus
-+       dem ein Dokument geöffnet wird, und die Givens `pdfPathOpenable`, `pdfDataOpenable` und
-+       `pdfCreatable`, mit denen ein Pfad oder `Data` als `Pdf` geöffnet und ein Pfad als `Pdf`
-+       erstellt werden kann. Nur JVM, da Dokumente auf der Festplatte über ein
-+       speichergemapptes `Ram` gelesen werden.
+@ 0 7 0 006a11d7e7ed4e6f069d081e40dd7e9f
++     Alles wird in das Umbrella `soundness` exportiert. `PdfFile(…).open(…)` benötigt keinen
++     Import (sein `Openable` liegt im Begleitobjekt von `PdfFile`), aber `path.open[Pdf^{}]()`,
++     `data.open[Pdf^{}]()` und `path.create[Pdf^{}]()` werden über Givens auf oberster Ebene
++     aufgelöst, die per Name importiert werden (`import soundness.pdfCreatable`), weil
++     `import soundness.*` keine Givens importiert. Innerhalb eines Geltungsbereichs ist `pdf`
++     das kontextuelle Dokument; ein mit `doc ?=>` geöffneter Block benennt es stattdessen, was
++     die Bearbeitungserweiterungen benötigen, da sie auf dem Handle mit Schreibberechtigung
++     typisiert sind.
 
-% 0 1 0 02e7eec258039f251aee9a83687af563
+@ 0 6 0 15ffa5db4fb9f7380d6452d1af115e13
++       Ein `Pdf` ist ein geöffnetes Dokument: Es besitzt die Bytequelle und einen Cache
++       aufgelöster Objekte, und die Nutzdaten eines Streams werden nie anders als über es
++       dereferenziert. Es existiert nur innerhalb eines Geltungsbereichs, der von
++       `PdfFile#open`, `path.open[Pdf^{}]()`, `data.open[Pdf^{}]()` oder `path.create[Pdf^{}]()` geöffnet
++       wird, wo es der Kontextwert ist, den der Accessor `pdf` auf Paketebene zurückgibt, und es
++       ist eine Capability: Der Compiler beschränkt es und jeden Wert, der noch über es
++       aufgelöst wird, auf den Geltungsbereich.
 
-% 1 1 0 03dfb102d5a9959d136cce8a19771678
+@ 0 7 0 152c2dc5f739c2140405978544092818
++       Bearbeiten ist eine Erweiterungsoberfläche auf `(Pdf & Granting[Grant.Write])^`, dem
++       Handle, das ein mit `Read & Write` (oder `create[Pdf^{}]`) geöffneter Geltungsbereich
++       bereitstellt: `set`, `allocate`, `newStream`, `free`, `setContents`, `setRotation`,
++       `setBox`, `setPageEntry`, `setInfo`, `embedFont`, `useFont`, `addResource`,
++       `setAnnotations`, `addLink`, `setBookmarks`, `appendPage` und `removePage`. Bearbeitungen
++       sammeln sich in einem Overlay, das jedes Lesen zuerst befragt, sodass eine Änderung für
++       `#apply` und `#page` sofort sichtbar ist, und werden beim Schließen des
++       Geltungsbereichs als inkrementelles Update geschrieben.
 
-@ 0 7 0 0079c10478fab1ca086224a26e7bb6f9
-+         Ein `Pdf.Font` ist ein reiner, vollständig materialisierter Wert — er überdauert den
-+         Geltungsbereich —, von `Pdf.Page#fonts` aus den `/Font`-Ressourcen einer Seite gelesen,
-+         geschlüsselt nach dem Ressourcennamen, auf den ein `SetFont`-Operator (`Tf`) verweist.
-+         Er ist ein Enum der Schrift-Subtypen aus ISO 32000-2 §9: `Type1`, `MmType1`,
-+         `TrueType`, `Type3` (der auch seine `matrix` trägt, die Transformation vom Glyphenraum
-+         in den Textraum) und `Type0` (eine zusammengesetzte Schrift, deren Codes zwei Bytes
-+         lang sind). Alle fünf teilen `#baseFont`, `#standard`, `#embedded`, `#descriptor`,
-+         `#width`, `#codes` und `#decode`.
+@ 0 6 0 0c83242ef707257e1b9547c7e567ff09
++         Eine Case-Klasse aus zwei `Int`s. Der Header wird gelesen, bevor irgendetwas anderem
++         vertraut wird, und eine Datei ohne ihn löst `Pdf.Error` mit `NotPdf` aus. Ein mit
++         `create[Pdf^{}]` erstelltes Dokument hat die Version 1.7.
++     entry #major   die Hauptversion, `1` für jedes Dokument, das ISO 32000-1 abdeckt
++     entry #minor   die Nebenversion
++   entry .Attachment   eine eingebettete Datei aus dem Namensbaum `/EmbeddedFiles` des Dokuments
 
-% 1 1 0 199f4bf8c60b6ad0140a79c9b9c32865
+@ 0 5 0 13c6962586b29c4009313d83f997b5a5
++ entry .pdf   das kontextuelle Dokument innerhalb eines geöffneten Geltungsbereichs: `pdf.pageCount`, nicht `summon[Pdf]`
++     Ein transparenter Inline-Accessor für das `Pdf^` im Geltungsbereich, nach dem Vorbild von
++     `monitor` aus parasite. Jeder mit `PdfFile#open`, `path.open[Pdf^{}]()` oder
++     `data.open[Pdf^{}]()` geöffnete Geltungsbereich macht das Dokument kontextuell, sodass ein
++     Block, der es nicht benennt, `pdf.page(Prim)` schreibt; einer, der es benennt —
++     `open(Read & Write): doc ?=>` —, kann beides verwenden.
 
-@ 0 25 0 06155e2373035eb80bd46db11662f542
-+           `CourierBold`, `CourierOblique`, `CourierBoldOblique`, `Symbol` und `ZapfDingbats`
-+           (ISO 32000-2 §9.6.2.2). Eine Schrift, deren `/BaseFont` einer dieser Namen oder einer
-+           der metrikkompatiblen Aliase ist (`ArialMT` für Helvetica, `TimesNewRomanPSMT` für
-+           Times, `CourierNewPSMT` für Courier, mit ihren fetten und kursiven Varianten), mit
-+           oder ohne ein Teilmengen-Tag wie `ABCDEF+`, wird als `#standard` erkannt, und ihre
-+           eingebauten Breiten werden verwendet, wenn das Dictionary keine deklariert.
-+           `Print.standard` bildet einen `Font in Print` auf eine von ihnen ab.
-+       entry #baseFont   der PostScript-Name, den ein `/BaseFont`-Eintrag dieser Schrift gibt, etwa `Helvetica-Bold`
-+     entry #baseFont   der `/BaseFont`-Name der Schrift
-+     entry #standard   welche der vierzehn Standardschriften dies ist, oder `Unset` für jede andere Schrift
-+     entry #embedded   das eingebettete Schriftprogramm als `Sfnt`, falls es eines gibt
-+         Das `/FontFile2` (oder ein `/FontFile3` vom Subtyp `OpenType`) des Deskriptors der
-+         Schrift, als phoenicia-`Sfnt` geparst: ein `Truetype` für quadratische Umrisse, ein
-+         `Opentype` für CFF. Bei einer zusammengesetzten Schrift das Programm des Nachfahren.
-+     entry #descriptor   das rohe `/FontDescriptor`-Dictionary oder eine leere Map
-+     entry #width   der Vorschub eines Codes, in Tausendstel eines Gevierts
-+         Aus dem `/Widths`-Array für eine einfache Schrift, um `/FirstChar` versetzt; aus `/W`
-+         (oder `/DW`, standardmäßig 1000) für eine zusammengesetzte Schrift; aus den eingebauten
-+         Metriken einer Standardschrift, wenn das Dictionary keine Breite für den Code hat; und
-+         sonst `/MissingWidth` oder 500, wenn auch das fehlt.
-+     entry #codes   die Zeichencodes eines Show-Text-Operanden: Bytes oder Big-Endian-Paare für eine zusammengesetzte Schrift
-+     entry #decode   ein Show-Text-Operand als Unicode-Text, so gut die Schrift es erlaubt
-+         Bildet jeden Code durch `/ToUnicode`, `/Differences`, die Basiskodierung und
-+         schließlich druckbares ASCII ab, in dieser Reihenfolge, und schreibt U+FFFD für einen
-+         Code, den keines abdeckt. Dies ist die Dekodierung, die `Pdf.Page#text` und `Pdf.Page#runs`
-+         verwenden.
+@ 0 7 0 17ce3250fce15d061adc46961dd487a1
++ entry .set   ersetzt oder definiert ein Objekt per Referenz
++     Eine Erweiterung auf dem Handle mit Schreibberechtigung `(Pdf & Granting[Grant.Write])^`,
++     verfügbar innerhalb eines mit `Read & Write` oder `create[Pdf^{}]` geöffneten
++     Geltungsbereichs. `doc.set(ref, value)` hält `value` als das Objekt fest, das `ref` nennt,
++     und zwar in dem Overlay, das jeder Lesezugriff zuerst konsultiert, sodass die Änderung für
++     `Pdf#apply` sofort sichtbar ist; sie wird als Teil des inkrementellen Updates geschrieben,
++     wenn der Geltungsbereich schließt. Ein zuvor freigegebenes Objekt wird wieder belegt. (Es
++     heißt `set` statt `update`, dessen Zuweisungs-Syntaxzucker mit anderen `update`s kollidiert.)
 
-@ 0 6 0 1a419311d96a70c2056b74deb9e55c4f
-+         Der Content-Stream einer Seite ist eine Folge von Operatoren (ISO 32000-2 §8–9, §14.6),
-+         die `Pdf.Page#operators` als `List[Pdf.Operator]` liest und aus der `setContents` und
-+         `appendPage` zurückschreiben. Koordinaten bleiben `Double`: Sie sind Werte im
-+         Benutzerraum, nur unter der aktuellen Transformationsmatrix bedeutsam.
-+         Show-Text-Operanden bleiben kodierte `Data`, da ihre Abbildung auf Text die Schrift
-+         benötigt (`winAnsi` kodiert Text für eine einfache WinAnsi-Schrift). Das Enum ist
-+         symmetrisch genug, um exakt zurückserialisiert zu werden.
+@ 0 3 0 07549d277e7c6086126f7b375141763c
++       Dieselben Geltungsbereiche sind auch ohne Nennung von `PdfFile` erreichbar, über die givens
++       auf oberster Ebene `pdfPathOpenable` (`path.open[Pdf^{}]()`), `pdfDataOpenable`
++       (`data.open[Pdf^{}]()`) und `pdfCreatable` (`path.create[Pdf^{}]()`), jeweils per Namen
++       importiert.
 
-% 1 1 0 0a19777646be8a2d104e939bdbc286c7
+@ 0 6 0 04ee11509feb0a5c0968294fa8386c43
++         `Self = PdfFile`, `Form = Pdf`, `Operand = Password`, `Result = Pdf`: öffnet ein `PdfFile`
++         in einem Modus, mit einem optionalen `Password`-Flag, und führt den Block mit einem `Pdf`
++         aus, dem gewährt ist, was der Modus gewährt. `.openable` ist ihre Instanz; die Klasse ist
++         öffentlich, damit das given nach Typ benannt werden kann.
++     entry #open   öffnet die Datei im Modus, mit den Passwort-Flags, für den Block
++   entry .PdfPathOpenable   die `Openable`-Klasse hinter `path.open[Pdf^{}]()`
 
-@ 0 4 0 0537a7ca9510c62017e713e90e2725f5
-+         `FillStrokeClip` und `Clip`, der Operand von `SetRenderMode` (`Tr`) nach Ordinalzahl,
-+         0 bis 7. Text im Modus `Invisible` — die übliche Art, eine OCR-Schicht über eine
-+         gescannte Seite zu legen — wird von `Pdf.Page#text` trotzdem extrahiert.
-+   entry .Rect   ein Rechteck im Standard-Benutzerraum, als vier typsichere Längen in Punkt
+@ 0 6 0 011a2a53dacce10604e385c2162cd0f1
++         `Self` ist jeder Pfadtyp, der `Abstractable across Paths to Text` ist, `Form = Pdf`,
++         `Operand = Password`: `path.open[Pdf^{}]()` ist `PdfFile(path).open()`. Die Form muss
++         geschrieben werden, da ein Pfad in mehreren Formen geöffnet werden kann. Das given auf
++         oberster Ebene `pdfPathOpenable` ist ihre Instanz.
++     entry #open   öffnet den Pfad als PDF im Modus, mit den Passwort-Flags, für den Block
++   entry .PdfDataOpenable   die `Openable`-Klasse hinter `data.open[Pdf^{}]()`
 
-@ 0 20 0 073471e8999d538e08623842866a754a
-+   entry #version   die Version aus dem Header `%PDF-`
-+   entry #trailer   das Trailer-Dictionary, wie der neueste Querverweisabschnitt es hinterlassen hat
-+       Die Einträge des neuesten Trailers, mit den Einträgen älterer Abschnitte darunter:
-+       `/Root`, `/Info`, `/ID`, `/Encrypt`, `/Size`. Ein Dokument, dessen Tabelle durch Scannen
-+       neu aufgebaut wurde, hat den Trailer aus einem erhaltenen `trailer`-Dictionary
-+       wiederhergestellt oder aus dem beim Scannen gefundenen Katalog gebildet.
-+   entry #encrypted   ob der Trailer einen `/Encrypt`-Eintrag hat
-+       Ein verschlüsseltes Dokument ist bereits entsperrt, wenn der Block des
-+       Geltungsbereichs läuft — das leere Passwort wird versucht, wenn keines angegeben ist,
-+       was eine nur zur Einschränkung von Berechtigungen verschlüsselte Datei abdeckt —, daher
-+       sagt dies, was die Datei ist, nicht, ob noch etwas gesperrt ist.
-+   entry #catalog   der Dokumentkatalog, das `/Root`-Dictionary
-+       Löst `Pdf.Error` mit `MissingEntry(Root)` aus, wenn der Trailer kein `/Root` hat oder es
-+       kein Dictionary ist.
-+   entry #page   die Seite an einer Ordinalposition im geglätteten Seitenbaum
-+       `pdf.page(Prim)` ist die erste Seite. Der Seitenbaum wird in Tiefensuche in
-+       Lesereihenfolge durchlaufen, wobei die vererbbaren Attribute — `/Resources`,
-+       `/MediaBox`, `/CropBox` und `/Rotate` — gesammelt werden, sodass eine `Pdf.Page` für sie
-+       Auskunft gibt, ob sie am Blatt oder an einem Vorfahren gesetzt wurden. Ein Baum mit
-+       einem Zyklus löst `Pdf.Error` mit `CircularPageTree` aus, und eine Ordinalzahl hinter der
-+       letzten Seite löst `MissingPage` mit ihrer einsbasierten Nummer aus.
+@ 0 5 0 181f3ed9a34669851d0b85271ce3cfc5
++         `Self = Data`, `Form = Pdf`, `Operand = Password`: `data.open[Pdf^{}]()` ist
++         `PdfFile(data).open()`, nur lesend. Das given auf oberster Ebene `pdfDataOpenable` ist
++         ihre Instanz.
++     entry #open   öffnet die Bytes als PDF im Modus, mit den Passwort-Flags, für den Block
++   entry .PdfCreatable   die `Creatable`-Klasse hinter `path.create[Pdf^{}]()`
 
-@ 0 2 0 19e92c98cb19d9d51d00db7b94e3c640
-+       Die `Pdf.Page` erfasst das Dokument und kann den Geltungsbereich nicht verlassen; ihre
-+       Boxen, Texte, Schriften und Annotationen können es.
+@ 0 7 0 1b8f4caa626073fd18fcc121acbd46f6
++ entry .pdfPathOpenable   erlaubt es, einen Pfad als `Pdf` zu öffnen: `path.open[Pdf^{}]()`
++     Ein given auf oberster Ebene in `facsimile.file`, per Namen importiert — `import
++     soundness.pdfPathOpenable` —, da `import soundness.*` keine givens importiert, und
++     `Openable` hat keinen generischen Rückfall, sodass eine Aufrufstelle, die es vergisst, nicht
++     kompiliert. Es ist eine Instanz von `PdfFile.PdfPathOpenable` für jeden Pfadtyp, der
++     `Abstractable across
++     Paths to Text` ist, und braucht eine `Tactic[Pdf.Error]`. `PdfFile(path).open()` ist
++     derselbe Geltungsbereich ohne Import.
 
-@ 0 30 0 1d08f859e796c43a1212f12a9c0aeaac
-+   entry #bookmarks   die Gliederung des Dokuments als Baum von `Pdf.Bookmark`s
-+       Durchläuft den `/Outlines`-Baum über `/First` und `/Next` und materialisiert den Titel
-+       jedes Eintrags, sein Ziel (aus `/Dest` oder dem `/D` einer `/GoTo`-Aktion, wobei ein
-+       benanntes Ziel nachgeschlagen wird) und seine Kinder. Ein Zyklus in der Geschwister- oder
-+       Kindkette beendet den Durchlauf, statt endlos zu laufen. Das Ergebnis ist rein und
-+       entweicht dem Geltungsbereich; `setBookmarks` schreibt einen Baum zurück.
-+   entry #attachments   die in das Dokument eingebetteten Dateien, aus dem Namensbaum `/EmbeddedFiles`
-+       Jede ist ein `Pdf.Attachment`, dessen Metadaten jetzt gelesen werden und dessen `data`
-+       weiterhin über das Dokument gelesen werden, daher ist die Liste auf den
-+       Geltungsbereich beschränkt.
-+   entry #pageLabel   die Beschriftung, die ein Viewer für eine Seite anzeigt, aus `/PageLabels`
-+       Die Beschriftung der Seite unter dem Zahlenbaum `/PageLabels` des Katalogs (ISO 32000-2
-+       §12.4.2): das Präfix `/P`, dann die nach `/S` gestaltete Zahl — `D` dezimal, `R` und `r`
-+       römisch in Groß- und Kleinbuchstaben, `A` und `a` alphabetisch in Groß- und
-+       Kleinbuchstaben —, gezählt ab `/St` (standardmäßig 1) am Beginn des Bereichs. Ohne einen
-+       `/PageLabels`-Baum oder für eine Seite vor dem ersten Bereich die einfache einsbasierte
-+       Seitennummer.
-+   entry #xmp   die Bytes des XMP-Metadaten-Streams, falls der Katalog einen hat
-+       Die dekodierten Nutzdaten des `/Metadata`-Streams des Katalogs, die XML sind, oder
-+       `Unset`, wenn es keinen gibt.
-+   entry #info   das Informationsverzeichnis als `Pdf.Info`
-+       Liest das `/Info` des Trailers, wobei jeder Texteintrag aus PDFDocEncoding oder UTF-16
-+       dekodiert und jedes Datum aus der `D:`-Form geparst wird. Ein Dokument ohne `/Info`
-+       ergibt ein `Info`, in dem jedes Feld `Unset` ist.
-+   entry #apply   ein Objekt nach Referenz oder nach Nummer und Generation
-+       `pdf(ref)` und `pdf(number, generation = 0)` lösen ein indirektes Objekt auf: zuerst aus
-+       dem Schreib-Overlay (sodass eine laufende Bearbeitung sichtbar ist), dann aus dem Cache,
-+       dann von seinem aufgezeichneten Offset in der Datei oder aus dem Objekt-Stream, in den es
-+       komprimiert ist. Ein freigegebener, fehlender oder ungültiger Eintrag oder eine nicht
-+       passende Generation ist `Cos.Nil`, wie ISO 32000-2 §7.3.10 es vorsieht, kein Fehler. Ein
-+       Objekt, dessen aufgezeichneter Offset etwas anderes enthält, wird stattdessen durch
-+       Scannen der Datei gefunden. Ein Objekt, das beim Laden auf sich selbst verweist, löst
-+       `Pdf.Error` mit `CircularReference` aus.
+% 0 1 0 153f9eaba3e6ce6f1b72f78bbe9f0fa7
 
-@ 0 8 0 0714a445ec63d350123456cd4a0c24f6
-+   entry #spring   die dekodierten Bytes eines Streams als erneut materialisierbare `Stream.Source` von Chunks
-+       Wo `#payload` einen Stream vollständig materialisiert, gibt `spring` eine `Stream.Source[Data]`
-+       zurück, deren jedes `apply()` einen neuen Pull-Endpunkt erzeugt, der den Rohbereich in
-+       Chunks von 64 KiB liest und durch dieselbe Filterkette als Streaming-Pipeline dekodiert
-+       (der Inflater und LZW-Dekompressor aus pneumatic, mit den Prädiktoren und
-+       ASCII-Dekodierern dahinter gesammelt), sodass eine große eingebettete Datei oder ein
-+       großes Bild nie vollständig gehalten wird. Der Endpunkt liest über das Dokument und kann
-+       daher den Geltungsbereich nicht überdauern. Ein verschlüsselter Stream wird vor dem
-+       Filtern vollständig entschlüsselt, da die Chiffre die Nutzdaten überspannt.
+@ 0 5 0 0f2d74af2ded21b00fc7f63fae14e72c
++ entry .pdfDataOpenable   erlaubt es, Bytes im Speicher als `Pdf` zu öffnen: `data.open[Pdf^{}]()`
++     Ein given auf oberster Ebene in `facsimile.file`, per Namen importiert als `import
++     soundness.pdfDataOpenable`. Eine Instanz von `PdfFile.PdfDataOpenable`, die eine
++     `Tactic[Pdf.Error]` braucht; nur lesend, da Bytes im Speicher nirgendwohin
++     zurückgeschrieben werden können. `PdfFile(data).open()` ist derselbe Geltungsbereich ohne
++     Import.
 
-@ 0 6 0 14721f0ded66d86f001ec1294c9d09e1
-+         Ein Ziel wird aus einem expliziten Array gelesen, aus einem Dictionary, das eines unter
-+         `/D` umhüllt, oder aus einem Namen oder String, der unter den benannten Zielen des
-+         Dokuments nachgeschlagen wird (einmal befragt, sodass ein selbstreferenzieller Name keine
-+         Schleife bilden kann). `Pdf#destinations` liefert die benannten; `Pdf.Annotation.Link` und
-+         `Pdf.Bookmark` tragen ihre eigenen; `addLink` und `setBookmarks` schreiben sie.
-+     refer facsimile.Pdf.Bookmark
-+     refer facsimile.Pdf.Annotation
+% 0 1 0 118368db21429bec0cc5a4f9e16ebcd4
 
-@ 0 6 0 0bfb356afe1381240636bacdaf6fc90c
-+   entry .Annotation   eine Seitenannotation: ein Link, eine Notiz, ein Formular-Widget oder ein anderer Subtyp mit seinem Dictionary
-+     detail
-+         Eine Aufzählung dessen, was das `/Annots`-Array einer Seite enthält (ISO 32000-2 §12.5),
-+         gelesen von `Pdf.Page#annotations`. Drei Subtypen sind typisiert, die übrigen gut zwanzig werden
-+         als `Other` aufbewahrt; jeder Fall trägt sein Rechteck in Punkt und sein rohes Dictionary
-+         als Notausgang.
+@ 0 7 0 0a3c74c5e0020aa108aea0f6e14c5bd5
++ entry .pdfCreatable   erlaubt es, einen Pfad als `Pdf` zu erzeugen: `path.create[Pdf^{}](): doc ?=> …`
++     Ein given auf oberster Ebene in `facsimile.file`, per Namen importiert als `import
++     soundness.pdfCreatable`. Eine Instanz von `PdfFile.PdfCreatable` für jeden Pfadtyp, der
++     `Abstractable across Paths to Text` ist, die eine `Tactic[Pdf.Error]` braucht. Der Block
++     erhält ein frisches Dokument mit Lese- und Schreibberechtigung, und das Ergebnis wird
++     vollständig und atomar geschrieben, wenn der Block zurückkehrt; `CreateFlag.Replace` und
++     `CreateFlag.Parents` regeln ein bereits vorhandenes Ziel und seine Verzeichnisse.
 
-% 0 9 0 020b338598bac3840e832f7deca64d4f
-
-% 2 3 0 02ff43e45101e4191eb1e57b7d17f385
-
-% 0 6 0 1a63c02dda70c1b206b44636fc11f515
-
-@ 0 9 0 086733e5be223240173b6e16531ed8cd
-+         `addLink` schreibt eine Link-Annotation; `setAnnotations` ersetzt die Annotationen einer
-+         Seite durch rohe Dictionaries.
-+     refer facsimile.Pdf.Page
-+     refer facsimile.Pdf.Destination
-+     refer facsimile.addLink
-+     entry .rect   das Rechteck der Annotation in Punkt, welcher Fall es auch ist
-+         Eine Erweiterung auf `Pdf.Annotation`, da jeder Fall ein eigenes Feld `rect` hat.
-+     entry .dictionary   das rohe Dictionary der Annotation, welcher Fall es auch ist
-+         Eine Erweiterung auf `Pdf.Annotation`.
-
-@ 0 6 0 0e5c90011f7d0cc00677194f293fe29b
-+   entry .Bookmark   ein Eintrag der Dokumentgliederung, mit seinem Ziel und seinen Kindern
-+     detail
-+         Die „Outlines“ von PDF sind das, was jeder Viewer als Lesezeichen darstellt.
-+         `Pdf#bookmarks` liest den Baum als `List[Pdf.Bookmark]`, vollständig materialisiert, also als
-+         reinen Wert, der den Geltungsbereich verlassen kann; `setBookmarks` schreibt einen zurück
-+         und baut die gesamte Verkettung aus `/First`/`/Last`/`/Next`/`/Prev`/`/Parent`/`/Count`
-+         neu auf.
-
-% 2 2 0 1eceea091dfd794c1dc976c2f6f9f886
-
-@ 0 11 0 19769f90ec6d7bc41ce157bbeb3ca258
-+         val outline = List
-+           ( Pdf.Bookmark(t"Introduction", Pdf.Destination.Fit(Prim), Nil),
-+             Pdf.Bookmark
-+               ( t"Chapters", Unset,
-+                 List(Pdf.Bookmark(t"One", Pdf.Destination.Fit(Sec), Nil)) ) )
-+         ```
-+     refer facsimile.Pdf.Destination
-+     refer facsimile.setBookmarks
-+     entry #title   der Text des Lesezeichens
-+     entry #destination   wohin es führt, oder `Unset` für eine Überschrift, die nur ihre Kinder gruppiert
-+     entry #children   die darunter verschachtelten Lesezeichen
-
-@ 0 8 0 1462de265f0d29ed0c8d1db3804f0173
-+   entry .Page   eine Seite des Dokuments, mit angewandten geerbten Attributen
-+     detail
-+         Eine `Pdf.Page` ist ein Blatt des Seitenbaums, über `Pdf#page` an einer Ordinalposition
-+         erreicht, wobei die Attribute, die das Format eine Seite von ihren Vorfahren erben lässt
-+         — `/Resources`, `/MediaBox`, `/CropBox`, `/Rotate` —, bereits aufgelöst sind und der
-+         eigene Eintrag eines Kindes über den eines Vorfahren gewinnt. Sie wird lazy über das
-+         Dokument aufgelöst, erfasst daher das `Pdf` und kann den Geltungsbereich nicht
-+         überdauern; alles, was aus ihr extrahiert wird — Boxen, Drehung, Schriften, Text,
-+         Annotationen —, ist rein und portabel.
-
-% 2 3 0 03b713bcf0c6c4aa1c6f20750d7297e2
-
-% 6 5 0 15bd2103c244fb1c1f3a641d33f37a0c
-
-@ 12 6 0 0816278589c4b5901df10121d6bcdd50
-+         Die Boxen folgen den Standardwerten des Formats: Eine `/MediaBox` ist erforderlich (an
-+         der Seite oder einem Vorfahren); die Crop-Box ist standardmäßig die Media-Box; und die
-+         Bleed-, Trim- und Art-Boxen, die nicht vererbbar sind, sind standardmäßig die Crop-Box.
-+         Jede Box wird mit der `/UserUnit` der Seite skaliert, sodass das Gelesene in Punkt ist.
-+         `#width` und `#height` sind die angezeigte Größe: die Crop-Box, mit vertauschten Achsen,
-+         wenn die Seite um eine Vierteldrehung in eine der beiden Richtungen gedreht ist.
-
-@ 19 3 0 036053896c22b7fe14b7f7859ad45f42
-+         Die Bearbeitungserweiterungen nehmen eine `Pdf.Page`, um anzugeben, welche Seite zu ändern
-+         ist: `setContents`, `setRotation`, `setBox`, `setPageEntry`, `addResource`, `useFont`,
-+         `setAnnotations`, `addLink` und `removePage`.
-
-% 22 1 0 0d9bc29c138a22270d86f741c93b9f03
-
-% 23 1 0 0eeaaf8a70c3d6bd160b5f25b3e218fa
-
-% 24 1 0 1380b8cb230b793c02d38ebb0c0fd16f
-
-@ 25 23 0 0ad0ccd74fa4dd6f1975443438662112
-+     entry .Rotation   wie eine Seite für die Anzeige gedreht wird: `None`, `Quarter`, `Half` oder `ThreeQuarters`
-+         Das `/Rotate` der Seite, das das Format in Grad im Uhrzeigersinn als Vielfaches von 90
-+         angibt, normalisiert: `Quarter` ist 90, `Half` 180, `ThreeQuarters` 270, und jeder Wert,
-+         der keiner davon ist (oder kein Eintrag), ist `None`. `setRotation` schreibt einen
-+         zurück.
-+     entry #index   die Ordinalposition der Seite in der geglätteten Seitenfolge
-+     entry #dictionary   das eigene Dictionary der Seite, ohne geerbte Einträge
-+     entry #userUnit   die Größe einer Einheit des Benutzerraums in Vielfachen von 1/72 Zoll: `/UserUnit`, standardmäßig 1
-+         Nicht vererbbar. Jede Box der Seite wird damit multipliziert, sodass eine Seite, die
-+         `/UserUnit 2` über einer Media-Box von 300 Punkt deklariert, als 600 Punkt breit gelesen
-+         wird.
-+     entry #mediaBox   die Media-Box, in Punkt: die eigene der Seite oder eine geerbte
-+         Löst `Pdf.Error` mit `MissingEntry(MediaBox)` aus, wenn weder die Seite noch ein
-+         Vorfahre eine deklariert.
-+     entry #cropBox   die Crop-Box, standardmäßig die Media-Box
-+     entry #bleedBox   die Bleed-Box, standardmäßig die Crop-Box
-+     entry #trimBox   die Trim-Box, standardmäßig die Crop-Box
-+     entry #artBox   die Art-Box, standardmäßig die Crop-Box
-+     entry #rotation   die Drehung der Seite, eigene oder geerbte
-+     entry #width   die angezeigte Breite: die Breite der Crop-Box oder ihre Höhe, wenn die Seite um eine Vierteldrehung gedreht ist
-+     entry #height   die angezeigte Höhe: die Höhe der Crop-Box oder ihre Breite, wenn die Seite um eine Vierteldrehung gedreht ist
-+     entry #fonts   die Schriften der Seite, geschlüsselt nach dem Ressourcennamen, auf den ein `Tf`-Operator verweist
-+         Liest das `/Font`-Dictionary der Ressourcen der Seite (eigene oder geerbte) in
-+         `Pdf.Font`s. Ein Schrift-Dictionary, das nicht interpretiert werden kann, wird
-+         ausgelassen, statt fehlzuschlagen, da Schriften bei der Textextraktion nur bei
-+         Gelegenheit befragt werden.
-
-% 49 3 0 04bbb250aa3eae830004bcdb1086a80c
-
-% 53 1 0 088287d30dc20d1115ec5337fbd189e2
-
-% 54 1 0 007b77e3ceb80589005749a85834b44d
-
-% 55 1 0 134aa661e5824d3406561ca1bedc55f2
-
-% 56 1 0 029631dea6db925b003fb7b2e5fce868
-
-@ 57 19 0 0f3d3addcdba2ffd1e997044675cd746
-+     entry #content   der Content-Stream der Seite, dekodiert
-+         Die `/Contents` der Seite — ein Stream oder ein Array von Streams, das laut Format als
-+         einer zu behandeln ist —, durch die Filter jedes Streams dekodiert und mit einem
-+         Zeilenumbruch dazwischen aneinandergehängt, als Bytes.
-+     entry #operators   der Content-Stream als typisierte `Pdf.Operator`s
-+         Zerlegt `#content` lexikalisch und interpretiert jede Anweisung, wobei es für einen
-+         Operator, den die Bibliothek nicht kennt, `Unrecognized` liefert und für einen bekannten
-+         mit falschen Operanden `Pdf.Error` mit `MalformedOperator` auslöst.
-+     entry #runs   jede Show-Text-Operation, dekodiert und positioniert, als `TextRun`s
-+         Führt den Textzustand des Content-Streams — Schriften, Größen, Matrizen, Abstände,
-+         Hochstellung, Zeilenabstand — durch `#operators` und liefert jedes `ShowText`,
-+         `ShowTexts`, `NextLineShow` und `NextLineShowSpaced` als `TextRun` mit seinem
-+         Unicode-Text, seiner Schrift, seiner effektiven Größe, seinem Grundlinienursprung und
-+         seinem Vorschub, in Punkt. Für einen Leser, der Koordinaten statt eines Absatzes braucht.
-+     entry #text   der reine Text der Seite, in Inhaltsreihenfolge
-+         Rekonstruiert die Lesereihenfolge aus den Positionen der Glyphen: Benachbarte
-+         Anzeigen laufen zusammen, eine Lücke entlang einer Grundlinie wird zu einem Leerzeichen,
-+         und ein Wechsel der Grundlinie wird zu einem Zeilenumbruch — die Genauigkeit von
-+         `pdftotext -raw`. Text in einem unsichtbaren Render-Modus (einer OCR-Schicht) ist
-+         eingeschlossen.
-
-% 77 3 0 140fe45563d97be31ae8cfee97a2207d
-
-% 81 1 0 043ee4c0ea7bb53b1f6eeaa0f7b7abf1
-
-% 82 1 0 05c82a55ce8b1a400056fd96089eb384
-
-% 83 1 0 0bc2cef5c135645d08666b8bf22d2f8c
-
-% 84 1 0 14587f198532c4cf05a39eafffb22c8c
-
-@ 85 5 0 1a43164d565a8e09092e6a6060b13bd1
-+     entry #annotations   die Annotationen der Seite als typisierte `Pdf.Annotation`s
-+         Liest das `/Annots`-Array der Seite: ein `/Link` mit seinem Ziel (explizit, über eine
-+         `/GoTo`-Aktion oder benannt) und seiner URI, eine `/Text`-Notiz mit ihrem Inhalt, ein
-+         `/Widget` mit seinem Feldnamen und alles andere als `Pdf.Annotation.Other` mit seinem Subtyp.
-+         Jede trägt ihr Rechteck in Punkt und ihr rohes Dictionary.
-
-@ 0 5 0 1185326d18f5b36b076f9082994ed250
-+       `Pdf.Page#runs` liefert ein `TextRun` pro Operator `ShowText`, `ShowTexts`, `NextLineShow` oder
-+       `NextLineShowSpaced`: seinen Unicode-`#text`, den `#font`, in dem er dargestellt wird, die
-+       effektive `#size` (die Schriftgröße, skaliert durch Text- und Transformationsmatrix), seinen
-+       Grundlinienursprung `#x` und `#y` im nicht gedrehten Seitenraum und seine Vorschubbreite
-+       `#width` — alles als `Quantity[Points[1]]`. Ein `TextRun` ist ein reiner Wert und kann den
-+       Geltungsbereich verlassen.
-
-% 1 1 0 03c8b2a03228a32e1afb4599e1b5b921
-
-@ 0 3 0 10583a0dce539c5709c4a6275431b918
-+ entry .setRotation   setzt die Drehung einer Seite
-+     Eine Erweiterung auf dem Handle mit Schreibberechtigung. Schreibt `/Rotate` der Seite als
-+     0, 90, 180 oder 270 für `Pdf.Page.Rotation.None`, `Quarter`, `Half` und `ThreeQuarters`.
-
-@ 0 5 0 1808097d435c6e880b8bf83b3d404bc0
-+ entry .setBookmarks   ersetzt die Dokumentgliederung durch einen Baum von `Pdf.Bookmark`s
-+     Eine Erweiterung auf dem Handle mit Schreibberechtigung. Der Baum wird als frische Objekte
-+     mit der vollständigen Verkettung aus `/First`/`/Last`/`/Next`/`/Prev`/`/Parent`/`/Count` und
-+     jedem Ziel als explizitem Array neu aufgebaut, und `/Outlines` des Katalogs wird auf die neue
-+     Wurzel gerichtet. Die bisherigen Gliederungsobjekte bleiben unreferenziert zurück.
-
-% 0 1 0 1591e6c7a11285b41c469cfce5d696f2
-
-% 0 1 0 11c4c51217211f910500f3c85dcfdc21
+% 0 1 0 06f709bca5de5bac1c81f492924e6740
