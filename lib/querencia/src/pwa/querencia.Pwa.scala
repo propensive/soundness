@@ -172,8 +172,11 @@ case class Pwa
               (event: Foreign of "FetchEvent" from Browser) =>
                 event.respondWith:
                   promise:
+                    // The network is asked only where the store has no answer: what is given
+                    // in its place is the promise, which this block's own promise settles as,
+                    // and not what it settles as, which would be waited for either way.
                     val kept = Browser.worker.caches.`match`(event.request).await()
-                    kept.or(Browser.worker.fetch(event.request).await()) )
+                    kept.or(Browser.worker.fetch(event.request)) )
         }
 
   // What a page includes in its head to be part of the application.

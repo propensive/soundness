@@ -1336,9 +1336,28 @@ object Xenophile:
       ( member(self, if negated then t"absent" else t"present"),
         located(Type[Foreign], Type.Constant("boolean"), origin, locus) )
 
+  // What is given in place of an absent value is part of the navigation, which is made whole
+  // before any of it is done: a promise which is waited for there has been waited for by the
+  // time the value is found present or absent, and so whether or not it is absent. That is
+  // never what was meant, and it is rejected.
+  private def unwaited(default: Term, method: Text)(using Quotes): Unit =
+    val waits: List[Tree] = default.sweep:
+      case waited @ Term.Select(_, t"await") => waited
+
+    if !waits.nil then
+      halt
+        ( m"""
+            a promise which is waited for in what $method gives in place of an absent value is
+            waited for whether or not the value is absent: give the promise itself where a
+            promise is what is wanted, as the value of a `promise` block is, or read the value
+            with `call` and choose between the two in a conditional
+          """,
+          default.position )
+
   // A value which may be absent, or another in its place. The other is of a type the value
   // could be, or the result is of either type.
   def otherwise(self: Term of Foreign, default: Term of Any): Macro[Foreign] =
+    unwaited(default, t"or")
     val (topic, origin) = receiver(self)
     val locus = receiverLocus(self).or(summonedLocus(origin))
     val present: Type = inner(self, topic)
@@ -1403,6 +1422,7 @@ object Xenophile:
     ( self: Term of Foreign, default: Term of Any, lambda: Term of (parameter => Any) )
   :   Macro[Foreign] =
 
+    unwaited(default, t"lay")
     val (_, origin) = receiver(self)
     val locus = receiverLocus(self).or(summonedLocus(origin))
     val made: Type = handed[parameter](self, lambda)
@@ -1434,6 +1454,18 @@ object Xenophile:
 
   private def promised(inner: Type)(using Quotes): Type =
     Type.Refinement(Type.Constant("Promise"), t"Transport", inner)
+
+  // What a promise of a value settles as. A promise which is given a promise settles as what
+  // that one does, so a value which is either a value or a promise of one, as a value which
+  // is taken from a cache or else fetched is, is a promise of the one type.
+  private def flattened(topic: Type)(using Quotes): Type = topic.dealias match
+    case Type.Union(left, right) =>
+      val one: Type = flattened(left)
+      val other: Type = flattened(right)
+      if one =:= other then one else Type.Union(one, other)
+
+    case other =>
+      settled(other).lay(other)(flattened(_))
 
   // The foreign type of what a function yields: nothing, of one which yields no value.
   private def yielded(result: Type, origin: Type, position: Position)(using Quotes): Type =
@@ -1469,7 +1501,7 @@ object Xenophile:
     // The block's own type is read, where it is a foreign value's: the type it was given
     // in a quote was settled before its navigations had foreign types.
     val made: Type = if body.tpe.widen <:< Type[Foreign] then body.tpe.widen else Type[result]
-    val topic = promised(yielded(made, origin, body.position))
+    val topic = promised(flattened(yielded(made, origin, body.position)))
     val promise: Term of Any = materializerFor(origin).async[result](body).narrow[Any]
 
     typed
@@ -1515,7 +1547,7 @@ object Xenophile:
             lambda.position )
 
     val made = yielded(result, origin, lambda.position)
-    val flat = settled(made).or(made)
+    val flat = flattened(made)
 
     if recovery && !(flat <:< inner || related(flat, inner)) && !(result =:= Type[Unit]) then
       halt

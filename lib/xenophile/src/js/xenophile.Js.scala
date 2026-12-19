@@ -191,19 +191,6 @@ object Js:
 
       def cast(term: Term, tpe: Type): Term = Term.TypeApply(term.select(t"asInstanceOf"), tpe)
 
-      // A term without the wrappers inlining leaves around it, and, where it is a name which
-      // inlining bound an argument or a receiver to, as what that name stands for. Each step of a
-      // navigation is an inline call whose receiver is bound in that way.
-      def strip(term: Term): Term = term.referent match
-        case Term.Inlined(_, body)                                  => strip(body)
-        case Term.Typed(body, _)                                    => strip(body)
-        case Term.Block(statements, body) if statements.all(bound)  => strip(body)
-
-        case Term.TypeApply(Term.Select(body, name), _*) if name.contains(t"asInstanceOf") =>
-          strip(body)
-
-        case other                                                  => other
-
       // Whether a statement binds a receiver or an argument of an inline call to a name. Inlining
       // puts these before what a call expands to, and a name among them is read as what it
       // stands for, so they are passed over.
@@ -213,6 +200,44 @@ object Js:
 
         case _ =>
           false
+
+      // Each name which inlining bound within the navigation, with what it was bound to. The
+      // compiler keeps the definition of such a name with the name, which is where `referent`
+      // finds it; but a navigation which was written in a block that was itself inlined, as
+      // the block of a `promise` is, is a copy, whose names are new ones with no definition
+      // kept. Those are found here, in the navigation itself.
+      val proxies: List[(Symbol, Term)] =
+        navigated.fold[List[(Symbol, Term)]](Nil): (found, next) =>
+          next match
+            case definition: Definition.Val if bound(definition) =>
+              definition.body.lay(found)((definition.symbol: Symbol, _) :: found)
+
+            case _ =>
+              found
+
+      def resolved(term: Term): Term = term.referent match
+        case name @ Term.Ident(_) =>
+          def among(todo: List[(Symbol, Term)], symbol: Symbol): Optional[Term] = todo match
+            case (key, value) :: rest => if key == symbol then value else among(rest, symbol)
+            case _                    => Unset
+
+          name.symbol.let(among(proxies, _)).lay(name)(resolved(_))
+
+        case other =>
+          other
+
+      // A term without the wrappers inlining leaves around it, and, where it is a name which
+      // inlining bound an argument or a receiver to, as what that name stands for. Each step of a
+      // navigation is an inline call whose receiver is bound in that way.
+      def strip(term: Term): Term = resolved(term) match
+        case Term.Inlined(_, body)                                  => strip(body)
+        case Term.Typed(body, _)                                    => strip(body)
+        case Term.Block(statements, body) if statements.all(bound)  => strip(body)
+
+        case Term.TypeApply(Term.Select(body, name), _*) if name.contains(t"asInstanceOf") =>
+          strip(body)
+
+        case other                                                  => other
 
       // `.tt` desugars to `tt("…")`; recover the string from the operand, or from a bare literal.
       def text(term: Term): Text = strip(term) match

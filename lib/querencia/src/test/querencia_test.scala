@@ -688,8 +688,28 @@ object Tests extends Suite("dom", m"Querencia tests"):
                   event.respondWith:
                     promise:
                       val kept = worker.caches.`match`(event.request).await()
-                      kept.or(worker.fetch(event.request).await()) )
+                      kept.or(worker.fetch(event.request)) )
           }
+
+      // A stage whose cache has an answer for everything, and whose network is down.
+      val severed: Text = t"""
+        globalThis.self.caches.match = (request) => Promise.resolve(new Response("kept " + request.url));
+        globalThis.self.fetch = (request) => {
+          console.log("asked the network");
+          return Promise.reject(new Error("the network is down"));
+        };
+        globalThis.self.addEventListener = (type, listener) => {
+          listener({
+            request: new Request("https://globe.example/lear"),
+            respondWith(response) {
+              response.then((made) => made.text()).then(console.log, (error) => console.log("failed: " + error.message));
+            },
+            waitUntil(work) { work.then(() => console.log(type + " done")); }
+          });
+        };
+      """
+
+      def cut(script: Javascript): Text = sh"node -e ${stage+severed+script.source}".exec[Text]().trim
 
       val twice: Javascript = Javascript.script:
         ' {
@@ -765,6 +785,12 @@ object Tests extends Suite("dom", m"Querencia tests"):
           test(m"a service worker fetches what its cache does not have"):
             staged(answered)
           . assert(_ == t"fetched https://globe.example/lear")
+
+          // #2844: the network is asked only when the cache has no answer, so a page which
+          // was kept is served with the network down.
+          test(m"a service worker answers from its cache without the network"):
+            cut(answered)
+          . assert(_ == t"kept https://globe.example/lear")
 
         suite(m"Calling the browser from a compiled script"):
           test(m"a property of a global is read"):
