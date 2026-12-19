@@ -600,7 +600,7 @@ object Tzdb:
     // Every zone of the release this compiler has, made part of the program: its lines, less
     // their comments, are constants of the code this expands to, and are read when it runs.
     // It is for a platform which keeps no resources, where a zone must be found by a name
-    // known only as the program runs, and it is some 200 kB of text; a program which names its
+    // known only as the program runs, and it is 155 kB of text; a program which names its
     // zones as `tz"…"` literals needs none of it. To have it found wherever a database is
     // wanted, give it: `given Tzdb.Database = Tzdb.Database.embedded`.
     inline def embedded: Database = ${aviation.internal.tzdbEmbedded}
