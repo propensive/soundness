@@ -99,8 +99,9 @@ object SourceCode:
     (t"using" :: t"extension" :: t"derives" :: t"as" :: t"throws" :: modifiers).to[Set]
 
   // The identifier tokens of `source` which are spelt as one of `words`, by where they start.
-  private def softWords(source: SourceFile)(using Contexts.Context): ju.TreeMap[Int, Text] =
-    val found: ju.TreeMap[Int, Text] = ju.TreeMap()
+  private def softWords(source: SourceFile, found: ju.TreeMap[Int, Text])(using Contexts.Context)
+  :   Unit =
+
     val scanner = Scanners.Scanner(source)
 
     def recur(): Unit = scanner.token match
@@ -115,7 +116,13 @@ object SourceCode:
         recur()
 
     recur()
-    found
+
+  // Where the Scala library was loaded from, a jar or a directory, if the classloader says.
+  private def scalaLibrary: Optional[Text] =
+    Optional(Universal.getClass(scala.Predef).getProtectionDomain).let: domain =>
+      Optional(domain.getCodeSource).let: source =>
+        Optional(source.getLocation).let: location =>
+          java.io.File(location.toURI).getPath.nn.tt
 
   // The language features the parser is told of: those of the compilation, if there is one,
   // since its options are known; otherwise those the `Highlight` names.
@@ -196,32 +203,52 @@ object SourceCode:
           else Completions(replace, merged)
 
     val source: SourceFile = SourceFile.virtual("<highlighting>", text.s)
-    val context0 = Contexts.ContextBase().initialCtx.fresh.setReporter(Reporter.NoReporter)
+    val words: ju.TreeMap[Int, Text] = ju.TreeMap()
 
-    context0.setSetting(context0.settings.source, "future")
+    // Parse `source` in a context of its own, which the scanner then shares. A context with
+    // no classpath has no definitions, and suffices for everything but one thing: for a
+    // capture set of two references or more, or of none, the parser asks the definitions for
+    // a union or for `Nothing`, and fails. So the parse is tried three ways: bare; then, if
+    // that failed, with definitions read from wherever the Scala library was loaded from;
+    // and last without the language features, as every parse was once, where a capture set
+    // is not read as one at all.
+    def parse(features: List[Text], library: Optional[Text]): (Contexts.Context, Trees) =
+      val context0 = Contexts.ContextBase().initialCtx.fresh.setReporter(Reporter.NoReporter)
+      context0.setSetting(context0.settings.source, "future")
 
-    // `consume` and `update` are modifiers only under capture checking, `erased` and `tracked`
-    // under their own features: the parser must know them, or it reads `consume` as the name
-    // of the parameter it modifies.
-    val enabled = java.util.ArrayList[String]()
-    features(highlighting).each: feature =>
-      enabled.add(feature.s)
-      ()
+      // `consume` and `update` are modifiers only under capture checking, `erased` and
+      // `tracked` under their own features: the parser must know them, or it reads `consume`
+      // as the name of the parameter it modifies.
+      val enabled = java.util.ArrayList[String]()
+      features.each: feature =>
+        enabled.add(feature.s)
+        ()
 
-    context0.setSetting
-      ( context0.settings.language,
-        Universal.cast[scala.List[config.Settings.Setting.ChoiceWithHelp[String]]]
-          ( scala.jdk.CollectionConverters.ListHasAsScala(enabled).asScala.toList ) )
+      context0.setSetting
+        ( context0.settings.language,
+          Universal.cast[scala.List[config.Settings.Setting.ChoiceWithHelp[String]]]
+            ( scala.jdk.CollectionConverters.ListHasAsScala(enabled).asScala.toList ) )
 
-    dotty.tools.dotc.HarlequinBase.prime(using context0)
+      library.lay(dotty.tools.dotc.HarlequinBase.prime(using context0)): library =>
+        context0.setSetting(context0.settings.classpath, library.s)
+        context0.initialize()(using context0)
 
-    given context: Contexts.Context =
-      context0.setCompilationUnit(CompilationUnit(source, false)(using context0))
+      given context: Contexts.Context =
+        context0.setCompilationUnit(CompilationUnit(source, false)(using context0))
 
-    val trees = Trees(if language == Scala then softWords(source) else ju.TreeMap())
-    val parser = Parsers.Parser(source)
+      if language == Scala && words.isEmpty then softWords(source, words)
+      val trees = Trees(words)
+      trees.traverse(Parsers.Parser(source).compilationUnit())
 
-    trees.traverse(parser.compilationUnit())
+      (context, trees)
+
+    val parsed: (Contexts.Context, Trees) =
+      try parse(features(highlighting), Unset) catch case scala.util.control.NonFatal(_) =>
+        try scalaLibrary.lay(parse(Nil, Unset))(parse(features(highlighting), _))
+        catch case scala.util.control.NonFatal(_) => parse(Nil, Unset)
+
+    val trees: Trees = parsed(1)
+    given context: Contexts.Context = parsed(0)
 
     val scanner =
       if language == Java then JavaScanners.JavaScanner(source) else Scanners.Scanner(source)
@@ -389,6 +416,27 @@ object SourceCode:
     private def tag(span: Spans.Span, accent: Accent, role: Token.Role): Unit =
       if span.exists then trees(_((span.start, span.end)) = TokenTag(accent, role))
 
+    // Walk what stands in a capture set, down to the references. The parser reads every one
+    // as a term, a capture-set variable too: which it is is not known until the typer, so each
+    // keeps the accent of a term. Of a selection (`stage.lights`) the last name is the
+    // capture, and its qualifier an ordinary usage. The rest is the parser's own wrapping:
+    // the retains annotation's constructor, applied to the union it joins the references
+    // in, and the annotation of a `.rd` or `.only` reference.
+    private def capture(tree: Tree)(using Contexts.Context): Unit = tree match
+      case tree: Ident                => tag(tree.span, Accent.Term, Token.Role.Capture)
+      case Apply(function, _)         => capture(function)
+      case TypeApply(_, trees)        => trees.foreach(capture)
+      case AppliedTypeTree(_, trees)  => trees.foreach(capture)
+      case SingletonTypeTree(tree)    => capture(tree)
+      case Annotated(tree, _)         => capture(tree)
+
+      case tree: Select =>
+        tag(tree.nameSpan, Accent.Term, Token.Role.Capture)
+        traverse(tree.qualifier)
+
+      case _ =>
+        ()
+
     def ignored(tree: NameTree): Boolean =
       val name = tree.name.toTermName
       Universal.eq(name, StdNames.nme.ERROR) || Universal.eq(name, StdNames.nme.CONSTRUCTOR)
@@ -490,6 +538,16 @@ object SourceCode:
       softKeywords(tree)
 
       tree match
+        // `T^{a, b}`: the references are the arguments of an annotation the parser marks.
+        case Annotated(parent, annotation) if annotation.hasAttachment(RetainsAnnot) =>
+          traverse(parent)
+          capture(annotation)
+
+        // `{a, b} T`, before a function type's result.
+        case CapturesAndResult(references, parent) =>
+          references.foreach(capture)
+          traverse(parent)
+
         case tree: NameTree if ignored(tree) => traverseChildren(tree)
 
         case tree: TypeDef if tree.mods.is(Flags.Param) =>
@@ -946,14 +1004,16 @@ object SourceCode:
 
     // The role of a term or type token: whether it is a `Binding` (a `val`/`def`/parameter or
     // pattern name, a class/type/type-parameter definition) or a `Usage` referring to one
-    // bound elsewhere. It is `Unset` on tokens that are neither terms nor types (keywords,
-    // literals, punctuation). A styling policy may, for example, render bindings in italic.
+    // bound elsewhere; or a `Capture`, a usage which stands in a capture set (`^{io}`), where
+    // it names a capability a type retains and is not evaluated. It is `Unset` on tokens that
+    // are neither terms nor types (keywords, literals, punctuation). A styling policy may, for
+    // example, render bindings in italic, or give captures a color of their own.
     enum Role:
       import anticipation.*
       import gossamer.*
       import spectacular.*
 
-      case Binding, Usage
+      case Binding, Usage, Capture
 
   // `span` locates the token in its `SourceCode`: a `Line`-mode `Span` carrying the
   // token's 0-based line and column and its length. It is `Span.empty` until the

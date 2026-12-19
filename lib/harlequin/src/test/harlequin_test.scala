@@ -228,6 +228,49 @@ object Tests extends Suite("highlighting", m"Harlequin Tests"):
         tagOf(t"def drain(consume: Buffer): Unit = ()", t"consume")
       . assert(_ == (t"term", t"binding"))
 
+    suite(m"Captures"):
+      test(m"each name in a capture set is a capture, and its type is not"):
+        val source = t"val scene: Scene^{lights, curtain} = stage.scene"
+
+        ( tagOf(source, t"lights"), tagOf(source, t"curtain"), tagOf(source, t"Scene"),
+          tagOf(source, t"stage") )
+      . assert: tags =>
+          tags == ((t"term", t"capture"), (t"term", t"capture"), (t"typal", t"usage"),
+              (t"term", t"usage"))
+
+      test(m"a selected capture's last name is a capture"):
+        tagOf(t"val scene: Scene^{stage.lights} = stage.scene", t"lights")
+      . assert(_ == (t"term", t"capture"))
+
+      test(m"a capture before a function's result is a capture"):
+        tagOf(t"val cue: Actor -> {prompter} Line = speak", t"prompter")
+      . assert(_ == (t"term", t"capture"))
+
+      test(m"a name in a capture set of one is a capture"):
+        tagOf(t"val scene: Scene^{lights} = stage.scene", t"lights")
+      . assert(_ == (t"term", t"capture"))
+
+      test(m"a read-only capture is a capture"):
+        tagOf(t"val scene: Scene^{lights.rd, curtain} = stage.scene", t"lights")
+      . assert(_ == (t"term", t"capture"))
+
+      test(m"an empty capture set still highlights"):
+        tagOf(t"val scene: Scene^{} = stage.scene", t"Scene")
+      . assert(_ == (t"typal", t"usage"))
+
+      test(m"a name after the capture set is a usage again"):
+        tagOf(t"val scene: Scene^{lights} = curtain", t"curtain")
+      . assert(_ == (t"term", t"usage"))
+
+      test(m"braces without capture checking hold no captures"):
+        given Highlight = new Highlight:
+          def depth: Highlight.Depth = Highlight.Depth.Tokenized
+          def compilation: Optional[Highlight.Compilation] = Unset
+          override def features: List[Text] = Nil
+
+        tagOf(t"val scene = stage.map { lights => lights }", t"lights")
+      . assert(_ == (t"term", t"binding"))
+
     test(m"typechecked highlighting resolves the type of a val"):
       given Scalac[3.8, Toolchain.Universe.Classfile] = Scalac[3.8](Nil)
       given LocalClasspath = LocalClasspath.of(Classloader[Tests.type])

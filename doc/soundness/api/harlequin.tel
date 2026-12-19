@@ -126,7 +126,13 @@ entry .SourceCode   highlighted source: a grid of accented tokens with diagnosti
       a `Term` where it is only a name (`val extension = 1`). The parser is told the
       language features of `Highlight#features`, on which `consume`, `update`, `erased` and
       `tracked` depend. In source which does not parse, a soft modifier before a hard
-      keyword is still accented `Modifier`. An unterminated
+      keyword is still accented `Modifier`.
+
+      The tokenized parse needs no classpath, with one exception: for a capture set of two
+      references or more, or of none, the parser needs the compiler's definitions, and they
+      are read from wherever the Scala library was loaded from. That costs some milliseconds
+      for such a source. If the library's location cannot be told, the source is parsed
+      without the language features, and its capture sets are not marked. An unterminated
       string or character literal at the end of the input, which the scanner splits into an
       error token and a spilled last character, is folded back into one `Error` token, so
       an in-progress literal highlights as a unit.
@@ -236,22 +242,29 @@ entry .SourceCode   highlighted source: a grid of accented tokens with diagnosti
         `Span.empty` for a token made by hand; a token in a `SourceCode` has its line and
         column, read as `span.startLine`, `span.startColumn` and `span.endColumn`, each an
         `Ordinal`.
-    entry #role   `Role.Binding` or `Role.Usage` for a term or type identifier, else `Unset`
+    entry #role   `Role.Binding`, `Role.Usage` or `Role.Capture` for a term or type identifier, else `Unset`
         Decided from the parse tree, so it is present at every depth: a `val`, `def`,
-        parameter, pattern or type definition's name is a binding, and an identifier referring
-        to one is a usage. Keywords, literals and punctuation have no role.
+        parameter, pattern or type definition's name is a binding, an identifier referring
+        to one is a usage, and a reference in a capture set is a capture. Keywords, literals
+        and punctuation have no role.
     entry #length   the length of the token's text
     entry #snip   the token split in two at a character offset
         `token.snip(point)` is the pair of tokens with the text before and from `point`, each
         keeping the accent, meta, span and role of the original.
-    entry .Role   whether a term or type token binds a name or refers to one
+    entry .Role   whether a term or type token binds a name, refers to one or names a capture
       detail
           `Binding` is the name being defined — a `val`, `var`, `def` or parameter name, a
           pattern variable (including each name in a tuple pattern, a `case` binder or a
           `for`-comprehension generator), or a class, trait, object, type or type-parameter
-          name — and `Usage` is an identifier referring to a name bound elsewhere. It is decided
-          from the parse tree alone, so it is present at tokenized depth, and it is `Unset` on a
-          token which is neither a term nor a type.
+          name — and `Usage` is an identifier referring to a name bound elsewhere. `Capture`
+          is a reference in a capture set, such as `lights` and `curtain` in
+          `Scene^{lights, curtain}` or `prompter` in `Actor -> {prompter} Line`: it names a
+          capability a type retains, and is not evaluated. Of a selected reference
+          (`stage.lights`) the last name is the capture. The parser reads every reference of a
+          capture set as a term, a capture-set variable too, so each has `Accent.Term`. Capture
+          sets are read only under capture checking, which is among the default
+          `Highlight#features`. A role is decided from the parse tree alone, so it is present
+          at tokenized depth, and it is `Unset` on a token which is neither a term nor a type.
 
           ```scala
           import soundness.*
@@ -839,7 +852,7 @@ entry .CommonFormattable   renders a fenced code block as HTML, one `<code>` ele
   entry #lineClass   the given which allows `class="line"` and `class="amok"` on the elements
   entry #classes   the CSS classes of a token: its accent, and its role if it has one
       `classes(accent, role)` is a `ClassList` of the accent's lower-case name (`keyword`,
-      `term`, `typal`, …) and, for a term or type identifier, `binding` or `usage`.
+      `term`, `typal`, …) and, for a term or type identifier, `binding`, `usage` or `capture`.
   entry #element   a token as `<code class="…">text</code>`
       `element(accent, role, text)` is the `code` element with `#classes` for its class
       attribute and the token's text as its content.
