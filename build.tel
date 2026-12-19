@@ -1,4 +1,4 @@
-tel 1.0 ÞKῡӝҚẂЪȐẋqȑΪḀv6qzCδĿҚȑYήιϏƧẽẽĄx1Ð
+tel 1.0 ąΎûÃAǽiĒƠШęẉλṛЂЖΫQґAưṛῚЪƕӜBΔVẘӟżḢ
 
 # The build of Soundness, as Fury reads it: what build.mill says, without the code which says
 # it. Derived from build.mill; the project blocks are generated, one per library, in its order.
@@ -21,13 +21,13 @@ command dev
   watch *
   build soundness/all
 
-# `fury test only=<suite>`: every library's suite, or those which are named
+# `fury test --only <suite>`: every library's suite, or those which are named
 command test
-  arg only *
+  argument --only *
   run soundness/suites $only
 
 command bench
-  arg only *
+  argument --only *
   run bench/main $only
 
 # The programs whose linked size is tracked: linked, never run
