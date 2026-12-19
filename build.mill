@@ -1680,7 +1680,8 @@ object caduceus extends Library:
   object test extends Tests(core)
 
 object caesura extends Library:
-  object core extends Component(turbulence.core, escritoire.core, panopticon.core):
+  object core extends Component(turbulence.core, escritoire.core, panopticon.core,
+      hellenism.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   // The media types `Sheet` construes
@@ -2649,7 +2650,7 @@ object iridescence extends Library:
 object jacinta extends Library:
   object core extends Component(zephyrine.core, turbulence.core, serpentine.core, adversaria.core,
       hypotenuse.core, phalanx.core, polyvinyl.core, parasite.core, panopticon.core,
-      anticipation.url, anticipation.time, anticipation.net, anticipation.uuid):
+      anticipation.url, anticipation.time, anticipation.net, anticipation.uuid, hellenism.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object time extends Component(core, aviation.core):
