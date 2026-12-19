@@ -1,14 +1,21 @@
 jiku 2 language
 
-@ 0 11 0 0ca501ae0021eec7079d330607823c55
-+   entry .encodable   bir sınıf yolunu platform ayırıcısıyla `java.class.path` metni olarak işler
-+       `path.separator` özelliği için kapsamda bir `System` gerektirir. `JavaRuntime` girdileri,
-+       özelliğin onlar için bir yazımı olmadığından atılır.
-+   entry .inspectable   bir hata ayıklama gösterimi: `classpath⟨/x.jar:/a/b/⟩`, her zaman `:` ile
-+       `System` olmadan her zaman kullanılabilir; bu yüzden `.encodable`'ın ürettiği platform metniyle
-+       karıştırılamaz: girdiler platform ne olursa olsun `:` ile birleştirilir ve
-+       `JavaRuntime` `‹jrt›` olarak gösterilir.
-+   entry .decodable   bir sınıf yolunu `java.class.path` metninden okur
-+       Metni platformun `path.separator` ayırıcısına göre böler (bir `System` gerektirir ve ayarlı değilse
-+       `System.Property.Error` hatasını bildirir). `/` ile biten bir öge bir `Directory`, `*.jar` ile eşleşen
-+       bir `Jar`, diğer her şey ise bir `Directory` olur.
+@ 0 1 0 1a0b0b29a53d39df1afd8222468bf8dd
++ entry .transplant   bazı paketlerin sınıflarını başka bir üst yükleyicinin altında yeniden tanımlayan bir sınıf yükleyici oluşturur
+
+% 1 1 0 0cc1c2060797eecc03e6dedd1207939d
+
+@ 0 7 0 00ae2be1025aa0710b8d9a3aff575adb
++       `Classloader` üzerinde yalnızca JVM'de bulunan bir genişletme. `loader.transplant(List(t"verona"), parent)`,
++       `verona` paketinin ve alt paketlerinin her sınıfını `loader`'ın kaynak olarak sunduğu
++       baytlardan tanımlayan ve diğer her sınıfı `parent`'tan alan bir sınıf yükleyici verir.
++       Paketlerin sınıfları, `parent`'ın aynı adlar altında sahip olduğu sınıflara tercih edilir
++       ve her biri ilk gerektiğinde okunur. Paketlerden birindeki bir kaynak onunla birlikte
++       gelir, `resources` içinde adlandırılanlar da öyle; `loader`'ın başka hiçbir kaynağı
++       görünmez.
+
+@ 0 4 0 0b8e39b00d4e41f004163e49d4381619
++       Kodu bağlanması gereken yere taşır: aktarılmış bir paketin sınıfı, `loader`'ın aynı adlar
++       altında tuttuğuna değil, `parent`'ın tuttuğuna başvurur. Ayrıca program tek bir JAR
++       olduğunda, programın bir parçasına geri kalanından ayrı, kendine ait bir kopya verir.
++       Anthology, Scala derleyicisini onu çağıran araçtan ayrı olarak bu şekilde çalıştırır.

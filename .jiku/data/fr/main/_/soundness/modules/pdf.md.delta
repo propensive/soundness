@@ -1,25 +1,3 @@
 jiku 2 language
 
-% 0 1 0 0c131bf97a341dec09efa36c41b87b4f
-
-% 0 1 0 1842f150f5cece85089477ddb7710845
-
-@ 0 4 0 1affb7ca1cb61a60103cdfbb2b4eb6f7
-+ Le dictionnaire d'informations du document se lit comme un `Pdf.Info`, ses dates étant analysées
-+ depuis le format `D:` du PDF, décalage compris lorsqu'il est indiqué. Une date mal formée est
-+ signalée comme absente, et non comme une erreur. Les destinations nommées se résolvent soit par
-+ l'arbre de noms moderne, soit par l'ancien dictionnaire `/Dests`, et les signets forment un
-+ arbre de valeurs `Pdf.Bookmark` :
-
-@ 0 7 0 006921e8395f77e10b2ae31521a4f0a6
-+ column  Accesseur
-+ column  Donne
-+ row  `info`  les informations du document, sous forme de `Pdf.Info`
-+ row  `destinations`  les destinations nommées, sous forme de `Map[Text, Pdf.Destination]`
-+ row  `bookmarks`  le plan, sous forme d'arbre de `Pdf.Bookmark`s
-+ row  `attachments`  les fichiers incorporés
-+ row  `annotations`, sur une page  les annotations de la page, sous forme de `List[Pdf.Annotation]`
-
-@ 0 2 0 0a2e300d15d92a921c0facf1344e609b
-+ Une annotation est un cas typé, tel que `Pdf.Annotation.Link` avec son rectangle et son URI, ou
-+ `Pdf.Annotation.Note` avec son contenu, et non un dictionnaire à inspecter par clé.
+% 0 1 0 16573ce43843dae6193b21bf56b7a54a

@@ -1,271 +1,124 @@
 jiku 2 language
 
-@ 0 26 0 15e4f78e21648aee01e3090f02a1ac6d
-+     - `anthology.core` — kosakatanya: `Compiler`, `Compiler.Process`, `Compiler.Notice`,
-+       `Compiler.Importance`, `Compiler.Result`, `Compiler.Event`, `Artifact`, `Toolchain.Universe`,
-+       `Deliverable`, `Toolchain.Edge`, `Toolchain.Tool`, `Toolchain`, `EntryPoint`, `Link`, `Link.Event`,
-+       `Toolchain.Triple`, `NirPlugin`, serta dua node tanpa edge, `Component` dan `WasmObject`.
-+       Hanya JVM (membutuhkan classpath milik hellenism).
-+     - `anthology.scala` — `Scalac`, `scalacOptions`-nya, `Scalac.Session` yang hangat, dan edge
-+       kompilasi `scalacEdges`. Kompiler Scala (`scala3-compiler`) adalah dependensi *khusus
-+       kompilasi*: program yang menjalankannya menaruh kompiler yang diinginkannya di classpath
-+       waktu eksekusinya sendiri, dan `Scalac.version` melaporkan kompiler mana itu.
-+     - `anthology.java` — `Javac` dan `javacEdges`, atas kompiler milik JDK yang sedang berjalan.
-+     - `anthology.kotlin` — `Kotlinc`, `kotlincOptions`, dan `kotlincEdges`, atas
-+       `kotlin-compiler-embeddable`, juga khusus kompilasi: pemanggil menyediakan kompilernya.
-+     - `anthology.linker` — `jarEdges`, `jarOptions`, `Library`, dan `Bundler`: pengemasan JAR,
-+       yang tidak memerlukan alat eksternal.
-+     - `anthology.link` — `sjsEdges`, `linkerOptions`, `Wasi`, `WasiToolchain` (serta node
-+       `anthology.Js` dan `anthology.Wasm` yang tidak diekspor), yang menjalankan linker Scala.js,
-+       sebuah pustaka JVM yang dibundel bersama komponen ini. Penautan komponen WASI juga memanggil
-+       `wasm-tools` dan fork scala-wasm dari `wit-bindgen` melalui shell, yang keberadaannya
-+       diperiksa oleh `WasiToolchain()`.
-+     - `anthology.nir` — `nativeEdges` dan `nativeOptions`, yang menjalankan build Scala Native
-+       (`tools_3`, dibundel) melalui `clang` dan `clang++`, yang keberadaannya di `PATH` diperiksa
-+       oleh `nativeEdges()`. Mengompilasi *ke* `Toolchain.Universe.Nir` memerlukan plugin kompiler
-+       Scala Native, yang disebut oleh given `NirPlugin`.
-+     - `anthology.dex` — `Dex`, `dexEdges`, dan `dexOptions`, yang menjalankan dexer D8 milik R8
-+       (dibundel).
-+     - `anthology.apk` — `Apk`, `apkEdges`, `apkOptions`, dan `Axml`: paket Android lengkap yang
-+       ditandatangani dan di-zip-align tanpa alat build Android SDK sama sekali; hanya sebuah
-+       keystore.
-+     - `anthology.oci` — `OciImage`, `ociEdges`, `ociOptions`, dan `OciConfiguration`: komponen
-+       WASI yang dibungkus sebagai artefak OCI Wasm.
-
-@ 0 7 0 0d0af014c4f47187018f2e6472698d5d
-+     Setiap komponen hanya untuk JVM, dan semuanya diekspor ke payung `soundness` kecuali dua nama
-+     yang akan bertabrakan di sana: `anthology.Js` dan `anthology.Wasm` (`Js` dan `Wasm` milik
-+     payung adalah milik xenophile, yaitu antarmuka fungsi asing JavaScript dan Wasm). Di bawah
-+     `import soundness.*` keduanya ditulis dengan kualifikasi penuh,
-+     `anthology.Js(anthology.Js.Module.Es)`. Objek opsi `scalacOptions` dan `kotlincOptions`
-+     dicerminkan sebagai paket di payung, sehingga `scalacOptions.experimental` terbaca sama dari
-+     keduanya.
-
-@ 0 7 0 07aff7a933059c890ec2b6652c3c1909
-+     Nilai kontekstual yang dibutuhkan sebuah kompilasi adalah `System` (`systems.javaBaseSystem`),
-+     `Monitor` (di dalam `supervise`, dengan given `threads`) dan `Probate`
-+     (`probates.cancelProbate`), `Compiler.Event is Loggable` (`logging.silentLogging` untuk
-+     membuang peristiwanya), dan `Tactic[Compiler.Error]`; sebuah `Toolchain#produce` memerlukan
-+     `Monitor`, `System`, `WorkingDirectory`, `Tactic[Link.Error]`, dan
-+     `Link.Event is Loggable`. Konstruktor pemeriksa alat `WasiToolchain()` dan `nativeEdges()`
-+     juga memerlukan `WorkingDirectory` dan `Environment`.
-
-@ 0 7 0 0a52477c749580370921b3c86e34a9c3
-+         Setiap `Compiler.Event` membawa tag `Log.Compiler`. `Running(arguments)` dicatat pada
-+         tingkat `info` dengan daftar argumen lengkap kompiler sebelum ia dimulai;
-+         `Notice(diagnostic)` pada `fine` untuk setiap diagnostik saat dilaporkan; `CompilerCrash`
-+         pada `fail` ketika kompiler melempar eksepsi; dan `Start` pada `info` oleh `Javac` dan
-+         `Kotlinc` sebelum keduanya berjalan. `Compiler.Event is Loggable` harus berada dalam
-+         cakupan untuk setiap kompilasi; `logging.silentLogging` membuangnya, dan `Event.relay`
-+         meneruskannya ke saluran `Link.Event`.
-+     entry .communicable   merender setiap peristiwa sebagai pesan
-
-@ 0 9 0 03697d8548b6cc800c7ef1e7f31e42f7
-+         `diagnostic`_ dan _running the compiler with arguments `arguments`_.
-+     entry .relay   sebuah `Event is Loggable` yang meneruskan setiap peristiwa sebagai `Link.Event.Message`
-+         Edge kompilasi sebuah `Toolchain` diberi `Link.Event is Loggable` milik toolchain,
-+         sementara kompiler yang dijalankannya berbicara dalam `Event`; `Event.relay(using linkEvents)`
-+         menjembatani keduanya selama sebuah kompilasi, sehingga build yang mengamati peristiwa satu
-+         path melihat kompilasi dan penautan sekaligus. Setiap peristiwa dirender melalui
-+         `Event.communicable` dan dicatat pada tingkat yang sama sebagai `Link.Event.Message`. Ia
-+         menangkap apa pun yang ditangkap saluran penautan.
-+   entry .Progress   sebuah tick kemajuan: fraksi yang sudah selesai dan tahap kompiler saat ini
-
-@ 2 4 0 07e515f524298f2006790c38585a1f73
-+   entry .Importance   tingkat sebuah diagnostik: `Info`, `Warning`, atau `Error`
-+       Diurutkan seperti tingkat milik kompiler Scala sendiri (ordinalnya sama dengan milik
-+       kompiler), sehingga sebuah notice terhitung sebagai galat bila tingkat kepentingannya
-+       `Compiler.Importance.Error`. `Link.Error.Reason
-+       .CompilationFailed` menghitung galatnya dengan cara yang sama:
-
-% 6 1 0 165fe60a2676e18a15e2659dc9d9eb3e
-
-@ 8 0 0 1f365adeddb2b3ea090a4ae69de86633
-+
-
-@ 0 5 0 1d651b35f76ed58e088303d37600bd6c
-+ entry .ProgrammingLanguage   bahasa sumber, sebagai node sumber sebuah toolchain: `Scala`, `Java`, `Kotlin`
-+     Sebuah `Artifact.Source` per bahasa yang memiliki kompiler di pustaka ini, dengan id `scala`,
-+     `java`, dan `kotlin`: node tempat sebuah `Deliverable.Sources` berada, dari situ
-+     `scalacEdges`, `javacEdges`, dan `kotlincEdges` mengarah ke universe yang dapat dikeluarkan
-+     setiap kompiler. `Artifact.source(t"scala")` adalah node yang sama dengan
-+     `ProgrammingLanguage.Scala`.
-
-% 0 1 0 11902ce2b50dcc690e96cb96c9f7c62d
-
-@ 0 5 0 0aaf491e66b3994a0ce04260cb24419c
-+       Setiap node `Toolchain` adalah sebuah `Artifact`, dalam salah satu dari tiga tingkat:
-+       `.Source` seperti `ProgrammingLanguage.Scala`, yang dikonsumsi kompiler; `.Ir` seperti
-+       `Toolchain.Universe`, yang memuat konten dunia-terbuka sebelum penautan, tempat
-+       pustaka-pustaka tersusun; atau `.Application` seperti `Artifact.Jar` atau `Apk`, format
-+       tertutup yang dijalankan oleh sebuah host. Alat mengonsumsi format apa pun, tetapi hanya
-+       pernah menghasilkan `Ir` atau `Application` — `Toolchain.Edge` menyatakannya dalam tipenya.
-
-% 1 1 0 0930caf87b839c0c0ef56e65d1f129dc
-
-@ 0 12 0 12c95e1aa57773c31d7a1ac6890866ad
-+   entry .Kind   tingkat tempat sebuah format berada: `Source`, `Ir`, atau `Application`
-+       Jenis yang digunakan untuk mendeklarasikan sebuah format, sebagai data. Dua format setara
-+       hanya jika jenisnya setara, sehingga sumber dan aplikasi boleh berbagi nama.
-+   entry .Source   tingkat format yang dikonsumsi kompiler: sebuah bahasa sumber
-+       `kind` ditetapkan ke `Kind.Source`. Sumber bawaan adalah case-case dari
-+       `ProgrammingLanguage`; `Artifact.source(id)` mendeklarasikan yang lain.
-+   entry .Ir   tingkat representasi antara: classfile, `.sjsir`, `.nir`, komponen
-+       `kind` ditetapkan ke `Kind.Ir`. Representasi antara bawaan adalah `Toolchain.Universe`
-+       yang dihasilkan oleh kompilasi Scala, ditambah `Component` dan `WasmObject` yang tidak
-+       memiliki edge; `Artifact.ir(id)` mendeklarasikan yang lain.
-+   entry .Application   tingkat format tertutup yang dijalankan host: JAR, APK, bundel, biner
-+       `kind` ditetapkan ke `Kind.Application`. Aplikasi bawaan adalah `Artifact.Jar`,
-
-% 1 1 0 115b2c26ba48460918ae5c8571c73b94
-
-@ 0 14 0 18057cd613fdda880066a5c4f50e34aa
-+     entry .apply   `Toolchain.Setting[settings](appliesTo)(edit)`: pengaturan atas satu tipe pengaturan
-+         Argumen pertama menyatakan format mana yang dikonfigurasi oleh pengaturan itu; argumen kedua
-+         menyunting pengaturan setiap edge yang menargetkan salah satunya, dengan tipe `settings`.
-+         `edit` yang melempar eksepsi menggagalkan produksi dengan `Link.Error` beralasan `Failed`.
-+     entry #appliesTo   apakah pengaturan itu mengonfigurasi produksi sebuah format
-+     entry #edit   pengaturan yang diterapkan pada pengaturan sebuah edge, berdasarkan format yang dihasilkan edge itu
-+   entry #edges   edge-edge toolchain itu
-+   entry #path   path terpendek yang unik di antara dua format, sebagai edge-edge yang dijalankan secara berurutan
-+       `toolchain.path(Toolchain.Universe.Classfile, Apk)` adalah list `Toolchain.Edge` dari format pertama
-+       ke format kedua; sebuah format adalah path sepanjang nol dari dirinya sendiri. Memunculkan
-+       `Link.Error` dengan alasan `NoPath(source, target)` ketika tidak ada rute — berlawanan
-+       dengan arah edge, atau ke node yang edge-nya tidak pernah didaftarkan — dan
-+       `AmbiguousPath(source, target)` ketika dua rute atau lebih sama pendeknya. Format yang
-+       dideklarasikan (`Artifact.ir(t"classfile")`) dirutekan persis seperti format bawaan yang
-+       setara dengannya.
-
-@ 0 4 0 163c33720951b85c15e376f9adab754a
-+       Ia memerlukan `Monitor`, `System`, dan `WorkingDirectory`, memunculkan `Link.Error`, dan
-+       mencatat `Link.Event.Start` sebelum alat pertama serta `Link.Event.Linked` beserta path output
-+       setelah alat terakhir; edge kompilasi di path meneruskan `Compiler.Event`-nya ke kanal yang
-+       sama.
-
-% 0 1 0 10587fe4d9e3e4b30f72f944925b2b95
-
-@ 0 3 0 01b85cc1510c028b0683703766c2f357
-+         Alat bawaan bersifat privat bagi penyedia edge-nya; yang dipegang pengguna adalah `Toolchain.Edge`,
-+         yang `tool.name`-nya adalah apa yang dilaporkan sebuah path.
-+     refer anthology.Toolchain.Edge
-
-@ 0 14 0 02b40ee970776d0a16829c620ef560ad
-+     entry #Settings   tipe konfigurasi yang menggerakkan alat ini
-+         `Unit` untuk edge kompilasi (kompiler membawa opsinya sendiri), `Text` untuk edge JAR (nama
-+         berkas), `StandardConfig` Scala.js untuk `sjsEdges`, `NativeConfig` Scala Native untuk
-+         `nativeEdges`, `Apk.Configuration` untuk `apkEdges`, dan `OciConfiguration` untuk
-+         `ociEdges`.
-+     entry #name   nama alat, sebagaimana dilaporkan sebuah path: `scalac`, `jar`, `dex`, `apk`, `oci`, …
-+     entry #initial   pengaturan bawaan, sebelum `Toolchain.Setting` apa pun diterapkan
-+     entry #run   menjalankan alat pada sebuah hasil kiriman, menulis ke sebuah direktori, dan mengembalikan apa yang dihasilkannya
-+         `run(settings, input, entryPoints, out)`: `input` adalah `Deliverable` di node sumber
-+         edge itu, `entryPoints` bersifat ambien di sepanjang path (setiap alat menerapkan atau
-+         mengabaikannya sesuai tuntutan formatnya), dan `out` adalah direktori tujuan penulisan. Ia
-+         memerlukan `Monitor`, `System`, dan `WorkingDirectory`, memunculkan `Link.Error`, dan
-+         mencatat `Link.Event`.
-+   entry .Triple   platform target untuk penautan native, dirender sebagai target triple LLVM
-
-@ 2 1 0 10f57a929a0b9c160dbc28b0392cf476
-+   entry .Edge   satu edge toolchain: sebuah alat yang menghasilkan format `target` dari format `source`
-
-% 3 1 0 04f24eaa3047b8341c22d0cf264ecbbd
-
-@ 4 6 0 1e46bf20b9a1902505f14b47aa30b064
-+         `Toolchain.Edge(source, target, tool)`. Target bertipe `Artifact.Ir | Artifact.Application`, karena
-+         sumber tidak pernah dihasilkan. Penyedia edge — `jarEdges()`, `dexEdges()`, `apkEdges()`,
-+         `sjsEdges()`, `nativeEdges()`, `ociEdges()`, `scalacEdges.classfile(…)`, `javacEdges(…)`,
-+         `kotlincEdges(…)` — masing-masing mengembalikan edge untuk alatnya, dan `Toolchain(…)`
-+         merangkai sejumlah list semacam itu; edge untuk format baru ditulis secara langsung,
-+         dengan `Toolchain.Tool`-nya sendiri.
-
-% 11 1 0 038be366fda7384002f8142be8fa9d4a
-
-% 12 1 0 0cd689fbd36360b00154759517d77cd1
-
-% 13 1 0 05a5bed8b26df353123a1ee34d58f918
-
-% 14 1 0 126eeacb5c7336c813f3bc903e10cbe8
-
-% 16 1 0 1e5470d2eb802dc516b9a76caaab51e7
-
-% 17 1 0 11c9dd929e5502a00fe7aa2f791b6eba
-
-% 19 1 0 1daa7b8cd82507431d745869b3fc7b7e
-
-% 20 1 0 1eaad5dec26a93980764cd1854af5b38
-
-% 21 1 0 18f49b5dc3fddd75051914995d97f61e
-
-@ 22 3 0 1217cd9c5672820c0fa60ab4cbc06aae
-+     entry #source   format yang dikonsumsi alat itu
-+     entry #target   format yang dihasilkan alat itu: representasi antara atau aplikasi
-+     entry #tool   alat yang menjalankan edge itu
-
-@ 0 11 0 01ffb5d6ab2eab1d11f9da712aa48b22
-+   entry .Event   apa yang dicatat toolchain saat menautkan: mulai, setiap pesan, dan path output
+@ 0 54 0 1d04af555ea4f79101f2fe9876ebb2ca
++     entry #flags   argumen baris perintah yang disumbangkan opsi itu, secara berurutan
++   entry .refresh   mengganti instans kompiler bersama, seperti yang terjadi setelah crash
++       Kompilasi tanpa status berbagi satu `dotty.tools.dotc.Compiler`; crash menggantinya secara
++       otomatis, dan `refresh()` melakukannya sesuai permintaan.
++   entry .compiler   instans kompiler bersama tempat kompilasi tanpa status berjalan
++   entry .version   versi kompiler tertanam, sebagaimana dilaporkannya sendiri
++       `dotty.tools.dotc.config.Properties.versionNumberString`: versi `scala3-compiler` di
++       classpath waktu eksekusi, yang dilaporkan oleh `#version` setiap `Scalac` dan `version`
++       setiap proses.
++   entry .Loading   classloader tempat kompiler berjalan: miliknya sendiri, yang diberikan kepadanya, atau milik alat
 +     detail
-+         Setiap `Link.Event` membawa tag `Log.Compiler`. `Toolchain#produce` mencatat `Start` pada
-+         `info` sebelum alat pertama dan `Linked(path)` pada `info` setelah alat terakhir; setiap
-+         alat meneruskan output linker-nya sendiri sebagai `Message(message)` — galat dan peringatan
-+         linker Scala.js pada `warn`, info-nya pada `info`, dan sisanya pada `fine`; galat dan
-+         peringatan D8 pada `warn`; dan, melalui `Compiler.Event.relay`, `Compiler.Event` dari edge
-+         kompilasi pada levelnya masing-masing. `Link.Event is Loggable` harus berada dalam cakupan
-+         untuk setiap `produce`.
-+     entry .communicable   merender setiap peristiwa sebagai pesan
-+         _starting linking_, _the linker reported: `message`_, dan _linked output written to
-+         `path`_.
++         Kompiler menemukan makro dan plugin sebuah kompilasi melalui classloader yang induknya
++         adalah classloader milik kompiler sendiri, sehingga kelas yang ada di classloader kompiler
++         sekaligus di classpath yang dikompilasi diambil dari yang pertama. Karena itu, alat yang
++         dibangun dari pustaka yang dikompilasinya akan menjalankan salinan makronya sendiri, dan
++         bukan makro yang baru saja dikompilasinya, sehingga kompiler berjalan di classloader yang
++         tidak memuat apa pun dari alat itu.
++
++         `Loading` bersifat kontekstual: `#apply`, `#version`, `Setup.sessional`, dan `scalacEdges`
++         masing-masing menerima satu, dan given di objek pendamping ini, `.own`, tidak memerlukan
++         import. Sumber, opsi, notifikasi beserta markup dan kode bolt-nya, progres, dan pembatalan
++         diteruskan ke kompiler sebagai nilai JDK, sehingga kedua classloader tidak berbagi kelas
++         apa pun.
++
++         ```scala fuel
++         typecheck
++         ##
++         import soundness.*
++         import strategies.throwUnsafely
++
++         val jars: LocalClasspath = Bundler.applicationClasspath
++         given Scalac.Loading = Scalac.Loading(jars.classloader(Classloader.Delegation.Deferential))
++         Scalac[3.8](Nil).version
++         ```
++     entry #version   versi kompiler di classloader ini, sebagaimana dilaporkannya sendiri
++     entry .own   given bawaan: `Own`
++     entry .apply   kompiler di classloader yang diberikan, yang di bawahnya driver-nya didefinisikan
++         `Scalac.Loading(classloader)` menerima classloader yang memuat kompiler dan pustaka Scala
++         yang dibutuhkannya, dan tidak perlu memuat apa pun lagi: jar milik kompiler sendiri di atas
++         classloader platform sudah cukup. Kompiler itu harus kompiler yang digunakan untuk
++         mengompilasi Anthology, atau yang internalnya sama, karena yang menggerakkannya adalah
++         driver milik Anthology sendiri. Classloader yang tidak dapat ditautkan dengan driver
++         memunculkan `Compiler.Error` di sini, tempat ia dipilih. Buatlah satu untuk setiap kompiler
++         dan simpanlah: masing-masing memuat ulang kelas-kelas kompiler.
++     entry .Own   salinan kompiler yang ditautkan dengan Anthology, di classloader miliknya sendiri
++         Kelas-kelas kompiler, pustaka Scala, dan driver didefinisikan ulang, dari byte yang dimiliki
++         alat, di bawah classloader platform. Kelas-kelas itu dipilih per paket, sehingga tidak ada
++         bedanya apakah alat itu terdiri atas banyak jar atau satu. Salinan ini dibuat sekali,
++         ketika sebuah kompilasi pertama kali membutuhkannya.
++     entry .Shared   kompiler yang ditautkan dengan Anthology, di classloader milik Anthology
++         Makro dan plugin-nya ditemukan di alat sebelum ditemukan di classpath. Hanya sesi yang
++         dibuka di bawahnya yang memiliki `Session#frontend`.
++   entry .apply   `Scalac[version](options)`: kompiler untuk universe classfile
++       Bentuk dengan satu argumen tipe, yang menetapkan universe ke
++       `Toolchain.Universe.Classfile`; `#targeting` mengubahnya. Versi setiap opsi harus mencakup
++       versi yang disebutkan.
++   entry .Setup   kompiler yang diikat ke sebuah classpath: subjek sesi hangat
 
-@ 0 1 0 018272c75921524406164e888703cde1
-+ entry .scalacEdges   edge kompilasi Scala dari sebuah toolchain: `ProgrammingLanguage.Scala` ke setiap universe
+@ 0 12 0 0b4da417c33858e5060af184c8cf15f0
++         `scalac.on(classpath)` membuatnya, dan `.session` padanya membuka `Scalac.Session`
++         melalui `Sessional` milik aperture — given `.sessional` di sini — tempat tabel simbol
++         classpath, yang dimuat sekali, dipertahankan di antara kompilasi. `Setup` hanyalah
++         pasangan itu; sesi adalah tempat state berada.
++     entry .sessional   given `Sessional` yang membuka `Scalac.Session` dari sebuah `Setup`
++         Berada di objek pendamping, sehingga tidak diperlukan import. Ia memerlukan `System`,
++         `Toolchain.Universe.Emission` untuk universe setup itu, `Tactic[Compiler.Error]`,
++         `Compiler.Event is Loggable`, dan `Scalac.Loading`, dan ke sinilah `setup.session: …`
++         di-resolve.
++     entry #scalac   kompilernya, beserta opsi dan universe-nya
++     entry #classpath   classpath yang digunakan sesi untuk mengompilasi
++   entry .Session   sesi kompiler hangat: satu tabel simbol yang dipertahankan di antara beberapa kompilasi
 
-% 0 1 0 07579802919c051600f29bfe91356146
+@ 0 13 0 036672b3e194240a0cd0af1ded6a6741
++           Untuk alat yang mengetik sumber di dalam sesi tanpa mengompilasinya — given
++           `highlighting.sessionScala` milik harlequin menerima satu — sehingga melihat apa yang
++           telah didefinisikan oleh kompilasi-kompilasi sesi, tanpa membayar pemuatan apa pun
++           lagi. Ini adalah nilai-nilai milik kompiler sendiri: hanya sah di thread sesi, dan
++           hanya sampai crash berikutnya (yang menggantikannya), sehingga pemanggil mengambil
++           `Session#frontend` yang baru untuk setiap penggunaan alih-alih menyimpannya. Nilai-nilai
++           ini berasal dari kelas-kelas yang ditautkan dengan Anthology, sehingga `Session#frontend`
++           memunculkan `Compiler.Error` kecuali sesi dibuka di bawah `Scalac.Loading.Shared`.
++       entry #compiler   `dotty.tools.dotc.Compiler` milik sesi
++       entry #context   konteks dasar yang tabel simbolnya telah dimuat dan ditambahi oleh sesi
++       entry #classpath   classpath yang digunakan untuk membuka sesi, sebagai teks
++       entry #options   argumen kompiler yang digunakan untuk membuka sesi
++     entry .Process   proses satu kompilasi di dalam sesi, dengan output-nya disimpan di memori
 
-@ 0 6 0 193b37724b2475ee106a1fe8311cc17f
-+       Alat itu, bernama `scalac`, membuat direktori output, meneruskan `Compiler.Event` kompiler
-+       ke kanal `Link.Event` milik toolchain, dan memetakan hasilnya: kegagalan memunculkan
-+       `Link.Error` dengan alasan `CompilationFailed(notices)` yang membawa setiap diagnostik, crash
-+       memunculkan `CompilerCrash`, dan kompiler yang tidak dapat dikonfigurasi atau ditunggu
-+       memunculkan `CompilerUnusable(t"scalac")`. Given `Scalac` diubah targetnya ke universe edge
-+       itu, untuk apa pun ia dideklarasikan.
+@ 0 18 0 14b86d0dbf35dfd518f658cf5ea6300b
++         Kelas bernama di balik `Scalac.Setup.sessional`; pengguna hanya menjangkaunya melalui
++         `setup.session: …`. `#Self`-nya adalah `Scalac.Setup[version, universe]` dan `#Result`-nya
++         adalah handle `Scalac.Session^` segar yang dikurung oleh setiap panggilan `session` di
++         dalam bloknya.
++     entry #Self   subjeknya: `Scalac.Setup[version, universe]`
++     entry #Result   handle yang diterima blok sesi: `Scalac.Session^` yang segar
++     entry #session   menjalankan sebuah blok dengan sesi baru sebagai handle kontekstualnya
++         Tidak ada apa pun di tingkat OS yang dibongkar ketika blok berakhir: konteks yang hangat
++         hanyalah memori, yang diklaim kembali bersama handle-nya.
++   entry #options   opsi kompiler, secara berurutan
++   entry #commandLineArguments   flag dari setiap opsi, digabungkan secara berurutan
++       Apa yang disumbangkan oleh opsi; flag emisi universe, `-d`, `-classpath`, dan sumbernya
++       ditambahkan saat pemanggilan.
++   entry #version   versi kompiler yang dipilih oleh `Scalac.Loading` kontekstual
++   entry #targeting   kompiler yang sama dengan target universe lain: `scalac.targeting[Toolchain.Universe.Sjsir]`
++       Opsi dipertahankan; hanya universe yang berubah, dan bersamanya flag emisi yang
++       ditambahkan oleh kompilasi (`-scalajs`, atau `-Xplugin:` untuk Native, yang kemudian
++       memerlukan given `NirPlugin` saat pemanggilan).
++   entry #on   mengikat kompiler ke sebuah classpath, sebagai `Scalac.Setup`, siap membuka sesi
 
-@ 0 5 0 04f53b35888e993e16b334849917aa53
-+   entry .classfile   edge dari `ProgrammingLanguage.Scala` ke `Toolchain.Universe.Classfile`, yang menggerakkan given `Scalac`
-+   entry .sjsir   edge dari `ProgrammingLanguage.Scala` ke `Toolchain.Universe.Sjsir`, yang menambahkan `-scalajs`
-+   entry .nir   edge dari `ProgrammingLanguage.Scala` ke `Toolchain.Universe.Nir`; memerlukan given `NirPlugin`
-+       NIR dihasilkan oleh plugin kompiler Scala Native, sehingga edge ini hanya ada jika diberi
-+       bukti lokasi plugin itu, yang menyediakan flag `-Xplugin:`-nya.
-
-@ 0 1 0 08917b4aa90e491319691388786b7924
-+ entry .javacEdges   edge kompilasi Java dari sebuah toolchain: `ProgrammingLanguage.Java` ke `Toolchain.Universe.Classfile`
-
-@ 0 5 0 160e4a58fc22969b0fb14d5fe25b3cb9
-+       `javacEdges(javac)` adalah list satu edge yang membawa `Javac` yang digerakkannya. Alat itu,
-+       bernama `javac`, membuat direktori output, meneruskan peristiwa kompiler ke kanal
-+       `Link.Event` milik toolchain, dan memetakan kegagalan ke `Link.Error` beralasan
-+       `CompilationFailed(notices)`, crash ke `CompilerCrash`, dan kompiler yang tidak dapat
-+       dikonfigurasi ke `CompilerUnusable(t"javac")`.
-
-% 0 1 0 1b53222e55982cb60084d86e9f7ac4df
-
-@ 0 1 0 1fef88db8effd1e90b7f82c36cad4778
-+ entry .kotlincEdges   edge kompilasi Kotlin dari sebuah toolchain: `ProgrammingLanguage.Kotlin` ke `Toolchain.Universe.Classfile`
-
-@ 0 8 0 071af27435c3d840093088c31ab3117a
-+       `sjsEdges()` mendaftarkan empat edge dari `Toolchain.Universe.Sjsir`: ke `anthology.Js` di
-+       bawah sistem modul ES, CommonJS, dan skrip, serta ke `anthology.Wasm`; `.wasi()` menambahkan
-+       edge kelima, ke `Wasi(Wasi.Version.Wasip2)`, dan hanya ada jika diberi `WasiToolchain` dan
-+       `Wasi.World`. Semuanya menggerakkan linker Scala.js — pustaka JVM yang dibundel bersama
-+       `anthology.link` — atas direktori emisi serta direktori dan JAR dari classpath-nya, dengan
-+       setiap `EntryPoint` sebagai module initializer yang memanggil `main`-nya, dan menulis
-+       `main.js` atau `main.wasm` ke dalam direktori output. Pesan-pesan linker dicatat sebagai
-+       `Link.Event.Message`, dan linker yang melempar eksepsi memunculkan `Link.Error` beralasan
-+       `Failed`.
-
-@ 0 7 0 11cf8982769bd7c90003dcb09f84c7bf
-+       `dexEdges()` adalah list satu edge. Alat itu, bernama `dex`, memberi D8 (pustaka JVM yang
-+       dibundel bersama `anthology.dex`) classfile dari direktori emisi dan seluruh classpath —
-+       arsip secara utuh, direktori sebagai berkas `.class` yang dienumerasi, dengan
-+       `module-info.class` dikecualikan — dan menulis `main.dex.jar` ke dalam direktori output.
-+       Galat dan peringatan D8 dicatat sebagai `Link.Event.Message` pada `warn`; run yang melempar
-+       eksepsi memunculkan `Link.Error` beralasan `Failed`.
-+   entry .apply   edge dexing
+@ 0 12 0 0b7265ef3b146abc17a577f54bd7a913
++   entry #apply   mengompilasi sumber bernama terhadap sebuah classpath ke dalam direktori, dalam tugasnya sendiri
++       `scalac(classpath)(sources, out)`: argumen kompiler adalah flag emisi universe, `-d out`,
++       `-classpath`, lalu `#commandLineArguments`; metode ini mencatatnya sebagai
++       `Compiler.Event.Running`, memulai tugas bernama `scalac` yang menjalankan kompilasi pada
++       kompiler bersama, dan langsung mengembalikan `Compiler.Process`. Metode ini memerlukan
++       `System`, `Monitor`, `Probate`, `Toolchain.Universe.Emission` untuk universe kompiler,
++       `Tactic[Compiler.Error]`, `Compiler.Event is Loggable`, dan `Scalac.Loading`, yang memilih
++       classloader tempat kompiler berjalan. Argumen yang tidak akan diterima kompiler
++       memunculkan `Compiler.Error` dari panggilan itu. Direktori output harus sudah
++       ada: kompiler menolak `-d` yang tidak dapat ditemukannya, dan panggilan langsung tidak
++       membuatnya (alat `scalacEdges` membuatnya). Crash menjadi `Compiler.Result.Crash` dan
++       menggantikan kompiler bersama.

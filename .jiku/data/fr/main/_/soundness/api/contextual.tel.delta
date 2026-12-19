@@ -1,17 +1,35 @@
 jiku 2 language
 
-!   refer contextual.Embeddable
-!   entry .embeddable   a `Substitution` for any `Embeddable` type, labeled `"x"`, in implicit scope
-!       For a `value` which is `Embeddable`, this gives `Substitution[value.Operand, value, "x"]`,
-!       embedding through `Embeddable#embed`, so an interpolator which asks for substitutions finds
-!       one for every embeddable type without an instance of its own.
 @ 0 5 0 07277792546e4fc71d467017753c859e
-+   refer contextual.Embeddable
-+   entry .embeddable
++   refer contextual.Insertable
++   entry .insertable
 +     info
-+         une `Substitution` pour tout type `Embeddable`, étiquetée `"x"`, dans la portée implicite
++         une `Substitution` pour tout type `Insertable`, étiquetée `"x"`, dans la portée implicite
 +     detail
-+         Pour une `value` qui est `Embeddable`, ceci donne
-+         `Substitution[value.Operand, value, "x"]`, qui incorpore par `Embeddable#embed`, de sorte
++         Pour une `value` qui est `Insertable`, ceci donne
++         `Substitution[value.Operand, value, "x"]`, qui incorpore par `Insertable#embed`, de sorte
 +         qu'un interpolateur qui demande des substitutions en trouve une pour chaque type
-+         incorporable sans instance propre.
++         insérable sans instance propre.
+
+@ 0 1 0 1660a165dea865fb196847847ee5afa9
++ entry .Insertable
++   info
++       une classe de types incorporant une valeur comme `Operand` d'un interpolateur dont la cible
++       est `Form`
+
+@ 0 5 0 018ba15df7e1ef4b1b1550c993ea853f
++   detail
++       `T is Insertable by Operand in Form` dit qu'un `T` peut être substitué dans un
++       interpolateur ciblant `Form`, en y entrant comme `Operand`. C'est la forme « classe de
++       types » d'`Insertion` : une seule instance dans l'objet compagnon du type substitué, et
++       `Insertion.insertable` en dérive la `Substitution` correspondante.
+
+% 0 1 0 140cadb1d13167c20ab628acbd5564a3
+
+% 0 1 0 0ef879188d46b86b0a987fea701018dc
+
+@ 0 3 0 16cdcd0d27c4604902c4f9b9f9581309
++     detail
++         `insertable.contramap[Int](count => Tag(count.show))` est un
++         `Int is Insertable by Text in Slug`, qui incorpore un `Int` en faisant d'abord un `Tag`.
++         Le résultat capture à la fois cette instance et la fonction.

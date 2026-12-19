@@ -1,99 +1,14 @@
 jiku 2 language
 
-@ 0 4 0 0a8ad07ccf87d581173adde3a9d73246
-+     `Scala.highlight` 的结果是一个 `SourceCode`：一个由行组成的网格，每行是 `SourceCode.Token` 的 `List`，其中每个词法单元有它的文本、一个 `SourceCode.Accent`（调色板映射到某种颜色的颜色类别）、一个可选的 `Token.Role`（绑定或使用）、以 `Span` 表示的位置，以及在更深的层级上，一个保存其类型的 `SourceCode.Token.Meta`。
+@ 0 18 0 125af143e54b271618d66e352e8f4806
++       软关键字对扫描器而言是标识符，因此它们按照解析器的读取方式，根据解析树着色：软修饰符（`inline`、`opaque`、`open`、`transparent`、`infix`、`into`、`erased`、`tracked`、`update`、`consume`）和 `using` 在修饰定义、参数或子句的位置为 `Modifier`，而 `extension`、`derives`、`as` 和 `end` 在充当关键字的位置为 `Keyword`；它们在仅作为名称的位置（`val extension = 1`）都为 `Term`。
++       解析器会被告知 `Highlight#features` 中的语言特性，`consume`、`update`、`erased` 和 `tracked` 依赖于这些特性。
++       在无法解析的源码中，硬关键字之前的软修饰符仍然着色为 `Modifier`。
++
++       词法分析的解析不需要类路径，只有一个例外：对于包含两个或更多引用、或不包含引用的捕获集，解析器需要编译器的定义，这些定义从 Scala 库被加载的位置读取。对这样的源码，这会花费几毫秒。
++       如果无法确定库的位置，源码会在没有语言特性的情况下被解析，其捕获集也不会被标记。
++       输入末尾未终止的字符串或字符字面量会被扫描器拆成一个错误词法单元和一个溢出的最后字符，这里会把它们折叠回一个 `Error` 词法单元，因此正在输入的字面量会作为一个整体高亮。
 
-@ 0 13 0 188b3a9ce85f256717b25aa55b34c9e0
-+     - `harlequin.core`——`SourceCode`、`SourceCode.Token`、`SourceCode.Accent`、`Token.Role`、带有 `Scala` 和 `Java` 的 `ProgrammingLanguage`、`Highlight` 和 `Highlight.Depth`、`Diagnostic`、`Fragment`、`Lexis`、`Completion`/`Completions`（从 prophesy 重新导出）以及 `highlighting.tokenizedScala`。它内嵌了 Scala 编译器，因此只能用于 JVM。
-+     - `harlequin.typed`——`highlighting.typecheckedScala`、`highlighting.compiledScala` 和 `highlighting.sessionScala`，它们针对 hellenism 的 `LocalClasspath` 运行 anthology 的 `Scalac`。
-+     - `harlequin.ansi`——`ScalaSyntaxPalette` 以及把 `SourceCode` 渲染为 escapade `Teletype`（带或不带行号）的 `syntaxHighlighting` given。
-+     - `harlequin.md`——`CommonFormattable`，即围栏代码块的 HTML 渲染，位于 punctuation 的 `formattables.scalaFormattable` 和 `formattables.javaFormattable` 背后。
-+     - `harlequin.compiler`——对编译器内部 API 的 `Shim`，这部分 API 在 Scala 3.9 和 3.10 两条版本线之间有差异；不供直接使用。
-
-@ 0 3 0 1edb8efd763cb12f177f0e99f604fd04
-+       每行的词法单元按顺序恰好覆盖该行的文本，空白和注释是 `SourceCode.Accent.Unparsed` 词法单元，因此把一行中各词法单元的文本连接起来就得到该行本身。
-+       行尾的换行符不是词法单元。
-+       制表符渲染为两个空格。
-
-@ 0 5 0 135d8fa5fe34e1b61978842900f700f7
-+       产生它的高亮深度由调用处的 `Highlight` given 决定：在 `Highlight.Depth.Tokenized` 下，没有词法单元带有 `Token.Meta`，`#diagnostics` 为空；在 `Highlight.Depth.Typechecked` 和 `Highlight.Depth.Compiled` 下，类型检查器解析过的每个标识符都带有其类型，诊断信息来自编译器。
-+       编译错误永远不会使高亮失败：源代码会*连同*其错误一起被高亮。
-
-@ 0 8 0 15cf352e4f5f1771083cc36e5c499a78
-+   entry .apply   以作用域中 `Highlight` 的深度，高亮某种语言的文本
-+       `SourceCode(language, text, caret)(using Highlight)` 是 `ProgrammingLanguage#highlight` 背后的引擎，后者是调用它的常用方式。
-+       它用编译器的扫描器（对 `Java` 则用 Java 扫描器）对文本做词法分析，再叠加解析树来判定哪些标识符是项、哪些是类型，以及其中哪些是绑定；在 `Highlight.Depth.Typechecked` 或 `Highlight.Depth.Compiled` 下，它还会运行 `Highlight.Compilation` 的前端以收集类型、展开信息和诊断信息，并在给出 `caret` 时收集补全。
-
-@ 0 38 0 051d0ba701cfc8d80c8ed2e3691fe50f
-+       词法分析流水线以编译器的 `-source future` 运行，且不带类路径，因此它只需要文本；`Highlight` 是一个上下文参数，未导入任何 `Highlight` 时使用 `Highlight.default`（词法分析级）。
-+   entry #language   源代码被当作哪种语言高亮：`Scala` 或 `Java`
-+   entry #offset   第一行的行号：整个文本为 `1`，片段则为其第一行的行号
-+       行号是带行号的终端渲染器打印出来的数字，也是 `#apply`、`#extract` 和 `#fragment` 接受的参数。
-+   entry #lines   各行，每行是一个恰好覆盖该行文本的 `List[Token]`
-+       一个从零开始索引的 `Array[List[Token]]`；`#apply` 则按行号索引它。
-+       换行符不是词法单元，因此一行中各词法单元的文本连接起来就是该行。
-+   entry #focus   一个关注的跨度（如果有），由带行号的渲染器标出
-+       除非由 `#extract` 或 `#fragment` 设置，否则为 `Unset`。
-+       `syntaxHighlighting.numberedTeletypeable` 会在单行焦点下方画出插入符（`╱╲`）或下划线（`‾‾‾`），并在多行焦点覆盖的各行的边栏中画出 `║`。
-+   entry #diagnostics   编译器的诊断信息，在 `Highlight.Depth.Tokenized` 下为空
-+       每个 `Diagnostic` 都有一个指向文本的偏移模式 `Span`、它的消息和它的 `Diagnostic.Importance`。
-+       在 `Highlight.Depth.Typechecked` 下它们来自前端；在 `Highlight.Depth.Compiled` 下还包括后续阶段的诊断信息。
-+   entry #completions   插入点处的补全，未给出插入点时为 `Unset`
-+       `Completions` 是所选补全要替换的文本跨度以及它的各个 `Completion` 条目。
-+       给出插入点时，无论深度如何，总会提供关键字补全，它们来自 prophesy 对插入点之前词法单元的模式树；当作用域中有编译器时，编译器自己的补全——成员、作用域内的名称、类型位置上的类型，以及从 `Completable` 伴生对象得到的 `Dynamic` 接收者的成员——会被合并进来。
-+       示例见 `Scala`。
-+   entry #lastLine   最后一行的行号：`offset + lines.length - 1`
-+   entry #apply   按行号取得一行的词法单元
-+       `code(n)` 是从 `#offset` 开始计数、编号为 `n` 的行，因此 `code(code.offset)` 是第一行，`code(code.lastLine)` 是最后一行。
-+       超出该范围的行号是一个错误。
-+   entry #extract   一个跨度周围的各行，作为聚焦于该跨度的片段
-+       接受一个行模式的 `Span`（例如 `Token#span`），给出从其第一行到其最后一行之后一行（多行跨度则为之后两行）的 `#fragment`，并以该跨度作为 `#focus`，从而可以在上下文中显示一条诊断信息或一个词法单元。
-+   entry #fragment   从一个行号到另一个行号的各行，作为一个独立的 `SourceCode`
-+       `code.fragment(startLine, endLine, focus)` 保留编号从 `startLine` 到 `endLine`（含）的各行，并把 `#offset` 设为 `startLine` 以保留它们的行号，以 `focus` 作为新的 `#focus`。
-+       诊断信息和补全不会被带过去。
-
-% 0 1 0 1bb6444ec2be5c131aaf6bbb2393d776
-
-% 0 1 0 0e2eb97bded54d5a148d2b568ed7f17b
-
-@ 0 9 0 0ae80093b972cdc70db32b6189cf92d4
-+     entry .Newline   在组装源代码时分隔各行的词法单元
-+         `Token("\n", SourceCode.Accent.Unparsed)`。
-+         它从不出现在完成的 `SourceCode` 的各行中，因为各行正是按它拆分的。
-+     entry .showable   词法单元显示为其文本
-+     entry .inspectable   词法单元以积形式检视，显示每个字段
-+         `Token(text:t"val" ╱ accent:Keyword ╱ meta:○ ╱ span:⟪∅⟫ ╱ role:○)`。
-+         存在的 `#meta` 显示为不带类型的 `｢Meta｣`，因为渲染 `Syntax` 需要一个 `Syntax.Imports` 上下文，而检视无法提供它；存在的角色显示为 `｢Binding｣` 或 `｢Usage｣`。
-+     entry .Meta   类型检查器对一个词法单元所知的内容：它的类型，以及对其调用的任何展开
-
-@ 0 5 0 169be928e3c171e20d7eb029d545ffe2
-+           只在 `Highlight.Depth.Typechecked` 或 `Highlight.Depth.Compiled` 下附加到词法单元上，而且只附加到类型检查器赋予了类型的标识符上：`val`/`def` 的名称带有其声明的或推断的类型，选择或标识符带有其类型，类型树带有其类型。
-+           编译器无法确定类型的词法单元（由于附近有错误，或者类型无法由 stenography 渲染）就没有 `Meta`；高亮绝不会因此失败。
-
-!       entry #tpe   the token's type, as a stenography `Syntax`
-!           Rendered with `Syntax#text` (abbreviated against a `Syntax.Imports` in scope) or
-!           `Syntax#qualified`.
-!       entry #elaboration   what the typer added at this call site, if anything
-!           Present on a callee token whose call the typer elaborated beyond its source text: a
-!           `prophesy.Elaboration` listing the inferred type arguments and the synthesized `using`
-!           arguments, each naming the given resolved. Arguments written explicitly are never
-!           recorded.
-!     entry #text   the token's text, never containing a newline
-!     entry #accent   the color category: keyword, term, type, number, string, symbol, …
-!     entry #meta   the typer's knowledge of the token, or `Unset` at tokenized depth
-!     entry #span   where the token is: a line-mode `Span` of 0-based line, column and length
-!         `Span.empty` for a token made by hand; a token in a `SourceCode` has its line and
-!         column, read as `span.startLine`, `span.startColumn` and `span.endColumn`, each an
-!         `Ordinal`.
-!     entry #role   `Role.Binding` or `Role.Usage` for a term or type identifier, else `Unset`
-!         Decided from the parse tree, so it is present at every depth: a `val`, `def`,
-!         parameter, pattern or type definition's name is a binding, and an identifier referring
-!         to one is a usage. Keywords, literals and punctuation have no role.
-!     entry #length   the length of the token's text
-!     entry #snip   the token split in two at a character offset
-!         `token.snip(point)` is the pair of tokens with the text before and from `point`, each
-!         keeping the accent, meta, span and role of the original.
-!     entry .Role   whether a term or type token binds a name or refers to one
 @ 0 25 0 0c8561d0f8f1905809890ffabedd04ed
 +       entry #tpe   词法单元的类型，以 stenography `Syntax` 表示
 +           用 `Syntax#text`（根据作用域中的 `Syntax.Imports` 缩写）或 `Syntax#qualified` 渲染。
@@ -105,74 +20,36 @@ jiku 2 language
 +     entry #meta   类型检查器对该词法单元所知的内容，在词法分析深度下为 `Unset`
 +     entry #span   词法单元所在的位置：由从 0 开始的行、列和长度组成的行模式 `Span`
 +         手工创建的词法单元为 `Span.empty`；`SourceCode` 中的词法单元带有行和列，通过 `span.startLine`、`span.startColumn` 和 `span.endColumn` 读取，每个都是一个 `Ordinal`。
-+     entry #role   对于项或类型标识符为 `Role.Binding` 或 `Role.Usage`，否则为 `Unset`
-+         由解析树决定，因此在每种深度下都存在：`val`、`def`、参数、模式或类型定义的名称是绑定，引用它的标识符是使用。
++     entry #role   对于项或类型标识符为 `Role.Binding`、`Role.Usage` 或 `Role.Capture`，否则为 `Unset`
++         由解析树决定，因此在每种深度下都存在：`val`、`def`、参数、模式或类型定义的名称是绑定，引用它的标识符是使用，捕获集中的引用是捕获。
 +         关键字、字面量和标点没有角色。
 +     entry #length   词法单元文本的长度
 +     entry #snip   在某个字符偏移处一分为二的词法单元
 +         `token.snip(point)` 是一对词法单元，分别带有 `point` 之前和从 `point` 开始的文本，二者都保留原词法单元的着色类别、元信息、跨度和角色。
-+     entry .Role   项或类型词法单元是绑定一个名称还是引用一个名称
++     entry .Role   项或类型词法单元是绑定一个名称、引用一个名称，还是指明一个捕获
 
-@ 0 10 0 0a111553cb8ab93e02ac8280742bdc13
-+   entry .Accent   词法单元的颜色类别，调色板把它映射为一种颜色
-+     detail
-+         着色类别只是一个颜色类别，别无他意。
-+         `Error` 是扫描器无法读取的词法单元（例如未终止的字面量）；`Number` 是数字字面量；`String` 是字符串、字符或插值字符串字面量；`Term` 是项标识符，包括 `+` 和 `::` 之类的符号运算符，Scala 把它们当作标识符；`Typal` 是类型标识符；`Keyword` 是硬关键字；`Modifier` 是修饰符关键字（`private`、`lazy`、`override`，以及在充当修饰符时的软修饰符，例如 `inline`）；`Symbol` 是 `=`、`=>`、`:` 或 `,` 之类的标点词法单元；`Parens` 是括号；`Unparsed` 是空白、注释以及扫描器跳过的其他任何内容。
+@ 0 12 0 1c91093cacb0eace117d896f4c5fcc65
++           `Binding` 是正在定义的名称——`val`、`var`、`def` 或参数的名称，模式变量（包括元组模式中的每个名称、`case` 绑定符或 `for` 推导式的生成器），或者类、特质、对象、类型或类型参数的名称——而 `Usage` 是引用在别处绑定的名称的标识符。
++           `Capture` 是捕获集中的引用，例如 `Scene^{lights, curtain}` 中的 `lights` 和 `curtain`，或 `Actor -> {prompter} Line` 中的 `prompter`：它指明一个类型所保留的能力，并且不会被求值。
++           对于选择形式的引用（`stage.lights`），最后一个名称是捕获。
++           解析器把捕获集中的每个引用（包括捕获集变量）都读作项，因此每个都具有 `Accent.Term`。
++           捕获集只在捕获检查下才会被读取，而捕获检查属于默认的 `Highlight#features`。
++           角色仅由解析树决定，因此在词法分析深度下也存在；对于既不是项也不是类型的词法单元，它为 `Unset`。
 
-@ 0 5 0 1e64aaded23269150bcfba36f87caa4e
-+         一个 `Term` 或 `Typal` 词法单元是定义名称还是使用名称，是另一项单独的附加信息 `Token.Role`，因此 `val` 的名称和对它的使用共享同一个着色类别，而样式方针可以在颜色之上为绑定添加斜体或粗体。
-+         在终端中，`ScalaSyntaxPalette` 为每个着色类别赋予颜色；在 HTML 中，`CommonFormattable` 把每个着色类别变成一个同名小写的 CSS 类。
+@ 0 6 0 1d8b478f3007634616103035cdea951b
++       它的 `#features` 是源码编写时所依据的语言特性，决定解析器把什么读作修饰符：`consume` 和 `update` 只在捕获检查下才是修饰符，`erased` 在 `erasedDefinitions` 下、`tracked` 在 `modularity` 下才是。
++       这三个特性是默认值；了解构建设置的工具会用这些设置覆盖 `features`。
++       当存在 `#compilation` 时，特性改为从其参数中的 `-language:` 选项读取。
 
-@ 0 2 0 07630521a596eaed126d816a6720a320
-+         着色类别显示为其小写名称：`SourceCode.Accent.Keyword.show == t"keyword"`。
-+     entry .showable   着色类别显示为其小写名称
+@ 0 8 0 044c9fb9c7c46e131e8f3b2eb2be15cb
++   entry .features   默认认为源码编写时所依据的语言特性
++       `experimental.captureChecking`、`experimental.erasedDefinitions` 和 `experimental.modularity`，采用 `-language:` 中的名称：除非被覆盖，这就是 `Highlight#features` 的值。
++   entry #features   告知解析器的语言特性，采用 `-language:` 中的名称
++       它们决定解析器把哪些软修饰符读作修饰符。默认为 `Highlight.features`；当存在 `#compilation` 时不会被参考，而是使用其 `-language:` 选项。
 
-@ 0 4 0 07ca0a956b10421e089fd251cc677b11
-+       `Highlight.default` 是词法分析级的那个，位于伴生对象中，因此无需导入就能找到；按名称导入 `typecheckedScala`、`compiledScala` 或 `sessionScala` 的优先级高于它。
-+       自定义的 `Highlight` 是一个带有 `Highlight.Depth` 和 `Highlight.Compilation` 的值，作为局部 given 绑定。
-
-% 1 1 0 1a23664a906f5e5b1c17a039072b4523
-
-@ 0 8 0 15c885aae0d8ed790941bbc47897d5e1
-+   entry .Depth   高亮的三种深度：词法分析级、类型检查级、编译级
-+       `Tokenized` 仅用扫描器和解析器对词法单元分类，不需要类路径。
-+       `Typechecked` 运行编译器前端直至类型检查器，因此标识符带有其类型（`SourceCode.Token.Meta`），诊断信息会被收集，插入点会产生编译器的补全。
-+       `Compiled` 另外运行类型检查器之后的各阶段（在生成字节码之前停止，因此不写出任何东西），纯粹是为了呈现只有这些阶段才能产生的诊断信息；类型仍然从停在类型检查器的那次运行中读取，因此它们保持在源代码层面。
-+       作用域中的 `Highlight` given 携带深度。
-
-% 1 1 0 039e84cafc446fa91bb1f16eecc6bb47
-
-@ 0 19 0 15df7f1545f98e6f0a267e7d350dfb0d
-+   entry .tokenizedScala   词法分析级高亮：着色类别和角色，没有类路径，不运行编译器
-+       不带 `Highlight.Compilation` 的 `Highlight.Depth.Tokenized`。
-+       位于 `harlequin.core` 中，也是伴生对象的 `Highlight.default`。
-+   entry .typecheckedScala   通过 `Scalac` 和 `LocalClasspath` 的类型检查级高亮
-+       `Highlight.Depth.Typechecked`：以给定的 anthology `Scalac` 的命令行参数，在给定的 `LocalClasspath`（其目录和 JAR 条目，以平台分隔符连接）上运行它的前端。
-+       需要二者都作为 given 位于作用域中。
-+       每次调用都会创建一个新的编译器上下文并加载类路径的符号表，因此针对同一个类路径高亮许多代码片段时，通过会话和 `sessionScala` 会更快。
-+       位于 `harlequin.typed` 中。
-+   entry .compiledScala   通过 `Scalac` 和 `LocalClasspath` 的编译级高亮
-+       与 `typecheckedScala` 相同，但处于 `Highlight.Depth.Compiled`：类型检查之后的各阶段也会运行，以得到只有它们才会产生的诊断信息。
-+       位于 `harlequin.typed` 中。
-+   entry .sessionScala   在已预热的编译器会话中进行的类型检查级高亮
-+       `Highlight.Depth.Typechecked`，根据作用域中的 `Scalac.Session.Frontend` given——即在 `scalac.on(classpath).session:` 中由 `compilation.frontend` 给出的值——在会话自己的编译器上、在其基础上下文的一个子上下文中运行。
-+       代码片段会针对会话已编译的一切进行类型检查，而无需再次加载类路径的符号表，因此 REPL 可以针对之前的定义高亮每一行。
-
-@ 0 6 0 157e06a4dd2bb9001a7910707d36671e
-+       `SourceCode#diagnostics` 在 `Highlight.Depth.Typechecked` 或 `Highlight.Depth.Compiled` 下所保存的内容。
-+       `#span` 是一个偏移模式的 `Span`（指向文本的字符偏移和长度），与词法单元流分开保存，因为一条诊断信息可能覆盖一个词法单元的一部分或多个词法单元；渲染器会把它重新应用到与之重叠的词法单元上。
-+       没有位置的诊断信息会被丢弃，并且编译器自身对同一位置重复消息的去重同样适用。
-
-@ 0 6 0 1ce6c5487bc562f31cf61258d31c7428
-+   entry .Importance   诊断信息的严重程度：`Info`、`Warning` 或 `Error`
-+       Harlequin 自己的枚举，与 anthology 的 `Compiler.Importance` 和 larceny 的同名，从而使 `harlequin.core` 不依赖 anthology。
-+   entry #span   诊断信息所在的位置：指向被高亮文本的偏移模式 `Span`
-+   entry #message   编译器的消息，以文本表示
-+   entry #importance   `Info`、`Warning` 或 `Error`
-
-@ 0 8 0 0fc7b8237c300311024732bbba9e1e0b
-+ entry .ScalaSyntaxPalette   每个着色类别对应一种颜色的调色板，用于在终端中渲染源代码
-+     `syntaxHighlighting` 渲染器作为 given 接受的类型：一个 `Form = Srgb` 的 iridescence `Palette`，经过细化，为每个 `SourceCode.Accent` 提供一种颜色——`scalaError`、`scalaNumber`、`scalaString`、`scalaTerm`、`scalaType`、`scalaKeyword`、`scalaSymbol`、`scalaParenthesis`、`scalaModifier` 和 `scalaComment`（用于 `Unparsed` 词法单元，以斜体渲染）——另外还有三种用于带行号渲染器的边栏：`margin` 作为其背景，`accented` 用于行号，`subdued` 用于分隔线和错误标记。
-+     `Palette` 本身要求 `background` 和 `foreground`。
-
-% 0 1 0 1eac935063a4ffe111196ad333d1ae20
+@ 0 7 0 1e4d7382f01120c20f41690a22740ba0
++   entry #lineClass   允许元素带有 `class="line"` 和 `class="amok"` 的 given
++   entry #classes   词法单元的 CSS 类：它的着色类别，以及它的角色（如果有）
++       `classes(accent, role)` 是一个 `ClassList`，包含着色类别的小写名称（`keyword`、`term`、`typal`……），对于项或类型标识符还包含 `binding`、`usage` 或 `capture`。
++   entry #element   作为 `<code class="…">text</code>` 的词法单元
++       `element(accent, role, text)` 是以 `#classes` 作为 class 属性、以词法单元文本作为内容的 `code` 元素。

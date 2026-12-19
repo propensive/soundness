@@ -1,195 +1,85 @@
 jiku 2 language
 
-@ 0 26 0 15e4f78e21648aee01e3090f02a1ac6d
-+     - `anthology.core` — 語彙：`Compiler`、`Compiler.Process`、`Compiler.Notice`、`Compiler.Importance`、`Compiler.Result`、`Compiler.Event`、`Artifact`、`Toolchain.Universe`、`Deliverable`、`Toolchain.Edge`、`Toolchain.Tool`、`Toolchain`、`EntryPoint`、`Link`、`Link.Event`、`Toolchain.Triple`、`NirPlugin`、およびエッジを持たない二つのノード `Component` と `WasmObject`。JVM 専用である（hellenism のクラスパスが必要なため）。
-+     - `anthology.scala` — `Scalac`、その `scalacOptions`、ウォームな `Scalac.Session`、コンパイルのエッジ `scalacEdges`。Scala コンパイラ（`scala3-compiler`）は*コンパイル時のみ*の依存関係である。コンパイラを駆動するプログラムが、使いたいコンパイラを自身の実行時クラスパスに置き、`Scalac.version` がそれがどれだったかを報告する。
-+     - `anthology.java` — `Javac` と `javacEdges`。実行中の JDK 自身のコンパイラを使う。
-+     - `anthology.kotlin` — `Kotlinc`、`kotlincOptions`、`kotlincEdges`。`kotlin-compiler-embeddable` を使い、これもコンパイル時のみである。コンパイラは呼び出し側が用意する。
-+     - `anthology.linker` — `jarEdges`、`jarOptions`、`Library`、`Bundler`。外部ツールを必要としない JAR のパッケージングである。
-+     - `anthology.link` — `sjsEdges`、`linkerOptions`、`Wasi`、`WasiToolchain`（およびエクスポートされない `anthology.Js` と `anthology.Wasm` のノード）。コンポーネントに同梱された JVM ライブラリである Scala.js リンカーを駆動する。WASI コンポーネントのリンクではさらに `wasm-tools` と `wit-bindgen` の scala-wasm フォークを外部コマンドとして呼び出し、`WasiToolchain()` がそれらを探す。
-+     - `anthology.nir` — `nativeEdges` と `nativeOptions`。Scala Native のビルド（`tools_3`、同梱）を `clang` と `clang++` を通じて駆動し、`nativeEdges()` がそれらを `PATH` 上で探す。`Toolchain.Universe.Nir` *への*コンパイルには Scala Native コンパイラプラグインが必要で、それは `NirPlugin` の given で指定する。
-+     - `anthology.dex` — `Dex`、`dexEdges`、`dexOptions`。R8 の D8 dex 化ツール（同梱）を駆動する。
-+     - `anthology.apk` — `Apk`、`apkEdges`、`apkOptions`、`Axml`。Android SDK のビルドツールを一切使わずに、完全で署名済みの zip-align された Android パッケージを作る。必要なのはキーストアだけである。
-+     - `anthology.oci` — `OciImage`、`ociEdges`、`ociOptions`、`OciConfiguration`。WASI コンポーネントを Wasm OCI 成果物として包む。
-
-@ 0 7 0 0d0af014c4f47187018f2e6472698d5d
-+     すべてのコンポーネントは JVM 専用であり、すべてが `soundness` アンブレラに
-+     エクスポートされる。ただし、そこで衝突する二つの名前は除く。`anthology.Js` と
-+     `anthology.Wasm` である（アンブレラの `Js` と `Wasm` は xenophile のもので、
-+     JavaScript と Wasm の外部関数インターフェースである）。
-+     `import soundness.*` の下では、この二つは
-+     `anthology.Js(anthology.Js.Module.Es)` のように完全修飾で書く。
-+     オプションのオブジェクト `scalacOptions` と `kotlincOptions` はアンブレラの
-+     パッケージとしても映されているので、`scalacOptions.experimental` は
-+     どちらからも同じように読める。
-
-@ 0 7 0 07aff7a933059c890ec2b6652c3c1909
-+     コンパイルに必要なコンテキスト値は、`System`（`systems.javaBaseSystem`）、`Monitor`（`supervise` の中で、`threads` の given とともに）、`Probate`（`probates.cancelProbate`）、`Compiler.Event is Loggable`（イベントを捨てるなら `logging.silentLogging`）、そして `Tactic[Compiler.Error]` である。`Toolchain#produce` には `Monitor`、`System`、`WorkingDirectory`、`Tactic[Link.Error]`、`Link.Event is Loggable` が必要である。
-+     ツールを探すコンストラクター `WasiToolchain()` と `nativeEdges()` は、さらに `WorkingDirectory` と `Environment` を必要とする。
-
-@ 0 17 0 093b56e46bb285ca13c3611d1787a38c
-+         すべての `Compiler.Event` は `Log.Compiler` タグを持つ。
-+         `Running(arguments)` はコンパイラの開始前にその引数リスト全体とともに `info` で記録され、`Notice(diagnostic)` は各診断が報告されるたびに `fine` で、`CompilerCrash` はコンパイラが例外を投げたときに `fail` で、`Start` は `Javac` と `Kotlinc` が実行前に `info` で記録する。
-+         どのコンパイルでも、スコープに `Compiler.Event is Loggable` がなければならない。`logging.silentLogging` はそれらを捨て、`Event.relay` はそれらを `Link.Event` のチャンネルへ転送する。
-+     entry .communicable   各イベントをメッセージとして描画する
-+         _starting compilation_、_the compiler crashed_、_the compiler emitted a diagnostic: `diagnostic`_、_running the compiler with arguments `arguments`_ である。
-+     entry .relay   各イベントを `Link.Event.Message` として転送する `Event is Loggable`
-+         `Toolchain` のコンパイルのエッジにはツールチェーンの `Link.Event is Loggable` が与えられるが、それらが駆動するコンパイラは `Event` を話す。`Event.relay(using linkEvents)` はコンパイルの間この二つを橋渡しするので、ある経路のイベントを監視するビルドは、コンパイルもリンクも同じように見る。
-+         各イベントは `Event.communicable` を通じて描画され、`Link.Event.Message` と同じレベルで記録される。
-+         これはリンクのチャンネルが捕捉するものをすべて捕捉する。
-+   entry .Progress   進捗の刻み。完了した割合と、コンパイラの現在の段階
-
-@ 2 5 0 165fe60a2676e18a15e2659dc9d9eb3e
-+   entry .Importance   診断のレベル。`Info`、`Warning`、`Error`
-+       Scala コンパイラ自身のレベルの順に並んでいる（その序数はコンパイラのもの）ので、重要度が `Compiler.Importance.Error` である通知はエラーとして数えられる。
-+       `Link.Error.Reason .CompilationFailed` も同じようにエラーを数える：`notices.filter(_.importance == Compiler.Importance.Error).length`。
-
-@ 0 6 0 00a366825982449603f214de55c20dfe
-+ entry .ProgrammingLanguage   ソース言語。ツールチェーンのソースノードとして：`Scala`、`Java`、`Kotlin`
-+     ライブラリがコンパイラを持つ言語ごとの `Artifact.Source` で、ID は `scala`、
-+     `java`、`kotlin` である。`Deliverable.Sources` が置かれるノードであり、
-+     そこから `scalacEdges`、`javacEdges`、`kotlincEdges` が、
-+     各コンパイラが出力できるユニバースへと続く。
-+     `Artifact.source(t"scala")` は `ProgrammingLanguage.Scala` と同じノードである。
-+
-
-% 0 1 0 11902ce2b50dcc690e96cb96c9f7c62d
-
-@ 0 5 0 0aaf491e66b3994a0ce04260cb24419c
-+       `Toolchain` のすべてのノードは `Artifact` であり、三つの層のいずれかに属する。コンパイラが消費する `ProgrammingLanguage.Scala` のような `.Source`、ライブラリが組み合わさる開かれた世界のリンク前の内容を保持する `Toolchain.Universe` のような `.Ir`、そしてホストが実行する閉じた形式である `Artifact.Jar` や `Apk` のような `.Application` である。
-+       ツールはどの形式でも消費するが、生み出すのは常に `Ir` か `Application` だけであり、`Toolchain.Edge` はそれを型で示す。
-
-% 1 1 0 0930caf87b839c0c0ef56e65d1f129dc
-
-@ 0 19 0 062bafa51bd46673137eba29f1d2ebdb
-+   entry .Kind   形式が属する層。`Source`、`Ir`、`Application`
-+       形式が宣言されるときの種類を、データとして表す。
-+       二つの形式は種類が等しいときにだけ等しいので、ソースとアプリケーションは名前を共有できる。
-+   entry .Source   コンパイラが消費する形式の層。ソース言語
-+       `kind` は `Kind.Source` に固定される。
-+       組み込みのソースは `ProgrammingLanguage` のケースであり、`Artifact.source(id)` で別のものを宣言する。
-+   entry .Ir   中間表現の層。クラスファイル、`.sjsir`、`.nir`、コンポーネント
-+       `kind` は `Kind.Ir` に固定される。
-+       組み込みの中間表現は、Scala のコンパイルが出力する `Toolchain.Universe` と、エッジを持たない `Component` と `WasmObject` である。`Artifact.ir(id)` で別のものを宣言する。
-+   entry .Application   ホストが実行する閉じた形式の層。JAR、APK、バンドル、バイナリー
-+       `kind` は `Kind.Application` に固定される。
-+       組み込みのアプリケーションは `Artifact.Jar`、`Artifact.Binary`、`Library`、`anthology.Js`、`anthology.Wasm`、`Wasi`、`OciImage`、`Dex`、`Apk` であり、`Artifact.application(id)` で別のものを宣言する。
-+   entry .Jar   JDK に結びついた実行可能な JAR。`jarEdges` が `Classfile` から到達するノード
-+       ID が `jar` のアプリケーションノードである。コンパイルの出力とそのクラスパス全体をまとめた実行可能な JAR で、ただ一つの `EntryPoint` を `Main-Class` とする。
-+       `soundness` アンブレラの `Jar` は zeppelin のものなので、ここに `Artifact.Jar` として入れ子になっている。
-+   entry .Binary   一つのターゲット `Triple` のための機械語の実行ファイル。トリプルごとに一つのノード
-
-% 1 1 0 115b2c26ba48460918ae5c8571c73b94
-
-@ 0 14 0 18057cd613fdda880066a5c4f50e34aa
-+     entry .apply   `Toolchain.Setting[settings](appliesTo)(edit)`：一つの設定型に対する設定
-+         最初の引数は、設定がどの形式を構成するかを示す。二番目の引数は、そのいずれかをターゲットとするすべてのエッジの、`settings` 型の設定を編集する。
-+         例外を投げる `edit` は、理由 `Failed` の `Link.Error` で生成を失敗させる。
-+     entry #appliesTo   設定がある形式の生成を構成するかどうか
-+     entry #edit   エッジの設定に適用される設定。そのエッジが生み出す形式を受け取る
-+   entry #edges   ツールチェーンのエッジ
-+   entry #path   二つの形式の間の一意な最短経路。順に実行するエッジとして
-+       `toolchain.path(Toolchain.Universe.Classfile, Apk)` は、一つ目から二つ目への `Toolchain.Edge` のリストである。形式は自分自身からの長さゼロの経路である。
-+       経路が存在しないとき（エッジの向きに逆らう場合や、エッジが一度も登録されていないノードへの場合）は理由 `NoPath(source, target)` の、二つ以上の経路が同じ長さのときは `AmbiguousPath(source, target)` の `Link.Error` を発生させる。
-+       宣言された形式（`Artifact.ir(t"classfile")`）は、それと等しい組み込みの形式とまったく同じように経路をたどる。
-
-@ 0 4 0 163c33720951b85c15e376f9adab754a
-+       `Monitor`、`System`、`WorkingDirectory` を必要とし、`Link.Error` を発生させ、最初のツールの前に `Link.Event.Start` を、最後のツールの後に出力のパスとともに `Link.Event.Linked` を記録する。経路上のコンパイルのエッジは、その `Compiler.Event` を同じチャンネルへ中継する。
-
-% 0 1 0 10587fe4d9e3e4b30f72f944925b2b95
-
-@ 0 3 0 01b85cc1510c028b0683703766c2f357
-+         組み込みのツールはそのエッジの提供者にとってプライベートである。ユーザーが手にするのは `Toolchain.Edge` であり、その `tool.name` が経路の報告するものである。
-+     refer anthology.Toolchain.Edge
-
-@ 0 14 0 02b40ee970776d0a16829c620ef560ad
-+     entry #Settings   このツールを駆動する構成の型
-+         コンパイルのエッジでは `Unit`（コンパイラが自身のオプションを持つ）、JAR のエッジでは `Text`（ファイル名）、`sjsEdges` では Scala.js の `StandardConfig`、`nativeEdges` では Scala Native の `NativeConfig`、`apkEdges` では `Apk.Configuration`、`ociEdges` では `OciConfiguration` である。
-+     entry #name   経路が報告するツールの名前：`scalac`、`jar`、`dex`、`apk`、`oci`、…
-+     entry #initial   `Toolchain.Setting` が適用される前の既定の設定
-+     entry #run   引き渡し物に対してツールを実行してディレクトリーに書き込み、生み出したものを返す
-+         `run(settings, input, entryPoints, out)`：`input` はエッジのソースノードにある `Deliverable`、`entryPoints` は経路全体でアンビエントであり（各ツールはその形式の求めに応じてそれを適用または無視する）、`out` は書き込み先のディレクトリーである。
-+         `Monitor`、`System`、`WorkingDirectory` を必要とし、`Link.Error` を発生させ、`Link.Event` を記録する。
-+   entry .Triple   ネイティブリンクのターゲットプラットフォーム。LLVM のターゲットトリプルとして描画される
-
-@ 2 1 0 10f57a929a0b9c160dbc28b0392cf476
-+   entry .Edge   ツールチェーンの一つのエッジ。`source` 形式から `target` 形式を生み出すツール
-
-% 3 1 0 04f24eaa3047b8341c22d0cf264ecbbd
-
-@ 4 6 0 1e46bf20b9a1902505f14b47aa30b064
-+         `Toolchain.Edge(source, target, tool)`。
-+         ソースが生み出されることはないので、ターゲットの型は `Artifact.Ir | Artifact.Application` である。
-+         エッジの提供者（`jarEdges()`、`dexEdges()`、`apkEdges()`、`sjsEdges()`、`nativeEdges()`、`ociEdges()`、`scalacEdges.classfile(…)`、`javacEdges(…)`、`kotlincEdges(…)`）はそれぞれのツールのエッジを返し、`Toolchain(…)` はそうしたリストをいくつでも組み立てる。新しい形式のためのエッジは、独自の `Toolchain.Tool` を使って直接書く。
-
-% 11 1 0 038be366fda7384002f8142be8fa9d4a
-
-% 12 1 0 0cd689fbd36360b00154759517d77cd1
-
-% 13 1 0 05a5bed8b26df353123a1ee34d58f918
-
-% 14 1 0 126eeacb5c7336c813f3bc903e10cbe8
-
-% 16 1 0 1e5470d2eb802dc516b9a76caaab51e7
-
-% 17 1 0 11c9dd929e5502a00fe7aa2f791b6eba
-
-% 19 1 0 1daa7b8cd82507431d745869b3fc7b7e
-
-% 20 1 0 1eaad5dec26a93980764cd1854af5b38
-
-% 21 1 0 18f49b5dc3fddd75051914995d97f61e
-
-@ 22 3 0 1217cd9c5672820c0fa60ab4cbc06aae
-+     entry #source   ツールが消費する形式
-+     entry #target   ツールが生み出す形式。中間表現またはアプリケーション
-+     entry #tool   エッジを実行するツール
-
-@ 0 11 0 01ffb5d6ab2eab1d11f9da712aa48b22
-+   entry .Event   ツールチェーンがリンクの間に記録するもの：開始、各メッセージ、出力のパス
+@ 0 54 0 1d04af555ea4f79101f2fe9876ebb2ca
++     entry #flags   オプションが寄与するコマンドライン引数。順序通りに
++   entry .refresh   共有のコンパイラインスタンスを置き換える。クラッシュの後に起こるのと同様に
++       状態を持たないコンパイルは一つの `dotty.tools.dotc.Compiler` を共有する。クラッシュは自動的にそれを置き換え、`refresh()` は求めに応じてそうする。
++   entry .compiler   状態を持たないコンパイルが実行される、共有のコンパイラインスタンス
++   entry .version   組み込まれたコンパイラのバージョン。それ自身が報告する通りに
++       `dotty.tools.dotc.config.Properties.versionNumberString`：実行時クラスパスにある `scala3-compiler` のバージョンで、すべての `Scalac` の `#version` とすべてのプロセスの `version` が報告するのはこれである。
++   entry .Loading   コンパイラが実行されるクラスローダー：コンパイラ専用のもの、与えられたもの、またはツールのもの
 +     detail
-+         すべての `Link.Event` は `Log.Compiler` のタグを持つ。
-+         `Toolchain#produce` は、最初のツールの前に `Start` を `info` で、最後のツールの後に `Linked(path)` を `info` で記録する。各ツールはそのリンカー自身の出力を `Message(message)` として中継する — Scala.js のリンカーのエラーと警告は `warn` で、その情報は `info` で、残りは `fine` で。D8 のエラーと警告は `warn` で。そして `Compiler.Event.relay` を通じて、コンパイルのエッジの `Compiler.Event` はそれ自身のレベルで。
-+         すべての `produce` について、`Link.Event is Loggable` がスコープになければならない。
-+     entry .communicable   各イベントをメッセージとして描画する
-+         _starting linking_、_the linker reported: `message`_、そして _linked output written to
-+         `path`_ である。
++         コンパイラは、コンパイルのマクロとプラグインを、自身のクラスローダーを親とするクラスローダーを通じて見つける。そのため、コンパイラのクラスローダーにもコンパイル対象のクラスパスにもあるクラスは、前者から取られる。
++         したがって、自らがコンパイルするライブラリから作られたツールは、いまコンパイルしたばかりのマクロではなく、自分自身が持つマクロのコピーを実行してしまう。そこでコンパイラは、ツールのものを何も持たないクラスローダーの中で実行される。
++
++         `Loading` はコンテキスト値である。`#apply`、`#version`、`Setup.sessional`、`scalacEdges` はそれぞれ一つを取り、このコンパニオンにある given、`.own` にはインポートが必要ない。
++         ソース、オプション、マークアップとボルトコードを伴う通知、進捗、キャンセルは JDK の値としてコンパイラへ渡るので、二つのクラスローダーが共有するクラスはない。
++
++         ```scala fuel
++         typecheck
++         ##
++         import soundness.*
++         import strategies.throwUnsafely
++
++         val jars: LocalClasspath = Bundler.applicationClasspath
++         given Scalac.Loading = Scalac.Loading(jars.classloader(Classloader.Delegation.Deferential))
++         Scalac[3.8](Nil).version
++         ```
++     entry #version   このクラスローダーにあるコンパイラのバージョン。それ自身が報告する通りに
++     entry .own   デフォルトの given：`Own`
++     entry .apply   与えられたクラスローダーの中のコンパイラ。その下にコンパイラのドライバーが定義される
++         `Scalac.Loading(classloader)` は、コンパイラとそれが必要とする Scala ライブラリを保持するクラスローダーを取る。それ以外のものを保持する必要はなく、プラットフォームのクラスローダーの上にコンパイラ自身の jar があれば十分である。
++         コンパイラは、Anthology がコンパイルされたときの対象と同じもの、または同じ内部構造を持つものでなければならない。それを駆動するのは Anthology 自身のドライバーだからである。
++         ドライバーをリンクできないクラスローダーは、それが選ばれるこの場所で `Compiler.Error` を発生させる。コンパイラごとに一つ作り、それを保持すること。作るたびにコンパイラのクラスが再びロードされる。
++     entry .Own   Anthology がリンクされているコンパイラのコピー。専用のクラスローダーの中にある
++         コンパイラのクラス、Scala ライブラリのクラス、ドライバーのクラスは、ツールが保持するバイト列から、プラットフォームのクラスローダーの下で新たに定義される。
++         それらはパッケージによって選ばれるので、ツールが多数の jar から成るか一つの jar かは関係ない。最初にコンパイルがそれを必要としたときに一度だけ作られる。
++     entry .Shared   Anthology がリンクされているコンパイラ。Anthology のクラスローダーの中にある
++         そのマクロとプラグインは、クラスパス上で見つかるより先にツールの中で見つかる。
++         `Session#frontend` を持つのは、これの下で開かれたセッションだけである。
++   entry .apply   `Scalac[version](options)`：クラスファイルのユニバースのためのコンパイラ
++       ユニバースを `Toolchain.Universe.Classfile` に固定する、型引数一つの形である。`#targeting` がそれを変える。
++       各オプションのバージョンは、名指されたものを含まなければならない。
++   entry .Setup   クラスパスに束ねられたコンパイラ：ウォームセッションの対象
 
-@ 0 1 0 018272c75921524406164e888703cde1
-+ entry .scalacEdges   ツールチェーンの Scala のコンパイルのエッジ：`ProgrammingLanguage.Scala` から各ユニバースへ
+@ 0 12 0 0b4da417c33858e5060af184c8cf15f0
++         `scalac.on(classpath)` がそれを作り、その上の `.session` は aperture の `Sessional` — ここにある `.sessional` の given — を通じて `Scalac.Session` を開く。その中では、一度ロードされたクラスパスのシンボルテーブルが、コンパイルをまたいで保持される。
++         `Setup` は組にすぎない。状態があるのはセッションのほうである。
++     entry .sessional   `Setup` から `Scalac.Session` を開く `Sessional` の given
++         コンパニオンにあるので、インポートは必要ない。
++         `System`、セットアップのユニバースに対する `Toolchain.Universe.Emission`、`Tactic[Compiler.Error]`、`Compiler.Event is Loggable`、`Scalac.Loading` が必要であり、`setup.session: …` が解決されるのはこれである。
++     entry #scalac   コンパイラ。そのオプションとユニバースを伴う
++     entry #classpath   セッションがコンパイルの対象とするクラスパス
++   entry .Session   ウォームなコンパイラセッション：複数のコンパイルをまたいで保持される一つのシンボルテーブル
 
-% 0 1 0 07579802919c051600f29bfe91356146
+@ 0 13 0 036672b3e194240a0cd0af1ded6a6741
++           セッション内でソースをコンパイルせずに型付けするツール — harlequin の `highlighting.sessionScala` の given はこれを一つ取る — のためのもので、セッションのコンパイルが定義したものを見ることができ、ロードのコストを再び払うことはない。
++           これらはコンパイラ自身の値であり、セッションのスレッド上でのみ、そして次のクラッシュ（それらを置き換える）までの間だけ有効なので、呼び出し側は一つを保持し続けるのではなく、使うたびに `Session#frontend` を新たに取得する。
++           これらは Anthology がリンクされているクラスのものなので、セッションが `Scalac.Loading.Shared` の下で開かれたのでない限り、`Session#frontend` は `Compiler.Error` を発生させる。
++       entry #compiler   セッションの `dotty.tools.dotc.Compiler`
++       entry #context   セッションがシンボルテーブルをロードし、追加してきた基底コンテキスト
++       entry #classpath   セッションを開いたときのクラスパス。テキストとして
++       entry #options   セッションを開いたときのコンパイラ引数
++     entry .Process   セッション内の一回のコンパイルのプロセス。出力はメモリ上に保持される
 
-@ 0 6 0 193b37724b2475ee106a1fe8311cc17f
-+       `scalac` という名前のツールは、出力ディレクトリーを作り、コンパイラの `Compiler.Event` をツールチェーンの `Link.Event` のチャンネルへ中継し、結果を対応づける。失敗はすべての診断を持つ理由 `CompilationFailed(notices)` の `Link.Error` を発生させ、クラッシュは `CompilerCrash` を、構成できないか待ち合わせられないコンパイラは `CompilerUnusable(t"scalac")` を発生させる。
-+       与えられた `Scalac` は、何について宣言されていたかにかかわらず、エッジのユニバースにターゲットを変えられる。
-
-@ 0 5 0 04f53b35888e993e16b334849917aa53
-+   entry .classfile   `ProgrammingLanguage.Scala` から `Toolchain.Universe.Classfile` へのエッジ。与えられた `Scalac` を駆動する
-+   entry .sjsir   `ProgrammingLanguage.Scala` から `Toolchain.Universe.Sjsir` へのエッジ。`-scalajs` を加える
-+   entry .nir   `ProgrammingLanguage.Scala` から `Toolchain.Universe.Nir` へのエッジ。`NirPlugin` の given が必要
-+       NIR は Scala Native のコンパイラプラグインによって出力されるので、このエッジは、プラグインの場所の証拠が与えられたときにのみ存在し、その証拠が `-Xplugin:` のフラグを与える。
-
-@ 0 1 0 08917b4aa90e491319691388786b7924
-+ entry .javacEdges   ツールチェーンの Java のコンパイルのエッジ：`ProgrammingLanguage.Java` から `Toolchain.Universe.Classfile` へ
-
-@ 0 5 0 160e4a58fc22969b0fb14d5fe25b3cb9
-+       `javacEdges(javac)` は、それが駆動する `Javac` を持つ一エッジのリストである。
-+       `javac` という名前のツールは、出力ディレクトリーを作り、コンパイラのイベントをツールチェーンの `Link.Event` のチャンネルへ中継し、失敗を理由 `CompilationFailed(notices)` の `Link.Error` に、クラッシュを `CompilerCrash` に、構成できないコンパイラを `CompilerUnusable(t"javac")` に対応づける。
-
-% 0 1 0 1b53222e55982cb60084d86e9f7ac4df
-
-@ 0 1 0 1fef88db8effd1e90b7f82c36cad4778
-+ entry .kotlincEdges   ツールチェーンの Kotlin のコンパイルのエッジ：`ProgrammingLanguage.Kotlin` から `Toolchain.Universe.Classfile` へ
-
-@ 0 8 0 071af27435c3d840093088c31ab3117a
-+       `sjsEdges()` は `Toolchain.Universe.Sjsir` からの四つのエッジを登録する。ES、CommonJS、script の各モジュールシステムのもとでの `anthology.Js` へのエッジと、`anthology.Wasm` へのエッジである。
-+       `.wasi()` は五つ目の `Wasi(Wasi.Version.Wasip2)` へのエッジを加え、これは `WasiToolchain` と `Wasi.World` が与えられたときにのみ存在する。
-+       どれも Scala.js のリンカー（`anthology.link` に同梱された JVM ライブラリ）を、コンパイル出力のディレクトリとそのクラスパスのディレクトリおよび JAR に対して駆動し、各 `EntryPoint` をその `main` を呼ぶモジュール初期化子として、出力ディレクトリに `main.js` または `main.wasm` を書き込む。
-+       リンカーのメッセージは `Link.Event.Message` としてログに記録され、例外を投げたリンカーは理由 `Failed` の `Link.Error` を発生させる。
-
-@ 0 7 0 11cf8982769bd7c90003dcb09f84c7bf
-+       `dexEdges()` はエッジ一つのリストである。
-+       `dex` という名前のツールは、D8（`anthology.dex` に同梱された JVM ライブラリ）にコンパイル出力のディレクトリのクラスファイルとクラスパス全体を与え（アーカイブは丸ごと、ディレクトリは列挙した `.class` ファイルとして与え、`module-info.class` は除く）、出力ディレクトリに `main.dex.jar` を書き込む。
-+       D8 のエラーと警告は `warn` で `Link.Event.Message` としてログに記録され、例外を投げた実行は理由 `Failed` の `Link.Error` を発生させる。
-+   entry .apply   dex 化のエッジ
+@ 0 31 0 0f5d72d6153bd2ea011af8046bce42d6
++         `Scalac.Setup.sessional` の背後にある名前付きのクラスである。ユーザーは `setup.session: …` を通じてのみそれに到達する。
++         その `#Self` は `Scalac.Setup[version, universe]` で、`#Result` は各 `session` 呼び出しがブロックに閉じ込める新鮮な `Scalac.Session^` のハンドルである。
++     entry #Self   対象：`Scalac.Setup[version, universe]`
++     entry #Result   セッションのブロックが受け取るハンドル：新鮮な `Scalac.Session^`
++     entry #session   新しいセッションをコンテキストのハンドルとしてブロックを実行する
++         ブロックが終わっても、OS レベルで破棄されるものは何もない。ウォームなコンテキストは単なるメモリであり、ハンドルとともに回収される。
++   entry #options   コンパイラのオプション。順序通りに
++   entry #commandLineArguments   すべてのオプションのフラグを、順序通りに連結したもの
++       オプションが寄与するものである。ユニバースの出力フラグ、`-d`、`-classpath`、ソースは呼び出し時に加えられる。
++   entry #version   コンテキストの `Scalac.Loading` が選ぶコンパイラのバージョン
++   entry #targeting   別のユニバースにターゲットを変えた同じコンパイラ：`scalac.targeting[Toolchain.Universe.Sjsir]`
++       オプションは保たれる。変わるのはユニバースだけで、それとともにコンパイルが加える出力フラグ（`-scalajs`、Native なら `-Xplugin:` で、その場合は呼び出し時に `NirPlugin` の given が必要になる）が変わる。
++   entry #on   コンパイラをクラスパスに `Scalac.Setup` として束ね、セッションを開く準備をする
++       `scalac.on(classpath).session: …`。
++   entry #apply   名前付きのソースをクラスパスに対してディレクトリーへコンパイルする。自分専用のタスクの中で
++       `scalac(classpath)(sources, out)`：コンパイラの引数は、ユニバースの出力フラグ、`-d out`、`-classpath`、そして `#commandLineArguments` である。それらを `Compiler.Event.Running` として記録し、共有のコンパイラ上でコンパイルを実行する `scalac` という名前のタスクを開始して、直ちに `Compiler.Process` を返す。
++       `System`、`Monitor`、`Probate`、コンパイラのユニバースに対する `Toolchain.Universe.Emission`、`Tactic[Compiler.Error]`、`Compiler.Event is Loggable`、そしてコンパイラが実行されるクラスローダーを選ぶ `Scalac.Loading` が必要である。
++       コンパイラが受け入れない引数は、呼び出しから `Compiler.Error` を発生させる。
++       出力ディレクトリーはすでに存在していなければならない。コンパイラは見つからない `-d` を拒否し、直接の呼び出しはそれを作らない（`scalacEdges` のツールは作る）。
++       クラッシュは `Compiler.Result.Crash` になり、共有のコンパイラを置き換える。
