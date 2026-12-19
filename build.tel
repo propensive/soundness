@@ -69,10 +69,10 @@ command android
 # linked to prove a platform links. A module which differs from its toolchain says how, in
 # a `tool` block of its own.
 toolchain tools
-  # Proscala, the Propensive fork of Scala 3, at its release 1.7.0 of the 3.11 stream
-  # (`3.11.0-f6ace59e7934178b-pro-1.7.0`). The `proscala` repository below provides every
+  # Proscala, the Propensive fork of Scala 3, at its release 1.8.0 of the 3.11 stream
+  # (`3.11.0-e03f5153e37b9268-pro-1.8.0`). The `proscala` repository below provides every
   # `scala-lang.org` coordinate at the same release.
-  tool scalac propensive.dev/proscala 1.7
+  tool scalac propensive.dev/proscala 1.8
     version 3.11
 
     # The fork's opt-in behaviours
@@ -122,8 +122,11 @@ toolchain tools
 
     # Scala.js is the scala-wasm fork's, at `1.22.0-wasm.4`; the Scala Native compiler plugin
     # and standard library are the Proscala release's, built for Scala Native at this version
+    # Proscala specializes a tuple of primitives (`Tuple2$mcII$sp`) whatever the platform, and
+    # its Scala.js library has no such class, so a reachable `(Int, Int)` would not link
     edge sjsir
       component scala-js 1.22
+      set skip specializeTuples
     edge nir
       component scala-native 0.5.13
 
@@ -478,6 +481,17 @@ project anthology
     include digression/core
     include parasite/core
 
+  module driver
+    apply tools/bare
+
+    # JVM only: drives the compiler. It is written against the compiler and the JDK alone, as
+    # `abscission/engine` is, so that `Scalac` can define its classes in whichever classloader
+    # holds the compiler it is to drive
+    source lib/anthology/src/driver/*.scala
+    require scala-lang.org/scala3-compiler 3.11
+    tool scalac
+      unset bare-equality
+
   module scala
     apply tools/library/prelude/checked
 
@@ -486,7 +500,9 @@ project anthology
     include beneficence/core
     include proscenium/core
     include core
+    include driver
     include aperture/core
+    include austronesian/core
     require scala-lang.org/scala3-compiler 3.11
 
   module java
@@ -810,6 +826,11 @@ project aviation
 
   module core
     source lib/aviation/src/core/*.scala
+    source lib/aviation/src/core-jvm/*.scala
+
+    # The Time Zone Database, which the JVM and Scala Native read; Scala.js asks `Intl`
+    source lib/aviation/res/core/**
+      form resource
     include beneficence/core
     include proscenium/core
     include abacist/core
@@ -817,6 +838,8 @@ project aviation
     include cosmopolite/core
     include contextual/core
     universe sjsir
+      omit lib/aviation/src/core-jvm/*.scala
+      source lib/aviation/src/core-portable/*.scala
     universe nir
 
   module wasi
@@ -835,6 +858,8 @@ project aviation
   module test
     apply tools/test
     source lib/aviation/src/test/*.scala
+    source lib/aviation/res/test/**
+      form resource
     include larceny/plugin
     include probably/cli
     include probably/events
@@ -5229,6 +5254,7 @@ project stratiform
 
   module core
     source lib/stratiform/src/core/*.scala
+    source lib/stratiform/src/core-jvm/*.scala
     include beneficence/core
     include proscenium/core
     include zephyrine/core
@@ -5252,6 +5278,8 @@ project stratiform
     include polyvinyl/core
     include hellenism/core
     universe sjsir
+      omit lib/stratiform/src/core-jvm/*.scala
+      source lib/stratiform/src/core-portable/*.scala
     universe nir
 
   module optics
@@ -6227,6 +6255,7 @@ project xenophile
   module js
     apply tools/library/prelude
     source lib/xenophile/src/js/*.scala
+    source lib/xenophile/src/jsfallback/*.scala
     include beneficence/core
     include proscenium/core
     include core
@@ -6236,6 +6265,8 @@ project xenophile
     include distillate/core
     include prepositional/core
     universe sjsir
+      omit lib/xenophile/src/jsfallback/*.scala
+      source lib/xenophile/src/jsruntime/*.scala
     universe nir
 
   module test
@@ -6884,6 +6915,7 @@ project soundness
     include anthology/linker
     include anthology/link
     include anthology/nir
+    include anthology/driver
     include anthology/scala
     include exegesis/core
     include espionage/core
@@ -6921,6 +6953,7 @@ project soundness
       exclude anthology/linker
       exclude anthology/link
       exclude anthology/nir
+      exclude anthology/driver
       exclude anthology/scala
       exclude exegesis/core
       exclude espionage/core
@@ -6949,6 +6982,7 @@ project soundness
       exclude anthology/linker
       exclude anthology/link
       exclude anthology/nir
+      exclude anthology/driver
       exclude anthology/scala
       exclude exegesis/core
       exclude espionage/core
@@ -7426,6 +7460,8 @@ project jslink
     include enigmatic/core
     include xenophile/typescript
     include xenophile/js
+    include praxinoscope/core
+    include stratiform/core
     artifact app js-app
       set main-class jslink.Main
 
