@@ -33,7 +33,7 @@
 package contextual
 
 object Insertion:
-  given embeddable: [value: Embeddable] => Substitution[value.Operand, value, "x"] =
+  given insertable: [value: Insertable] => Substitution[value.Operand, value, "x"] =
     value.embed(_)
 
 trait Insertion[input, -value]:

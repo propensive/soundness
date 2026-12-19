@@ -163,7 +163,7 @@ object Tests extends Suite("websocket", m"Perihelion tests"):
 
           zephyrine.Stream(stream)
 
-      Reader(spring, Channel()).messages.to[List]
+      Reader(spring, Websocket.Channel()).messages.to[List]
 
     def texts(messages: List[perihelion.Websocket.Message]): List[Text] = messages.map:
       case perihelion.Websocket.Message.Text(text) => text

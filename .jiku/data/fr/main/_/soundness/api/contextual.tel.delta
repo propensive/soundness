@@ -1,0 +1,17 @@
+jiku 2 language
+
+!   refer contextual.Embeddable
+!   entry .embeddable   a `Substitution` for any `Embeddable` type, labeled `"x"`, in implicit scope
+!       For a `value` which is `Embeddable`, this gives `Substitution[value.Operand, value, "x"]`,
+!       embedding through `Embeddable#embed`, so an interpolator which asks for substitutions finds
+!       one for every embeddable type without an instance of its own.
+@ 0 5 0 07277792546e4fc71d467017753c859e
++   refer contextual.Embeddable
++   entry .embeddable
++     info
++         une `Substitution` pour tout type `Embeddable`, étiquetée `"x"`, dans la portée implicite
++     detail
++         Pour une `value` qui est `Embeddable`, ceci donne
++         `Substitution[value.Operand, value, "x"]`, qui incorpore par `Embeddable#embed`, de sorte
++         qu'un interpolateur qui demande des substitutions en trouve une pour chaque type
++         incorporable sans instance propre.

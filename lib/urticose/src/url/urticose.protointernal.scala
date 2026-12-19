@@ -125,7 +125,7 @@ object protointernal:
               halt
                 ( m"""
                     ${article.tt} ${shown.tt} cannot be substituted into a URL: its type needs an
-                    instance of `Encodable in Text`, or of `Embeddable by Url.Fragment`
+                    instance of `Encodable in Text`, or of `Insertable by Url.Fragment`
                   """,
                   insertion.position )
 
@@ -140,15 +140,15 @@ object protointernal:
               "1"
 
           // A number is a port. Anywhere else in a URL it may stand only if its type is declared
-          // to be embeddable in one, by an `Embeddable` instance which says what it becomes
+          // to be insertable in one, by an `Insertable` instance which says what it becomes
           // there. The type is widened first: the value's own is the singleton type of what
           // was written.
           val textual: Optional[Term of Url.Fragment] =
             if label != "80" then Unset else
               Type[tpe].widen.absolve match
                 case '[wide] =>
-                  Term.summon[wide is Embeddable by Url.Fragment].let: embeddable =>
-                    '{$embeddable.embed(${value.term.narrow[wide]})}: Term of Url.Fragment
+                  Term.summon[wide is Insertable by Url.Fragment].let: insertable =>
+                    '{$insertable.embed(${value.term.narrow[wide]})}: Term of Url.Fragment
 
           ('{$typeclass.embed($value)}, label, textual)
 
@@ -239,7 +239,7 @@ object protointernal:
           halt
             ( m"""
                 a number can be substituted into a URL only as its port, after a colon; elsewhere
-                it can be shown as text, or its type needs an `Embeddable by Url.Fragment`
+                it can be shown as text, or its type needs an `Insertable by Url.Fragment`
                 instance
               """,
               insertionTerms(index).position )

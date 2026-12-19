@@ -283,11 +283,11 @@ entry .Insertion   a typeclass: how a substituted value of one type enters an in
       `value` is contravariant, so an instance for a supertype serves its subtypes. A
       `Substitution` is an insertion which also tells the parser what the hole stands for.
   refer contextual.Substitution
-  refer contextual.Embeddable
-  entry .embeddable   a `Substitution` for any `Embeddable` type, labeled `"x"`, in implicit scope
-      For a `value` which is `Embeddable`, this gives `Substitution[value.Operand, value, "x"]`,
-      embedding through `Embeddable#embed`, so an interpolator which asks for substitutions finds
-      one for every embeddable type without an instance of its own.
+  refer contextual.Insertable
+  entry .insertable   a `Substitution` for any `Insertable` type, labeled `"x"`, in implicit scope
+      For a `value` which is `Insertable`, this gives `Substitution[value.Operand, value, "x"]`,
+      embedding through `Insertable#embed`, so an interpolator which asks for substitutions finds
+      one for every insertable type without an instance of its own.
   entry #embed   converts a substituted value into the interpolator's input type
 
 entry .Substitution   an `Insertion` which also gives the parser a label standing in for the hole
@@ -310,11 +310,11 @@ entry .Substitution   an `Insertion` which also gives the parser a label standin
     given Substitution[SqlInput, Text, "\"\""] = SqlInput.StrInput(_)
     ```
 
-entry .Embeddable   a typeclass embedding a value as the `Operand` of an interpolator whose target is `Form`
+entry .Insertable   a typeclass embedding a value as the `Operand` of an interpolator whose target is `Form`
   detail
-      `T is Embeddable by Operand in Form` says that a `T` may be substituted into an
+      `T is Insertable by Operand in Form` says that a `T` may be substituted into an
       interpolator targeting `Form`, entering as an `Operand`. It is the typeclass-style form of
-      `Insertion`: one instance in the substituted type's companion, and `Insertion.embeddable`
+      `Insertion`: one instance in the substituted type's companion, and `Insertion.insertable`
       derives the corresponding `Substitution` from it.
 
       ```scala
@@ -324,14 +324,14 @@ entry .Embeddable   a typeclass embedding a value as the `Operand` of an interpo
       case class Tag(name: Text)
 
       object Tag:
-        given embeddable: Tag is Embeddable by Text in Slug = _.name
+        given insertable: Tag is Insertable by Text in Slug = _.name
 
-      Tag.embeddable.embed(Tag(t"widget"))   // t"widget"
+      Tag.insertable.embed(Tag(t"widget"))   // t"widget"
       summon[Substitution[Text, Tag, "x"]].embed(Tag(t"widget"))   // t"widget"
       ```
   refer contextual.Insertion
   entry #embed   converts a value into the interpolator's operand type
   entry #contramap   an embedding for another type, through a function into this one
-      `embeddable.contramap[Int](count => Tag(count.show))` is an `Int is Embeddable by Text in
+      `insertable.contramap[Int](count => Tag(count.show))` is an `Int is Insertable by Text in
       Slug`, which embeds an `Int` by first making a `Tag` of it. The result captures both this
       instance and the function.

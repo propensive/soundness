@@ -82,7 +82,7 @@ object Parts:
 case class Tag(name: Text)
 
 object Tag:
-  given embeddable: Tag is Embeddable by Text in Slug = _.name
+  given insertable: Tag is Insertable by Text in Slug = _.name
 
 extension (inline context: StringContext)
   transparent inline def slug: Interpolation = interpolation[Slug](context)
@@ -148,17 +148,17 @@ object Tests extends Suite("interpolation", m"Contextual Tests"):
           case _      => t"unmatched"
       . assert(_ == t"matched")
 
-    suite(m"Embeddable tests"):
+    suite(m"Insertable tests"):
       test(m"Embed a value into its operand type"):
-        Tag.embeddable.embed(Tag(t"widget"))
+        Tag.insertable.embed(Tag(t"widget"))
       . assert(_ == t"widget")
 
       test(m"Contramap an embedding onto another type"):
-        val embeddable = Tag.embeddable.contramap[Int](count => Tag(count.show))
-        embeddable.embed(42)
+        val insertable = Tag.insertable.contramap[Int](count => Tag(count.show))
+        insertable.embed(42)
       . assert(_ == t"42")
 
-      test(m"An Embeddable value provides a Substitution"):
+      test(m"An Insertable value provides a Substitution"):
         summon[Substitution[Text, Tag, "x"]].embed(Tag(t"widget"))
       . assert(_ == t"widget")
 

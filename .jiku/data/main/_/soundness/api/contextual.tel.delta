@@ -1,0 +1,26 @@
+jiku 2 release
+
+@ 0 5 0 0fa9a850fc4731cf0e987400a19a846a
++   refer contextual.Insertable
++   entry .insertable   a `Substitution` for any `Insertable` type, labeled `"x"`, in implicit scope
++       For a `value` which is `Insertable`, this gives `Substitution[value.Operand, value, "x"]`,
++       embedding through `Insertable#embed`, so an interpolator which asks for substitutions finds
++       one for every insertable type without an instance of its own.
+
+@ 0 1 0 0ef53b6f4bc4eaeb077dbe101427585a
++ entry .Insertable   a typeclass embedding a value as the `Operand` of an interpolator whose target is `Form`
+
+@ 0 1 0 1c351c3cca1e9a330e5149cf20135d42
++       `T is Insertable by Operand in Form` says that a `T` may be substituted into an
+
+@ 0 1 0 1c292daacd09e7ab16152c4d1aefbcd2
++       `Insertion`: one instance in the substituted type's companion, and `Insertion.insertable`
+
+@ 0 1 0 0999f7ae768f63c51346c7e906883f4f
++         given insertable: Tag is Insertable by Text in Slug = _.name
+
+@ 0 1 0 0974b593a86d57550489505036832057
++       Tag.insertable.embed(Tag(t"widget"))   // t"widget"
+
+@ 0 1 0 0dd085a1b9dcdf810a1bd3b078a46669
++       `insertable.contramap[Int](count => Tag(count.show))` is an `Int is Insertable by Text in
