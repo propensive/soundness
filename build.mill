@@ -577,6 +577,7 @@ trait PlatformCross extends BaseScalaModule:
   def scalaNative: Boolean = scalaJs
   def jsModuleDeps: Seq[ScalaJSModule & PublishModule]
   def nativeModuleDeps: Seq[ScalaModule & PublishModule]
+  def requirements: T[Seq[PathRef]]
   // The sources of the cross-modules: the JVM module's sources by default, overridable for
   // components with platform-specific implementations (e.g. `pneumatic.flate`).
   def jsSources: T[Seq[PathRef]] = sources
@@ -595,6 +596,7 @@ trait PlatformCross extends BaseScalaModule:
     def generatedSources = jvm.generatedSources
     def resources = jvm.resources
     def compileResources = jvm.compileResources
+    override def compileClasspath = Task(super.compileClasspath() ++ jvm.requirements())
     def mvnDeps = jvm.mvnDeps
     def compileMvnDeps = jvm.compileMvnDeps
     override def moduleDeps = jvm.jsModuleDeps
@@ -615,6 +617,7 @@ trait PlatformCross extends BaseScalaModule:
     def generatedSources = jvm.generatedSources
     def resources = jvm.resources
     def compileResources = jvm.compileResources
+    override def compileClasspath = Task(super.compileClasspath() ++ jvm.requirements())
     def mvnDeps = jvm.mvnDeps
     // The Native stdlib/`javalib` are compiled against directly (they carry the `.nir` the linker
     // consumes); the fork's JVM stdlib remains present for the compiler itself via `Fork`.
@@ -636,6 +639,8 @@ extends BaseScalaModule, SonatypeCentralPublishModule, PlatformCross:
   def moduleId: String = moduleDir.last
   def resources = Task.Sources(moduleDir / ".." / ".." / "res" / moduleId)
   def compileResources = Task.Sources(moduleDir / ".." / ".." / "res" / moduleId)
+  def requirements = Task.Sources(moduleDir / ".." / ".." / "req" / moduleId)
+  override def compileClasspath = Task(super.compileClasspath() ++ requirements())
   def sources = Task.Sources(moduleDir)
   override def moduleDeps = dependencies
   def jsModuleDeps = jsDeps(moduleDeps)
@@ -650,11 +655,20 @@ extends BaseScalaModule, SonatypeCentralPublishModule, PlatformCross:
 
   override def patternOptions: T[Seq[String]] = Task(Nil)
 
+// A module's resources are of two kinds, which lie in two directories beside its sources. Those
+// in `res/<module>` are its inclusions: they are on the classpath it is compiled with, and that
+// it runs with, and they are in its JAR. Those in `req/<module>` are its requirements: they are
+// on the classpath it is compiled with and nowhere else, for a macro to read as the module is
+// compiled (`Json.embed`, `Dsv.embed`), so that what is compiled has their content and not
+// the files. They are added to `compileClasspath` and are not `compileResources`, which mill
+// puts in a module's JAR and on the classpath it runs with.
 trait Component(dependencies: PublishModule*)
 extends BaseScalaModule, SonatypeCentralPublishModule, PlatformCross:
   def moduleId: String = moduleDir.last
   def resources = Task.Sources(moduleDir / ".." / ".." / "res" / moduleId)
   def compileResources = Task.Sources(moduleDir / ".." / ".." / "res" / moduleId)
+  def requirements = Task.Sources(moduleDir / ".." / ".." / "req" / moduleId)
+  override def compileClasspath = Task(super.compileClasspath() ++ requirements())
   def sources = Task.Sources(moduleDir)
   override def moduleDeps = beneficence.core +: proscenium.core +: dependencies
   def jsModuleDeps = jsDeps(moduleDeps)
@@ -758,6 +772,8 @@ trait Internal(dependencies: JavaModule*) extends BaseScalaModule:
   def moduleId: String = moduleDir.last
   def resources = Task.Sources(moduleDir / ".." / ".." / "res" / moduleId)
   def compileResources = Task.Sources(moduleDir / ".." / ".." / "res" / moduleId)
+  def requirements = Task.Sources(moduleDir / ".." / ".." / "req" / moduleId)
+  override def compileClasspath = Task(super.compileClasspath() ++ requirements())
   def sources = Task.Sources(moduleDir)
   override def moduleDeps: Seq[JavaModule] = beneficence.core +: proscenium.core +: dependencies
 
@@ -771,6 +787,8 @@ trait Tests(dependencies: JavaModule*) extends BaseScalaModule:
   def moduleId: String = moduleDir.last
   def resources = Task.Sources(moduleDir / ".." / ".." / "res" / moduleId)
   def compileResources = Task.Sources(moduleDir / ".." / ".." / "res" / moduleId)
+  def requirements = Task.Sources(moduleDir / ".." / ".." / "req" / moduleId)
+  override def compileClasspath = Task(super.compileClasspath() ++ requirements())
   // `larceny.plugin` supplies the `demilitarize`/`Subcompiler` symbols that test sources import
   // (`import larceny.*`); it is also applied as an `-Xplugin` below. This used to reach the test
   // classpath transitively via `chiaroscuro`, but chiaroscuro no longer depends on it (so it can
@@ -796,6 +814,8 @@ trait Benchmarks(dependencies: PublishModule*) extends BaseScalaModule:
   def moduleId: String = moduleDir.last
   def resources = Task.Sources(moduleDir / ".." / ".." / "res" / moduleId)
   def compileResources = Task.Sources(moduleDir / ".." / ".." / "res" / moduleId)
+  def requirements = Task.Sources(moduleDir / ".." / ".." / "req" / moduleId)
+  override def compileClasspath = Task(super.compileClasspath() ++ requirements())
   // `probably.events` rides along for the same reason it does in `Tests`: a host process (fume)
   // streams a benchmark run's `TestEvent`s out of the suite's classloader world via
   // `probably.Streamer`, which therefore has to be ON the benchmark assembly's classpath.

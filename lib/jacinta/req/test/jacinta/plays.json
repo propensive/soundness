@@ -1,0 +1,25 @@
+{
+  "Hamlet": {
+    "genre": "tragedy",
+    "acts": 5,
+    "roles": [
+      {"name": "Hamlet", "lines": 1495, "royal": true},
+      {"name": "Ophelia", "lines": 173, "royal": false}
+    ],
+    "performed": 1601.5,
+    "source": "Saxo Grammaticus"
+  },
+  "Twelfth Night": {
+    "genre": "comedy",
+    "acts": 5,
+    "roles": [
+      {"name": "Viola", "lines": 335, "royal": false}
+    ],
+    "performed": 1602.0
+  },
+  "The Tempest": {
+    "genre": "romance",
+    "acts": 5,
+    "performed": 1611.0
+  }
+}
