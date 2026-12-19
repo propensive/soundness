@@ -32,8 +32,6 @@
                                                                                                   */
 package aviation
 
-import java.time as jt
-
 import scala.collection.immutable.Seq
 import scala.quoted.Quotes
 
@@ -172,11 +170,37 @@ object internal:
       case List(part) => part
       case _          => halt(m"a timezone literal cannot have substitutions")
 
-    try jt.ZoneId.of(name).nn
-    catch case _: jt.zone.ZoneRulesException =>
-      halt(m"${name.tt} is not a valid timezone identifier")
+    // A fixed offset needs nothing more than its name. A zone is looked for in the release of
+    // the database this compiler has, and the lines which define it go into the program, so
+    // that it needs no database where it runs.
+    if Timezone.offset(name).present then '{Timezone.unsafeFrom(${Term(name)}.tt)(using Unsafe)}
+    else
+      val source: Text = release.excerpt(name.tt).or:
+        halt(m"${name.tt} is not a valid timezone identifier")
 
-    '{Timezone.unsafeFrom(${Term(name)}.tt)(using Unsafe)}
+      '{Timezone.unsafeEmbedded(${Term(name)}.tt, ${Term(source.s)}.tt)(using Unsafe)}
+
+  // The release of the Time Zone Database this compiler has, among the resources of aviation:
+  // what a `tz"…"` literal is checked against, and takes its zone's lines from. It is read
+  // here, by the compiler's own class loader, and not through `Tzdb.Database.bundled`: a macro
+  // of a Scala.js program runs aviation as it was compiled for Scala.js, where `bundled` has
+  // nothing, though the compiler it runs in has the files all the same.
+  private def resource(name: Text): Optional[Text] =
+    Optional(runtimeClass(this).getResourceAsStream("/aviation/tzdb/"+name.s)).let: stream =>
+      try scala.io.Source.fromInputStream(stream)(using scala.io.Codec.UTF8).mkString.tt
+      finally stream.close()
+
+  private lazy val release: Tzdb.Database = Tzdb.Database.load(resource(_))
+
+  def tzdbEmbedded: Macro[Tzdb.Database] =
+    val version: Text = release.version.or:
+      halt(m"the Time Zone Database is not among this compiler's resources")
+
+    val pieces: List[Term of Text] =
+      Tzdb.Database.condensed(resource(_), 40000).map[Term of Text]: piece =>
+        '{${Term(piece.s)}.tt}
+
+    '{Tzdb.Database.unsafeRead(${Term(version.s)}.tt, ${Term.list[Text](pieces)})(using Unsafe)}
 
   // A timestamp literal classified by its precision. The `ts"…"` macro maps each case to a
   // distinct result type: a bare year to `Year`, a year-month to `Monthstamp`, a date to
@@ -239,10 +263,8 @@ object internal:
         val minutes = if rest.length > 2 then rest.substring(2) else "00"
         s"$sign$hours:$minutes"
 
-    try
-      jt.ZoneId.of(normalized).nn
-      Right(normalized)
-    catch case _: Exception => Left(m"$zone is not a valid timezone offset")
+    if Timezone.offset(normalized).present then Right(normalized)
+    else Left(m"$zone is not a valid timezone offset")
 
   private def isoTime
     ( jdn:    Int,

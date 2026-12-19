@@ -32,8 +32,6 @@
                                                                                                   */
 package aviation
 
-import java.time as jt
-
 import anticipation.*
 import denominative.*
 import fulminate.*
@@ -70,8 +68,14 @@ object Moment:
       case Leap.None     => moment.time.second: Int
       case Leap.Inserted => 60
 
-    val rules = jt.ZoneId.of(moment.timezone.name.s).nn.getRules.nn
-    val offset = rules.getOffset(jt.Instant.ofEpochMilli(moment.instant.long)).nn.getId.nn
+    // The offset as ISO 8601 writes it: `Z` for none, and seconds only where there are any.
+    val ahead: Int = moment.timezone.zone.at(Math.floorDiv(moment.instant.long, 1000L)).offset
+    val size: Int = Math.abs(ahead)
+    val seconds: Text = if size%60 == 0 then t"" else t":${pad(size%60, 2)}"
+
+    val offset: Text =
+      if ahead == 0 then t"Z"
+      else t"${if ahead < 0 then t"-" else t"+"}${pad(size/3600, 2)}:${pad(size/60%60, 2)}$seconds"
 
     val year = pad(moment.date.year(), 4)
     val month = pad(moment.date.month.numerical, 2)
@@ -79,7 +83,7 @@ object Moment:
     val hour = pad(moment.time.hour, 2)
     val minute = pad(moment.time.minute, 2)
 
-    t"$year-$month-${day}T$hour:$minute:${pad(second, 2)}${offset.tt}"
+    t"$year-$month-${day}T$hour:$minute:${pad(second, 2)}$offset"
 
   // TimeError → Moment.Error
   object Error:
@@ -122,37 +126,25 @@ case class Moment
     occurrence: Occurrence = Occurrence.First,
     leap:       Leap       = Leap.None ) derives Discernible:
 
-  // A `Moment` grounds to the Unix/POSIX timeline (`java.time` works in epoch milliseconds).
+  // A `Moment` grounds to the Unix/POSIX timeline, in milliseconds. The date is taken by its
+  // Julian day, which is the same day whatever calendar it was written in.
   def instant(using calendar: RomanCalendar, gap: GapPolicy): Instant over Unix =
-    val ldt =
-      jt.LocalDateTime.of
-        ( date.year(),
-          date.month.numerical,
-          date.day(),
-          time.hour,
-          time.minute,
-          time.second,
-          time.nanos ).nn
+    // The time on the clock, in seconds since the start of 1970, as though the clock showed UT.
+    val local: Long =
+      (date.jdn - 2440588L)*86400L + time.hour*3600L + time.minute*60L + time.second
 
-    val rules = jt.ZoneId.of(timezone.name.s).nn.getRules.nn
+    def at(offset: Int): Instant over Unix =
+      Instant.of[Unix]((local - offset)*1000L + time.nanos/1000000L)
 
-    def at(offset: jt.ZoneOffset): Instant over Unix =
-      Instant.of[Unix](ldt.toInstant(offset).nn.toEpochMilli)
+    // A gap (the wall-clock time was skipped) is resolved by the contextual policy; an
+    // overlap (the wall-clock time occurs twice) is resolved by the stored `occurrence`.
+    val base = timezone.zone.resolve(local) match
+      case Tzdb.Resolution.Unique(offset)     => at(offset)
+      case Tzdb.Resolution.Gap(before, after) => gap.resolve(at(before), at(after))
 
-    val base =
-      rules.getTransition(ldt) match
-        case null       => at(rules.getOffset(ldt).nn)
-
-        case transition =>
-          val before = transition.getOffsetBefore.nn
-          val after = transition.getOffsetAfter.nn
-
-          // A gap (the wall-clock time was skipped) is resolved by the contextual policy; an
-          // overlap (the wall-clock time occurs twice) is resolved by the stored `occurrence`.
-          if transition.isGap then gap.resolve(at(before), at(after))
-          else occurrence match
-            case Occurrence.First  => at(before)
-            case Occurrence.Second => at(after)
+      case Tzdb.Resolution.Overlap(before, after) => occurrence match
+        case Occurrence.First  => at(before)
+        case Occurrence.Second => at(after)
 
     // An inserted leap second is stored as `:59`; on the (leap-free) Unix line it shares the next
     // second's instant, so grounding it advances by one second.

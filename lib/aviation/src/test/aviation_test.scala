@@ -2615,6 +2615,12 @@ object Tests extends Suite("time", m"Aviation Tests"):
         Timezone.system().name
       . assert(_ == java.time.ZoneId.systemDefault.nn.getId.nn.tt)
 
+      test(m"The system timezone has the offset the platform has now"):
+        val now = java.time.Instant.now().nn
+        val theirs = java.time.ZoneId.systemDefault.nn.getRules.nn.getOffset(now).nn.getTotalSeconds
+        Timezone.system().zone.at(now.getEpochSecond).offset == theirs
+      . assert(_ == true)
+
       test(m"The system timezone is one an instant can be read in"):
         Instant.of[Unix](1_721_044_800_250L).in(Timezone.system()).instant.long
       . assert(_ == 1_721_044_800_250L)
@@ -3069,76 +3075,359 @@ object Tests extends Suite("time", m"Aviation Tests"):
         jdnOf(date) == date.jdn
       . assert(_ == true)
 
-    suite(m"TZDB parser"):
-      given Tzdb.Event is Loggable = new Loggable:
-        type Self = Tzdb.Event
-        def log(level: Log.Level, timestamp: Long, event: => Tzdb.Event): Unit = ()
+    suite(m"Time Zone Database"):
+      def resource(path: String): Text =
+        val stream = runtimeClass(Tests).getResourceAsStream(path).nn
+        try scala.io.Source.fromInputStream(stream)(using scala.io.Codec.UTF8).mkString.tt
+        finally stream.close()
 
-      test(m"parseFile on a non-existent file raises NoTzdbFile"):
-        capture(Tzdb.parseFile(t"this-does-not-exist"))
-      . matches:
-          case _: Tzdb.Error =>
+      val database: Tzdb.Database = Tzdb.Database.bundled
 
-      test(m"parses a single Rule line"):
-        val lines = Chain(t"Rule\tUS\t2007\tmax\t-\tMar\tSun>=8\t2:00\t1:00\tD")
-        Tzdb.parse(t"inline", lines).head
-      . matches:
-          case _: Tzdb.Entry.Rule =>
+      // The window `etc/update-tzdb.py` reads the reference's transitions in: 1800 to 2100.
+      val low: Long = -5364662400L
+      val high: Long = 4102444800L
 
-      test(m"parses a Zone line with a negative standard offset"):
-        val lines = Chain(t"Zone\tAmerica/Nowhere\t-5:00\t-\tEST")
-        Tzdb.parse(t"inline", lines).head
-      . matches:
-          case Tzdb.Entry.Zone(_, _, info) if info.head.let(_.stdoff) == Tzdb.Duration(-5, 0, 0) =>
+      // A zone's transitions as the reference writes them: what held before the first, and
+      // then each instant at which something changed, with what holds from then on.
+      def canonical(zone: Tzdb.Zone): List[Text] =
+        val (initial, transitions) = zone.transitions(low, high)
 
-      test(m"a negative offset under one hour keeps its sign"):
-        val lines = Chain(t"Zone\tAmerica/Nowhere\t-0:30\t-\tXST")
-        Tzdb.parse(t"inline", lines).head
-      . matches:
-          case Tzdb.Entry.Zone(_, _, info) if info.head.let(_.stdoff) == Tzdb.Duration(0, -30, 0) =>
+        def line(state: Tzdb.State): Text =
+          t"${state.offset.show} ${if state.daylight then t"1" else t"0"} ${state.abbreviation}"
 
-      test(m"a negative offset with seconds negates every component"):
-        val lines = Chain(t"Zone\tAmerica/Nowhere\t-4:56:02\t-\tLMT")
-        Tzdb.parse(t"inline", lines).head
-      . matches:
-          case Tzdb.Entry.Zone(_, _, info) if info.head.let(_.stdoff) == Tzdb.Duration(-4, -56, -2) =>
+        def recur(todo: List[Tzdb.Transition], last: Tzdb.State, done: List[Text]): List[Text] =
+          todo match
+            case next :: rest =>
+              if next.state == last then recur(rest, last, done)
+              else recur(rest, next.state, t"${next.instant.show} ${line(next.state)}" :: done)
 
-      test(m"a Rule may save a negative duration"):
-        val lines = Chain(t"Rule\tEire\t1971\tmax\t-\tOct\tlastSun\t2:00u\t-1:00\t-")
-        Tzdb.parse(t"inline", lines).head
-      . matches:
-          case rule: Tzdb.Entry.Rule if rule.save == Tzdb.Duration(-1, 0, 0) =>
+            case _ =>
+              done.reverse
 
-      test(m"parses a single Link line"):
-        val lines = Chain(t"Link\tEurope/London\tEurope/Belfast")
-        Tzdb.parse(t"inline", lines).head
-      . matches:
-          case _: Tzdb.Entry.Link =>
+        t"- ${line(initial)}" :: recur(transitions, initial, Nil)
 
-      test(m"parses a leap line with normal-time"):
-        val lines = Chain(t"Leap\t1972\tJun\t30\t23:59:59\t+\tS")
-        Tzdb.parse(t"inline", lines).head
-      . matches:
-          case _: Tzdb.Entry.Leap =>
+      def digest(lines: List[Text]): Text =
+        val hash = java.security.MessageDigest.getInstance("SHA-256").nn
+        lines.each: line =>
+          hash.update((line.s+"\n").getBytes("UTF-8").nn)
 
-      test(m"leap line with 60-second time raises Tzdb.Error"):
-        val lines = Chain(t"Leap\t1972\tJun\t30\t23:59:60\t+\tS")
-        capture(Tzdb.parse(t"inline", lines))
-      . matches:
-          case _: Tzdb.Error =>
+        val bytes = hash.digest().nn
+        val hex = new java.lang.StringBuilder()
 
+        def recur(index: Int): Unit = if index < bytes.length then
+          hex.append(java.lang.String.format("%02x", java.lang.Byte.valueOf(bytes(index))))
+          recur(index + 1)
 
-      test(m"unparseable Rule raises UnexpectedRule"):
-        val lines = Chain(t"Rule\tonly")
-        capture(Tzdb.parse(t"inline", lines))
-      . matches:
-          case _: Tzdb.Error =>
+        recur(0)
+        scala.Universal.toString(hex).tt
 
-      test(m"unparseable Link raises UnexpectedLink"):
-        val lines = Chain(t"Link\tonly")
-        capture(Tzdb.parse(t"inline", lines))
-      . matches:
-          case _: Tzdb.Error =>
+      // Each zone of `tzdb.transitions`, with how many transitions the reference has for it,
+      // and their digest.
+      val reference: List[(Text, Int, Text)] =
+        resource("/aviation/tzdb.transitions").cut(t"\n").filter: line =>
+          !line.starts(t"#") && line.length > 0
+        . map: line =>
+            line.cut(t"\t").absolve match
+              case name :: count :: hash :: _ => (name, count.as[Int], hash)
+
+      test(m"The release which is bundled is the one the reference was made from"):
+        database.version
+      . assert(_ == t"2026f")
+
+      test(m"Every zone of the release is read"):
+        reference.filter { (name, _, _) => database.zones.at(name).absent }.map(_(0))
+      . assert(_ == Nil)
+
+      test(m"No zone is read which the release does not have"):
+        database.zones.size == reference.size
+      . assert(_ == true)
+
+      test(m"Every zone has the transitions the database's own compiler gives it"):
+        reference.filter: (name, count, hash) =>
+          database.zones.at(name).lay(true): zone =>
+            val lines = canonical(zone)
+            lines.size - 1 != count || digest(lines) != hash
+
+        . map(_(0))
+      . assert(_ == Nil)
+
+      // The zones `tzdb.samples` has in full, so that a zone which goes wrong is seen line by
+      // line, and not only as a digest which does not match.
+      val samples: List[(Text, List[Text])] =
+        // What is before the first zone is the file's heading.
+        resource("/aviation/tzdb.samples").cut(t"\nZone ").absolve match
+          case _ :: blocks => blocks.map: block =>
+            block.cut(t"\n").filter(_.length > 0).absolve match
+              case name :: lines => (name, lines)
+
+      test(m"The zones kept in full are those the reference names"):
+        samples.map(_(0)).has(t"Europe/London") && samples.size == 12
+      . assert(_ == true)
+
+      test(m"Each zone kept in full has every line the reference has"):
+        samples.bind: (name, wanted) =>
+          val lines = database.zones.at(name).lay(Nil)(canonical(_))
+
+          def recur(ours: List[Text], theirs: List[Text], index: Int): List[Text] =
+            (ours, theirs) match
+              case (a :: as, b :: bs) =>
+                if a == b then recur(as, bs, index + 1)
+                else List(t"$name at ${index.show}: ours [$a] theirs [$b]")
+
+              case (a :: _, Nil) => List(t"$name at ${index.show}: ours [$a] theirs []")
+              case (Nil, b :: _) => List(t"$name at ${index.show}: ours [] theirs [$b]")
+              case _             => Nil
+
+          recur(lines, wanted, 0)
+      . assert(_ == Nil)
+
+      test(m"The lines which define a zone read back as that zone"):
+        reference.filter: (name, count, hash) =>
+          val zone = database.excerpt(name).let: source =>
+            safely(Tzdb.Database.zone(name, source))
+
+          zone.lay(true)(digest.compose(canonical)(_) != hash)
+
+        . map(_(0))
+      . assert(_ == Nil)
+
+      // A `tz"…"` literal carries those lines as one constant, which a class file holds in no
+      // more than 65535 bytes.
+      test(m"The lines which define a zone fit in a constant"):
+        reference.filter: (name, _, _) =>
+          database.excerpt(name).lay(true)(_.s.getBytes("UTF-8").nn.length > 60000)
+
+        . map(_(0))
+      . assert(_ == Nil)
+
+      test(m"A name which is a link stands for the zone it links to"):
+        (database.canonical(t"Europe/Belfast"), database.canonical(t"Asia/Calcutta"))
+      . assert(_ == (t"Europe/London", t"Asia/Kolkata"))
+
+      test(m"A zone found by a link has the link's name"):
+        database.zone(t"Europe/Belfast").let(_.name)
+      . assert(_ == t"Europe/Belfast")
+
+      test(m"A name the database does not have is no zone"):
+        database.zone(t"Illyria/Orsino").absent
+      . assert(_ == true)
+
+      // A zone of the release; one which is not there has no eras, and fails what asks of it.
+      def zone(name: Text): Tzdb.Zone = database.zone(name).or(Tzdb.Zone(name, Nil))
+
+      val london: Tzdb.Zone = zone(t"Europe/London")
+      val lordHowe: Tzdb.Zone = zone(t"Australia/Lord_Howe")
+
+      test(m"What holds at an instant has its offset, saving and name"):
+        // Noon UT on 15 July 2024, and on 15 January 2024
+        (london.at(1721044800L), london.at(1705320000L))
+      . assert(_ == (Tzdb.State(3600, true, t"BST"), Tzdb.State(0, false, t"GMT")))
+
+      test(m"Before a zone's first rule it keeps local mean time"):
+        london.at(-5000000000L)
+      . assert(_ == Tzdb.State(-75, false, t"LMT"))
+
+      test(m"A zone is answered beyond the year its table is first made for"):
+        // Noon UT on 15 July 2300, and on 15 January 2300
+        (london.at(10430942400L).offset, london.at(10415217600L).offset)
+      . assert(_ == (3600, 0))
+
+      // The clocks of London went from 01:00 to 02:00 on 31 March 2024, and from 02:00 back to
+      // 01:00 on 27 October. Times on the clock are counted as though the clock showed UT.
+      test(m"A time on the clock which happened once has one offset"):
+        london.resolve(1711848600L - 86400L)
+      . assert(_ == Tzdb.Resolution.Unique(0))
+
+      test(m"A time on the clock which was skipped is a gap"):
+        london.resolve(1711848600L)
+      . assert(_ == Tzdb.Resolution.Gap(0, 3600))
+
+      test(m"The first second after a gap is not in it"):
+        (london.resolve(1711850399L), london.resolve(1711850400L))
+      . assert(_ == (Tzdb.Resolution.Gap(0, 3600), Tzdb.Resolution.Unique(3600)))
+
+      test(m"A time on the clock which happened twice is an overlap"):
+        london.resolve(1729992600L)
+      . assert(_ == Tzdb.Resolution.Overlap(3600, 0))
+
+      test(m"The first second after an overlap is not in it"):
+        (london.resolve(1729994399L), london.resolve(1729994400L))
+      . assert(_ == (Tzdb.Resolution.Overlap(3600, 0), Tzdb.Resolution.Unique(0)))
+
+      // Lord Howe Island puts its clocks back by half an hour: at 02:00 on 7 April 2024, to
+      // 01:30.
+      test(m"An overlap may be of half an hour"):
+        (lordHowe.resolve(1712453400L - 1L), lordHowe.resolve(1712453400L), lordHowe.resolve(1712455200L))
+      . assert:
+          _ == ( Tzdb.Resolution.Unique(39600),
+                 Tzdb.Resolution.Overlap(39600, 37800),
+                 Tzdb.Resolution.Unique(37800) )
+
+      // A zone written out, with no file: Illyria keeps time an hour ahead of UT, and from 1601
+      // puts its clocks forward an hour at 02:00 on the last Sunday of March, and back at 03:00
+      // on the first Sunday on or after 25 October.
+      val illyria: Tzdb.Zone =
+        import Tzdb.*
+
+        val rules: List[Rule] =
+          List
+            ( Rule(1601, Forever, Mar, Day.Last(Weekday.Sun), 7200, Reckoning.Wall, 3600, true, t"S"),
+              Rule(1601, Forever, Oct, Day.After(Weekday.Sun, 25), 10800, Reckoning.Wall, 0, false, t"") )
+
+        Zone
+          ( t"Illyria/Orsino",
+            List
+              ( Era(4520, t"LMT", until = Until(1601)),
+                Era(3600, t"I%sT", rules) ) )
+
+      test(m"A zone written in code answers as one from the database does"):
+        // Noon UT on 15 July 2024, on 15 January 2024, and in 1600
+        (illyria.at(1721044800L), illyria.at(1705320000L), illyria.at(-11670000000L))
+      . assert:
+          _ == ( Tzdb.State(7200, true, t"IST"),
+                 Tzdb.State(3600, false, t"IT"),
+                 Tzdb.State(4520, false, t"LMT") )
+
+      test(m"A zone written in code has the transitions its rules give"):
+        // The whole of 2024: the clocks change at 01:00 UT on 31 March and on 27 October
+        illyria.transitions(1704067200L, 1735689600L)(1).map(_.instant)
+      . assert(_ == List(1711846800L, 1729990800L))
+
+      test(m"A zone written in code can be a time zone"):
+        import calendars.gregorianCalendar
+        Instant.of[Unix](1721044800000L).in(Timezone(illyria)).time
+      . assert(_ == Clockface(14, 0, 0))
+
+      test(m"The lines which define a link read back as the zone it links to"):
+        val read = database.excerpt(t"Europe/Belfast").let: source =>
+          safely(Tzdb.Database.zone(t"Europe/Belfast", source))
+
+        read.let { zone => (zone.name, canonical(zone)) }
+      . assert(_ == (t"Europe/Belfast", canonical(london)))
+
+      // The JDK has its own copy of the database, and its own code to read it with. Wherever
+      // the two releases say the same, what `Tzdb` works out and what `java.time` does must be
+      // the same offset: at each transition from 1970 to 2025, and a second before it. The JDK
+      // this was written with has release 2025b, and four zones have had their past changed
+      // since: Baja California's 1970s (2025c), Moldova's changes since 2022 (2026a), and the
+      // spring of 1992 in Colombia and of 1979 in Iran (2026d). An older JDK is not compared.
+      test(m"java.time has the same offsets, but where the database has since changed"):
+        val ids = java.time.ZoneId.getAvailableZoneIds.nn
+        val release = java.time.zone.ZoneRulesProvider.getVersions("UTC").nn.lastKey.nn
+
+        val revised: List[Text] =
+          List(t"America/Bogota", t"America/Tijuana", t"Asia/Tehran", t"Europe/Chisinau")
+
+        if release.compareTo("2025b") < 0 then Nil else reference.bind: (name, _, _) =>
+          if !ids.contains(name.s) || revised.has(name) then Nil else
+            val rules = java.time.ZoneId.of(name.s).nn.getRules.nn
+            val ours: Tzdb.Zone = zone(name)
+
+            def theirs(instant: Long): Int =
+              rules.getOffset(java.time.Instant.ofEpochSecond(instant)).nn.getTotalSeconds
+
+            def recur(todo: List[Long]): List[Text] = todo match
+              case instant :: rest =>
+                val offset: Int = ours.at(instant).offset
+                if offset == theirs(instant) then recur(rest)
+                else List(t"$name ${instant.show} ${offset.show} ${theirs(instant).show}")
+
+              case _ =>
+                Nil
+
+            recur:
+              ours.transitions(0L, 1767225600L)(1).bind: change =>
+                List(change.instant - 1L, change.instant)
+      . assert(_ == Nil)
+
+      // The same, the other way about: a time on the clock, every 37 hours and 13 seconds of
+      // the years 2000 to 2025, is a gap, an overlap or neither as `java.time` has it.
+      test(m"java.time resolves times on the clock alike"):
+        val release = java.time.zone.ZoneRulesProvider.getVersions("UTC").nn.lastKey.nn
+
+        val names: List[Text] =
+          List
+            ( t"Europe/London", t"America/New_York", t"Australia/Lord_Howe", t"Asia/Kathmandu",
+              t"Africa/Casablanca", t"Pacific/Apia", t"America/St_Johns", t"Antarctica/Troll",
+              t"Europe/Dublin", t"America/Santiago", t"Pacific/Chatham", t"Asia/Gaza" )
+
+        if release.compareTo("2025b") < 0 then Nil else names.filter: name =>
+          val rules = java.time.ZoneId.of(name.s).nn.getRules.nn
+          val ours: Tzdb.Zone = zone(name)
+
+          def theirs(local: Long): Tzdb.Resolution =
+            val time = java.time.LocalDateTime.ofEpochSecond(local, 0, java.time.ZoneOffset.UTC).nn
+
+            rules.getTransition(time) match
+              case null => Tzdb.Resolution.Unique(rules.getOffset(time).nn.getTotalSeconds)
+
+              case transition =>
+                val before: Int = transition.getOffsetBefore.nn.getTotalSeconds
+                val after: Int = transition.getOffsetAfter.nn.getTotalSeconds
+
+                if transition.isGap then Tzdb.Resolution.Gap(before, after)
+                else Tzdb.Resolution.Overlap(before, after)
+
+          def recur(local: Long): Boolean =
+            if local >= 1767225600L then false
+            else if ours.resolve(local) != theirs(local) then true
+            else recur(local + 133213L)
+
+          recur(946684800L)
+      . assert(_ == Nil)
+
+      test(m"The database made part of a program has every zone as the reference has it"):
+        val embedded: Tzdb.Database = Tzdb.Database.embedded
+
+        val wrong = reference.filter: (name, count, hash) =>
+          embedded.zones.at(name).lay(true)(digest.compose(canonical)(_) != hash)
+
+        (embedded.version, embedded.links.size == database.links.size, wrong.map(_(0)))
+      . assert(_ == (t"2026f", true, Nil))
+
+      test(m"A zone is found by name, and by a name which links to it"):
+        (Timezone(t"Europe/London").zone.at(1721044800L), Timezone(t"GB").zone.at(1721044800L))
+      . assert(_ == (Tzdb.State(3600, true, t"BST"), Tzdb.State(3600, true, t"BST")))
+
+      test(m"Two zones of one name are the same zone"):
+        Timezone(t"Europe/London") == tz"Europe/London"
+      . assert(_ == true)
+
+      test(m"A zone written as a literal carries its own definition"):
+        tz"Australia/Lord_Howe".zone.at(1721044800L)
+      . assert(_ == lordHowe.at(1721044800L))
+
+      test(m"A link written as a literal is the zone it links to"):
+        (tz"GB".name, tz"GB".zone.at(1721044800L))
+      . assert(_ == (t"GB", Tzdb.State(3600, true, t"BST")))
+
+      test(m"An offset is a zone which never changes"):
+        List(t"Z", t"+01:00", t"-0330", t"+5", t"UTC+2", t"GMT-08:00", t"+05:30:15").map: name =>
+          Timezone(name).zone.at(0L).offset
+      . assert(_ == List(0, 3600, -12600, 18000, 7200, -28800, 19815))
+
+      test(m"An offset which cannot be is no zone"):
+        List(t"+19:00", t"+01:60", t"+1:00", t"+", t"UTC+", t"+010", t"01:00").map: name =>
+          safely(Timezone(name)).absent
+      . assert(_ == List(true, true, true, true, true, true, true))
+
+      test(m"A moment shows the offset of its zone at the time"):
+        import calendars.gregorianCalendar
+
+        List(tz"Europe/London", tz"Asia/Kolkata", tz"America/St_Johns", tz"UTC", tz"-08:00").map: zone =>
+          Instant.of[Unix](1721044800000L).in(zone).show
+      . assert:
+          _ == List
+                ( t"2024-07-15T13:00:00+01:00",
+                  t"2024-07-15T17:30:00+05:30",
+                  t"2024-07-15T09:30:00-02:30",
+                  t"2024-07-15T12:00:00Z",
+                  t"2024-07-15T04:00:00-08:00" )
+
+      test(m"A moment before standard time shows the seconds of local mean time"):
+        import calendars.gregorianCalendar
+        Moment(1800-Jan-1, Clockface(12, 0, 0), tz"Europe/London").show
+      . assert(_ == t"1800-01-01T12:00:00-00:01:15")
 
     suite(m"Compile-time error positioning"):
       test(m"a bad start segment underlines just that segment"):

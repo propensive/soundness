@@ -90,6 +90,33 @@ object Main:
       import chronometries.unixChronometry
       out.println(scala.Universal.toString(now().long))
 
+    // aviation's time zones (#2849): a zone written as a literal carries the lines of the Time
+    // Zone Database which define it, and what it says is worked out here, with no `java.time`
+    // and no database: noon UT on 15 July 2024 is one o'clock in London, and half past nine in
+    // the morning in Newfoundland.
+    locally:
+      import calendars.gregorianCalendar
+      val noon = Instant.of[Unix](1721044800000L)
+      val london = noon.in(tz"Europe/London")
+      val newfoundland = noon.in(tz"America/St_Johns")
+      out.println(london.show.s)
+      out.println(newfoundland.show.s)
+      check("a zone literal is worked out under Scala.js", london.show == t"2024-07-15T13:00:00+01:00")
+      check("a zone of half an hour", newfoundland.show == t"2024-07-15T09:30:00-02:30")
+      check("a moment grounds to its instant", london.instant.long == 1721044800000L)
+
+      check
+        ( "a skipped time is pushed forward",
+          Moment(2024-Mar-31, Clockface(1, 30, 0), tz"Europe/London").instant.long
+          == 1711848600000L )
+
+      check("an offset is a zone", noon.in(tz"+05:30").show == t"2024-07-15T17:30:00+05:30")
+
+      // The machine's own zone has a name, from `Intl`, and an instant can be read in it.
+      val system = Timezone.system()
+      out.println(system.name.s)
+      check("the machine's zone can be asked", noon.in(system).instant.long == 1721044800000L)
+
     // parasite (the eager single-threaded JavaScript threading model, #1450): forking, gathering
     // and awaiting must link without reaching any JVM threading primitive.
     locally:
