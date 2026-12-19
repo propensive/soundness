@@ -92,6 +92,35 @@ renders types elsewhere, so a type reads as it would in the code, abbreviated ag
 imported. A "found `A`, required `B`" message therefore arrives as two types to render, link and
 compare, and not as a string to parse again.
 
+### The compiler's classloader
+
+The compiler finds the macros it expands, and the plugins it is given, through a classloader
+whose parent is its own. A class which is both in the compiler's classloader and on the
+classpath being compiled is therefore taken from the former. A tool which is built from the
+libraries it compiles would run its own copy of a macro, and not the one it compiled a moment
+ago.
+
+So `Scalac` runs the compiler in a classloader of its own, which holds the compiler and the
+Scala library and nothing else of the tool. Nothing need be imported for that. Options,
+notices with their semantic markup, progress and warm sessions are the same wherever the
+compiler runs.
+
+The choice is a contextual `Scalac.Loading`. A tool which has the compiler's jars can give
+the compiler a classloader made from them, once, and keep it:
+
+```scala
+val loading: Scalac.Loading =
+  Scalac.Loading(compilerJars.classloader(Classloader.Delegation.Deferential))
+
+supervise:
+  given Scalac.Loading = loading
+  compiler(classpath)(Map(t"hello.scala" -> source), outputPath).complete()
+```
+
+`Scalac.Loading.Shared` is the compiler in the tool's own classloader, for a tool which works
+with the compiler's own values, as [typechecked highlighting](syntax-highlighting.md) does
+with a session's front end.
+
 ### Universes
 
 A compilation emits one intermediate representation, and that choice decides which library
