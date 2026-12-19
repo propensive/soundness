@@ -107,6 +107,10 @@ object internal:
         val end: Term of Int = Term(if located then position.end else -1)
         val source: Term of String = Term(if located then position.source.lay("")(_.s) else "")
 
+        // What a diagnosis is compiled with must be what the predicate was compiled with, so
+        // the site records that too: one constant, which every site of a class shares.
+        val options: Term of String = Term(if located then compilationOptions else "")
+
         // The locals the predicate closes over — values defined in an enclosing method, and
         // so not reachable from anywhere else — are what a diagnosis cannot recover from the
         // class alone. They are gathered by a thunk which only a failure calls, keyed by
@@ -166,6 +170,7 @@ object internal:
                 $start,
                 $end,
                 $source.tt,
+                $options.tt,
                 $names.tt,
                 $captures )
           }
@@ -201,6 +206,55 @@ object internal:
     val context = Universal.cast[scala.quoted.runtime.impl.QuotesImpl](quotes).ctx
     dotty.tools.dotc.config.Feature.ccEnabled(using context)
 
+  // The options of the compilation a macro is expanded in which decide what code it generates,
+  // or how an inline method expands, one to a line: Proscala's opt-in behaviours (`-Z…`), the
+  // language features, and the few others which change what a tree means. They are read from
+  // the compiler itself, so they are those of whoever compiles the assertion, whatever build
+  // that is. An option which only changes how a diagnostic is reported is left out, as a
+  // recompilation reports to nobody, and so is one which only checks.
+  private def compilationOptions(using Quotes): String =
+    val context = Universal.cast[scala.quoted.runtime.impl.QuotesImpl](quotes).ctx
+    val state = context.settingsState
+    val builder = java.lang.StringBuilder()
+
+    def add(option: String): Unit =
+      if builder.length > 0 then builder.append('\n')
+      builder.append(option)
+
+    def semantic(name: String): Boolean = name match
+      case "-experimental" | "-preview" | "-Yno-flexible-types" | "-Yexplicit-nulls" => true
+      case "-Z" | "-Zsemantic-diagnostics" | "-Zbolt-codes"                          => false
+      case name                                                                      => name.startsWith("-Z")
+
+    // Capture checking and separation checking generate nothing: they are checks, which the
+    // code was held to when it was compiled, and which code made from it need not pass again.
+    def checking(feature: String): Boolean = feature match
+      case "experimental.captureChecking" | "experimental.separationChecking" => true
+      case _                                                                  => false
+
+    context.settings.allSettings.foreach: setting =>
+      val name: String = setting.name
+
+      Universal.cast[Matchable](setting.valueIn(state)) match
+        case true =>
+          if semantic(name) then add(name)
+
+        case features: scala.collection.immutable.List[?] =>
+          if name == "-language" then features.foreach: feature =>
+            val chosen: String = Universal.cast[Matchable](feature) match
+              case choice: dotty.tools.dotc.config.Settings.Setting.ChoiceWithHelp[?] =>
+                Universal.toString(choice.name)
+
+              case other =>
+                Universal.toString(other)
+
+            if !checking(chosen) then add("-language:"+chosen)
+
+        case _ =>
+          ()
+
+    Universal.toString(builder)
+
   def pure[test](test: Test[test]): Test[test] = test
 
   def succeed: Any => Boolean = (value: Any) => true
@@ -220,6 +274,7 @@ object internal:
       start:        Int,
       end:          Int,
       source:       Text,
+      options:      Text,
       names:        Text,
       captures:     Optional[() => List[Any]] )
   :   result =
@@ -236,7 +291,8 @@ object internal:
       val request = runner.diagnosis
 
       if !request.nil then
-        val site = Diagnosis.Site(owner, start, end, source)
+        val stated: List[Text] = if options == "".tt then Nil else options.cut("\n".tt)
+        val site = Diagnosis.Site(owner, start, end, source, stated)
 
         val details: List[Verdict.Detail] =
           harmlessly:
