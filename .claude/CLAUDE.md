@@ -120,7 +120,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   needs a `scalac-option` line in `.pyrocosm/fuel/config.tel`. `etc/check-fuel-compiler.py`
   (run by `make fuelcheck` and by `release.docs`) fails on either, in a line; without it the
   symptom is hundreds of ordinary-looking errors in samples which are right.
-- The daemon's heap is `FUEL_JAVA_OPTIONS` (the Makefile and `etc/release` give it
+- **A release is published without its documentation**, for that reason: the Fuel which could
+  compile it is built upon the release. The `Documentation` workflow (`docs.yml`,
+  `etc/release-docs.sh`) adds `soundness-docs` to the published release afterwards; `AGENTS.md`
+  ("Releasing") has the command.
+- The daemon's heap is `FUEL_JAVA_OPTIONS` (the Makefile and `etc/release-docs.sh` give it
   `-Xmx10g`), read only when a daemon starts: `fuel quit` first. A translation which is behind
   its English fails the whole compile, because a stale passage keeps its old code and its old
   overlay entries. Between releases the translations are behind, so `--language en` is the

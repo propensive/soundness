@@ -4302,7 +4302,9 @@ object release extends Module:
   // Compiles the documentation with the `fuel` command (FUEL names another), which `make tools`
   // installs at the version pinned in etc/tools. Fuel keeps its output in `out/fuel`, outside
   // this task's own directory, and compiles again only what has changed since it last ran. A
-  // fence which does not do as its preamble says fails the task, and so a release.
+  // fence which does not do as its preamble says fails the task. It is not a part of the
+  // release (etc/release): the `Documentation` workflow runs it at a release's tag, once a Fuel
+  // built with this compiler exists, and adds the jar to the published release.
   //
   // With SOUNDNESS_SKIP_DOCS set, nothing is compiled and there is no documentation to stage:
   // that is for a snapshot of the code alone (`make snapshot`), made while a document is at
