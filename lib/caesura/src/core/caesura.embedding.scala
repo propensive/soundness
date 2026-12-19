@@ -49,7 +49,7 @@ import turbulence.*
 import vacuous.*
 
 // A sheet of delimited text which is known as its reader is compiled, as the code which
-// constructs the list of its rows: `Dsv.embed[List[Entity]](cp"/honeycomb/entities.tsv")` is
+// constructs the list of its rows: `cp"/honeycomb/entities.tsv".embed[List[Entity] in Dsv]` is
 // the list itself, written out, in whatever calls it.
 //
 // The sheet is a resource on the classpath of the compilation, and need be nowhere else: what
@@ -69,16 +69,19 @@ import vacuous.*
 // here; or an `inline given`, or a given local to a method, which is defined as
 // `Dsv.Format(…)` with every argument a literal, and is read from its definition.
 object embedding:
-  def embedded[result: Lucid](resource: Term of Resource): Macro[result] =
-    val path: Text = hellenism.internal.locus(resource)
-    val source: Text = hellenism.internal.content(resource)
+  val embeddable: Dsv is Embeddable = new Embeddable:
+    type Self = Dsv
 
+    def embed(target: Type, content: Text, locus: Text)(using Quotes): Term =
+      embedded(target, content, locus)
+
+  private def embedded(target: Type, source: Text, path: Text)(using Quotes): Term =
     val format: Dsv.Format =
       resolved:
         Term.summon[Dsv.Format].or:
           halt(m"a sheet is embedded in the format of a contextual Dsv.Format, and there is none")
 
-    val tpe: Type = Type[result].dealias
+    val tpe: Type = target.dealias
 
     val element: Type = tpe.arguments match
       case element :: Nil => element.dealias
@@ -106,8 +109,7 @@ object embedding:
 
       element.absolve match
         case '[element] =>
-          val list: Term of List[element] = Term.listed[element](made)
-          list.narrow[result]
+          Term.listed[element](made)
 
   // The format a term is, which the macro must have as a value.
   private def resolved(term: Term)(using Quotes): Dsv.Format =
@@ -132,34 +134,9 @@ object embedding:
       case _ =>
         Unset
 
-    // The name of the class which is compiled from an object, or from a package's own members.
-    def binaryName(symbol: Symbol): Optional[Text] = symbol.owner.let: owner =>
-      owner match
-        case owner: Symbol.Package =>
-          if owner.root then symbol.name else t"${owner.fullName}.${symbol.name}"
-
-        case owner: Symbol.Module =>
-          binaryName(owner).let: prefix => t"$prefix$$${symbol.name}"
-
-        case _ =>
-          Unset
-
-    // The value of a member of an object which is on the classpath of the compilation.
-    def compiled(symbol: Symbol): Optional[Dsv.Format] = symbol.owner.let: owner =>
-      owner match
-        case owner: Symbol.Module => binaryName(owner).let: name =>
-          try
-            val loader = runtimeClass(this).getClassLoader
-            val module = Class.forName(name.s+"$", true, loader).nn
-            val instance = module.getField("MODULE$").nn.get(null).nn
-
-            module.getMethod(symbol.name.s).nn.invoke(instance) match
-              case format: Dsv.Format => format
-              case _                  => Unset
-          catch case error: ReflectiveOperationException => Unset
-
-        case _ =>
-          Unset
+    def compiled(term: Term): Optional[Dsv.Format] = hellenism.internal.compiled(term) match
+      case format: Dsv.Format => format
+      case _                  => Unset
 
     def defined(symbol: Symbol): Optional[Dsv.Format] = symbol match
       case field: Symbol.Field   => field.body.let(written)
@@ -167,7 +144,7 @@ object embedding:
       case _                     => Unset
 
     written(term).or:
-      unwrap(term).symbol.let: symbol => defined(symbol).or(compiled(symbol))
+      unwrap(term).symbol.let(defined(_)).or(compiled(term))
 
     . or:
         halt:

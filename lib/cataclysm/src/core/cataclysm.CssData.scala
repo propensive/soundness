@@ -33,12 +33,13 @@
 package cataclysm
 
 import anticipation.*
-import hellenism.cp
+import hellenism.{cp, embed}
 import jacinta.Json
+import prepositional.*
 
 // What Cataclysm knows of CSS, from MDN's datasets (CC0): every property, every composite
 // syntax and every at-rule, of each of which only the value grammar is kept. The datasets are
-// read as this file is compiled (`Json.embed`), and what is compiled constructs these values
+// read as this file is compiled (`embed`), and what is compiled constructs these values
 // and has no JSON in it, so nothing is loaded, and nothing parsed, by a program which uses
 // them, whatever it runs on.
 private[cataclysm] object CssData:
@@ -49,10 +50,10 @@ private[cataclysm] object CssData:
   case class Rule(descriptors: List[(Text, Entry)])
 
   lazy val properties: List[(Text, Entry)] =
-    Json.embed[List[(Text, Entry)]](cp"/cataclysm/properties.json")
+    cp"/cataclysm/properties.json".embed[List[(Text, Entry)] in Json]
 
   lazy val syntaxes: List[(Text, Entry)] =
-    Json.embed[List[(Text, Entry)]](cp"/cataclysm/syntaxes.json")
+    cp"/cataclysm/syntaxes.json".embed[List[(Text, Entry)] in Json]
 
   lazy val rules: List[(Text, Rule)] =
-    Json.embed[List[(Text, Rule)]](cp"/cataclysm/at-rules.json")
+    cp"/cataclysm/at-rules.json".embed[List[(Text, Rule)] in Json]

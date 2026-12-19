@@ -661,7 +661,7 @@ extends BaseScalaModule, SonatypeCentralPublishModule, PlatformCross:
 // in `res/<module>` are its inclusions: they are on the classpath it is compiled with, and that
 // it runs with, and they are in its JAR. Those in `req/<module>` are its requirements: they are
 // on the classpath it is compiled with and nowhere else, for a macro to read as the module is
-// compiled (`Json.embed`, `Dsv.embed`), so that what is compiled has their content and not
+// compiled (`cp"…".embed`), so that what is compiled has their content and not
 // the files. They are added to `compileClasspath` and are not `compileResources`, which mill
 // puts in a module's JAR and on the classpath it runs with.
 trait Component(dependencies: PublishModule*)
@@ -1746,7 +1746,7 @@ object cataclysm extends Library:
       contextual.core, nomenclature.core,
       anticipation.color, anticipation.focus, parasite.core):
     // The MDN `css/properties.json`, `syntaxes.json` and `at-rules.json` datasets (CC0) are
-    // requirements (`req/core/cataclysm`), read as the component is compiled by `Json.embed`,
+    // requirements (`req/core/cataclysm`), read as the component is compiled by `embed`,
     // which is all it asks of Jacinta: only each entry's `syntax` is kept, as a value, for the
     // `css"…"` macro and at run time alike.
     override def compileModuleDeps = Seq(jacinta.core)
@@ -2557,7 +2557,7 @@ object honeycomb extends Library:
   object core extends Component(panopticon.core, gesticulate.core, typonym.core, adversaria.core,
       anticipation.url, nomenclature.core, gossamer.lexicon, anticipation.focus, digression.core, parasite.core):
     // The HTML 4 and WHATWG named character references are requirements (`req/core/honeycomb`),
-    // read as the component is compiled by `Dsv.embed`, which is all it asks of Caesura.
+    // read as the component is compiled by `embed`, which is all it asks of Caesura.
     override def compileModuleDeps = Seq(caesura.core)
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))

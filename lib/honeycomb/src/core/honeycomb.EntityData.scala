@@ -35,16 +35,17 @@ package honeycomb
 import anticipation.*
 import caesura.Dsv
 import caesura.dsvFormats.tsvFormat
-import hellenism.cp
+import hellenism.{cp, embed}
+import prepositional.*
 
 // The named character references of HTML, each with the text it stands for: those of HTML 4,
 // and those which the WHATWG standard has besides. The two sheets are read as this file is
-// compiled (`Dsv.embed`), and what is compiled constructs these lists and has neither sheet
+// compiled (`embed`), and what is compiled constructs these lists and has neither sheet
 // in it, so nothing is loaded, and nothing parsed, by a program which uses them, whatever it
 // runs on.
 private[honeycomb] object EntityData:
   lazy val html4: List[(Text, Text)] =
-    Dsv.embed[List[(Text, Text)]](cp"/honeycomb/entities-html4.tsv")
+    cp"/honeycomb/entities-html4.tsv".embed[List[(Text, Text)] in Dsv]
 
   lazy val extra: List[(Text, Text)] =
-    Dsv.embed[List[(Text, Text)]](cp"/honeycomb/entities-extra.tsv")
+    cp"/honeycomb/entities-extra.tsv".embed[List[(Text, Text)] in Dsv]

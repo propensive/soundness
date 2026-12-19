@@ -34,7 +34,7 @@ package soundness
 
 export
   hellenism
-  . { Classloader, Classpath, cp,
+  . { Classloader, Classpath, cp, embed, Embeddable,
       OnlineClasspath, Resource }
 
 package classloaders:

@@ -99,6 +99,68 @@ object internal extends Hellenism2:
 
     try String(input.readAllBytes(), "UTF-8").tt finally input.close()
 
+  // The value of a term which is a member of an object on the classpath of the compilation,
+  // and takes nothing: a given which is already compiled, which a macro needs as a value.
+  def compiled(term: Term)(using Quotes): Optional[Any] =
+    // The name of the class which is compiled from an object, or from a package's own members.
+    def binaryName(symbol: Symbol): Optional[String] = symbol.owner.let: owner =>
+      owner match
+        case owner: Symbol.Package =>
+          if owner.root then symbol.name.s else owner.fullName.s+"."+symbol.name.s
+
+        case owner: Symbol.Module =>
+          binaryName(owner).let(_+"$"+symbol.name.s)
+
+        case _ =>
+          Unset
+
+    def unwrap(term: Term): Term = term match
+      case Term.Inlined(Nil, term) => unwrap(term)
+      case term                    => term
+
+    unwrap(term).symbol.let: symbol =>
+      symbol.owner.let: owner =>
+        owner match
+          case owner: Symbol.Module => binaryName(owner).let: name =>
+            try
+              val loader = classOf[hellenism.internal.type].getClassLoader
+              val module = Class.forName(name+"$", true, loader).nn
+              val instance = module.getField("MODULE$").nn.get(null).nn
+              Optional(module.getMethod(symbol.name.s).nn.invoke(instance))
+            catch case error: (ReflectiveOperationException | LinkageError) => Unset
+
+          case _ =>
+            Unset
+
+  // `resource.embed[value in Format]`: the format's `Embeddable`, which is evaluated here, is
+  // given the resource's text and the type of the value, and what it makes is a `value`.
+  def embed[target: Lucid](resource: Term of Resource): Macro[Any] =
+    val (value: Type, format: Type) = Type[target].dealias match
+      case Type.Refinement(value, name, format) if name == "Form".tt =>
+        (value, format)
+
+      case other =>
+        halt(m"a resource is embedded as a value in a format, and ${other.show} names no format")
+
+    val instance: Term =
+      Term.summon(Type.Refinement(Type[Embeddable], "Self".tt, format)).or:
+        halt(m"${format.show} is not a format a resource can be embedded in")
+
+    val embeddable: Embeddable = compiled(instance) match
+      case embeddable: Embeddable => embeddable
+
+      case _ =>
+        halt:
+          m"""
+            the Embeddable instance ${instance.show} must be a given of an object which is
+            already compiled
+          """
+
+    val made: Term = embeddable.embed(value, content(resource), locus(resource))
+
+    value.absolve match
+      case '[value] => made.narrow[value]
+
   def classpath(context: Term of StringContext): Macro[Resource] =
     val name: String = context.value.or(halt(m"the path is not a literal")).parts.head
 
