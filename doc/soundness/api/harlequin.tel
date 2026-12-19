@@ -118,9 +118,15 @@ entry .SourceCode   highlighted source: a grid of accented tokens with diagnosti
       `Highlight.Compilation` to collect types, elaborations and diagnostics, and, when a
       `caret` is given, completions.
 
-      Soft modifiers (`inline`, `opaque`, `open`, `transparent`, `infix`, `erased`,
-      `tracked`, `using`, …) are accented `Modifier` only where they are modifiers — before
-      a hard keyword — and `Term` elsewhere, as the parser treats them. An unterminated
+      Soft keywords are identifiers to the scanner, so they are accented from the parse
+      tree, as the parser read them: the soft modifiers (`inline`, `opaque`, `open`,
+      `transparent`, `infix`, `into`, `erased`, `tracked`, `update`, `consume`) and `using`
+      are `Modifier` where they modify a definition, a parameter or a clause, and
+      `extension`, `derives`, `as` and `end` are `Keyword` where they are keywords; each is
+      a `Term` where it is only a name (`val extension = 1`). The parser is told the
+      language features of `Highlight#features`, on which `consume`, `update`, `erased` and
+      `tracked` depend. In source which does not parse, a soft modifier before a hard
+      keyword is still accented `Modifier`. An unterminated
       string or character literal at the end of the input, which the scanner splits into an
       error token and a spilled last character, is folded back into one `Error` token, so
       an in-progress literal highlights as a unit.
@@ -428,8 +434,23 @@ entry .Highlight   how deep highlighting goes, and the compiler it runs: the giv
       with no import; a by-name import of `typecheckedScala`, `compiledScala` or
       `sessionScala` outranks it. A custom `Highlight` is a value with a `Highlight.Depth` and a
       `Highlight.Compilation`, bound as a local given.
+
+      Its `#features` are the language features the source is written under, which decide
+      what the parser reads as a modifier: `consume` and `update` are modifiers only under
+      capture checking, `erased` under `erasedDefinitions` and `tracked` under `modularity`.
+      Those three features are the default; a tool which knows a build's settings overrides
+      `features` with them. When there is a `#compilation`, the features are read from the
+      `-language:` options among its arguments instead.
   refer harlequin.highlighting
   refer harlequin.Highlight.Depth
+  entry .features   the language features source is taken to be written under by default
+      `experimental.captureChecking`, `experimental.erasedDefinitions` and
+      `experimental.modularity`, as `-language:` names them: the value of `Highlight#features`
+      unless it is overridden.
+  entry #features   the language features the parser is told of, as `-language:` names them
+      They decide which soft modifiers the parser reads as modifiers. `Highlight.features`
+      by default; not consulted when there is a `#compilation`, whose `-language:` options
+      are used.
   entry .default   the default highlighting, `highlighting.tokenizedScala`, in implicit scope
       Found through the companion whenever no other `Highlight` is in lexical scope, so
       `Scala.highlight(text)` needs no import for tokenized highlighting.

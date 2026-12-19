@@ -33,6 +33,7 @@
 package harlequin
 
 import anticipation.*
+import gossamer.*
 import vacuous.*
 
 object Highlight:
@@ -41,6 +42,14 @@ object Highlight:
     case Tokenized, Typechecked, Compiled
 
   given default: Highlight = highlighting.tokenizedScala
+
+  // The language features source is taken to be written under when nothing says otherwise. A
+  // word highlighted as a modifier in a modifier's position is rarely wrong, and `consume`,
+  // `update`, `erased` and `tracked` are modifiers only under these.
+  val features: List[Text] =
+    List
+      ( t"experimental.captureChecking", t"experimental.erasedDefinitions",
+        t"experimental.modularity" )
 
   // What typechecked or compiled highlighting needs of a compiler: its command-line arguments, a
   // classpath string and the compiler instance to run. `harlequin.typed` builds one from an
@@ -59,6 +68,11 @@ object Highlight:
 trait Highlight:
   def depth: Highlight.Depth
   def compilation: Optional[Highlight.Compilation]
+
+  // The language features the source is written under, as `-language:` names them, which
+  // decide what the parser reads as a modifier. They are read from the options of the
+  // `compilation` when there is one.
+  def features: List[Text] = Highlight.features
 
 package highlighting:
   given tokenizedScala: Highlight = new Highlight:

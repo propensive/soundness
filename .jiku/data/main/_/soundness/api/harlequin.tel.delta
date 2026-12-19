@@ -1,57 +1,31 @@
 jiku 2 release
 
-% 0 2 0 06b05ae600e14608155c32deaaf0f60e
+@ 0 3 0 16300c36155030110fcd13e1745ddd79
++       Soft keywords are identifiers to the scanner, so they are accented from the parse
++       tree, as the parser read them: the soft modifiers (`inline`, `opaque`, `open`,
++       `transparent`, `infix`, `into`, `erased`, `tracked`, `update`, `consume`) and `using`
++       are `Modifier` where they modify a definition, a parameter or a clause, and
++       `extension`, `derives`, `as` and `end` are `Keyword` where they are keywords; each is
++       a `Term` where it is only a name (`val extension = 1`). The parser is told the
++       language features of `Highlight#features`, on which `consume`, `update`, `erased` and
++       `tracked` depend. In source which does not parse, a soft modifier before a hard
++       keyword is still accented `Modifier`. An unterminated
 
-% 0 2 0 1815f1a65207e7ed02e07eea9ffeab58
+@ 1 0 0 1663949776e0db7d0baba66b842ff40b
++
++       Its `#features` are the language features the source is written under, which decide
++       what the parser reads as a modifier: `consume` and `update` are modifiers only under
++       capture checking, `erased` under `erasedDefinitions` and `tracked` under `modularity`.
++       Those three features are the default; a tool which knows a build's settings overrides
++       `features` with them. When there is a `#compilation`, the features are read from the
++       `-language:` options among its arguments instead.
 
-% 0 1 0 18cdec9edabee5b50bac3da015ae415c
-
-% 0 2 0 160c1bbf0ca547f0140b782f371f2a11
-
-% 0 1 0 0950c6db9b58048b0bb3fb8d997b89a5
-
-% 0 1 0 0c63540e324c97f300a0c32adefff156
-
-% 0 2 0 1cdbe6fdaf4e4a5617f0cbcff4b3e4ca
-
-% 0 1 0 1bb6444ec2be5c131aaf6bbb2393d776
-
-% 0 1 0 0e2eb97bded54d5a148d2b568ed7f17b
-
-% 0 1 0 01cd4c8ad87f55810467e1db491d775d
-
-% 0 1 0 13f8906c4479b47e159be3184222a91f
-
-% 0 1 0 062b295b2c6059a6055ace411b1f49c0
-
-% 0 1 0 1b4572730effb465028c35d65f02b4b4
-
-% 0 10 0 0a111553cb8ab93e02ac8280742bdc13
-
-% 0 5 0 1e64aaded23269150bcfba36f87caa4e
-
-% 0 2 0 07630521a596eaed126d816a6720a320
-
-% 0 1 0 086970e3bb351b0a1a5d391c4d2c4de7
-
-% 1 1 0 1a23664a906f5e5b1c17a039072b4523
-
-% 0 8 0 15c885aae0d8ed790941bbc47897d5e1
-
-% 1 1 0 039e84cafc446fa91bb1f16eecc6bb47
-
-% 0 1 0 06b8087a731b68720f3ed7545ca9a258
-
-% 0 1 0 1acf1d8797e56c560782c8b5cb081aa2
-
-% 0 1 0 05c86c585538522c053b0b1d310c1686
-
-% 0 1 0 083da73594d31e441a4bed00731033ca
-
-% 0 1 0 1754a7508a4c90c71d8790cd9d75d76f
-
-% 0 1 0 1280b329d6e816cd10560c13b6f39c1a
-
-% 0 1 0 0f6daa968a2a066f185c6b2c8b174869
-
-% 0 1 0 1eac935063a4ffe111196ad333d1ae20
+@ 2 0 0 1a23664a906f5e5b1c17a039072b4523
++   entry .features   the language features source is taken to be written under by default
++       `experimental.captureChecking`, `experimental.erasedDefinitions` and
++       `experimental.modularity`, as `-language:` names them: the value of `Highlight#features`
++       unless it is overridden.
++   entry #features   the language features the parser is told of, as `-language:` names them
++       They decide which soft modifiers the parser reads as modifiers. `Highlight.features`
++       by default; not consulted when there is a `#compilation`, whose `-language:` options
++       are used.
