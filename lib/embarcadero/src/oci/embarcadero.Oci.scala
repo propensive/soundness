@@ -395,15 +395,19 @@ object Oci:
 
       // A layer's content as the uncompressed tar byte stream, decompressing according to
       // the descriptor's media type; unrecognised types stream verbatim.
-      def layer(descriptor: Descriptor)(using Tactic[Oci.Error]): (Stream[Data] over Credit)^ =
+      def layer(descriptor: Descriptor)(using tactic: Tactic[Oci.Error])
+      :   (Stream[Data] over Credit)^ =
+
         if !descriptor.mediaType.suffixes.has(Media.Suffix.Gzip) then compressed(descriptor) else
           // A layer which does not decompress is reported, as it is read, as an invalid blob.
-          mitigate:
-            case error: pneumatic.Compression.Error =>
-              val reason = Oci.Error.Reason.InvalidBlob(descriptor.digest.text, error.message.text)
-              Oci.Error(reason)(using error.diagnostics)
+          // The stream retains the tactic it reports through, so that tactic is made here,
+          // from this method's: a `mitigate` block has a result of the one type, which a new
+          // stream cannot be.
+          given Tactic[pneumatic.Compression.Error] = tactic.contramap: error =>
+            val reason = Oci.Error.Reason.InvalidBlob(descriptor.digest.text, error.message.text)
+            Oci.Error(reason)(using error.diagnostics)
 
-          . protect(compressed(descriptor).decompress[Gzip])
+          compressed(descriptor).decompress[Gzip]
 
       // A blob gathered eagerly and checked against its descriptor's digest and size — the
       // opt-in verified path, since checking a stream would force draining it.

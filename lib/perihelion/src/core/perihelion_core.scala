@@ -85,12 +85,12 @@ inline def webSocket[state](initial: state = ())[message]
   ( handle: (state: state) ?=> message => Control[state] )
   ( using ingressive: message is Ingressive )
   ( using request: Http.Request )
-  ( using Monitor, Probate, Tactic[Websocket.Error] )
-:   Websocket[message, state] =
+  ( using monitor: Monitor, probate: Probate, tactic: Tactic[Websocket.Error] )
+:   Websocket[message, state]^{handle, monitor} =
 
-  val decode: Message => message =
+  val decode: Message -> message =
     inline if compiletime.constValue[RawMessage[message]]
-    then Universal.cast[Message => message]((incoming: Message) => incoming)
+    then Universal.cast[Message -> message]((incoming: Message) => incoming)
     else (incoming: Message) => ingressive.deserialize(incoming.bytes)
 
   Websocket(request, Websocket.key(request), initial, decode, handle)

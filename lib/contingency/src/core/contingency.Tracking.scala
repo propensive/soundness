@@ -37,8 +37,9 @@ import fulminate.*
 import vacuous.*
 
 object Tracking:
-  extension [accrual <: Hazard, lambda[_], focus](inline track: Tracking[accrual, lambda, focus])
-    inline def protect[result](inline lambda: Foci[focus] ?=> lambda[result])
+  extension [accrual <: Hazard, lambda[_] <: Any^, focus]
+    ( inline track: Tracking[accrual, lambda, focus] )
+    inline def protect[result](inline lambda: Foci[focus] ?=> lambda[result]^)
       ( using tactic: Tactic[accrual]^, diagnostics: Diagnostics )
     :   result =
 
@@ -47,6 +48,6 @@ object Tracking:
             ( 'track, 'lambda, 'tactic, 'diagnostics )
         }
 
-class Tracking[accrual <: Hazard, lambda[_], focus]
+class Tracking[accrual <: Hazard, lambda[_] <: Any^, focus]
   ( val initial: accrual,
     val lambda:  (Optional[focus] aka "prior", accrual aka "accrual") ?=> Exception ~> accrual )

@@ -1182,10 +1182,15 @@ object Html extends Tag.Container
       new HtmlParser(Cursor[BaseText](input), permissive)
 
     // The legacy interoperation shape: a stdlib `Iterator` of chunks.
-    def fromIterator(input: Iterator[BaseText]^, permissive: Boolean = false)(using Dom)
-    :   HtmlParser^ =
+    // The parser keeps the callback, and so captures what the callback does: `cap`.
+    def fromIterator[cap^]
+      ( input:      Iterator[BaseText]^,
+        permissive: Boolean                      = false,
+        callback:   (Ordinal, Hole) ->{cap} Unit = (_, _) => () )
+      ( using Dom )
+    :   HtmlParser^{caps.any, cap} =
 
-      new HtmlParser(Cursor[BaseText](input), permissive)
+      new HtmlParser(Cursor[BaseText](input), permissive, callback = callback)
 
     def fromStream(input: (Stream[BaseText] over Credit)^, permissive: Boolean = false)(using Dom)
     :   HtmlParser^ =
@@ -1223,7 +1228,10 @@ object Html extends Tag.Container
   private[honeycomb] final class HtmlParser
     ( consume cursor1:  Cursor[BaseText, ?]^,
       val permissive: Boolean      = false,
-      val tracking:   Boolean      = false )
+      val tracking:   Boolean      = false,
+      // Invoked for null-placeholder holes during macro interpolation; by default, nothing. The
+      // parser keeps it, so it is the parser's from the start, and not set afterwards.
+      callback:       (Ordinal, Hole) => Unit = (_, _) => () )
     ( using dom: Dom )
   extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[BaseText, Char]:
     // The parser-local snapshot (`Cursor.Snapshot`) takes the consumed cursor.
@@ -1328,27 +1336,27 @@ object Html extends Tag.Container
       val length: Optional[Int] = start.let: mark => endPos - mark.absolute.toInt
       Position(line.u, reportCol.u, offset = offset, length = length)
 
-    // Optional callback invoked for null-placeholder holes during macro
-    // interpolation. Default no-op.
-    var callback: (Ordinal, Hole) => Unit = (_, _) => ()
-
     // Cursor-compat helpers so the algorithm body stays close to the
     // original cursor-based code.
-    protected inline def lay[result](inline otherwise: => result)(inline body: Char => result)
+    // One of the two is run, so they may share what they capture: `cap`.
+    protected update inline def lay[result, cap^]
+      ( inline otherwise: ->{cap, this} result )
+      ( inline body: Char ->{cap, this} result )
     :   result =
 
       if more then body(peek) else otherwise
 
 
-    protected inline def let(inline body: Char => Unit): Unit =
+    protected update inline def let(inline body: Char ->{caps.any, this} Unit): Unit =
       if more then body(peek)
 
     type Mark = Anchor
 
     // Render line/column on demand for error messages.
-    protected inline def currentPosition(): Position = computePosition()
+    protected update inline def currentPosition(): Position = computePosition()
 
-    protected inline def currentPosition(start: Cursor.Mark): Position = computePosition(start)
+    protected update inline def currentPosition(start: Cursor.Mark): Position =
+      computePosition(start)
 
     import Issue.*
 
@@ -2282,8 +2290,9 @@ object Html extends Tag.Container
     ( using Tactic[Parse.Error] )
   :   Html =
 
-    val parser = HtmlParser.fromIterator(input, permissive = false)
-    parser.callback = callback.or((_, _) => ())
+    val parser =
+      HtmlParser.fromIterator(input, permissive = false, callback = callback.or((_, _) => ()))
+
     parser.parseHtml(root, doctypes)
 
   // `this.` throughout the nodes: `object Html` is itself a `Tag.Container`, so its own `Topic`,

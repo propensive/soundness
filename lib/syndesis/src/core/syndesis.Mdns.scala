@@ -160,9 +160,12 @@ object Mdns:
           val packet = Packet(data, source, Mdns.port)
           members.forEach: member => if member.nn.addresses.has(to) then member.nn.queue.put(packet)
 
-        def receive(): Packet raises Socket.Error = queue.take().nn match
-          case Termination    => abort(Socket.Error(Socket.Error.Reason.Accept))
-          case packet: Packet => packet
+        // Matched as the queue gives it, without `.nn`: the compiler casts the result of
+        // `.nn` on a union with a singleton to the union's other member (propensive/proscala
+        // issue 144), and a `take` which blocks never gives `null`.
+        def receive(): Packet raises Socket.Error = queue.take() match
+          case packet: Packet     => packet
+          case Termination | null => abort(Socket.Error(Socket.Error.Reason.Accept))
 
         def inlets: List[Inlet] = List(this)
 

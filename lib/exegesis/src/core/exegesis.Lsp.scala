@@ -898,14 +898,14 @@ object Lsp:
       // [field-purity]
       @scala.caps.unsafe.untrackedCaptures private[Document] var text0: Text = t""
       // [field-purity]
-      @scala.caps.unsafe.untrackedCaptures private var index: Optional[scala.Array[Int]] = Unset
+      @scala.caps.unsafe.untrackedCaptures private var index: Optional[Array[Int]^{}] = Unset
 
       def version: Int = version0
       def text: Text = text0
 
       // Offsets of the first character of each line. Lines are delimited by `\n`, `\r\n` or `\r`,
       // per the protocol.
-      def lineStarts: scala.Array[Int] = index.or:
+      def lineStarts: Array[Int]^{} = index.or:
         // The first line starts at offset 0; each line ending adds the next line's start.
         val buffer = Scroll[Int]()
         buffer.append(0)
@@ -922,7 +922,9 @@ object Lsp:
 
           next += 1
 
-        Array.unsafeJvm(buffer.freeze).tap: starts => index = starts
+        val starts: Array[Int]^{} = buffer.freeze
+        index = starts
+        starts
 
       // The offset of a protocol position, clamped (as the protocol requires) to the document: a
       // line beyond the end resolves to the end of the text, and a character beyond the end of
@@ -933,18 +935,21 @@ object Lsp:
         if position.line < 0 then 0
         else if position.line >= starts.length then text.length
         else
-          val start = starts(position.line)
+          val start = starts.readUnchecked(position.line)
 
+          // Each index read is below `starts.length`, by the tests before it.
           val limit =
-            if position.line + 1 < starts.length then starts(position.line + 1) else text.length
+            if position.line + 1 >= starts.length then text.length
+            else starts.readUnchecked(position.line + 1)
 
           java.lang.Math.min(start + java.lang.Math.max(position.character, 0), limit)
 
       def position(offset: Int): Position =
         val starts = lineStarts
         var line: Int = starts.length - 1
-        while line > 0 && starts(line) > offset do line -= 1
-        Position(line, offset - starts(line))
+        // `line` falls from the last index, and never below zero.
+        while line > 0 && starts.readUnchecked(line) > offset do line -= 1
+        Position(line, offset - starts.readUnchecked(line))
 
       // Applies a `didChange` batch in order: a ranged event splices at UTF-16 offsets; an
       // unranged event replaces the whole text, so full-sync clients work unchanged.
@@ -987,8 +992,10 @@ object Lsp:
       if number < 0 || number >= starts.length then Unset else
         def terminal(char: Char): Boolean = char == '\n' || char == '\r'
         val string = state.text.s
-        val start = starts(number)
-        val end = if number + 1 < starts.length then starts(number + 1) else string.length
+        val start = starts.readUnchecked(number)
+        val end =
+          if number + 1 >= starts.length then string.length else starts.readUnchecked(number + 1)
+
         var limit = end
         while limit > start && terminal(string.charAt(limit - 1)) do limit -= 1
         string.substring(start, limit).nn.tt
@@ -1681,12 +1688,13 @@ object Lsp:
           // the session's tactic, since `Sessional#session` fixes the signature.
           import eucalyptus.logging.silentLogging
 
-          val job =
-            mitigate:
-              case error: Exec.Error =>
-                Lsp.Error(Lsp.Error.Reason.Unstarted, error.message.text)(using error.diagnostics)
+          // The job retains the tactic it was started under, so that tactic is made here, from
+          // the session's: a `mitigate` block has a result of the one type, which a new job
+          // cannot be.
+          given Tactic[Exec.Error] = summon[Tactic[Lsp.Error]].contramap: error =>
+            Lsp.Error(Lsp.Error.Reason.Unstarted, error.message.text)(using error.diagnostics)
 
-            . protect(command.fork[Exit]())
+          val job = command.fork[Exit]()
 
           // The child is killed rather than waited for: a server that ignores `exit`, or that never
           // receives it because the exchange ended early, would otherwise outlive the session it
@@ -2643,9 +2651,9 @@ object Lsp:
       // exists.
       val results: scm.HashMap[Text, AnyRef] = proxy.results
       val notices: scm.HashMap[Text, AnyRef] = proxy.notices
-      val inbound0: Optional[InboundHook] = inbound(proxy.inbound0)
-      // Read out as a pure function, like `connected0` below: the session block closes over it,
-      // and a binding whose type hid a fresh capability could not be touched from there.
+      // Each read out as a pure function, like `connected0` below: the session block closes
+      // over it, and a binding whose type hid a fresh capability could not be touched from there.
+      val inbound0: Optional[(Optional[Text], Json) -> Transit] = inbound(proxy.inbound0)
       val outbound0: Optional[(Text, Json) -> Transit] = outbound(proxy.outbound0)
       // Nullable rather than `Optional`, and alone among the rules in that: a function in a
       // container is capture-polymorphic, and the block is passed to a task rather than called
@@ -2781,9 +2789,10 @@ object Lsp:
 
         relay
 
-    private def inbound(hook: AnyRef | Null): Optional[InboundHook] =
+    private def inbound(hook: AnyRef | Null): Optional[(Optional[Text], Json) -> Transit] =
       if hook == null then Unset else
-        val relay: InboundHook = Universal.cast[Lsp.Registry.Slot[InboundHook]](hook).value
+        val relay: (Optional[Text], Json) -> Transit =
+          Universal.cast[Lsp.Registry.Slot[(Optional[Text], Json) -> Transit]](hook).value
 
         relay
 

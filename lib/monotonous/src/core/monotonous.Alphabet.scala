@@ -144,7 +144,7 @@ object Alphabet:
           def translate(demand: Credit): Credit =
             Credit((demand.count.min(Long.MaxValue/8)*base/8).max(1))
 
-          update def step(source: Region[Data])(range: Interval in source.type)
+          update def step(source: Region[Data]^{scala.caps.any.rd})(range: Interval in source.type)
             (target: Slate[Text])(space: Interval in target.type)
           :   Duct.Progress =
 
@@ -278,7 +278,7 @@ object Alphabet:
           def translate(demand: Credit): Credit =
             Credit((demand.count.min(Long.MaxValue/8)*8/base).max(1))
 
-          update def step(source: Region[Text])(range: Interval in source.type)
+          update def step(source: Region[Text]^{scala.caps.any.rd})(range: Interval in source.type)
             (target: Slate[Data])(space: Interval in target.type)
           :   Duct.Progress =
 

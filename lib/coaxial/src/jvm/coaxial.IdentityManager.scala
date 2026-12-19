@@ -131,8 +131,12 @@ extends jns.X509ExtendedKeyManager:
 
   def getCertificateChain(alias: String | Null): scala.Array[jsc.X509Certificate | Null] | Null =
     if alias == null then null
-    else identities.known(alias.tt).lay(null: scala.Array[jsc.X509Certificate | Null] | Null):
-      identity =>
+    else identities.known(alias.tt).absolve match
+      case Unset => null
+
+      // The array is new, so it is made in its own branch: a fresh array cannot be the one result
+      // type of a `lay`.
+      case identity: Tls.Identity =>
         // A chain is a few certificates, counted once to make the array the JDK asks for.
         import denominative.size, proscenium.dysasymptotics.linearSize
         val chain = new scala.Array[jsc.X509Certificate | Null](identity.chain.size)

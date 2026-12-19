@@ -89,12 +89,17 @@ run fs "fs: wasm e2e probe" --dir "$FSDIR::/work" </dev/null
 rm -rf "$FSDIR"
 
 # coaxial: TCP connect through wasi:sockets to a loopback listener.
+# The listener says when it is listening, by making a file: a fixed pause was a race, which a
+# machine still busy from the test suite lost (the guest was refused, and the listener then
+# waited out its thirty seconds).
 PORT=$((20000 + RANDOM % 20000))
-python3 - "$PORT" <<'EOF' &
+LISTENING=$(mktemp -u)
+python3 - "$PORT" "$LISTENING" <<'EOF' &
 import socket, sys
 s = socket.socket()
 s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
 s.bind(('127.0.0.1', int(sys.argv[1]))); s.listen(1); s.settimeout(30)
+open(sys.argv[2], 'w').close()
 try:
     c, _ = s.accept(); c.close()
 except Exception as e:
@@ -102,7 +107,8 @@ except Exception as e:
 s.close()
 EOF
 SERVER=$!
-sleep 0.3
+for _ in $(seq 1 300); do [ -e "$LISTENING" ] && break; sleep 0.1; done
+rm -f "$LISTENING"
 run tcp "tcp: connected" --env "PORT=$PORT" </dev/null
 wait "$SERVER" 2>/dev/null
 

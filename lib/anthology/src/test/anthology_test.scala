@@ -86,6 +86,13 @@ def passTool(label: Text): Tool = new Tool:
 def initialOf(edges: List[Edge], target: Artifact): Any =
   edges.seek(_.target == target).or(panic(m"the suite expects a match")).tool.initial
 
+// The suite's own copy of a macro which a test also compiles, with another answer, and puts on
+// the classpath of a compilation that expands it: which of the two answers comes out says whose
+// classes the compiler ran (#2854).
+object Oracle:
+  def provenance(using scala.quoted.Quotes): scala.quoted.Expr[String] =
+    scala.quoted.Expr("the tool")
+
 object Tests extends Suite("compiler", m"Anthology Tests"):
   def run(): Unit =
     test(m"A single-type-argument Scalac targets the classfile universe"):
@@ -635,6 +642,243 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
                 Files.exists(Paths.get(saved.encode.s).nn.resolve("Beta.class"))
               . check(_ == true)
 
+    // What the driver sends is read by hand, in the layout Austronesian derives for the types
+    // of the protocol: each is encoded here as derived, and read both ways.
+    suite(m"The driver's protocol"):
+      import ScalacChannel.{Classfile, Extent, Signal}
+
+      val noticed: Signal =
+        Signal.Noticed(2, t"verona.scala", t"type mismatch", Extent(1, 2, 3, 4), t"<markup>", Unset)
+
+      val bare: Signal = Signal.Noticed(1, t"unknown", t"a warning", Unset, Unset, t"p.1.7")
+      val progressed: Signal = Signal.Progressed(40, t"typer")
+      val polled: Signal = Signal.Polled
+
+      test(m"A notice is read as it is derived"):
+        ScalacChannel.signal(noticed.pojo)
+      . assert(_ == noticed)
+
+      test(m"A notice with no span or markup is read as it is derived"):
+        ScalacChannel.signal(bare.pojo)
+      . assert(_ == bare)
+
+      test(m"Progress is read as it is derived"):
+        ScalacChannel.signal(progressed.pojo)
+      . assert(_ == progressed)
+
+      test(m"A poll is read as it is derived"):
+        ScalacChannel.signal(polled.pojo)
+      . assert(_ == polled)
+
+      test(m"The derived decoder reads a notice as the hand-written one does"):
+        noticed.pojo.as[Signal]
+      . assert(_ == ScalacChannel.signal(noticed.pojo))
+
+      // A record which holds bytes has no derived encoder under capture checking (#1752), so
+      // this one is put together from its leaves.
+      test(m"Classfiles are read from their paths and bytes"):
+        val juliet: Pojo = Pojo(scala.Array[Object](t"/verona/Juliet.class".pojo, Data(1, 2, 3).pojo))
+        ScalacChannel.classfiles(Pojo(scala.Array[Object](juliet)))
+      . assert(_ == List(Classfile(t"/verona/Juliet.class", Data(1, 2, 3))))
+
+    // The compiler's classloader. With no choice made the compiler is a copy of the suite's own,
+    // defined apart from it; `supplied` is the compiler's jars, over the platform's classloader,
+    // as a tool which has them would give them. The suite is run from a single JAR, which holds
+    // the compiler among everything else, so the jars are the ones the build resolved.
+    test(m"The compiler's own jars are in the build's cache"):
+      compilerClasspath().present
+    . assert(_ == true)
+
+    compilerClasspath().let: compilerClasspath =>
+      proscalaLibrary().let: lib =>
+        supervise:
+          val entries: List[Classpath.Entry.Directory | Classpath.Entry.Jar] =
+            List("scala-library.jar", "scala3-library.jar").map: jar =>
+              Classpath.Entry.Jar(Universal.toString(lib.resolve(jar).nn).tt)
+
+          val classpath = LocalClasspath(entries*)
+          val delegation = Classloader.Delegation.Deferential
+          val supplied: Scalac.Loading = Scalac.Loading(compilerClasspath.classloader(delegation))
+
+          // Compiles a macro's implementation, then an expansion of it with that on the
+          // classpath, runs the result, and gives the macro's answer.
+          def provenance()(using Scalac.Loading): Text =
+            val oracle =
+              t"""|package anthology
+                  |import scala.quoted.*
+                  |object Oracle:
+                  |  def provenance(using Quotes): Expr[String] = Expr("the classpath")
+                  |""".s.stripMargin.tt
+
+            val seer = t"object Seer:\n  inline def provenance: String = $${anthology.Oracle.provenance}\n"
+            val prophecy = t"object Prophecy:\n  val provenance: String = Seer.provenance\n"
+
+            temporaryDirectory[soundness.Path on Local].open[Scratch](Read & Write): handle ?=>
+              val first: soundness.Path on Local = handle.stem
+
+              temporaryDirectory[soundness.Path on Local].open[Scratch](Read & Write): handle ?=>
+                val second: soundness.Path on Local = handle.stem
+                Scalac[3.8](Nil)(classpath)(Map(t"oracle.scala" -> oracle), first).complete()
+
+                val macros = Classpath.Entry.Directory(t"${first.encode}/")
+                val sources = Map(t"seer.scala" -> seer, t"prophecy.scala" -> prophecy)
+                Scalac[3.8](Nil)(LocalClasspath((macros :: entries)*))(sources, second).complete()
+
+                val output = Classpath.Entry.Directory(t"${second.encode}/")
+                val loader = LocalClasspath((output :: entries)*).classloader(delegation)
+                val prophecyClass = loader.java.loadClass("Prophecy").nn
+                Universal.toString(prophecyClass.getMethod("provenance").nn.invoke(null)).tt
+
+          test(m"A compiler which shares the tool's classloader expands the tool's macro"):
+            provenance()(using Scalac.Loading.Shared)
+          . check(_ == t"the tool")
+
+          test(m"The compiler expands the classpath's macro, not the tool's"):
+            provenance()
+          . check(_ == t"the classpath")
+
+          test(m"A compiler in a classloader it is given expands the classpath's macro"):
+            provenance()(using supplied)
+          . check(_ == t"the classpath")
+
+          test(m"A classloader without a compiler is rejected where it is chosen"):
+            safely(Scalac.Loading(classloaders.platformClassloader)).absent
+          . check(_ == true)
+
+          test(m"A compiler in a classloader it is given reports its own version"):
+            Scalac[3.8](Nil).version(using supplied)
+          . check(_ == Scalac.version)
+
+          // A type mismatch, compiled for its marked-up message (#2855), with whatever the
+          // compilation wrote to the console. The loading is made inside, so that a compiler
+          // loaded for it first sees the console as it is captured.
+          def mismatch(loading: () => Scalac.Loading): (List[Compiler.Notice], Text) =
+            val bytes = java.io.ByteArrayOutputStream()
+            val stream = java.io.PrintStream(bytes, true)
+            val out0 = java.lang.System.out
+            val err0 = java.lang.System.err
+            val source = Map(t"mismatch.scala" -> t"val juliet: Int = \"Capulet\"\n")
+            java.lang.System.setOut(stream)
+            java.lang.System.setErr(stream)
+
+            try
+              scala.Console.withOut(stream):
+                scala.Console.withErr(stream):
+                  temporaryDirectory[soundness.Path on Local].open[Scratch](Read & Write): handle ?=>
+                    val out: soundness.Path on Local = handle.stem
+                    given Scalac.Loading = loading()
+                    val scalac = Scalac[3.9](List(scalacOptions.semanticDiagnostics))
+                    val process = scalac(classpath)(source, out)
+                    process.complete()
+                    (process.notices, Universal.toString(bytes).tt)
+
+            finally
+              java.lang.System.setOut(out0)
+              java.lang.System.setErr(err0)
+
+          val (sharedNotices, sharedConsole) = mismatch(() => Scalac.Loading.Shared)
+
+          val (ownNotices, ownConsole) = mismatch(() => Scalac.Loading.Own)
+
+          val (suppliedNotices, suppliedConsole) =
+            mismatch(() => Scalac.Loading(compilerClasspath.classloader(delegation)))
+
+          test(m"A shared compiler's semantic diagnostic keeps its markup"):
+            sharedNotices.map(_.markup.present)
+          . check(_ == List(true))
+
+          test(m"The compiler's semantic diagnostic keeps its markup"):
+            ownNotices.map(_.markup.present)
+          . check(_ == List(true))
+
+          test(m"A supplied compiler's semantic diagnostic keeps its markup"):
+            suppliedNotices.map(_.markup.present)
+          . check(_ == List(true))
+
+          test(m"The compiler's notices are the shared compiler's"):
+            ownNotices
+          . check(_ == sharedNotices)
+
+          test(m"A supplied compiler's notices are the shared compiler's"):
+            suppliedNotices
+          . check(_ == sharedNotices)
+
+          test(m"The compiler prints no semantic diagnostic to the console"):
+            ownConsole
+          . check(_ == t"")
+
+          test(m"A shared compiler prints no semantic diagnostic to the console"):
+            sharedConsole
+          . check(_ == t"")
+
+          test(m"A supplied compiler prints no semantic diagnostic to the console"):
+            suppliedConsole
+          . check(_ == t"")
+
+          val alpha = Map(t"alpha.scala" -> t"class Alpha:\n  def x: Int = 42\n")
+          val beta = Map(t"beta.scala" -> t"class Beta:\n  def alpha: Alpha = Alpha()\n")
+          val bad = Map(t"gamma.scala" -> t"class Gamma:\n  def x: Int = \"nope\"\n")
+
+          test(m"A supplied compiler's session sees its first compile's symbols"):
+            given Scalac.Loading = supplied
+            Scalac[3.8](Nil).on(classpath).session:
+              alpha.compile().complete()
+              compilation.compile(beta).complete()
+          . check(_ == Compiler.Result.Success)
+
+          test(m"A failed compile leaves a supplied compiler's session usable"):
+            given Scalac.Loading = supplied
+            Scalac[3.8](Nil).on(classpath).session:
+              val failure = bad.compile().complete()
+              (failure, alpha.compile().complete())
+          . check(_ == (Compiler.Result.Failure, Compiler.Result.Success))
+
+          test(m"A supplied compiler's session keeps semantic markup"):
+            given Scalac.Loading = supplied
+            Scalac[3.9](List(scalacOptions.semanticDiagnostics)).on(classpath).session:
+              val process = bad.compile()
+              process.complete()
+              process.notices.map(_.markup.present)
+          . check(_ == List(true))
+
+          test(m"A supplied compiler's session exposes its classfiles in memory"):
+            given Scalac.Loading = supplied
+            Scalac[3.8](Nil).on(classpath).session:
+              val process = alpha.compile()
+              process.complete()
+              process.classfiles.defines(Classpath / "Alpha.class")
+          . check(_ == true)
+
+          test(m"A supplied compiler's session reports progress"):
+            given Scalac.Loading = supplied
+            Scalac[3.8](Nil).on(classpath).session:
+              val process = alpha.compile()
+              process.complete()
+
+              var progressed: Int = 0
+
+              process.updates.records.each:
+                case Compiler.Process.Update.Progressed(_) => progressed += 1
+                case Compiler.Process.Update.Noticed(_)    => ()
+
+              progressed > 0
+          . check(_ == true)
+
+          test(m"A shared session has a front end"):
+            given Scalac.Loading = Scalac.Loading.Shared
+            Scalac[3.8](Nil).on(classpath).session:
+              compilation.frontend.options
+          . check(_ == Nil)
+
+          test(m"A session has no front end unless its compiler is shared"):
+            safely(Scalac[3.8](Nil).on(classpath).session(compilation.frontend.classpath)).absent
+          . check(_ == true)
+
+          test(m"A session in a classloader it is given has no front end"):
+            given Scalac.Loading = supplied
+            safely(Scalac[3.8](Nil).on(classpath).session(compilation.frontend.classpath)).absent
+          . check(_ == true)
+
     // The native counterpart—compile with the Scala Native plugin, link with clang, and run the
     // binary—which runs only when the plugin and runtime JARs are cached and clang is present.
     nativeSetup().let: (plugin, classpath) =>
@@ -757,6 +1001,63 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
     val home = java.lang.System.getProperty("user.home").nn
     val lib = Paths.get(home, ".cache", "soundness", "proscala", Scalac.version.s, "lib").nn
     if Files.exists(lib.resolve("scala3-library.jar")) then lib else Unset
+
+  // The compiler this suite embeds as jars of its own, with the libraries it needs and nothing
+  // else: what a tool gives a classloader for the compiler to run in. They are found in
+  // Coursier's cache, where the build which compiled this suite put them: the compiler's by
+  // its version, in its release, and each of the rest by the newest version there.
+  def compilerClasspath(): Optional[LocalClasspath] =
+    val home = java.lang.System.getProperty("user.home").nn
+    val version = Scalac.version.s
+    val release = version.substring(version.lastIndexOf("-pro-") + 5).nn
+
+    val caches: List[JnfPath] =
+      Optional(java.lang.System.getenv("COURSIER_CACHE")).let(Paths.get(_).nn).lay(Nil)(List(_)) +
+        List
+          ( Paths.get(home, "Library", "Caches", "Coursier", "v1").nn,
+            Paths.get(home, ".cache", "coursier", "v1").nn )
+
+    val own: List[String] =
+      List("scala-library", "proscala-library_3", "scala3-compiler_3", "scala3-interfaces", "tasty-core_3")
+
+    val rest: List[String] =
+      List
+        ( "org/ow2/asm/asm", "org/ow2/asm/asm-tree", "org/ow2/asm/asm-analysis",
+          "org/ow2/asm/asm-commons", "org/ow2/asm/asm-util", "org/scala-sbt/compiler-interface",
+          "org/scala-sbt/util-interface" )
+
+    def later(left: JnfPath, right: JnfPath): Boolean =
+      import java.lang.module.ModuleDescriptor.Version
+      val leftVersion = Version.parse(Universal.toString(left.getFileName)).nn
+      leftVersion.compareTo(Version.parse(Universal.toString(right.getFileName)).nn) > 0
+
+    def newest(directory: JnfPath): Optional[JnfPath] =
+      if !Files.isDirectory(directory) then Unset else
+        val versions = Files.list(directory).nn.iterator.nn.asScala.toList.filter(Files.isDirectory(_))
+
+        versions.reduceOption { (left, right) => if later(left, right) then left else right } match
+          case Some(version) =>
+            val name = Universal.toString(directory.getFileName)+"-"+Universal.toString(version.getFileName)
+            Optional(version.resolve(name+".jar").nn).let { jar => if Files.exists(jar) then jar else Unset }
+
+          case None =>
+            Unset
+
+    caches.seek(Files.isDirectory(_)).let: cache =>
+      val releases =
+        cache.resolve("https/github.com/propensive/proscala/releases/download").nn.resolve(release).nn
+
+      val central = cache.resolve("https/repo1.maven.org/maven2").nn
+
+      val jars: List[Optional[JnfPath]] =
+        own.map { name => releases.resolve(name+"-"+version+".jar").nn }
+        . map { jar => if Files.exists(jar) then jar else Unset }
+        + rest.map { path => newest(central.resolve(path).nn) }
+
+      val found: List[Classpath.Entry.Jar] = jars.bind: jar =>
+        jar.lay(Nil) { jar => List(Classpath.Entry.Jar(Universal.toString(jar).tt)) }
+
+      if jars.exists(_.absent) then Unset else LocalClasspath(found*)
 
   // Yields the runtime JARs a portable compilation needs as a classpath, when cached.
   def sjsClasspath(): Optional[LocalClasspath] =

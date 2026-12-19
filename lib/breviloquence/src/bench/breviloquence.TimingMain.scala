@@ -36,7 +36,7 @@ import contingency.*, strategies.throwUnsafely
 import gossamer.t
 import proscenium.*
 
-object TimingMain:
+object TimingMain uses Benchmarks:
   def time(label: String, payload: Array[Byte]^{}, iterations: Int)
     ( parse: Array[Byte]^{} => Any ): Unit =
 

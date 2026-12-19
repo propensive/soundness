@@ -145,6 +145,55 @@ object Tests extends Suite("classpath", m"Hellenism Tests"):
         loader.on(name).let(_ == classOf[TestServiceA])
       . assert(_ == true)
 
+      test(m"a transplanted package's class is defined afresh"):
+        val loader = own.transplant(List(t"hellenism"), parent = own)
+        loader.on(name).let(_ != classOf[TestServiceA])
+      . assert(_ == true)
+
+      test(m"a transplanted class is defined once"):
+        val loader = own.transplant(List(t"hellenism"), parent = own)
+        loader.on(name) == loader.on(name)
+      . assert(_ == true)
+
+      test(m"a class outside a transplanted package is its parent's"):
+        val loader = own.transplant(List(t"hellenism"), parent = own)
+        loader.on(t"scala.Option").let(_ == classOf[scala.Option[?]])
+      . assert(_ == true)
+
+      test(m"a package is transplanted by its whole name"):
+        val loader = own.transplant(List(t"hellen"), parent = own)
+        loader.on(name).let(_ == classOf[TestServiceA])
+      . assert(_ == true)
+
+      test(m"several packages are transplanted together"):
+        val loader = own.transplant(List(t"verona", t"hellenism"), parent = own)
+        loader.on(name).let(_ != classOf[TestServiceA])
+      . assert(_ == true)
+
+      test(m"a transplanted package's resource comes with it"):
+        val loader = own.transplant(List(t"hellenism"), classloaders.platformClassloader)
+        loader.resource(t"hellenism/TestServiceA.class").let(_.length > 0)
+      . assert(_ == true)
+
+      test(m"a resource outside the transplanted packages is not visible"):
+        val loader = own.transplant(List(t"hellenism"), classloaders.platformClassloader)
+        loader.resource(t"scala/Option.class")
+      . assert(_ == Unset)
+
+      test(m"a named resource is visible beside the transplanted packages"):
+        val resources = List(t"scala/Option.class")
+        val loader = own.transplant(List(t"hellenism"), classloaders.platformClassloader, resources)
+        loader.resource(t"scala/Option.class").let(_.length > 0)
+      . assert(_ == true)
+
+      test(m"a transplanted class sees only what its new parent has"):
+        val loader = own.transplant(List(t"hellenism"), parent = classloaders.platformClassloader)
+        val cls = loader.java.loadClass(name.s).nn
+        // The Scala library is on the suite's classpath, and the platform does not have it.
+        try cls.getClassLoader.nn.loadClass("scala.Option") yet false
+        catch case error: ClassNotFoundException => true
+      . assert(_ == true)
+
       test(m"a class defined from memory is defined once"):
         val classes = Map(Classpath / "hellenism" / "TestServiceA.class" -> classfile)
         val loader = classes.classloader(Classloader.Delegation.Preferential, own)

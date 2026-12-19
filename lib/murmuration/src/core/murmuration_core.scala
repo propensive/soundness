@@ -91,8 +91,8 @@ extension [self](self: self)(using traversable: self is Traversable)
     part.length == 0 || scala.Range.inclusive(0, last).exists: start =>
       scala.Range(0, part.length).forall: offset =>
         discernible.equal
-          ( Universal.cast[traversable.Operand](whole(start + offset)),
-            Universal.cast[traversable.Operand](part(offset)) )
+          ( Universal.cast[traversable.Operand](whole.readUnchecked(start + offset)),
+            Universal.cast[traversable.Operand](part.readUnchecked(offset)) )
 
   // The preferred name for monadic binding at explicit call sites; `flatMap` (below) is the same
   // operation, retained solely because `for`-comprehensions desugar to that name.

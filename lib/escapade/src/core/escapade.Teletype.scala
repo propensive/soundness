@@ -403,7 +403,7 @@ case class Teletype
         // For indexes within the old array this reads the old style (the old trailing style
         // at `plain.length` equals `tail`); beyond it, the default IS the extension.
         val arr = Array.scribe[Long](newLength): scribe =>
-          _ => scribe.iterate: i => scribe(i) = styles.at(i).or(tail)
+          extent => extent.each: i => scribe(i) = styles.at(i).or(tail)
 
         Teletype(combinedPlain, arr, hyperlinks, insertions, Array.empty[Int])
       else
@@ -510,7 +510,7 @@ case class Teletype
 
         if isDense then
           val arr = Array.scribe[Long](keepLength + 1): scribe =>
-            _ => scribe.iterate: i => scribe(i) = styles.at(Ordinal.zerary(n + i.n0)).or(0L)
+            extent => extent.each: i => scribe(i) = styles.at(Ordinal.zerary(n + i.n0)).or(0L)
 
           Teletype
             ( plain.skip(n),
@@ -526,15 +526,16 @@ case class Teletype
           val newK = k - firstRun
 
           val newBoundariesArr = Array.scribe[Int](newK): scribe =>
-            _ =>
+            extent =>
               scribe.append(0)
 
-              scribe.iterate: i =>
+              extent.each: i =>
                 if i != Prim then
                   scribe(i) = boundaries.at(Ordinal.zerary(firstRun + i.n0)).or(0) - n
 
           val newStylesArr = Array.scribe[Long](newK + 1): scribe =>
-            _ => scribe.iterate: i => scribe(i) = styles.at(Ordinal.zerary(firstRun + i.n0)).or(0L)
+            extent => extent.each: i =>
+              scribe(i) = styles.at(Ordinal.zerary(firstRun + i.n0)).or(0L)
 
           Teletype
             ( plain.skip(n),
@@ -555,7 +556,7 @@ case class Teletype
 
         if isDense then
           val arr = Array.scribe[Long](n + 1): scribe =>
-            _ => scribe.iterate: i => scribe(i) = if i.n0 == n then 0L else styles.at(i).or(0L)
+            extent => extent.each: i => scribe(i) = if i.n0 == n then 0L else styles.at(i).or(0L)
 
           Teletype
             ( plain.keep(n),
@@ -569,10 +570,10 @@ case class Teletype
           val newK = lastRun + 1
 
           val newBoundariesArr = Array.scribe[Int](newK): scribe =>
-            _ => scribe.iterate: i => scribe(i) = boundaries.at(i).or(0)
+            extent => extent.each: i => scribe(i) = boundaries.at(i).or(0)
 
           val newStylesArr = Array.scribe[Long](newK + 1): scribe =>
-            _ => scribe.iterate: i => scribe(i) = if i.n0 == newK then 0L else styles.at(i).or(0L)
+            extent => extent.each: i => scribe(i) = if i.n0 == newK then 0L else styles.at(i).or(0L)
 
           Teletype
             ( plain.keep(n),

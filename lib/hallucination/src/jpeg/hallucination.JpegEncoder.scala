@@ -280,10 +280,11 @@ private[hallucination] object JpegEncoder:
     table.lengths.foreach(u8)
     table.values.foreach(u8)
 
-  private def writeScan
+  // The blocks are read, and are whatever the caller has: `cap` names what they capture.
+  private def writeScan[cap^ <: {caps.any.only[caps.Unscoped]}]
     ( out: ji.ByteArrayOutputStream, u8: Int => Unit, u16: Int => Unit, marker: Int => Unit,
-      id: Int, dcTable: Int, acTable: Int, blocks: List[scala.Array[Int]], dc: JpegEncodeTable,
-      ac: JpegEncodeTable )
+      id: Int, dcTable: Int, acTable: Int, blocks: List[scala.Array[Int]^{cap.rd}],
+      dc: JpegEncodeTable, ac: JpegEncodeTable )
   :   Unit =
 
     marker(JpegMarker.Sos)
@@ -339,7 +340,8 @@ private[hallucination] object JpegEncoder:
   // optimized Huffman tables. The DC predictor resets at the start of each component.
   // A `List` parameter rather than a nested-array one: nested-array types at parameter and
   // vararg positions are elaborated with fresh element capabilities nothing can satisfy.
-  private def optimizeTables(components: List[List[scala.Array[Int]]])
+  private def optimizeTables[cap^ <: {caps.any.only[caps.Unscoped]}]
+    ( components: List[List[scala.Array[Int]^{cap.rd}]] )
   :   (JpegEncodeTable, JpegEncodeTable) =
 
     val dcFreq = new scala.Array[Int](257)

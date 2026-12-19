@@ -116,7 +116,10 @@ private[telekinesis] object Sessions:
         // further mint resumes where the previous reader stopped.
         val framed: (Stream[Data] over Credit)^ =
           if chunked then Http.Request.chunkedBody(cursor)
-          else length.lay(streamOf(cursor))(Http.Request.fixedBody(cursor, _))
+          else length.absolve match
+            // Each branch makes a stream of its own, which cannot be the one result of a `lay`.
+            case Unset       => streamOf(cursor)
+            case length: Int => Http.Request.fixedBody(cursor, length)
 
         // Register the framing for the pre-exchange drain, then lend it: the
         // spring re-lends the same (stateful) endpoint, so each further mint

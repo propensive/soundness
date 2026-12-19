@@ -421,7 +421,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
 
   private inline def offset: Int = position.toInt
 
-  private inline def relimit(): Unit =
+  private update inline def relimit(): Unit =
     val relative = boundary - base
     limit = if relative > Int.MaxValue then Int.MaxValue else relative.toInt
 
@@ -833,7 +833,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
       expect((boundary - position).toInt)
 
   // Moves to an absolute offset within the buffered window.
-  private inline def seek(target: Long): Unit = pos = (target - base).toInt
+  private update inline def seek(target: Long): Unit = pos = (target - base).toInt
 
   update def directWindow(start: Int, end: Int): Long =
     val saved = (offset.toLong << 32) | (directBoundary.toLong & 0xFFFFFFFFL)

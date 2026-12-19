@@ -248,7 +248,10 @@ extends RequestServable:
     // [construction-fresh] stream's fresh capability laundered into declared result
     scala.caps.unsafe.unsafeAssumePure:
       if facts.chunked then Http.Request.chunkedBody(cursor)
-      else facts.contentLength.lay(Http.emptyBody())(Http.Request.fixedBody(cursor, _))
+      else facts.contentLength.absolve match
+        // Each branch makes a stream of its own, which cannot be the one result of a `lay`.
+        case Unset       => Http.emptyBody()
+        case length: Int => Http.Request.fixedBody(cursor, length)
 
   private def streaming(response: Http.Response^): Boolean = response.body match
     case Http.Body.Flowing(_) => true

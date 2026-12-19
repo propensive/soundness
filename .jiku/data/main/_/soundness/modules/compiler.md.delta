@@ -1,3 +1,32 @@
 jiku 2 release
 
-% 0 4 0 002754d532ea4ac1131e143ac7187346
+@ 2 0 0 0bb11234393d38a2119714d8a7885b6e
++ ### The compiler's classloader
++
++ The compiler finds the macros it expands, and the plugins it is given, through a classloader
++ whose parent is its own. A class which is both in the compiler's classloader and on the
++ classpath being compiled is therefore taken from the former. A tool which is built from the
++ libraries it compiles would run its own copy of a macro, and not the one it compiled a moment
++ ago.
++
++ So `Scalac` runs the compiler in a classloader of its own, which holds the compiler and the
++ Scala library and nothing else of the tool. Nothing need be imported for that. Options,
++ notices with their semantic markup, progress and warm sessions are the same wherever the
++ compiler runs.
++
++ The choice is a contextual `Scalac.Loading`. A tool which has the compiler's jars can give
++ the compiler a classloader made from them, once, and keep it:
++
++ ```scala
++ val loading: Scalac.Loading =
++   Scalac.Loading(compilerJars.classloader(Classloader.Delegation.Deferential))
++
++ supervise:
++   given Scalac.Loading = loading
++   compiler(classpath)(Map(t"hello.scala" -> source), outputPath).complete()
++ ```
++
++ `Scalac.Loading.Shared` is the compiler in the tool's own classloader, for a tool which works
++ with the compiler's own values, as [typechecked highlighting](syntax-highlighting.md) does
++ with a session's front end.
++

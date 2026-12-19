@@ -207,12 +207,12 @@ object protointernal:
   case class Locating
     ( condition: Condition,
       slot:      Int                                      = 0,
-      target:    Optional[Expr[scala.Array[Ordinal]^]]    = Unset )
+      target:    Optional[Expr[scala.Array[Ordinal]^{}]]  = Unset )
 
   // The map of the elements which satisfy a condition, which a loop gives as an array of
   // words of sixty-four bits: a bit for each element, the lowest of each word first.
   case class Charting
-    ( condition: Condition, target: Optional[Expr[scala.Array[hypotenuse.B64]^]] = Unset )
+    ( condition: Condition, target: Optional[Expr[scala.Array[hypotenuse.B64]^{}]] = Unset )
 
   // The condition by which a value is filtered, if it is.
   def sifted(value: Value): Optional[Condition] = value match
@@ -3347,15 +3347,14 @@ object protointernal:
                   owner.fullName.s.replace("$", "").nn.startsWith("phalanx.internal.Window.Reading")
 
           def window: Expr[result] =
-            val collection: Expr[phalanx.internal.Window.Reading] =
-              binder.collection.narrow[phalanx.internal.Window.Reading].expr
+            // The window captures the region it reads, which cannot be named here: `open` binds
+            // it, and gives its array, offset and length to a lambda which is inlined away.
+            val collection: Expr[phalanx.internal.Window.Reading^] =
+              binder.collection.narrow[phalanx.internal.Window.Reading^].expr
 
             ' {
-                val window: phalanx.internal.Window.Reading = $collection
-                val lent: scala.Array[Byte] = window.array
-                val start: Int = window.offset
-                val size: Int = window.length
-                ${within('lent.untyped, Unset, 'start, 'size)}
+                phalanx.internal.Window.open[result]($collection): (lent, start, size) =>
+                  ${within('lent.untyped, Unset, 'start, 'size)}
               }
 
           def reading: Expr[result] =

@@ -41,6 +41,12 @@ case class Troupe(players: List[Person], size: Int) derives Discernible
 // Recursion through a collection (#1431).
 case class Tree(value: Text, children: List[Tree]) derives Discernible
 
+// A field which may be absent.
+case class Sonnet(number: Int, dedication: Optional[Text]) derives Discernible
+
+// Bytes, which cross as a `byte[]`.
+case class Scroll(title: Text, content: Data) derives Discernible
+
 enum Color derives Discernible:
   case Red, Green, Blue
 
@@ -75,6 +81,39 @@ object Tests extends Suite("pojo", m"Austronesian tests"):
       val color: Color = Color.Green
       unsafely(color.pojo.as[Color])
     . assert(_ == Color.Green)
+
+    test(m"Encode a present optional field as an array of one"):
+      Sonnet(18, t"Mr. W. H.").pojo
+    . assert(_ === Pojo(scala.Array(java.lang.Integer.valueOf(18).nn, scala.Array[Object]("Mr. W. H."))))
+
+    test(m"Encode an absent optional field as an empty array"):
+      Sonnet(18, Unset).pojo
+    . assert(_ === Pojo(scala.Array(java.lang.Integer.valueOf(18).nn, scala.Array[Object]())))
+
+    test(m"Roundtrip a present optional field"):
+      unsafely(Sonnet(18, t"Mr. W. H.").pojo.as[Sonnet])
+    . assert(_ == Sonnet(18, t"Mr. W. H."))
+
+    test(m"Roundtrip an absent optional field"):
+      unsafely(Sonnet(130, Unset).pojo.as[Sonnet])
+    . assert(_ == Sonnet(130, Unset))
+
+    test(m"An optional of two values is rejected"):
+      val pojo = Pojo(scala.Array(java.lang.Integer.valueOf(18).nn, scala.Array[Object]("Mr.", "W. H.")))
+      safely(pojo.as[Sonnet])
+    . assert(_ == Unset)
+
+    test(m"Bytes are encoded as a byte array"):
+      Universal.cast[Object](Data(1, 2, 3).pojo).isInstanceOf[scala.Array[Byte]]
+    . assert(_ == true)
+
+    test(m"Roundtrip a case class holding bytes"):
+      unsafely(Scroll(t"Prospero's book", Data(1, 2, 3)).pojo.as[Scroll])
+    . assert(_ == Scroll(t"Prospero's book", Data(1, 2, 3)))
+
+    test(m"A text is not decoded as bytes"):
+      safely(t"Prospero's book".pojo.as[Data])
+    . assert(_ == Unset)
 
     val tree = Tree(t"root", List(Tree(t"a", Nil), Tree(t"b", List(Tree(t"c", Nil)))))
 

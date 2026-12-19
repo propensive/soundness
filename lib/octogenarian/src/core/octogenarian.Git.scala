@@ -580,6 +580,12 @@ object Git:
   // ──────────────────────────────────────────── Activity ──────────────────────────────────────
 
   object Activity:
+    // The activity given, or a new one which nobody watches. A fresh `Activity` is a scoped
+    // capability, and cannot be the alternative of an `or`, whose result is the one type.
+    def orNew(activity: Optional[Activity^]): Activity^{activity, caps.any} = activity.absolve match
+      case Unset             => Activity()
+      case present: Activity => present
+
     object Phase:
       def parse(text: Text): Optional[Phase] = text match
         case t"Enumerating objects" => Enumerating
@@ -1623,7 +1629,7 @@ object Git:
         :   Stale[Map[Git.Ref, Git.Hash]] =
 
           val updated =
-            val activity0: Activity^ = activity.or(Activity())
+            val activity0: Activity^ = Activity.orNew(activity)
             repo.backend.fetch(repo.gitDir, remote, refspecs, depth, prune, tags, activity0)
 
           Stale(Operations.refMap(updated))
@@ -1639,7 +1645,7 @@ object Git:
         :   Stale[Map[Git.Ref, Git.Push.Outcome]] =
 
           val outcomes =
-            val activity0: Activity^ = activity.or(Activity())
+            val activity0: Activity^ = Activity.orNew(activity)
             repo.backend.push(repo.gitDir, remote, refspecs, force, tags, setUpstream, activity0)
 
           Stale(Operations.refMap(outcomes))
@@ -1981,7 +1987,13 @@ object Git:
           val refspec = Git.Refspec(t"refs/heads/${target.text}", Unset, false)
 
           worktree.backend.fetch
-            ( worktree.gitDir, remote, List(refspec), Unset, false, false, activity.or(Activity()) )
+            ( worktree.gitDir,
+              remote,
+              List(refspec),
+              Unset,
+              false,
+              false,
+              Activity.orNew(activity) )
 
           mode match
 

@@ -62,7 +62,18 @@ package httpServers:
             probate:   Probate,
             loggable:  Httpd.Event is Loggable,
             errorPage: Httpd.ErrorPage )
-  extends Protocolic:
+  extends HttpdFor[port]:
+    def server(port: Tcp.Port of port)(lambda: (request: Request) ?=> Response^{request})
+    :   Server^ =
+
+      if native then SocketServer(port.number, local).handle(lambda)
+      else Httpd(port.number, local).handle(lambda)
+
+  // Public: the soundness bundle's hand-written forwarder givens name this type. It is a trait,
+  // and not a refinement of `Http is Protocolic`: the `^` of a refinement's
+  // `type Request = Http.Connection^`, written in the result type of a given, is a capability of
+  // that result, which the `Request` of the class behind it does not name.
+  trait HttpdFor[port <: (80 | 443 | 8080 | 8000)] extends Protocolic:
     type Transport = Tcp.Port of port
     type Self = Http
     type Server = Service
@@ -70,20 +81,6 @@ package httpServers:
     // `Request ?=>` parameter on one side of the override only.
     type Request = Http.Connection^
     type Response = Http.Response
-
-    def server(port: Tcp.Port of port)(lambda: (request: Request) ?=> Response^{request})
-    :   Server^ =
-
-      if native then SocketServer(port.number, local).handle(lambda)
-      else Httpd(port.number, local).handle(lambda)
-
-  // Public: the soundness bundle's hand-written forwarder givens name this alias.
-  type HttpdFor[port] =
-    Http is Protocolic
-      { type Transport = Tcp.Port of port
-        type Request = Http.Connection^
-        type Response = Http.Response
-        type Server = Service }
 
   given jdkHttpserver: [port <: (80 | 443 | 8080 | 8000)]
   =>  ( tactic: Tactic[Httpd.Error], monitor: Monitor, probate: Probate )

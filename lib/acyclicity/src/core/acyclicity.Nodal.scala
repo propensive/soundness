@@ -63,7 +63,11 @@ object Nodal:
     def has(self: map, node: node): Boolean = (self: Map[node, Set[node]]).defines(node)
 
     def successors(self: map, node: node): Iterator[node]^ =
-      (self: Map[node, Set[node]]).at(node).lay(Iterator.empty)(_.iterator)
+      // Each branch makes an iterator of its own. A fresh iterator is scoped, so it cannot be
+      // the one result type of a `lay`.
+      (self: Map[node, Set[node]]).at(node).absolve match
+        case Unset                         => Iterator.empty
+        case found: Set[`node`] @unchecked => found.iterator
 
   given ledger: [node, ledger <: Ledger[node, Set[node]]] => (ledger is Nodal by node) = new Nodal:
     type Self = ledger
@@ -72,7 +76,9 @@ object Nodal:
     def has(self: ledger, node: node): Boolean = (self: Ledger[node, Set[node]]).defines(node)
 
     def successors(self: ledger, node: node): Iterator[node]^ =
-      (self: Ledger[node, Set[node]]).at(node).lay(Iterator.empty)(_.iterator)
+      (self: Ledger[node, Set[node]]).at(node).absolve match
+        case Unset                         => Iterator.empty
+        case found: Set[`node`] @unchecked => found.iterator
 
 trait Nodal extends Typeclass.Pure, Operable:
   def nodes(self: Self): Iterator[Operand]^

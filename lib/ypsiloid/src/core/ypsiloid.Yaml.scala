@@ -2358,7 +2358,7 @@ object Yaml extends Yaml1, Dynamic:
     // The bytes which `action` passes over, as a string. The two marks are made and read in a
     // hold of their own, which costs nothing inside the hold a parse keeps open, and whose
     // token brands them: neither can be read in any other hold.
-    private update inline def spanned(inline action: => Unit): String =
+    private update inline def spanned(inline action: ->{caps.any, this} Unit): String =
       syncTo()
 
       cursor.hold:
@@ -2371,7 +2371,7 @@ object Yaml extends Yaml1, Dynamic:
           val arr = Universal.cast[scala.Array[Byte]](storage)
           new String(arr, off, len, java.nio.charset.StandardCharsets.UTF_8)
 
-    private update inline def holding[result](inline action: => result): result =
+    private update inline def holding[result](inline action: ->{caps.any, this} result): result =
       syncTo()
       cursor.hold(action)
 

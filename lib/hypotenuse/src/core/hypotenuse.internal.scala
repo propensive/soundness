@@ -116,7 +116,7 @@ object internal:
     // type it converts: the right operand is converted and the operation is the primitive
     // one. The instances live here, one set per conversion, because an object cannot take a
     // type parameter, and each must name `right` precisely for its `Operand`.
-    trait Widening[right] extends Conversion[right, F64]:
+    trait Widening[right] extends Conversion[right, F64], caps.Pure:
       object Addition extends Addable:
         type Self = F64
         type Operand = right
@@ -316,7 +316,7 @@ object internal:
     // type it converts: the right operand is converted and the operation is the primitive
     // one. The instances live here, one set per conversion, because an object cannot take a
     // type parameter, and each must name `right` precisely for its `Operand`.
-    trait Widening[right] extends Conversion[right, F32]:
+    trait Widening[right] extends Conversion[right, F32], caps.Pure:
       object Addition extends Addable:
         type Self = F32
         type Operand = right
@@ -491,7 +491,7 @@ object internal:
     // A conversion into `F16` which also carries the arithmetic on a `F16` with a value of the
     // type it converts, as `F32.Widening` does. Only the eight-bit whole numbers are exactly
     // binary16 numbers, every one of them, so only they convert.
-    trait Widening[right] extends Conversion[right, F16]:
+    trait Widening[right] extends Conversion[right, F16], caps.Pure:
       object Addition extends Addable:
         type Self = F16
         type Operand = right

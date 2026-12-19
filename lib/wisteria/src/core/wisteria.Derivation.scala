@@ -45,13 +45,20 @@ extends ProductDerivation.Methods[typeclass], SumDerivation.Methods[typeclass]:
   // codec-thunk seal in every implementation (the `fieldInstance` counterpart, in the other
   // direction).
   inline def derivedOne[derivation]: typeclass[derivation] =
-    inline if wisteria.internal.isSum[derivation] then
-      disjunction[derivation](using summonInline[SumReflection[derivation]]).asMatchable match
-        case typeclass: typeclass[`derivation`] => typeclass
-    else
-      conjunction[derivation & Product](using summonInline[ProductReflection[derivation & Product]])
-      . asMatchable.match
-        case typeclass: typeclass[`derivation`] => typeclass
+    inline if wisteria.internal.isSum[derivation] then derivedSum[derivation]
+    else derivedProduct[derivation]
+
+  // Each branch is a method of its own, so that each match is checked against the result type
+  // by itself: as the branches of one `inline if` their types are joined first, and the join
+  // of the two bound values keeps the fresh capability of the first.
+  inline def derivedSum[derivation]: typeclass[derivation] =
+    disjunction[derivation](using summonInline[SumReflection[derivation]]).asMatchable match
+      case typeclass: typeclass[`derivation`] => typeclass
+
+  inline def derivedProduct[derivation]: typeclass[derivation] =
+    conjunction[derivation & Product](using summonInline[ProductReflection[derivation & Product]])
+    . asMatchable.match
+      case typeclass: typeclass[`derivation`] => typeclass
 
   inline given derived: [derivation] => (Reflection[derivation]) => typeclass[derivation] =
     ${wisteria.internal.deriveGraph[typeclass, derivation]('this)}

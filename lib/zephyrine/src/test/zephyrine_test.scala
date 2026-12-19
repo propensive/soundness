@@ -1571,7 +1571,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
       . assert(_.to[List].map(_.toInt) == List(1, 2, 3, 4, 5))
 
       test(m"a spring made from an expression gives a fresh stream each time"):
-        val spring = Stream.Source[Data](small.stream)
+        val spring = Stream.Source[Data, {}](small.stream)
         (spring().memoize.to[List], spring().memoize.to[List])
       . assert(_ == (small.to[List], small.to[List]))
 
@@ -2052,7 +2052,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
 
     override def quantum: Int = 2
 
-    def step(source: Region[Data])(range: Interval in source.type)
+    def step(source: Region[Data]^{scala.caps.any.rd})(range: Interval in source.type)
       ( target: Slate[Data] )(space: Interval in target.type)
     :   Duct.Progress =
 
@@ -2091,7 +2091,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
     def regulation: Credit is Regulation = summon[Credit is Regulation]
     def translate(demand: Credit): Credit = demand
 
-    update def step(source: Region[Data])(range: Interval in source.type)
+    update def step(source: Region[Data]^{scala.caps.any.rd})(range: Interval in source.type)
       ( target: Slate[Data] )(space: Interval in target.type)
     :   Duct.Progress =
 

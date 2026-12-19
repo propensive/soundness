@@ -69,7 +69,8 @@ object Region:
   // allocation and `region` cannot be rebound.
   inline def over[medium, result](using addressable: medium is Addressable)
     ( storage: addressable.Storage^{caps.any.rd}, offset: Int, limit: Int )
-    ( inline lambda: (region: Region[medium]) => (Interval in region.type) => result )
+    ( inline lambda: (region: Region[medium]^{caps.any.rd}) =>
+                       (Interval in region.type) ->{caps.any, region} result )
   :   result =
 
     val size = addressable.storageSize(storage)
@@ -83,14 +84,16 @@ object Region:
   // numbers). Any reference which may read the array will do, and nothing of it is kept once
   // the lambda has returned. No `Addressable` is needed: the extent is the array's own.
   inline def spanning[element <: AnyVal, result](array: Array[element]^{caps.any.rd})
-    ( inline lambda: (region: Region[Array[element]^{}]) => (Interval in region.type) => result )
+    ( inline lambda: (region: Region[Array[element]^{}]^{caps.any.rd}) =>
+                       (Interval in region.type) ->{caps.any, region} result )
   :   result =
 
     // [java-boundary] the region is read, never written, and the array is not retained
     val region: Region[Array[element]^{}] = scala.Universal.cast[AnyRef](Array.unsafeJvm(array))
     lambda(region)(scala.Universal.cast[Interval in region.type](Interval.zerary(0, array.length)))
 
-  extension [medium](region: Region[medium])(using addressable: medium is Addressable)
+  extension [medium](region: Region[medium]^{caps.any.rd})
+    ( using addressable: medium is Addressable )
     // Total: only branded ordinals are accepted, and only the trusted combinators produce them.
     inline def apply(index: Ordinal in region.type): addressable.Operand =
       val ordinal: Ordinal = index
@@ -182,7 +185,7 @@ object Region:
   // so the triple is in range by construction and no `Unsafe` is needed; the array is visible
   // only for the duration of the call, which must neither retain it nor index outside the
   // triple (a kernel whose index arithmetic outruns the triple takes `unsafeRaw` instead).
-  extension (region: Region[Data])
+  extension (region: Region[Data]^{caps.any.rd})
     inline def borrow[result](range: Interval in region.type)
       ( inline lambda: (scala.Array[Byte], Int, Int) => result )
     :   result =
@@ -193,7 +196,7 @@ object Region:
   // The same borrow, of a region over an array of any other primitive type. Such a region is
   // only ever made by `spanning`, of the array itself: the media whose storage is not their
   // own array are of references, which the bound excludes.
-  extension [element <: AnyVal](region: Region[Array[element]^{}])
+  extension [element <: AnyVal](region: Region[Array[element]^{}]^{caps.any.rd})
     inline def borrow[result](range: Interval in region.type)
       ( inline lambda: (scala.Array[element], Int, Int) => result )
     :   result =

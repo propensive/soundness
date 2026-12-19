@@ -227,7 +227,9 @@ extension [out, transport](consume intake: (Intake[out] over transport)^)
 extension [medium](consume stream: (Stream[medium] over Credit)^)
   // Drain the stream, applying `operation` to each successive region and its
   // branded readable interval; it must not retain the region beyond the call.
-  def drain(operation: (region: Region[medium]) => (Interval in region.type) => Unit)
+  def drain
+    ( operation: (region: Region[medium]^{scala.caps.any.rd}) =>
+        (Interval in region.type) ->{scala.caps.any, region} Unit )
     ( using buffering: Buffering )
   :   Unit =
 
@@ -275,7 +277,8 @@ extension [medium](consume stream: (Stream[medium] over Credit)^)
   // over a collection, this exposes the whole region, so a byte reduction runs
   // over the array with no per-element boxing.
   def gather[state](initial: state)
-    ( operation: (region: Region[medium]) => (state, Interval in region.type) => state )
+    ( operation: (region: Region[medium]^{scala.caps.any.rd}) =>
+        (state, Interval in region.type) ->{scala.caps.any, region} state )
     ( using buffering: Buffering )
   :   state =
 

@@ -95,8 +95,8 @@ object Accrual:
     // folded in makes a new accrual.
     def changed: Boolean = !Universal.eq(accumulated, initial)
 
-  extension [accrual <: Hazard, lambda[_]](inline accrual: Accrual[accrual, lambda])
-    inline def protect[result](inline body: lambda[result])
+  extension [accrual <: Hazard, lambda[_] <: Any^](inline accrual: Accrual[accrual, lambda])
+    inline def protect[result](inline body: lambda[result]^)
       ( using outer: Tactic[accrual]^, diagnostics: Diagnostics )
     :   result =
 
@@ -110,7 +110,7 @@ object Accrual:
               'diagnostics )
         }
 
-class Accrual[accrual <: Hazard, lambda[_]]
-  ( val handler: PartialFunction[Exception, Any],
+class Accrual[accrual <: Hazard, lambda[_] <: Any^]
+  ( val handler: PartialFunction[Exception, Any]^,
     val initial: accrual,
     val combine: (accrual, Exception) -> accrual )

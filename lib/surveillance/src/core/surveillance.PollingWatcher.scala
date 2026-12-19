@@ -96,7 +96,8 @@ extends Watcher uses parasite.unsupervised:
       if !current.defines(name) then spool.put(Watch.Event.Delete(base, name))
 
   def watch(directories: Map[jnf.Path, Text -> Boolean], spool: Relay[Watch.Event])
-  :   Watcher.Registration^{this} raises Watch.Error =
+    ( using Tactic[Watch.Error] )
+  :   Watcher.Registration^ =
 
     directories.each: (directory, _) =>
       val file = directory.toFile.nn

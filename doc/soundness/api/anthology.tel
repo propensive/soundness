@@ -1030,6 +1030,47 @@ entry .Scalac   the Scala compiler as a value: typed options, a language version
       `dotty.tools.dotc.config.Properties.versionNumberString`: the version of the
       `scala3-compiler` on the runtime classpath, which is what every `Scalac`'s `#version`
       and every process's `version` report.
+  entry .Loading   which classloader the compiler runs in: one of its own, one given to it, or the tool's
+    detail
+        The compiler finds a compilation's macros and plugins through a classloader whose
+        parent is its own, so a class which is both in the compiler's classloader and on the
+        classpath being compiled is taken from the former. A tool built from the libraries it
+        compiles would therefore run its own copy of a macro, and not the one it has just
+        compiled, so the compiler runs in a classloader which holds nothing of the tool.
+
+        A `Loading` is contextual: `#apply`, `#version`, `Setup.sessional` and the
+        `scalacEdges` each take one, and the given in this companion, `.own`, needs no import.
+        Sources, options, notices with their markup and bolt codes, progress and cancellation
+        cross to the compiler as JDK values, so the two classloaders share no class.
+
+        ```scala fuel
+        typecheck
+        ##
+        import soundness.*
+        import strategies.throwUnsafely
+
+        val jars: LocalClasspath = Bundler.applicationClasspath
+        given Scalac.Loading = Scalac.Loading(jars.classloader(Classloader.Delegation.Deferential))
+        Scalac[3.8](Nil).version
+        ```
+    entry #version   the version of the compiler in this classloader, as it reports itself
+    entry .own   the default given: `Own`
+    entry .apply   the compiler in a classloader which is given, beneath which its driver is defined
+        `Scalac.Loading(classloader)` takes a classloader which holds the compiler and the
+        Scala library it needs, and need hold nothing else: the compiler's own jars over the
+        platform's classloader are enough. The compiler must be the one Anthology was compiled
+        against, or one with the same internals, since what drives it is Anthology's own
+        driver. A classloader the driver cannot be linked in raises `Compiler.Error` here,
+        where it is chosen. Make one for each compiler and keep it: each loads the compiler's
+        classes again.
+    entry .Own   a copy of the compiler Anthology is linked against, in a classloader of its own
+        The compiler's classes, the Scala library's and the driver's are defined afresh, from
+        the bytes the tool holds, beneath the platform's classloader. They are chosen by
+        package, so it makes no difference whether the tool is many jars or one. It is made
+        once, when a compilation first needs it.
+    entry .Shared   the compiler Anthology is linked against, in Anthology's classloader
+        Its macros and plugins are found in the tool before they are found on the classpath.
+        Only a session opened under it has a `Session#frontend`.
   entry .apply   `Scalac[version](options)`: a compiler for the classfile universe
       The single-type-argument form, which fixes the universe to `Toolchain.Universe.Classfile`;
       `#targeting` changes it. Each option's versions must include the one named.
@@ -1041,8 +1082,9 @@ entry .Scalac   the Scala compiler as a value: typed options, a language version
         the pair; the session is where the state lives.
     entry .sessional   the `Sessional` given which opens a `Scalac.Session` from a `Setup`
         In the companion, so no import is needed. It needs a `System`, the
-        `Toolchain.Universe.Emission` for the setup's universe, a `Tactic[Compiler.Error]` and a
-        `Compiler.Event is Loggable`, and it is what `setup.session: …` resolves to.
+        `Toolchain.Universe.Emission` for the setup's universe, a `Tactic[Compiler.Error]`, a
+        `Compiler.Event is Loggable` and a `Scalac.Loading`, and it is what `setup.session: …`
+        resolves to.
     entry #scalac   the compiler, with its options and universe
     entry #classpath   the classpath the session compiles against
   entry .Session   a warm compiler session: one retained symbol table across several compiles
@@ -1097,7 +1139,9 @@ entry .Scalac   the Scala compiler as a value: typed options, a language version
           compiles have defined, paying for none of the loading again. These are the
           compiler's own values: good only on the session's thread, and only until its next
           crash (which replaces them), so a caller takes `Session#frontend` afresh for each
-          use rather than keeping one.
+          use rather than keeping one. They are of the classes Anthology is linked against,
+          so `Session#frontend` raises `Compiler.Error` unless the session was opened under
+          `Scalac.Loading.Shared`.
       entry #compiler   the session's `dotty.tools.dotc.Compiler`
       entry #context   the base context whose symbol table the session has loaded and added to
       entry #classpath   the classpath the session was opened with, as text
@@ -1150,7 +1194,7 @@ entry .Scalac   the Scala compiler as a value: typed options, a language version
   entry #commandLineArguments   the flags of every option, concatenated in order
       What the options contribute; the universe's emission flags, `-d`, `-classpath` and the
       sources are added at the call.
-  entry #version   the version of the embedded compiler, `Scalac.version`
+  entry #version   the version of the compiler the contextual `Scalac.Loading` chooses
   entry #targeting   the same compiler retargeted to another universe: `scalac.targeting[Toolchain.Universe.Sjsir]`
       Options are preserved; only the universe changes, and with it the emission flags the
       compile adds (`-scalajs`, or `-Xplugin:` for Native, which then needs a `NirPlugin`
@@ -1163,7 +1207,9 @@ entry .Scalac   the Scala compiler as a value: typed options, a language version
       `Compiler.Event.Running`, starts a task named `scalac` which runs the compilation on the
       shared compiler, and returns the `Compiler.Process` at once. It needs a `System`, a
       `Monitor`, a `Probate`, the `Toolchain.Universe.Emission` for the compiler's universe, a
-      `Tactic[Compiler.Error]` and a `Compiler.Event is Loggable`. The output directory must
+      `Tactic[Compiler.Error]`, a `Compiler.Event is Loggable` and a `Scalac.Loading`, which
+      chooses the classloader the compiler runs in. Arguments the compiler will not accept
+      raise `Compiler.Error` from the call. The output directory must
       exist already: the compiler refuses a `-d` it cannot find, which a direct call does
       not create (the `scalacEdges` tools do). A crash becomes `Compiler.Result.Crash` and
       replaces the shared compiler.

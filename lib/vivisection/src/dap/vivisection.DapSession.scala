@@ -742,24 +742,32 @@ private[vivisection] class DapSession(emit: Json => Unit)
   // [registry-lifetime] reads laundered session field back at pure type
   private def currentDebug: Optional[Debug] = caps.unsafe.unsafeAssumePure(debug0)
 
-  private inline def withDebug(request: Dap.Envelope)(inline body: Debug => Unit): Unit =
+  // What each of these runs may use the session: `this`, beside whatever else it captures.
+  private inline def withDebug(request: Dap.Envelope)
+    ( inline body: Debug ->{caps.any, this} Unit )
+  :   Unit =
+
     currentDebug match
       case debug: Debug => body(debug)
       case _            => fail(request, t"no debug session is open")
 
-  private inline def withStop(request: Dap.Envelope, thread: Int)(inline body: Halt => Unit): Unit =
+  private inline def withStop(request: Dap.Envelope, thread: Int)
+    ( inline body: Halt ->{caps.any, this} Unit )
+  :   Unit =
+
     stops(_.at(thread)).lay(fail(request, t"the thread is not stopped")): slot =>
       body(slot.halt)
 
   private inline def withFrame(request: Dap.Envelope, frameId: Optional[Int])
-    ( inline body: (Int, Halt) => Unit )
+    ( inline body: (Int, Halt) ->{caps.any, this} Unit )
   :   Unit =
 
     frameId.let { frame => frames(_.at(frame)) } match
       case (thread: Int, _, _) => withStop(request, thread): halt => body(thread, halt)
       case _                   => fail(request, t"unknown frame")
 
-  private inline def withClasspath(request: Dap.Envelope)(inline body: LocalClasspath => Unit)
+  private inline def withClasspath(request: Dap.Envelope)
+    ( inline body: LocalClasspath ->{caps.any, this} Unit )
   :   Unit =
 
     classpath0 match

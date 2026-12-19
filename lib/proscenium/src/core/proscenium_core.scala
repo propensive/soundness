@@ -127,5 +127,5 @@ transparent inline def provide[context](using erased void: Void)[result]
 extension [value](inline subject: value)
   // A `match` on the value whose cases are reached by a perfect hash of their constants:
   // see `Switchable`.
-  inline def switch[result](inline cases: PartialFunction[value, result]): result =
+  inline def switch[result](inline cases: PartialFunction[value, result]^): result =
     ${Switchable.expand[value, result]('subject, 'cases)}

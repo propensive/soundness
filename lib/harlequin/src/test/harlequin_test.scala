@@ -106,7 +106,7 @@ object Tests extends Suite("highlighting", m"Harlequin Tests"):
     // The binding/usage tagging runs on the parser output alone, so it is
     // exercised by the tokenized (no-typer) path. `tagOf` reads the accent and role (as
     // their rendered names) of the first token whose text matches.
-    def tagOf(source: Text, word: Text): (Text, Text) =
+    def tagOf(source: Text, word: Text)(using Highlight): (Text, Text) =
       Scala.highlight(source).lines.to[List].flat.seek(_.text == word).lay((t"", t"")): token =>
         (token.accent.show, token.role.lay(t"")(_.show))
 
@@ -144,6 +144,133 @@ object Tests extends Suite("highlighting", m"Harlequin Tests"):
       tagOf(t"def gg[TT](vv: TT) = vv", t"vv")
     .assert(_ == (t"term", t"binding"))
 
+    // Soft keywords are identifiers to the scanner: the parse tree says which are keywords.
+    suite(m"Soft keywords"):
+      test(m"extension before a parameter is a keyword"):
+        tagOf(t"extension (left: Text) def twice: Text = left+left", t"extension")
+      . assert(_ == (t"keyword", t""))
+
+      test(m"extension before a type parameter is a keyword"):
+        tagOf(t"extension [value](list: List[value]) def second: value = list(1)", t"extension")
+      . assert(_ == (t"keyword", t""))
+
+      test(m"consume before a parameter is a modifier, and binds nothing"):
+        val source = t"def drain(consume buffer: Buffer^): Unit = ()"
+        (tagOf(source, t"consume"), tagOf(source, t"buffer"))
+      . assert(_ == ((t"modifier", t""), (t"term", t"binding")))
+
+      test(m"update before a method is a modifier"):
+        tagOf(t"class Cell extends Mutable { update def set(value: Int): Unit = () }", t"update")
+      . assert(_ == (t"modifier", t""))
+
+      test(m"an erased parameter's modifier is a modifier"):
+        tagOf(t"def prove(erased proof: Proof): Unit = ()", t"erased")
+      . assert(_ == (t"modifier", t""))
+
+      test(m"an inline parameter's modifier is a modifier"):
+        tagOf(t"inline def scale(inline factor: Int): Int = factor", t"inline")
+      . assert(_ == (t"modifier", t""))
+
+      test(m"inline before a matched identifier is a modifier"):
+        tagOf(t"inline def kind(act: Int): Int = inline act match { case _ => 1 }", t"act")
+      . assert(_ == (t"term", t"binding"))
+
+      test(m"derives is a keyword"):
+        tagOf(t"case class Point(x: Int, y: Int) derives Discernible", t"derives")
+      . assert(_ == (t"keyword", t""))
+
+      test(m"as in an import is a keyword"):
+        tagOf(t"import scala.collection.mutable as scm", t"as")
+      . assert(_ == (t"keyword", t""))
+
+      test(m"as in an import selector is a keyword"):
+        tagOf(t"import scala.collection.{mutable as scm}", t"as")
+      . assert(_ == (t"keyword", t""))
+
+      test(m"as naming a context bound is a keyword"):
+        tagOf(t"def least[value: Ordering as ordering](left: value): value = left", t"as")
+      . assert(_ == (t"keyword", t""))
+
+      test(m"using in a parameter clause is a modifier"):
+        tagOf(t"def run(using Monitor): Unit = ()", t"using")
+      . assert(_ == (t"modifier", t""))
+
+      test(m"using in an argument clause is a modifier"):
+        tagOf(t"val result = run(using monitor)", t"using")
+      . assert(_ == (t"modifier", t""))
+
+      test(m"end of an end marker is a keyword"):
+        tagOf(t"def run(using Monitor): Unit =\n  ()\nend run", t"end")
+      . assert(_ == (t"keyword", t""))
+
+      test(m"a value called extension is a term"):
+        tagOf(t"val extension = 1", t"extension")
+      . assert(_ == (t"term", t"binding"))
+
+      test(m"an argument called as is a term"):
+        tagOf(t"val scenes = list.map(as)", t"as")
+      . assert(_ == (t"term", t"usage"))
+
+      test(m"an operand called end is a term"):
+        tagOf(t"val last = end + 1", t"end")
+      . assert(_ == (t"term", t"usage"))
+
+      test(m"a value called consume is a term"):
+        tagOf(t"val consume = 1", t"consume")
+      . assert(_ == (t"term", t"binding"))
+
+      test(m"consume is a parameter's name where no feature makes it a modifier"):
+        given Highlight = new Highlight:
+          def depth: Highlight.Depth = Highlight.Depth.Tokenized
+          def compilation: Optional[Highlight.Compilation] = Unset
+          override def features: List[Text] = Nil
+
+        tagOf(t"def drain(consume: Buffer): Unit = ()", t"consume")
+      . assert(_ == (t"term", t"binding"))
+
+    suite(m"Captures"):
+      test(m"each name in a capture set is a capture, and its type is not"):
+        val source = t"val scene: Scene^{lights, curtain} = stage.scene"
+
+        ( tagOf(source, t"lights"), tagOf(source, t"curtain"), tagOf(source, t"Scene"),
+          tagOf(source, t"stage") )
+      . assert: tags =>
+          tags == ((t"term", t"capture"), (t"term", t"capture"), (t"typal", t"usage"),
+              (t"term", t"usage"))
+
+      test(m"a selected capture's last name is a capture"):
+        tagOf(t"val scene: Scene^{stage.lights} = stage.scene", t"lights")
+      . assert(_ == (t"term", t"capture"))
+
+      test(m"a capture before a function's result is a capture"):
+        tagOf(t"val cue: Actor -> {prompter} Line = speak", t"prompter")
+      . assert(_ == (t"term", t"capture"))
+
+      test(m"a name in a capture set of one is a capture"):
+        tagOf(t"val scene: Scene^{lights} = stage.scene", t"lights")
+      . assert(_ == (t"term", t"capture"))
+
+      test(m"a read-only capture is a capture"):
+        tagOf(t"val scene: Scene^{lights.rd, curtain} = stage.scene", t"lights")
+      . assert(_ == (t"term", t"capture"))
+
+      test(m"an empty capture set still highlights"):
+        tagOf(t"val scene: Scene^{} = stage.scene", t"Scene")
+      . assert(_ == (t"typal", t"usage"))
+
+      test(m"a name after the capture set is a usage again"):
+        tagOf(t"val scene: Scene^{lights} = curtain", t"curtain")
+      . assert(_ == (t"term", t"usage"))
+
+      test(m"braces without capture checking hold no captures"):
+        given Highlight = new Highlight:
+          def depth: Highlight.Depth = Highlight.Depth.Tokenized
+          def compilation: Optional[Highlight.Compilation] = Unset
+          override def features: List[Text] = Nil
+
+        tagOf(t"val scene = stage.map { lights => lights }", t"lights")
+      . assert(_ == (t"term", t"binding"))
+
     test(m"typechecked highlighting resolves the type of a val"):
       given Scalac[3.8, Toolchain.Universe.Classfile] = Scalac[3.8](Nil)
       given LocalClasspath = LocalClasspath.of(Classloader[Tests.type])
@@ -156,6 +283,8 @@ object Tests extends Suite("highlighting", m"Harlequin Tests"):
     // `Earlier` is on no classpath, only in the session's symbol table.
     test(m"session highlighting types a snippet against the session's compiles"):
       given (Compiler.Event is Loggable) = Loggable.silent[Compiler.Event]
+      // A front end is the compiler's own values, so the session's compiler is the suite's.
+      given Scalac.Loading = Scalac.Loading.Shared
       import strategies.throwUnsafely
 
       Scalac[3.8](Nil).on(LocalClasspath.of(Classloader[Tests.type])).session:

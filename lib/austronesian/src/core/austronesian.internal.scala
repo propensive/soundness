@@ -42,18 +42,20 @@ import fulminate.*
 import prepositional.*
 import probably.*
 import rudiments.*
+import vacuous.*
 import wisteria.*
 
 object internal:
   opaque type Pojo <: Object =
-    scala.Array[Object] | String | java.lang.Boolean | java.lang.Byte | java.lang.Character |
-      java.lang.Short | java.lang.Integer | java.lang.Long | java.lang.Float | java.lang.Double
+    scala.Array[Object] | scala.Array[Byte] | String | java.lang.Boolean | java.lang.Byte |
+      java.lang.Character | java.lang.Short | java.lang.Integer | java.lang.Long |
+      java.lang.Float | java.lang.Double
 
   object Pojo extends Pojo2:
     def apply
-      ( pojo: scala.Array[Object] | String | java.lang.Boolean | java.lang.Byte |
-        java.lang.Character | java.lang.Short | java.lang.Integer | java.lang.Long |
-        java.lang.Float | java.lang.Double )
+      ( pojo: scala.Array[Object] | scala.Array[Byte] | String | java.lang.Boolean |
+        java.lang.Byte | java.lang.Character | java.lang.Short | java.lang.Integer |
+        java.lang.Long | java.lang.Float | java.lang.Double )
     :   Pojo =
 
       // The union's array member drags a read capability through the opaque alias;
@@ -141,6 +143,23 @@ object internal:
     given seriesEncodable: [sequence <: Sequence, element: Encodable in Pojo]
     =>  sequence[element] is Encodable in Pojo =
       Universal.cast[sequence[element] is Encodable in Pojo](list)
+
+    // Bytes cross as the JVM's own `byte[]`, a leaf: an array of boxed bytes would be sixteen
+    // times the size. The array is the frozen one, shared and only ever read.
+    given dataEncodable: Data is Encodable in Pojo =
+      // [java-boundary] frozen bytes handed over as a `byte[]`, never written
+      data => Universal.cast[Pojo](Array.unsafeJvm(data))
+
+    // An `Optional` is an array of its one value, or of none where it is `Unset`: no leaf of a
+    // `Pojo` can stand for absence, and `null` is not one.
+    given optionalEncodable: [inner <: value, value >: Unset.type: Mandatable to inner]
+    =>  ( encodable: inner is Encodable in Pojo )
+    =>  value is Encodable in Pojo =
+
+      value =>
+        Universal.cast[Pojo]:
+          value.let(Universal.cast[inner](_)).lay(new scala.Array[Object](0)): inner =>
+            scala.Array[Object](encodable.encoded(inner))
 
     given text2: Text is Decodable:
       type Form = Pojo
@@ -244,8 +263,33 @@ object internal:
       Universal.cast[sequence[element] is Decodable in Pojo]:
         collection[Vector, element]
 
+    given dataDecodable: (tactic: Tactic[Pojo.Error]) => Data is Decodable in Pojo =
+      // The resolution-scoped tactic shares this instance's lifetime, as in `collectionOf`.
+      // [by-name-capture] resolution-scoped tactic sealed into the given
+      caps.unsafe.unsafeAssumePure:
+        // [java-boundary] a `byte[]` received whole; its sender keeps no writer
+        case bytes: scala.Array[Byte] => Array.unsafeFrozen(bytes)
+        case other                    => abort(Pojo.Error())
+
+    given optionalDecodable: [inner <: value, value >: Unset.type: Mandatable to inner]
+    =>  ( tactic: Tactic[Pojo.Error] )
+    =>  ( decodable: => inner is Decodable in Pojo )
+    =>  value is Decodable in Pojo =
+
+      // [by-name-capture] by-name element codec sealed into derived given
+      caps.unsafe.unsafeAssumePure:
+        case array: scala.Array[Pojo @unchecked] =>
+          if array.length == 0 then Unset
+          else if array.length == 1 then decodable.decoded(array(0))
+          else abort(Pojo.Error())
+
+        case other =>
+          abort(Pojo.Error())
+
+    // The decoder may be a capability: a derived one retains the tactic it raises through.
     extension (pojo: Pojo)
-      inline def as[entity: Decodable in Pojo]: entity = entity.decoded(pojo)
+      inline def as[entity](using decodable: (entity is Decodable in Pojo)^): entity =
+        decodable.decoded(pojo)
 
     // PojoError → Pojo.Error
     case class Error()(using Diagnostics)

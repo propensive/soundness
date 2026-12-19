@@ -139,21 +139,23 @@ extension [value](value: value)
 extension [input, result](inline lambda: (=> input) => result)
   inline def upon(inline value: => input): result = lambda(value)
 
-extension [value](inline value: => value)
-  inline def pipe[result](inline lambda: value => result): result = lambda(value)
+// The value and the block which follows it are run one after the other, never together, so
+// they may use the same capabilities, exclusive ones among them: `cap` is what both capture.
+extension [value, cap^](inline value: ->{cap} value)
+  inline def pipe[result](inline lambda: value ->{cap} result): result = lambda(value)
 
-  inline def tap(inline block: value => Unit): value =
+  inline def tap(inline block: value ->{cap} Unit): value =
     val result: value = value
     block(result)
     result
 
-  inline def also(inline block: => Unit): value =
+  inline def also(inline block: ->{cap} Unit): value =
     val result: value = value
     block
     result
 
-extension (inline statement: => Unit)
-  inline infix def yet [result](inline block: => result): result =
+extension [cap^](inline statement: ->{cap} Unit)
+  inline infix def yet [result](inline block: ->{cap} result): result =
     statement
     block
 

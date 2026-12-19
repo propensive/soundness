@@ -867,7 +867,9 @@ final class Acme private (val url: HttpUrl, val polling: Acme.Polling):
       mitigate:
         case Connect.Error(_) => unreachable(target)
 
-      . protect(request)
+      // The result type is written out: inferred, it is a response whose `body` field keeps its
+      // declared `^`, which the result of a `try` may not have.
+      . protect[Http.Response](request)
     catch case error: Connect.Error => abort(unreachable(target))
 
   private def locate(target: Text)(using Tactic[Acme.Error], Diagnostics): HttpUrl =

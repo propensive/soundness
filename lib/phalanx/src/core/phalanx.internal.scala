@@ -37,6 +37,7 @@ import denominative.*
 import hypotenuse.*
 import prepositional.*
 import rudiments.*
+import vacuous.*
 import zephyrine.*
 
 object internal:
@@ -88,7 +89,7 @@ object internal:
     def translate(demand: Credit): Credit = demand
 
     def step
-      ( source: Region[Data] )
+      ( source: Region[Data]^{scala.caps.any.rd} )
       ( range: Interval in source.type )
       ( target: Slate[Data] )
       ( space: Interval in target.type )
@@ -288,6 +289,15 @@ object internal:
   // as long as the loop runs. The interval is branded to its window, so that what the loop
   // reaches is in range by construction, as it is for whoever lent the window.
   object Window:
+    // What a loop over a window which was lent to be read needs of it, given to a lambda which
+    // is inlined: no lambda is made. The window is bound here, where its type can say that it
+    // captures its region; the macro which writes a loop cannot name that.
+    inline def open[result](window: Reading^)
+      ( inline body: (scala.Array[Byte], Int, Int) => result )
+    :   result =
+
+      body(window.array, window.offset, window.length)
+
     object Reading:
       given vectorizable: Reading is Vectorizable.Contiguous:
         type Operand = Byte
@@ -300,10 +310,16 @@ object internal:
 
     // A window which was lent to be read. It is `Vectorizable` and not `Updatable`: there is
     // nothing to write through.
-    final class Reading(val region: Region[Data])(val range: Interval in region.type):
+    final class Reading(val region: Region[Data]^{scala.caps.any.rd})
+      ( val range: Interval in region.type ):
+
       // What `lend` gives its lambda, each on its own, so that a loop over a window takes
       // them directly, with no lambda to make.
-      def array: scala.Array[Byte] = region.borrow[scala.Array[Byte]](range)((array, _, _) => array)
+      // The array outlives no borrow of the region here, as a lambda's would not: a loop reads
+      // it where the window was lent, and the binder which makes the window confines it there.
+      def array: scala.Array[Byte] =
+        given Unsafe = Unsafe
+        Universal.cast[scala.Array[Byte]](region.unsafeRaw)
       def offset: Int = region.borrow[Int](range)((_, offset, _) => offset)
       def length: Int = region.borrow[Int](range)((_, _, length) => length)
 
@@ -332,14 +348,14 @@ object internal:
   // The marker which an inner binder leaves. It holds what the outermost binder needs of it:
   // the collection, its instance, and the lambda.
   def bound[collection, element, result]
-    ( source: collection, vectorizable: Vectorizable.For[collection, element] )
+    ( source: collection^, vectorizable: Vectorizable.For[collection, element] )
     ( body: Scope ?=> Lane[element] => result )
   :   result =
 
     phantom
 
   transparent inline def binding[collection, element, result]
-    ( inline source:       collection,
+    ( inline source:       collection^,
       inline vectorizable: Vectorizable.For[collection, element],
       inline backend:      Simd.Backend )
     ( inline body: Scope ?=> Lane[element] => result )

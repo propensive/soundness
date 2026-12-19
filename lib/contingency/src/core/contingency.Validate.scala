@@ -37,10 +37,10 @@ import fulminate.*
 import vacuous.*
 
 object Validate:
-  extension [accrual, lambda[_],
+  extension [accrual, lambda[_] <: Any^,
     focus](inline validate: Validate[accrual, lambda, focus])
 
-    inline def protect(inline lambda: Foci[focus] ?=> lambda[Any])(using diagnostics: Diagnostics)
+    inline def protect(inline lambda: Foci[focus] ?=> lambda[Any]^)(using diagnostics: Diagnostics)
     :   accrual =
 
       $ {
@@ -48,6 +48,6 @@ object Validate:
             ( 'validate, 'lambda, 'diagnostics )
         }
 
-class Validate[accrual, lambda[_], focus]
+class Validate[accrual, lambda[_] <: Any^, focus]
   ( val initial: accrual,
     val lambda:  (Optional[focus] aka "prior", accrual aka "accrual") ?=> Exception ~> accrual )

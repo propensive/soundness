@@ -105,7 +105,31 @@ jiku 2 language
 +           tür veremediği belirteçlerin (yakındaki bir hata ya da stenography'nin işleyemediği bir tür
 +           nedeniyle) basitçe `Meta` değeri yoktur; vurgulama bu yüzden hiçbir zaman başarısız olmaz.
 
-@ 0 24 0 032e4065feaddfde0aa65a4841d3d850
+!       entry #tpe   the token's type, as a stenography `Syntax`
+!           Rendered with `Syntax#text` (abbreviated against a `Syntax.Imports` in scope) or
+!           `Syntax#qualified`.
+!       entry #elaboration   what the typer added at this call site, if anything
+!           Present on a callee token whose call the typer elaborated beyond its source text: a
+!           `prophesy.Elaboration` listing the inferred type arguments and the synthesized `using`
+!           arguments, each naming the given resolved. Arguments written explicitly are never
+!           recorded.
+!     entry #text   the token's text, never containing a newline
+!     entry #accent   the color category: keyword, term, type, number, string, symbol, …
+!     entry #meta   the typer's knowledge of the token, or `Unset` at tokenized depth
+!     entry #span   where the token is: a line-mode `Span` of 0-based line, column and length
+!         `Span.empty` for a token made by hand; a token in a `SourceCode` has its line and
+!         column, read as `span.startLine`, `span.startColumn` and `span.endColumn`, each an
+!         `Ordinal`.
+!     entry #role   `Role.Binding` or `Role.Usage` for a term or type identifier, else `Unset`
+!         Decided from the parse tree, so it is present at every depth: a `val`, `def`,
+!         parameter, pattern or type definition's name is a binding, and an identifier referring
+!         to one is a usage. Keywords, literals and punctuation have no role.
+!     entry #length   the length of the token's text
+!     entry #snip   the token split in two at a character offset
+!         `token.snip(point)` is the pair of tokens with the text before and from `point`, each
+!         keeping the accent, meta, span and role of the original.
+!     entry .Role   whether a term or type token binds a name or refers to one
+@ 0 25 0 0c8561d0f8f1905809890ffabedd04ed
 +       entry #tpe   belirtecin türü, bir stenography `Syntax` olarak
 +           `Syntax#text` (kapsamdaki bir `Syntax.Imports` değerine göre kısaltılmış) ya da
 +           `Syntax#qualified` ile işlenir.

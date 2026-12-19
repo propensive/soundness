@@ -1659,7 +1659,10 @@ object Http2:
         if failure.ready then abort(Universal.cast[Socket.Error](failure.await()))
         else abort(Async.Error(Async.Error.Reason.Cancelled))
 
-      safely(ready.await()).lay(unready())(Universal.cast[Http2.Connection^{monitor, caps.any}](_))
+      // The connection is a capability of its own, which cannot be the one result of a `lay`.
+      safely(ready.await()).absolve match
+        case Unset              => unready()
+        case connection: AnyRef => Universal.cast[Http2.Connection^{monitor, caps.any}](connection)
 
   // A scoped session on an `Http2.Endpoint`: the multiplexed connection is opened
   // and its handshake completed, then the live `Http2.Connection` is lent to the

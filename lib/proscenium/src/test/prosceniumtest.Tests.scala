@@ -680,7 +680,9 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
 
       test(m"a record with a `var` field cannot derive an instance"):
         demilitarize:
-          case class Tally(var count: Int) derives Discernible
+          // [test-harness] the capture checker would reject an untracked `var` before the derivation ran
+          case class Tally(@scala.caps.unsafe.untrackedCaptures var count: Int)
+          derives Discernible
         . map(_.message)
       . assert(_.exists(_.contains("is a `var`")))
 

@@ -157,7 +157,7 @@ package textSanitizers:
 
   // Sealed like `strictSanitizer` above.
   given accrueSanitizer
-  :   (Tactic[Charset.Error]^, Foci[Charset.Focus]^) => (TextSanitizer) =
+  :   (Tactic[Charset.Error]^, Foci[Charset.Focus]) => (TextSanitizer) =
 
     // [field-purity] given sanitizer over resolution-scoped tactic and foci
     caps.unsafe.unsafeAssumePure: (position, encoding) =>

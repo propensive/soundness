@@ -49,9 +49,7 @@ object Lexis:
   // Soft modifiers read as plain identifiers immediately before a caret (`soften`'s lookahead
   // requires a *following* hard keyword), so lexeme mapping identifies them by text
   // everywhere, keeping corpus statistics and completion-time behaviour consistent.
-  private val soft: Set[Text] =
-    Set(t"inline", t"opaque", t"open", t"transparent", t"infix", t"update", t"erased",
-        t"tracked", t"using")
+  private val soft: Set[Text] = SourceCode.softOrUsing
 
   // True of a token whose text is pure punctuation: no identifier characters and no quotes.
   // Such a token is classified by its text alone, never by its accent: the parse-tree overlay

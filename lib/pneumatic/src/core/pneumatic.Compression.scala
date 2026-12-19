@@ -96,7 +96,8 @@ private[pneumatic] object Corruption:
 // Mixed into a decompressing stage, so that data its engine cannot read is raised through the
 // tactic in scope where the decompressor was made, and not thrown.
 private[pneumatic] trait Guarded(using tactic: Tactic[Compression.Error]) extends Duct[Data, Data]:
-  abstract override update def step(source: Region[Data])(range: Interval in source.type)
+  abstract override update def step(source: Region[Data]^{scala.caps.any.rd})
+    (range: Interval in source.type)
     (target: Slate[Data])(space: Interval in target.type)
   :   Duct.Progress =
 

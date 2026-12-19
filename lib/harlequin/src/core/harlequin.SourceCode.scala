@@ -35,6 +35,8 @@ package harlequin
 import scala.annotation
 import scala.collection.mutable as scm
 
+import java.util as ju
+
 import dotty.tools.dotc.*, core.*, parsing.*, util.*
 import dotty.tools.dotc.core.NameOps.{isVarPattern, stripModuleClassSuffix}
 import dotty.tools.dotc.reporting.Diagnostic as CompilerDiagnostic
@@ -76,9 +78,58 @@ object SourceCode:
     else if token >= 78 && token <= 99 then Accent.Symbol
     else Accent.Parens
 
-  // This list was found in scala/scala3:compiler/src/dotty/tools/dotc/core/parsing/Parsers.scala
-  private val soft: Set[Text] =
-    Set(t"inline", t"opaque", t"open", t"transparent", t"infix", t"update", t"erased", t"tracked")
+  // The soft modifiers: the compiler's `Tokens.softModifierNames`, and the four it reads as
+  // modifiers only under a language feature (`Scanners.isSoftModifier`). The scanner returns
+  // each as an identifier. The parse tree says which of them are modifiers (see `Trees`); the
+  // lookahead of `soften` is what is left for source which does not parse.
+  private val modifiers: List[Text] =
+    List
+      ( t"inline", t"into", t"opaque", t"open", t"transparent", t"infix", t"update", t"consume",
+        t"erased", t"tracked" )
+
+  private val soft: Set[Text] = modifiers.to[Set]
+
+  // `using` is no modifier, but is read as a keyword wherever it is spelt: the list which
+  // `Lexis` classifies an identifier by.
+  private[harlequin] val softOrUsing: Set[Text] = (t"using" :: modifiers).to[Set]
+
+  // Every word the scanner returns as an identifier and the parser may read as a keyword or a
+  // modifier: the tokens `Trees` looks among.
+  private val words: Set[Text] =
+    (t"using" :: t"extension" :: t"derives" :: t"as" :: t"throws" :: modifiers).to[Set]
+
+  // The identifier tokens of `source` which are spelt as one of `words`, by where they start.
+  private def softWords(source: SourceFile, found: ju.TreeMap[Int, Text])(using Contexts.Context)
+  :   Unit =
+
+    val scanner = Scanners.Scanner(source)
+
+    def recur(): Unit = scanner.token match
+      case Tokens.EOF => ()
+
+      case token =>
+        if token == Tokens.IDENTIFIER then
+          val word: Text = Universal.toString(scanner.name).tt
+          if words.has(word) then found.put(scanner.offset, word)
+
+        scanner.nextToken()
+        recur()
+
+    recur()
+
+  // Where the Scala library was loaded from, a jar or a directory, if the classloader says.
+  private def scalaLibrary: Optional[Text] =
+    Optional(Universal.getClass(scala.Predef).getProtectionDomain).let: domain =>
+      Optional(domain.getCodeSource).let: source =>
+        Optional(source.getLocation).let: location =>
+          java.io.File(location.toURI).getPath.nn.tt
+
+  // The language features the parser is told of: those of the compilation, if there is one,
+  // since its options are known; otherwise those the `Highlight` names.
+  private def features(highlighting: Highlight): List[Text] =
+    highlighting.compilation.lay(highlighting.features): compilation =>
+      compilation.arguments.flatMap: argument =>
+        if argument.starts(t"-language:") then argument.skip(10).cut(t",") else Nil
 
   def apply(language: ProgrammingLanguage, text: Text, caret: Optional[Ordinal])
     ( using highlighting: Highlight )
@@ -152,18 +203,52 @@ object SourceCode:
           else Completions(replace, merged)
 
     val source: SourceFile = SourceFile.virtual("<highlighting>", text.s)
-    val context0 = Contexts.ContextBase().initialCtx.fresh.setReporter(Reporter.NoReporter)
+    val words: ju.TreeMap[Int, Text] = ju.TreeMap()
 
-    context0.setSetting(context0.settings.source, "future")
-    dotty.tools.dotc.HarlequinBase.prime(using context0)
+    // Parse `source` in a context of its own, which the scanner then shares. A context with
+    // no classpath has no definitions, and suffices for everything but one thing: for a
+    // capture set of two references or more, or of none, the parser asks the definitions for
+    // a union or for `Nothing`, and fails. So the parse is tried three ways: bare; then, if
+    // that failed, with definitions read from wherever the Scala library was loaded from;
+    // and last without the language features, as every parse was once, where a capture set
+    // is not read as one at all.
+    def parse(features: List[Text], library: Optional[Text]): (Contexts.Context, Trees) =
+      val context0 = Contexts.ContextBase().initialCtx.fresh.setReporter(Reporter.NoReporter)
+      context0.setSetting(context0.settings.source, "future")
 
-    given context: Contexts.Context =
-      context0.setCompilationUnit(CompilationUnit(source, false)(using context0))
+      // `consume` and `update` are modifiers only under capture checking, `erased` and
+      // `tracked` under their own features: the parser must know them, or it reads `consume`
+      // as the name of the parameter it modifies.
+      val enabled = java.util.ArrayList[String]()
+      features.each: feature =>
+        enabled.add(feature.s)
+        ()
 
-    val trees = Trees()
-    val parser = Parsers.Parser(source)
+      context0.setSetting
+        ( context0.settings.language,
+          Universal.cast[scala.List[config.Settings.Setting.ChoiceWithHelp[String]]]
+            ( scala.jdk.CollectionConverters.ListHasAsScala(enabled).asScala.toList ) )
 
-    trees.traverse(parser.compilationUnit())
+      library.lay(dotty.tools.dotc.HarlequinBase.prime(using context0)): library =>
+        context0.setSetting(context0.settings.classpath, library.s)
+        context0.initialize()(using context0)
+
+      given context: Contexts.Context =
+        context0.setCompilationUnit(CompilationUnit(source, false)(using context0))
+
+      if language == Scala && words.isEmpty then softWords(source, words)
+      val trees = Trees(words)
+      trees.traverse(Parsers.Parser(source).compilationUnit())
+
+      (context, trees)
+
+    val parsed: (Contexts.Context, Trees) =
+      try parse(features(highlighting), Unset) catch case scala.util.control.NonFatal(_) =>
+        try scalaLibrary.lay(parse(Nil, Unset))(parse(features(highlighting), _))
+        catch case scala.util.control.NonFatal(_) => parse(Nil, Unset)
+
+    val trees: Trees = parsed(1)
+    given context: Contexts.Context = parsed(0)
 
     val scanner =
       if language == Java then JavaScanners.JavaScanner(source) else Scanners.Scanner(source)
@@ -280,17 +365,77 @@ object SourceCode:
 
   // The accent (colour category) and role (binding vs usage) resolved for a token span
   // from the parse tree.
-  private case class TokenTag(accent: Accent, role: Token.Role)
+  private case class TokenTag(accent: Accent, role: Optional[Token.Role])
 
-  private class Trees() extends ast.untpd.UntypedTreeTraverser:
+  // `words` are the identifier tokens which may be soft keywords (`softWords`). The scanner
+  // cannot say which of them are: the parser decided each as it built the tree, so the tree is
+  // where it is read from. A keyword's tag overrides any name's.
+  private class Trees(words: ju.TreeMap[Int, Text]) extends ast.untpd.UntypedTreeTraverser:
     import ast.*, untpd.*
 
     private val trees: Registry.Shared[(Int, Int), TokenTag] = Registry.Shared()
+    private val keywords: Registry.Shared[(Int, Int), TokenTag] = Registry.Shared()
 
-    def apply(start: Int, end: Int): Optional[TokenTag] = trees(_.at((start, end)))
+    def apply(start: Int, end: Int): Optional[TokenTag] =
+      keywords(_.at((start, end))).or(trees(_.at((start, end))))
+
+    private def keyword(entry: ju.Map.Entry[Int, Text] | Null, word: Text, accent: Accent): Unit =
+      Optional(entry).let: entry =>
+        if entry.getValue.nn == word then
+          val start = entry.getKey.nn
+          keywords(_((start, start + word.length)) = TokenTag(accent, Unset))
+
+    // The word `word`, if it is the token which starts at `offset`.
+    private def at(word: Text, offset: Int, accent: Accent): Unit =
+      keyword(words.floorEntry(offset), word, accent)
+      . unless(Optional(words.floorKey(offset)).lay(true)(_ != offset))
+
+    // The word `word`, if it is the last of the words before `offset`.
+    private def before(word: Text, offset: Int, accent: Accent): Unit =
+      keyword(words.lowerEntry(offset), word, accent)
+
+    // The word `word`, if it is the first of the words from `start` and it begins before `end`.
+    private def between(word: Text, start: Int, end: Int, accent: Accent): Unit =
+      Optional(words.ceilingEntry(start)).let: entry =>
+        if entry.getKey.nn < end then keyword(entry, word, accent)
+
+    // A modifier's span is its token's. `consume` is no `Mod`: the parser records it as an
+    // annotation whose span is the word's.
+    private def modifiers(modifiers: Modifiers): Unit =
+      def modifier(span: Spans.Span): Unit =
+        if span.exists then
+          Optional(words.get(span.start)).let: word =>
+            if span.end - span.start == word.length then at(word, span.start, Accent.Modifier)
+
+      modifiers.mods.foreach: mod =>
+        modifier(mod.span)
+
+      modifiers.annotations.foreach: annotation =>
+        modifier(annotation.span)
 
     private def tag(span: Spans.Span, accent: Accent, role: Token.Role): Unit =
       if span.exists then trees(_((span.start, span.end)) = TokenTag(accent, role))
+
+    // Walk what stands in a capture set, down to the references. The parser reads every one
+    // as a term, a capture-set variable too: which it is is not known until the typer, so each
+    // keeps the accent of a term. Of a selection (`stage.lights`) the last name is the
+    // capture, and its qualifier an ordinary usage. The rest is the parser's own wrapping:
+    // the retains annotation's constructor, applied to the union it joins the references
+    // in, and the annotation of a `.rd` or `.only` reference.
+    private def capture(tree: Tree)(using Contexts.Context): Unit = tree match
+      case tree: Ident                => tag(tree.span, Accent.Term, Token.Role.Capture)
+      case Apply(function, _)         => capture(function)
+      case TypeApply(_, trees)        => trees.foreach(capture)
+      case AppliedTypeTree(_, trees)  => trees.foreach(capture)
+      case SingletonTypeTree(tree)    => capture(tree)
+      case Annotated(tree, _)         => capture(tree)
+
+      case tree: Select =>
+        tag(tree.nameSpan, Accent.Term, Token.Role.Capture)
+        traverse(tree.qualifier)
+
+      case _ =>
+        ()
 
     def ignored(tree: NameTree): Boolean =
       val name = tree.name.toTermName
@@ -342,8 +487,67 @@ object SourceCode:
       case other =>
         traverse(other)
 
+    private def softKeywords(tree: Tree)(using Contexts.Context): Unit = tree match
+      case tree: MemberDef =>
+        modifiers(tree.mods)
+
+      case tree: ExtMethods =>
+        if tree.span.exists then at(t"extension", tree.span.start, Accent.Keyword)
+
+      case tree: Template =>
+        tree.derived.headOption.foreach: derived =>
+          if derived.span.exists then before(t"derives", derived.span.start, Accent.Keyword)
+
+      case tree: ImportOrExport =>
+        tree.selectors.foreach: selector =>
+          if !selector.renamed.isEmpty && selector.imported.span.exists
+            && selector.renamed.span.exists
+          then
+            between(t"as", selector.imported.span.end, selector.renamed.span.start, Accent.Keyword)
+
+      case tree: ContextBoundTypeTree =>
+        if !tree.ownName.isEmpty && tree.tycon.span.exists && tree.span.exists
+        then between(t"as", tree.tycon.span.end, tree.span.end, Accent.Keyword)
+
+      case tree: Apply =>
+        tree.applyKind match
+          case ast.Trees.ApplyKind.Using =>
+            tree.args.headOption.foreach: argument =>
+              if tree.fun.span.exists && argument.span.exists
+              then between(t"using", tree.fun.span.end, argument.span.start, Accent.Modifier)
+
+          case _ =>
+            ()
+
+      case tree: If =>
+        if tree.isInline && tree.span.exists
+        then at(t"inline", tree.span.start, Accent.Modifier)
+
+      case tree: Match =>
+        if tree.isInline && tree.selector.span.exists
+        then before(t"inline", tree.selector.span.start, Accent.Modifier)
+
+      case InfixOp(_, operator: Ident, _) =>
+        if operator.isType && operator.span.exists
+        then at(t"throws", operator.span.start, Accent.Keyword)
+
+      case _ =>
+        ()
+
     def traverse(tree: Tree)(using Contexts.Context): Unit =
+      softKeywords(tree)
+
       tree match
+        // `T^{a, b}`: the references are the arguments of an annotation the parser marks.
+        case Annotated(parent, annotation) if annotation.hasAttachment(RetainsAnnot) =>
+          traverse(parent)
+          capture(annotation)
+
+        // `{a, b} T`, before a function type's result.
+        case CapturesAndResult(references, parent) =>
+          references.foreach(capture)
+          traverse(parent)
+
         case tree: NameTree if ignored(tree) => traverseChildren(tree)
 
         case tree: TypeDef if tree.mods.is(Flags.Param) =>
@@ -800,14 +1004,16 @@ object SourceCode:
 
     // The role of a term or type token: whether it is a `Binding` (a `val`/`def`/parameter or
     // pattern name, a class/type/type-parameter definition) or a `Usage` referring to one
-    // bound elsewhere. It is `Unset` on tokens that are neither terms nor types (keywords,
-    // literals, punctuation). A styling policy may, for example, render bindings in italic.
+    // bound elsewhere; or a `Capture`, a usage which stands in a capture set (`^{io}`), where
+    // it names a capability a type retains and is not evaluated. It is `Unset` on tokens that
+    // are neither terms nor types (keywords, literals, punctuation). A styling policy may, for
+    // example, render bindings in italic, or give captures a color of their own.
     enum Role:
       import anticipation.*
       import gossamer.*
       import spectacular.*
 
-      case Binding, Usage
+      case Binding, Usage, Capture
 
   // `span` locates the token in its `SourceCode`: a `Line`-mode `Span` carrying the
   // token's 0-based line and column and its length. It is `Span.empty` until the

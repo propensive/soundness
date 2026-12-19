@@ -589,7 +589,7 @@ object Cursor:
   // it is the concrete `text` instance. (The medium comes first because a
   // call site inside a `Stream` body sees the stream's own `addressable`
   // member, whose unrefined type would not reduce.)
-  extension [data, cap^](cursor: Cursor[data, cap])(using addressable: data is Addressable)
+  extension [data, cap^](cursor: Cursor[data, cap]^)(using addressable: data is Addressable)
     inline def peek: Datum =
       if cursor.finished then Datum.End
       else inline erasedValue[data] match
@@ -632,8 +632,8 @@ object Cursor:
   // `hold { val mk = mark; … cue(mk); result }` idiom that parsers like
   // Multipart's boundary detector and Zeppelin's ZIP signature scanner
   // were writing.
-  extension [data, cap^](cursor: Cursor[data, cap])
-    inline def lookahead[result](inline action: Cursor.Held ?=> result): result =
+  extension [data, cap^](cursor: Cursor[data, cap]^)
+    inline def lookahead[result](inline action: Cursor.Held ?->{caps.any, cursor} result): result =
       cursor.hold:
         val saved = cursor.mark
         val outcome: result = action
@@ -1069,7 +1069,8 @@ extends caps.Mutable:
   // into fields for register-resident hot loops (the `unsafeBuffer` protocol) remain trusted
   // kernels behind `Unsafe`.
   inline def lend[result]
-    ( inline lambda: (region: Region[data]) => (Interval in region.type) => result )
+    ( inline lambda: (region: Region[data]^{scala.caps.any.rd}) =>
+        (Interval in region.type) ->{scala.caps.any, region} result )
   :   result =
 
     Region.over[data, result](using addressable)(buffer, pos, writeEnd)(lambda)
@@ -1100,17 +1101,20 @@ extends caps.Mutable:
   inline def unsafeDatum(using erased unsafe: Unsafe): addressable.Operand =
     addressable.storageAddress(buffer, pos)
 
-  inline update def lay[result]
-    ( inline otherwise: => result )
-    ( inline lambda: addressable.Operand => result )
+  // One of the two is run, so they may share what they capture: `cap`.
+  inline update def lay[result, cap^]
+    ( inline otherwise: ->{cap, this} result )
+    ( inline lambda: addressable.Operand ->{cap, this} result )
   :   result =
 
     if !finished then lambda(addressable.storageAddress(buffer, pos)) else otherwise
 
-  inline update def let(inline lambda: addressable.Operand => Unit): Unit =
+  inline update def let(inline lambda: addressable.Operand ->{caps.any, this} Unit): Unit =
     if !finished then lambda(addressable.storageAddress(buffer, pos))
 
-  inline update def process[result](inline lambda: addressable.Operand => result): Unit =
+  inline update def process[result](inline lambda: addressable.Operand ->{caps.any, this} result)
+  :   Unit =
+
     if !finished then lambda(addressable.storageAddress(buffer, pos))
 
   // ─── search primitives ────────────────────────────────────────────────────
@@ -1248,7 +1252,7 @@ extends caps.Mutable:
 
     found
 
-  inline update def consume(inline otherwise: => Unit)(inline text: String): Unit =
+  inline update def consume(inline otherwise: ->{caps.any, this} Unit)(inline text: String): Unit =
     ${zephyrine.internal.consume('this, 'text, 'otherwise)}
 
   // ─── hold / mark / cue / grab / clone ─────────────────────────────────────
@@ -1302,7 +1306,9 @@ extends caps.Mutable:
       lineNo = o.line
       columnNo = o.column
 
-  inline update def hold[result](inline action: Cursor.Held ?=> result): result =
+  // The action is run by the cursor, while it is held, and may use it: `this` is among what
+  // it captures.
+  inline update def hold[result](inline action: Cursor.Held ?->{caps.any, this} result): result =
     val wasHeld = holdStart >= 0
     if !wasHeld then holdStart = pos
 
@@ -1347,7 +1353,7 @@ extends caps.Mutable:
 
     if len > 0 then addressable.cloneStorage(buffer, (from.absolute - basePos).toInt, len)(target)
 
-  inline update def take(inline otherwise: => data)(length: Int): data =
+  inline update def take(inline otherwise: ->{caps.any, this} data)(length: Int): data =
     hold:
       val start = mark
       var count = 0

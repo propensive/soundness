@@ -80,10 +80,14 @@ object Duct:
   def feed[in, out](value: in, consume duct: (Duct[in, out])^)(using buffering: Buffering): out =
     val length = duct.input.length(value)
 
-    val source: duct.input.Storage^{caps.any.rd} = duct.input.backing(value).or:
-      val copied = duct.input.allocate(length.max(1))
-      duct.input.copyChunk(value, 0, copied, 0, length)
-      copied
+    // The value's own backing where it exposes one, else a copy. The copy is allocated
+    // whichever it is, empty where it is not needed: a block which allocated it could not
+    // give it to `source`, since what a block returns anew does not outlive the block.
+    val backing = duct.input.backing(value)
+    val copied: duct.input.Storage^ =
+      duct.input.allocate(if backing.absent then length.max(1) else 0)
+
+    if backing.absent then duct.input.copyChunk(value, 0, copied, 0, length)
 
     val target = duct.output.blank(buffering.capacity(duct.output.substrate))
     val space = buffering.transfer(duct.output.substrate).max(duct.quantum)
@@ -92,7 +96,9 @@ object Duct:
     // `step`/`flush` declare pure `Storage` parameters; the kernel drivers
     // cross that rim with cast-erased regions (the established recipe), and
     // this driver does the same — the storage never escapes this method.
-    val source0 = Universal.cast[duct.input.Storage](source)
+    // The choice between the two is made here, by name: `backing.or(copied)` would have a
+    // method return `copied`, which is to reach what `copied` hides without going through it.
+    val source0 = Universal.cast[duct.input.Storage](if backing.absent then copied else backing)
     val buffer0 = Universal.cast[duct.output.Storage](buffer)
 
     var consumed = 0
@@ -170,7 +176,7 @@ extends caps.ExclusiveCapability, caps.Stateful:
   // outside them except through the greppable `unsafely(raw)` escape hatch — which kernels
   // wrapping offset-based JDK APIs (charsets, ciphers, compressors) legitimately take,
   // widening the intervals back to offsets at that boundary.
-  update def step(source: Region[operand])(range: Interval in source.type)
+  update def step(source: Region[operand]^{scala.caps.any.rd})(range: Interval in source.type)
     (target: Slate[result])(space: Interval in target.type)
   :   Duct.Progress
 

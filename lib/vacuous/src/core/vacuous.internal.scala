@@ -116,10 +116,14 @@ object internal:
     // for the node and once more for the copy within it.
     def optimize(term: Term): Optional[Term] = term match
       case inlined: Term.Inlined => inlined.call match
-        case Term.Apply(Term.TypeApply(Term.Ident(name), _*), _*) if name.s == "optimizable" =>
+        case Term.Apply(Term.Apply(Term.TypeApply(Term.Ident(name), _*), _*), _*)
+        if name.s == "optimizable" =>
           inlined.body match
-            case Term.Typed(Term.Apply(select, _), tpe) =>
-              inlined.wrap(Term.Typed(Term.Apply(select, default.term), tpe))
+            case Term.Typed(Term.If(present, value, _), tpe) =>
+              inlined.wrap(Term.Typed(Term.If(present, value, default.term), tpe))
+
+            case Term.If(present, value, _) =>
+              inlined.wrap(Term.If(present, value, default.term))
 
             case _ =>
               Unset

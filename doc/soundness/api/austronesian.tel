@@ -125,7 +125,7 @@ entry .internal   the opaque type `Pojo`, its companion of codecs, and its error
         `Encodable` and `Decodable` instances for primitives and collections, the `as`
         decoding extension and `Pojo.Error`. The derived instances for products and sums, and
         the `Checkable` instance, are inherited from `Pojo2`.
-    entry .apply   wraps a string, a boxed primitive or an object array as a `Pojo`
+    entry .apply   wraps a string, a boxed primitive, a byte array or an object array as a `Pojo`
         Takes a value of one of the JDK types `Pojo` permits, and returns it unchanged as a
         `Pojo`. It does not check an array's elements, which should themselves be `Pojo`s.
     entry .text      encodes `Text` as its `String`
@@ -137,6 +137,9 @@ entry .internal   the opaque type `Pojo`, its companion of codecs, and its error
     entry .char      encodes a `Char` as a `java.lang.Character`
     entry .boolean   encodes a `Boolean` as a `java.lang.Boolean`
     entry .byte      encodes a `Byte` as a `java.lang.Byte`
+    entry .dataEncodable       encodes `Data` as a `byte[]`, which is a leaf
+    entry .optionalEncodable   encodes an `Optional` as an array of its one value, or of none
+        `Unset` is the empty array: no leaf of a `Pojo` can stand for absence.
     entry .list   encodes any `Iterable` collection of encodable elements as an object array
         For any `collection[element]` whose `collection` is a subtype of the standard
         library's `Iterable` and whose elements are `Encodable in Pojo`.
@@ -166,6 +169,8 @@ entry .internal   the opaque type `Pojo`, its companion of codecs, and its error
     entry .seriesDecodable   decodes a Soundness `Sequence` from an object array, raising `Pojo.Error` otherwise
         Needs a `Tactic[Pojo.Error]` in scope when it is resolved, and takes the element's
         decoder by name, as `.collection` does, so a recursive type derives.
+    entry .dataDecodable       decodes `Data` from a `byte[]`, raising `Pojo.Error` otherwise
+    entry .optionalDecodable   decodes an `Optional` from an array of one value or of none, raising `Pojo.Error` otherwise
     entry .as   decodes a `Pojo` as a type of the caller's choosing
         An inline extension on `Pojo`, for any type which is `Decodable in Pojo`. A product or
         sum decoder raises `Pojo.Error` on a mismatched shape, and an unknown variant label

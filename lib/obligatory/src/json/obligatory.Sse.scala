@@ -62,27 +62,38 @@ object Sse:
           def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
             zephyrine.Stream(stream.map(_.encode.in[Data]))
 
-  given framable: Text is Framable by Sse = input =>
-    // The frame reader owns its cursor exclusively for the whole parse.
-    // [closure-capture] local frame def over fresh exclusive cursor
-    scala.caps.unsafe.unsafeAssumeSeparate:
-      val cursor = Cursor(input)
+  // The explicit `new` and the relabelling cast follow `CarriageReturn.framable`.
+  given framable: Text is Framable by Sse = new Framable:
+    type Self = Text
+    type Operand = Sse
 
-      // The mark is one of the hold which the caller has open, whose token it passes.
-      def frame(using held: Cursor.Held)(start: Cursor.Mark in held.type): Optional[Text] =
-        if !cursor.finished && cursor.seek(Universal.cast[cursor.addressable.Operand](Lf.toByte)) then
-          val end = cursor.mark
-          cursor.next()
+    def frames(input: Iterator[Text]^): Iterator[Text]^{input, this} =
+      // The frame reader owns its cursor exclusively for the whole parse.
+      // [closure-capture] local frame def over fresh exclusive cursor
+      scala.caps.unsafe.unsafeAssumeSeparate:
+        val cursor = Cursor(input)
 
-          cursor.lay(cursor.grab(start, end)): char =>
-            if Universal.cast[Char](char) == Lf then cursor.next() yet cursor.grab(start, end) else frame(start)
-        else if cursor.mark == start then
-          Unset
-        else
-          cursor.grab(start, cursor.mark)
+        // The mark is one of the hold which the caller has open, whose token it passes.
+        def frame(using held: Cursor.Held)(start: Cursor.Mark in held.type): Optional[Text] =
+          val feed = Universal.cast[cursor.addressable.Operand](Lf.toByte)
 
-      Framable.frames[Text]:
-        cursor.hold(frame(cursor.mark))
+          if !cursor.finished && cursor.seek(feed) then
+            val end = cursor.mark
+            cursor.next()
+
+            cursor.lay(cursor.grab(start, end)): char =>
+              if Universal.cast[Char](char) != Lf then frame(start)
+              else cursor.next() yet cursor.grab(start, end)
+          else if cursor.mark == start then
+            Unset
+          else
+            cursor.grab(start, cursor.mark)
+
+        val framed =
+          Framable.frames[Text]:
+            cursor.hold(frame(cursor.mark))
+
+        Universal.cast[Iterator[Text]^{input, this}](framed)
 
   given jsonEncodable: Json is Encodable in Sse =
     import formatting.compactJsonFormatting

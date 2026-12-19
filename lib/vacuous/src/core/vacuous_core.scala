@@ -44,8 +44,15 @@ import prepositional.*
 
 inline def default[value](using default: Default[value]): value = default()
 
-inline def optimizable[value](lambda: Optional[value] => Optional[value]): Optional[value] =
-  lambda(Unset)
+// An optional value which `or` can give its default directly: `value` if `present`, and
+// otherwise `Unset`, in whose place an `or` called on the result puts its default. It takes
+// the two as they are, and not a lambda from the default to the result: the type of such a
+// lambda's parameter is written anew where an inline method is expanded, and there a frozen
+// array is read as an array which may be written to, which the result would not agree with.
+inline def optimizable[optional >: Unset.type](inline present: Boolean)(inline value: optional)
+:   optional =
+
+  if present then value else Unset
 
 extension [value](inline optional: Optional[value])
   inline def or(inline value: => value): value = ${vacuous.internal.optimizeOr('optional, 'value)}
@@ -144,18 +151,25 @@ extension [value](optional: Optional[value])(using Optionality[optional.type])
   def assume(using absentValue: CanThrow[Optional.Error]): value =
     optional.or(throw Optional.Error())
 
-  inline def lay[value2](inline alternative: => value2)(inline lambda: value => value2): value2 =
-
-    if absent then alternative else lambda(unsafeGet)
-
-
-  inline def layGiven[value2](inline alternative: => value2)(inline block: value ?=> value2)
-  :   value2 =
-
-    if absent then alternative else block(using unsafeGet)
-
   def let[value2](lambda: value => value2): Optional[value2] =
     if absent then Unset else lambda(unsafeGet)
 
   inline def letGiven[value2](inline block: value ?=> value2): Optional[value2] =
     if absent then Unset else block(using unsafeGet)
+
+
+// Exactly one of the two branches is evaluated, and the two may use the same capabilities, an
+// exclusive one included, which is what the shared capture parameter says: with a
+// capture-polymorphic parameter for each, each would hide what it captures from the other.
+extension [value, cap^](optional: Optional[value])(using Optionality[optional.type])
+  inline def lay[value2](inline alternative: ->{cap} value2)(inline lambda: value ->{cap} value2)
+  :   value2 =
+
+    if optional.absent then alternative else lambda(optional.unsafeGet)
+
+
+  inline def layGiven[value2](inline alternative: ->{cap} value2)
+    ( inline block: value ?->{cap} value2 )
+  :   value2 =
+
+    if optional.absent then alternative else block(using optional.unsafeGet)

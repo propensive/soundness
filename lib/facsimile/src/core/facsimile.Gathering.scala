@@ -56,7 +56,7 @@ private[facsimile] class Gathering(transform: Data => Data) extends Duct[Data, D
   def regulation: Credit is Regulation = summon[Credit is Regulation]
   def translate(demand: Credit): Credit = demand
 
-  update def step(source: Region[Data])(range: Interval in source.type)
+  update def step(source: Region[Data]^{scala.caps.any.rd})(range: Interval in source.type)
     (target: Slate[Data])(space: Interval in target.type)
   :   Duct.Progress =
 

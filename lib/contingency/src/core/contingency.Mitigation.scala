@@ -38,8 +38,12 @@ import scala.language.experimental.pureFunctions
 // another type. `mitigate { case ActError(n) => PlayError(n) }.protect { … }` runs the block and
 // translates a covered error into the case body's error, which then propagates (`raises BarError`).
 object Mitigation:
-  extension [lambda[_]](inline mitigation: Mitigation[lambda])
-    inline def protect[result](inline body: lambda[result]): result =
+  // The handler runs only once the body has stopped, so the two may use the same
+  // capabilities, an exclusive one included, which is what the shared capture parameter says:
+  // with a capture-polymorphic parameter for each, each would hide what it captures from the
+  // other.
+  extension [lambda[_] <: Any^, cap^](inline mitigation: Mitigation[lambda]^{cap})
+    inline def protect[result](inline body: lambda[result]^{cap}): result =
       ${contingency.internal.mitigateBody[lambda, result]('mitigation, 'body)}
 
-class Mitigation[lambda[_]](val handler: PartialFunction[Exception, Any])
+class Mitigation[lambda[_] <: Any^](val handler: PartialFunction[Exception, Any]^)

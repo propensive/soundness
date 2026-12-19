@@ -52,27 +52,36 @@ import probates.cancelProbate
 // can emit. Each edge carries the `Scalac` it drives — options and all — so the compiler's own
 // configuration stays where the caller wrote it, and the edge's settings are empty.
 object scalacEdges:
-  def classfile[version <: Scalac.Versions](scalac: Scalac[version, ?]): Edge =
+  // Each edge compiles in the classloader the `Scalac.Loading` in scope where it is made
+  // chooses.
+  def classfile[version <: Scalac.Versions](scalac: Scalac[version, ?])(using Scalac.Loading)
+  :   Edge =
+
     edge[version, Universe.Classfile](scalac, Universe.Classfile)
 
-  def sjsir[version <: Scalac.Versions](scalac: Scalac[version, ?]): Edge =
+  def sjsir[version <: Scalac.Versions](scalac: Scalac[version, ?])(using Scalac.Loading)
+  :   Edge =
+
     edge[version, Universe.Sjsir](scalac, Universe.Sjsir)
 
   // NIR is emitted by the Scala Native compiler plugin rather than by a backend built into the
   // compiler, so this edge exists only given evidence of the plugin's location.
-  def nir[version <: Scalac.Versions](scalac: Scalac[version, ?])(using NirPlugin): Edge =
+  def nir[version <: Scalac.Versions](scalac: Scalac[version, ?])
+    ( using NirPlugin, Scalac.Loading )
+  :   Edge =
+
     edge[version, Universe.Nir](scalac, Universe.Nir)
 
   private def edge[version <: Scalac.Versions, universe <: Universe]
     ( scalac: Scalac[version, ?], universe: universe )
-    ( using Universe.Emission[universe] )
+    ( using Universe.Emission[universe], Scalac.Loading )
   :   Edge =
 
     Edge(ProgrammingLanguage.Scala, universe, ScalacTool(scalac.targeting[universe], universe))
 
   private case class ScalacTool[version <: Scalac.Versions, universe <: Universe]
     ( scalac: Scalac[version, universe], universe: universe )
-    ( using Universe.Emission[universe] )
+    ( using Universe.Emission[universe], Scalac.Loading )
   extends Tool:
     type Settings = Unit
 

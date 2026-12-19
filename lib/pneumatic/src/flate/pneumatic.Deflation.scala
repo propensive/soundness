@@ -77,7 +77,7 @@ extends Duct[Data, Data]:
 
     target(offset + 9) = -1
 
-  update def step(source: Region[Data])(range: Interval in source.type)
+  update def step(source: Region[Data]^{scala.caps.any.rd})(range: Interval in source.type)
     (target: Slate[Data])(space: Interval in target.type)
   :   Duct.Progress =
 
@@ -250,7 +250,7 @@ extends Duct[Data, Data]:
   private update def afterComment: Header =
     if (flags & 2) != 0 then Header.Checksum(2) else Header.Done
 
-  update def step(source: Region[Data])(range: Interval in source.type)
+  update def step(source: Region[Data]^{scala.caps.any.rd})(range: Interval in source.type)
     (target: Slate[Data])(space: Interval in target.type)
   :   Duct.Progress =
 
