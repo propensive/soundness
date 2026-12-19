@@ -12,7 +12,6 @@ tel 1.0 zӪᾱZГӪļbỲÆƒṛAƟŠjӖϕЪḋẓȈДΎåƧǓÅŀyƥFḡ
 # A Maven artifact is named by its group, reversed into a domain, and its artifact name
 # without a Scala suffix: `org.scala-lang:scala3-compiler_3` is `scala-lang.org/scala3-compiler`.
 # A selector has no qualifier, so `33.4.8-jre` is written `33.4.8`.
-
 command compile
   build soundness/all
   build soundness/benches
@@ -78,13 +77,13 @@ toolchain tools
     # The fork's opt-in behaviours
     set alias-captures
     set bare-any
-    set bare-equality          # `==`, `!=`, `hashCode` and `##` are members of no type
+    set bare-equality  # `==`, `!=`, `hashCode` and `##` are members of no type
     set diagnostic-givens
     set distinct-unions
     set explanation-givens
     set frozen-pure
-    set gatherable-patterns    # what a sequence pattern binds to a rest is a `List` of ours
-    set gatherable-varargs     # a repeated parameter is a `List` in its method's body
+    set gatherable-patterns  # what a sequence pattern binds to a rest is a `List` of ours
+    set gatherable-varargs  # a repeated parameter is a `List` in its method's body
     set given-prefixes
     set inline-source-maps
     set opaque-mutability
@@ -270,8 +269,6 @@ project abacist
 
   module core
     source lib/abacist/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include quantitative/units
     universe sjsir
     universe nir
@@ -280,10 +277,8 @@ project abacist
     apply tools/test/checked
     source lib/abacist/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
 
 project abscission
@@ -307,8 +302,6 @@ project abscission
   module core
     # JVM only: drives the compiler, through `engine`
     source lib/abscission/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include engine
     include hellenism/jvm
     include digression/core
@@ -318,8 +311,6 @@ project abscission
 
     # JVM only: extends `anthology.linker`
     source lib/abscission/src/linker/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include anthology/linker
     include anthology/scala
@@ -329,14 +320,9 @@ project abscission
     apply tools/test/checked
     source lib/abscission/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include linker
-    include hellenism/jvm
-    include galilei/jvm
 
 project acyclicity
   apply tools/library/prelude/checked
@@ -344,9 +330,6 @@ project acyclicity
 
   module core
     source lib/acyclicity/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
-    include gossamer/core
     include nomenclature/core
     universe sjsir
     universe nir
@@ -355,21 +338,17 @@ project acyclicity
     apply tools/test/checked
     source lib/acyclicity/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
 
   module bench
     apply tools/bench/checked
     source lib/acyclicity/src/bench/*.scala
-    include probably/cli
     include probably/events
     include probably/diagnosis
     include sedentary/core
     include core
-    include quantitative/units
     include jgrapht.org/jgrapht-core 1.5.2
     include guava.google.com/guava 33.4.8
 
@@ -379,9 +358,6 @@ project adversaria
 
   module core
     source lib/adversaria/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
-    include rudiments/core
     include panopticon/core
     universe sjsir
     universe nir
@@ -389,18 +365,14 @@ project adversaria
   module examples
     # never published: kept because a test module is built on it
     source lib/adversaria/src/examples/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
 
   module test
     apply tools/test/checked
     source lib/adversaria/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include examples
 
 project ambience
@@ -409,12 +381,6 @@ project ambience
 
   module core
     source lib/ambience/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
-    include anticipation/path
-    include anticipation/print
-    include gossamer/core
-    include distillate/core
     include serpentine/core
     universe sjsir
     universe nir
@@ -424,11 +390,8 @@ project ambience
     source lib/ambience/src/wasi/*.scala
     source lib/ambience/res/wasi/**
       form resource
-    include beneficence/core
-    include proscenium/core
     include core
     include xenophile/wasm
-    include xenophile/wit
     include hellenism/core
     universe sjsir
     universe nir
@@ -437,11 +400,8 @@ project ambience
     apply tools/test/checked
     source lib/ambience/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
 
 project anamnesis
   apply tools/library/prelude/checked
@@ -449,8 +409,6 @@ project anamnesis
 
   module core
     source lib/anamnesis/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include distillate/core
     universe sjsir
     universe nir
@@ -459,10 +417,8 @@ project anamnesis
     apply tools/test/checked
     source lib/anamnesis/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
 
 project anthology
@@ -474,11 +430,7 @@ project anthology
 
     # JVM only: Scala compiler / classpath tooling (dotty, `hellenism`)
     source lib/anthology/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include hellenism/jvm
-    include denominative/core
-    include digression/core
     include parasite/core
 
   module driver
@@ -497,108 +449,73 @@ project anthology
 
     # JVM only: wraps the Scala compiler (dotty)
     source lib/anthology/src/scala/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include driver
-    include aperture/core
     include austronesian/core
     require scala-lang.org/scala3-compiler 3.11
 
   module java
     # JVM only: wraps the Java compiler tooling
     source lib/anthology/src/java/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
 
   module kotlin
     # JVM only: wraps the Kotlin compiler
     source lib/anthology/src/kotlin/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
-    include diuretic/core
     require kotlin.jetbrains.org/kotlin-compiler-embeddable 2.4.10
 
   module linker
     # JVM only: JAR packaging and the engine-independent `Linker` machinery
     source lib/anthology/src/linker/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include zeppelin/core
     include revolution/core
     include eucalyptus/core
-    include digression/core
-    include parasite/core
 
   module link
     # JVM only: drives the Scala.js linker (a JVM library) via its API
     source lib/anthology/src/link/*.scala
-    include beneficence/core
-    include proscenium/core
     include linker
     include guillotine/core
-    include digression/core
-    include parasite/core
     include scala-wasm.github.io/scalajs-linker 1.22.0
 
   module nir
     # JVM only: drives the Scala Native linker (a JVM library) via its API
     source lib/anthology/src/nir/*.scala
-    include beneficence/core
-    include proscenium/core
     include link
-    include diuretic/core
     include scala-native.org/tools 0.5.13
 
   module dex
     # JVM only: drives R8's D8 dexer (a JVM library) via its API
     source lib/anthology/src/dex/*.scala
-    include beneficence/core
-    include proscenium/core
     include linker
     include tools.android.com/r8 8.13.19
 
   module apk
     # JVM only: packages Android applications (`java.security`, `zeppelin`)
     source lib/anthology/src/apk/*.scala
-    include beneficence/core
-    include proscenium/core
     include dex
-    include gastronomy/core
-    include galilei/jvm
 
   module oci
     # JVM only: packages linked components (drives the Scala.js linker)
     source lib/anthology/src/oci/*.scala
-    include beneficence/core
-    include proscenium/core
     include link
     include embarcadero/oci
     include xenophile/wit
-    include galilei/core
 
   module test
     apply tools/test/checked
     source lib/anthology/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include scala
     include java
     include kotlin
-    include core
-    include linker
-    include link
     include nir
-    include dex
     include apk
     include oci
-    include spectacular/core
 
 project anticipation
   apply tools/library/prelude/checked
@@ -606,16 +523,12 @@ project anticipation
 
   module generic
     source lib/anticipation/src/generic/*.scala
-    include beneficence/core
-    include proscenium/core
     include prepositional/core
     universe sjsir
     universe nir
 
   module text
     source lib/anticipation/src/text/*.scala
-    include beneficence/core
-    include proscenium/core
     include symbolism/core
     include murmuration/core
     universe sjsir
@@ -623,33 +536,24 @@ project anticipation
 
   module opaque
     source lib/anticipation/src/opaque/*.scala
-    include beneficence/core
-    include proscenium/core
     include text
     universe sjsir
     universe nir
 
   module focus
     source lib/anticipation/src/focus/*.scala
-    include beneficence/core
-    include proscenium/core
     include text
     universe sjsir
     universe nir
 
   module gfx
     source lib/anticipation/src/gfx/*.scala
-    include beneficence/core
-    include proscenium/core
-    include prepositional/core
     include color
     universe sjsir
     universe nir
 
   module url
     source lib/anticipation/src/url/*.scala
-    include beneficence/core
-    include proscenium/core
     include text
     include generic
     universe sjsir
@@ -657,8 +561,6 @@ project anticipation
 
   module net
     source lib/anticipation/src/net/*.scala
-    include beneficence/core
-    include proscenium/core
     include text
     include generic
     universe sjsir
@@ -666,8 +568,6 @@ project anticipation
 
   module uuid
     source lib/anticipation/src/uuid/*.scala
-    include beneficence/core
-    include proscenium/core
     include text
     include generic
     universe sjsir
@@ -675,16 +575,12 @@ project anticipation
 
   module print
     source lib/anticipation/src/print/*.scala
-    include beneficence/core
-    include proscenium/core
     include text
     universe sjsir
     universe nir
 
   module http
     source lib/anticipation/src/http/*.scala
-    include beneficence/core
-    include proscenium/core
     include codec
     include generic
     universe sjsir
@@ -692,34 +588,24 @@ project anticipation
 
   module codec
     source lib/anticipation/src/codec/*.scala
-    include beneficence/core
-    include proscenium/core
     include text
     universe sjsir
     universe nir
 
   module color
     source lib/anticipation/src/color/*.scala
-    include beneficence/core
-    include proscenium/core
     include opaque
-    include prepositional/core
     universe sjsir
     universe nir
 
   module log
     source lib/anticipation/src/log/*.scala
-    include beneficence/core
-    include proscenium/core
-    include text
     include gigantism/core
     universe sjsir
     universe nir
 
   module path
     source lib/anticipation/src/path/*.scala
-    include beneficence/core
-    include proscenium/core
     include text
     include generic
     universe sjsir
@@ -727,8 +613,6 @@ project anticipation
 
   module time
     source lib/anticipation/src/time/*.scala
-    include beneficence/core
-    include proscenium/core
     include generic
     universe sjsir
     universe nir
@@ -737,10 +621,8 @@ project anticipation
     apply tools/test/checked
     source lib/anticipation/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
 
 project aperture
   apply tools/library/prelude/checked
@@ -748,8 +630,6 @@ project aperture
 
   module core
     source lib/aperture/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include prepositional/core
     universe sjsir
     universe nir
@@ -758,11 +638,8 @@ project aperture
     apply tools/test/checked
     source lib/aperture/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
 
 project apoplexy
   apply tools/library/prelude
@@ -771,15 +648,9 @@ project apoplexy
   module core
     # JVM only: transitively JVM-only (networking/crypto/fs/process)
     source lib/apoplexy/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include jacinta/schema
     include jacinta/http
     include ypsiloid/http
-    include telekinesis/core
-    include urticose/core
-    include hellenism/core
-    include fulminate/core
     include xylophone/http
     include orthodoxy/core
 
@@ -789,12 +660,9 @@ project apoplexy
     source lib/apoplexy/res/test/**
       form resource
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
-    include eucalyptus/core
     include hallucination/png
     include ethereal/core
 
@@ -804,8 +672,6 @@ project austronesian
 
   module core
     source lib/austronesian/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include probably/core
     universe sjsir
     universe nir
@@ -814,10 +680,8 @@ project austronesian
     apply tools/test
     source lib/austronesian/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
 
 project aviation
@@ -831,12 +695,8 @@ project aviation
     # The Time Zone Database, which the JVM and Scala Native read; Scala.js asks `Intl`
     source lib/aviation/res/core/**
       form resource
-    include beneficence/core
-    include proscenium/core
     include abacist/core
-    include quantitative/units
     include cosmopolite/core
-    include contextual/core
     universe sjsir
       omit lib/aviation/src/core-jvm/*.scala
       source lib/aviation/src/core-portable/*.scala
@@ -846,11 +706,8 @@ project aviation
     source lib/aviation/src/wasi/*.scala
     source lib/aviation/res/wasi/**
       form resource
-    include beneficence/core
-    include proscenium/core
     include core
     include xenophile/wasm
-    include xenophile/wit
     include hellenism/core
     universe sjsir
     universe nir
@@ -861,10 +718,8 @@ project aviation
     source lib/aviation/res/test/**
       form resource
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
 
 project baroque
@@ -873,8 +728,6 @@ project baroque
 
   module core
     source lib/baroque/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include quantitative/core
     include geodesy/core
     universe sjsir
@@ -884,13 +737,10 @@ project baroque
     apply tools/test/checked
     source lib/baroque/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
     include abacist/core
-    include quantitative/units
     include mosquito/core
 
 project beneficence
@@ -919,11 +769,8 @@ project beneficence
     apply tools/test/checked
     source lib/beneficence/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include plugin
 
 project bitumen
@@ -932,10 +779,6 @@ project bitumen
 
   module core
     source lib/bitumen/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
-    include serpentine/core
-    include turbulence/core
     include pneumatic/flate
     include galilei/core
     universe sjsir
@@ -943,15 +786,11 @@ project bitumen
 
   module jvm
     source lib/bitumen/src/jvm/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include galilei/jvm
 
   module media
     source lib/bitumen/src/media/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include gesticulate/core
     universe sjsir
@@ -961,14 +800,10 @@ project bitumen
     apply tools/test/checked
     source lib/bitumen/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include jvm
     include media
-    include galilei/jvm
     include guillotine/core
     include eucalyptus/core
 
@@ -978,13 +813,9 @@ project breviloquence
 
   module core
     source lib/breviloquence/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include gossamer/core
-    include panopticon/core
     include turbulence/core
     include adversaria/core
-    include zephyrine/core
     universe sjsir
     universe nir
 
@@ -993,16 +824,12 @@ project breviloquence
 
     # JVM only: expansion-time instance evaluation via staging
     source lib/breviloquence/src/staged/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include scala-lang.org/scala3-compiler 3.11
     include scala-lang.org/scala3-staging 3.11
 
   module http
     source lib/breviloquence/src/http/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include telekinesis/core
     universe sjsir
@@ -1012,26 +839,19 @@ project breviloquence
     apply tools/test
     source lib/breviloquence/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include staged
     include http
     include sedentary/core
-    include eucalyptus/core
 
   module bench
     apply tools/bench
     source lib/breviloquence/src/bench/*.scala
-    include probably/cli
     include probably/events
     include probably/diagnosis
     include sedentary/core
-    include core
     include staged
-    include quantitative/units
     include dataformat.jackson.fasterxml.com/jackson-dataformat-cbor 2.18.2
     include bullet.io/borer-core 1.16.0
     tool scalac
@@ -1045,7 +865,6 @@ project burdock
   module boot
     # JVM only: bootstrap loader (`java.nio.file`/`security`/`jar`)
     source lib/burdock/src/boot/**/*.java
-    include beneficence/core
     include proscenium/core
 
   module core
@@ -1053,8 +872,6 @@ project burdock
 
     # JVM only: packaging; depends on JVM-only `telekinesis.jvm` and `galilei.jvm`
     source lib/burdock/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include zeppelin/core
     include galilei/jvm
     include exoskeleton/core
@@ -1063,10 +880,8 @@ project burdock
     include jacinta/core
     include eucalyptus/core
     include fulminate/print
-    include hellenism/core
     include boot
     include ultimatum/core
-    include diuretic/core
     require scala-lang.org/scala3-compiler 3.11
 
   module test
@@ -1074,10 +889,8 @@ project burdock
     source lib/burdock/src/test/*.scala
     source lib/burdock/src/test/**/*.java
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
     include guillotine/core
 
@@ -1088,21 +901,16 @@ project cacophony
   module core
     # JVM only: audio (`javax.sound.sampled`)
     source lib/cacophony/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include aperture/core
     include gesticulate/core
     include quantitative/units
-    include anticipation/http
 
   module test
     apply tools/test/checked
     source lib/cacophony/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
 
 project caduceus
@@ -1111,10 +919,7 @@ project caduceus
 
   module core
     source lib/caduceus/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include gesticulate/core
-    include turbulence/core
     include urticose/url
     universe sjsir
     universe nir
@@ -1123,10 +928,8 @@ project caduceus
     apply tools/test/checked
     source lib/caduceus/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
 
 project caesura
@@ -1135,9 +938,6 @@ project caesura
 
   module core
     source lib/caesura/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
-    include turbulence/core
     include escritoire/core
     include panopticon/core
     include hellenism/core
@@ -1146,8 +946,6 @@ project caesura
 
   module http
     source lib/caesura/src/http/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include gesticulate/core
     universe sjsir
@@ -1162,21 +960,17 @@ project caesura
     source lib/caesura/src/test/*.scala
     require fixtures
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
 
   module bench
     apply tools/bench/checked
     source lib/caesura/src/bench/*.scala
-    include probably/cli
     include probably/events
     include probably/diagnosis
     include sedentary/core
     include core
-    include quantitative/units
     include univocity.com/univocity-parsers 2.9.1
     include opencsv.com/opencsv 5.9
     include commons.apache.org/commons-csv 1.11.0
@@ -1188,8 +982,6 @@ project camouflage
 
   module core
     source lib/camouflage/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include parasite/core
     universe sjsir
     universe nir
@@ -1198,10 +990,8 @@ project camouflage
     apply tools/test/checked
     source lib/camouflage/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
 
 project capricious
@@ -1212,8 +1002,6 @@ project capricious
     source lib/capricious/src/core/*.scala
     source lib/capricious/res/core/**
       form resource
-    include beneficence/core
-    include proscenium/core
     include wisteria/core
     include hypotenuse/core
     universe sjsir
@@ -1224,11 +1012,8 @@ project capricious
     source lib/capricious/src/wasi/*.scala
     source lib/capricious/res/wasi/**
       form resource
-    include beneficence/core
-    include proscenium/core
     include core
     include xenophile/wasm
-    include xenophile/wit
     include hellenism/core
     universe sjsir
     universe nir
@@ -1237,10 +1022,8 @@ project capricious
     apply tools/test/checked
     source lib/capricious/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
 
 project cardinality
@@ -1249,9 +1032,6 @@ project cardinality
 
   module core
     source lib/cardinality/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
-    include fulminate/core
     include vacuous/core
     universe sjsir
     universe nir
@@ -1260,11 +1040,8 @@ project cardinality
     apply tools/test/checked
     source lib/cardinality/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
 
 project clavichord
   apply tools/library/prelude/checked
@@ -1272,10 +1049,7 @@ project clavichord
 
   module core
     source lib/clavichord/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include gossamer/core
-    include spectacular/core
     universe sjsir
     universe nir
 
@@ -1283,10 +1057,8 @@ project clavichord
     apply tools/test/checked
     source lib/clavichord/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
 
 project cartouche
@@ -1295,9 +1067,6 @@ project cartouche
 
   module core
     source lib/cartouche/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
-    include rudiments/core
     include capricious/core
     universe sjsir
     universe nir
@@ -1306,10 +1075,8 @@ project cartouche
     apply tools/test/checked
     source lib/cartouche/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
 
 project cataclysm
@@ -1327,32 +1094,16 @@ project cataclysm
     # all it asks of Jacinta.
     require datasets
     require jacinta/core
-    include beneficence/core
-    include proscenium/core
-    include zephyrine/core
-    include gossamer/core
     include gossamer/lexicon
-    include turbulence/core
-    include contingency/core
-    include vacuous/core
-    include fulminate/core
-    include denominative/core
     include quantitative/units
     include iridescence/core
     include gesticulate/core
-    include rudiments/core
-    include contextual/core
-    include nomenclature/core
-    include anticipation/color
-    include anticipation/focus
     include parasite/core
     universe sjsir
     universe nir
 
   module fonts
     source lib/cataclysm/src/fonts/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include phoenicia/core
     include monotonous/core
@@ -1365,11 +1116,8 @@ project cataclysm
     source lib/cataclysm/src/html/*.scala
     source lib/cataclysm/res/html/**
       form resource
-    include beneficence/core
-    include proscenium/core
     include core
     include honeycomb/core
-    include gigantism/core
     include hellenism/core
     universe sjsir
     universe nir
@@ -1378,14 +1126,10 @@ project cataclysm
     apply tools/test/checked
     source lib/cataclysm/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include html
     include fonts
-    include iridescence/core
 
 project chaparral
   apply tools/library/prelude/checked
@@ -1394,48 +1138,30 @@ project chaparral
   module core
     # JVM only: transitively JS-incapable, through `sigillate`
     source lib/chaparral/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
-    include sigillate/core
     include sigillate/http
-    include enigmatic/x509
     include enigmatic/tls
-    include telekinesis/core
-    include jacinta/core
-    include parasite/core
-    include aviation/core
 
   module server
     # JVM only: transitively JVM-only (networking)
     source lib/chaparral/src/server/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include scintillate/server
 
   module file
     # JVM only: transitively JS-incapable, through `core`
     source lib/chaparral/src/file/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
 
   module test
     apply tools/test/checked
     source lib/chaparral/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include server
     include file
-    include scintillate/server
     include telekinesis/jvm
-    include enigmatic/tls
     include eucalyptus/core
-    include urticose/url
     include galilei/jvm
 
 project charisma
@@ -1444,8 +1170,6 @@ project charisma
 
   module core
     source lib/charisma/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include gossamer/core
     universe sjsir
     universe nir
@@ -1454,10 +1178,8 @@ project charisma
     apply tools/test/checked
     source lib/charisma/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
 
 project chatelaine
@@ -1467,8 +1189,6 @@ project chatelaine
   module core
     # JVM only: transitively JS-incapable, through `enigmatic` (no JS crypto provider)
     source lib/chatelaine/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include enigmatic/cose
     include enigmatic/x509
     include jacinta/core
@@ -1477,8 +1197,6 @@ project chatelaine
   module server
     # JVM only: transitively JS-incapable, through `core`
     source lib/chatelaine/src/server/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include telekinesis/core
 
@@ -1486,11 +1204,8 @@ project chatelaine
     apply tools/test/checked
     source lib/chatelaine/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include server
     include gossamer/codec
 
@@ -1500,19 +1215,13 @@ project chiaroscuro
 
   module core
     source lib/chiaroscuro/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include dissonance/core
     include gossamer/core
-    include wisteria/core
-    include kaleidoscope/core
     universe sjsir
     universe nir
 
   module render
     source lib/chiaroscuro/src/render/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include escapade/core
     include dendrology/tree
@@ -1524,11 +1233,8 @@ project chiaroscuro
     apply tools/test/checked
     source lib/chiaroscuro/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include render
 
 project coaxial
@@ -1537,9 +1243,6 @@ project coaxial
 
   module core
     source lib/coaxial/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
-    include anticipation/path
     include urticose/core
     include turbulence/core
     include aperture/core
@@ -1550,8 +1253,6 @@ project coaxial
 
   module jvm
     source lib/coaxial/src/jvm/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include gastronomy/core
 
@@ -1559,19 +1260,14 @@ project coaxial
     source lib/coaxial/src/wasi/*.scala
     source lib/coaxial/res/wasi/**
       form resource
-    include beneficence/core
-    include proscenium/core
     include core
     include xenophile/wasm
-    include xenophile/wit
     include hellenism/core
     universe sjsir
     universe nir
 
   module dns
     source lib/coaxial/src/dns/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include urticose/dns
     universe sjsir
@@ -1581,12 +1277,8 @@ project coaxial
     apply tools/test
     source lib/coaxial/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
-    include jvm
     include dns
     include galilei/jvm
     include enigmatic/tls
@@ -1600,9 +1292,6 @@ project prophesy
 
   module core
     source lib/prophesy/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
-    include stenography/core
     include gossamer/core
     universe sjsir
     universe nir
@@ -1611,10 +1300,8 @@ project prophesy
     apply tools/test/checked
     source lib/prophesy/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
 
 project concordance
@@ -1623,14 +1310,7 @@ project concordance
 
   module core
     source lib/concordance/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
-    include anticipation/text
     include denominative/core
-    include fulminate/core
-    include gigantism/core
-    include prepositional/core
-    include vacuous/core
     universe sjsir
     universe nir
 
@@ -1638,11 +1318,8 @@ project concordance
     apply tools/test/checked
     source lib/concordance/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
 
 project contextual
   apply tools/library/prelude/checked
@@ -1650,12 +1327,6 @@ project contextual
 
   module core
     source lib/contextual/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
-    include gigantism/core
-    include prepositional/core
-    include murmuration/core
-    include fulminate/core
     include vacuous/core
     universe sjsir
     universe nir
@@ -1664,11 +1335,8 @@ project contextual
     apply tools/test/checked
     source lib/contextual/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
 
 project contingency
   apply tools/library/prelude/checked
@@ -1676,8 +1344,6 @@ project contingency
 
   module core
     source lib/contingency/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include rudiments/core
     universe sjsir
     universe nir
@@ -1686,11 +1352,8 @@ project contingency
     apply tools/test
     source lib/contingency/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
 
 project corpuscular
   apply tools/library/prelude/checked
@@ -1699,8 +1362,6 @@ project corpuscular
   module core
     source lib/corpuscular/src/core/*.scala
     source lib/corpuscular/src/core-jvm/*.scala
-    include beneficence/core
-    include proscenium/core
     include anticipation/codec
     universe sjsir
       omit lib/corpuscular/src/core-jvm/*.scala
@@ -1713,21 +1374,15 @@ project corpuscular
     apply tools/test/checked
     source lib/corpuscular/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
 
   module bench
     apply tools/bench/checked
     source lib/corpuscular/src/bench/*.scala
-    include probably/cli
     include probably/events
     include probably/diagnosis
     include sedentary/core
-    include core
-    include quantitative/units
 
 project cosmopolite
   apply tools/library/prelude/checked
@@ -1735,9 +1390,6 @@ project cosmopolite
 
   module core
     source lib/cosmopolite/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
-    include distillate/core
     include gossamer/core
     universe sjsir
     universe nir
@@ -1746,10 +1398,8 @@ project cosmopolite
     apply tools/test/checked
     source lib/cosmopolite/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
 
 project dendrology
@@ -1758,18 +1408,13 @@ project dendrology
 
   module tree
     source lib/dendrology/src/tree/*.scala
-    include beneficence/core
-    include proscenium/core
     include anticipation/print
-    include gossamer/core
     include tessellate/core
     universe sjsir
     universe nir
 
   module dag
     source lib/dendrology/src/dag/*.scala
-    include beneficence/core
-    include proscenium/core
     include acyclicity/core
     include anticipation/print
     universe sjsir
@@ -1779,10 +1424,8 @@ project dendrology
     apply tools/test/checked
     source lib/dendrology/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include tree
     include dag
 
@@ -1792,13 +1435,7 @@ project degustation
 
   module tasty
     source lib/degustation/src/tasty/*.scala
-    include beneficence/core
-    include proscenium/core
-    include anticipation/codec
-    include contingency/core
-    include fulminate/core
     include gossamer/core
-    include vacuous/core
     include scala-lang.org/tasty-core 3.11
     universe sjsir
     universe nir
@@ -1807,15 +1444,7 @@ project degustation
     # no Scala.js: galilei has no Scala.js filesystem backend to read files with
     source lib/degustation/src/core/*.scala
     source lib/degustation/src/core-jvm/*.scala
-    include beneficence/core
-    include proscenium/core
     include tasty
-    include anticipation/codec
-    include contingency/core
-    include fulminate/core
-    include gossamer/core
-    include vacuous/core
-    include galilei/core
     include zeppelin/core
     universe nir
       omit lib/degustation/src/core-jvm/*.scala
@@ -1825,15 +1454,11 @@ project degustation
     apply tools/test/checked
     source lib/degustation/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
-    include galilei/jvm
     include eucalyptus/core
     include anthology/scala
-    include hellenism/jvm
     include imperial/core
     include scala-lang.org/scala3-compiler 3.11
     include scala-lang.org/scala3-tasty-inspector 3.11
@@ -1846,11 +1471,7 @@ project delicious
 
   module core
     source lib/delicious/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include gossamer/core
-    include vacuous/core
-    include distillate/core
     universe sjsir
     universe nir
 
@@ -1859,26 +1480,20 @@ project delicious
     # Written once for each compiler stream, whose internals differ: this is the 3.10
     # stream's, which the 3.11 stream shares; `scala-3.9` is beside it
     source lib/delicious/src/scala-3.10/*.scala
-    include beneficence/core
     include proscenium/core
     include scala-lang.org/scala3-compiler 3.11
 
   module scala
     # JVM only: wraps the Scala compiler (dotty)
     source lib/delicious/src/scala/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include compiler
-    include stenography/core
     include hellenism/jvm
     require scala-lang.org/scala3-compiler 3.11
 
   module ansi
     # JVM only: depends on JVM-only `harlequin.ansi`
     source lib/delicious/src/ansi/*.scala
-    include beneficence/core
-    include proscenium/core
     include scala
     include harlequin/ansi
 
@@ -1886,12 +1501,8 @@ project delicious
     apply tools/test/checked
     source lib/delicious/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
-    include scala
     include ansi
     include anthology/scala
     include eucalyptus/core
@@ -1903,8 +1514,6 @@ project denominative
 
   module core
     source lib/denominative/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include vacuous/core
     universe sjsir
     universe nir
@@ -1913,11 +1522,8 @@ project denominative
     apply tools/test/checked
     source lib/denominative/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
 
 project digression
   apply tools/library/prelude/checked
@@ -1925,22 +1531,15 @@ project digression
 
   module core
     source lib/digression/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
-    include contingency/core
     include spectacular/core
-    include distillate/core
     universe sjsir
     universe nir
 
   module ansi
     source lib/digression/src/ansi/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include escapade/core
     include escritoire/core
-    include iridescence/core
     universe sjsir
     universe nir
 
@@ -1948,11 +1547,8 @@ project digression
     apply tools/test/checked
     source lib/digression/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include ansi
 
 project dissonance
@@ -1961,8 +1557,6 @@ project dissonance
 
   module core
     source lib/dissonance/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include turbulence/core
     universe sjsir
     universe nir
@@ -1971,11 +1565,8 @@ project dissonance
     apply tools/test/checked
     source lib/dissonance/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
 
 project distillate
   apply tools/library/prelude/checked
@@ -1983,8 +1574,6 @@ project distillate
 
   module core
     source lib/distillate/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include contingency/core
     universe sjsir
     universe nir
@@ -1993,11 +1582,8 @@ project distillate
     apply tools/test
     source lib/distillate/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include urticose/url
 
 project diuretic
@@ -2007,8 +1593,6 @@ project diuretic
   module core
     # JVM only: `java.*` type interop (io.File, nio.Path, net.URL, time, util.Date)
     source lib/diuretic/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include anticipation/path
     include anticipation/url
     include anticipation/time
@@ -2017,10 +1601,8 @@ project diuretic
     apply tools/test/checked
     source lib/diuretic/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
 
 project embarcadero
@@ -2030,16 +1612,10 @@ project embarcadero
   module oci
     source lib/embarcadero/src/oci/*.scala
     source lib/embarcadero/src/oci-jvm/*.scala
-    include beneficence/core
-    include proscenium/core
     include bitumen/core
     include bitumen/jvm
     include jacinta/core
-    include gastronomy/core
-    include monotonous/core
     include gesticulate/core
-    include aperture/core
-    include pneumatic/flate
     universe sjsir
       omit lib/embarcadero/src/oci-jvm/*.scala
       exclude bitumen/jvm
@@ -2052,13 +1628,7 @@ project embarcadero
   module containerd
     # JVM only: container runtime; depends on JVM-only `obligatory.grpc`
     source lib/embarcadero/src/containerd/*.scala
-    include beneficence/core
-    include proscenium/core
     include obligatory/grpc
-    include telekinesis/http2
-    include locomotion/core
-    include anticipation/time
-    include aperture/core
     tool scalac
       set max-inlines 64
 
@@ -2066,10 +1636,8 @@ project embarcadero
     apply tools/test/checked
     source lib/embarcadero/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include oci
     include containerd
     include aviation/core
@@ -2082,20 +1650,14 @@ project enigmatic
 
   module asn1
     source lib/enigmatic/src/asn1/*.scala
-    include beneficence/core
-    include proscenium/core
-    include distillate/core
     include monotonous/core
     include turbulence/core
-    include zephyrine/core
     universe sjsir
     universe nir
 
   module core
     source lib/enigmatic/src/core/*.scala
     source lib/enigmatic/src/core-jvm/*.scala
-    include beneficence/core
-    include proscenium/core
     include anticipation/path
     include aperture/core
     include gastronomy/core
@@ -2109,8 +1671,6 @@ project enigmatic
 
   module x509
     source lib/enigmatic/src/x509/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include aviation/core
     universe sjsir
@@ -2119,15 +1679,11 @@ project enigmatic
   module tls
     # JVM only: the JDK's TLS stack, through `coaxial.jvm`
     source lib/enigmatic/src/tls/*.scala
-    include beneficence/core
-    include proscenium/core
     include x509
     include coaxial/jvm
 
   module cose
     source lib/enigmatic/src/cose/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include breviloquence/core
     universe sjsir
@@ -2138,8 +1694,6 @@ project enigmatic
     source lib/enigmatic/src/openssl/*.scala
     source lib/enigmatic/res/openssl/**
       form resource
-    include beneficence/core
-    include proscenium/core
     include core
     include xenophile/native
     universe nir
@@ -2150,14 +1704,10 @@ project enigmatic
     apply tools/test
     source lib/enigmatic/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include cose
     include openssl
-    include x509
     include tls
     include gossamer/codec
     include galilei/jvm
@@ -2170,18 +1720,13 @@ project escapade
 
   module csi
     source lib/escapade/src/csi/*.scala
-    include beneficence/core
-    include proscenium/core
     include gossamer/core
     universe sjsir
     universe nir
 
   module core
     source lib/escapade/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include csi
-    include gossamer/core
     include anticipation/print
     include anticipation/url
     include iridescence/core
@@ -2190,8 +1735,6 @@ project escapade
 
   module io
     source lib/escapade/src/io/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include turbulence/core
     universe sjsir
@@ -2199,8 +1742,6 @@ project escapade
 
   module graphics
     source lib/escapade/src/graphics/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include anticipation/gfx
     universe sjsir
@@ -2210,11 +1751,8 @@ project escapade
     apply tools/test/checked
     source lib/escapade/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include graphics
     include io
     include yossarian/core
@@ -2222,12 +1760,10 @@ project escapade
   module bench
     apply tools/bench/checked
     source lib/escapade/src/bench/*.scala
-    include probably/cli
     include probably/events
     include probably/diagnosis
     include sedentary/core
     include core
-    include quantitative/units
 
 project escritoire
   apply tools/library/prelude/checked
@@ -2235,11 +1771,7 @@ project escritoire
 
   module core
     source lib/escritoire/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include anticipation/print
-    include gossamer/core
-    include polysyllabic/core
     include tessellate/core
     universe sjsir
     universe nir
@@ -2248,10 +1780,8 @@ project escritoire
     apply tools/test/checked
     source lib/escritoire/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
 
 project polysyllabic
@@ -2262,11 +1792,7 @@ project polysyllabic
     source lib/polysyllabic/src/core/*.scala
     source lib/polysyllabic/res/core/**
       form resource
-    include beneficence/core
-    include proscenium/core
-    include gossamer/core
     include gossamer/lexicon
-    include distillate/core
     universe sjsir
     universe nir
 
@@ -2274,10 +1800,8 @@ project polysyllabic
     apply tools/test/checked
     source lib/polysyllabic/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
 
   module bench
@@ -2285,14 +1809,10 @@ project polysyllabic
     source lib/polysyllabic/src/bench/*.scala
     source lib/polysyllabic/res/bench/**
       form resource
-    include probably/cli
     include probably/events
     include probably/diagnosis
     include sedentary/core
-    include core
     include escritoire/core
-    include hellenism/core
-    include quantitative/units
 
 project tessellate
   apply tools/library/prelude/checked
@@ -2300,9 +1820,6 @@ project tessellate
 
   module core
     source lib/tessellate/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
-    include gossamer/core
     include polysyllabic/core
     universe sjsir
     universe nir
@@ -2311,10 +1828,8 @@ project tessellate
     apply tools/test/checked
     source lib/tessellate/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
 
 project espionage
@@ -2324,8 +1839,6 @@ project espionage
   module core
     # JVM only: transitively JVM-only through `obligatory.json`
     source lib/espionage/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include obligatory/json
     include guillotine/core
     include synesthesia/content
@@ -2336,10 +1849,8 @@ project espionage
     apply tools/test/checked
     source lib/espionage/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
     tool scalac
       set max-inlines 48
@@ -2353,31 +1864,21 @@ project ethereal
     source lib/ethereal/src/core/*.scala
     source lib/ethereal/res/core/**
       form resource
-    include beneficence/core
-    include proscenium/core
     include surveillance/core
     include eucalyptus/syslog
-    include hellenism/core
     include exoskeleton/core
     include coaxial/jvm
-    include quantitative/units
-    include gastronomy/core
     include zeppelin/core
     include galilei/jvm
     include stratiform/core
-    include parasite/core
 
   module test
     apply tools/test/checked
     source lib/ethereal/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include exoskeleton/rig
-    include quantitative/units
 
     # Its suites read files of the checkout it was built from
     presume command xek 1.10.0
@@ -2388,11 +1889,7 @@ project eucalyptus
 
   module core
     source lib/eucalyptus/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include turbulence/core
-    include gossamer/core
-    include digression/core
     include parasite/core
     include aviation/core
     universe sjsir
@@ -2401,16 +1898,12 @@ project eucalyptus
   module syslog
     # no Scala.js: spawns `logger` (`guillotine`), which has no Scala.js variant
     source lib/eucalyptus/src/syslog/*.scala
-    include beneficence/core
-    include proscenium/core
     include guillotine/core
     include core
     universe nir
 
   module gcp
     source lib/eucalyptus/src/gcp/*.scala
-    include beneficence/core
-    include proscenium/core
     include jacinta/core
     include core
     universe sjsir
@@ -2418,8 +1911,6 @@ project eucalyptus
 
   module ansi
     source lib/eucalyptus/src/ansi/*.scala
-    include beneficence/core
-    include proscenium/core
     include escapade/core
     include core
     universe sjsir
@@ -2429,12 +1920,9 @@ project eucalyptus
     apply tools/test/checked
     source lib/eucalyptus/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include ansi
-    include core
     include syslog
 
 project exegesis
@@ -2444,11 +1932,8 @@ project exegesis
   module core
     # JVM only: transitively JVM-only through `obligatory.json`
     source lib/exegesis/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include obligatory/json
     include guillotine/core
-    include aperture/core
     tool scalac
       set max-inlines 48
 
@@ -2456,10 +1941,8 @@ project exegesis
     apply tools/test/checked
     source lib/exegesis/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
     tool scalac
       set max-inlines 48
@@ -2470,22 +1953,13 @@ project exoskeleton
 
   module args
     source lib/exoskeleton/src/args/*.scala
-    include beneficence/core
-    include proscenium/core
-    include escapade/core
     include profanity/core
-    include ambience/core
-    include quantitative/units
-    include parasite/core
     universe sjsir
     universe nir
 
   module core
     source lib/exoskeleton/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include args
-    include escritoire/core
     include galilei/core
     include digression/ansi
     universe sjsir
@@ -2494,8 +1968,6 @@ project exoskeleton
   module completions
     # JVM only: shell completions; `(erased Effectful) ?=>` closures (JS backend)
     source lib/exoskeleton/src/completions/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include eucalyptus/core
     include guillotine/core
@@ -2504,25 +1976,18 @@ project exoskeleton
   module manpage
     # JVM only: installs manpages to the filesystem; depends on `completions`
     source lib/exoskeleton/src/manpage/*.scala
-    include beneficence/core
-    include proscenium/core
     include completions
     include virility/core
-    include aviation/core
     include urticose/url
     include revolution/core
 
   module rig
     # never published: kept because a test module is built on it
     source lib/exoskeleton/src/rig/*.scala
-    include beneficence/core
-    include proscenium/core
-    include completions
     include manpage
     include superlunary/core
     include ethereal/core
     include anthology/linker
-    include quantitative/units
     include yossarian/core
     include scala-lang.org/scala3-compiler 3.11
     include scala-lang.org/scala3-staging 3.11
@@ -2531,10 +1996,8 @@ project exoskeleton
     apply tools/test/checked
     source lib/exoskeleton/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include rig
 
     # Its suites read files of the checkout it was built from
@@ -2547,18 +2010,10 @@ project facsimile
   module core
     # JVM only: JCE (`enigmatic`), for the `Guard` encryption layer
     source lib/facsimile/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
-    include aperture/core
-    include turbulence/core
     include pneumatic/flate
     include pneumatic/lzw
-    include zephyrine/core
-    include gastronomy/core
     include enigmatic/core
-    include hypotenuse/core
     include phoenicia/core
-    include quantitative/units
     include iridescence/core
     include aviation/core
     include mosquito/core
@@ -2566,19 +2021,13 @@ project facsimile
   module file
     # JVM only: memory-mapped random-access reads (galilei.jvm `Ram`)
     source lib/facsimile/src/file/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
-    include galilei/core
     include galilei/jvm
-    include ambience/core
     include eucalyptus/core
 
   module media
     # JVM only: as `core`
     source lib/facsimile/src/media/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include gesticulate/core
 
@@ -2586,11 +2035,8 @@ project facsimile
     apply tools/test/checked
     source lib/facsimile/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include file
     include media
 
@@ -2601,8 +2047,6 @@ project frontier
   module core
     source lib/frontier/src/core/*.scala
     require scala-lang.org/scala3-compiler 3.11
-    include beneficence/core
-    include proscenium/core
     include delicious/core
     include dendrology/tree
     include escapade/core
@@ -2615,10 +2059,8 @@ project frontier
     apply tools/test/checked
     source lib/frontier/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
     include scintillate/servlet
     include jacinta/schema
@@ -2630,19 +2072,12 @@ project fulminate
   module core
     source lib/fulminate/src/core/*.scala
     require scala-lang.org/scala3-compiler 3.11
-    include beneficence/core
-    include proscenium/core
-    include anticipation/text
     include anticipation/log
-    include gigantism/core
-    include murmuration/core
     universe sjsir
     universe nir
 
   module print
     source lib/fulminate/src/print/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include anticipation/print
     universe sjsir
@@ -2652,11 +2087,8 @@ project fulminate
     apply tools/test/checked
     source lib/fulminate/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include print
 
 project galilei
@@ -2665,13 +2097,8 @@ project galilei
 
   module core
     source lib/galilei/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include aperture/core
-    include serpentine/core
     include ambience/core
-    include turbulence/core
-    include kaleidoscope/core
     include inimitable/core
     include gastronomy/core
     universe sjsir
@@ -2681,8 +2108,6 @@ project galilei
   module jvm
     apply tools/library/prelude
     source lib/galilei/src/jvm/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include diuretic/core
 
@@ -2690,11 +2115,8 @@ project galilei
     source lib/galilei/src/wasi/*.scala
     source lib/galilei/res/wasi/**
       form resource
-    include beneficence/core
-    include proscenium/core
     include core
     include xenophile/wasm
-    include xenophile/wit
     include hellenism/core
     universe sjsir
     universe nir
@@ -2703,13 +2125,9 @@ project galilei
     apply tools/test/checked
     source lib/galilei/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include jvm
-    include parasite/core
 
 project gastronomy
   apply tools/library/prelude/checked
@@ -2718,8 +2136,6 @@ project gastronomy
   module core
     source lib/gastronomy/src/core/*.scala
     source lib/gastronomy/src/core-jvm/*.scala
-    include beneficence/core
-    include proscenium/core
     include monotonous/core
     include turbulence/core
     include corpuscular/core
@@ -2730,8 +2146,6 @@ project gastronomy
 
   module multihash
     source lib/gastronomy/src/multihash/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     universe sjsir
     universe nir
@@ -2740,22 +2154,16 @@ project gastronomy
     apply tools/test/checked
     source lib/gastronomy/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include multihash
 
   module bench
     apply tools/bench/checked
     source lib/gastronomy/src/bench/*.scala
-    include probably/cli
     include probably/events
     include probably/diagnosis
     include sedentary/core
-    include core
-    include quantitative/units
 
 project geodesy
   apply tools/library/prelude/checked
@@ -2763,18 +2171,12 @@ project geodesy
 
   module angle
     source lib/geodesy/src/angle/*.scala
-    include beneficence/core
-    include proscenium/core
-    include hypotenuse/core
     include spectacular/core
     universe sjsir
     universe nir
 
   module core
     source lib/geodesy/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
-    include distillate/core
     include angle
     include gossamer/core
     universe sjsir
@@ -2784,12 +2186,9 @@ project geodesy
     apply tools/test/checked
     source lib/geodesy/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
-    include angle
 
 project gesticulate
   apply tools/library/prelude/checked
@@ -2801,13 +2200,9 @@ project gesticulate
     # The registered media types, which the `media"…"` macro reads from the classpath.
     source lib/gesticulate/res/core/**
       form resource
-    include beneficence/core
-    include proscenium/core
     include gossamer/core
-    include contextual/core
     include anticipation/path
     include turbulence/core
-    include zephyrine/core
     universe sjsir
     universe nir
 
@@ -2815,21 +2210,17 @@ project gesticulate
     apply tools/test/checked
     source lib/gesticulate/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
 
   module bench
     apply tools/bench
     source lib/gesticulate/src/bench/*.scala
-    include probably/cli
     include probably/events
     include probably/diagnosis
     include sedentary/core
     include core
-    include quantitative/units
     include jetty.eclipse.org/jetty-http 12.1.13
     include commons.apache.org/commons-fileupload2-core 2.0.0
     tool scalac
@@ -2843,10 +2234,6 @@ project gigantism
   module core
     source lib/gigantism/src/core/*.scala
     require scala-lang.org/scala3-compiler 3.11
-    include beneficence/core
-    include proscenium/core
-    include prepositional/core
-    include murmuration/core
     include anticipation/text
     include vacuous/optional
     universe sjsir
@@ -2854,9 +2241,6 @@ project gigantism
 
   module derivation
     source lib/gigantism/src/derivation/*.scala
-    include beneficence/core
-    include proscenium/core
-    include core
     include wisteria/core
     universe sjsir
     universe nir
@@ -2865,12 +2249,8 @@ project gigantism
     apply tools/test/checked
     source lib/gigantism/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
-    include derivation
 
 project gnossienne
   apply tools/library/prelude/checked
@@ -2878,8 +2258,6 @@ project gnossienne
 
   module core
     source lib/gnossienne/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include distillate/core
     include adversaria/core
     universe sjsir
@@ -2889,10 +2267,8 @@ project gnossienne
     apply tools/test/checked
     source lib/gnossienne/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
 
 project gossamer
@@ -2901,28 +2277,19 @@ project gossamer
 
   module core
     source lib/gossamer/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include hieroglyph/core
-    include kaleidoscope/core
     include spectacular/core
-    include hypotenuse/core
     universe sjsir
     universe nir
 
   module codec
     source lib/gossamer/src/codec/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
-    include distillate/core
     universe sjsir
     universe nir
 
   module lexicon
     source lib/gossamer/src/lexicon/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     universe sjsir
     universe nir
@@ -2931,26 +2298,17 @@ project gossamer
     apply tools/test/checked
     source lib/gossamer/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include lexicon
-    include mercator/core
-    include serpentine/core
 
   module bench
     apply tools/bench/checked
     source lib/gossamer/src/bench/*.scala
-    include probably/cli
     include probably/events
     include probably/diagnosis
     include sedentary/core
-    include core
     include lexicon
-    include quantitative/units
-    include phalanx/core
     include commons.apache.org/commons-text 1.15.0
 
 project graffiti
@@ -2959,11 +2317,8 @@ project graffiti
 
   module core
     source lib/graffiti/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include honeycomb/core
     include cataclysm/core
-    include parasite/core
     universe sjsir
     universe nir
 
@@ -2971,10 +2326,8 @@ project graffiti
     apply tools/test/checked
     source lib/graffiti/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
 
 project guillotine
@@ -2984,11 +2337,7 @@ project guillotine
   module core
     source lib/guillotine/src/core/*.scala
     source lib/guillotine/src/core-jvm/*.scala
-    include beneficence/core
-    include proscenium/core
     include turbulence/core
-    include ambience/core
-    include contextual/core
     include parasite/core
     include aperture/core
     universe nir
@@ -2999,10 +2348,8 @@ project guillotine
     apply tools/test/checked
     source lib/guillotine/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
     include galilei/jvm
 
@@ -3013,8 +2360,6 @@ project hallucination
   module core
     source lib/hallucination/src/core/*.scala
     source lib/hallucination/src/core-jvm/*.scala
-    include beneficence/core
-    include proscenium/core
     include anticipation/gfx
     include iridescence/core
     include gesticulate/core
@@ -3026,8 +2371,6 @@ project hallucination
   module bmp
     source lib/hallucination/src/bmp/*.scala
     source lib/hallucination/src/bmp-jvm/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     universe sjsir
       omit lib/hallucination/src/bmp-jvm/*.scala
@@ -3037,8 +2380,6 @@ project hallucination
   module gif
     source lib/hallucination/src/gif/*.scala
     source lib/hallucination/src/gif-jvm/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     universe sjsir
       omit lib/hallucination/src/gif-jvm/*.scala
@@ -3048,8 +2389,6 @@ project hallucination
   module jpeg
     source lib/hallucination/src/jpeg/*.scala
     source lib/hallucination/src/jpeg-jvm/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     universe sjsir
       omit lib/hallucination/src/jpeg-jvm/*.scala
@@ -3059,10 +2398,7 @@ project hallucination
   module png
     source lib/hallucination/src/png/*.scala
     source lib/hallucination/src/png-jvm/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
-    include corpuscular/core
     universe sjsir
       omit lib/hallucination/src/png-jvm/*.scala
       source lib/hallucination/src/png-native/*.scala
@@ -3070,16 +2406,12 @@ project hallucination
 
   module webp
     source lib/hallucination/src/webp/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     universe sjsir
     universe nir
 
   module formats
     source lib/hallucination/src/formats/*.scala
-    include beneficence/core
-    include proscenium/core
     include bmp
     include gif
     include jpeg
@@ -3090,8 +2422,6 @@ project hallucination
 
   module canvas
     source lib/hallucination/src/canvas/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include aperture/core
     universe sjsir
@@ -3101,10 +2431,8 @@ project hallucination
     apply tools/test/checked
     source lib/hallucination/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include escapade/core
     include canvas
     include formats
@@ -3118,43 +2446,32 @@ project harlequin
     # Written once for each compiler stream, whose internals differ: this is the 3.10
     # stream's, which the 3.11 stream shares; `scala-3.9` is beside it
     source lib/harlequin/src/scala-3.10/*.scala
-    include beneficence/core
     include proscenium/core
     include scala-lang.org/scala3-compiler 3.11
 
   module core
     # JVM only: tokenizes through the Scala compiler (dotty)
     source lib/harlequin/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include compiler
-    include stenography/core
     include prophesy/core
     include scala-lang.org/scala3-compiler 3.11
 
   module typed
     # JVM only: runs the Scala compiler
     source lib/harlequin/src/typed/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include anthology/scala
-    include hellenism/jvm
     require scala-lang.org/scala3-compiler 3.11
 
   module ansi
     # JVM only: depends on JVM-only `harlequin.core`
     source lib/harlequin/src/ansi/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include escapade/core
 
   module md
     # JVM only: depends on JVM-only `harlequin.core`
     source lib/harlequin/src/md/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include punctuation/core
 
@@ -3162,10 +2479,8 @@ project harlequin
     apply tools/test/checked
     source lib/harlequin/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include ansi
     include md
     include typed
@@ -3177,13 +2492,9 @@ project hellenism
   module core
     source lib/hellenism/src/core/*.scala
     source lib/hellenism/src/core-jvm/*.scala
-    include beneficence/core
-    include proscenium/core
     include anticipation/url
     include serpentine/core
     include turbulence/core
-    include nomenclature/core
-    include gossamer/core
     universe sjsir
     universe nir
       omit lib/hellenism/src/core-jvm/*.scala
@@ -3192,12 +2503,8 @@ project hellenism
   module jvm
     # JVM only: depends on `galilei` (filesystem) and `ambience`
     source lib/hellenism/src/jvm/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include galilei/jvm
-    include ambience/core
-    include diuretic/core
 
   module test
     apply tools/test/checked
@@ -3205,13 +2512,9 @@ project hellenism
     source lib/hellenism/res/test/**
       form resource
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include jvm
-    include turbulence/core
     include eucalyptus/core
 
 project honeycomb
@@ -3229,17 +2532,11 @@ project honeycomb
     # it asks of Caesura.
     require entities
     require caesura/core
-    include beneficence/core
-    include proscenium/core
-    include panopticon/core
     include gesticulate/core
     include typonym/core
     include adversaria/core
     include anticipation/url
-    include nomenclature/core
     include gossamer/lexicon
-    include anticipation/focus
-    include digression/core
     include parasite/core
     universe sjsir
     universe nir
@@ -3248,22 +2545,18 @@ project honeycomb
     apply tools/test
     source lib/honeycomb/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
     include urticose/url
 
   module bench
     apply tools/bench/checked
     source lib/honeycomb/src/bench/*.scala
-    include probably/cli
     include probably/events
     include probably/diagnosis
     include sedentary/core
     include core
-    include quantitative/units
     include jsoup.org/jsoup 1.18.3
 
 project hieroglyph
@@ -3275,8 +2568,6 @@ project hieroglyph
     source lib/hieroglyph/src/core-jvm/*.scala
     source lib/hieroglyph/res/core/**
       form resource
-    include beneficence/core
-    include proscenium/core
     include kaleidoscope/core
     universe sjsir
     universe nir
@@ -3289,11 +2580,8 @@ project hieroglyph
     source lib/hieroglyph/res/test/**
       form resource
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
 
 project hyperbole
   apply tools/library/prelude/checked
@@ -3301,11 +2589,8 @@ project hyperbole
 
   module tasty
     source lib/hyperbole/src/tasty/*.scala
-    include beneficence/core
-    include proscenium/core
     include digression/core
     include gossamer/core
-    include rudiments/core
     include scala-lang.org/tasty-core 3.11
     universe sjsir
     universe nir
@@ -3313,8 +2598,6 @@ project hyperbole
   module core
     # JVM only: depends on JVM-only `harlequin.core`
     source lib/hyperbole/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include tasty
     include harlequin/core
     include escapade/core
@@ -3325,26 +2608,17 @@ project hyperbole
   module stacks
     # JVM only: depends on JVM-only `hyperbole.core` and the filesystem
     source lib/hyperbole/src/stacks/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
-    include ambience/core
-    include galilei/jvm
-    include hellenism/jvm
     include mandible/core
 
   module test
     apply tools/test/checked
     source lib/hyperbole/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include stacks
     include quantitative/units
-    include mandible/core
 
     # Its suites read files of the checkout it was built from
 
@@ -3355,10 +2629,7 @@ project hypotenuse
   module core
     source lib/hypotenuse/src/core/*.scala
     source lib/hypotenuse/src/core-jvm/*.scala
-    include beneficence/core
-    include proscenium/core
     include anticipation/opaque
-    include contingency/core
     include distillate/core
     universe sjsir
       omit lib/hypotenuse/src/core-jvm/*.scala
@@ -3367,8 +2638,6 @@ project hypotenuse
 
   module check
     source lib/hypotenuse/src/check/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     universe sjsir
     universe nir
@@ -3377,23 +2646,16 @@ project hypotenuse
     apply tools/test/checked
     source lib/hypotenuse/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
-    include quantitative/units
     include abacist/core
 
   module bench
     apply tools/bench/checked
     source lib/hypotenuse/src/bench/*.scala
-    include probably/cli
     include probably/events
     include probably/diagnosis
     include sedentary/core
-    include core
-    include quantitative/units
 
 project imperial
   apply tools/library/prelude/checked
@@ -3402,8 +2664,6 @@ project imperial
   module core
     # no Scala.js: transitively JVM-only, through `guillotine` (process spawning)
     source lib/imperial/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include guillotine/core
     universe nir
 
@@ -3411,10 +2671,8 @@ project imperial
     apply tools/test/checked
     source lib/imperial/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
 
 project inimitable
@@ -3423,10 +2681,6 @@ project inimitable
 
   module core
     source lib/inimitable/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
-    include distillate/core
-    include contingency/core
     include spectacular/core
     include anticipation/uuid
     include capricious/core
@@ -3437,10 +2691,8 @@ project inimitable
     apply tools/test/checked
     source lib/inimitable/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
 
 project iridescence
@@ -3449,10 +2701,6 @@ project iridescence
 
   module core
     source lib/iridescence/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
-    include anticipation/color
-    include hypotenuse/core
     include geodesy/angle
     universe sjsir
     universe nir
@@ -3461,10 +2709,8 @@ project iridescence
     apply tools/test/checked
     source lib/iridescence/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
 
 project jacinta
@@ -3473,19 +2719,10 @@ project jacinta
 
   module core
     source lib/jacinta/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
-    include zephyrine/core
-    include turbulence/core
-    include serpentine/core
     include adversaria/core
-    include hypotenuse/core
     include phalanx/core
     include polyvinyl/core
     include parasite/core
-    include panopticon/core
-    include anticipation/url
-    include anticipation/time
     include anticipation/net
     include anticipation/uuid
     include hellenism/core
@@ -3494,8 +2731,6 @@ project jacinta
 
   module time
     source lib/jacinta/src/time/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include aviation/core
     universe sjsir
@@ -3503,8 +2738,6 @@ project jacinta
 
   module http
     source lib/jacinta/src/http/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include telekinesis/core
     universe sjsir
@@ -3513,8 +2746,6 @@ project jacinta
   module schema
     # JVM only: transitively JVM-only (networking/crypto/fs/process)
     source lib/jacinta/src/schema/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include telekinesis/jvm
 
@@ -3523,8 +2754,6 @@ project jacinta
 
     # JVM only: expansion-time instance evaluation via staging
     source lib/jacinta/src/staged/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include scala-lang.org/scala3-compiler 3.11
     include scala-lang.org/scala3-staging 3.11
@@ -3540,31 +2769,21 @@ project jacinta
       form resource
     require fixtures
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include time
     include http
     include schema
     include staged
     include sedentary/core
-    include diuretic/core
-    include galilei/jvm
-    include octogenarian/core
     include octogenarian/cli
-    include eucalyptus/core
-    include hellenism/core
 
   module bench
     apply tools/bench
     source lib/jacinta/src/bench/*.scala
-    include probably/cli
     include probably/events
     include probably/diagnosis
     include sedentary/core
-    include core
-    include quantitative/units
     include typelevel.org/jawn-ast 1.6.0
     include circe.io/circe-parser 0.14.13
     include jsoniter-scala.plokhotnyuk.github.com/jsoniter-scala-core 2.35.3
@@ -3579,13 +2798,9 @@ project kaleidoscope
 
   module core
     source lib/kaleidoscope/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
-    include contingency/core
     include contextual/core
     include distillate/core
     include praxinoscope/core
-    include prepositional/core
     universe sjsir
     universe nir
 
@@ -3593,21 +2808,15 @@ project kaleidoscope
     apply tools/test/checked
     source lib/kaleidoscope/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
 
   module bench
     apply tools/bench/checked
     source lib/kaleidoscope/src/bench/*.scala
-    include probably/cli
     include probably/events
     include probably/diagnosis
     include sedentary/core
-    include core
-    include quantitative/units
     include re2j.google.com/re2j 1.8
 
 project larceny
@@ -3619,7 +2828,6 @@ project larceny
     source lib/larceny/src/plugin/*.scala
     source lib/larceny/res/plugin/**
       form resource
-    include beneficence/core
     include proscenium/core
     require scala-lang.org/scala3-compiler 3.11
 
@@ -3627,10 +2835,8 @@ project larceny
     apply tools/test/checked
     source lib/larceny/src/test/*.scala
     include plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
 
 project legerdemain
   apply tools/library/prelude/checked
@@ -3638,17 +2844,12 @@ project legerdemain
 
   module query
     source lib/legerdemain/src/query/*.scala
-    include beneficence/core
-    include proscenium/core
     include gossamer/core
-    include distillate/core
     universe sjsir
     universe nir
 
   module core
     source lib/legerdemain/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include honeycomb/core
     include anamnesis/core
     include query
@@ -3659,12 +2860,9 @@ project legerdemain
     apply tools/test/checked
     source lib/legerdemain/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
-    include query
     include scintillate/server
 
 project mandible
@@ -3674,31 +2872,21 @@ project mandible
   module core
     # JVM only: depends on JVM-only `anthology`/`hellenism`
     source lib/mandible/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include anthology/scala
-    include hellenism/jvm
     include escritoire/core
     include escapade/core
-    include galilei/core
-    include digression/core
     include scala-lang.org/scala3-staging 3.11
 
   module test
     apply tools/test/checked
     source lib/mandible/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
     include revolution/core
-    include quantitative/units
     include eucalyptus/core
-    include anthology/scala
     include anthology/java
-    include hellenism/jvm
     include scala-lang.org/scala3-compiler 3.11
 
 project locomotion
@@ -3707,15 +2895,8 @@ project locomotion
 
   module core
     source lib/locomotion/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include turbulence/core
-    include wisteria/core
     include adversaria/core
-    include hypotenuse/core
-    include gossamer/core
-    include panopticon/core
-    include zephyrine/core
     include parasite/core
     universe sjsir
     universe nir
@@ -3725,16 +2906,12 @@ project locomotion
 
     # JVM only: expansion-time instance evaluation via staging
     source lib/locomotion/src/staged/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include scala-lang.org/scala3-compiler 3.11
     include scala-lang.org/scala3-staging 3.11
 
   module http
     source lib/locomotion/src/http/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include telekinesis/core
     universe sjsir
@@ -3744,24 +2921,18 @@ project locomotion
     apply tools/test/checked
     source lib/locomotion/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include staged
 
   module bench
     apply tools/bench
     source lib/locomotion/src/bench/*.scala
     source lib/locomotion/src/bench/*.java
-    include probably/cli
     include probably/events
     include probably/diagnosis
     include sedentary/core
-    include core
     include staged
-    include quantitative/units
     include protobuf.google.com/protobuf-java 4.29.3
 
 project mercator
@@ -3770,9 +2941,6 @@ project mercator
 
   module core
     source lib/mercator/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
-    include fulminate/core
     include vacuous/core
     universe sjsir
     universe nir
@@ -3781,11 +2949,8 @@ project mercator
     apply tools/test/checked
     source lib/mercator/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
 
 project metamorphose
   apply tools/library/prelude/checked
@@ -3793,8 +2958,6 @@ project metamorphose
 
   module core
     source lib/metamorphose/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include contingency/core
     universe sjsir
     universe nir
@@ -3803,10 +2966,8 @@ project metamorphose
     apply tools/test/checked
     source lib/metamorphose/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
 
 project monotonous
@@ -3815,11 +2976,7 @@ project monotonous
 
   module core
     source lib/monotonous/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include gossamer/core
-    include zephyrine/core
-    include distillate/core
     include phalanx/core
     universe sjsir
     universe nir
@@ -3828,11 +2985,8 @@ project monotonous
     apply tools/test/checked
     source lib/monotonous/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include capricious/core
 
 project mosquito
@@ -3841,8 +2995,6 @@ project mosquito
 
   module core
     source lib/mosquito/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include gossamer/core
     universe sjsir
     universe nir
@@ -3851,10 +3003,8 @@ project mosquito
     apply tools/test/checked
     source lib/mosquito/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include quantitative/units
     include core
     include baroque/core
@@ -3867,30 +3017,21 @@ project urticose
     source lib/urticose/src/core/*.scala
     source lib/urticose/res/core/**
       form resource
-    include beneficence/core
-    include proscenium/core
-    include distillate/core
     include gossamer/core
     include anticipation/net
-    include gigantism/derivation
     universe sjsir
     universe nir
 
   module url
     source lib/urticose/src/url/*.scala
-    include beneficence/core
-    include proscenium/core
     include anticipation/url
     include serpentine/core
-    include contextual/core
     include core
     universe sjsir
     universe nir
 
   module ansi
     source lib/urticose/src/ansi/*.scala
-    include beneficence/core
-    include proscenium/core
     include escapade/core
     include url
     universe sjsir
@@ -3898,8 +3039,6 @@ project urticose
 
   module dns
     source lib/urticose/src/dns/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include zephyrine/core
     universe sjsir
@@ -3909,13 +3048,9 @@ project urticose
     apply tools/test/checked
     source lib/urticose/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include ansi
-    include core
-    include url
     include dns
 
 project nomenclature
@@ -3925,10 +3060,7 @@ project nomenclature
   module core
     source lib/nomenclature/src/core/*.scala
     require scala-lang.org/scala3-compiler 3.11
-    include beneficence/core
-    include proscenium/core
     include gossamer/core
-    include distillate/core
     include anticipation/focus
     universe sjsir
     universe nir
@@ -3937,8 +3069,6 @@ project nomenclature
     source lib/nomenclature/src/lexicon/*.scala
     source lib/nomenclature/res/lexicon/**
       form resource
-    include beneficence/core
-    include proscenium/core
     include core
     include turbulence/core
     universe sjsir
@@ -3948,13 +3078,9 @@ project nomenclature
     apply tools/test/checked
     source lib/nomenclature/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include lexicon
-    include hellenism/core
 
 project octogenarian
   apply tools/library/prelude/checked
@@ -3964,8 +3090,6 @@ project octogenarian
     # no Scala.js: filesystem access; no Scala.js filesystem backend
     source lib/octogenarian/src/core/*.scala
     source lib/octogenarian/src/core-jvm/*.scala
-    include beneficence/core
-    include proscenium/core
     include galilei/core
     include urticose/core
     include anticipation/url
@@ -3978,8 +3102,6 @@ project octogenarian
     # no Scala.js: transitively JS-incapable (process spawning, filesystem)
     source lib/octogenarian/src/cli/*.scala
     source lib/octogenarian/src/cli-jvm/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include guillotine/core
     include galilei/jvm
@@ -3992,12 +3114,9 @@ project octogenarian
     # no Scala.js: filesystem access; no Scala.js filesystem backend
     source lib/octogenarian/src/native/*.scala
     source lib/octogenarian/src/native-jvm/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include galilei/jvm
     include pneumatic/flate
-    include gastronomy/core
     universe nir
       omit lib/octogenarian/src/native-jvm/*.scala
       source lib/octogenarian/src/native-native/*.scala
@@ -4006,8 +3125,6 @@ project octogenarian
   module http
     # no Scala.js: transitively JS-incapable (filesystem access)
     source lib/octogenarian/src/http/*.scala
-    include beneficence/core
-    include proscenium/core
     include native
     include telekinesis/core
     universe nir
@@ -4015,8 +3132,6 @@ project octogenarian
   module ssh
     # no Scala.js: transitively JS-incapable (process spawning)
     source lib/octogenarian/src/ssh/*.scala
-    include beneficence/core
-    include proscenium/core
     include native
     include guillotine/core
     universe nir
@@ -4024,8 +3139,6 @@ project octogenarian
   module ssh-native
     # no Scala.js: transitively JS-incapable (filesystem access, crypto)
     source lib/octogenarian/src/sshNative/*.scala
-    include beneficence/core
-    include proscenium/core
     include native
     include susurration/core
     universe nir
@@ -4034,19 +3147,14 @@ project octogenarian
     apply tools/test/checked
     source lib/octogenarian/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include cli
-    include native
     include http
     include ssh
     include ssh-native
     include telekinesis/jvm
     include eucalyptus/core
-    include coaxial/jvm
 
 project orthodoxy
   apply tools/library/prelude/checked
@@ -4055,18 +3163,13 @@ project orthodoxy
   module core
     # JVM only: SecureRandom
     source lib/orthodoxy/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include telekinesis/core
     include jacinta/core
-    include inimitable/core
     include gastronomy/core
 
   module server
     # JVM only: transitively JVM-only (networking/crypto/fs/process)
     source lib/orthodoxy/src/server/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include scintillate/server
     include telekinesis/jvm
@@ -4074,8 +3177,6 @@ project orthodoxy
   module oidc
     # JVM only: transitively JVM-only (crypto)
     source lib/orthodoxy/src/oidc/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include sigillate/core
 
@@ -4083,11 +3184,8 @@ project orthodoxy
     apply tools/test/checked
     source lib/orthodoxy/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include oidc
     include telekinesis/jvm
     include eucalyptus/core
@@ -4098,36 +3196,24 @@ project obligatory
 
   module core
     source lib/obligatory/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include zephyrine/core
     include gossamer/core
-    include contingency/core
-    include anticipation/codec
-    include fulminate/core
-    include prepositional/core
     universe sjsir
     universe nir
 
   module json
     # JVM only: transitively JVM-only (networking/crypto/fs/process)
     source lib/obligatory/src/json/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include eucalyptus/core
     include jacinta/schema
     include jacinta/http
-    include inimitable/core
 
   module grpc
     # JVM only: gRPC over native HTTP/2 with JVM-backed compression
     source lib/obligatory/src/grpc/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include locomotion/core
-    include spectacular/core
     include telekinesis/http2
     include pneumatic/flate
 
@@ -4135,11 +3221,8 @@ project obligatory
     apply tools/test
     source lib/obligatory/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include json
     include grpc
 
@@ -4149,8 +3232,6 @@ project panopticon
 
   module core
     source lib/panopticon/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include rudiments/core
     universe sjsir
     universe nir
@@ -4159,22 +3240,16 @@ project panopticon
     apply tools/test
     source lib/panopticon/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include honeycomb/core
 
   module bench
     apply tools/bench/checked
     source lib/panopticon/src/bench/*.scala
-    include probably/cli
     include probably/events
     include probably/diagnosis
     include sedentary/core
-    include core
-    include quantitative/units
 
 project parasite
   apply tools/library/prelude/checked
@@ -4183,12 +3258,9 @@ project parasite
   module core
     source lib/parasite/src/core/*.scala
     source lib/parasite/src/core-jvm/*.scala
-    include beneficence/core
-    include proscenium/core
     include digression/core
     include mercator/core
     include anticipation/time
-    include nomenclature/core
     include ambience/core
     include turbulence/stdio
     universe sjsir
@@ -4198,33 +3270,24 @@ project parasite
 
   module jvm
     source lib/parasite/src/jvm/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
 
   module test
     apply tools/test/checked
     source lib/parasite/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include jvm
     include quantitative/units
 
   module bench
     apply tools/bench
     source lib/parasite/src/bench/*.scala
-    include probably/cli
     include probably/events
     include probably/diagnosis
     include sedentary/core
-    include core
     include jvm
-    include quantitative/units
-    include zephyrine/core
     include typelevel.org/cats-effect 3.7.1
     include fs2.co/fs2-core 3.13.0
     include getkyo.io/kyo-core 1.0.0
@@ -4239,24 +3302,15 @@ project perihelion
   module core
     # JVM only: transitively JVM-only (networking/crypto/fs/process)
     source lib/perihelion/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include telekinesis/core
     include coaxial/jvm
-    include gastronomy/core
-    include monotonous/core
-    include hypotenuse/core
-    include contingency/core
-    include parasite/core
 
   module test
     apply tools/test
     source lib/perihelion/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
     include jacinta/core
     include scintillate/server
@@ -4267,13 +3321,10 @@ project perihelion
   module bench
     apply tools/bench/checked
     source lib/perihelion/src/bench/*.scala
-    include probably/cli
     include probably/events
     include probably/diagnosis
     include sedentary/core
     include core
-    include quantitative/units
-    include phalanx/core
 
 project phalanx
   apply tools/library/prelude/checked
@@ -4282,10 +3333,7 @@ project phalanx
   module core
     source lib/phalanx/src/core/*.scala
     source lib/phalanx/src/core-jvm/*.scala
-    include beneficence/core
-    include proscenium/core
     include zephyrine/core
-    include gigantism/core
     include hypotenuse/core
     universe sjsir
       omit lib/phalanx/src/core-jvm/*.scala
@@ -4298,22 +3346,16 @@ project phalanx
     apply tools/test/checked
     source lib/phalanx/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include capricious/core
 
   module bench
     apply tools/bench/checked
     source lib/phalanx/src/bench/*.scala
-    include probably/cli
     include probably/events
     include probably/diagnosis
     include sedentary/core
-    include core
-    include quantitative/units
 
 project phoenicia
   apply tools/library/prelude/checked
@@ -4321,8 +3363,6 @@ project phoenicia
 
   module core
     source lib/phoenicia/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include quantitative/units
     include zephyrine/layout
     include turbulence/core
@@ -4331,8 +3371,6 @@ project phoenicia
 
   module media
     source lib/phoenicia/src/media/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include gesticulate/core
     universe sjsir
@@ -4344,13 +3382,9 @@ project phoenicia
     source lib/phoenicia/res/test/**
       form resource
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include media
-    include hellenism/core
 
 project plutocrat
   apply tools/library/prelude/checked
@@ -4358,8 +3392,6 @@ project plutocrat
 
   module core
     source lib/plutocrat/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include gossamer/core
     universe sjsir
     universe nir
@@ -4368,10 +3400,8 @@ project plutocrat
     apply tools/test/checked
     source lib/plutocrat/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
 
 project pneumatic
@@ -4380,8 +3410,6 @@ project pneumatic
 
   module core
     source lib/pneumatic/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include corpuscular/core
     include zephyrine/core
     universe sjsir
@@ -4390,8 +3418,6 @@ project pneumatic
   module flate
     source lib/pneumatic/src/flate/*.scala
     source lib/pneumatic/src/flate-jvm/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     universe sjsir
       omit lib/pneumatic/src/flate-jvm/*.scala
@@ -4400,32 +3426,24 @@ project pneumatic
 
   module brotli
     source lib/pneumatic/src/brotli/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     universe sjsir
     universe nir
 
   module lzma
     source lib/pneumatic/src/lzma/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     universe sjsir
     universe nir
 
   module lzw
     source lib/pneumatic/src/lzw/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     universe sjsir
     universe nir
 
   module media
     source lib/pneumatic/src/media/*.scala
-    include beneficence/core
-    include proscenium/core
     include flate
     include lzma
     include gesticulate/core
@@ -4436,31 +3454,21 @@ project pneumatic
     apply tools/test/checked
     source lib/pneumatic/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
-    include flate
     include brotli
-    include lzma
     include lzw
     include media
-    include parasite/core
 
   module bench
     apply tools/bench
     source lib/pneumatic/src/bench/*.scala
-    include probably/cli
     include probably/events
     include probably/diagnosis
     include sedentary/core
-    include core
-    include flate
     include brotli
     include lzma
     include lzw
-    include quantitative/units
     include tukaani.org/xz 1.10
 
 project polyvinyl
@@ -4469,9 +3477,6 @@ project polyvinyl
 
   module core
     source lib/polyvinyl/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
-    include fulminate/core
     include contingency/core
     universe sjsir
     universe nir
@@ -4479,8 +3484,6 @@ project polyvinyl
   module fixtures
     # never published: kept because a test module is built on it
     source lib/polyvinyl/src/fixtures/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include gossamer/core
 
@@ -4488,10 +3491,8 @@ project polyvinyl
     apply tools/test
     source lib/polyvinyl/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include fixtures
 
 project prescience
@@ -4501,10 +3502,6 @@ project prescience
   module core
     # JVM only: compile-time instance evaluation via the macro classloader
     source lib/prescience/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
-    include prepositional/core
-    include gigantism/core
     include vacuous/core
     include scala-lang.org/scala3-compiler 3.11
     include scala-lang.org/scala3-staging 3.11
@@ -4512,18 +3509,14 @@ project prescience
   module leaves
     # JVM only: exists only to precede `test` in compilation order
     source lib/prescience/src/leaves/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
 
   module test
     apply tools/test/checked
     source lib/prescience/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include leaves
 
 project praxinoscope
@@ -4532,9 +3525,6 @@ project praxinoscope
 
   module core
     source lib/praxinoscope/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
-    include contingency/core
     include gigantism/derivation
     universe sjsir
     universe nir
@@ -4543,11 +3533,8 @@ project praxinoscope
     apply tools/test/checked
     source lib/praxinoscope/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
 
 project prepositional
   apply tools/library/prelude/checked
@@ -4555,7 +3542,6 @@ project prepositional
 
   module core
     source lib/prepositional/src/core/*.scala
-    include beneficence/core
     include proscenium/core
     universe sjsir
     universe nir
@@ -4564,11 +3550,8 @@ project prepositional
     apply tools/test/checked
     source lib/prepositional/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
 
 project proscenium
   apply tools/library
@@ -4605,20 +3588,15 @@ project proscenium
     apply tools/test/checked
     source lib/proscenium/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include core
 
   module bench
     apply tools/bench/checked
     source lib/proscenium/src/bench/*.scala
-    include probably/cli
     include probably/events
     include probably/diagnosis
     include sedentary/core
-    include core
-    include quantitative/units
 
 project probably
   apply tools/library/prelude/checked
@@ -4635,21 +3613,16 @@ project probably
   module core
     source lib/probably/src/core/*.scala
     require scala-lang.org/scala3-compiler 3.11
-    include beneficence/core
-    include proscenium/core
     include coverage
     include hypotenuse/check
     include chiaroscuro/core
     include digression/core
-    include kaleidoscope/core
     include nomenclature/core
     universe sjsir
     universe nir
 
   module cli
     source lib/probably/src/cli/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     universe sjsir
     universe nir
@@ -4657,11 +3630,8 @@ project probably
   module events
     apply tools/library/prelude
     source lib/probably/src/events/*.scala
-    include beneficence/core
-    include proscenium/core
     include cli
     include stratiform/core
-    include stratiform/base256
     universe sjsir
     universe nir
 
@@ -4670,8 +3640,6 @@ project probably
 
     # JVM only: runtime multi-stage compilation
     source lib/probably/src/diagnosis/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include scala-lang.org/scala3-compiler 3.11
     include scala-lang.org/scala3-staging 3.11
@@ -4692,10 +3660,8 @@ project probably
     apply tools/test/checked
     source lib/probably/src/test/*.scala
     include larceny/plugin
-    include cli
     include events
     include diagnosis
-    include proscenium/core
     include instrument
     include galilei/jvm
 
@@ -4705,11 +3671,7 @@ project profanity
 
   module core
     source lib/profanity/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
-    include ambience/core
     include turbulence/core
-    include iridescence/core
     include quantitative/units
     include escapade/core
     include clavichord/core
@@ -4721,11 +3683,8 @@ project profanity
     apply tools/test/checked
     source lib/profanity/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include exoskeleton/rig
 
     # Its suites read files of the checkout it was built from
@@ -4739,8 +3698,6 @@ project punctuation
     source lib/punctuation/src/core/*.scala
     source lib/punctuation/res/core/**
       form resource
-    include beneficence/core
-    include proscenium/core
     include honeycomb/core
     universe sjsir
     universe nir
@@ -4748,41 +3705,29 @@ project punctuation
   module ansi
     # JVM only: depends on JVM-only `harlequin` (syntax highlighting)
     source lib/punctuation/src/ansi/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
-    include harlequin/core
     include harlequin/ansi
-    include escapade/core
-    include polysyllabic/core
     include tessellate/core
 
   module test
     apply tools/test/checked
     source lib/punctuation/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include ansi
-    include jacinta/core
     include telekinesis/core
     include sedentary/core
-    include quantitative/units
 
   module bench
     apply tools/bench/checked
     source lib/punctuation/src/bench/*.scala
     source lib/punctuation/res/bench/**
       form resource
-    include probably/cli
     include probably/events
     include probably/diagnosis
     include sedentary/core
     include core
-    include quantitative/units
 
 project quantitative
   apply tools/library/prelude
@@ -4790,11 +3735,7 @@ project quantitative
 
   module core
     source lib/quantitative/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
-    include hypotenuse/core
     include gossamer/core
-    include anticipation/opaque
     include anticipation/time
     include hypotenuse/check
     universe sjsir
@@ -4803,8 +3744,6 @@ project quantitative
   module units
     apply tools/library/prelude/checked
     source lib/quantitative/src/units/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     universe sjsir
     universe nir
@@ -4813,11 +3752,8 @@ project quantitative
     apply tools/test/checked
     source lib/quantitative/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include units
     include mandible/core
 
@@ -4827,18 +3763,13 @@ project revolution
 
   module semver
     source lib/revolution/src/semver/*.scala
-    include beneficence/core
-    include proscenium/core
     include gossamer/core
-    include distillate/core
     universe sjsir
     universe nir
 
   module core
     # no Scala.js: JAR manifests: `java.util.jar` is absent from the Scala.js javalib
     source lib/revolution/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include semver
     include turbulence/core
     include digression/core
@@ -4848,10 +3779,8 @@ project revolution
     apply tools/test/checked
     source lib/revolution/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
 
 project murmuration
@@ -4860,8 +3789,6 @@ project murmuration
 
   module core
     source lib/murmuration/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include prepositional/core
     universe sjsir
     universe nir
@@ -4871,8 +3798,6 @@ project murmuration
 
     # JVM only: runtime compilation via staging
     source lib/murmuration/src/staged/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include scala-lang.org/scala3-compiler 3.11
     include scala-lang.org/scala3-staging 3.11
@@ -4881,23 +3806,17 @@ project murmuration
     apply tools/test/checked
     source lib/murmuration/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include staged
 
   module bench
     apply tools/bench
     source lib/murmuration/src/bench/*.scala
-    include probably/cli
     include probably/events
     include probably/diagnosis
     include sedentary/core
-    include core
     include staged
-    include quantitative/units
 
 project rudiments
   apply tools/library/prelude/checked
@@ -4905,13 +3824,8 @@ project rudiments
 
   module core
     source lib/rudiments/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include anticipation/codec
     include concordance/core
-    include vacuous/core
-    include denominative/core
-    include murmuration/core
     universe sjsir
     universe nir
 
@@ -4919,13 +3833,9 @@ project rudiments
     apply tools/test/checked
     source lib/rudiments/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include abacist/core
-    include quantitative/units
     include mandible/core
 
 project archimedes
@@ -4934,13 +3844,8 @@ project archimedes
 
   module core
     source lib/archimedes/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include xylophone/core
     include honeycomb/core
-    include contextual/core
-    include gigantism/core
-    include quantitative/core
     include baroque/core
     include mosquito/core
     universe sjsir
@@ -4950,10 +3855,8 @@ project archimedes
     apply tools/test/checked
     source lib/archimedes/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
     include quantitative/units
 
@@ -4963,13 +3866,8 @@ project savagery
 
   module core
     source lib/savagery/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
-    include cataclysm/core
     include cataclysm/fonts
     include xylophone/core
-    include geodesy/angle
-    include iridescence/core
     include cardinality/core
     include mosquito/core
     universe sjsir
@@ -4979,10 +3877,8 @@ project savagery
     apply tools/test/checked
     source lib/savagery/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
 
 project scintillate
@@ -4994,18 +3890,12 @@ project scintillate
     source lib/scintillate/src/server/*.scala
     source lib/scintillate/res/server/**
       form resource
-    include beneficence/core
-    include proscenium/core
-    include telekinesis/core
     include telekinesis/http2
     include hellenism/core
-    include coaxial/jvm
 
   module servlet
     # JVM only: transitively JVM-only (networking/crypto/fs/process)
     source lib/scintillate/src/servlet/*.scala
-    include beneficence/core
-    include proscenium/core
     include server
     include servlet.jakarta/jakarta-servlet-api 6.0.0
 
@@ -5013,27 +3903,20 @@ project scintillate
     apply tools/test/checked
     source lib/scintillate/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include server
     include servlet
     include eucalyptus/core
     include galilei/jvm
     include enigmatic/tls
-    include urticose/url
 
   module bench
     apply tools/bench
     source lib/scintillate/src/bench/*.scala
-    include probably/cli
     include probably/events
     include probably/diagnosis
     include sedentary/core
     include server
-    include eucalyptus/core
-    include quantitative/units
     include jacinta/http
     include http4s.org/http4s-ember-server 0.23.30
     include http4s.org/http4s-dsl 0.23.30
@@ -5063,26 +3946,16 @@ project sedentary
   module core
     # JVM only: benchmarking via JVM-only `superlunary`/`anthology`
     source lib/sedentary/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include superlunary/jvm
     include anthology/linker
-    include diuretic/core
-    include parasite/core
-    include quantitative/units
-    include aperture/core
-    include turbulence/stdio
     include urticose/core
-    include guillotine/core
 
   module test
     apply tools/test/checked
     source lib/sedentary/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
 
 project serpentine
@@ -5091,8 +3964,6 @@ project serpentine
 
   module core
     source lib/serpentine/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include nomenclature/core
     include anticipation/path
     include anticipation/print
@@ -5103,23 +3974,16 @@ project serpentine
     apply tools/test
     source lib/serpentine/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include galilei/core
 
   module bench
     apply tools/bench/checked
     source lib/serpentine/src/bench/*.scala
-    include probably/cli
     include probably/events
     include probably/diagnosis
     include sedentary/core
-    include core
-    include galilei/core
-    include quantitative/units
 
 project sibylline
   apply tools/library/prelude/checked
@@ -5128,23 +3992,16 @@ project sibylline
   module core
     # JVM only: transitively JVM-only (obligatory.json/telekinesis.jvm)
     source lib/sibylline/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include obligatory/json
-    include telekinesis/jvm
-    include aperture/core
     include synesthesia/content
 
   module test
     apply tools/test/checked
     source lib/sibylline/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
-    include ambience/core
 
 project sigillate
   apply tools/library/prelude/checked
@@ -5153,8 +4010,6 @@ project sigillate
   module core
     # JVM only: transitively JS-incapable, through `enigmatic` (no JS crypto provider)
     source lib/sigillate/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include enigmatic/core
     include jacinta/core
     include aviation/core
@@ -5162,16 +4017,12 @@ project sigillate
   module http
     # JVM only: transitively JS-incapable, through `core`
     source lib/sigillate/src/http/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include telekinesis/core
 
   module server
     # JVM only: transitively JVM-only (networking)
     source lib/sigillate/src/server/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include scintillate/server
 
@@ -5179,11 +4030,8 @@ project sigillate
     apply tools/test/checked
     source lib/sigillate/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include http
     include server
     include gossamer/codec
@@ -5196,8 +4044,6 @@ project spectacular
 
   module core
     source lib/spectacular/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include stenography/core
     include wisteria/core
     include hypotenuse/core
@@ -5209,11 +4055,8 @@ project spectacular
     apply tools/test/checked
     source lib/spectacular/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
 
 project stenography
   apply tools/library/prelude/checked
@@ -5221,8 +4064,6 @@ project stenography
 
   module core
     source lib/stenography/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include rudiments/core
     include scala-lang.org/scala3-compiler 3.11
     universe sjsir
@@ -5232,11 +4073,8 @@ project stenography
     apply tools/test/checked
     source lib/stenography/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
 
 project stratiform
   apply tools/library/prelude/checked
@@ -5244,36 +4082,17 @@ project stratiform
 
   module base256
     source lib/stratiform/src/base256/*.scala
-    include beneficence/core
-    include proscenium/core
     include contingency/core
-    include fulminate/core
-    include anticipation/codec
     universe sjsir
     universe nir
 
   module core
     source lib/stratiform/src/core/*.scala
     source lib/stratiform/src/core-jvm/*.scala
-    include beneficence/core
-    include proscenium/core
-    include zephyrine/core
-    include turbulence/core
     include parasite/core
-    include gossamer/core
-    include contingency/core
-    include anticipation/codec
-    include distillate/core
-    include wisteria/core
-    include prepositional/core
-    include contextual/core
-    include gigantism/core
-    include fulminate/core
     include adversaria/core
     include aperture/core
-    include praxinoscope/core
     include base256
-    include gastronomy/core
     include ulysses/core
     include polyvinyl/core
     include hellenism/core
@@ -5284,10 +4103,7 @@ project stratiform
 
   module optics
     source lib/stratiform/src/optics/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
-    include panopticon/core
     universe sjsir
     universe nir
 
@@ -5296,8 +4112,6 @@ project stratiform
 
     # JVM only: expansion-time instance evaluation via staging
     source lib/stratiform/src/binaryStaged/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include scala-lang.org/scala3-compiler 3.11
     include scala-lang.org/scala3-staging 3.11
@@ -5307,16 +4121,12 @@ project stratiform
 
     # JVM only: expansion-time instance evaluation via staging
     source lib/stratiform/src/staged/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include scala-lang.org/scala3-compiler 3.11
     include scala-lang.org/scala3-staging 3.11
 
   module time
     source lib/stratiform/src/time/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include aviation/core
     universe sjsir
@@ -5324,8 +4134,6 @@ project stratiform
 
   module http
     source lib/stratiform/src/http/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include telekinesis/core
     universe sjsir
@@ -5333,8 +4141,6 @@ project stratiform
 
   module duplex
     source lib/stratiform/src/duplex/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include obligatory/core
     include coaxial/core
@@ -5352,12 +4158,8 @@ project stratiform
     source lib/stratiform/res/test/**
       form resource
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
-    include base256
     include binary-staged
     include staged
     include optics
@@ -5371,27 +4173,18 @@ project stratiform
     apply tools/test/checked
     source lib/stratiform/src/checked/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
 
   module bench
     apply tools/bench
     source lib/stratiform/src/bench/*.scala
     source lib/stratiform/res/bench/**
       form resource
-    include probably/cli
     include probably/events
     include probably/diagnosis
     include sedentary/core
-    include core
-    include base256
     include binary-staged
-    include quantitative/units
-    include hellenism/core
-    include ambience/core
 
 project superlunary
   apply tools/library/prelude
@@ -5400,13 +4193,8 @@ project superlunary
   module core
     # JVM only: runtime multi-stage compilation via `anthology.scala`
     source lib/superlunary/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include jacinta/core
-    include gastronomy/core
     include anthology/scala
-    include austronesian/core
-    include galilei/core
     include scala-lang.org/scala3-compiler 3.11
     include scala-lang.org/scala3-staging 3.11
 
@@ -5415,8 +4203,6 @@ project superlunary
 
     # JVM only: JVM runtime staging backend
     source lib/superlunary/src/jvm/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include eucalyptus/core
     include guillotine/core
@@ -5427,10 +4213,8 @@ project superlunary
     apply tools/test
     source lib/superlunary/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include jvm
 
 project surveillance
@@ -5440,27 +4224,19 @@ project surveillance
   module core
     # JVM only: file watching (`java.nio.file` WatchService)
     source lib/surveillance/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
-    include anticipation/path
     include aperture/core
     include turbulence/core
-    include nomenclature/core
     include parasite/core
-    include spectacular/core
 
   module test
     apply tools/test/checked
     source lib/surveillance/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
     include galilei/jvm
     include imperial/core
-    include diuretic/core
     include quantitative/units
 
 project susurration
@@ -5470,8 +4246,6 @@ project susurration
   module core
     # no Scala.js: transitively JS-incapable, through `enigmatic` (no JS crypto provider)
     source lib/susurration/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include enigmatic/core
     include coaxial/core
     include guillotine/core
@@ -5481,13 +4255,10 @@ project susurration
     apply tools/test/checked
     source lib/susurration/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
     include coaxial/jvm
-    include guillotine/core
     include eucalyptus/core
     include galilei/jvm
     include urticose/url
@@ -5498,8 +4269,6 @@ project symbolism
 
   module core
     source lib/symbolism/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include prepositional/core
     universe sjsir
     universe nir
@@ -5508,11 +4277,8 @@ project symbolism
     apply tools/test/checked
     source lib/symbolism/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
 
 project syndesis
   apply tools/library/prelude/checked
@@ -5521,12 +4287,8 @@ project syndesis
   module core
     # no Scala.js: multicast sockets and a background responder thread
     source lib/syndesis/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include urticose/dns
     include coaxial/core
-    include parasite/core
-    include turbulence/core
     include capricious/core
     universe nir
 
@@ -5534,10 +4296,8 @@ project syndesis
     apply tools/test/checked
     source lib/syndesis/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
     include coaxial/jvm
     include eucalyptus/core
@@ -5548,8 +4308,6 @@ project synesthesia
 
   module content
     source lib/synesthesia/src/content/*.scala
-    include beneficence/core
-    include proscenium/core
     include jacinta/core
     universe sjsir
     universe nir
@@ -5557,13 +4315,10 @@ project synesthesia
   module core
     # JVM only: transitively JVM-only (networking/crypto/fs/process)
     source lib/synesthesia/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include content
     include obligatory/json
     include scintillate/server
     include revolution/core
-    include inimitable/core
     tool scalac
       set max-inlines 48
 
@@ -5571,10 +4326,8 @@ project synesthesia
     apply tools/test/checked
     source lib/synesthesia/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
     include honeycomb/core
 
@@ -5585,39 +4338,27 @@ project tarantula
   module core
     # JVM only: browser automation; depends on JVM-only `guillotine`/`telekinesis.jvm`
     source lib/tarantula/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include jacinta/core
     include telekinesis/jvm
     include guillotine/core
     include honeycomb/core
-    include aperture/core
-    include anticipation/focus
     include clavichord/core
     include quantitative/units
 
   module image
     # JVM only: extends `tarantula.core`
     source lib/tarantula/src/image/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
-    include hallucination/core
     include hallucination/png
 
   module test
     apply tools/test/checked
     source lib/tarantula/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include image
     include eucalyptus/core
-    include ambience/core
-    include honeycomb/core
     include cataclysm/core
     include scintillate/server
     include xylophone/core
@@ -5628,19 +4369,8 @@ project tasseomancy
 
   module core
     source lib/tasseomancy/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include savagery/core
-    include cataclysm/fonts
-    include hypotenuse/core
-    include gossamer/core
-    include quantitative/core
-    include quantitative/units
     include aviation/core
-    include spectacular/core
-    include phoenicia/core
-    include distillate/core
-    include murmuration/core
     include cartouche/core
     include acyclicity/core
     universe sjsir
@@ -5650,12 +4380,9 @@ project tasseomancy
     apply tools/test/checked
     source lib/tasseomancy/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
-    include quantitative/units
 
 project telekinesis
   apply tools/library/prelude/checked
@@ -5663,12 +4390,9 @@ project telekinesis
 
   module core
     source lib/telekinesis/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include gesticulate/core
     include monotonous/core
     include legerdemain/query
-    include turbulence/core
     include urticose/url
     include inimitable/core
     universe sjsir
@@ -5676,8 +4400,6 @@ project telekinesis
 
   module forms
     source lib/telekinesis/src/forms/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include legerdemain/core
     universe sjsir
@@ -5689,17 +4411,9 @@ project telekinesis
     # no Scala.js: no Scala.js socket backend
     source lib/telekinesis/src/sockets/*.scala
     source lib/telekinesis/src/sockets-jvm/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include coaxial/core
-    include coaxial/jvm
     include http2
-    include zephyrine/core
-    include turbulence/core
-    include gossamer/core
-    include contingency/core
-    include parasite/core
     universe nir
       omit lib/telekinesis/src/sockets-jvm/*.scala
       source lib/telekinesis/src/sockets-native/*.scala
@@ -5709,36 +4423,21 @@ project telekinesis
   module jvm
     apply tools/library/prelude
     source lib/telekinesis/src/jvm/*.scala
-    include beneficence/core
-    include proscenium/core
-    include core
-    include http2
     include sockets
-    include coaxial/jvm
 
   module http2
     # JVM only: transitively JVM-only (networking/crypto/fs/process)
     source lib/telekinesis/src/http2/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include coaxial/jvm
-    include zephyrine/core
-    include turbulence/core
-    include parasite/core
-    include gossamer/core
-    include contingency/core
 
   module wasi
     apply tools/library/prelude
     source lib/telekinesis/src/wasi/*.scala
     source lib/telekinesis/res/wasi/**
       form resource
-    include beneficence/core
-    include proscenium/core
     include core
     include xenophile/wasm
-    include xenophile/wit
     include hellenism/core
     universe sjsir
     universe nir
@@ -5747,14 +4446,9 @@ project telekinesis
     apply tools/test/checked
     source lib/telekinesis/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include jvm
-    include http2
-    include sockets
     include eucalyptus/core
     include galilei/jvm
     include enigmatic/tls
@@ -5765,8 +4459,6 @@ project turbulence
 
   module stdio
     source lib/turbulence/src/stdio/*.scala
-    include beneficence/core
-    include proscenium/core
     include anticipation/print
     include rudiments/core
     universe sjsir
@@ -5774,8 +4466,6 @@ project turbulence
 
   module async
     source lib/turbulence/src/async/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include parasite/core
     universe sjsir
@@ -5783,11 +4473,7 @@ project turbulence
 
   module core
     source lib/turbulence/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include anticipation/http
-    include anticipation/print
-    include hieroglyph/core
     include zephyrine/core
     include stdio
     include anticipation/time
@@ -5800,11 +4486,7 @@ project turbulence
     source lib/turbulence/src/wasi/*.scala
     source lib/turbulence/res/wasi/**
       form resource
-    include beneficence/core
-    include proscenium/core
-    include stdio
     include xenophile/wasm
-    include xenophile/wit
     include hellenism/core
     universe sjsir
     universe nir
@@ -5813,29 +4495,20 @@ project turbulence
     apply tools/test/checked
     source lib/turbulence/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include async
     include pneumatic/flate
     include capricious/core
-    include parasite/core
 
   module bench
     apply tools/bench
     source lib/turbulence/src/bench/*.scala
-    include probably/cli
     include probably/events
     include probably/diagnosis
     include sedentary/core
-    include core
     include async
-    include pneumatic/flate
     include pneumatic/brotli
-    include quantitative/units
-    include monotonous/core
     include enigmatic/core
     include zio.dev/zio-streams 2.1.26
     include fs2.co/fs2-core 3.13.0
@@ -5851,11 +4524,7 @@ project typonym
 
   module core
     source lib/typonym/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include gigantism/core
-    include prepositional/core
-    include murmuration/core
     universe sjsir
     universe nir
 
@@ -5863,10 +4532,8 @@ project typonym
     apply tools/test/checked
     source lib/typonym/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
 
 project ultimatum
@@ -5875,22 +4542,15 @@ project ultimatum
 
   module core
     source lib/ultimatum/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include profanity/core
-    include escapade/core
     include yossarian/core
     include tessellate/core
-    include parasite/core
     include aviation/core
-    include quantitative/units
     universe sjsir
     universe nir
 
   module tables
     source lib/ultimatum/src/tables/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include escritoire/core
     universe sjsir
@@ -5900,11 +4560,8 @@ project ultimatum
     apply tools/test/checked
     source lib/ultimatum/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include tables
 
 project ulysses
@@ -5913,8 +4570,6 @@ project ulysses
 
   module core
     source lib/ulysses/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include gastronomy/core
     include cardinality/core
     universe sjsir
@@ -5924,22 +4579,15 @@ project ulysses
     apply tools/test/checked
     source lib/ulysses/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
 
   module bench
     apply tools/bench
     source lib/ulysses/src/bench/*.scala
-    include probably/cli
     include probably/events
     include probably/diagnosis
     include sedentary/core
-    include core
-    include gastronomy/core
-    include quantitative/units
     include guava.google.com/guava 33.4.8
     include alexandrnikitin.github.com/bloom-filter 0.13.1
     include commons.apache.org/commons-collections4 4.5.0
@@ -5953,7 +4601,6 @@ project umbrageous
     source lib/umbrageous/src/plugin/*.scala
     source lib/umbrageous/res/plugin/**
       form resource
-    include beneficence/core
     include proscenium/core
     require scala-lang.org/scala3-compiler 3.11
 
@@ -5961,10 +4608,8 @@ project umbrageous
     apply tools/test/checked
     source lib/umbrageous/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include plugin
 
 project vacuous
@@ -5973,16 +4618,12 @@ project vacuous
 
   module optional
     source lib/vacuous/src/optional/*.scala
-    include beneficence/core
     include proscenium/core
     universe sjsir
     universe nir
 
   module core
     source lib/vacuous/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
-    include optional
     include fulminate/core
     universe sjsir
     universe nir
@@ -5991,11 +4632,8 @@ project vacuous
     apply tools/test/checked
     source lib/vacuous/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
 
 project vexillology
   apply tools/library/prelude/checked
@@ -6003,11 +4641,7 @@ project vexillology
 
   module core
     source lib/vexillology/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
-    include distillate/core
     include hypotenuse/core
-    include murmuration/core
     universe sjsir
     universe nir
 
@@ -6015,10 +4649,8 @@ project vexillology
     apply tools/test/checked
     source lib/vexillology/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
 
 project vicarious
@@ -6027,8 +4659,6 @@ project vicarious
 
   module core
     source lib/vicarious/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include rudiments/core
     universe sjsir
     universe nir
@@ -6037,11 +4667,8 @@ project vicarious
     apply tools/test/checked
     source lib/vicarious/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
 
 project virility
   apply tools/library/prelude/checked
@@ -6049,8 +4676,6 @@ project virility
 
   module core
     source lib/virility/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include gossamer/core
     universe sjsir
     universe nir
@@ -6059,10 +4684,8 @@ project virility
     apply tools/test/checked
     source lib/virility/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
 
 project vivisection
@@ -6072,35 +4695,21 @@ project vivisection
   module core
     # JVM only: debugs JVMs over TCP; depends on JVM-only `guillotine`
     source lib/vivisection/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include coaxial/jvm
     include guillotine/core
-    include aperture/core
-    include digression/core
-    include parasite/core
-    include zephyrine/core
-    include gossamer/core
-    include spectacular/core
 
   module eval
     # JVM only: hosts the Scala compiler and debugs JVMs
     source lib/vivisection/src/eval/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include anthology/scala
-    include hellenism/jvm
     include prophesy/core
-    include stenography/core
     include hyperbole/tasty
     require scala-lang.org/scala3-compiler 3.11
 
   module dap
     # JVM only: serves a JVM debug session
     source lib/vivisection/src/dap/*.scala
-    include beneficence/core
-    include proscenium/core
     include eval
     include harlequin/typed
     include jacinta/core
@@ -6110,15 +4719,10 @@ project vivisection
     apply tools/test/checked
     source lib/vivisection/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
-    include eval
     include dap
     include eucalyptus/core
-    include ambience/core
 
 project wisteria
   apply tools/library/prelude/checked
@@ -6127,8 +4731,6 @@ project wisteria
   module core
     source lib/wisteria/src/core/*.scala
     require scala-lang.org/scala3-compiler 3.11
-    include beneficence/core
-    include proscenium/core
     include contingency/core
     include vicarious/core
     universe sjsir
@@ -6138,11 +4740,8 @@ project wisteria
     apply tools/test
     source lib/wisteria/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
 
 project xenophile
   apply tools/library/prelude/checked
@@ -6150,13 +4749,6 @@ project xenophile
 
   module core
     source lib/xenophile/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
-    include gossamer/core
-    include prepositional/core
-    include gigantism/core
-    include fulminate/core
-    include vacuous/core
     include prophesy/core
     universe sjsir
     universe nir
@@ -6167,8 +4759,6 @@ project xenophile
     source lib/xenophile/src/typescript/*.scala
     source lib/xenophile/res/typescript/**
       form resource
-    include beneficence/core
-    include proscenium/core
     include core
     universe sjsir
     universe nir
@@ -6178,26 +4768,17 @@ project xenophile
     source lib/xenophile/src/cffi/*.scala
     source lib/xenophile/res/cffi/**
       form resource
-    include beneficence/core
-    include proscenium/core
     include core
-    include distillate/core
     universe nir
 
   module native
     # JVM only: native FFI via `java.lang.foreign` (Panama) — JVM-only (native
     source lib/xenophile/src/native/*.scala
-    include beneficence/core
-    include proscenium/core
-    include core
     include cffi
 
   module scalanative
     # no Scala.js: a Scala Native materializer; no JS relevance
     source lib/xenophile/src/scalanative/*.scala
-    include beneficence/core
-    include proscenium/core
-    include core
     include cffi
     universe nir
       source lib/xenophile/src/nativeruntime/*.scala
@@ -6206,10 +4787,7 @@ project xenophile
     source lib/xenophile/src/wit/*.scala
     source lib/xenophile/res/wit/**
       form resource
-    include beneficence/core
-    include proscenium/core
     include core
-    include hypotenuse/core
     universe sjsir
     universe nir
 
@@ -6217,10 +4795,7 @@ project xenophile
     source lib/xenophile/src/webidl/*.scala
     source lib/xenophile/res/webidl/**
       form resource
-    include beneficence/core
-    include proscenium/core
     include core
-    include hypotenuse/core
     include gossamer/lexicon
     universe sjsir
     universe nir
@@ -6228,27 +4803,14 @@ project xenophile
   module kotlin
     # JVM only: reads classfiles from the compile classpath; emits JVM calls
     source lib/xenophile/src/kotlin/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
-    include gossamer/core
-    include prepositional/core
-    include vacuous/core
     include kotlin.jetbrains.org/kotlin-metadata-jvm 2.4.10
     tool scalac
       unset gatherable-patterns
 
   module wasm
     source lib/xenophile/src/wasm/*.scala
-    include beneficence/core
-    include proscenium/core
-    include core
     include wit
-    include hypotenuse/core
-    include anticipation/codec
-    include distillate/core
-    include gossamer/core
-    include prepositional/core
     universe sjsir
     universe nir
 
@@ -6256,14 +4818,8 @@ project xenophile
     apply tools/library/prelude
     source lib/xenophile/src/js/*.scala
     source lib/xenophile/src/jsfallback/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
-    include hypotenuse/core
-    include anticipation/codec
     include anticipation/url
-    include distillate/core
-    include prepositional/core
     universe sjsir
       omit lib/xenophile/src/jsfallback/*.scala
       source lib/xenophile/src/jsruntime/*.scala
@@ -6273,20 +4829,15 @@ project xenophile
     apply tools/test/checked
     source lib/xenophile/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include typescript
     include native
-    include wit
     include webidl
     include wasm
     include kotlin
     include js
     include scalanative
-    include hellenism/core
-    include harlequin/core
     include harlequin/typed
     include kotlin.jetbrains.org/kotlin-stdlib 2.4.10
 
@@ -6300,23 +4851,15 @@ project querencia
       form resource
     require scala-lang.org/scala3-compiler 3.11
     require scala-wasm.github.io/scalajs-linker 1.22.0
-    include beneficence/core
-    include proscenium/core
     include xenophile/webidl
     include xenophile/js
     include honeycomb/core
-    include hypotenuse/core
-    include gossamer/core
-    include prepositional/core
-    include vacuous/core
     include hellenism/core
     universe sjsir
 
   module pwa
     # JVM only: serves HTTP responses, and compiles quotes to JavaScript
     source lib/querencia/src/pwa/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include telekinesis/core
     include jacinta/core
@@ -6330,15 +4873,11 @@ project querencia
     apply tools/test/checked
     source lib/querencia/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include pwa
     include guillotine/core
     include eucalyptus/core
-    include urticose/url
 
     # Its quotes are compiled to JavaScript as the module is compiled, by the linker
     require scala-wasm.github.io/scalajs-linker 1.22.0
@@ -6349,29 +4888,17 @@ project xylophone
 
   module core
     source lib/xylophone/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
-    include zephyrine/core
     include adversaria/core
     include typonym/core
-    include wisteria/core
-    include contextual/core
-    include panopticon/core
-    include turbulence/core
     include gossamer/lexicon
-    include anticipation/focus
     include parasite/core
     include polyvinyl/core
-    include anticipation/time
-    include anticipation/url
     include hellenism/core
     universe sjsir
     universe nir
 
   module http
     source lib/xylophone/src/http/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include telekinesis/core
     universe sjsir
@@ -6382,8 +4909,6 @@ project xylophone
 
     # JVM only: expansion-time instance evaluation via staging
     source lib/xylophone/src/staged/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include scala-lang.org/scala3-compiler 3.11
     include scala-lang.org/scala3-staging 3.11
@@ -6399,26 +4924,18 @@ project xylophone
     source lib/xylophone/res/test/**
       form resource
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include staged
     include http
-    include urticose/core
-    include hellenism/core
 
   module bench
     apply tools/bench/checked
     source lib/xylophone/src/bench/*.scala
-    include probably/cli
     include probably/events
     include probably/diagnosis
     include sedentary/core
     include core
-    include quantitative/units
-    include hellenism/core
     include modules.scala-lang.org/scala-xml 2.4.0
     include fasterxml.com/aalto-xml 1.3.3
 
@@ -6428,11 +4945,8 @@ project yossarian
 
   module core
     source lib/yossarian/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include gossamer/core
     include turbulence/core
-    include anticipation/color
     universe sjsir
     universe nir
 
@@ -6442,10 +4956,8 @@ project yossarian
     source lib/yossarian/res/test/**
       form resource
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
     include core
 
 project ypsiloid
@@ -6454,20 +4966,6 @@ project ypsiloid
 
   module core
     source lib/ypsiloid/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
-    include distillate/core
-    include turbulence/core
-    include gossamer/core
-    include contingency/core
-    include vacuous/core
-    include wisteria/core
-    include zephyrine/core
-    include panopticon/core
-    include serpentine/core
-    include gigantism/core
-    include contextual/core
-    include hypotenuse/core
     include adversaria/core
     include hellenism/core
     universe sjsir
@@ -6475,8 +4973,6 @@ project ypsiloid
 
   module http
     source lib/ypsiloid/src/http/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include telekinesis/core
     universe sjsir
@@ -6491,11 +4987,8 @@ project ypsiloid
     apply tools/test
     source lib/ypsiloid/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include http
     include jacinta/core
 
@@ -6505,12 +4998,10 @@ project ypsiloid
   module bench
     apply tools/bench/checked
     source lib/ypsiloid/src/bench/*.scala
-    include probably/cli
     include probably/events
     include probably/diagnosis
     include sedentary/core
     include core
-    include quantitative/units
     include snakeyaml.org/snakeyaml-engine 2.7
 
 project zephyrine
@@ -6520,8 +5011,6 @@ project zephyrine
   module core
     source lib/zephyrine/src/core/*.scala
     source lib/zephyrine/src/core-jvm/*.scala
-    include beneficence/core
-    include proscenium/core
     include hieroglyph/core
     universe sjsir
       omit lib/zephyrine/src/core-jvm/*.scala
@@ -6532,8 +5021,6 @@ project zephyrine
 
   module layout
     source lib/zephyrine/src/layout/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include hypotenuse/core
     universe sjsir
@@ -6543,24 +5030,17 @@ project zephyrine
     apply tools/test/checked
     source lib/zephyrine/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include layout
     include capricious/core
-    include parasite/core
 
   module bench
     apply tools/bench
     source lib/zephyrine/src/bench/*.scala
-    include probably/cli
     include probably/events
     include probably/diagnosis
     include sedentary/core
-    include core
-    include quantitative/units
 
 project zeppelin
   apply tools/library/prelude
@@ -6568,11 +5048,7 @@ project zeppelin
 
   module core
     source lib/zeppelin/src/core/*.scala
-    include beneficence/core
-    include proscenium/core
     include galilei/core
-    include zephyrine/core
-    include turbulence/core
     include pneumatic/flate
     universe sjsir
     universe nir
@@ -6580,8 +5056,6 @@ project zeppelin
   module media
     apply tools/library/prelude/checked
     source lib/zeppelin/src/media/*.scala
-    include beneficence/core
-    include proscenium/core
     include core
     include gesticulate/core
     universe sjsir
@@ -6591,26 +5065,18 @@ project zeppelin
     apply tools/test/checked
     source lib/zeppelin/src/test/*.scala
     include larceny/plugin
-    include probably/cli
     include probably/events
     include probably/diagnosis
-    include proscenium/core
-    include core
     include media
     include galilei/jvm
     include imperial/core
-    include diuretic/core
     include eucalyptus/core
 
   module bench
     apply tools/bench/checked
-    include probably/cli
     include probably/events
     include probably/diagnosis
     include sedentary/core
-    include core
-    include gastronomy/core
-    include monotonous/core
     include breviloquence/core
     include bullet.io/borer-core 1.16.1
     include bullet.io/borer-derivation 1.16.1
@@ -6624,80 +5090,26 @@ project soundness
   # A bundle
   module base
     description  Core Soundness abstractions: text, collections, effects and interfaces
-    include ambience/core
     include aperture/core
-    include aviation/core
-    include contextual/core
-    include contingency/core
-    include denominative/core
-    include digression/core
     include diuretic/core
-    include fulminate/core
-    include hieroglyph/core
     include adversaria/core
-    include turbulence/core
-    include turbulence/stdio
     include turbulence/async
     include eucalyptus/core
-    include gossamer/core
     include gossamer/codec
-    include gossamer/lexicon
     include fulminate/print
     include inimitable/core
-    include iridescence/core
-    include kaleidoscope/core
-    include mercator/core
-    include nomenclature/core
     include nomenclature/lexicon
-    include parasite/core
     include parasite/jvm
-    include polysyllabic/core
-    include rudiments/core
-    include spectacular/core
-    include symbolism/core
-    include pneumatic/core
     include pneumatic/flate
     include pneumatic/brotli
     include pneumatic/lzma
     include pneumatic/lzw
-    include praxinoscope/core
-    include prepositional/core
-    include vacuous/core
-    include vacuous/optional
-    include wisteria/core
-    include vicarious/core
-    include serpentine/core
-    include concordance/core
-    include corpuscular/core
     include typonym/core
-    include zephyrine/core
     include frontier/core
-    include gigantism/core
-    include gigantism/derivation
-    include stenography/core
     include prophesy/core
-    include murmuration/core
-    include beneficence/core
-    include proscenium/core
-    include proscenium/universal
-    include prescience/core
     include prescience/leaves
-    include hypotenuse/check
-    include anticipation/codec
-    include anticipation/color
-    include anticipation/generic
-    include anticipation/focus
     include anticipation/gfx
-    include anticipation/http
-    include anticipation/log
-    include anticipation/opaque
-    include anticipation/path
-    include anticipation/print
-    include anticipation/text
-    include anticipation/time
-    include anticipation/url
     include anticipation/net
-    include anticipation/uuid
     universe sjsir
       exclude diuretic/core
       exclude parasite/jvm
@@ -6712,40 +5124,20 @@ project soundness
   # A bundle
   module cli
     description  Command-line applications: terminals, shells, files and processes
-    include burdock/boot
     include burdock/core
     include dendrology/tree
     include dendrology/dag
-    include exoskeleton/completions
-    include escritoire/core
     include ethereal/core
-    include galilei/core
-    include galilei/jvm
     include eucalyptus/ansi
     include eucalyptus/syslog
-    include guillotine/core
-    include escapade/csi
-    include escapade/core
     include escapade/io
     include escapade/graphics
-    include digression/ansi
     include imperial/core
-    include profanity/core
-    include clavichord/core
-    include surveillance/core
     include punctuation/ansi
     include hallucination/canvas
-    include hallucination/bmp
-    include hallucination/gif
-    include hallucination/jpeg
-    include hallucination/png
-    include hallucination/webp
     include hallucination/formats
-    include tessellate/core
-    include ultimatum/core
     include ultimatum/tables
     include xenophile/native
-    include exoskeleton/args
     include exoskeleton/core
     include exoskeleton/manpage
     include virility/core
@@ -6776,43 +5168,23 @@ project soundness
   # A bundle
   module data
     description  Data formats, serialization, cryptography and persistence
-    include caesura/core
-    include dissonance/core
-    include enigmatic/asn1
-    include enigmatic/core
-    include facsimile/core
     include facsimile/file
-    include gastronomy/core
     include gastronomy/multihash
-    include chiaroscuro/core
     include chiaroscuro/render
-    include jacinta/core
-    include monotonous/core
-    include panopticon/core
     include camouflage/core
-    include ulysses/core
-    include polyvinyl/core
     include zephyrine/layout
-    include zeppelin/core
     include xylophone/core
     include anamnesis/core
     include jacinta/time
     include jacinta/schema
     include gnossienne/core
-    include stratiform/core
     include stratiform/time
     include vexillology/core
     include enigmatic/cose
     include enigmatic/openssl
     include enigmatic/x509
-    include bitumen/core
-    include bitumen/jvm
-    include breviloquence/core
-    include distillate/core
     include embarcadero/oci
-    include locomotion/core
     include ypsiloid/core
-    include stratiform/base256
     include caesura/http
     include breviloquence/http
     include locomotion/http
@@ -6842,14 +5214,9 @@ project soundness
     include baroque/core
     include cardinality/core
     include charisma/core
-    include geodesy/angle
-    include geodesy/core
-    include hypotenuse/core
     include metamorphose/core
     include mosquito/core
     include phalanx/core
-    include quantitative/core
-    include quantitative/units
     universe sjsir
     universe nir
 
@@ -6858,17 +5225,11 @@ project soundness
     description  Testing: suites, assertions, generators and browser automation
     include capricious/core
     include sedentary/core
-    include tarantula/core
     include tarantula/image
-    include superlunary/core
     include yossarian/core
-    include probably/coverage
-    include probably/core
-    include probably/cli
     include probably/events
     include probably/diagnosis
     include probably/instrument
-    include superlunary/jvm
     include mandible/core
     universe sjsir
       exclude sedentary/core
@@ -6892,17 +5253,11 @@ project soundness
   # A bundle
   module tool
     description  Developer tools: compilers, build tooling, source analysis and version control
-    include anthology/core
     include degustation/core
     include degustation/tasty
-    include harlequin/core
-    include harlequin/typed
     include hellenism/core
     include hyperbole/tasty
-    include hyperbole/core
-    include octogenarian/core
     include octogenarian/cli
-    include octogenarian/native
     include octogenarian/http
     include octogenarian/ssh
     include octogenarian/ssh-native
@@ -6910,29 +5265,16 @@ project soundness
     include revolution/semver
     include anthology/java
     include harlequin/md
-    include harlequin/ansi
     include austronesian/core
-    include anthology/linker
-    include anthology/link
     include anthology/nir
-    include anthology/driver
-    include anthology/scala
     include exegesis/core
     include espionage/core
-    include hellenism/jvm
     include delicious/core
-    include delicious/scala
-    include delicious/compiler
-    include harlequin/compiler
     include delicious/ansi
     include anthology/kotlin
     include anthology/oci
     include hyperbole/stacks
-    include vivisection/core
-    include vivisection/eval
     include vivisection/dap
-    include abscission/engine
-    include abscission/core
     include abscission/linker
     universe sjsir
       exclude anthology/core
@@ -7006,48 +5348,25 @@ project soundness
     description  The web: HTTP, HTML, CSS, JSON APIs, and JavaScript/WebAssembly interop
     include archimedes/core
     include cacophony/core
-    include cataclysm/core
-    include cataclysm/fonts
-    include coaxial/core
-    include coaxial/jvm
     include coaxial/dns
-    include enigmatic/tls
     include susurration/core
     include syndesis/core
-    include cosmopolite/core
-    include gesticulate/core
-    include honeycomb/core
-    include urticose/core
-    include urticose/url
     include urticose/ansi
-    include urticose/dns
     include hallucination/core
-    include phoenicia/core
     include phoenicia/media
     include punctuation/core
-    include savagery/core
-    include cartouche/core
     include tasseomancy/core
-    include scintillate/server
     include scintillate/servlet
-    include telekinesis/jvm
     include telekinesis/sockets
     include plutocrat/core
     include eucalyptus/gcp
     include perihelion/core
-    include legerdemain/core
-    include legerdemain/query
     include telekinesis/forms
     include caduceus/core
-    include orthodoxy/core
     include orthodoxy/server
     include orthodoxy/oidc
-    include chatelaine/core
     include chatelaine/server
-    include sigillate/core
-    include sigillate/http
     include sigillate/server
-    include chaparral/core
     include chaparral/server
     include chaparral/file
     include jacinta/http
@@ -7056,8 +5375,6 @@ project soundness
     include stratiform/http
     include stratiform/optics
     include stratiform/duplex
-    include obligatory/core
-    include obligatory/json
     include sibylline/core
     include synesthesia/content
     include synesthesia/core
@@ -7065,19 +5382,13 @@ project soundness
     include cataclysm/html
     include querencia/core
     include querencia/pwa
-    include telekinesis/http2
     include embarcadero/containerd
-    include obligatory/grpc
-    include xenophile/core
     include xenophile/js
     include xenophile/wasm
     include xenophile/typescript
     include xenophile/webidl
-    include xenophile/wit
-    include xenophile/cffi
     include xenophile/scalanative
     include xenophile/kotlin
-    include telekinesis/core
     include graffiti/core
     universe sjsir
       exclude cacophony/core
@@ -7156,7 +5467,6 @@ project soundness
   # An opt-in bundle: no part of `universal`
   module android
     description  Android link stages: dexing and APK packaging, via R8
-    include anthology/dex
     include anthology/apk
 
   # A bundle
@@ -7412,8 +5722,6 @@ project bench
   module model
     apply tools/library/prelude
     source src/bench/model/*.scala
-    include beneficence/core
-    include proscenium/core
     include jacinta/staged
     include stratiform/staged
     include stratiform/binary-staged
@@ -7427,7 +5735,6 @@ project bench
     include model
     include probably/cli
     include sedentary/core
-    include quantitative/units
     include circe.io/circe-parser 0.14.13
     include jsoniter-scala.plokhotnyuk.github.com/jsoniter-scala-core 2.35.3
     include jsoniter-scala.plokhotnyuk.github.com/jsoniter-scala-circe 2.35.3
@@ -7449,18 +5756,12 @@ project jslink
 
   module app
     source jslink/src/*.scala
-    include gossamer/core
     include jacinta/core
-    include wisteria/core
     include ypsiloid/core
-    include hypotenuse/core
-    include spectacular/core
     include aviation/core
-    include parasite/core
     include enigmatic/core
     include xenophile/typescript
     include xenophile/js
-    include praxinoscope/core
     include stratiform/core
     artifact app js-app
       set main-class jslink.Main
@@ -7500,7 +5801,6 @@ project sizes
   module parse
     source tests/sizes/parse/*.scala
     include jacinta/core
-    include gossamer/core
     artifact fast js-app
       set main-class sizes.Main
     artifact full js-app
@@ -7528,17 +5828,11 @@ project nativelink
     source nativelink/res/**
       form resource
     include guillotine/core
-    include vacuous/core
     include xenophile/scalanative
-    include gossamer/core
-    include hypotenuse/core
-    include spectacular/core
     include aviation/core
     include galilei/core
-    include ambience/core
     include coaxial/core
     include enigmatic/openssl
-    include parasite/core
     artifact linux-x86 native-exe/x86_64-linux-gnu
       set main-class nativelink.Main
     artifact macos-arm native-exe/aarch64-apple-darwin
@@ -7548,8 +5842,6 @@ project nativelink
   module crypto
     source nativelink/crypto/*.scala
     include xenophile/scalanative
-    include gossamer/core
-    include gastronomy/core
     include enigmatic/openssl
     artifact linux-x86 native-exe/x86_64-linux-gnu
       set main-class nativecrypto.Main
@@ -7561,11 +5853,7 @@ project nativelink
     source lib/hypotenuse/src/test/*.scala
     source tests/native/main/*.scala
     source tests/native/hypotenuse/*.scala
-    include probably/cli
     include probably/events
-    include proscenium/core
-    include hypotenuse/core
-    include quantitative/units
     include abacist/core
 
     artifact linux-x86 native-exe/x86_64-linux-gnu
@@ -7578,10 +5866,7 @@ project nativelink
     source lib/denominative/src/test/*.scala
     source tests/native/main/*.scala
     source tests/native/denominative/*.scala
-    include probably/cli
     include probably/events
-    include proscenium/core
-    include denominative/core
 
     artifact linux-x86 native-exe/x86_64-linux-gnu
       set main-class nativemain.NativeMain
@@ -7593,10 +5878,7 @@ project nativelink
     source lib/monotonous/src/test/*.scala
     source tests/native/main/*.scala
     source tests/native/monotonous/*.scala
-    include probably/cli
     include probably/events
-    include proscenium/core
-    include monotonous/core
     include capricious/core
 
     artifact linux-x86 native-exe/x86_64-linux-gnu
@@ -7609,9 +5891,7 @@ project nativelink
     source lib/imperial/src/test/*.scala
     source tests/native/main/*.scala
     source tests/native/imperial/*.scala
-    include probably/cli
     include probably/events
-    include proscenium/core
     include imperial/core
 
     artifact linux-x86 native-exe/x86_64-linux-gnu
