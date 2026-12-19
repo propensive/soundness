@@ -25,10 +25,8 @@ lib/caesura/src/core/caesura.Dsv.scala	3	4	0
 lib/caesura/src/core/caesura.Sheet.scala	5	0	3
 lib/camouflage/src/core/camouflage.LruCache.scala	1	0	0
 lib/capricious/src/core/capricious_core.scala	0	1	0
-lib/cataclysm/src/core/cataclysm.Css.scala	0	2	0
 lib/cataclysm/src/core/cataclysm.CssParser.scala	3	0	0
 lib/cataclysm/src/core/cataclysm.SelectorParser.scala	10	0	1
-lib/cataclysm/src/core/cataclysm.SyntaxMatching.scala	0	2	0
 lib/cataclysm/src/core/cataclysm.SyntaxParser.scala	11	0	0
 lib/cataclysm/src/core/cataclysm.ValueTokenizer.scala	10	0	0
 lib/chaparral/src/core/chaparral.Acme.scala	1	0	0
@@ -93,7 +91,6 @@ lib/gastronomy/src/core/gastronomy.Digest.scala	1	1	2
 lib/gastronomy/src/core/gastronomy.PureHashes.scala	22	4	0
 lib/geodesy/src/core/geodesy.Compass.scala	0	3	0
 lib/geodesy/src/core/geodesy.internal.scala	0	0	1
-lib/gesticulate/src/core/gesticulate.internal.scala	0	1	0
 lib/gossamer/src/core/gossamer.Cuttable.scala	1	0	0
 lib/gossamer/src/core/gossamer.Decimalizer.scala	2	0	1
 lib/gossamer/src/core/gossamer.Jaro.scala	4	0	4
@@ -115,9 +112,7 @@ lib/hieroglyph/src/core/hieroglyph.Measurable.scala	0	0	1
 lib/hieroglyph/src/core/hieroglyph.Normalization.scala	7	1	0
 lib/hieroglyph/src/core/hieroglyph.Unicode.scala	0	0	1
 lib/honeycomb/src/core/honeycomb.Html.scala	16	18	2
-lib/honeycomb/src/core/honeycomb.Html4Transitional.scala	0	2	0
 lib/honeycomb/src/core/honeycomb.Tag.scala	0	0	1
-lib/honeycomb/src/core/honeycomb.Whatwg.scala	0	4	0
 lib/honeycomb/src/core/honeycomb.internal.scala	13	2	3
 lib/hyperbole/src/core/hyperbole.internal.scala	0	1	0
 lib/hypotenuse/src/core/hypotenuse.Bcd.scala	7	0	3
