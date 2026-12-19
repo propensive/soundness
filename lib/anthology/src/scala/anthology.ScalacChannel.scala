@@ -54,7 +54,9 @@ import murmuration.to
 private[anthology] object ScalacChannel:
   case class Source(name: Text, content: Text)
   case class Extent(startLine: Int, startColumn: Int, endLine: Int, endColumn: Int)
-  case class Classfile(path: Text, content: Data)
+  derives Discernible
+
+  case class Classfile(path: Text, content: Data) derives Discernible
 
   enum Request:
     case Version
@@ -63,7 +65,7 @@ private[anthology] object ScalacChannel:
     case Emitted
 
   // What a driver says while it runs. Its answer to each is whether to go on.
-  enum Signal:
+  enum Signal derives Discernible:
     case Noticed
       ( level:   Int,
         file:    Text,
