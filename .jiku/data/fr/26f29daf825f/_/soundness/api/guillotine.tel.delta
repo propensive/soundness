@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 3 0 1c352ffca163ae6e1e7b25667cb96e37
++     detail
++         Une `Environment.Variable["sshAgentPid", Pid]` d'ambience, de sorte que `Environment.sshAgentPid`
++         (avec un `Environment` dans la portée) est le pid de l'agent SSH en cours d'exécution ;
++         lève `Number.Error` si la variable n'est pas un nombre. Nécessite une
++         `Tactic[Number.Error]`.

@@ -31,7 +31,7 @@ jiku 2 language
 + Le connessioni sono servite da uno di due front-end, qualunque sia il loro protocollo, e con TLS o
 + senza. La scelta la fa un given `Frontend`, nell'ambito quando si chiama `handle`:
 
-@ 0 5 0 184234c1891c7ea216e38bb10502bd5a
+@ 2 5 0 1f9d5afdecc9f2bd10bed437091ef86a
 + HTTP/2 ci guadagna di più. Con il front-end reattivo gli stream di una connessione sono serviti sul
 + posto, uno dopo l'altro, man mano che vengono letti i frame che li trasportano, e le risposte a
 + tutto ciò che una lettura ha portato vengono scritte insieme: su TLS, nel minor numero di record
@@ -49,6 +49,6 @@ jiku 2 language
 + o di lunghezza non dichiarata, è allo stesso modo gestita su un virtual thread proprio, che legge
 + il corpo man mano che arriva; gli altri stream della sua connessione restano sul ciclo.
 
-@ 0 2 0 04a553bde7f87789052378f5fa269817
+@ 2 2 0 1645c5569c809d6518e0152c21dc8916
 + `handleSession` è sempre servito dal front-end predefinito, poiché lo stato di una sessione
 + appartiene al thread della sua connessione.

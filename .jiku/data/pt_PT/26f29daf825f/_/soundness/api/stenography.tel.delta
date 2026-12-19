@@ -1,0 +1,164 @@
+jiku 2 language
+
+@ 0 2 0 092d90e9254b3aa2171e609f9d17e239
++     `Syntax#text` escreve a árvore como texto conforme um `Syntax.Imports`, que diz quais âmbitos estão
++     importados (de modo que os seus membros são escritos sem qualificação), quais tipos são
+
+@ 0 2 0 136907ed237426640dd8903156497c2c
++     próprias macros, e um REPL que renderiza tipos fora de qualquer macro constrói o seu `Syntax.Imports`
++     com `Syntax.Imports.resolve`.
+
+@ 0 4 0 1f54bbfeddc53d2012714c0f9270e857
++       âmbito grande é pago uma única vez.
++   entry .apply   `Syntax(repr)`: um tipo do compilador convertido numa árvore `Syntax`, dentro de uma macro
++       Recebe um `quotes.reflect.TypeRepr`, com um `Quotes` e um `Syntax.Bindings` no âmbito (um
++       `Syntax.Bindings()` novo é o predefinido), e devolve a sua árvore. A árvore depende apenas do tipo, não
+
+@ 0 5 0 06e0c8089a758db61e20ed0f1672bf24
++       Recebe o nome de um membro e a sua info como um `TypeRepr`, com um `Quotes` e um `Syntax.Bindings`
++       no âmbito. Um tipo de método torna-se a sua lista de parâmetros e o seu resultado,
++       `(x: Int): String`; um membro sem parâmetros ou by-name, apenas o seu resultado, `: Int`; um
++       membro de tipo limitado, os seus limites, `? <: Int`; e uma lambda de tipo, os seus parâmetros de
++       tipo e o seu corpo. A flag `method` do resultado diz se ele é um membro de termo (`def`) ou um
+
+@ 0 4 0 0aba06ad846dd96409db6e249a452d18
++   entry #text   a árvore escrita como texto-fonte, qualificada e abreviada conforme um `Syntax.Imports` determina
++       Requer um `Syntax.Imports` no âmbito. Cada `Syntax.Designator` é escrito como `Syntax.Designator#text` o
++       escreve, sem qualificação onde ele ou o seu proprietário está importado; um construtor de
++       tipo infixo é escrito `A op B` onde o seu nome é alcançável sem qualificação; um membro de
+
+@ 0 7 0 00c41af04c7344da124e096893bc7a97
++   entry .Designator   um caminho para um tipo ou termo nomeado, como `scala.collection.immutable.List`, como uma árvore de seleções
++     detail
++         Um `Syntax.Designator` nomeia um tipo ou um termo pelo caminho de seleções que o alcança a partir
++         de um nome de nível superior: `Top(name)` para o primeiro segmento, `Term(parent, name)`
++         para um termo selecionado do seu pai e `Type(parent, name)` para um tipo selecionado dele.
++         Um `Syntax.Simple` ou um `Syntax.Value` contém um, e `#text` escreve-o conforme um
++         `Syntax.Imports`, omitindo do caminho tanto quanto os imports tornam desnecessário.
+
+@ 0 36 0 108b4f796cc9a84b12ab41c5e2fa531d
++         Cada designador feito por `.top`, `.term`, `.member`, `.apply`, `#child`,
++         `#companionObject` e `#companionType` passa por interning, de modo que designadores iguais
++         feitos assim são a mesma instância e se comparam primeiro por referência. A igualdade
++         continua estrutural, e um designador construído com os construtores dos casos é igual ao
++         que passou por interning; o hash é calculado uma única vez. A tabela de interning guarda
++         as suas entradas de forma fraca, de modo que não mantém nenhum designador vivo.
++     refer stenography.Syntax
++     refer stenography.Syntax.Imports
++     entry .apply   `Syntax.Designator(text)`: um designador analisado a partir da sua forma de texto pontuada e separada por `#`
++         O primeiro segmento torna-se um `Top`, cada segmento seguido de `.` um `Term` e cada um
++         seguido de `#` um `Type`; o último segmento é um `Term`. `Syntax.Designator(t"scala")` é o
++         designador do pacote `scala`, tal como um `Syntax.Imports` nomeia um âmbito importado.
++     entry .top   um designador de nível superior, `Top(name)`, com interning
++     entry .term   um termo selecionado de um designador pai, `Term(parent, name)`, com interning
++     entry .member   um tipo selecionado de um designador pai, `Type(parent, name)`, com interning
++         A maneira de fazer o designador de um tipo como `List` dentro do pacote
++         `scala.collection.immutable`, já que `Syntax.Designator(text)` faz do seu último segmento um termo.
++     entry #name   o último segmento do caminho: `List` para `scala.collection.immutable.List`
++     entry #parent   o designador do qual este é selecionado, ou `Unset` para um `Top`
++     entry #child   um designador selecionado deste: um tipo se `isType`, caso contrário um termo
++     entry #companionObject   o termo de mesmo nome que um designador de tipo, ou o próprio designador se ele não for um tipo
++     entry #companionType   o tipo de mesmo nome que um designador de termo, ou o próprio designador se ele não for um termo
++     entry #qualified   o caminho completo como texto, `scala.collection.immutable.List`: `#text` conforme `Syntax.Imports.empty`
++     entry #text   a forma mais curta do caminho que um `Syntax.Imports` permite
++         Requer um `Syntax.Imports` no âmbito. O designador é escrito apenas pelo seu nome se
++         `Syntax.Imports#direct` o contém (ele é alcançável por meio de um `export`) ou se o seu pai está
++         importado; caso contrário, o seu pai é escrito, recursivamente, seguido de `#` se o pai é um
++         tipo e de `.` se é um termo, e depois o nome. Assim, com `scala` importado,
++         `scala.collection.immutable.List` é escrito `collection.immutable.List`.
++     entry #symbol   o separador entre o pai deste designador e o seu nome
++         `typeSymbol` (por omissão `#`) se o pai é um tipo, `termSymbol` (por omissão `.`) se é um termo ou um
++         `Top`, e texto vazio para um `Top`, que não tem pai.
++     entry #render   o caminho completo com `⌗` depois de um tipo, para exibição onde `#` seria mal interpretado
++         Como `#qualified`, mas com a seleção de um membro a partir de um tipo escrita `⌗` em vez de
++         `#`, para uma renderização que não pode ser confundida com uma projeção Scala ou com um
++         fragmento de URL.
+
+@ 0 4 0 0d8f7dc8a65f1a2205d918b940e969e8
++   entry .Imports   quais nomes estão no âmbito onde um tipo é escrito: âmbitos importados, exports, aliases infixos, setas
++     detail
++         Um `Syntax.Imports` é o que `Syntax#text` e `Syntax.Designator#text` consultam para decidir como
++         escrever um tipo num ponto específico do código-fonte. É uma case class de quatro campos:
+
+@ 0 11 0 1eb18124605407251f7dd1fcd46730e3
++         - `#designators`, os âmbitos cujos membros são alcançáveis sem qualificação: os
++           designadores dos pacotes e objetos importados com curinga, e do pacote que os envolve.
++         - `#direct`, designadores alcançáveis pelo nome final embora o seu proprietário não esteja
++           importado, como é o alvo de um alias `export`: `jacinta.Json` é escrito `Json` sob
++           `import soundness.*` porque `soundness` o exporta.
++         - `#aliases`, um mapa do nome de um membro de tipo refinado para o alias de tipo infixo no
++           âmbito que o refina, `"Form" -> t"in"`, de modo que `Play { type Form = Json }` possa ser
++           escrito `Play in Json`.
++         - `#pureFuns`, se o código no qual se escreve tem as funções puras habilitadas, o que a
++           verificação de capturas implica. Decide se um tipo de função sem anotação é escrito
++           `->` ou `=>`.
+
+@ 0 47 0 1d85f16e16c7bca61b6ce959255747a7
++         Dentro de uma macro, `Syntax.name` e `stenography.internal.name` constroem eles mesmos o
++         `Syntax.Imports` do ponto de chamada. Um código que renderiza tipos fora de qualquer macro — um
++         REPL que abrevia um diagnóstico conforme os imports da sua sessão, uma ferramenta de
++         documentação — precisa de construir um à mão, e deve fazê-lo com `.resolve` em vez do
++         construtor, já que só assim os exports e os aliases infixos de cada âmbito importado são
++         incluídos. Os campos são `Set` e `Map`s da biblioteca padrão, escritos
++         `scala.collection.immutable.Set`, já que são partilhados com código do compilador.
++     refer stenography.Syntax
++     refer stenography.Syntax.Designator
++     entry .empty   nenhum âmbito, export ou alias, com funções puras: tudo totalmente qualificado
++         O `Syntax.Imports` conforme o qual `Syntax#qualified` e `Syntax.Designator#qualified` escrevem.
++     entry .resolve   um `Syntax.Imports` de âmbitos importados, estendido pelos exports e aliases infixos de cada âmbito
++         `Syntax.Imports.resolve(designators, direct)` é `Syntax.Imports(designators, direct)` com `direct`
++         estendido por `.exports` de cada um dos `designators`, e `aliases` preenchido a partir de
++         `.infixAliases` de cada um, de modo que um tipo alcançado por meio de um prelúdio importado
++         com curinga, como `soundness`, seja renderizado como o utilizador o escreveria. Requer o
++         `dotty.tools.dotc.core.Contexts.Context` do compilador, e esse contexto precisa de ter o cache
++         de quotes instalado, como o contexto de uma macro tem e como `delicious.Reifier` instala em
++         um contexto avulso. Quando dois âmbitos oferecem um alias infixo para o mesmo membro, é
++         escolhido o primeiro alias por nome, de modo que o resultado não depende da ordem dos
++         âmbitos.
++     entry .exports   os designadores alcançáveis pelo nome final por meio dos aliases `export` de um âmbito
++         Recebe o designador de um pacote ou objeto, como `Syntax.Designator(t"soundness")`, e um
++         `Context` do compilador, e devolve o alvo de cada alias de tipo exportado declarado nele,
++         junto com o companheiro desse alvo: sob `import soundness.*`, `Textual` e `Textual.text`
++         são ambos escritos sem qualificação. Só conta um alias que renomeia o seu alvo, ou que o
++         aplica exatamente aos seus próprios parâmetros de tipo, em ordem; um alias que remodela
++         os seus parâmetros (um tipo tupla, `Some`, `<:<`) não torna o seu alvo alcançável pelo nome. Um
++         âmbito que não se resolve, ou cujas declarações não podem ser lidas, não contribui com
++         nada, já que a renderização nunca deve lançar exceção.
++     entry .infixAliases   os aliases de tipo infixos declarados num âmbito que refinam, cada um, um único membro de tipo
++         Recebe o designador de um âmbito e um `Context` do compilador, e devolve um mapa do nome do
++         membro refinado para o alias: para `infix type in[refined, form] = refined { type Form =
++         form }`, o par `"Form" -> t"in"`. O alias precisa de receber exatamente dois parâmetros de
++         tipo, o primeiro como o pai do refinamento e o segundo como o alias do membro; qualquer
++         outro alias infixo não tem forma de dois operandos e é ignorado. Quando dois aliases no
++         âmbito refinam o mesmo membro, vence o primeiro por nome. Nunca lança exceção.
++     entry #designators   os âmbitos cujos membros são escritos sem qualificação
++     entry #direct   os designadores escritos pelo nome final, como são os alvos de aliases `export`
++     entry #aliases   o alias de tipo infixo a escrever para cada nome de membro refinado, como `"Form" -> t"in"`
++     entry #pureFuns   se as funções puras estão habilitadas onde o tipo é escrito, de modo que `->` é distinto de `=>`
++         Com ele definido (o valor por omissão, e o caso sempre que a verificação de capturas está ativa), um
++         tipo de função sem conjunto de captura é escrito `A -> B` e um impuro `A => B`. Com ele não
++         definido, cada seta de função é escrita `=>`, já que `A => B` então significa o
++         `FunctionN` sem anotação.
++     entry #has   se um designador é um dos âmbitos importados em `#designators`
++     entry #hasDirect   se um designador está em `#direct`, alcançável pelo nome final
+
+@ 0 9 0 025e2b9bcdf344fe126ddfc012092872
++   entry .Bindings   os nomes dados aos binders dos tipos recursivos, e o cache de árvores, partilhados enquanto os tipos são convertidos
++     detail
++         `Syntax(repr)` recebe um `Syntax.Bindings` como parâmetro contextual. Ele guarda duas coisas que
++         não dependem de nada além dos tipos convertidos: o nome dado ao binder de cada tipo
++         recursivo, para que uma autorreferência num refinamento seja escrita de forma
++         consistente, e um cache das árvores já construídas. Nada nele depende de onde uma árvore
++         será escrita, de modo que um `Syntax.Bindings` pode ser partilhado por todas as conversões de
++         uma execução de compilação, como `stenography.internal.name` partilha um; `Syntax.Bindings()`
++         faz um novo, e é o predefinido quando nenhum é dado.
+
+@ 0 8 0 11d88b44b996410918d99b3975b61b3c
++         Como os nomes são partilhados, o binder de um tipo recursivo pode ser numerado, `self2`,
++         quando um tipo convertido antes com o mesmo `Syntax.Bindings` usou o mesmo nome candidato.
++     refer stenography.Syntax
++     entry #nameFor   o nome para um binder, o candidato ou uma variante numerada, o mesmo a cada vez que é pedido
++         Recebe o binder, comparado por referência, e um candidato by-name, derivado do tipo base
++         do tipo recursivo com a primeira letra em minúscula. O primeiro binder a pedir um candidato
++         recebe-o tal como é, e os seguintes recebem o candidato seguido de `2`, `3`, …. Pedir de
++         novo pelo mesmo binder devolve o nome que ele recebeu da primeira vez.

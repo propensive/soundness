@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 2 0 0179d6b1b26934080e5c6d734d3d38dd
++   label Un valor, y una función de cualquier campo
++   highlight [field]..toString(field).tt  aplicada a cada campo, a cualquier profundidad
+
+% 8 1 0 093b0a3659fd6b74167875c979ac8c72
+
+% 8 1 0 0fbfa5c76702839912c9fe63779eaca2

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 002754d532ea4ac1131e143ac7187346
++ El conjunto de nodos es abierto. `Artifact`, `Toolchain.Tool` y `Toolchain.Edge` son tipos públicos ordinarios, así que
++ una arista registrada para un formato del que estas bibliotecas nunca han oído hablar amplía el
++ grafo. Un formato puede declararse como datos, por su clase y su nombre, que es como lo declara un
++ registro leído en tiempo de ejecución:

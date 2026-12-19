@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 3 0 1de0abbd3492ba100c5362bbc7ca9d47
++ Um backend precisa ser conhecido onde seu laço é escrito, já que ele decide o código que é
++ gerado. Um método que recebe um `Simd.Backend` como parâmetro `using` não pode repassar a escolha
++ a um laço no seu corpo.
+
+@ 0 9 0 1d5c6a3195192ba514d6234e1e1778c9
++ Há dois laços que `adaptiveSimd` normalmente executa como laço comum. Um é o `sweep` de
++ uma lane filtrada. Juntar os elementos de um registrador que são mantidos é uma única
++ instrução em alguns processadores e uma imitação lenta de uma em outros, e o laço comum
++ é mais rápido que a imitação.
++ Onde um registrador tem 128 bits de largura, os elementos mantidos podem ser movidos, em
++ vez disso, por uma permutação consultada pelo padrão dos que são mantidos, e
++ `adaptiveSimd` faz isso para o `sweep` de elementos de 8 ou 16 bits, em que é mais rápido
++ que o laço comum.
++ O outro é um laço que mantém um total acumulado: cada total
++ depende do anterior, então um registrador deles leva várias instruções para ser montado, e
++ um elemento por vez é mais rápido. `jdkIncubatorVector` usa a Vector API para os dois
++ mesmo assim.

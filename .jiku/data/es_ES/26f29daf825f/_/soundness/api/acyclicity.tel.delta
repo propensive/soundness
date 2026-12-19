@@ -1,0 +1,136 @@
+jiku 2 language
+
+@ 0 29 0 0cdafe98d90bd4891815728287b592fe
++     entry .Reason   por qué falló la operación: `Cyclic`, o `NodeMissing(node)`
++         Un enum con `number` (1 para `NodeMissing`, 2 para `Cyclic`), en el que cada caso es una
++         `Clarification` que cita el mensaje del error.
++     entry .communicable   representa un motivo como su mensaje
++     entry #reason   el `Dag.Error.Reason`: `Cyclic` o `NodeMissing(node)`
++   entry .nodal   la instancia `Nodal`: los nodos de un `Dag` y los sucesores de cada nodo
++       En el ámbito implícito a través del objeto compañero. `nodes` son los nodos en el orden en
++       que se dieron, `successors(n)` los nodos a los que apunta `n` (vacío para un nodo que el
++       grafo no tiene), y `has` es una búsqueda en un mapa, nunca un recorrido.
++   entry .bidirectional   la instancia `Bidirectional`, protegida por la compuerta `Dysasymptotic.LinearScan`
++       Un `Dag` almacena solo la dirección hacia delante, así que sus predecesores proceden de una
++       traspuesta que se calcula una vez por valor recorriendo todas las aristas. Por eso la
++       instancia recibe un `Dysasymptotic.LinearScan`, que se reconoce con `import
++       dysasymptotics.linearScan` y que es lo que necesita la extensión genérica `predecessors` sobre
++       un `Dag`. Un `Topology` congelado responde a la misma pregunta sin la compuerta.
++   entry .topological   el marcador que certifica que un `Dag` no contiene ningún ciclo
++       La instancia `Topological`, en el ámbito implícito. Es lo que da acceso a un `Dag` a
++       `linearized`, `reduction`, `traversal` y `layered` a través de las extensiones genéricas,
++       y a los diagramas de `dendrology`.
++   entry .traversable   un `Dag` como colección de sus nodos, en orden topológico
++       La instancia `Traversable`, de modo que `dag.each`, `dag.fold`, `dag.to[List]` y el resto
++       del vocabulario de colecciones ven los nodos con cada nodo después de sus dependencias.
++   entry .inclusive   `dag.has(node)`: si el nodo está en el grafo
++   entry .countable   `dag.size` y `dag.nil`: cuántos nodos hay, y si no hay ninguno
++   entry #map   `dag.map(lambda)`: renombra los nodos, y responde con un `Digraph`
++       Un método, y no una instancia de `Mappable`, ya que los nuevos nodos se distinguen mediante la
++       instancia de `Discernible` que se encuentra para ellos donde se escribe la llamada. Dos nodos
++       pueden transformarse en uno solo, lo que une sus aristas y puede cerrar un ciclo, así que el
++       resultado no es un `Dag` hasta que `acyclic` lo comprueba.
+
+@ 0 52 0 10e7b0389e257dd806cf7794c19c3f69
++   entry .apply   un `Digraph` a partir de aristas, de nodos con sus sucesores, de un conjunto de nodos y una función, o de un `Map`
++       Las mismas cuatro formas que `Dag.apply`, sin comprobación de ciclos y sin error: `Digraph(a -> b,
++       …)` a partir de aristas (los dos extremos se convierten en nodos, por orden de primera aparición),
++       `Digraph(a -> Set(b, c), …)` a partir de cada nodo con sus sucesores (un sucesor sin entrada se
++       convierte en un nodo), `Digraph(nodes)(node => successors)` a partir de un conjunto de nodos y una
++       función, y `Digraph(adjacency)` a partir de un `Map[node, Set[node]]`, cerrado sobre cada destino.
++   entry .nodal   la instancia `Nodal`: los nodos de un `Digraph` y los sucesores de cada nodo
++       En el ámbito implícito a través del objeto compañero; `has` es una búsqueda en un mapa.
++   entry .bidirectional   la instancia `Bidirectional`, protegida por la compuerta `Dysasymptotic.LinearScan`
++       Los predecesores proceden de una traspuesta que se calcula una vez por valor recorriendo todas
++       las aristas, así que la instancia necesita `import dysasymptotics.linearScan` para resolverse.
++   entry .traversable   un `Digraph` como colección de sus nodos, en el orden en que se dieron
++   entry .inclusive   `graph.has(node)`: si el nodo está en el grafo
++   entry .countable   `graph.size` y `graph.nil`
++   entry #map   `graph.map(lambda)`: renombra los nodos, uniendo las aristas de dos cualesquiera que se fusionen
++   entry #nodes   todos los nodos, como conjunto
++   entry #successors   los nodos a los que apunta un nodo, o el conjunto vacío para un nodo ausente
++   entry #edges   todas las aristas como pares `(from, to)`
++   entry #sources   los nodos sin sucesores: los que no dependen de nada
++   entry #sinks   los nodos sin predecesores: aquellos de los que nada depende
++       Una pasada sobre las aristas; no hace falta ningún reconocimiento, porque la pregunta es sobre el grafo entero.
++   entry #invert   el mismo grafo con todas las aristas invertidas
++   entry #digraph   este mismo grafo
++       Para que el código escrito contra la superficie de `Dag`/`Digraph` pueda pedir su `Digraph` a cualquiera de los dos.
++   entry #including   el grafo con un nodo añadido, sin aristas, si no estaba
++   entry #add   el grafo con la arista `from -> to` añadida, sin comprobación
++       Un nuevo destino se convierte en un nodo. `+` recibe la arista como un par.
++   entry #+   `graph + (from -> to)`: la arista añadida
++   entry #++   `graph ++ other`: la unión de los nodos y las aristas de dos grafos
++   entry #remove   el grafo con la arista `from -> to` eliminada, conservando ambos nodos
++   entry #-   `graph - node`: el nodo eliminado, junto con todas las aristas de cualquiera de sus extremos
++       Necesita `Dysasymptotic.LinearScan`.
++   entry #bypass   el nodo eliminado, con cada uno de sus predecesores redirigido a cada uno de sus sucesores
++       Todo camino que pasa por el nodo se conserva. Necesita `Dysasymptotic.LinearScan`.
++   entry #bypassAll   varios nodos puenteados uno tras otro
++       Un `Set` de nodos, no un predicado; se conserva la conectividad a través de una serie de
++       nodos eliminados. Necesita `Dysasymptotic.LinearScan`.
++   entry #subgraph   el subgrafo inducido por un conjunto de nodos: esos nodos y las aristas entre ellos
++       Necesita `Dysasymptotic.LinearSize`.
++   entry #reachable   todo lo que alcanza un nodo, incluido él mismo; lanza `Dag.Error` para un nodo ausente
++       Total sobre un grafo cíclico: `Digraph(1 -> 2, 2 -> 1).reachable(1)` es `Set(1, 2)`.
++   entry #descendants   el subgrafo que alcanza un nodo, incluido él mismo; lanza `Dag.Error` para un nodo ausente
++   entry #ancestors   el subgrafo que alcanza a un nodo, incluido él mismo; lanza `Dag.Error` para un nodo ausente
++       Necesita `Dysasymptotic.LinearScan`.
++   entry #lineage   el subgrafo de todo lo que alcanza un nodo y de todo lo que lo alcanza
++       Necesita `Dysasymptotic.LinearScan`; lanza `Dag.Error` para un nodo ausente.
++   entry #cycle   un ciclo, si el grafo tiene alguno: nodos que apuntan cada uno al siguiente, terminando donde empezó
++       `Unset` para un grafo acíclico; en otro caso, una `List` cuyos nodos primero y último son el mismo
++       y cuyos pares consecutivos son todos aristas. Se encuentra mediante una búsqueda en profundidad
++       que detecta también un ciclo cerrado a través de un nodo que una rama anterior ya había terminado.
++   entry #acyclic   el grafo como `Dag`, tras la única comprobación; lanza `Dag.Error` si hay un ciclo
++       O(n + e), una vez: el `Dag` con el que responde no vuelve a comprobarse nunca.
+
+@ 0 48 0 17e4593843e884310e7c30eb8e74e332
++   entry .countable   `frozen.size` y `frozen.nil`
++   entry .grown   un array de `Int` copiado en uno mayor; una función auxiliar de la implementación
++       No es para uso directo. Las funciones auxiliares de crecimiento residen en el objeto compañero
++       en lugar de en la clase para que el comprobador de separación solo vea sus argumentos.
++   entry .grownLongs   un array de `Long` copiado en uno mayor; una función auxiliar de la implementación
++   entry .grownRefs   un array de `AnyRef` copiado en uno mayor; una función auxiliar de la implementación
++   entry .grownFlags   un array de `Boolean` copiado en uno mayor; una función auxiliar de la implementación
++   entry #size   cuántos nodos tiene actualmente la topología
++   entry #edgeCount   cuántas aristas tiene actualmente la topología
++   entry #has   si un nodo está en la topología, mediante un sondeo de hash
++   entry #add   añade un nodo, o añade la arista `from -> to`, y lanza `Dag.Error` si cerrara un ciclo
++       Solo sobre un descriptor editable. `add(node)` añade un nodo al final del orden, si no estaba, y
++       responde con su identificador interno; `add(from, to)` añade la arista (`from` depende de `to`),
++       añadiendo cualquiera de los dos nodos si no estaba. Si `to` ya está por debajo de `from` en el
++       orden, nada se mueve; en otro caso, se reordenan los dependientes de `from` y las dependencias de
++       `to` que quedan entre ambos, y si esa búsqueda encuentra `to` entre los dependientes de `from`, la
++       arista cerraría un ciclo: se lanza `Dag.Error` (`Reason.Cyclic`) a través de la `Tactic[Dag.Error]`
++       del ámbito y el grafo queda exactamente como estaba. Una arista duplicada se ignora.
++   entry #remove   elimina un nodo y todas las aristas de cualquiera de sus extremos
++       Solo sobre un descriptor editable. Los nodos desconocidos se ignoran.
++   entry #bypass   elimina un nodo, redirigiendo cada uno de sus dependientes a cada una de sus dependencias
++       Solo sobre un descriptor editable. No puede hacer falta reordenar, porque cada
++       dependiente ya está por encima de cada dependencia en el orden.
++   entry #reachable   todo lo que alcanza un nodo, incluido él mismo; el conjunto vacío para un nodo ausente
++       Un recorrido en profundidad de las listas de salida; a diferencia de `Dag#reachable`, un
++       nodo ausente responde con el conjunto vacío en lugar de lanzar un error.
++   entry #reaches   si un nodo alcanza a otro, en O(1) una vez que existe la matriz de alcanzabilidad
++       `frozen.reaches(from, to)`: un único bit de la matriz, que se construye en el primer uso
++       y se conserva en un descriptor congelado. `false` si alguno de los dos nodos está ausente.
++   entry #edges   todas las aristas como pares `(from, to)`
++   entry #successors   los nodos a los que apunta un nodo, o el conjunto vacío para un nodo ausente
++   entry #predecessors   los nodos que apuntan a un nodo, a partir de las listas de entrada que se mantienen para él
++       No hace falta ningún reconocimiento: la topología almacena ambas direcciones.
++   entry #sources   los nodos sin sucesores, actualizados a medida que cambia el grafo
++   entry #sinks   los nodos sin predecesores, actualizados a medida que cambia el grafo
++   entry #linearized   el orden topológico mantenido, con las dependencias primero: una lectura, en O(n)
++   entry #nodes   todos los nodos, como conjunto
++   entry #closure   todas las aristas implícitas hechas explícitas, como `Dag`, a partir de la matriz de alcanzabilidad
++       Para un descriptor congelado. La fila de la matriz de cada nodo se convierte en su conjunto de sucesores.
++   entry #reduction   el grafo mínimo con la misma alcanzabilidad, como `Dag`, a partir de la matriz de alcanzabilidad
++       Para un descriptor congelado. El método de Aho, Garey y Ullman: visitar los sucesores de
++       un nodo por rango descendente con una unión acumulada de sus filas decide cada arista en
++       O(degree·n/64), así que la reducción de un grafo de mil nodos lleva una fracción de
++       milisegundo.
++   entry #invert   todas las aristas invertidas, como otra topología congelada
++       El orden invertido es un orden válido para las aristas invertidas, así que la copia no
++       necesita reordenarse; `frozen.invert.linearized` es `frozen.linearized.reverse`.
++   entry #snapshot   un `Dag` persistente del grafo actual, sin ceder el descriptor

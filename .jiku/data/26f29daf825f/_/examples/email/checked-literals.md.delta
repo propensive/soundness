@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 4 1 0 04a6eb794d6886f012b2e56ec88f2ce7
++       def invite()(using courier: Email.Courier, sender: Email.Sender): courier.Result =
+
+@ 4 1 0 01eace90a8ef05d00d05c8d8c31e211c
++       def invite()(using courier: Email.Courier, sender: Email.Sender): courier.Result =

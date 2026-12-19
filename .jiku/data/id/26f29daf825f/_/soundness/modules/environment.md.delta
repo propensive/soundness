@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 7 0 0a6397e0c094538506cc4bd6d0c3e999
++ column  Sumber
++ column  Berasal dari
++ column  Dinamai dalam
++ column  Contoh
++ column  Jika tidak ada
++ row  variabel lingkungan  shell yang memulai proses  huruf besar  `PATH`, `XDG_CONFIG_HOME`  `Environment.Error`
++ row  properti sistem  argumen `-D` untuk `java` itu sendiri  huruf kecil atau camel case bertitik  `default.log.directory`  `System.Property.Error`
+
+@ 0 2 0 051d0b01162810e60fc45de46ff610dd
++ Properti yang tidak didefinisikan memunculkan `System.Property.Error`, yang ditangani seperti galat
++ lainnya.

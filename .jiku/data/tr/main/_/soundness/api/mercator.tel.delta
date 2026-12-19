@@ -7,7 +7,7 @@ jiku 2 language
 +       `Findable`'dır. `sequence` ve `traverse`, her `Monad`'ın bir koleksiyon üzerinde
 +       kullanılabilir kıldığı işlemlerdir.
 
-@ 0 4 0 08f17179a0e85135155d509ebf6a9bbf
+@ 1 4 0 0649dcfc904cb8171ef5b83f890a38f2
 +   entry .Tracked   bir tür kurucusunun değerlerinin yetenek olduğunun kanıtı; bu yüzden onun `Monad`'ı yoktur
 +       Bir türün companion nesnesindeki `given tracked: Monad.Tracked[Task] = Monad.Tracked()`, onun
 +       `Monad`'ının aranmasını eksik bir örnek olarak başarısız kılar; böylece `sequence` ya da `traverse`

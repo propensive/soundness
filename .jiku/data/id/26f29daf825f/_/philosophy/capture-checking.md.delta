@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 5 0 1868812e84eb598416b5121d3182beb3
++ Jaminan tersebut mencakup apa yang dicatat oleh tipe, sehingga tipe yang lazy harus mencatat apa
++ yang sedang menunggu untuk dijalankannya. `Chain` adalah list lazy, dan chain yang dibangun di
++ dalam sebuah blok dengan `map` atau `filter`, menggunakan fungsi yang memakai kapabilitas blok
++ tersebut, memiliki tipe yang menyatakannya: ia adalah `Chain[element]^{…}`, dan tidak dapat keluar
++ dari blok. Evaluasi chain semacam itu di dalam blok, dengan `to[List]` atau `strict`, dan apa yang
++ dihasilkannya tidak menyimpan apa pun.

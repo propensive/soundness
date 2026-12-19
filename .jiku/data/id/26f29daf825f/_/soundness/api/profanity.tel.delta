@@ -1,0 +1,99 @@
+jiku 2 language
+
+@ 0 5 0 020a1efa17fb6eae00cace5b4eedf35a
++     Di atas stream peristiwa terdapat dua widget, masing-masing mesin keadaan murni (sebuah
++     peristiwa masuk, keadaan baru keluar) yang digerakkan oleh sebuah `Interaction` yang
++     menampilkannya: `LineEditor` untuk satu baris teks, atau beberapa, dan `SelectMenu` untuk
++     pilihan di antara opsi-opsi. Keduanya menggambar melalui sebuah `Board`, sehingga widget yang
++     sama ditampilkan inline di posisi kursor (`Board.Inline`), di seluruh terminal
++     (`Board.Terminal`), atau di dalam sebuah panel dari tata letak yang lebih besar.
+
+@ 0 6 0 1fe36ff5e6462db50270b2fed547d63b
++   entry .apply   konsol di atas stream standar yang diberikan, yang tidak menerima sinyal
++   entry #stdio   stream standar konsol
++   entry #trap   mendaftarkan handler untuk sinyal-sinyal yang diterima konsol
++       Sebuah `PartialFunction[Signal, Signal.Response]`. `Terminal` mendaftarkan satu untuk
++       `WINCH` dan `CONT`, untuk melacak perubahan ukuran, dan mengubah setiap sinyal lainnya
++       menjadi peristiwa. Konsol yang dibuat oleh `Console(stdio)` membuang handler tersebut.
+
+@ 0 5 0 0cd6b41acf6b72f216fe5035951c7b7b
++       Setiap renderer menggambar melalui `Board`, dan mengatur posisi hanya dengan `#move`,
++       tidak pernah dengan mencetak kode escape, sehingga kode widget yang sama menggambar
++       inline di posisi kursor (`Board.Inline`), di seluruh terminal (`Board.Terminal`), atau ke
++       dalam wilayah terpotong dari tata letak yang lebih besar. Koordinat bersifat lokal
++       terhadap permukaan, berupa `Ordinal` berbasis nol, dengan kolom sebelum baris.
+
+@ 0 3 0 1c6c50531654e1db0cc38a800ceece53
++       Dengan `Terminal` dalam konteks, `.inlineBoard`, di objek pendamping, menyediakan
++       `Board.Inline` di atasnya; sebuah panel menyediakan board-nya sendiri dalam cakupan yang
++       lebih dekat, yang lebih diutamakan, dan begitulah `LineEditor` yang diminta di dalam
++       panel menggambar di dalamnya.
+
+% 0 2 0 1fd5b96090916d12150998aa0323f9b9
+
+@ 0 14 0 000906e46bb331631cedb80750f5bd93
++   entry .inlineBoard   dengan `Terminal` dalam konteks, `Board.Inline` di posisi kursornya
++       Dalam cakupan implisit, sehingga widget yang diminta di dalam blok `interactive`
++       menggambar di tempat pada prompt tanpa mengimpor apa pun.
++   entry #width   lebar permukaan dalam sel
++   entry #height   tinggi permukaan dalam sel
++   entry #move   memindahkan kursor ke sebuah sel, menurut kolom lalu baris
++   entry #put   menulis teks, atau teks `Teletype` bergaya, di posisi kursor, sambil memajukannya
++   entry #clear   menghapus seluruh permukaan
++   entry #clearLine   menghapus baris saat ini dari posisi kursor ke kanan
++   entry #cursor   menampilkan atau menyembunyikan kursor perangkat keras
++   entry #showCaret   meninggalkan kursor yang terlihat di sebuah sel, setelah frame digambar
++       Permukaan yang ber-buffer dapat memindahkan kursor saat menuliskan sebuah frame, sehingga
++       widget yang menampilkan caret menempatkannya setelah `#flush`.
++   entry #flush   mengesahkan sebuah frame; tidak melakukan apa pun pada permukaan yang tidak ber-buffer
+
+@ 0 8 0 0f6c9ea6b935e08a0da994e76119f356
++   entry .Inline   `Board` di posisi kursor terminal, digambar dengan gerakan relatif sehingga tetap berada di prompt
++     detail
++         `Board.Inline` menggambar widget di tempat, di posisi kursor saat ia mulai: baris 0 adalah
++         baris itu dan kolom 0 adalah tepi kirinya, dan setiap `#move` menjadi gerakan vertikal
++         relatif dan kolom absolut, sehingga widget menggambar ulang di atas dirinya sendiri, bukan
++         di bagian atas layar, dan scrollback di atasnya dibiarkan. Ia melacak kursornya sendiri,
++         dengan menghitung baris baru atau pembungkusan di `#width` sebagai perpindahan ke baris
++         berikutnya. `put` untuk `Teletype` menulis teks polosnya.
+
+@ 0 6 0 116cef7515aa531a1266a98e67bb8c77
++         Dengan `Terminal` dalam konteks, `Board.inlineBoard` menyediakan satu di atasnya, sehingga
++         inilah board yang digunakan `LineEditor` dan `SelectMenu` dalam blok `interactive`.
++     refer profanity.Board
++     entry .apply   board inline di atas sebuah terminal, dengan lebar dan tinggi yang diketahui
++     entry #width   lebar tempat teks dibungkus
++     entry #height   tinggi yang digunakan saat board dibuat
+
+@ 0 6 0 0f41f264c7b1c50e1e259fdc6453711d
++   entry .Terminal   `Board` di atas seluruh terminal, dengan pemosisian absolut dan ukuran langsung
++     detail
++         Setiap `#move` adalah posisi kursor absolut, sehingga board ini adalah seluruh layar,
++         seperti yang diinginkan antarmuka layar penuh pada layar alternatif. Ia tidak menyimpan
++         kursornya sendiri, dan membiarkan terminal memajukan kursor saat teks ditulis, serta
++         membaca ukurannya ketika ditanya, sehingga mengikuti perubahan ukuran.
+
+% 0 4 0 196581284c3bedb81465f6d8b031b50b
+
+% 0 6 0 1d3f4841a4e0f3b7085a15a4450bf5d9
+
+@ 0 8 0 1d6f68b65e59f7f5019fb6e300ec8bd5
++         Board ini menangkap terminalnya hanya untuk membaca ukurannya, sehingga set capture-nya
++         adalah `{terminal.rd, caps.any}`: thunk ukuran yang diberikan kepada konstruktor hanya
++         boleh membaca.
++     refer profanity.Board
++     entry .apply   board di atas sebuah terminal, dengan ukuran langsung, atau board berukuran tetap di atas `Stdio` dalam cakupan
++         `Board.Terminal(terminal)` membaca `Terminal#knownColumns` dan `Terminal#knownRows` setiap
++         kali ditanya ukurannya, dan menulis melalui `Stdio` milik terminal.
++         `Board.Terminal(width, height)` memiliki ukuran tetap dan menulis melalui `Stdio` dalam
++         konteks.
+
+% 0 3 0 0f4f15a0d794e40a07e1775eb2024a07
+
+% 0 1 0 0df4cad254e8a0bb1db2e546b846f583
+
+@ 0 4 0 0d042296ce27d8ac0cf56e6fdb6d1180
++   entry .Response   cara handler sinyal menjawab: `Accept`, `Reject`, atau `Defer`
++       `Accept` menyatakan bahwa handler telah menangani sinyal; `Reject` bahwa handler belum
++       menanganinya, sehingga aksi bawaan sinyal berlaku (peluncur yang tidak meneruskan ke
++       handler mana pun menjawab `Reject`); `Defer` bahwa sinyal akan ditangani kemudian.

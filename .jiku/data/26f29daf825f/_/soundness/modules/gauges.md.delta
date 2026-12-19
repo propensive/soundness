@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 153fb3de838d2fe0004c10f1f2eec1d3
++ Color is an independent choice. A `Gaugeable.Palette` names its colors by *role*, so one design

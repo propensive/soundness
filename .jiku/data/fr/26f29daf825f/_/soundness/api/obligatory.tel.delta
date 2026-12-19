@@ -1,0 +1,59 @@
+jiku 2 language
+
+@ 0 8 0 02ef0bc855e58cb70920dc9d099b467d
++     - `obligatory.core` — la classe de types de tramage `Framable`, l'extension `frames`, les
++       tramages `CarriageReturn`, `Linefeed`, `CrLf`, `ContentLength` et `LengthPrefix`,
++       `Framing.Error`, les annotations `@rpc` et `@bare` et `Rpc.Error`. Il compile pour la
++       JVM, Scala.js et Scala Native.
++     - `obligatory.json` — `JsonRpc`, `remote` et `Sse`. JVM uniquement, car il accède à HTTP
++       par `telekinesis` et `jacinta.http`.
++     - `obligatory.grpc` — `Grpc` et `Grpc.Sessional`, sur le client HTTP/2 de `telekinesis`
++       et les Protocol Buffers de `locomotion`. JVM uniquement.
+
+% 0 1 0 13467cdd4a9c9ec918280179aea964cb
+
+@ 0 4 0 16ffb40dc508817c142332300b5e30c8
++       detail
++           Un `Grpc.Sessional[endpoint]`, dans la portée implicite, pour tout type d'endpoint
++           `Connectable` et `Showable`. Il a besoin d'un `Monitor`, d'un `Probate`, d'une
++           `Tactic[Async.Error]`, d'une `Tactic[Socket.Error]` et d'un `Socket.Event is Loggable`
++           dans la portée, et les capture, puisque les démons lecteur et écrivain de la connexion
++           s'exécutent sous eux.
+
+@ 0 23 0 123ef3fe3116d8191400d932895a1b8b
++   entry .Sessional
++     info
++         l'instance `Sessional` qui prête un `Grpc.Channel` à portée limitée pour un `Grpc.Endpoint`
++     detail
++         `Grpc.Sessional[endpoint]` est la classe derrière `Grpc.Endpoint.sessional` : son `Self`
++         est `Grpc.Endpoint[endpoint]` et son `Result` un nouveau `Grpc.Channel^`.
++         `session(target)` ouvre la connexion HTTP/2 de l'endpoint au moyen de
++         `Http2.EndpointSessional`, effectue la poignée de main, prête au bloc un canal sur cette
++         connexion, et ferme la connexion ainsi que ses démons lecteur et écrivain à la fin du
++         bloc — contrairement à `Grpc.Channel.apply`, dont la connexion est maintenue ouverte par
++         un démon en attente jusqu'à la fin de la portée `supervise` englobante. C'est une classe
++         nommée plutôt qu'un given anonyme, car une instance anonyme renouvellerait les types de
++         capacités dans son `Result` inféré.
+
+@ 2 0 0 0a7bed74f4ec1ac116518bc2a374b3d2
++         Elle est construite avec un `Monitor`, un `Probate`, une `Tactic[Async.Error]`, une
++         `Tactic[Socket.Error]` et un `Socket.Event is Loggable`, que `Grpc.Endpoint.sessional`
++         prend tous dans la portée ; un utilisateur écrit
++         `Grpc.Endpoint(endpoint).session: channel ?=> …` et ne nomme jamais la classe.
++     refer obligatory.Grpc
++     entry #Self
++       info
++           le type du sujet, `Grpc.Endpoint[endpoint]`
++     entry #Result
++       info
++           la valeur prêtée, un nouveau `Grpc.Channel^` qui ne peut pas s'échapper du bloc
++     entry #session
++       info
++           ouvre la connexion, prête un canal au bloc, puis la ferme
++       detail
++           `session(target)(lambda)` : le bloc reçoit le `Grpc.Channel^` comme valeur
++           contextuelle ; un appel à l'intérieur s'écrit donc `channel.unary[…](…)`, `channel`
++           étant le paramètre contextuel que nomme le bloc. Une connexion qui ne peut pas être
++           établie lève `Socket.Error` ou `Async.Error` par les tactiques que l'instance a
++           capturées.
++

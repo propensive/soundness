@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 11 0 0ca501ae0021eec7079d330607823c55
++   entry .encodable   클래스패스를 플랫폼 구분자를 쓴 `java.class.path` 텍스트로 렌더링함
++       `path.separator` 속성을 위해 스코프에 `System`이 필요합니다. `JavaRuntime` 항목은
++       속성에 이를 나타낼 표기가 없으므로 버립니다.
++   entry .inspectable   디버그 표현: `classpath⟨/x.jar:/a/b/⟩`, 항상 `:`을 씀
++       `System` 없이 항상 쓸 수 있으므로 `.encodable`이 만드는 플랫폼 텍스트와 혼동될 수
++       없습니다. 항목은 플랫폼과 관계없이 `:`으로 이어지고, `JavaRuntime`은 `‹jrt›`로
++       표시됩니다.
++   entry .decodable   `java.class.path` 텍스트에서 클래스패스를 읽음
++       플랫폼의 `path.separator`로 텍스트를 나눕니다(`System`이 필요하며, 속성이 설정되지
++       않았으면 `System.Property.Error`를 발생시킵니다). `/`로 끝나는 요소는 `Directory`,
++       `*.jar`에 맞는 요소는 `Jar`, 그 밖의 것은 `Directory`입니다.

@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 4 0 1499814d37b32bc40c4cfb0b34f9b755
++         `Api.Body` 是一个有两个分支的枚举。
++         `Empty` 是没有主体的请求，是 `Api.Request` 的默认值。
++         `Content(mediaType, spring)` 是一个主体，由规范为它声明的 `MediaType` 和一个 `Stream.Source[Data]` 组成；后者在每次发送请求时都重新产生字节，因此重试的请求不会从已耗尽的流发送。

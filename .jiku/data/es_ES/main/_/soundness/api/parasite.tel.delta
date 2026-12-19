@@ -77,7 +77,7 @@ jiku 2 language
 +   entry #sleep   suspende la hebra que llama durante un número de nanosegundos, sin canal de despertar
 +   entry #interrupted   comprueba y borra el estado de interrupción por cancelación de la hebra que llama
 
-@ 0 5 0 19a5ca837d97ca9d0545c30da7f4627e
+@ 2 5 0 118a3ddd313388261b2bf0a29b8d0197
 +   entry .Platform   ejecuta cada tarea en un hilo de plataforma nuevo
 +       `Supervisor.Platform.fork` inicia un `java.lang.Thread` por tarea, con un nombre tomado de
 +       la pila del worker. Se llama `platform`; lo selecciona `threads.platformThreads`, y es el
@@ -85,7 +85,7 @@ jiku 2 language
 +       `unsupervised.orphanMonitor`. En Scala Native es también aquello a través de lo cual
 +       bifurcan `Supervisor.Virtual` y `Supervisor.Adaptive`.
 
-@ 0 7 0 0f0f609b4446864c0c53e9e2b751441a
+@ 8 7 0 19757ebb2009eeea1a871656693eb859
 +   entry .Pooling   un supervisor que entrega las tareas a hilos portadores ociosos en lugar de iniciar uno por tarea
 +     detail
 +         `fork` entrega la tarea a un portador ocioso cuando hay uno esperando, e inicia un portador
@@ -95,7 +95,7 @@ jiku 2 language
 +         —una tarea por elemento, un generar-y-unirse dentro de un bucle— deja de estar dominado
 +         por la creación de hilos.
 
-@ 0 5 0 1e54ef6f06e64b93037e940aca0125bd
+@ 16 5 0 0aef7fe4818e8c3d0ccf9a8d3bf00152
 +         El pool nunca se queda sin hilos: una tarea que se bloquea, con `park` o de cualquier otro
 +         modo (E/S del JDK, `Thread.sleep`, un bloque `synchronized`), conserva su portador y el
 +         siguiente `fork` inicia otro, así que el peor caso es exactamente un hilo por tarea, sin
@@ -103,7 +103,7 @@ jiku 2 language
 +         portadores ociosos por encima de `idleLimit` (256 por defecto) se retiran, lo que acota la
 +         memoria del pool tras una ráfaga.
 
-@ 0 8 0 066f4a1f306e6c3d0e4f059a7c80fc44
+@ 22 8 0 133ac83457c6a5eb12d76462bf9389f2
 +         La cancelación es un apretón de manos: cada entrada de tarea ejecuta una pequeña máquina
 +         de estados, de modo que una interrupción dirigida a una tarea se entrega mientras está
 +         montada o se aplaza hasta su montaje, y nunca se filtra a la tarea que se ejecuta a
@@ -115,7 +115,7 @@ jiku 2 language
 +         conocido en lugar del del hilo. El `Thread.currentThread` de una tarea es estable durante
 +         toda su duración.
 
-@ 0 11 0 10f63996fd161bd40f46c789c7f6346c
+@ 31 11 0 13efd54ad77ccd9a04666b6cafad4694
 +         Las subclases suministran `spawn` (cómo se inicia un hilo portador) y pueden sobrescribir
 +         `idleLimit`; `Supervisor.Pooled` es la instancia para cada plataforma.
 +     refer parasite.PlatformSupervisors#Pooled
@@ -128,7 +128,7 @@ jiku 2 language
 +     entry #strand   la hebra del portador que llama si quien llama es un portador; si no, la del hilo actual
 +     entry #park   gira brevemente y después aparca el portador que llama, respetando un permiso dejado por un desaparcamiento anterior
 
-@ 0 9 0 0e9bf27219c7575c12668850bc28e033
+@ 43 9 0 038b938621c42f2a1c096bd16dd65b9c
 +   entry .Javascript   el modelo impaciente y de un solo hilo para el bucle de eventos de JavaScript
 +       Cada tarea bifurcada se ejecuta hasta terminar en el momento del `fork`, en la hebra que
 +       llama, así que toda promesa que resuelve una tarea así ya está completa antes de que nadie
@@ -143,6 +143,16 @@ jiku 2 language
 % 0 5 0 17a771a226aab7a202c2eb765d82b8a9
 
 % 0 5 0 18b0644a9a5d3c821b9ea4fb39b8bc7f
+
+@ 0 8 0 14fd26704ec6ad2c11235ba8a2f37297
++ entry .ThreadSupervisor   las primitivas de suspensión basadas en hilos que comparten todos los supervisores de la JVM y de Native
++     Un `Supervisor` cuyo `strand()` es el `Thread` actual envuelto como `Strand.Threaded`,
++     cuyo `park` es `LockSupport.park` y `parkNanos`, cuyo `interrupted()` es
++     `Thread.interrupted()`, y cuyo `sleep` aparca repetidamente hasta su plazo —puesto que
++     `parkNanos` puede devolver antes de tiempo, de forma espuria o por un permiso dejado por un
++     `unpark` anterior— y solo se detiene antes si el hilo es interrumpido. Solo `name` y
++     `fork` se dejan a una subclase. No se exporta al paraguas `soundness`: un supervisor
++     personalizado basado en hilos extiende `parasite.ThreadSupervisor`.
 
 @ 0 2 0 1a67f8494c30538804e12aee3ad50ee7
 + entry .PlatformSupervisors   los supervisores que difieren según la plataforma, incorporados al objeto compañero de `Supervisor`

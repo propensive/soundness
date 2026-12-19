@@ -1,12 +1,5 @@
 jiku 2 release
 
-@ 0 2 0 1408d269cf836d99168139cfb038bfe6
-+     `Breadcrumbs`, a `VersoPanel` beside the content, a `Colophon` at the foot, `Archetype.Keywords` and
-+     a `Archetype.Favicon` in the head — and supplies its one obligation, `content`, the central matter.
-
-@ 0 1 0 1df09f558a2622ab188a85a89b77af62
-+             class Guide extends Archetype, Headline(t"Guide"), Mainstay, Masthead, Archetype.StandardMetadata(t"A guide"):
-
 @ 2 0 0 10f8021a0e2317d6022d77448ac0cf28
 +   entry .StandardMetadata   the metadata nearly every page wants: a description and a responsive viewport
 +       `Archetype.StandardMetadata(description)` extends `Archetype.Viewport` and adds a `<meta name="description">`
@@ -54,7 +47,4 @@ jiku 2 release
 +       `Archetype.Author(name)` contributes the author element and nothing to the body.
 +
 
-@ 0 45 0 17b285e4af73b55411d7968833f031a6
-
-@ 0 1 0 102e99f2d0a8b6ac053ef78d9925a2a2
-+     naturally an arbitrary path such as `/icon.png`, so `Archetype.Favicon` and `Archetype.Canonical` take
+@ 0 45 0 0bbac6c6f9793f120da9a8f6db431fc5

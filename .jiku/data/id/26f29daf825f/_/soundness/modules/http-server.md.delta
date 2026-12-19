@@ -1,0 +1,57 @@
+jiku 2 language
+
+@ 0 7 0 105f25321f2e1fbf1e8fc8cf06ad6054
++ column  Koneksi
++ column  Protokol
++ row  tanpa enkripsi, ke `SocketServer`, yang dibuka dengan preface HTTP/2  HTTP/2
++ row  koneksi tanpa enkripsi lain apa pun, ke `SocketServer`  HTTP/1.1
++ row  TLS, menegosiasikan `h2`  HTTP/2
++ row  TLS, menegosiasikan `http/1.1` atau tidak sama sekali  HTTP/1.1
++ row  h2c tanpa enkripsi dengan prior knowledge, melalui `Http2.Endpoint`  HTTP/2
+
+@ 0 10 0 1f7c5d2a8d802a4c0810bd8b02282719
++ Pada [front-end](#front-ends) bawaan, setiap stream yang diinisiasi klien ditangani pada virtual
++ thread-nya sendiri, sehingga permintaan-permintaan yang berbagi satu koneksi berjalan secara
++ konkuren. Mesinnya mengimplementasikan kontrol aliran, trailer, dan
++ [HPACK](https://datatracker.ietf.org/doc/html/rfc7541): ia mendekode segala sesuatu yang mungkin
++ dikirim klien, dan mengenkode header-nya sendiri dari tabel statis, yang tidak memerlukan
++ keadaan. Ia menoleransi tipe-tipe frame yang tidak ditindaklanjutinya, seperti `PRIORITY`,
++ `PUSH_PROMISE` dan ekstensi, dan tidak menggagalkan koneksi. Permintaan yang cacat bentuknya
++ dijawab dengan me-reset stream-nya, dan handler yang gagal dijawab dengan halaman galat.
++ [Stream](streams.md#tuning-backpressure) menjelaskan bagaimana kontrol alirannya menerapkan
++ backpressure.
+
+@ 0 5 0 08d664369d7e32850cd442ee02a9158b
++ h2c tanpa enkripsi dengan prior knowledge adalah varian yang dipakai antar layanan.
++ `SocketServer` tanpa TLS mengenalinya dari preface yang dipakai klien HTTP/2 untuk membuka
++ koneksinya, dan menyajikannya pada port yang sama dengan HTTP/1.1. Ia juga dipakai di atas
++ `Http2.Endpoint`, yang merupakan transport untuk [klien HTTP](http-client.md) pula, dan yang
++ membawa dukungan [gRPC](rpc.md) yang dibangun di atasnya.
+
+@ 0 2 0 14dde13095d3b4e70aa33253ed9538fa
++ Koneksi disajikan oleh salah satu dari dua front-end, apa pun protokolnya, dan dengan TLS maupun
++ tanpa TLS. Pilihannya dibuat oleh given `Frontend`, yang ada dalam cakupan ketika `handle`
++ dipanggil:
+
+@ 0 5 0 184234c1891c7ea216e38bb10502bd5a
++ HTTP/2 memperoleh lebih banyak lagi. Pada front-end reaktif, stream-stream sebuah koneksi
++ dilayani secara inline, satu demi satu, selagi frame yang membawanya dibaca, dan respons untuk
++ segala sesuatu yang dibawa satu pembacaan ditulis bersama-sama: di atas TLS, dalam record
++ sesedikit mungkin yang dapat memuatnya. Handshake TLS dan record-nya juga merupakan pekerjaan
++ thread selector. Tidak ada yang dijadwalkan untuk sebuah stream, sedangkan front-end bawaan
++ memulai sebuah virtual thread untuk masing-masing.
+
+@ 0 8 0 11ec227fc463a85e1781974fce4d5c9d
++ Harganya adalah kontraknya. Handler yang memblokir menahan setiap koneksi pada loop itu.
++ Front-end reaktif karenanya cocok untuk handler yang menghitung responsnya dari apa yang sudah
++ dimilikinya, atau yang menyerahkan pekerjaan ke tugas lain dan menjawab dari memori. Permintaan
++ yang tidak dapat dilayani loop secara inline diserahkan ke virtual thread, dan dilayani oleh
++ jalur bawaan: body chunked atau yang terlalu besar, `Expect: 100-continue`, dan upgrade
++ protokol. Handler WebSocket karenanya berfungsi di bawah front-end mana pun. Permintaan HTTP/2
++ yang body-nya lebih besar dari 64 KiB, atau yang panjangnya tidak dideklarasikan, demikian pula
++ ditangani pada virtual thread-nya sendiri, yang membaca body itu selagi tiba; stream-stream lain
++ pada koneksinya tetap berada di loop.
+
+@ 0 2 0 04a553bde7f87789052378f5fa269817
++ `handleSession` selalu disajikan oleh front-end bawaan, karena keadaan sebuah sesi adalah milik
++ thread koneksinya.

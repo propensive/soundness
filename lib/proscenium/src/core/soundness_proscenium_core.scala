@@ -48,6 +48,7 @@ export proscenium.Comparison
 export proscenium.Sized
 export proscenium.PerfectHash
 export proscenium.Switchable
+export proscenium.Solvable
 
 // Written out, and not exported: the annotation `switch` is exported below, and an export of
 // the method would be a second definition of the name.

@@ -1,0 +1,11 @@
+jiku 2 language
+
+% 0 1 0 0b47ddd1984662780bd5ea69e5458453
+
+@ 0 6 0 08c803858666f7d5145444cee96e9d12
++ Cifrar com DES, RC2, RSA de 1024 bits, modo ECB, ou qualquer cifra de bloco sem autenticação,
++ exige uma permissão do pacote `cryptoPermits` em escopo. São as mesmas
++ [autorizações](hashing.md#weak-algorithms) que restringem MD5 e SHA-1. Aceitar criptografia
++ legada é, assim, uma decisão explícita que pode ser auditada, e não um padrão. Gerar uma chave
++ para um algoritmo fraco, ou de um tamanho fraco, exige a mesma autorização que usá-lo. As
++ autorizações se aninham, e `permitDisallowedCrypto` inclui todas as outras:

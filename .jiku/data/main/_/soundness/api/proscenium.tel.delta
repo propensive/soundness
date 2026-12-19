@@ -1,55 +1,5 @@
 jiku 2 release
 
-@ 0 1 0 135eb507fe4c99461c906052ce727446
-+     **The collections.** `List`, `Sequence`, `Set`, `Map`, `Ledger` and `Array`
-
-@ 0 3 0 12284f538374d6320e3aa5036394a805
-+     are *opaque* types which expose none of the stdlib's members. A `Sequence` is the
-+     standard library's `Vector` underneath and an `Array` a JVM array, which cost nothing to
-+     wrap; a `List` is a linked list of Proscenium's own cells, and a `Set`, a `Map` and a
-+     `Ledger` are tables of its own. `Chain` is a lazy
-+     sequence of Proscenium's own, whose type says what its unevaluated part retains. Their companions
-
-@ 0 1 0 0802df5c05f9f51b19c9f8c33028e8de
-+     numbers.stdlib                               // a copy: scala.collection.immutable.List(3, 1, 2)
-
-@ 0 1 0 0a3db0a26bcc45d506c6d51437b31e8b
-+     `xs.stdlib` — a greppable marker of every seam, which copies a `List` and is a view of a
-+     `Set`, a `Map` or a `Ledger` — and back with the
-
-@ 0 1 0 06a928322ce9fc6c15b129a1932659c9
-+     `&`/`|`/`<:<`/`=:=`, `Option`/`Either` and the tuple types, `Conversion`,
-
-@ 0 1 0 1b7fc9687e32d4720c41f8c86d32a60b
-+     structures underneath; `Array` is the platform's native array.
-
-@ 0 6 0 09947e255445841214d4a3b066e75881
-
-@ 0 1 0 09d18963e11a4ecf1e478817d822bb13
-+ entry .List   an immutable linked list, made of cells of Proscenium's own
-
-@ 0 3 0 0d054e8d15e308131143645d497d5b07
-+       linear to index or to count. It is a linked list of Proscenium's own cells, and not a
-+       standard-library collection: none of the stdlib's members are visible on it, a
-+       stdlib pattern does not match it, and a cast between the two fails. Its API is the typeclass-driven vocabulary of the
-
-@ 0 2 0 087d1d829c15d835136ef787f1e69006
-+       `Optional`; rudiments' `occupied` recovers the proof with one check.
-
-@ 0 3 0 109ea44cfb85cbd61f27f9483fbe82a8
-+       Crossing to the stdlib is `list.stdlib`, which copies the list, or `list.view`, which
-+       does not; and back is `List.from` or `.to(List)` on any stdlib collection (through
-+       `.factory`); there is no implicit conversion in either direction. A varargs splice `f(list*)` works directly. The
-
-@ 0 2 0 1fc58f4a1bb9083b007030ab44b68361
-+       or iterator into a `List`. A `view` of a list gives back the list it is a view of,
-+       without copying.
-
-@ 0 3 0 0efcbc187b28f81a0fb2505263dcfb27
-+   entry .stdlib   the elements as a `scala.collection.immutable.List`, which is a copy
-+       The greppable bridge to a stdlib or Java API which takes a `List`. It is the one way
-+       to reach the partial stdlib surface, and every use is a visible seam; it should not be
-
 @ 1 0 0 136e9c138c0b101f171a7c368307bf1b
 +   entry .view   the list as a `scala.collection.immutable.LinearSeq`, with no copy
 +       A read-only view made in constant time, for code which only walks a sequence: a codec
@@ -58,9 +8,7 @@ jiku 2 release
 +       What code which builds a collection through a `scala.collection.Factory` summons, as
 +       a codec's generated code does for a field which is a `List`.
 
-@ 0 5 0 162247ec8021348c0e58926a039ec9fa
-
-@ 0 9 0 081eff683e95ec860600e3e8b017ca71
+@ 0 6 0 1b1519ce3a1db530090cd6dfa927d415
 
 @ 1 0 0 1ee496ba17bc6cf51e65943d2aeac58b
 +   entry .listIsSpreadable   lets a list be spliced into varargs: `f(list*)`
@@ -69,66 +17,7 @@ jiku 2 release
 +       view of itself, which copies nothing. It is subtype-parametric, so a branded
 +       `List[a] & Populated` splices too.
 
-@ 0 8 0 1a61ec1ef5b89a4f0b64ba3501a6fcf6
-
-@ 0 2 0 0243b0fbf35a337119fa3242ae05d2cb
-
-@ 0 2 0 08dbb172dfc59b2403a9d1825ce1bb80
-
-@ 0 2 0 0cc3918d5ee437000b8fdbaa86502a76
-
-@ 0 2 0 1a2f27fb2f2026af1baf8aea4f004dbf
-
-@ 0 2 0 06bb2909825b97ee12eb5634fae66ba9
-
-@ 0 2 0 04553664f417d855145f32461ad80f4c
-
-@ 0 1 0 0f384386c617344e0f2c54a36e46fa3e
-+ entry .Chain   a lazy, possibly infinite sequence, whose type says what it has yet to run
-
-@ 0 2 0 1c782cf7bd437e501cbfde417b33c1c0
-+       A `Chain` is a class of Proscenium's, and not a standard-library collection: a cell
-+       which holds either a computation not yet run, or the head it yielded and the chain
-+       which follows. A cell is evaluated once, and drops its computation when it has run.
-+       Every operation which defers work records what it holds in its result, so
-+       `chain.map(lambda)` is a `Chain[element2]^{chain, lambda}`: a chain built with a
-+       function which uses a capability cannot outlive that capability. A chain made of pure
-+       parts is a plain `Chain[element]`. `strict` evaluates a chain in full and returns it
-+       as one which retains nothing, which is how a chain that holds a capability is used
-+       up while the capability is live.
-+
-+       ```scala
-+       import soundness.*
-+
-+       var count = 0
-+       val counted = Chain(1, 2, 3).map { number => count += 1; number }   // retains `count`
-+       val kept: Chain[Int] = counted.strict   // evaluated in full, and retains nothing
-+       ```
-+
-+       Its design is otherwise `List`'s — the standard library's members are not there,
-+       the `stdlib` bridge is in the companion, and there is no implicit conversion
-
-@ 0 2 0 150b300a9d87cb7518df405ae31f238c
-+       site; prove non-emptiness with `occupied` or a `#::` match. It is `Quotable` but
-+       not `Spliceable`, since reading one eagerly would misrepresent the lazy shape. A `Chain`
-
-@ 0 2 0 1697aa2f5a06b8a30bb019f8ebbfd3e0
-+   entry .lazily   a chain whose first cell is whatever a thunk yields, once it is asked for
-+       `Chain.lazily(thunk)` is the primitive every lazy operation is made from; its result
-+       retains the thunk.
-+   entry .cell   an evaluated cell: `Chain.cell(head, tail)`, which retains `tail`
-+   entry .unapplySeq   `case Chain(a, b)`: pattern support, evaluating as many cells as it names
-+   entry .Elements   what the `Chain(a, b)` pattern reads a chain through
-+   entry .Spliceable   a strict collection whose elements `bind` and `flat` can run into a chain
-+       Instances are given for `List`, `Sequence`, a frozen `Array` and a standard-library
-+       `Iterable`. A lambda which returns a chain is taken by the `bind` which takes one.
-+   entry .stdlib   a `scala.collection.immutable.LazyList` of the chain's elements, made lazily
-+       A `LazyList` is declared pure, so this is where what a chain retains stops being
-+       recorded.
-
-@ 0 2 0 04f2f35aadf9aaeb14273f03fe65aeaf
-
-@ 0 3 0 13648e3edd4915431bef715a43b6c8fc
+@ 0 5 0 118d7ea68c63cc2b0193af43615433d4
 
 @ 1 0 0 1adfd35f05eabb33145dfe25020816f3
 +   entry #map   each element transformed, lazily: the result retains the chain and the lambda
@@ -143,9 +32,7 @@ jiku 2 release
 +   entry #nil   whether the chain is empty, which evaluates its first cell and no more
 +   entry #computed   whether the first cell has been evaluated, without evaluating it
 
-@ 0 2 0 1b01e4bae721f4b90bb4d464f4e62da0
-+       whose `_2` is the tail, none of which is evaluated, and which retains what the chain
-+       does and no more — so matching a chain to read its head computes exactly one element. The
+@ 0 11 0 19b9e6e68a0ca756090bb834517f9659
 
 @ 2 0 0 14a409425144dda11459ced703d8d9b9
 + entry .nan   whether a `Double` or a `Float` is a NaN
@@ -241,4 +128,62 @@ jiku 2 release
 +   entry .linearScan   opens operations which find their subject by scanning an unindexed structure
 +
 
-@ 0 1 0 165a9fed9fb6bb540f14e102acd4e041
+@ 0 92 0 1314287e8a0682bb1573cfc61de5388a
+
+@ 2 0 0 0ff76ffc1d9c7332121bb22b61477f4d
++ entry .switch   `value.switch { case … => … }`: a `match` whose cases are reached by a perfect hash
++     Takes the cases of a `match` and, while the code is compiled, finds a perfect hash of
++     the constants they fix, so that a subject goes to the one case it could fit without
++     being tested against the others. Each case keeps its own pattern, bindings and guard;
++     a subject which does not fit the case it reaches goes to the last case, if that
++     matches everything. Literals, `t"…"` texts and enumeration cases are constants, alone
++     or inside tuples and case classes. Cases which cannot be hashed are a compile error,
++     and cases too few to be worth a hash are matched in turn. Since it is an extension
++     on every value, it hides any other extension called `switch` which is not in lexical
++     scope; a member of that name is preferred to it.
++
++ entry .Solvable   says, for a type, what to do when no given of it is found
++   detail
++       A type which is asked for as a contextual value, and is often not there for a reason
++       its author knows, says what to do about it with a `Solvable` instance for itself, in
++       its companion:
++
++       ```scala
++       import soundness.*
++
++       trait Prologue
++
++       object Prologue:
++         transparent inline given solvable: (Prologue is Solvable) =
++           Solvable("a play begins with its prologue: import prologues.chorus")
++       ```
++
++       The instance is never a candidate in a search for the type itself, so it changes
++       nothing about what resolves. It is read only by whatever explains a search which has
++       failed: Frontier's catch-all, `explainMissingContext`, looks for the `Solvable` of
++       what was sought, and of each requirement its candidates left unmet, and leads its
++       message with the text. Unlike an `@implicitNotFound` message, the text may be constructed: it is
++       read from the given as the code which lacks the value is compiled, and nothing is run
++       to compute it, so the given must be `transparent inline`, and its text a literal once
++       it has been inlined. That is one written out, one put together from literals and
++       `.name`, or one which a macro has computed.
++   entry .apply   `Solvable[self](text)`: an instance whose account is a text
++   entry .name   `Solvable.name[subject]`: the name of a type as it would be written, as a literal
++       For a text which names the type it is about, such as a type parameter of the given:
++       `Solvable("there is no verse in "+Solvable.name[metre])`.
++   entry .named   the macro behind `.name`
++   entry #Self   the type whose absence the instance explains
++   entry #text   what to do about the absence
++
++ entry .Switchable   says which patterns of a type are constants a `switch` can hash
++     `T is Switchable` is consulted by the `switch` macro while it expands, for each
++     position of type `T` in the cases: `constant` reads a pattern's tree and gives the
++     word it fixes, if it is a constant; `word` gives the code which computes the same
++     word from a running value; and `cost` says what one test of such a constant costs a
++     `match`, where comparing two integers costs one. The two words must agree for equal
++     values. An instance is loaded and run by the compiler, so it must be an object
++     compiled before the code which switches on its type. The companion has those of the
++     integral types, `Char`, `Boolean`, `String` and enumerations; `Text` has its own.
++
+
+@ 0 1 0 19f8ab7bc09f664b18f8d72907a6165a

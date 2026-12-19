@@ -1,4 +1,3 @@
 jiku 2 release
 
-@ 0 1 0 1c9603d260d4845d0627ad6edabe3b4a
-+ case class Step(name: Text, size: Double, done: Double) derives Discernible
+% 0 1 0 0ce5a0e7d43a47c60e0d47ccd4cf4da8

@@ -1,0 +1,481 @@
+jiku 2 language
+
+@ 0 16 0 1f5a7f41e1b1db5803c2e8f8cb7a1677
++     - `stratiform.core` — tout ce qui précède : `Tel`, `Tels`, `Telp`, `Tel.Provider`,
++       `Tel.Mutation`, `Tel.Revision`, `Patterns`, `Positional`, `Tel.Reader`, `Bintel`,
++       `SchemaSignature`, `SchemaResolver`, `Varint`, les annotations de couche `@assign` et
++       `@retract`, et les packages de choix `dynamicAccess`, `optionalityOptions` et
++       `conversions`.
++     - `stratiform.base256` — `Base256`, l'alphabet binaire-vers-texte dans lequel les
++       signatures et acceptations BinTEL voyagent sous la forme d'un seul mot.
++     - `stratiform.staged` et `stratiform.binaryStaged` — `Inlinable` et `BintelInlinable`,
++       les générateurs de code exécutés au moment des macros derrière `Tel.Parsable.staged` et
++       les analyseurs BinTEL mis en étapes, qui compilent un analyseur monomorphe pour une case
++       class.
++     - `stratiform.optics` — `telLens`, `telOrdinalOptical` et `telEachOptical`, des lentilles
++       panopticon sur un `Tel`, dans le package `optics`.
++     - `stratiform.time` — des codecs pour `Instant` et `Duration`, dans les packages
++       `encodables` et `decodables`.
++     - `stratiform.http` — `telPostable`, `telServable` et `telConstruable`, pour envoyer et
++       servir du TEL en `application/vnd.tel`.
++     - `stratiform.duplex` — `Framed`, des messages BinTEL préfixés par leur longueur sur un
++       `Duplex`.
+
+% 1 1 0 07c12c0c7d3ffc3f15de0161a148061e
+
+@ 0 7 0 1d974d171a7530180fdc7dcf338937be
++     detail
++         `tel.modify(t"name", Tel.scalar(t"Hal"))` attribue au composé de la valeur le mot-clé en
++         kebab-case du champ et le place là où se trouvait le composé existant, en conservant les
++         blocs, commentaires et lignes vides environnants ; un champ sans composé est ajouté à la
++         fin du dernier bloc. Une valeur ayant pour racine un document devient un composé portant
++         les enfants du document. Le champ est nommé par un `Text` et ne nécessite pas de
++         `Tel is Dynamical` : seule la relecture d'un champ par son nom l'exige. Les éditions
++         plus fines — un atome d'une ligne, une remarque, un
++         indicateur — sont des `Mutation.Op` appliquées à un `Tel.Pointer`.
+
+@ 0 1 0 182f2fd650ec5cdb037cd798a05bcf1a
++   entry .Parsing
++     info
++         ce que partagent un analyseur direct et un analyseur de champ : la lecture d'une entrée
++         depuis un `Tel.Reader`
+
+@ 0 1 0 0ad778880c022405109d24cb93be9516
++     entry #Reader
++       info
++           le type du lecteur : `Tel.Reader`
+
+@ 0 9 0 1bb490b5363aed9812a9a549adbb7527
++     detail
++         Un `value is Tel.Parsable` lit sa valeur directement depuis les octets de l'analyseur au
++         moyen d'un `Tel.Reader`, si bien que `source.read[T in Tel]` ne matérialise jamais de
++         `Tel`. Il est délibérément optionnel : il n'existe pas de given générique, si bien
++         qu'aucune lecture ne change de comportement tant qu'un type n'en déclare pas un, écrit à
++         la main avec `.apply`, dérivé avec `.derived`, généré comme analyseur monomorphe avec
++         `.staged`, ou adapté d'un décodeur existant avec `.fromDecodable`. Les types primitifs,
++         `Tel` lui-même et les collections d'éléments analysables ont des instances dans le
++         compagnon. Lorsqu'un type en possède un, `.aggregableParsed` et `.readableParsed`
++         l'emportent sur le chemin qui construit l'arbre ; sinon, `Tel.aggregableIn` analyse
++         l'arbre et le décode, exactement comme auparavant.
+
+@ 0 2 0 17bb86a8928d1fdb1316a601a1f04377
++       detail
++           `Tel.Parsable(Morphology.Str)(reader => …)` ; la fonction reçoit le `Tel.Reader`
++           positionné juste après le mot-clé de l'entrée et doit consommer l'entrée.
+
+@ 0 1 0 0c3609301e5883b000f686b0fd1ed93c
++   entry .Field
++     info
++         la classe de types que la dérivation de produit résout pour chaque champ : comment un
++         champ se lit depuis un `Tel.Reader`
+
+@ 0 4 0 19afbc0a2b0ffd5b18eb67fb80ffda71
++     detail
++         Dans la portée implicite, et choisi de préférence à `Tel.aggregableIn` chaque fois que
++         le type possède un `Tel.Parsable`. La valeur est analysée directement depuis les octets
++         au moyen d'un `Tel.Reader`. Faute d'index de positions par rapport auquel résoudre,
++         `parsing.trackPositions` fait plutôt prendre à chaque focus et à chaque erreur son
++         étendue auprès de l'analyseur au fil de l'analyse.
+
+@ 0 1 0 04c6c7d5853dbaba070926f2daf9ae0c
++   entry .Reader
++     info
++         la bordure restreinte de l'analyseur TEL remise à une instance de `Tel.Parsable`
+
+@ 0 10 0 0c40f8194226d2bc1378a1c4171933a0
++     detail
++         Une instance de `Tel.Parsable` consomme les entrées de composés directement depuis
++         l'entrée, sans arbre de document intermédiaire, au moyen d'un `Tel.Reader`. Une entrée
++         est une ligne de mot-clé plus son sous-arbre : `#keyword(indent)` avance jusqu'à
++         l'entrée suivante à l'indentation donnée (en consommant de manière transparente les
++         lignes vides, les commentaires et les en-têtes de tabulation), et exactement un des
++         consommateurs — `#atom`, `#int`, `#long`, `#boolean`, `#finishLine`, `#lineAtoms`,
++         `#skipEntry` ou `#value` — doit alors prendre cette entrée en entier, en laissant le
++         lecteur sur le frère suivant. Le lecteur porte sa propre `Tactic[Tel.Error]`, si bien
++         que le corps `parse` d'une instance n'a besoin d'aucun vocabulaire d'erreur : une entrée
++         mal formée interrompt par la tactique ambiante de l'appel de lecture, et `#fault` et
++         `#absentFault` rejettent de la même façon le contenu d'une entrée bien formée.
+
+@ 0 51 0 1eff3824b3ff230903682422c00b70b2
++         C'est une capacité exclusive et à état, comme l'analyseur qu'elle enveloppe : possédée
++         par un appel `parse` pendant la durée de cet appel, et rien d'elle ne peut être retenu
++         ensuite. Seul le chemin de lecture de la bibliothèque en construit une. Les méthodes à
++         mots-clés compactés (`#keywordWord`, `#keywordText`) et `.reveal` sont publiques parce
++         que les analyseurs mis en étapes sont générés dans les modules de l'utilisateur, non parce
++         qu'une instance devrait les appeler à la main.
++     refer stratiform.Tel
++     entry .KeywordEnd
++       info
++           `-1` : la sentinelle `keywordWord` pour la fin de la région de l'entrée
++     entry .KeywordOpaque
++       info
++           `-2` : la sentinelle `keywordWord` pour un mot-clé qui ne peut pas tenir dans huit octets
++     entry .reveal
++       info
++           l'analyseur enveloppé, pour les transmetteurs inline des analyseurs générés
++       detail
++           Non destiné à un usage manuel : il existe pour qu'un lecteur aux captures effacées, inséré
++           par splice dans un analyseur mis en étapes, puisse réaffirmer le type de l'analyseur à la
++           bordure.
++     entry #keyword
++       info
++           le mot-clé de l'entrée suivante exactement à `indent`, ou `Unset` lorsque la région se
++           termine
++       detail
++           Le lecteur est laissé positionné juste après le mot-clé. La région se termine sur une
++           ligne moins indentée, un séparateur de documents ou la fin de l'entrée.
++     entry #keywordWord
++       info
++           le mot-clé suivant compacté dans un `Long`, pour une comparaison avec des constantes
++           littérales
++       detail
++           Les octets du mot-clé compactés en commençant par le poids faible (au plus huit octets
++           ASCII imprimables) ; `KeywordEnd` une fois la région terminée, ou `KeywordOpaque` pour un
++           mot-clé qui ne peut pas être compacté, lequel est tout de même consommé et identifié par
++           `#keywordText`.
++     entry #keywordText
++       info
++           le mot-clé atteint le plus récemment, sous forme de texte
++     entry #hasSubstance
++       info
++           si l'entrée courante a un atome en ligne ou un enfant, sans la consommer
++       detail
++           Le test qu'utilise une enveloppe optionnelle pour faire correspondre un mot-clé nu à une
++           valeur absente.
++     entry #atom
++       info
++           consomme l'entrée et donne le texte de son atome principal, ou `Unset` si la ligne n'en
++           porte pas
++       detail
++           Reproduit `Tel#primaryAtom` ; les analyseurs primitifs sont construits dessus.
++     entry #int
++       info
++           consomme l'entrée et analyse son atome principal comme un `Int`, ou `Unset`
++       detail
++           Analysé directement depuis les octets de l'arène, sans matérialiser le texte. Après un
++           `Unset`, `#primaryPresent` indique si un atome était présent et `#primaryText` donne son
++           texte pour l'erreur, si bien qu'un échec sur le chemin direct signale exactement ce que
++           signalerait le chemin par l'arbre.
++     entry #long
++       info
++           consomme l'entrée et analyse son atome principal comme un `Long`, ou `Unset`
++     entry #boolean
++       info
++           consomme l'entrée et analyse son atome principal comme un `Boolean`, ou `Unset`
++     entry #primaryPresent
++       info
++           si la dernière lecture numérique ou booléenne a trouvé un atome
++     entry #primaryText
++       info
++           le texte de l'atome que la dernière lecture numérique ou booléenne n'a pas pu analyser
++     entry #finishLine
++       info
++           consomme la ligne propre de l'entrée, en laissant ses enfants à l'appelant
++       detail
++           Y compris toute continuation source ou littérale : l'étape qui précède la boucle sur
++           les champs d'un enregistrement imbriqué, un niveau plus profond.
++     entry #lineAtoms
++       info
++           comme `#finishLine`, mais en renvoyant les atomes de la ligne sous toutes leurs formes de
++           présentation
++       detail
++           Pour la passe positionnelle préalable d'un analyseur d'enregistrement dérivé (§19.2).
++     entry #skipEntry
++       info
++           saute entièrement l'entrée : un mot-clé inconnu, ou un champ non répétable répété
++     entry #value
++       info
++           matérialise une entrée à `indent` sous forme de `Tel`, pour un type de champ qui n'a qu'un
++           `Tel.Decodable`
++     entry #entryOrdinal
++       info
++           le numéro d'ordre de l'entrée courante, pour distinguer les étendues
++       detail
++           Une analyse directe ne construit aucun arbre ; un focus prend donc son étendue auprès du
++           lecteur tant que l'analyseur est encore sur l'entrée ; le numéro d'ordre indique si
++           l'étendue enregistrée appartient toujours à l'entrée concernée.
++     entry #keywordSpan
++       info
++           l'étendue du mot-clé de l'entrée courante
++     entry #valueSpan
++       info
++           la suite d'atomes en ligne de l'entrée ayant le numéro d'ordre donné, ou une étendue vide
++     entry #fault
++       info
++           lève une `Tel.Error` pour le contenu de l'entrée courante, localisée à sa valeur
++       detail
++           Pour une instance feuille qui rejette une entrée bien formée : continue avec une
++           sentinelle dans une frontière cumulative, exactement comme les primitives de l'arbre,
++           localisée à la valeur de l'entrée, ou à son mot-clé lorsqu'elle n'en a pas.
++     entry #absentFault
++       info
++           lève une `Tel.Error` pour un champ dont le mot-clé n'est jamais arrivé
++       detail
++           Il n'y a pas d'entrée sur laquelle pointer ; l'erreur ne porte donc aucune étendue, comme
++           le fait un pointeur impossible à résoudre sur le chemin par l'arbre.
+
+@ 0 10 0 13b6c264593d32310e82ac0c5b337011
++   detail
++       Trois méthodes d'extension. `tel.bintel(schema)` assigne les types du document par
++       rapport au schéma (`Tel.Type.assign`) et encode le résultat ; `element.bintel(schema)`
++       encode un `Tel.Element` déjà typé ; et `value.bintel`, pour une valeur dotée d'un
++       `Tel.Encodable` et d'un `Tels.Schematic`, l'encode selon le schéma dérivé de son type,
++       avec un nom interne qu'un corps BinTEL n'embarque jamais, si bien qu'un décodeur
++       dérivant le schéma du même type s'accorde sur la disposition. Chacune a une surcharge
++       prenant des `Tel.Codec.Bindings`, qui écrit un scalaire doté d'un encodage déclaré sous
++       forme des octets de son codec. Le corps est la racine de document seule du §7.1 de TEL —
++       sans nombre magique ni signature — ce qui est précisément ce que hache `valueHash` ;
++       `bintelDocument` et `Bintel.frame` en font un document auto-encadré. Lève `Tel.Error`
++       pour un document non conforme et `Bintel.Error` pour une faute d'encodage.
+
+@ 0 5 0 1e2a03b734915dc703a359e0477e7405
++       Le mixin `Tels2` apporte les givens `Tels.Schematic` par lesquels un type dérive son
++       schéma — `text`, `int`, `optional`, `list`, `map`, `schematic`, … — et la méthode
++       `tels` qui les assemble en un schéma. `Tels` en hérite, si bien qu'ils sont dans la
++       portée implicite du compagnon et qu'un schéma dérivé n'a besoin d'aucun import au-delà
++       de `soundness.*`.
+
+% 0 1 0 16752046cd6f9b15143fdc8405f0bcdd
+
+@ 0 1 0 0c99a83604d70a3e04da14b7c3a1975d
++   entry .Schematic
++     info
++         le raffinement TEL de `Schematic` : le schéma d'un type avec la polarité au niveau du champ
++         et les définitions
+
+% 1 1 0 19a6396ba4717ba8103bc49487cc92c7
+
+@ 0 11 0 04079b00e04b8f1314130969c5c14c72
++         `Schematic over Tels.Type` indique comment le schéma d'un type est représenté ;
++         `Tels.Schematic` ajoute ce que TEL enregistre sur le champ plutôt que sur le type —
++         `#polarity` et `#repeatable`, pour qu'un champ `Optional` soit `Loose` et un champ
++         `List` répétable — et ce qu'un type apporte à l'espace de noms du schéma : ses
++         `#identities`, les `#definitions` et `#layers` que déclarent lui-même et les types qu'il
++         référence, et le `#fieldType` avec lequel est déclaré un membre de son type (une
++         référence à son enregistrement, pour un produit, puisqu'un schéma nomme des définitions
++         et n'imbrique jamais de structures). `Tels.tels` les recueille à partir de l'instance du
++         type racine ; les givens du compagnon `Tels` (`Tels.text`, `Tels.optional`,
++         `Tels.list`, `Tels.schematic`, …) fournissent les instances, et un type peut en écrire
++         une à la main, `() => Tels.Scalar(Array(t"identifier"))`, pour contraindre sa
++         dérivation.
+
+@ 0 5 0 16285687c939232a1a16c22f1689f517
++         Les définitions sont nommées par le `.Naming` du compagnon, indexé sur l'`.Identity`
++         d'un type plutôt que sur son nom : un type garde son nom simple sauf si un autre type
++         atteint depuis la racine le partage, auquel cas chaque membre du groupe est qualifié par
++         ses types englobants à la plus faible profondeur qui les distingue, si bien qu'un nom ne
++         dépend que des types que le schéma atteint, jamais de l'ordre dans lequel il les
++         atteint.
+
+% 0 1 0 003a0b4eefe359ac05a7b900c316ccae
+
+@ 0 4 0 1fbc09165c2e9bf40060b47c4df88b4c
++     entry .Definitions
++       info
++           les définitions d'enregistrements et de sélections qu'apporte un type
++       entry #records
++         info
++             les définitions d'enregistrements, celle du produit lui-même en premier
++       entry #selects
++         info
++             les définitions de sélections, celle de la somme elle-même en premier
++     entry .Identity
++       info
++           l'identité d'une définition dérivée : le nom simple d'un type et ses noms englobants
+
+% 1 1 0 0ee16c18cbe9c0c60bb045222eaaf046
+
+@ 0 11 0 16e3c735fa734c2803485e5aa943c89d
++           `enclosing` liste les packages, objets et classes qui entourent le type, le plus interne
++           en premier, les suffixes `$` générés par le compilateur étant retirés. Indexer sur le
++           type plutôt que sur le nom est ce qui distingue `Phrase.Code` de `Element.Code` tout en
++           reconnaissant un même type atteint par plusieurs chemins.
++       entry #name
++         info
++             le nom simple du type
++       entry #enclosing
++         info
++             les noms des portées englobantes, la plus interne en premier
++       entry #qualified
++         info
++             le nom qualifié par les `depth - 1` noms englobants les plus internes
++         detail
++             Chaque nom englobant apporte ses lettres et chiffres ASCII, avec une majuscule initiale,
++             comme partie d'un `TypeName` : `PhraseCode` pour `Phrase.Code` à la profondeur 2,
++             `PkgPhraseCode` à la profondeur 3. Une portée anonyme n'apporte rien.
++     entry .Naming
++       info
++           comment sont nommées les définitions d'un schéma, compte tenu de chaque identité qu'il
++           atteint
+
+% 1 1 0 13034f4b918646101ee9234320e044ac
+
+@ 0 41 0 113c8b484508433b00edd3122e4e69ae
++           Construit avec `Naming(identities)` : les types dont les noms simples entrent en
++           conflit sont regroupés, et chaque groupe est qualifié (`Identity#qualified`) à une
++           profondeur croissante jusqu'à ce que les noms diffèrent ou cessent de changer. Les noms
++           qui coïncident malgré tout sont `#ambiguous`, et `Tels.tels` rejette le schéma (E210)
++           plutôt que de fondre silencieusement deux types en une seule définition.
++       entry .simple
++         info
++             chaque type par son nom simple
++       entry .apply
++         info
++             le nommage d'une liste d'identités, qui ne qualifie que les groupes en conflit
++       entry #apply
++         info
++             le nom d'une définition, d'après son identité
++       entry #ambiguous
++         info
++             les noms que deux types distincts partagent encore après qualification
++     entry .schemaOf
++       info
++           le schéma d'un membre selon un nommage, à partir d'un `Schematic` qui peut être ou non un
++           `Tels.Schematic`
++       detail
++           Un `Schematic` simple n'a pas de nommage à transmettre, si bien que son `schema()` est
++           utilisé tel quel.
++     entry .fieldTypeOf
++       info
++           le type avec lequel est déclaré un membre, selon un nommage
++     entry .identitiesOf
++       info
++           les identités qu'apporte le schematic d'un membre ; aucune pour un `Schematic` simple
++     entry .definitionsOf
++       info
++           les définitions qu'apporte le schematic d'un membre ; aucune pour un `Schematic` simple
++     entry .layersOf
++       info
++           les couches qu'apporte le schematic d'un membre ; aucune pour un `Schematic` simple
++     entry .merge
++       info
++           les couches de même nom, apportées par plusieurs champs ou enregistrements imbriqués,
++           fusionnées en une seule
++       detail
++           Dans l'ordre de première apparition. Les membres et validateurs de surcouche, les
++           enregistrements et les scalaires sont concaténés ; les sélections de même nom sont
++           combinées, si bien qu'une somme atteinte par plusieurs membres n'apporte chacune de ses
++           exclusions qu'une seule fois.
++     entry .distinct
++       info
++           la première définition de chaque nom
++     entry #Transport
++       info
++           la représentation du schéma : `Tels.Type`
++     entry #polarity
++       info
++           la polarité d'obligation d'un champ de ce type ; `Implicit` sauf redéfinition
++       detail
++           `Loose` pour `Optional[T]` et pour les collections. `Implicit` plutôt que `Tight` par
++           défaut, pour qu'un schéma dérivé ait le même hachage que le schéma que son auteur
++           écrirait, sans indicateur `required`.
++     entry #repeatable
++       info
++           la polarité de répétabilité d'un champ de ce type ; `Loose` pour les collections
++     entry #schema
++       info
++           le schéma du type, avec ses définitions nommées par un `Naming`
++       detail
++           Le `schema()` sans argument nomme chaque définition par son nom simple, comme le fait un
++           schéma sans conflits ; `schema(naming)` est ce qu'appelle `Tels.tels`.
++     entry #fieldType
++       info
++           le type avec lequel est déclaré un membre de ce type
++       detail
++           Le schéma lui-même pour un scalaire ou un indicateur ; une `Tels.Reference` vers
++           l'enregistrement inscrit pour un produit ; une référence vers l'enregistrement enveloppe
++           `<Sum>Value` pour une somme.
++     entry #selectDefinitions
++       info
++           les définitions de sélections qu'apporte une somme ; vide pour les scalaires et les
++           produits
++     entry #identities
++       info
++           chaque identité de définition qu'apportent ce type et les types qu'il référence
++       detail
++           `seen` coupe la récursion à travers un type récursif. `Tels.tels` les nomme toutes
++           ensemble, si bien que deux types partageant un nom simple sont distingués avant que l'un
++           ou l'autre ne soit construit.
++     entry #definitions
++       info
++           chaque définition qu'apportent ce type et les types qu'il référence, selon un nommage
++     entry #layers
++       info
++           les couches que forment les champs `@assign` d'un produit, telles que les apporte un
++           enregistrement imbriqué
++       detail
++           Chaque couche raffine l'enregistrement par les champs qu'elle regroupe ; une somme
++           apporte les couches que nomment ses cas `@retract`, chacune étant une sélection du nom
++           de la somme qui exclut ces cas.
++     entry #rootLayers
++       info
++           les mêmes couches telles que les apporte le document racine : ses propres champs dans la
++           surcouche
+
+@ 0 1 0 09e1c168599a695c0b7c4c1f32220139
++   entry .Derivation
++     info
++         le `Derivable` derrière `Tels.schematic` : les produits en enregistrements, les sommes en
++         sélections
+
+% 1 1 0 040c4357da7b2bda1734f4dbaeb09804
+
+% 2 1 0 003f2c77ca78957e134f75b4aaae7daf
+
+@ 0 10 0 1916a67ed183d4ce0a7fac4a8c2d6a19
++         Non destiné à un usage direct : le foyer de dérivation auquel délègue
++         `Tels.schematic`. `conjunction` dérive un produit en un `Tels.Schematic` dont le
++         `schema()` est la structure de ses champs hors couche, dont le `fieldType` est une
++         référence à son enregistrement, et dont les champs annotés `@assign` forment des
++         couches ; `disjunction` dérive une somme en une sélection nommée de ses cas, les
++         annotations `@retract` formant des couches qui excluent des cas, et un enregistrement
++         enveloppe `<Sum>Value` destiné à une position de membre. Les mots-clés des champs sont
++         les étiquettes en kebab-case, ou leur `@name`. Les membres sont construits paresseusement
++         pour qu'un type récursif puisse invoquer sa propre instance.
++     entry .conjunction
++       info
++           dérive le `Tels.Schematic` d'un type produit
++     entry .disjunction
++       info
++           dérive le `Tels.Schematic` d'un type somme
+
+@ 0 1 0 12ddcdbf90e5c4c51878e9b2209e9faf
++   entry #schematic
++     info
++         dérive le schéma de tout type produit ou somme, au moyen de `Tels.Derivation`
+
+@ 0 7 0 193f7429d635b7d50f8837738c293b2d
++     detail
++         `Bintel.read[Person](bytes)` est l'inverse de `person.bintel` : il dérive le schéma avec
++         `Tels.tels[Person](t"root")`, décode le corps selon celui-ci, présente l'arbre sous
++         forme de `Tel` et le décode avec le `Tel.Decodable` du type. Le type a besoin d'un
++         `Tels.Schematic` (toute case class et toute somme scellée en dérivent un) et l'appel d'une
++         `Tactic[Bintel.Error]` pour les octets et d'une `Tactic[Tel.Error]` pour les valeurs,
++         lesquelles s'accumulent par les `Foci` habituels. La surcharge avec des
++         `Tel.Codec.Bindings` et `checkCanonical` lit les scalaires encodés au moyen de la
++         liaison, comme le fait `.decode`.
+
+@ 0 1 0 16b5ed693d2351bb077da2731d2f4011
++   entry .identityOf
++     info
++         la macro derrière `Tels.Schematic.Identity` : le nom simple d'un type et ses portées
++         englobantes, la plus interne en premier
+
+@ 0 6 0 12240cabd046a7971cea82e8142f81da
++   detail
++       `Inlinable.parsable[T]` génère, à la compilation, un `T is Tel.Parsable` monomorphe pour
++       une case class ou une somme scellée, comme `Tel.Parsable.staged` mais composé au moyen
++       d'instances `Inlinable` : les enregistrements imbriqués, le rassemblement des
++       collections et les analyseurs de feuilles personnalisés sont tous intégrés en ligne dans
++       un seul analyseur plat sur le `Tel.Reader`, sans répartition à l'exécution, sans
++       tableaux d'instances et sans sauts d'adaptateur entre les analyseurs composés.
+
+% 1 1 0 19cf9f398a9ab4a3151c43ae45f60d43
+
+@ 0 4 0 1326a004f40526791d1fded61eb3ada6
++     detail
++         `Framed[Reply, Request](duplex)` dérive les deux schémas avec `Tels.tels`, si bien que
++         les deux types nécessitent un `Tels.Schematic`, `inbound` un `Tel.Decodable` et `outbound`
++         un `Tel.Encodable`. L'itérateur entrant est ouvert au premier tirage, et non lorsque la
++         connexion est tramée, si bien que le tramage ne bloque jamais sur un pair qui n'a
++         encore rien envoyé.

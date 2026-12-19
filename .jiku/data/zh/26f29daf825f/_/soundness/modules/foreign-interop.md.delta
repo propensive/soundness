@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 5 0 05af1fe1bb6b31e90fac7d1719c0cbe2
++ column  定义
++ column  生态系统
++ column  方言
++ row  TypeScript 声明  `Typescript`  `Typescript.Dialect`
++ row  C 头文件  `Native`  `CHeader.Dialect`
+
+@ 0 3 0 0fa562f02900bae70529606133a739f6
++ row  WebIDL  `WebIdl`  `WebIdl.Dialect`
++ row  WIT  `Wit`  `Wit.Dialect`
++ row  类文件中的 Kotlin `@Metadata`  `Kotlin`  `Kotlin.Dialect`

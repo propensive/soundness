@@ -1,0 +1,38 @@
+jiku 2 release
+
+@ 0 1 0 05ccc7b238e6781313d51ecc410d5cf5
++     and shown on whichever `Temperature.Scale` given is imported from `temperatureScales`.
+
+@ 0 1 0 1570ce3ccc34022e1cfe112eb13b9488
++       and shown on whichever `Temperature.Scale` is imported from `temperatureScales`:
+
+@ 0 1 0 0b8baf7983c8fb47046e586fe47ec312
++   refer quantitative.internal.Temperature.Scale
+
+@ 0 1 0 1cb5fbdab652665e00ab9ffd2da41cd2
++       `Temperature.Scale`.
+
+@ 0 13 0 1835c76353f52ea41e9012368857308b
+
+@ 0 1 0 01233d6a637f9e0c117e86be04f57762
++       `Temperature.showable` renders a temperature on the `Temperature.Scale` in scope, and the
+
+@ 0 4 0 1ff6e656b300c7840153a654e5189242
+
+@ 2 0 0 048f8aa702252d220c4c456614dfa368
++     entry .Scale   a scale a `Temperature` is read on: its suffix and its reading
++       detail
++           The trait the four scales implement — `Celsius`, `Fahrenheit`, `Rankine`, and the kelvin
++           scale given in `temperatureScales` — and the given `Temperature.showable` needs in scope:
++           `suffix` is written after the reading (`°C`), `reading(temperature)` is the reading of a
++           temperature *on this scale* (`Celsius.reading(Celsius(30))` is 30.0),
++           and `unapply` lets a scale be used as an extractor, `case Celsius(reading) =>`. Each
++           scale object also has an `apply` making a `Temperature` from a reading on it.
++       refer quantitative.temperatureScales
++       entry #suffix   the text written after a reading: `K`, `°C`, `°F`, `°R`
++       entry #reading   the reading of a temperature on this scale, as a `Double`
++       entry #unapply   extracts the reading on this scale: `case Celsius(degrees) =>`
+
+@ 0 2 0 162ab8e0a7e0d5cb153b5f60ed612915
++     entry .showable   renders a temperature on the `Temperature.Scale` in scope: `30.0 °C`
++         Needs a `Temperature.Scale` given — one of the `temperatureScales` — and a `Decimalizer`;

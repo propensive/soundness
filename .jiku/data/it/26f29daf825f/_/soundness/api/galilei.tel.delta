@@ -1,0 +1,44 @@
+jiku 2 language
+
+@ 0 4 0 1bf108e678b89de10ffca3c11d99bf73
++       `Drive('C')` è la radice `C:\`. È una `Root` di serpentine il cui piano è `Windows`, quindi
++       `Drive('C') / "Windows"` è un percorso Windows, ed è ciò che `Windows.eradicable`
++       decodifica dall'inizio di `C:\…`. Due unità sono uguali quando lo sono le loro lettere. L'oggetto
++       compagno definisce `Drive.C` e `Drive.D` come le due unità più comuni.
+
+% 0 1 0 18c51b9aaf7727501529846b3ae6f6e0
+
+@ 0 8 0 0e152725f4e95fba1d0cf9335cb1af02
++   entry .apply   `Drive(letter)`: l'unità con quella lettera
++   entry .unapply   riconosce un'unità, estraendone la lettera
++   entry .C   l'unità `C:\`, come `Drive('C')`
++       La consueta unità di sistema, così che `Drive.C / "Windows"` si legga come un percorso Windows.
++   entry .D   l'unità `D:\`, come `Drive('D')`
++   entry .submissible   permette a un `Drive` di essere la radice di un `Path on Windows` costruito con `/`
++   entry #letter   la lettera dell'unità
++   entry #Plane   il piano di cui un'unità è radice: `Windows`
+
+% 0 1 0 0a08aca33d82473b0d306aecadd3786d
+
+@ 0 3 0 01343dfbe92c82c91b72379a1f67a9ce
++       `path.create[Ram](Ram.Flag.Size(n))` crea un nuovo file esattamente di quella dimensione,
++       mappato in lettura e scrittura per l'ambito e rimosso se l'ambito fallisce; la dimensione
++       è obbligatoria, poiché una mappatura vuota è inutile.
+
+% 0 1 0 1c876974c2af61841657bde06dcd5443
+
+@ 0 6 0 035b9acfded0dd5213900a822a0f2fd9
++         Una classe con nome istanziata da `.openable`. Una modalità `Exclusive` implica un
++         canale scrivibile (i lock esclusivi del sistema operativo lo richiedono) e un lock
++         mantenuto per l'ambito; un conflitto solleva `Io.Error` con `Busy`.
++     entry #open   mappa il file per l'ambito ed esegue il blocco con un `RamHandle`
++   entry .openable   `path.open[Ram](…)` per qualsiasi percorso di piattaforma, con bisogno di una `Tactic[Io.Error]`
++   entry .RamCreatable   l'istanza `Creatable` dietro `path.create[Ram](Ram.Flag.Size(n), flags*)`
+
+@ 0 6 0 0bb9632ae7ffbca01bddb3141bc0530e
++   entry .Flag   le flag di `create[Ram]`: `Size(bytes)`, la dimensione del file mappato, che è obbligatoria
++     detail
++         Creare un file mappato richiede in anticipo la sua dimensione, quindi `Ram.Flag.Size(n)`
++         deve essere tra le flag accanto a eventuali `CreateFlag`. In `galilei.jvm`.
++     entry .Size   `Ram.Flag.Size(bytes)`: la dimensione del file da creare e mappare
++       entry #bytes   la dimensione in byte

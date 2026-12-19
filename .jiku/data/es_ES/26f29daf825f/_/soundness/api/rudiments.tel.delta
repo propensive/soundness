@@ -1,0 +1,27 @@
+jiku 2 language
+
+@ 0 9 0 044fa9e45fa31de21cb26560869a5b32
++ entry .Populated   la prueba, en un tipo, de que una colección no está vacía
++     `Populated` es `proscenium.Populated` (el refinamiento estructural `Any { type Occupied = true
++     }`), redeclarado aquí con el nombre que usaba el código anterior, y distribuido en la biblioteca
++     `concordance`. Se sabe que un valor con el tipo `List[Int] & Populated` tiene un elemento, así
++     que `head`, `last`, `lead`, `tail` y `reduce` son totales sobre él. La prueba la acuñan los
++     constructores de literales no vacíos de los objetos compañeros de las colecciones (`List(1, 2,
++     3)` la tiene; `List()` y `List(xs*)` no), `occupied`, y las API que devuelven algo que se sabe
++     no vacío, como `Text#cut`. Al ser estructural, se borra por completo: un `Text & Populated`
++     sigue siendo un `String` en tiempo de ejecución.
+
+@ 0 12 0 041d59261c2f78281c34399b80fa2c72
++ entry .sort   los elementos en su propio orden, mediante un `Comparable` para el tipo de elemento y el algoritmo del ámbito
++     `xs.sort` ordena un receptor `Reshapable.Stable` (una `List`, una `Sequence`, una `Chain`,
++     un array congelado; un `Map` ordena sus pares en un `Ledger`) mediante el `Comparable` del
++     tipo de elemento (los números tienen uno; un `Text` necesita una intercalación, como
++     `collations.codepointCollation` con `collationComparable`) y mediante el given
++     `SortAlgorithm` del ámbito, elegido por nombre en `sortingAlgorithms`. Un `Set` no tiene
++     instancia estable, así que no se ordena: es una negativa honesta y no una pérdida
++     silenciosa del orden. La segunda sobrecarga, `array.sort()`, ordena un `Array^` mutable en
++     el sitio y no devuelve nada; un array de un primitivo en su orden estándar se ordena con la
++     ordenación del JDK para ese primitivo, sin boxing, sea cual sea el algoritmo del ámbito.
++     El array temporal se dimensiona a partir de la instancia
++     `Countable` del receptor cuando el fichero ha abierto la compuerta para ello (`linearSize`
++     para una `List`), y en otro caso se amplía a partir de un iterador.

@@ -1,0 +1,15 @@
+jiku 2 release
+
+@ 0 1 0 08189163ca1570471d7f747e95740a84
++       zephyrine `Stream.Source[Data]`, and the JDK's `InputStream`, `ReadableByteChannel` and
+
+@ 0 1 0 0c49552381d9a8d40a6b1a1c101f57f9
++   entry .spring   a zephyrine `Stream.Source[Data]` is a byte source, minting a fresh endpoint per pull
+
+@ 0 4 0 0ee9962fb7d9e58f17b02cac87fc51a8
+
+@ 0 1 0 15637419800456ae03ab2072b76d791b
++       where `total` is the `Memory` delivered before the cut. A `Stream.Source`'s pull and the
+
+@ 0 1 0 155b7ae3b05045bf120ed092343c034d
++       cut and never aborts. The type lives in zephyrine, beside `Stream` and `Stream.Source`; this

@@ -1,0 +1,48 @@
+jiku 2 language
+
+@ 0 26 0 172c9d5f08d92ddf1e7d1561250f7724
++ ## Was verfolgt wird
++
++ Die verbleibende Arbeit ist eine Liste von Punkten. Jeder hat einen dauerhaften Bezeichner, der nie
++ wiederverwendet wird, und einen Horizont. *Nah* ist die Arbeit, die gerade läuft. *Mittel* ist,
++ was die nahe Arbeit möglich macht. *Fern* nähert sich dem Endzustand des Themas. Ein Horizont ist
++ eine Reihenfolge, kein Termin.
++
++ Jeder Punkt hat ein Kriterium, das sich ausführen oder beobachten lässt, einen gemessenen
++ Ausgangswert und einen Status. Diese sind in
++ [`status.tel`](https://github.com/propensive/soundness/blob/main/doc/roadmap/status.tel) verzeichnet,
++ zusammen mit den bereits abgeschlossenen Punkten. Die Tabellen unten führen nur auf, was offen ist.
++
++ Totale Grundlagen:
++
++ ```tabular
++ column  Punkt
++ column  Ziel
++ column  Horizont
++ row  `core-7`  eine indizierte Sequenz der Plattform selbst, mit einer veränderlichen Form, die ohne Kopie eingefroren wird  nah
++ row  `core-1`  sortierte Collections der Plattform selbst  nah
++ row  `core-8`  Warteschlangen, Bitmengen und Tabellen, die nach Identität geschlüsselt oder schwach gehalten sind  nah bis mittel
++ row  `core-9`  eine Zelle teilt jede veränderliche Collection zwischen Threads, und keine nebenläufige Collection der Standardbibliotheken wird verwendet  nah bis mittel
++ row  `core-10`  keine Collection ist langsamer als die Standard-Collection, die sie ersetzt  nah bis mittel
++ row  `core-3`  keine Bibliothek verwendet eine Scala- oder Java-Collection, außer an einer Grenze  nah bis mittel
++ row  `core-4`  ein Index in eine Collection kann nicht außerhalb des Bereichs liegen  mittel
++ row  `core-5`  nichts Java-Förmiges erscheint in einem Trace, einem Wert oder einem Typnamen  mittel bis fern
++ row  `core-6`  ein Audit beweist, dass keine exportierte Operation partiell ist  fern
+
+@ 0 16 0 033d26f780f83b3d0a1775bf515d6198
++ ```tabular
++ column  Bedingung
++ column  Punkte
++ row  Keine Bibliothek verwendet eine Collection der Standardbibliotheken von Scala oder Java, außer an einer Grenze, und keine der Plattform selbst ist langsamer als die, die sie ersetzt  `core-3`, `core-10`
++ row  In keiner Bibliothek bleibt ein Notausgang aus dem Capture- oder Separation-Checking  `safety-4`
++ row  Die Plattformtabelle wird vom Build durchgesetzt, jeder Ausschluss darin hat einen Grund, und mit jedem Release wird eine Android-Anwendung gebaut und signiert  `plat-2`, `plat-3`
++ row  Das Inventar der zu überdenkenden Namen ist leer  `api-5`
++ row  Jeder Fehler hat einen Code und eine Seite  `doc-1`
++ row  API-Dokumentation wird für jede Bibliothek veröffentlicht  `doc-5`
++ row  Fury baut Soundness, und das Ergebnis ist identisch mit dem heutigen Build  `tool-4`
++ row  Der Language Server besteht eine geskriptete Bearbeitungssitzung  `tool-3`
++ row  Jede inkompatible Änderung in zehn aufeinanderfolgenden Releases kam mit Migrationsanweisungen, die ein Agent anwenden kann  `dist-2`
++ row  Jedes Release wird als attestierte Lira-Archive veröffentlicht  `dist-7`
++ row  TOML wird unterstützt  `brd-2`
++ row  Ein Agent, der nur die Dokumentation liest, bringt ein neues Projekt von nichts zu einer getesteten und bereitgestellten Webanwendung für die JVM und den Browser, nur mit den Werkzeugen des Ökosystems  `doc-8`
++ ```

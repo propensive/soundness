@@ -6,7 +6,7 @@ jiku 2 language
 +       `Monad` は `Findable` である。
 +       `sequence` と `traverse` は、すべての `Monad` がコレクションに対して利用可能にする操作である。
 
-@ 0 4 0 08f17179a0e85135155d509ebf6a9bbf
+@ 1 4 0 0649dcfc904cb8171ef5b83f890a38f2
 +   entry .Tracked   型コンストラクターの値がケイパビリティであり、したがって `Monad` を持たないことの証拠
 +       型のコンパニオンにある `given tracked: Monad.Tracked[Task] = Monad.Tracked()` は、その `Monad` の探索をインスタンスの欠落として失敗させるので、`sequence` や `traverse` の代わりにその型自身の拡張が試される。
 

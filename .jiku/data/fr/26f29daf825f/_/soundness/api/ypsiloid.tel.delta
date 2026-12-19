@@ -1,0 +1,30 @@
+jiku 2 language
+
+@ 0 4 0 16795fe196f0eaf01abdc4155063c57c
++       detail
++           La `Parse.Format.Position` d'une analyse YAML, portée par chaque `Parse.Error` et renvoyée par
++           `locate`. `line` et `column` sont numérotées à partir de 1 comme les affiche un
++           éditeur ; `span` est l'intervalle, numéroté à partir de 0, que met en évidence un
++           diagnostic. `describe` rend `line 2, column 10`.
+
+@ 0 19 0 04bc3fe8cfb3ef8112ede5372c6423e7
++       detail
++           Le `Parse.Format.Issue` d'une analyse YAML : l'`issue` d'une `Parse.Error` est l'un de ces
++           cas, et `describe` donne son message. Les cas couvrent la structure du document (un
++           `---` manquant entre deux documents, du contenu après `...`, une directive mal placée ou
++           mal formée, `%YAML` répété ou sans version `major.minor`, `%TAG` sans handle et
++           préfixe), les propriétés des nœuds (deux ancres ou deux tags sur un nœud, une ancre sur
++           un alias, un tag verbatim non terminé, `UndefinedTagHandle(handle)`,
++           `UnknownAlias(name)`, un indicateur réservé au début d'un nœud), la structure en blocs
++           (une tabulation dans l'indentation, un mapping commençant sur la ligne `---`, une
++           séquence sur la ligne d'une clé, une clé sans son `:`, une clé implicite sur plusieurs
++           lignes, une valeur enchaînée sur une ligne, une continuation insuffisamment indentée),
++           les scalaires entre guillemets (guillemets simples ou doubles non fermés, un échappement
++           non terminé, invalide ou tronqué, un chiffre hexadécimal incorrect, du contenu après le
++           guillemet fermant, un marqueur de document dans un scalaire sur plusieurs lignes), les
++           collections de flux (`[` ou `{` non fermé, une entrée vide, `,` ou le délimiteur fermant
++           attendu, une clé et son `:` sur des lignes différentes, un contenu insuffisamment
++           indenté, un marqueur de document en contexte de flux), les scalaires de bloc (un en-tête
++           invalide, un indicateur d'indentation hors de 1–9 ou répété, un indicateur de troncature
++           finale répété, des lignes vides initiales trop indentées, un commentaire d'en-tête sans
++           espace avant lui), et un commentaire non précédé d'un espace.

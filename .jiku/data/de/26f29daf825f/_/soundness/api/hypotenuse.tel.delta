@@ -1,0 +1,289 @@
+jiku 2 language
+
+@ 0 20 0 11285cbb37751773151361e486900f1c
++     entry .underlying   der Nachweis, dass ein `Q64` darunter ein `Long` ist
++     entry .classTag   ein `ClassTag`, der ein `Array[Q64]` zu einem primitiven `long[]` macht
++     entry .apply   ein `Q64` aus einem `Int` oder `Long`, aus Zähler und Nenner oder aus einem `Double`
++         `Q64(numerator, denominator)` kürzt vollständig und verschiebt ein negatives Vorzeichen
++         in den Zähler; ein Nenner null ergibt `Nar`, und ein Wert jenseits des Budgets wird auf seine
++         beste Approximation gerundet. `Q64(double)` ist die beste darstellbare Approximation eines
++         endlichen `Double` (`Q64(0.375)` ist genau `3/8`) und `Nar` für `NaN` oder eine Unendlichkeit.
++     entry .parse   ein `Q64` aus `7`, `-5/3` oder `NaR`, oder `Rational.Error`
++     entry .comparison   der vorzeichenbehaftete Dreiwegevergleich, mit `NaR` unter allem
++         Die Vergleichsoperatoren selbst behandeln `NaR` als ungeordnet; dies ist die totale
++         Ordnung, die eine Sortierung braucht.
++     entry .orderable   `<`, `<=`, `>`, `>=`, `min` und `max` auf rationalen Zahlen; jeder Vergleich mit `NaR` ist falsch
++     entry .fromDigits   ein `Q64` aus einem ganzzahligen oder dezimalen Literal, unter `genericNumberLiterals`
++         `val ratio: Q64 = 0.35` ist genau `7/20`; ein dezimales Literal wird exakt konvertiert,
++         wann immer der Bruch in die Nutzbits passt.
++     entry .textualizable   stellt eine rationale Zahl als `7`, `-5/3` oder `NaR` dar
++     entry .addable   `Q64 + Q64`, exakt oder mit der besten Approximation, die hineinpasst
++         Inline, mit einem inline `add`, sodass eine Verwendung am Typ selbst die `Long`-Arithmetik
++         ohne Instanzaufruf und ohne Boxing ausführt; als `[self <: Q64]` typisiert, damit ein
++         skolemisierter Elementtyp, wie ihn die statistischen Reduktionen erzeugen, es trotzdem findet.
+
+@ 0 9 0 1601d5a61a8b960e182d2cdc2fd25168
++     entry .underlying   der Nachweis, dass ein `Q32` darunter ein `Int` ist
++     entry .classTag   ein `ClassTag`, der ein `Array[Q32]` zu einem primitiven `int[]` macht
++     entry .apply   ein `Q32` aus einem `Int` oder `Long`, aus Zähler und Nenner oder aus einem `Double`
++     entry .parse   ein `Q32` aus `7`, `-5/3` oder `NaR`, oder `Rational.Error`
++     entry .comparison   der vorzeichenbehaftete Dreiwegevergleich, mit `NaR` unter allem
++     entry .orderable   `<`, `<=`, `>`, `>=`, `min` und `max` auf `Q32`s; jeder Vergleich mit `NaR` ist falsch
++     entry .fromDigits   ein `Q32` aus einem ganzzahligen oder dezimalen Literal, unter `genericNumberLiterals`
++     entry .textualizable   stellt ein `Q32` als `7`, `-5/3` oder `NaR` dar
++     entry .addable   `Q32 + Q32`, inline und allokationsfrei
+
+@ 0 28 0 18069c75983dc8b31db65906347b7c72
++         Das Begleitobjekt des opaken Typs `U64`, mit ihm in das Paket `hypotenuse` exportiert.
++     entry .Min   null
++     entry .Max   `18446744073709551615`, alle Bits gesetzt
++     entry .underlying   der Nachweis, dass ein `U64` darunter ein `Long` ist, für die Mechanik opaker Typen
++     entry .addable   `U64 + U64`, wie es die `CheckOverflow`-Richtlinie im Geltungsbereich festlegt
++         Die Instanz ist `overflow.addU64` für das `CheckOverflow`-given im Geltungsbereich, über
++         ihren Singleton-Typ typisiert, sodass die Addition unter `arithmeticOptions.uncheckedOverflow`
++         zu einem einzigen `ladd` geinlinet wird. Unter `checkedOverflow` ist das Ergebnis
++         `U64 raises Arithmetic.Error`, ausgelöst, wenn die Summe kleiner als einer der Operanden ausfällt.
++     entry .subtractable   `U64 - U64`, wie es die `CheckOverflow`-Richtlinie im Geltungsbereich festlegt
++         `overflow.subtractU64`: mit Überlauf unter `uncheckedOverflow`; unter `checkedOverflow`
++         wird `Arithmetic.Error` ausgelöst, wenn der Subtrahend der größere ist.
++     entry .multiplicable   `U64 * U64`, wie es die `CheckOverflow`-Richtlinie im Geltungsbereich festlegt
++         `overflow.multiplyU64`: unter `checkedOverflow` wird `Arithmetic.Error` ausgelöst,
++         wenn das obere Wort des Produkts ungleich null ist (`Math.unsignedMultiplyHigh`).
++     entry .divisible   `U64 / U64`, vorzeichenlos, wie es die `DivisionByZero`-Richtlinie im Geltungsbereich festlegt
++         `division.divideU64`, dividiert mit `Long.divideUnsigned`. Unter
++         `arithmeticOptions.uncheckedDivision` wirft ein Divisor null die `ArithmeticException`
++         der JVM; unter `checkedDivision` löst er `Arithmetic.Error` aus.
++     entry .fromDigits   ein `U64` aus einem ganzzahligen Literal, unter `genericNumberLiterals`
++         Vorzeichenlos geparst; ein Literal, das keine gültige vorzeichenlose 64-Bit-Ganzzahl
++         ist, scheitert zur Kompilierzeit.
++     entry .textualizable   stellt den vorzeichenlosen Dezimalwert als `Text` dar
++     entry .apply   `U64(bits: B64)`: liest ein Bitmuster als vorzeichenlose Ganzzahl
++         Ohne Kosten: Das Muster ist der Wert. `U64(Long.MinValue.bits)` ist `9223372036854775808`.
++     entry .orderable   vorzeichenloser Vergleich für `<`, `<=`, `>`, `>=`, `min` und `max`
++         Über das Begleitobjekt im impliziten Geltungsbereich; vergleicht mit `Long.compareUnsigned`.
++   entry .U32   eine vorzeichenlose 32-Bit-Ganzzahl, von `0` bis `4294967295`; siehe `hypotenuse.U32`
+
+@ 0 21 0 097d0efb8c974acd12a0ca24be07ffc3
++         Das Begleitobjekt des opaken Typs `U32`, mit ihm in das Paket `hypotenuse` exportiert.
++     entry .Min   null
++     entry .Max   `4294967295`, alle Bits gesetzt
++     entry .underlying   der Nachweis, dass ein `U32` darunter ein `Int` ist
++     entry .addable   `U32 + U32`, aus der `CheckOverflow`-Richtlinie im Geltungsbereich
++         `overflow.addU32`; unter `checkedOverflow` wird `Arithmetic.Error` ausgelöst, wenn die
++         Summe `4294967295` übersteigt.
++     entry .subtractable   `U32 - U32`, aus der `CheckOverflow`-Richtlinie im Geltungsbereich
++         `overflow.subtractU32`; unter `checkedOverflow` wird `Arithmetic.Error` ausgelöst, wenn
++         das Ergebnis negativ wäre.
++     entry .multiplicable   `U32 * U32`, aus der `CheckOverflow`-Richtlinie im Geltungsbereich
++         `overflow.multiplyU32`; das Produkt wird in einem `Long` berechnet und unter
++         `checkedOverflow` gegen den 32-Bit-Bereich geprüft.
++     entry .divisible   `U32 / U32`, vorzeichenlos, aus der `DivisionByZero`-Richtlinie im Geltungsbereich
++         `division.divideU32`, mit `Integer.divideUnsigned`; ein Divisor null löst unter
++         `checkedDivision` `Arithmetic.Error` aus und wirft unter `uncheckedDivision`.
++     entry .fromDigits   ein `U32` aus einem ganzzahligen Literal, unter `genericNumberLiterals`
++     entry .textualizable   stellt den vorzeichenlosen Dezimalwert als `Text` dar
++     entry .apply   `U32(bits: B32)`: liest ein Bitmuster als vorzeichenlose Ganzzahl
++     entry .orderable   vorzeichenloser Vergleich für `<`, `<=`, `>`, `>=`, `min` und `max`
++   entry .U16   eine vorzeichenlose 16-Bit-Ganzzahl, von `0` bis `65535`; siehe `hypotenuse.U16`
+
+@ 0 20 0 19e8efa0c665181a1c5f61eb07d6927c
++         Das Begleitobjekt des opaken Typs `U16`, mit ihm in das Paket `hypotenuse` exportiert.
++     entry .Min   null
++     entry .Max   `65535`, alle Bits gesetzt
++     entry .underlying   der Nachweis, dass ein `U16` darunter ein `Short` ist
++     entry .addable   `U16 + U16`, aus der `CheckOverflow`-Richtlinie im Geltungsbereich
++         `overflow.addU16`; in einem `Int` berechnet und unter `checkedOverflow` gegen `65535`
++         geprüft.
++     entry .subtractable   `U16 - U16`, aus der `CheckOverflow`-Richtlinie im Geltungsbereich
++         `overflow.subtractU16`; unter `checkedOverflow` löst ein negatives Ergebnis
++         `Arithmetic.Error` aus.
++     entry .multiplicable   `U16 * U16`, aus der `CheckOverflow`-Richtlinie im Geltungsbereich
++         `overflow.multiplyU16`; `U16(256) * U16(256)` läuft unter `checkedOverflow` über.
++     entry .divisible   `U16 / U16`, aus der `DivisionByZero`-Richtlinie im Geltungsbereich
++     entry .fromDigits   ein `U16` aus einem ganzzahligen Literal, unter `genericNumberLiterals`
++         Der Fehler `↯/s.27.12`, _a U16 may not be less than 0_, und der Fehler `↯/s.27.14`, _a U16 may not
++         be greater than 65535_, werden für ein Literal außerhalb des Bereichs zur Kompilierzeit gemeldet.
++     entry .textualizable   stellt den vorzeichenlosen Dezimalwert als `Text` dar
++     entry .apply   `U16(bits: B16)`: liest ein Bitmuster als vorzeichenlose Ganzzahl
++     entry .orderable   vorzeichenloser Vergleich für `<`, `<=`, `>`, `>=`, `min` und `max`
++   entry .U8   eine vorzeichenlose 8-Bit-Ganzzahl, von `0` bis `255`; siehe `hypotenuse.U8`
+
+@ 0 17 0 10a7ce648b5b15e104a86beccbdc26d5
++         Das Begleitobjekt des opaken Typs `U8`, mit ihm in das Paket `hypotenuse` exportiert.
++     entry .Min   null
++     entry .Max   `255`, alle Bits gesetzt
++     entry .underlying   der Nachweis, dass ein `U8` darunter ein `Byte` ist
++     entry .addable   `U8 + U8`, aus der `CheckOverflow`-Richtlinie im Geltungsbereich
++         `overflow.addU8`; unter `checkedOverflow` löst eine Summe über `255`
++         `Arithmetic.Error` aus.
++     entry .subtractable   `U8 - U8`, aus der `CheckOverflow`-Richtlinie im Geltungsbereich
++     entry .multiplicable   `U8 * U8`, aus der `CheckOverflow`-Richtlinie im Geltungsbereich
++     entry .divisible   `U8 / U8`, aus der `DivisionByZero`-Richtlinie im Geltungsbereich
++     entry .fromDigits   ein `U8` aus einem ganzzahligen Literal, unter `genericNumberLiterals`
++         Der Fehler `↯/s.27.8`, _a U8 may not be less than 0_, und der Fehler `↯/s.27.9` für
++         ein Literal über der oberen Grenze werden zur Kompilierzeit gemeldet.
++     entry .textualizable   stellt den vorzeichenlosen Dezimalwert als `Text` dar
++     entry .apply   `U8(bits: B8)`: liest ein Bitmuster als vorzeichenlose Ganzzahl
++     entry .orderable   vorzeichenloser Vergleich für `<`, `<=`, `>`, `>=`, `min` und `max`
++   entry .S64   eine vorzeichenbehaftete 64-Bit-Ganzzahl im Zweierkomplement, von `S64.Min` bis `S64.Max`; siehe `hypotenuse.S64`
+
+@ 0 13 0 1bbf0d3f6e57c8ad16560c55834c8247
++     entry .underlying   der Nachweis, dass ein `S64` darunter ein `Long` ist
++     entry .addable   `S64 + S64`, aus der `CheckOverflow`-Richtlinie im Geltungsbereich
++         `overflow.addS64`: ein einziges `ladd` unter `uncheckedOverflow`; unter
++         `checkedOverflow` ist das Ergebnis `S64 raises Arithmetic.Error`, ausgelöst, wenn
++         beide Operanden das Vorzeichen haben, das der Summe fehlt.
++     entry .subtractable   `S64 - S64`, aus der `CheckOverflow`-Richtlinie im Geltungsbereich
++     entry .multiplicable   `S64 * S64`, aus der `CheckOverflow`-Richtlinie im Geltungsbereich
++         Unter `checkedOverflow` löst `S64.Min*S64(-1)` `Arithmetic.Error` aus, ebenso jedes
++         Produkt, dessen oberes Wort (`Math.multiplyHigh`) nicht die Vorzeichenerweiterung
++         seines unteren Worts ist.
++     entry .divisible   `S64 / S64`, abschneidend, aus der `DivisionByZero`-Richtlinie im Geltungsbereich
++         `S64((-7L).bits)/S64(2L.bits)` ist `-3`, da die `Long`-Division in Richtung null
++         abschneidet; `/-` ist die abrundende Division.
+
+@ 0 14 0 039cdc0de986e5dc059d592af771f719
++     entry .underlying   der Nachweis, dass ein `S32` darunter ein `Int` ist
++     entry .addable   `S32 + S32`, aus der `CheckOverflow`-Richtlinie im Geltungsbereich
++         `overflow.addS32`; unter `checkedOverflow` lösen `S32.Max + S32(1)` und `S32.Min +
++         S32(-1)` `Arithmetic.Error` aus.
++     entry .subtractable   `S32 - S32`, aus der `CheckOverflow`-Richtlinie im Geltungsbereich
++     entry .multiplicable   `S32 * S32`, aus der `CheckOverflow`-Richtlinie im Geltungsbereich
++         Das Produkt wird in einem `Long` berechnet und unter `checkedOverflow` darauf geprüft,
++         dass es in einen `Int` passt.
++     entry .divisible   `S32 / S32`, abschneidend, aus der `DivisionByZero`-Richtlinie im Geltungsbereich
++     entry .fromDigits   ein `S32` aus einem ganzzahligen Literal, unter `genericNumberLiterals`
++     entry .textualizable   stellt den vorzeichenbehafteten Dezimalwert als `Text` dar
++     entry .apply   `S32(bits: B32)`: liest ein Bitmuster als vorzeichenbehaftete Ganzzahl
++     entry .orderable   vorzeichenbehafteter Vergleich für `<`, `<=`, `>`, `>=`, `min` und `max`
++   entry .S16   eine vorzeichenbehaftete 16-Bit-Ganzzahl im Zweierkomplement, von `-32768` bis `32767`; siehe `hypotenuse.S16`
+
+@ 0 12 0 101626815565f4800389608c1af8f03f
++     entry .underlying   der Nachweis, dass ein `S16` darunter ein `Short` ist
++     entry .addable   `S16 + S16`, aus der `CheckOverflow`-Richtlinie im Geltungsbereich
++     entry .subtractable   `S16 - S16`, aus der `CheckOverflow`-Richtlinie im Geltungsbereich
++     entry .multiplicable   `S16 * S16`, aus der `CheckOverflow`-Richtlinie im Geltungsbereich
++     entry .divisible   `S16 / S16`, abschneidend, aus der `DivisionByZero`-Richtlinie im Geltungsbereich
++     entry .fromDigits   ein `S16` aus einem ganzzahligen Literal, unter `genericNumberLiterals`
++         Der Fehler `↯/s.27.1`, _an S16 may not be less than -32768_, und der Fehler
++         `↯/s.27.7`, _an S16 may not be greater than 32767_, werden zur Kompilierzeit gemeldet.
++     entry .textualizable   stellt den vorzeichenbehafteten Dezimalwert als `Text` dar
++     entry .apply   `S16(bits: B16)`: liest ein Bitmuster als vorzeichenbehaftete Ganzzahl
++     entry .orderable   vorzeichenbehafteter Vergleich für `<`, `<=`, `>`, `>=`, `min` und `max`
++   entry .S8   eine vorzeichenbehaftete 8-Bit-Ganzzahl im Zweierkomplement, von `-128` bis `127`; siehe `hypotenuse.S8`
+
+@ 0 15 0 1e4ccc56e0debddc1c02b3ef3732375d
++     entry .underlying   der Nachweis, dass ein `S8` darunter ein `Byte` ist
++     entry .addable   `S8 + S8`, aus der `CheckOverflow`-Richtlinie im Geltungsbereich
++     entry .subtractable   `S8 - S8`, aus der `CheckOverflow`-Richtlinie im Geltungsbereich
++     entry .multiplicable   `S8 * S8`, aus der `CheckOverflow`-Richtlinie im Geltungsbereich
++     entry .divisible   `S8 / S8`, abschneidend, aus der `DivisionByZero`-Richtlinie im Geltungsbereich
++     entry .fromDigits   ein `S8` aus einem ganzzahligen Literal, unter `genericNumberLiterals`
++         Der Fehler `↯/s.27.6`, _an S8 may not be less than -128_, und der Fehler `↯/s.27.13`,
++         _an S8 may not be greater than 127_, werden zur Kompilierzeit gemeldet.
++     entry .textualizable   stellt den vorzeichenbehafteten Dezimalwert als `Text` dar
++     entry .apply   `S8(bits: B8)`: liest ein Bitmuster als vorzeichenbehaftete Ganzzahl
++     entry .inquality   vorzeichenbehafteter Vergleich für `<`, `<=`, `>`, `>=`, `min` und `max`
++         Das given `S8 is Orderable`, über das Begleitobjekt im impliziten Geltungsbereich; es
++         ist das Gegenstück zum given `orderable` jedes anderen numerischen Typs, unter einem
++         anderen Namen.
++   entry .F64   eine 64-Bit-IEEE-Gleitkommazahl, mit gemischter Arithmetik gegen alles, was sich zu ihr erweitern lässt; siehe `hypotenuse.F64`
+
+@ 0 37 0 1be1912348b25f971745ac7eec02d4e0
++     entry .addableWidening   `F64 + right` für jedes `right` mit einem `Widening`, als `F64 is Addable by right to F64`
++         Transparent, mit einem einfachen Verfeinerungstyp statt eines abhängigen, damit
++         die Suche `right` aus dem erwarteten Operanden festlegt, bevor sie nach dem `Widening` sucht; die
++         herbeigerufene Instanz hat trotzdem den Singleton-Typ des Objekts, über den `add` geinlinet wird.
++     entry .subtractableWidening   `F64 - right` für jedes `right` mit einem `Widening`
++     entry .multiplicableWidening   `F64 * right` für jedes `right` mit einem `Widening`
++     entry .divisibleWidening   `F64 / right` für jedes `right` mit einem `Widening`
++     entry .apply   `F64(double)`, `F64(bits: B64)` oder `F64(sign, exponent: B16, mantissa: B64)`
++         `F64(bits)` ist `Double.longBitsToDouble`; die Form mit drei Argumenten setzt das IEEE-Muster
++         aus seinem Vorzeichenbit, dem verschobenen Exponenten und der 52-Bit-Mantisse zusammen.
++     entry .orderable   Vergleich zweier `F64`s für `<`, `<=`, `>`, `>=`, `min` und `max`
++         IEEE-Vergleich, sodass jeder Vergleich mit `NaN` falsch ist.
++     entry .commensurableInt   `f64 < 2`: Vergleich eines `F64` mit einem `Int`
++     entry .commensurable   `f64 < 2.5`: Vergleich eines `F64` mit einem `Double`
++     entry .DoubleConversion   das `Widening[Double]`: ein `Double` ist bereits ein `F64`
++     entry .doubleConversion   das given, mit dem ein `Double` stehen kann, wo ein `F64` erwartet wird, und Operand eines solchen sein kann
++     entry .FloatConversion   das `Widening[Float]`
++     entry .floatConversion   das given, das einen `Float` in `F64` konvertiert
++     entry .IntConversion   das `Widening[Int]`
++     entry .intConversion   das given, das einen `Int` exakt in `F64` konvertiert
++     entry .ShortConversion   das `Widening[Short]`
++     entry .shortConversion   das given, das einen `Short` in `F64` konvertiert
++     entry .ByteConversion   das `Widening[Byte]`
++     entry .byteConversion   das given, das einen `Byte` in `F64` konvertiert
++     entry .U32Conversion   das `Widening[U32]`, über den vorzeichenlosen Wert
++     entry .u32Conversion   das given, das einen `U32` exakt in `F64` konvertiert
++     entry .S32Conversion   das `Widening[S32]`
++     entry .s32Conversion   das given, das einen `S32` exakt in `F64` konvertiert
++     entry .U16Conversion   das `Widening[U16]`, über den vorzeichenlosen Wert
++     entry .u16Conversion   das given, das einen `U16` in `F64` konvertiert
++     entry .U8Conversion   das `Widening[U8]`, über den vorzeichenlosen Wert, sodass `U8(200)` gleich `200.0` ist
++     entry .u8Conversion   das given, das einen `U8` in `F64` konvertiert
++     entry .S16Conversion   das `Widening[S16]`
++     entry .s16Conversion   das given, das einen `S16` in `F64` konvertiert
++     entry .S8Conversion   das `Widening[S8]`
++     entry .s8Conversion   das given, das einen `S8` in `F64` konvertiert
++   entry .F32   eine 32-Bit-IEEE-Gleitkommazahl, mit gemischter Arithmetik gegen alles, was sich zu ihr erweitern lässt; siehe `hypotenuse.F32`
+
+@ 0 58 0 18f32bbc78220b9f04489bf2918973df
++     entry .addableWidening   `F32 + right` für jedes `right` mit einem `Widening`
++     entry .subtractableWidening   `F32 - right` für jedes `right` mit einem `Widening`
++     entry .multiplicableWidening   `F32 * right` für jedes `right` mit einem `Widening`
++     entry .divisibleWidening   `F32 / right` für jedes `right` mit einem `Widening`
++     entry .orderable   IEEE-Vergleich zweier `F32`s für `<`, `<=`, `>`, `>=`, `min` und `max`
++     entry .apply   `F32(float)`, `F32(bits: B32)` oder `F32(sign, exponent: B16, mantissa: B32)`
++     entry .FloatConversion   das `Widening[Float]`: ein `Float` ist bereits ein `F32`
++     entry .floatConversion   das given, mit dem ein `Float` stehen kann, wo ein `F32` erwartet wird, und Operand eines solchen sein kann
++     entry .ShortConversion   das `Widening[Short]`
++     entry .shortConversion   das given, das einen `Short` exakt in `F32` konvertiert
++     entry .ByteConversion   das `Widening[Byte]`
++     entry .byteConversion   das given, das einen `Byte` in `F32` konvertiert
++     entry .U16Conversion   das `Widening[U16]`, über den vorzeichenlosen Wert
++     entry .u16Conversion   das given, das einen `U16` in `F32` konvertiert
++     entry .U8Conversion   das `Widening[U8]`, über den vorzeichenlosen Wert
++     entry .u8Conversion   das given, das einen `U8` in `F32` konvertiert
++     entry .S16Conversion   das `Widening[S16]`
++     entry .s16Conversion   das given, das einen `S16` in `F32` konvertiert
++     entry .S8Conversion   das `Widening[S8]`
++     entry .s8Conversion   das given, das einen `S8` in `F32` konvertiert
++   entry .F16   eine 16-Bit-IEEE-Gleitkommazahl, als ihre Bits gehalten; siehe `hypotenuse.F16`
++     detail
++         Das Begleitobjekt des opaken Typs `F16`, mit ihm in das Paket `hypotenuse` exportiert.
++     entry .Min   -65504, der negativste endliche Wert
++     entry .Max   65504, der größte endliche Wert
++     entry .widen   der Float, der ein `F16` ist, exakt
++     entry .narrow   der `F16`, der einem Float oder Double am nächsten liegt, von zwei gleich nahen der gerade
++     entry .after   der nächste `F16` über einem
++     entry .before   der nächste `F16` unter einem
++     entry .unit   der Abstand von einem `F16` zum nächsten mit größerem Betrag
++     entry .Addition   die Instanz für `F16 + F16`, ein Singleton-Objekt
++     entry .Subtraction   die Instanz für `F16 - F16`, ein Singleton-Objekt
++     entry .Multiplication   die Instanz für `F16 * F16`, ein Singleton-Objekt
++     entry .Division   die Instanz für `F16 / F16`, ein Singleton-Objekt
++     entry .Negation   die Instanz für das Präfix `-` auf `F16`, die das Vorzeichenbit umkehrt
++     entry .addable   `F16 + F16`, das Objekt `Addition` über seinen Singleton-Typ
++     entry .subtractable   `F16 - F16`, das Objekt `Subtraction` über seinen Singleton-Typ
++     entry .multiplicable   `F16 * F16`, das Objekt `Multiplication` über seinen Singleton-Typ
++     entry .divisible   `F16 / F16`, das Objekt `Division` über seinen Singleton-Typ
++     entry .negatable   das Präfix `-` auf einem `F16`, das Objekt `Negation` über seinen Singleton-Typ
++     entry .Widening   eine Konvertierung nach `F16`, die auch die Arithmetik eines `F16` mit diesem Operanden mitbringt
++       entry #Addition   `F16 + right`, wobei zuerst der rechte Operand konvertiert wird
++       entry #Subtraction   `F16 - right`
++       entry #Multiplication   `F16 * right`
++       entry #Division   `F16 / right`
++     entry .addableWidening   `F16 + right` für jedes `right` mit einem `Widening`
++     entry .subtractableWidening   `F16 - right` für jedes `right` mit einem `Widening`
++     entry .multiplicableWidening   `F16 * right` für jedes `right` mit einem `Widening`
++     entry .divisibleWidening   `F16 / right` für jedes `right` mit einem `Widening`
++     entry .orderable   IEEE-Vergleich zweier `F16`s für `<`, `<=`, `>`, `>=`, `min` und `max`
++     entry .apply   `F16(float)`, `F16(double)`, `F16(bits: B16)` oder `F16(sign, exponent: B8, mantissa: B16)`
++     entry .ByteConversion   das `Widening[Byte]`
++     entry .byteConversion   das given, das einen `Byte` exakt in `F16` konvertiert
++     entry .U8Conversion   das `Widening[U8]`, über den vorzeichenlosen Wert
++     entry .u8Conversion   das given, das einen `U8` in `F16` konvertiert
++     entry .S8Conversion   das `Widening[S8]`
++     entry .s8Conversion   das given, das einen `S8` in `F16` konvertiert
++   entry .B64   ein 64-Bit-Muster: Shifts, Rotationen, Masken und Bitadressierung, aber keine Arithmetik; siehe `hypotenuse.B64`

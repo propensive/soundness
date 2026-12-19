@@ -1,0 +1,42 @@
+jiku 2 language
+
+@ 0 11 0 0ccc4d377433536b090604a7d254b88b
++     detail
++         Erreur `↯/s.113.1` : _the OCI image archive could not be read because `reason`_. Levée par
++         les méthodes d'`Image.Handle` et par les ouvrables, avec une `.Reason` indiquant ce qui
++         n'a pas fonctionné. Les raisons : `MissingLayout` (pas de marqueur `oci-layout`),
++         `UnsupportedLayout (version)` (une version de structure ne commençant pas par `1.`),
++         `MissingIndex` (pas d'`index.json`), `MissingBlob(digest)`,
++         `DigestMismatch(expected, actual)` (un blob dont les octets, hachés, ne donnent pas le
++         condensé par lequel il est adressé), `InvalidBlob(blob, detail)` (un document qui ne
++         s'analyse pas, ou un blob dont la taille ne correspond pas à son descripteur),
++         `UnsupportedDigest(algorithm)` (un condensé sans préfixe `sha256:`), `NoManifest` (un
++         index ne listant aucun manifeste), `WriteUnsupported` (une archive ouverte avec `Write`) et
++         `MalformedDigest(text)` (un texte décodé comme un `Oci.Digest` qui n'en est pas un).
+
+@ 0 13 0 1ec255a64f618e261e0518893498da95
++           column  Cas
++           column  Code
++           column  Message
++           column  Remarque
++           row  `MissingLayout`  1  _the archive does not contain an oci-layout marker_
++           row  `UnsupportedLayout(version)`  2  _the image layout version `version` is not supported_
++           row  `MissingIndex`  3  _the archive does not contain an index.json document_
++           row  `MissingBlob(digest)`  4  _the blob `digest` is not present in the archive_
++           row  `DigestMismatch(expected, actual)`  5  _the blob addressed as `expected` has the digest `actual`_
++           row  `InvalidBlob(blob, detail)`  6  _the blob `blob` could not be interpreted: `detail`_
++           row  `UnsupportedDigest(algorithm)`  7  _the digest algorithm `algorithm` is not supported_
++           row  `NoManifest`  8  _the image index lists no manifests_
++           row  `WriteUnsupported`  9  _OCI image archives cannot be opened for writing_
+
+@ 0 1 0 0bef3f5a8c93dd4105fda3e85f3116ef
++           row  `MalformedDigest(text)`  10  _`text` is not a digest, which is an algorithm and an encoded value, as sha256:<hex>_
+
+@ 0 6 0 11460b6410e6882f068d3df3aa082c1b
++           Les interfaces ne sont généralement pas saisies à la main, mais lues depuis le monde WIT
++           avec lequel le composant a été lié : `Wit.Dialect.worlds(wit)(name)` de xenophile donne
++           un monde dont les `exports` et les `imports` passent directement, et c'est ainsi que la
++           bordure OCI d'anthology et l'empaqueteur Wasm de bout en bout du dépôt lui-même
++           (`tests/wasm/packager`) construisent les artefacts qu'ils exécutent sous wasmtime et
++           `wasmtime serve`. Les octets ne sont jamais analysés : une charge utile arbitraire est
++           empaquetée exactement comme un vrai composant.

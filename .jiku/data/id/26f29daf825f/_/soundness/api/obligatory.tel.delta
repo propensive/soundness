@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 8 0 02ef0bc855e58cb70920dc9d099b467d
++     - `obligatory.core` — typeclass framing `Framable`, ekstensi `frames`, framer
++       `CarriageReturn`, `Linefeed`, `CrLf`, `ContentLength`, dan `LengthPrefix`,
++       `Framing.Error`, anotasi `@rpc` dan `@bare`, serta `Rpc.Error`. Ia dikompilasi untuk JVM,
++       Scala.js, dan Scala Native.
++     - `obligatory.json` — `JsonRpc`, `remote`, dan `Sse`. Hanya JVM, karena ia mencapai HTTP
++       melalui `telekinesis` dan `jacinta.http`.
++     - `obligatory.grpc` — `Grpc` dan `Grpc.Sessional`, di atas klien HTTP/2 milik `telekinesis`
++       dan Protocol Buffers milik `locomotion`. Hanya JVM.
+
+% 0 1 0 13467cdd4a9c9ec918280179aea964cb
+
+@ 0 16 0 1cde21e94b74f20c158b7bb500bc29b7
++         Kanal tersebut adalah kapabilitas baru (fresh) milik blok: mengembalikannya, atau apa
++         pun yang menangkapnya, dari blok ditolak oleh pemeriksa capture.
++     entry .sessional   given yang menjadikan `Grpc.Endpoint` subjek sesi kanal bercakupan
++         `Grpc.Sessional[endpoint]`, dalam cakupan implisit, untuk tipe endpoint apa pun yang
++         `Connectable` dan `Showable`. Given ini memerlukan `Monitor`, `Probate`,
++         `Tactic[Async.Error]`, `Tactic[Socket.Error]`, dan `Socket.Event is Loggable` dalam
++         cakupan, dan menangkap semuanya, karena daemon pembaca dan penulis koneksi berjalan di
++         bawahnya.
++     entry #endpoint   endpoint HTTP/2 yang dituju koneksi
++     entry #defaults   metadata yang dikirim bersama setiap panggilan pada kanal
++   entry .remote   `Grpc.remote[Interface](channel, service)`: stub klien bertipe di atas sebuah kanal
++       Makro yang membangun objek yang mengimplementasikan `Interface` dari metode-metode
++       `@rpc`-nya, yang masing-masing harus menerima tepat satu pesan permintaan. Metode yang
++       mengembalikan nilai melakukan panggilan `Channel#unary`; metode yang mengembalikan
++       `Chain[Response]` melakukan panggilan `Channel#serverStreaming`. `:path` masing-masing
++       adalah `/service/method`, dari nama layanan proto yang memenuhi syarat penuh yang
++       diberikan dan nama metode itu sendiri, sehingga `Grpc.remote[Echo](channel, t"echo.Echo")`
++       mengirim `call` ke `/echo.Echo/call`.
+
+@ 0 10 0 10f801213ed66f4d10941525bc4f2100
++   entry .Sessional   instans `Sessional` yang meminjamkan `Grpc.Channel` bercakupan untuk `Grpc.Endpoint`
++     detail
++         `Grpc.Sessional[endpoint]` adalah kelas di balik `Grpc.Endpoint.sessional`: `Self`-nya
++         adalah `Grpc.Endpoint[endpoint]` dan `Result`-nya adalah `Grpc.Channel^` baru (fresh).
++         `session(target)` membuka koneksi HTTP/2 endpoint melalui `Http2.EndpointSessional`,
++         menyelesaikan handshake, meminjamkan kanal di atasnya kepada blok, dan memutus koneksi
++         beserta daemon pembaca dan penulisnya ketika blok berakhir — tidak seperti
++         `Grpc.Channel.apply`, yang koneksinya ditahan tetap terbuka oleh daemon yang diparkir
++         hingga cakupan `supervise` yang melingkupinya berakhir. Ini adalah kelas bernama, bukan
++         given anonim, karena instans anonim akan mem-freshen tipe-tipe kapabilitas dalam
++         `Result` yang disimpulkannya.
+
+@ 0 12 0 17b475e48352266502ebbb5e018b080b
++         Kelas ini dikonstruksi dengan `Monitor`, `Probate`, `Tactic[Async.Error]`,
++         `Tactic[Socket.Error]`, dan `Socket.Event is Loggable`, yang semuanya diambil
++         `Grpc.Endpoint.sessional` dari cakupan; pengguna menulis
++         `Grpc.Endpoint(endpoint).session: channel ?=> …` dan tidak pernah menamai kelas ini.
++     refer obligatory.Grpc
++     entry #Self   tipe subjek, `Grpc.Endpoint[endpoint]`
++     entry #Result   nilai yang dipinjamkan, `Grpc.Channel^` baru (fresh) yang tidak boleh lolos dari blok
++     entry #session   membuka koneksi, meminjamkan kanal kepada blok, dan menutupnya sesudahnya
++         `session(target)(lambda)`: blok menerima `Grpc.Channel^` sebagai nilai kontekstual,
++         sehingga panggilan di dalamnya berbentuk `channel.unary[…](…)` dengan `channel` sebagai
++         parameter konteks yang dinamai blok. Koneksi yang tidak dapat dibuat memunculkan
++         `Socket.Error` atau `Async.Error` melalui taktik yang ditangkap oleh instans.

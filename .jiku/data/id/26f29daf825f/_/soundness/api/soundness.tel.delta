@@ -1,0 +1,44 @@
+jiku 2 language
+
+@ 0 5 0 05da7140a1c4c9a01d6e945a81788fb7
++ entry .Chain   urutan malas opaque `proscenium.Chain`, dengan objek pendampingnya sebagai nilai stabil
++     `type Chain[+element] = proscenium.Chain[element]` dan `val Chain = proscenium.Chain`:
++     urutan malas milik Proscenium sendiri, diteruskan sebagai alias dan `val` stabil karena
++     alasan yang sama dengan `List`. `keep` dan `skip` malas miliknya tinggal di objek
++     pendampingnya, dan `keep` serta `skip` milik payung sendiri dibentuk sedemikian rupa
++     sehingga receiver `Chain` tetap mencapainya.
+
+@ 0 6 0 18d85e4c9a2701d01bbadc158cc24813
++ entry .dispose   `handle.dispose()`: melepaskan handle sumber daya WIT, dalam kode yang dikompilasi ke Wasm
++     Ekstensi inline pada `xenophile.Wasm.Handle`, hanya di komponen `wasm` milik xenophile. Ia
++     diekspansi menjadi `Wasm.Invoke.dispose`, yang mengeluarkan impor Component Model
++     `[resource-drop]` milik sumber daya itu; seperti `invoke`, ia berupa `inline` biasa agar
++     impornya terwujud di lokasi pemanggilan hilir yang ditautkan ke Wasm. Sebuah program
++     sebaiknya melepaskan setiap handle yang diperolehnya ketika selesai memakainya, biasanya
++     dalam sebuah `finally`.
+
+@ 0 4 0 0a3ae6cc5638d11c08f5173574663657
++ entry .supervisors   supervisor global milik parasite, sebagai given yang diimpor berdasarkan nama
++     Sebuah objek yang meneruskan `parasite.supervisors.globalSupervisor`, yaitu
++     `Supervisor.Platform` sebagai given `Supervisor`, untuk kode yang membutuhkan supervisor
++     secara langsung alih-alih sebuah `Threading`.
+
+@ 0 7 0 0d5030394dd93d971bc69174dfedaa2a
++   entry .throwUnsafely   melempar setiap galat sebagai eksepsi biasa, tanpa membutuhkan kapabilitas
++       `Tactic.Throw[Hazard]^{}` murni yang mendelegasikan ke
++       `contingency.strategies.throwUnsafely`, sehingga melalui kontravariansi ia memenuhi setiap
++       `Tactic[error]` sekaligus. Ia adalah given yang mendelegasikan alih-alih penerus ekspor:
++       penerus adalah sebuah metode, dan nama payung dari given berupa nilai akan masuk ke set
++       capture setiap instans `^{tactic}` yang di-summon melaluinya, sedangkan metode bukan
++       referensi capture yang sah. Cocok untuk skrip dan lapisan terluar sebuah program; sebuah
++       pustaka sebaiknya menyatakan apa yang dimunculkannya.
+
+@ 0 7 0 0e529c752dbfa2b302115fbaf9ec4254
++       Paket pilihan `httpServers` milik payung: server mana yang menjawab
++       `tcp"8080".serve[Http]` dipilih dengan mengimpor salah satunya berdasarkan nama. Keempatnya
++       dideklarasikan di sini sebagai penerus tulisan tangan ke `scintillate.httpServers`, karena
++       penerus ekspor yang disintesis kehilangan tipe penghalusan beranotasi capture milik
++       given-given itu. Masing-masing bertipe `scintillate.httpServers.HttpdFor[port]` untuk port
++       80, 443, 8080, atau 8000, meng-capture `Tactic[Httpd.Error]` dan `Monitor` yang diberikan
++       kepadanya, dan membutuhkan sebuah `Probate`, sebuah `Httpd.Event is Loggable`, dan sebuah
++       `Httpd.ErrorPage` dalam cakupan.

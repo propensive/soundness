@@ -1,0 +1,59 @@
+jiku 2 language
+
+@ 0 24 0 1337f0311bd119cb18ac913c5e2ad86b
++   entry #randomize   从 `Random` 中抽取一个值
++   entry #apply   从上下文 `Random` 中抽取一个值：`summon[Int is Randomizable]()`
++   entry #map   另一类型的实例，变换每个抽取出的值
++       `randomizable.map(lambda)` 通过本实例抽取并应用该 lambda；结果会捕获两者。
++   entry .long   抽取一个均匀随机的 `Long`
++   entry .byte   抽取一个 `Byte`，即随机 `Long` 的低八位
++   entry .short   抽取一个 `Short`，即随机 `Long` 的低十六位
++   entry .int   抽取一个 `Int`，即随机 `Long` 的低三十二位
++   entry .char   抽取一个 `Char`，即随机 `Long` 的低十六位
++       任何 UTF-16 码元，包括不成对的代理项和控制字符。
++   entry .seed   根据一个随机 `Long` 抽取一个六十四位的 `Seed`
++   entry .boolean   抽取一个 `Boolean`：随机 `Long` 为负时为 `true`
++   entry .list   抽取一个 `List`，其大小来自作用域中的 `Random.Size`
++   entry .set   抽取一个最多含作用域中 `Random.Size` 个元素的 `Set`，重复项会合并
++   entry .frozenArray   抽取一个冻结的 `Array[element]^{}`，大小由作用域中的 `Random.Size` 决定
++       除 `Random.Size` 外，还需要元素类型的 `ClassTag`。
++   entry .double   通过作用域中的 `Distribution` 抽取一个 `Double`
++       没有默认分布：在代码说明它指的是哪种 `Double` 之前，无法抽取 `Double`，这可以防止把均匀抽取当作正态抽取。
++       可以从 `randomDistributions` 导入一个，或把 `Gaussian`、`Gaussian.Polar`、`Distribution.Uniform` 或 `Gamma` 声明为 given。
++   entry .conjunction   积类型的派生实例：从同一个 `Random` 依次抽取每个字段
++   entry .disjunction   和类型的派生实例：均匀选取一个变体，然后从同一个 `Random` 抽取它
+
+@ 0 4 0 160e2b9d68dcc6f800c9d374aa8b050e
++       单方法特质：`#transform` 从 `Random` 中抽取一个 `Double`。
++       随机 `Double` 需要作用域中有一个（`Randomizable.double`）。
++       `Gaussian`、`Gaussian.Polar`、`Distribution.Uniform` 和 `Gamma` 是内置的形状，`randomDistributions` 中有四个现成的 given。
+
+% 0 1 0 1c8f2c5fc15a45a900a6bb992789f3f0
+
+@ 0 1 0 12fd35e9ab484ad20550174378aa9b84
++   entry .Uniform   起点与终点之间的平坦分布
+
+% 1 1 0 18127e80b72388240c7445562d2fbf95
+
+@ 0 5 0 06e4db6a8c11606e14bf9b47232682f7
++         由 `start` 和 `end` 组成的 case class：范围内的每个值出现的可能性相同。
++         `randomDistributions.uniformUnitIntervalDistribution` 的范围是 0 到 1，`uniformSymmetricUnitIntervalDistribution` 的范围是 −1 到 1。
++     entry #start   范围的下端
++     entry #end   范围的上端
+
+@ 0 3 0 16d625f5c7be4bff021e76a59d2f5afd
++       由 `mean`（默认 0）和 `std`（默认 1）组成的 case class，每个样本从单位区间抽取两个均匀值。
++       `Gaussian.Polar` 是用极坐标法得到的同一分布。
+
+@ 0 7 0 161058db5929c22605592953cca296ae
++   entry .Polar   由均值和标准差确定的正态分布，采用极坐标法
++     detail
++         由 `mean`（默认 0）和 `std`（默认 1）组成的 case class。
++         Marsaglia 极坐标法从对称单位区间中成对抽取值，拒绝落在单位圆之外的值，从而避免了 `Gaussian` 的 Box–Muller 变换中的三角函数运算。
++     entry #mean   分布的均值
++     entry #std   分布的标准差
+
+@ 0 3 0 0986fbb0e39f7d8100bdf1450291bc7d
++       随机 `Double` 需要作用域中有 `Distribution`。
++       这些覆盖了常见情况；也可以改为把任何 `Gaussian`、`Gaussian.Polar`、`Distribution.Uniform` 或 `Gamma` 声明为 given。
++       `import soundness.*` 不会导入 given，因此每个都需按名称导入。

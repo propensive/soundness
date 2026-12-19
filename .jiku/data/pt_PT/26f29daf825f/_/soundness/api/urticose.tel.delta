@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 1 0 0354b50c92f6ef151767f3f2476ad4d4
++         `as[Ipv4]`, `as[Ipv6]`, `as[Ipv4.Subnet]` e `as[Ipv6.Subnet]`, pelos descodificadores de
+
+@ 0 17 0 04388fbb6bd76281179e8e1f05d23574
++         Criada com `address.subnet(size)` num `Ipv6`, escrita `subnet"2001:db8::/32"` ou
++         descodificada a partir de texto com `as[Ipv6.Subnet]`. Os bits de host abaixo do prefixo são
++         mascarados na construção.
++
++         ```scala
++         import soundness.*
++         import strategies.throwUnsafely
++
++         subnet"2001:db8::/32" == ip"2001:db8::".subnet(32)
++         t"2001:db8::/130".as[Ipv6.Subnet]   // raises IpAddress.Error (Ipv6SubnetPrefixOutOfRange(130))
++         ```
++
++         A case class e o seu companheiro são declarados aqui, e exportados para o pacote `urticose`
++         com `Ipv6`.
++     refer urticose.Ipv6
++     refer urticose.subnet
++     entry .showable   renderiza uma sub-rede como `address/prefix`, com o endereço na sua forma mais curta

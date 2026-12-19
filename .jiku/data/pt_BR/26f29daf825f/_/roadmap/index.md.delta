@@ -1,0 +1,48 @@
+jiku 2 language
+
+@ 0 26 0 172c9d5f08d92ddf1e7d1561250f7724
++ ## O que é acompanhado
++
++ O trabalho que resta é uma lista de itens. Cada um tem um identificador permanente, que nunca é
++ reutilizado, e um horizonte. *Próximo* é o trabalho em andamento. *Médio* é o que o trabalho
++ próximo torna possível. *Longo* se aproxima do estado final do tema. Um horizonte é uma ordem, e
++ não uma data.
++
++ Cada item tem um critério que pode ser executado ou observado, um ponto de partida medido e uma
++ situação. Eles são registrados em
++ [`status.tel`](https://github.com/propensive/soundness/blob/main/doc/roadmap/status.tel), junto com
++ os itens já concluídos. As tabelas abaixo listam apenas o que está em aberto.
++
++ Fundações totais:
++
++ ```tabular
++ column  Item
++ column  Objetivo
++ column  Horizonte
++ row  `core-7`  uma sequência indexada própria da plataforma, com uma forma mutável que é congelada sem cópia  próximo
++ row  `core-1`  coleções classificadas próprias da plataforma  próximo
++ row  `core-8`  filas, conjuntos de bits e tabelas indexadas por identidade ou mantidas de forma fraca  de próximo a médio
++ row  `core-9`  uma única célula compartilha qualquer coleção mutável entre threads, e nenhuma coleção concorrente das bibliotecas padrão é usada  de próximo a médio
++ row  `core-10`  nenhuma coleção é mais lenta que a padrão que substitui  de próximo a médio
++ row  `core-3`  nenhuma biblioteca usa uma coleção de Scala ou de Java, exceto numa fronteira  de próximo a médio
++ row  `core-4`  um índice numa coleção não pode estar fora dos limites  médio
++ row  `core-5`  nada moldado por Java aparece num trace, num valor ou num nome de tipo  de médio a longo
++ row  `core-6`  uma auditoria prova que nenhuma operação exportada é parcial  longo
+
+@ 0 16 0 033d26f780f83b3d0a1775bf515d6198
++ ```tabular
++ column  Condição
++ column  Itens
++ row  Nenhuma biblioteca usa uma coleção das bibliotecas padrão de Scala ou de Java, exceto numa fronteira, e nenhuma das coleções próprias da plataforma é mais lenta que a que substitui  `core-3`, `core-10`
++ row  Não resta nenhuma válvula de escape da verificação de capturas ou de separação em nenhuma biblioteca  `safety-4`
++ row  A tabela de plataformas é imposta pelo build, cada exclusão nela tem um motivo, e uma aplicação Android é construída e assinada a cada release  `plat-2`, `plat-3`
++ row  O inventário de nomes a reconsiderar está vazio  `api-5`
++ row  Todo erro tem um código e uma página  `doc-1`
++ row  A documentação de API é publicada para toda biblioteca  `doc-5`
++ row  O Fury constrói o Soundness, e o resultado é idêntico ao build de hoje  `tool-4`
++ row  O servidor de linguagem passa numa sessão de edição roteirizada  `tool-3`
++ row  Toda mudança incompatível em dez releases consecutivas veio com instruções de migração que um agente consegue aplicar  `dist-2`
++ row  Toda release é publicada como arquivos Lira atestados  `dist-7`
++ row  TOML é suportado  `brd-2`
++ row  Um agente, lendo apenas a documentação, leva um novo projeto do zero até uma aplicação web testada e implantada para a JVM e para o navegador, usando apenas as ferramentas do ecossistema  `doc-8`
++ ```

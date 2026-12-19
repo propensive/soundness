@@ -1,0 +1,179 @@
+jiku 2 language
+
+@ 0 7 0 0902e9269b7127df151226266509f193
++ detail
++     _Caduceus_ compose un e-mail à partir de parties typées — un corps en texte, en HTML ou les
++     deux, du contenu en ligne et des pièces jointes — et l'envoie par un `Email.Courier`, le service
++     de distribution, qui est une valeur contextuelle. La structure MIME découle du contenu
++     (`multipart/alternative` pour du texte accompagné de HTML, `multipart/related` avec du
++     contenu en ligne, `multipart/mixed` avec des pièces jointes), et les adresses sont des
++     `EmailAddress` d'urticose, vérifiées à la compilation du code lorsqu'elles sont écrites sous
++     forme de littéraux `email"…"`.
+
+@ 0 3 0 186bfbe6be58ac6e0f7852b7a656b2fd
++     Tout ce qui est `Sendable` — un `Text`, un document doté d'un type de média, comme une page
++     HTML, ou un `Email` composé — s'envoie avec `send`, qui prend l'objet et les destinataires
++     et nécessite un `Email.Courier` et un `Email.Sender` dans la portée :
+
+% 8 1 0 030073d4295c9f2806b1cd35e84011b0
+
+% 0 1 0 0a542794ff250848142365e4974178f7
+
+@ 0 4 0 0491553493881d961fecd3367ab9df8c
++     La bibliothèque compte un seul ensemble de sources, `caduceus.core` : `Email`, `Email.Envelope`,
++     `Email.Sender`, `Email.Courier`, les classes de types `Sendable` et `Attachable` et l'extension `send`, tous
++     exportés vers l'ombrelle `soundness`. Elle ne fournit aucun transporteur : un programme en
++     fournit un, sous forme de given, pour le service de distribution qu'il utilise.
+
+% 0 1 0 182be68f26ddaae91c6ae484b105b606
+
+@ 0 1 0 100b8078ae124c8a000d7330f3bd277a
++ entry .send
++   info
++       envoie toute valeur `Sendable` comme e-mail, avec un objet et des destinataires, par le
++       `Email.Courier` dans la portée
+
+@ 0 4 0 137144b58b3cd68013d75b018cee4dcd
++   detail
++       `value.send(subject, to, cc, bcc, replyTo)` transforme la valeur en `Email` grâce à son
++       `Sendable`, construit une `Email.Envelope` à partir du `Email.Sender` dans la portée et des arguments,
++       et confie les deux au `Email.Courier` dans la portée. Chacun de `to`, `cc`, `bcc` et `replyTo`
++       prend soit une `EmailAddress`, soit une `List` d'adresses ; tous sauf `to` valent par défaut
++       aucune.
+
+@ 8 7 0 08815abf20859439055651348ce32792
++       class Herald() extends Email.Courier:
++         type Result = Text
++
++         def send(message: Document[Email]): Text =
++           t"delivered: ${message.metadata.subject}"
++
++       given () => Herald = Herald()
+
+@ 0 1 0 1337494b6fe7f2a91187dfdacb518c6a
++       given Email.Sender = Email.Sender(email"reports@example.com")
+
+@ 0 2 0 159d9c5d1f7525f119edddd9a8ee0534
++         Le type du résultat est le `Result` du transporteur, et c'est à lui de signaler les échecs :
++         celui qui ne parvient pas à distribuer peut lever une `Email.Courier.Error`.
+
+@ 0 6 0 01aa0b239a767365172621b20353d20a
++   detail
++       Un `Email` est une map d'en-têtes supplémentaires et un `Email.Message`, qui imbrique un
++       `Email.Content` (un `Email.Body` et d'éventuels `Email.Inline`) dans une liste de pièces
++       jointes, chacune étant un `Asset`. Chaque couche indique son propre type de contenu MIME,
++       dérivé de ce qu'elle contient. Un e-mail est `Documentary` avec une `Email.Envelope` comme
++       métadonnées, si bien qu'un transporteur reçoit un `Document[Email]`.
+
+% 0 1 0 04e5f5a4860a091c10df6e4641b7055b
+
+@ 0 1 0 1749ece8e35c07c41eb9352ec13e12be
++   entry #Metadata
++     info
++         les métadonnées d'un document e-mail : une `Email.Envelope`
+
+@ 0 1 0 1363c756358eb6401649ab0fe85678a0
++   entry .Courier
++     info
++         un service de distribution d'e-mails, choisi comme valeur contextuelle
+
+% 1 1 0 0592da70460a6ea40ef304542349d156
+
+@ 0 3 0 0119c23e2cf4c53c01c3d62cf5211f85
++         Un `Email.Courier` envoie un `Document[Email]` — l'e-mail et son `Email.Envelope` — et renvoie un `Result`
++         de son choix. Aucun n'est fourni ; un service de distribution se branche en implémentant
++         l'unique méthode :
+
+% 2 1 0 087f6403c2e1d879194e071a77d643c5
+
+% 3 1 0 177ae985143eaced09c361d80643505f
+
+% 0 1 0 1ab775028c7114f305edbd4cd41304dd
+
+% 0 1 0 0618dc16b05a84421b6d0431ac16a111
+
+% 0 1 0 11551d8e5bc712291ae73c1dbc04effa
+
+% 0 1 0 1bb760f431a02a36121a455e89612c32
+
+% 1 1 0 0c23a731d44f230e1c3d5a7613e2d697
+
+@ 0 3 0 18e4b375e996835814ab54e5bd400e14
++         Un transporteur est une capacité : il est construit à partir d'autres capacités (un client
++         HTTP, une `Tactic`) et les conserve.
++     entry .Error
++       info
++           levée lorsqu'un transporteur ne peut pas distribuer un e-mail
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 7 0 1e3dcfe4f111f4e20a0f23eb62780f80
++           Erreur `↯/s.107.1` : _unable to send email from `from` to `to` with subject `subject`_.
++           C'est au transporteur de la lever, pour un échec de connexion à son service ou une réponse
++           qu'il ne sait pas lire. Elle nomme un seul destinataire, par exemple le premier des `to` de
++           l'enveloppe.
++       entry #from
++         info
++             l'adresse de l'expéditeur
++       entry #to
++         info
++             l'adresse du premier destinataire principal
++       entry #subject
++         info
++             l'objet de l'e-mail
++     entry #send
++       info
++           distribue un e-mail avec son enveloppe, en renvoyant le `Result` du transporteur
+
+@ 0 1 0 19f34625fb332d4f144f2205951b5731
++   entry .Envelope
++     info
++         de qui provient un e-mail et à qui il s'adresse, et son objet : ce dont a besoin un
++         transporteur à côté du message
+
+% 1 1 0 0160ac0271d5034803f9aa0bcbc9843a
+
+@ 0 12 0 13d9bfceb6d0e657075af26c538b6401
++         Les métadonnées d'un `Document[Email]` : l'expéditeur, les destinataires `to`, `cc`, `bcc`
++         et `replyTo`, et l'objet. `send` les construit à partir de ses arguments et du `Email.Sender`
++         dans la portée ; un `Email.Courier` les lit dans les `metadata` du document.
++     entry .many
++       info
++           une valeur ou une liste de valeurs, sous forme de liste
++       detail
++           `Email.Envelope.many(address)` vaut `List(address)`, et `Email.Envelope.many(addresses)` est la liste
++           elle-même. C'est ainsi que `send` accepte l'une ou l'autre forme pour chaque champ de
++           destinataires.
++     entry #from
++       info
++           l'adresse de l'expéditeur
++     entry #to
++       info
++           les destinataires principaux
++     entry #cc
++       info
++           les destinataires d'une copie
++     entry #bcc
++       info
++           les destinataires d'une copie cachée, non montrés aux autres
++     entry #replyTo
++       info
++           les adresses auxquelles une réponse doit être envoyée, si ce n'est pas l'expéditeur
++     entry #subject
++       info
++           la ligne d'objet
+
+@ 0 1 0 1d74a4581100490a001487f7a66b8c2e
++   entry .Sender
++     info
++         l'adresse depuis laquelle les e-mails sont envoyés, comme valeur contextuelle
+
+% 1 1 0 0d70f3da7a9a07ae12febe3ad8292da4
+
+@ 0 4 0 0ebf9f23126ea0490c66bced6fbcc037
++         `given Email.Sender = Email.Sender(email"noreply@example.com")` : `send` prend l'adresse `from` de
++         l'enveloppe dans le `Email.Sender` dans la portée, si bien qu'elle se choisit une fois pour un
++         programme ou une portée plutôt que d'être répétée à chaque envoi.
++     entry #email
++       info
++           l'adresse de l'expéditeur

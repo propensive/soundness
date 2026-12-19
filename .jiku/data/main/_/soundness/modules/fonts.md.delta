@@ -1,10 +1,7 @@
 jiku 2 release
 
-@ 0 1 0 07d2ba9e5b268bf8072b62ba4889754c
-+ val display = inter.face.varying(Face.Variation.Axis.OpticalSize, 24.0)
+% 0 1 0 1fdde057707a701f1a69c696223938bc
 
-@ 0 1 0 0736a1f075323b82198c4a952192e3b9
-+ row  weight  1–1000, the scale CSS and OpenType share, `Face.Weight.Thin` to `Face.Weight.Black`  `thin` … `black`, `weighing(weight)`
+% 0 1 0 074c2a7c0d86e2c31b33b5323bc114e6
 
-@ 0 1 0 05b68f33160031311d8990ebe72f7a75
-+ so a static and a variable font are asked for alike. A `Face.Variation` is for optical size and a
+% 0 1 0 1d7722e4ef261b5314dfdebf824eda73

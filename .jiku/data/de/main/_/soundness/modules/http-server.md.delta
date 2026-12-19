@@ -33,7 +33,7 @@ jiku 2 language
 + und mit TLS oder ohne. Die Wahl trifft ein `Frontend`-Given, das im Geltungsbereich ist, wenn
 + `handle` aufgerufen wird:
 
-@ 0 5 0 184234c1891c7ea216e38bb10502bd5a
+@ 2 5 0 1f9d5afdecc9f2bd10bed437091ef86a
 + HTTP/2 gewinnt mehr. Auf dem reaktiven Frontend werden die Streams einer Verbindung inline
 + bedient, einer nach dem anderen, während die Frames gelesen werden, die sie tragen, und die
 + Responses auf alles, was ein Lesevorgang gebracht hat, werden zusammen geschrieben: über TLS in so
@@ -52,6 +52,6 @@ jiku 2 language
 + auf einem eigenen virtuellen Thread behandelt, der den Body liest, während er eintrifft; die
 + übrigen Streams seiner Verbindung bleiben auf der Schleife.
 
-@ 0 2 0 04a553bde7f87789052378f5fa269817
+@ 2 2 0 1645c5569c809d6518e0152c21dc8916
 + `handleSession` wird immer vom Standard-Frontend bedient, da der Zustand einer Sitzung zum Thread
 + ihrer Verbindung gehört.

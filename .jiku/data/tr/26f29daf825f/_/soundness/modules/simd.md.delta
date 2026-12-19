@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 3 0 1de0abbd3492ba100c5362bbc7ca9d47
++ Bir arka uç, döngüsünün yazıldığı yerde bilinmelidir, çünkü üretilen kodu o
++ belirler. Bir `Simd.Backend`'i `using` parametresi olarak alan bir metot, bu seçimi
++ gövdesindeki bir döngüye aktaramaz.
+
+@ 0 9 0 1d5c6a3195192ba514d6234e1e1778c9
++ `adaptiveSimd`'in çoğunlukla sıradan döngü olarak çalıştırdığı iki döngü vardır. Biri, süzülmüş bir şeridin
++ süpürülmesidir. Bir yazmacın tutulan öğelerini bir araya getirmek, bazı işlemcilerde tek bir
++ komut, bazılarında ise bunun yavaş bir taklididir ve sıradan döngü bu taklitten
++ daha hızlıdır.
++ Bir yazmacın 128 bit genişliğinde olduğu yerde, tutulan öğeler bunun yerine, tutulanların
++ örüntüsüne göre bulunan bir karıştırmayla taşınabilir ve `adaptiveSimd`, 8 ya da 16 bitlik
++ öğelerin süpürülmesinde bunu yapar; orada sıradan döngüden daha hızlıdır.
++ Diğeri birikimli toplam tutan bir döngüdür: her toplam bir öncekine
++ bağlıdır, bu yüzden bunlarla dolu bir yazmacı oluşturmak birkaç komut gerektirir ve
++ öğeleri tek tek almak daha hızlıdır. `jdkIncubatorVector` ise ikisi için de yine de
++ Vector API'yi kullanır.

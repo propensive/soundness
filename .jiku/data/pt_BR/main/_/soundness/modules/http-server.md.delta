@@ -32,7 +32,7 @@ jiku 2 language
 + As conexões são servidas por um de dois front-ends, qualquer que seja o seu protocolo, e com TLS
 + ou sem. A escolha é feita por um given `Frontend`, no escopo quando `handle` é chamado:
 
-@ 0 5 0 184234c1891c7ea216e38bb10502bd5a
+@ 2 5 0 1f9d5afdecc9f2bd10bed437091ef86a
 + O HTTP/2 ganha mais. No front-end reativo, os streams de uma conexão são servidos inline, um
 + após o outro, à medida que os quadros que os transportam são lidos, e as respostas a tudo o que
 + uma leitura trouxe são escritas juntas: sobre TLS, no menor número de registros que as comporte.
@@ -50,6 +50,6 @@ jiku 2 language
 + virtual própria, que lê o corpo à medida que ele chega; os outros streams de sua conexão
 + permanecem no laço.
 
-@ 0 2 0 04a553bde7f87789052378f5fa269817
+@ 2 2 0 1645c5569c809d6518e0152c21dc8916
 + `handleSession` é sempre servido pelo front-end padrão, já que o estado de uma sessão pertence
 + à thread de sua conexão.

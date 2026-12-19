@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 8 0 1c69c359487849b0188aa714f15fd5a7
++   entry #values   as traduções, indexadas por `Language`
++   entry #|   combina as traduções de dois polyglots
++       `a | b` funde dois polyglots em um cujo tipo de idioma é a interseção dos dois.
++       O resultado é sempre um `Polyglot`, qualquer que seja o `Locale` em escopo: um valor só é
++       lido ao aplicá-lo. Onde ambos contêm um idioma, vence a tradução da direita.
++   entry #apply   o valor no idioma do `Locale` em escopo
++       Precisa de um `Locale[L]` para o tipo de idioma `L` do polyglot; como essa localidade
++       nomeia um dos idiomas que o valor contém, a leitura não pode falhar.

@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 25 0 120cc15618f7d37c056f5fdd53a0fcc1
++         レイアウトの `BaseLayout.Dir` は、コンテキスト値として入れ子のレイアウトに渡される。
++         入れ子のオブジェクトは、こうして自身が置かれているディレクトリを知る。
++         セグメントは内側のものから先に保持される。
++     entry #home   パスがユーザーのホームディレクトリからの相対パスかどうか
++     entry #path   パスのセグメント。内側のものから先に並ぶ
++     entry #/   名前で指定した子のディレクトリ
++     entry #render   ホームディレクトリのパスを与えて、絶対パスをテキストとして描画する
++         ホームからの相対ではなく、セグメントを持たない `Dir` は `/` として描画される。
++   entry #readOnly   そのディレクトリに、慣習上プログラムが書き込まないかどうか
++       `/boot`、`/efi`、`/sys`、`/usr` とその下のすべて、そして `/proc` のディレクトリでは `true` であり、`Home` の下のすべてのレイアウトでは `false` である。
++   entry #Topic   このノードからルートまでのディレクトリ名。タプル型として
++   entry #absolutePath   レイアウトの絶対パス。テキストとして
++       `Environment` と `System` を必要とする。
++       `#variable` を指定するレイアウトは、その変数の値が絶対パスであればその値である。
++       そうでなければ、`Home` の下のレイアウトは、末尾の `/` なしで環境変数 `HOME` を読み、設定されていなければ `Environment.Error` を発生させる。
++   entry #variable   レイアウトを移動させる環境変数。あれば
++   entry #relocation   `#variable` がレイアウトを置く場所：絶対パスに設定されていれば、その値
++   entry #dir   このレイアウトの `BaseLayout.Dir`。その中に入れ子にされたレイアウトに与えられる
++   entry #apply   レイアウトの絶対パス。呼び出し側が選んだパスの型として
++       `layout[Path on Linux]()` は、`#absolutePath` から、`Instantiable across Paths from Text` である任意の型の値を作る。
++       `Environment` と `System` を必要とし、`Environment.Error`（`HOME` が設定されていない `Home` のレイアウトの場合）と `System.Property.Error` を発生させる。

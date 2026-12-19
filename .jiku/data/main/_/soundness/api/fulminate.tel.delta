@@ -1,9 +1,8 @@
 jiku 2 release
 
-@ 0 1 0 17096796ce9ea62411a9db4c8ad73821
-+       The message alone when the error has no number. This is what `Tactic.Halt` reports when
+% 0 1 0 0a7e2711574bf2fd09dca66161defa9c
 
-@ 0 2 0 003a54a1a6f71e711f73f89ef05fae3f
+@ 0 2 0 1eeaa7f8b159517c10d45aeb22289d6c
 +     A macro which has an `Error` reports it through the overloads which take one, and does
 +     not write the code into a message itself: `halt(error)` and `halt(error, position)` report
 +     the error's code and its message, and `halt(error, message)` and `halt(error, message,

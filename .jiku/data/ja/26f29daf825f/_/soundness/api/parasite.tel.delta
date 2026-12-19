@@ -1,0 +1,210 @@
+jiku 2 language
+
+@ 0 13 0 141fe535de418745069afee1b3a0a40d
++     - `parasite.core`：プラットフォームに依存しないすべて。`supervise`、`async`、`task`、`daemon`、`Task`、`Promise`、`Monitor`、`Worker`、`Probate`、`Timeout`、`Tenacity`、`retry`、`threads`、`probates`、`retryTenacities`、`supervisors`、`unsupervised` の given、`Supervisor.Platform`、`Supervisor.Javascript` と抽象クラスの `Supervisor.Pooling`、そして `Vm` のインターセプトである `Shutdown` と `Fault`（発火には JVM が必要）。
++     - JVM 上の `parasite.core` は、`Supervisor.Virtual`（Loom の仮想スレッド）、`Supervisor.Adaptive`（JVM が持てば仮想スレッド、そうでなければプラットフォームスレッド）、`Supervisor.Pooled`（仮想スレッドのキャリアのプール）を加える。
++     - Scala Native 上の `parasite.core` は、Native に Loom がないので、同じ三つの名前をプラットフォームスレッドの上で宣言する。`Supervisor.Virtual` と `Supervisor.Adaptive` はプラットフォームスレッドをフォークし、`Supervisor.Pooled` はそれをプールする。プールが最も節約になるのはここである。
++     - `parasite.jvm`：JVM の管理 Bean の上に作られた `GarbageCollection`（`Vm.intercept[GarbageCollection]`）と `Heap`。
+
+@ 0 3 0 1e196af956eaf6af0e2f16394a83bfbd
++     `Supervisor.Javascript` のもとでは snooze はすぐに完了する。イベントループを止めずに遅らせることはできないからである。
++     *snooze* は目覚まし時計のスヌーズボタンで、二度目のアラームがそれを途中で終わらせることがある。`sleep` は眠り通すものである。
+
+@ 0 40 0 058a8a72e9f976bf084f3e388606cf4c
++   entry #promise   ワーカーが終わったときに本体の結果で決着するプロミス
++   entry #chain   このワーカーの生成場所と、それに続く祖先のコードポイント
++   entry #evaluate   ワーカーを引数として、ワーカーのストランド上で一度だけ実行される本体
++   entry #supervisor   親のスーパーバイザー。`Supervisor^{this}` と型付けされる
++   entry #apply   結果。ワーカーが完了していなければ `Unset`
++       `worker()` は待たずに `#promise` を読む。
++   entry #relentlessness   ワーカーの開始からの経過ミリ秒を `relent()` の呼び出し回数で割ったもの
++       本体がどれほど頻繁にキャンセル地点を設けるかの大まかなゲージである。relentlessness が高い長時間の本体は、すぐにはキャンセルできない本体である。
++   entry #stack   親をたどったワーカーのパス。`supervisor://name@site//name@site` の形をとる
++   entry #relent   キャンセル地点。すぐに返るか、ワーカーがキャンセルされていれば `InterruptedException` を投げる
++       `#relentlessness` に数えられる。ワーカーが完了または失敗した後に呼ばれるとパニックする。その時点でまだ実行中の本体があるはずはないからである。
++   entry #snooze   一定の時間だけ一時停止し、ワーカーがキャンセルされていればその前か後に `InterruptedException` を投げる
++   entry #map   このワーカーの結果に関数を適用するタスク
++       `worker.map(f)` は `async(f(worker.join()))` である。これはスコープ内のモニターの子である新しいタスクで、このワーカーと合流してその結果を変換する。
++       関数はタスクの本体が捕捉できるものしか捕捉できない。
++       `Monitor` と `Probate.Shared` が必要である。
++   entry #bind   このワーカーの結果に対してタスクを生む関数を実行し、それと合流するタスク
++       `worker.bind(f)` は `async(f(worker.join()).join())` であり、タスクに対するモナドの bind である。
++   entry #cancel   ワーカーをキャンセルする。ストランドに割り込み、キャンセル済みの印を付け、ストランドが終わるのを待つ
++       すでに完了または失敗したワーカーは影響を受けず、キャンセル済みのワーカーをキャンセルすると、単にそれを待つ。
++       キャンセルの効果はちょうど一度だけ、キャンセル済みの状態が見えるようになった後にのみ発生するので、キャンセルで起こされた合流側が古い状態を見ることはない。
++       本体が開始される前にキャンセルされたワーカーは、本体を決して実行しない。
++   entry #result   ワーカーが完了していれば、待たずにその結果を返す
++       本体が終わっていなければ `Async.Error(Incomplete)` を、キャンセルされていれば `Async.Error(Cancelled)` を発生させ、失敗していれば元の例外を再び投げる。
++       `Tactic[Async.Error]` が必要である。
++   entry #join   生の、型のない合流。ワーカーを待ってその結果を返し、失敗はそのまま再び投げる
++       `join()` は際限なく待ち、`join(duration)` は先に期限が過ぎると `Async.Error(Timeout)` を発生させる。
++       失敗した本体の例外はそのまま再び投げられるので、静的なエラーは `Async.Error` だけである。型付きの合流は `Task#await` であり、それは `#deliver` を通る。
++       `Monitor` と `Tactic[Async.Error]` が必要である。
++   entry #deliver   型付きの合流。結果を返すか、本体が発生させたエラーを呼び出し側の戦術を通して届ける
++       `deliver[error]()` と `deliver[error](duration)` は、ワーカーを待ってから、その結果を返すか、本体が発生させたエラー（`error` として再構成される。これは本体の `AsyncTactic` を通して発生させたものについては健全である）でスコープ内の `Tactic[error | Async.Error]` を通して中断するか、`Async.Error(Cancelled)` や `Async.Error(Timeout)` を発生させるか、本当に検査されないスロー可能オブジェクトを再び投げる。
++       `Task#await` は、タスク自身の `Error` 型を使ったこれである。
+
+@ 0 6 0 08d14d2d3d41859e01a1f4ef4709fbae
++       ストランドが*中断*しうるあらゆる方法はそのスーパーバイザーを通るので、スーパーバイザーはプラットフォームの継ぎ目のすべてである。別の実行モデル（たとえば WASI の待機可能集合の上のイベントループ）のためのバックエンドは、`Threading` の given で選ばれる `Supervisor` の実装であり、parasite の他の部分はプラットフォームに触れない。
++       提供される実装は `Supervisor.Platform`、`Supervisor.Virtual`、`Supervisor.Adaptive`、`Supervisor.Pooled`、`Supervisor.Javascript` で、それぞれが `threads` の given が渡す値である。
+
+@ 0 11 0 03dd46c52e5775bc0efa1a7787addbe8
++   entry #name   スーパーバイザーの名前。その下のすべての `Monitor#stack` の最初の区画となる：`virtual`、`platform`、…
++   entry #fork   新しいストランドでブロックを開始する。必要ならストランドの名前を計算するサンクを伴う
++       名前がサンクなのは、ワーカーの `stack` の計算が親の連鎖全体をたどるからである。`Supervisor.Virtual` はそれを決して評価せず、`Supervisor.Platform` はそれをスレッドの名前に設定する。
++   entry #strand   呼び出し側のストランドの識別子。後の `Strand#unpark` が解放できる待機者として表す
++   entry #park   呼び出し側のストランドを、アンパークされるまで、または期限まで中断する
++       `park(blocker)` は `unpark` を待ち、`park(blocker, deadline)` は期限（`System.nanoTime` を基準とする）が過ぎたときにも返る。
++       どちらも偽の理由で返ることがある。
++   entry #sleep   呼び出し側のストランドを、目覚めの経路なしにナノ秒単位の時間だけ中断する
++   entry #interrupted   呼び出し側のストランドのキャンセルによる割り込み状態を確認して消去する
+
+@ 0 5 0 19a5ca837d97ca9d0545c30da7f4627e
++   entry .Platform   各タスクを新しいプラットフォームスレッドで実行する
++       `Supervisor.Platform.fork` は、タスクごとにワーカーのスタックから名付けた `java.lang.Thread` を開始する。
++       名前は `platform` である。`threads.platformThreads` で選ばれ、`supervisors.globalSupervisor` と `unsupervised.orphanMonitor` の背後にあるスーパーバイザーである。
++       Scala Native では、`Supervisor.Virtual` と `Supervisor.Adaptive` もこれを通してフォークする。
+
+@ 0 1 0 0cae92e742c458a8105db3492327616e
++   entry .Pooling   タスクごとにスレッドを開始する代わりに、アイドル状態のキャリアスレッドにタスクを渡すスーパーバイザー
+
+% 1 1 0 1ef98babe9bb4dc60dafc8d3eab57ad2
+
+@ 0 5 0 1ac547a8f3f5c0a607622b3bdad2f2b0
++         `fork` は、待機中のアイドル状態のキャリアがあればそれにタスクを渡し、なければ新しいキャリアを開始する。タスクを終えたキャリアは、次のタスクのためにアイドルリストの上で自身をパークする。
++         引き渡しのコストは数百ナノ秒であり、スレッドの開始と合流には数マイクロ秒かかるので、細かいファンアウト（要素ごとに一つのタスク、ループの中での生成と合流）はスレッドの作成に支配されなくなる。
+
+@ 0 5 0 1e54ef6f06e64b93037e940aca0125bd
++         プールは飢餓に陥らない。`park` やその他の方法（JDK の I/O、`Thread.sleep`、`synchronized` ブロック）でブロックするタスクはそのキャリアを保持し、次の `fork` は別のキャリアを開始するので、最悪の場合でもちょうどタスクごとに一つのスレッドとなり、固定のサイズも、タスクが待つキューも、補償のロジックもない。
++         `idleLimit`（デフォルトは 256）を超えるアイドル状態のキャリアは引退するので、バーストの後のプールのメモリには上限がある。
+
+@ 0 8 0 066f4a1f306e6c3d0e4f059a7c80fc44
++         キャンセルはハンドシェイクである。各タスクのエントリーは小さな状態機械を実行するので、タスクに向けた割り込みは、タスクがマウントされている間に届けられるか、そのマウントまで延期され、同じキャリアで次に実行されるタスクに漏れることはない。
++         コストは、タスクが自分自身のスレッドを持たないこと（スレッドローカルはキャリアが実行するタスクをまたいで残り、スレッドダンプには、`Monitor#stack` がタスクを示すところでキャリアが表示される）と、あるタスクで設定されたスレッドのコンテキストクラスローダーが次のタスクに見えることがあることである。したがって、クラスやリソースをロードするコードは、スレッドのものではなく既知のクラスローダーから始めるべきである。
++         タスクの `Thread.currentThread` は、その実行中は安定している。
+
+@ 0 2 0 04f05b3ed5ad21a61005a9d6abd095a7
++         サブクラスは `spawn`（キャリアスレッドの開始方法）を与え、`idleLimit` をオーバーライドできる。
++         `Supervisor.Pooled` は各プラットフォームのためのインスタンスである。
+
+% 0 1 0 0ef2a83353ac152e0a0fae829ce3d9d4
+
+% 0 1 0 019728935faf75700dc09dba50c60555
+
+@ 0 7 0 11c420d831979e491dc14fa0ac14c656
++     entry #active   現在タスクを実行しているキャリアの数
++         休止しているプールでは零である。
++         その状態に戻らないプールには、終わらなかったタスクがある。
++     entry #idling   タスクを待ってパークしているキャリアの数
++     entry #fork   ブロックをアイドル状態のキャリアに渡すか、新しいキャリアを開始する
++     entry #strand   呼び出し側がキャリアならそのキャリアのストランド、そうでなければ現在のスレッドのストランド
++     entry #park   少しの間スピンしてから呼び出し側のキャリアをパークする。先のアンパークが残した許可を尊重する
+
+@ 0 9 0 0e9bf27219c7575c12668850bc28e033
++   entry .Javascript   JavaScript のイベントループのための、単一スレッドで即時実行のモデル
++       フォークされた各タスクは、`fork` の時点で呼び出し側のストランド上で完了まで実行されるので、そのようなタスクが決着させるすべてのプロミスは、誰かが待てるようになる前にすでに完了しており、パークは決して必要ない。
++       これは、ブロックして再開する基本操作を持たないイベントループのためのモデルだが、どのプラットフォームでも同じように動く。
++       その上限は単一スレッドの構造化並行性である。並列性も交互実行もないので、完了したどのタスクも決着させていないプロミスを待つこと（決して終わらない待機）はデッドロックせずにパニックし、`sleep` と `snooze` はすぐに完了し、`interrupted()` は常に `false` である。
++       名前は `javascript` であり、`threads.javascriptThreads` で選ばれる。
+
+% 2 1 0 1561e110610d3b3d1b710c2f21efc28e
+
+% 3 1 0 1cc257d61dcaa3d11f31e14617a5d49b
+
+% 0 1 0 0241775f2699a1aa0ca6c62c1db42c5e
+
+% 1 1 0 1fcd2d4905ca0e1d1643c33b0c3a0e45
+
+% 2 1 0 1041d9dde98a915f067b1c21d4908012
+
+% 4 1 0 1add20fdce3e18911dc799ba761ea014
+
+% 0 1 0 18cef59b4f87352512b104cdac459adb
+
+% 0 1 0 0d36b018e993afc212b919f0ed4e0ec5
+
+% 0 1 0 116b60ff52846f9218186e30c29e9ee5
+
+% 1 1 0 141194891507d021035053d357bd12d4
+
+@ 0 2 0 1a67f8494c30538804e12aee3ad50ee7
++ entry .PlatformSupervisors   プラットフォームによって異なるスーパーバイザー。`Supervisor` のコンパニオンに混ぜ込まれる
++   hidden
+
+@ 0 5 0 147f651c6e5d96cc08e7dadf1100ca2a
++       名前では参照されない。`object Supervisor` がこのトレイトを継承するので、
++       その三つのオブジェクトはどのプラットフォームでも `Supervisor.Virtual`、`Supervisor.Adaptive`、`Supervisor.Pooled`
++       である。JVM のものはそれらを Loom の仮想スレッドの上で宣言する。Scala Native には Loom がないので、
++       同じ名前のオブジェクトを持ちプラットフォームスレッドをフォークする双子をコンパイルする。
++   refer parasite.Supervisor
+
+@ 0 21 0 1a3329b3fce666c70e0f970f1f6dfe03
++   entry #Virtual   各タスクを仮想スレッド（JVM）またはプラットフォームスレッド（Native）で実行する
++       JVM では、`fork` は `Thread.ofVirtual().start(…)` である。これは大量に生成できるほど安価な
++       Loom の仮想スレッドで、Java 21 が必要であり、それより古い JVM では実行時に
++       `UnsupportedOperationException` で失敗する。Loom のない Scala Native では、
++       このオブジェクトは同じ名前で存在してプラットフォームスレッドをフォークするので、
++       `threads.virtualThreads` 向けに書かれたコードはソース互換である。
++       求められているのは安価な並行性であり、利用できる最も安価なもので応えられる。名前は `virtual` である。
++   entry #Adaptive   JVM が持てば仮想スレッド、そうでなければプラットフォームスレッド
++       JVM では、何もしない仮想スレッドで一度だけ探査し、以後はそれが成功すれば `Supervisor.Virtual`
++       を通して、`UnsupportedOperationException` を投げれば `Supervisor.Platform`
++       を通してフォークする。キャッシュされるのはその決定的な結果だけなので、
++       一時的な失敗がプロセスをプラットフォームスレッドに固定することはない。JVM を指定できないアプリケーションが、
++       `threads.adaptiveThreads` を通して使うべきものである。Scala Native では、Loom 以前の JVM
++       とまったく同じようにプラットフォームスレッドをフォークする。名前は `adaptive` である。
++   entry #Pooled   再利用可能なキャリアスレッドのプールでタスクを実行する
++       `threads.pooledThreads` で選ばれる `Supervisor.Pooling` のインスタンスである。
++       JVM ではキャリアは仮想スレッドなので、
++       キャリアをブロックするタスクのコストはパークした仮想スレッド一つ分にすぎない。Scala Native
++       ではキャリアはプラットフォームスレッドであり、タスクがスレッドの開始より安くなるにはタスク間でスレッドを再利用するしかないので、
++       節約はさらに大きく、
++       ブロックするタスクは続行するまでプラットフォームスレッドを一つ占有する。名前は `pooled` である。
+
+@ 0 4 0 098497949e6ecc8a14f0794f99bd12d5
++   entry .Eager   `Supervisor.Javascript` のもとで、フォーク時に完了まで実行されたタスクのストランド
++       割り込み、合流、アンパークは何もしない。構造上、キャンセルするものも、待つものも、起こすものも実行されていないからである。
++   entry .Threaded   `java.lang.Thread` の上のストランド
+
+@ 0 5 0 1dc17da76005e2130e67395d49b65b6a
++       タスクは合成できる。
++       `map` と `bind` はあるタスクから別のタスクを導き、`List[Task[result]]` の `sequence` はそのすべての結果を順に持つ一つのタスクであり、コレクションの `race()` は最初の結果で、残りはキャンセルされる。
++       タスクのハンドルはそのモニターをキャプチャする共有ケイパビリティなので、生成された `supervise` ブロックから出ることはできない。
++       `Task` が、型コンストラクターが純粋である `mercator.Monad` でないのはそのためであり、`Task.tracked` がそのことを述べる。
+
+@ 0 17 0 173a44d86e1ae77d1e5b1c37a312fa62
++         生成側が消費した排他的な資源を包む純粋な値で、本体の最初のコンテキストパラメーターとして受け取る：`producer.transfer: (producer, _, _) ?=> producer().put(…)`。
++         これは `transfer` によってのみ構築される。
++     entry #apply   資源。アクセスのたびに新しい排他的な参照となる
++   entry .tracked   `Monad.Tracked[Task]`。タスクのハンドルはケイパビリティなので、`Task` は `Monad` を持たない
++       `mercator.Monad` はタスクが何をキャプチャするかを記録できず、それを通じて合成されたタスクはそのスーパーバイザーから出られてしまう。
++       これがスコープにあると、`tasks.sequence` は mercator のものではなく、下の `.sequence` になる。
++   entry .sleep   期間の後、またはある時点に完了するタスク：モナドの `snooze`
++       `Task.sleep(0.5*Second)` は `async(snooze(time))` であり、呼び出し側のストランドを中断させずに `bind`/`map` と合成するためのものである。任意の `Schedulable` を受け付ける。
++       `Monitor`、`Probate.Shared`、`Codepoint` が必要である。
++   entry .sequence   `List[Task[result]]` のすべての結果を持つ一つのタスク。リストの順に並ぶ
++       `List[Task[result]]` の拡張メソッドである。`tasks.sequence` は各タスクに順に合流し、同じ順の `List[result]` を返すタスクなので、結果の順序は完了の順序について何も語らない。タスクはすでに並行して実行されている。
++       キャンセルされたか失敗したメンバーは、シーケンスの `await` で発生する。
++       `Monitor` と `Probate.Shared` が必要である。
+
+@ 0 11 0 126f6430a51718fb1f7969f991c22792
++   entry .platformThreads   各タスクを新しいプラットフォームスレッドで実行する：`Supervisor.Platform`
++   entry .virtualThreads   各タスクを仮想スレッドで実行する：`Supervisor.Virtual`
++       Java 21 が必要で、それより古い JVM では実行時に失敗する。Loom のない Scala Native ではプラットフォームスレッドをフォークする。
++   entry .adaptiveThreads   JVM が持っていれば仮想スレッド、そうでなければプラットフォームスレッド：`Supervisor.Adaptive`
++   entry .pooledThreads   再利用可能なキャリアスレッドの上のタスク：`Supervisor.Pooled`
++       タスクごとのスレッドの開始が支配的になるような、細かいファンアウトのためのものである。タスクは自分のスレッドを持たないので、スレッドローカルはキャリアが実行するタスクをまたいで持続する。
++   entry .javascriptThreads   フォークの時点で一つのストランドの上で即座に実行されるタスク：`Supervisor.Javascript`
++       Scala.js のためのモデルで、単一のストランドの制限を持つ。インターリーブはなく、スリープは即座に終わり、完了したどのタスクも終わらせることのできない待機ではパニックする。
+
+@ 0 4 0 1e61f6cdca4f9d4701614c4bc81fce76
++       `globalSupervisor` を持つオブジェクトである。これは、`Threading` ではなくスーパーバイザーの値を直接必要とするコードのための `Supervisor` の given である。
++       その given はケイパビリティなので、それに到達する公開の定義は `uses parasite.supervisors` を宣言する。
++   entry .globalSupervisor   `Supervisor` の given としての `Supervisor.Platform`
+
+@ 0 4 0 12be2c833083eec21fd24db173821dfc
++       監督のスコープが存在しえない呼び出し箇所（デーモンのライフサイクル、プロセスの寿命にわたる待機）のための、意図的で明示的にインポートする逃げ道である。`orphanMonitor` は `Supervisor.Platform` の上の `Root` で、呼び出し側のプラットフォームスレッドをパークし、何も監督しない。
++       ブロックする領域がすでにスコープを持つところでは、`supervise` を優先する。
+
+@ 0 1 0 10fb16dbd6ac12af164be22c901d3f9f
++   entry .orphanMonitor   スコープを持たないルートの `Monitor`。`Supervisor.Platform` の上にある

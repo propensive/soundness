@@ -1,13 +1,24 @@
 jiku 2 language
 
-% 0 1 0 0726c8518459dc581371d5e77a730f03
+@ 0 3 0 1380e80237e4e13a004857d19b2afb77
++ Un tipo può dire da sé che cosa si dovrebbe fare quando manca. Un'istanza `Solvable`
++ nel suo compagno contiene il consiglio, e lo hook apre il suo messaggio con esso,
++ sia che il tipo sia quello cercato, sia che sia uno richiesto da un candidato:
 
-% 0 1 0 1af3d05160f94dfd12f31d911506e105
+% 2 1 0 1e9f4725ce46e58406a759a27f3393e7
 
-@ 0 6 0 031752a5a34150ca0249e223067360e6
-+ column  Localizza per
-+ row  [JSON](json.md)  `Json.Focus`  un `JsonPointer`
-+ row  [XML](xml.md)  `Xml.Focus`  un `XPath`
-+ row  [YAML](yaml.md)  `Yaml.Focus`  un `YamlPath`
-+ row  [TEL](tel.md)  `Tel.Focus`  un `Telp`
-+ row  [CSV](csv.md)  `Sheet.Cell`  una riga e un nome di colonna
+% 0 1 0 178ee95ccdcb0efd17a2873cab700ba6
+
+% 0 1 0 07d20663f0b8bb1908ec8c14aabf82be
+
+% 0 1 0 1a4e8de1d5755c3b1bd58dfb2a328692
+
+% 0 1 0 063c0351764d58d21caa23063d59ec07
+
+% 1 1 0 09851fdddca463761436442f1393dc69
+
+@ 0 4 0 08cbedea3d72f81b05b62954cee974fe
++ L'istanza viene letta solo quando una ricerca è fallita, e non è mai un candidato in
++ una ricerca. Il consiglio deve essere noto mentre il codice compila, quindi il given è
++ `transparent inline`. Può essere composto da letterali e da `Solvable.name`, che dà il nome
++ di un tipo, così che il consiglio per un `Verse[metre]` possa nominare il metro che manca.

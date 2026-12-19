@@ -1,7 +1,5 @@
 jiku 2 release
 
-@ 0 1 0 156a6647c3ae68de0c832c1eac00ec29
-+   given Presentation[Int] = _.show
+% 0 1 0 0def2a6382438ade09993a4dc322da22
 
-@ 0 1 0 1c9fa785f04ec1531d496bfa89872e2a
-+       case _                                 => Universal.toString(item).tt
+% 0 1 0 1956ae7de72e310f08240ae184f7bc4a

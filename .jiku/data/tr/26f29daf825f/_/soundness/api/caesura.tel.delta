@@ -1,0 +1,185 @@
+jiku 2 language
+
+@ 0 8 0 13ad106bd61f186d09c6708d00f3e519
++     Metinden bir değere iki yol vardır. **Satır çözücü** her satır için bir `Dsv` oluşturur
++     ve onu, her çarpım türünün türettiği bir `Decodable in Dsv` ile çözer; biriktiren
++     bir strateji altında her hatalı hücreyi, her birinin odağı bir `Sheet.Cell` olacak şekilde bildirir. **Doğrudan
++     ayrıştırıcı**, `Dsv.Parsable` örneği olan bir türü hiç `Dsv` oluşturmadan doğrudan ayrıştırıcının
++     yeniden kullanılan satır arabelleğinden okur; büyük dosyalar için hızlı yol budur. `codecs`
++     kipleri (`codecs.direct`, `codecs.derived`, `codecs.strict`) diğer her biçimde olduğu gibi
++     bunlar arasında seçim yapar. Bellekte tutulamayacak kadar büyük bir dosya, bir karakter akışı
++     üzerinde `rows` ya da `rowsOf` ile okunur; bu, satırları birer birer verir.
+
+@ 0 4 0 19d65b86ad7b5f9e1c1ec03417937b2c
++       İlkel hücre çözücüleri hatalı bir hücrede işi kesmez: bir `Dsv.Error` bildirir ve
++       bir yer tutucuyla devam eder; böylece bir satır biriktiren bir strateji altında
++       (`Validate[…, Sheet.Cell]`) bir çarpım türüne çözüldüğünde, yalnızca ilki değil, her bozuk ya da eksik hücre
++       kendi sütununun `Sheet.Cell`'ine odaklanmış olarak bildirilir.
+
+% 0 1 0 15d95f305756d2db055618a7d945de9b
+
+@ 0 34 0 0c8f7988eb6e51660724f5f3c513267f
++   entry .apply   hücrelerinden, argüman olarak ya da bir `Iterable[Text]` olarak verilen bir satır oluşturur
++       `Dsv(t"a", t"b")` ve `Dsv(cells)` sütun adı olmayan bir satır oluşturur. Sütun adları olan
++       bir satır, başlık içeren bir biçim altında ayrıştırmadan ya da case class
++       kurucusu `Dsv(data, columns)`'dan gelir.
++   entry .optionalDecodable   bir `Optional` alanı çözer: eksik bir hücre `Unset`'tir, mevcut olanı iç tür çözer
++       Hiç hücresi olmayan bir satır — kısa bir konumsal satır ya da satırda bulunmayan bir başlık sütunu —
++       `Unset`'e çözülür; mevcut bir hücre, boş olsa bile, iç türün
++       `Decodable in Dsv`'si tarafından çözülür. Her iki yanıt da `optionalityOptions` içinde seçilen politikalardır: katı bir
++       `Decodable.Absence in Dsv` eksik bir hücre için `Dsv.Error.Reason.Absent` bildirir, ve
++       hoşgörülü bir `Decodable.Fault in Dsv` iç çözücünün reddettiği bir hücreyi `Unset` olarak okur.
++       Varsayılanlar, hoşgörülü yokluk ve katı hatalardır. Bir `Dsv.Format` ve bir
++       `Tactic[Dsv.Error]` gerektirir.
++   entry .encoder   `Encodable in Text` olan herhangi bir türü tek hücreli bir satır olarak yazar
++   entry .int   bir satırın ilk hücresini `Int` olarak çözer; çözemezse `Dsv.Error` bildirip devam eder
++       Her ilkel hücre çözücüsünde olduğu gibi: eksik bir hücre `Dsv.Error.Reason.Absent`, ayrıştırılamayan
++       bir hücre ise `Dsv.Error.Reason.Unparseable(cell, t"Int")` bildirir, her biri `raise` aracılığıyla; böylece
++       biriktiren bir strateji hatayı toplar ve çözme `0` ile sürer. Bir
++       `Dsv.Format` ve bir `Tactic[Dsv.Error]` gerektirir.
++   entry .long   bir satırın ilk hücresini `Long` olarak çözer; çözemezse `Dsv.Error` bildirip devam eder
++   entry .double   bir satırın ilk hücresini `Double` olarak çözer; çözemezse `Dsv.Error` bildirip devam eder
++   entry .float   bir satırın ilk hücresini `Float` olarak çözer; çözemezse `Dsv.Error` bildirip devam eder
++   entry .boolean   bir satırın ilk hücresini `Boolean` olarak çözer: yalnızca `true` ve `false` kabul edilir
++       `TRUE` ya da `1` dahil başka herhangi bir metin `Dsv.Error.Reason.Unparseable` bildirir ve
++       çözme `false` ile sürer.
++   entry .text   bir satırın ilk hücresini `Text` olarak çözer; yalnızca hücre eksikse `Dsv.Error` bildirir
++   entry .string   bir satırın ilk hücresini `String` olarak çözer; yalnızca hücre eksikse `Dsv.Error` bildirir
++   entry .decodableDerivation   herhangi bir çarpım türü için, alanlarının hücrelerini sırayla alan bir satır çözücü türetir
++       Her alan, aralığı (`Spannable`) kadar hücre alır: `Decodable in Text` olan bir alan için
++       bir, iç içe bir case class için kendi alanlarının aralıklarının toplamı. Başlık içeren
++       bir biçim altında ise her alan, alanın yazıldığı biçimiyle tam olarak kendi adını taşıyan sütunla
++       bulunur; sütunu bulunmayan bir alan boş bir satır alır, böylece bir `Optional` alan
++       `Unset` olur. Biriktiren bir strateji altında her alan bir `focus(Sheet.Cell(…))` içinde
++       çözülür ve kayıt yalnızca her alan sorunsuz çözüldüğünde
++       oluşturulur.
+
+@ 0 10 0 0ef31d76ff560dc81e099b71864074f0
++         Doğrudan kullanım için değildir: `Dsv.decodableDerivation` given'ı onu çağırır. Alanları
++         bir kez dolaşır, her birini kendi aralığından (ya da başlık altında adlandırılmış sütunundan) çözer ve
++         biriktiren bir strateji altında her birini bir `Sheet.Cell`'e odaklar ve kaydı yalnızca
++         her alan başarılı olduğunda oluşturur.
++     entry .DsvProductDecoder   bir türetmenin ürettiği, çözme fonksiyonunu saran `Decodable in Dsv`
++       entry #Self   çözülen çarpım türü
++       entry #Form   çözmenin kaynağı olan biçim: `Dsv`
++       entry #decoded   bir satırı çarpım türüne çözer
++     entry .conjunction   bir çarpım için satır çözücü türeten makro
++   entry .EncodableDerivation   `Dsv.encodableDerivation`'ın arkasındaki, `Encodable in Dsv`'nin çarpım türetmesi
+
+@ 0 8 0 07f2d9f8404b5bff1311db48991406d1
++         Hata `↯/s.83.1`; alt kodu `#reason`'ından gelir. Bir **ayrıştırma** hatası, yani tırnaksız bir hücrenin
++         başlangıcından sonra bulunan bir tırnak, _satır `row`, sütun `column` konumundaki satır verisi
++         ayrıştırılamadı, çünkü bir hücrenin başlangıcından sonra bir tırnak bulundu_ diye okunur ve 1 tabanlı
++         satır ve sütunu ile girdideki karakter konumunu taşır. Bir **çözme** hatası
++         _hücre çözülemedi, çünkü hücre yoktu_ ya da _çünkü `value` değeri
++         `expected` olarak ayrıştırılamadı_ diye okunur; konumu hatanın kendisinde değil (`#row` ve
++         `#column` `Prim`, `#offset` `0`'dır), biriktiren bir stratejinin onunla birlikte kaydettiği `Sheet.Cell`
++         odağındadır.
+
+@ 0 16 0 186e6081f1fe9f8f087105129b83330d
++           `MisplacedQuote` (alt kod 1) bir ayrıştırma hatasıdır: tırnaksız bir hücrenin başlangıcından sonra
++           bulunan bir tırnak karakteri. `Absent` (2), satırda bulunmayan bir hücre için bir çözme
++           hatasıdır. `Unparseable(value, expected)` (3), metni `value`, `expected` ile adlandırılan tür olarak
++           okunamayan bir hücre için bir çözme hatasıdır.
++       entry #number   nedenin alt kodu; 364 hata numarasının ardından gelir
++     entry .apply   bir biçim ve bir nedenden, konumsuz bir çözme aşaması hatası oluşturur
++         Konum yer tutucularla (`Prim`, `Prim`, `0`) doldurulur, çünkü bir çözücünün
++         konumu odaklandığı `Sheet.Cell` tarafından taşınır.
++     entry #format   verinin okunduğu `Dsv.Format`
++     entry #reason   hatanın `Dsv.Error.Reason`'ı
++     entry #row   bir ayrıştırma hatasının 1 tabanlı satırı; bir çözme hatası için `Prim`
++     entry #column   bir ayrıştırma hatasının 1 tabanlı sütunu; bir çözme hatası için `Prim`
++     entry #offset   bir ayrıştırma hatasının çözülmüş metin içindeki karakter (UTF-16 kod birimi) konumu; bir çözme hatası için `0`
++         Bayt konumu mevcut değildir: ayrıştırıcı, baytlardan zaten çözülmüş olan metni
++         okur.
++   entry .Format   ayrılmış bir biçimin kuralları: başlık satırı, ayırıcı, tırnak ve kaçış karakterleri
+
+@ 0 6 0 056c5e0f30a00e90189fd832ed8956f9
++     entry #transform   bir üye adını eşleşmesi gereken başlık metnine eşler
++   entry #data   satırın hücreleri, sırasıyla
++   entry #columns   veri bir başlık içeriyorsa her sütunun adına göre dizini; aksi hâlde `Unset`
++   entry #as   satırı, herhangi bir case class gibi `Decodable in Dsv` olan bir tür olarak çözer
++       Bir `Tactic[Dsv.Error]` gerektirir ve kapsamdaki `Foci[Sheet.Cell]` aracılığıyla biriktirir; bu,
++       `Validate[…, Sheet.Cell]` gibi biriktiren bir strateji bir tane sağlamadıkça varsayılandır.
+
+@ 0 31 0 00ce1fd10ae5d00d05726f8e16003fc3
++   entry .aggregable   metni kapsamdaki `Dsv.Format` ile bir `Sheet` olarak okur
++       `read[Sheet]`'in arkasındaki given. Tırnaklı hücreler ayırıcıyı, satır sonlarını ve
++       ikilenmiş tırnakları içerebilir ve bir akışın öbeklerine yayılabilir. Başlık içeren bir biçim altında
++       ilk satır sütun adları olarak alınır: `#rows` arasında değildir, her satırın
++       `Dsv#columns`'ı adları dizinlere eşler ve tablonun `#columns`'ı onları listeler. Bir
++       `Tactic[Dsv.Error]` gerektirir; tırnaksız bir hücrenin başlangıcından sonra bulunan bir tırnak bu taktik aracılığıyla
++       `Dsv.Error.Reason.MisplacedQuote` olarak bildirilir.
++   entry .showable   bir tabloyu kapsamdaki `Dsv.Format` ile, her satır için bir satır olmak üzere ayrılmış metin olarak işler
++       Satırlar satır beslemeyle birleştirilir, sonda satır besleme olmaz; her satır
++       `Dsv.showable`'ın işlediği gibi işlenir ve yalnızca gereken hücreler tırnaklanır. Başlık
++       yazılmaz: tablonun `#columns`'ı işlenmez.
++   entry .streamable   bir tabloyu, her öbekte bir satır ve bir satır besleme olacak şekilde bir metin akışı olarak işler
++       Bir `Dsv.Format` gerektirir. Bir tablonun `Text` akışı alan herhangi bir hedefe yazılabilmesini
++       sağlayan budur.
++   entry .inspectable   bir tablonun biçiminin, sütun adlarının ve hücrelerinin biçim gerektirmeyen hata ayıklama gösterimi
++       `Sheet(format:○ ╱ columns:○ ╱ rows:⟦⟨ t"hello" t"world" ⟩⟧)`: her hücre `Text` olarak
++       incelenir; böylece ayırıcı içeren bir hücre, `show` gösteriminde olabileceği gibi iki hücreyle
++       karıştırılamaz.
++   entry .tabular   bir tabloyu, her başlık adı ya da her konum için bir sütunu olan bir `escritoire` tablosu olarak işler
++       Sütunlar, varsa tablonun `#columns`'ıdır; aksi hâlde ilk satırın genişliğine kadar
++       `1`, `2`, … sayılarıdır; her sütun daraltılabilir ve satırda bulunmayan
++       bir hücre boştur.
++   entry .abstractable   bir tabloyu HTTP gövdesi olarak, `text/csv` ya da sekme ayırıcı için `text/tab-separated-values` olarak gönderir
++       Metni kodlamak için bir `Codepage` ve bir `Dsv.Format` gerektirir; medya türü tablonun
++       kendi `#format`'ının ayırıcısına göre seçilir.
++   entry #rows   satırlar, sırasıyla, her biri bir `Dsv`; başlık satırı bunlar arasında değildir
++   entry #format   tablonun ayrıştırıldığı `Dsv.Format`; elle oluşturulmuş bir tablo için `Unset`
++   entry #columns   başlık satırındaki sütun adları, sırasıyla; verinin başlığı yoksa `Unset`
++   entry #as   her satırı `Decodable in Dsv` olan bir tür olarak bir `List`'e çözer
++       Bir `Tactic[Dsv.Error]` ve bir `Foci[Sheet.Cell]` gerektirir; ikincisi, biriktiren bir strateji
++       bir tane sağlamadıkça varsayılandır.
+
+@ 0 1 0 0d240d56d5c2a52407bb75ea66fced44
++   entry .Cell   çözülmekte olan bir hücrenin konumu: biriktirilen her `Dsv.Error`'un birlikte kaydedildiği odak
+
+% 1 1 0 0b9f8145d77074b3143d489c891d30e4
+
+@ 0 4 0 0d8982116af0ea120d9705ee924b1b89
++         Bir satır biriktiren bir strateji altında bir çarpım türüne çözüldüğünde, her alan bir
++         `focus(Sheet.Cell(…))` içinde çözülür; böylece stratejinin topladığı her hata, bulunduğu sütunun
++         `Sheet.Cell`'iyle birlikte gelir. `Validate[…, Sheet.Cell]` onu odak türü olarak adlandırır
++         ve işleyicisi onu `prior` olarak okur.
+
+% 2 1 0 1cae96c251455015151b8d493a8447fc
+
+% 3 1 0 021ab547517179341d5316adc95c4461
+
+% 0 1 0 1d74aa1ef1d7a0400e9646bad29a9d5a
+
+% 0 1 0 17534543806f1be102a0a2171760f90b
+
+% 0 1 0 0043b54b07bc81c105559a4a6c10e9c6
+
+% 0 1 0 1f5648813b7ce4f816bd10bb31c20a5d
+
+% 0 1 0 0267e0cc8b4d15151a0137a0d35ebbee
+
+% 0 1 0 000665182073856f00ecb0c76ce41cdd
+
+% 0 1 0 00d68fa3bcb33a690475f9bffd022167
+
+% 0 1 0 02b8abfa9e57deff155676a6870181e6
+
+% 0 1 0 18d0c33675ba446d063d4a40f8b2bd9b
+
+% 0 1 0 1fc38eb58fce8d740c7009363e0e47d3
+
+% 0 1 0 0818110c1e4ccb0c1ecc99ae667d9d07
+
+% 0 1 0 06a136e7bb2463ed1439901a3260dd69
+
+% 0 1 0 0247f4ea798fc2e91d119dddd206085a
+
+% 1 1 0 03b93ea5e71b8de214913db94990fceb
+
+% 0 1 0 06408fb7ea9a644f0bc18c82b50523f4
+
+@ 0 2 0 1b68765e319dad4d09127798bd151b5d
++     entry #ordinal   hücrenin satırı; tek bir satır gören türetilmiş çözücü her zaman `Prim` kaydeder
++     entry #column   çözülmekte olan alanın adı; başlık altında bu sütunun adıdır

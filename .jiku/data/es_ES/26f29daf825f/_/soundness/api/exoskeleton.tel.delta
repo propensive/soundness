@@ -1,0 +1,208 @@
+jiku 2 language
+
+@ 0 12 0 13cf3800980747580f7214dbe4253647
++       `Interpretable`, `Discoverable`, `Suggestible`, `Suggestion`, el paquete `interpreters` y
++       los marcadores `Effectful`/`Speculative`. Neutral respecto a la plataforma.
++     - `exoskeleton.core`: los puntos de entrada y el modelo de ejecutivos: `application`,
++       `Application`, `Executive`, `Invocation`, `Entrypoint`, `Backstop` y los paquetes
++       `backstops` y `executives` (`directExecutive`), `Help` e `Install`.
++     - `exoskeleton.completions`: solo JVM y Native: `Completion`, `Completions` (los scripts de
++       shell y su instalación), `execute`, `Execution`, `explain`, `helpTree`, `Pathname`,
++       `pathnameDiscoverable`, `CliEvent` y `executives.completionsExecutive`.
++     - `exoskeleton.manpage`: `Manpages`, con su `Manual`, y la extensión `roff` sobre `Help`.
++     - `exoskeleton.rig`: un banco de pruebas, que no forma parte de la superficie ordinaria del
++       paraguas: `Enclave` empaqueta una aplicación como un ejecutable respaldado por un demonio y
++       `Pane` controla una shell real en un pseudoterminal o en una sesión de tmux para hacer
++       aserciones sobre lo que muestra la compleción con tabulador.
+
+@ 0 69 0 18a2db147257c00b08925b2ede0ba451
++   entry .prepare   reinicia el buzón de `{admin} await`: borra los mensajes registrados y arma un disparador nuevo
++       Lo llama el ejecutivo de compleciones antes de esperar; el buzón es global para el proceso,
++       así que se atiende un `await` cada vez.
++   entry .log   añade un mensaje al buzón de `{admin} await`
++       Una aplicación que se ejecuta como demonio puede registrar aquí líneas de diagnóstico; la
++       siguiente invocación de `{admin} await` las imprime cuando se dispara `done`.
++   entry .done   libera un `{admin} await` pendiente
++   entry .await   espera hasta diez segundos a `done` y después devuelve en orden los mensajes registrados
++       Necesita un `Monitor` en el ámbito. Agotar el tiempo de espera no es un error: se devuelve lo
++       que se haya registrado.
++   entry #arguments   los argumentos de esta invocación, cada uno un `Argument` con su posición
++       Para una `Completion`, son los argumentos que siguen al nombre del comando, tal como los
++       tokenizó la shell; `Completion#fullArguments` conserva la petición `{completions}` en bruto.
++   entry #environment   las variables de entorno de la invocación
++       Con un demonio, este es el entorno del *cliente*, no el de la JVM residente, por eso
++       `Completions.install` y `Manpages.install` toman su `Environment` del `Cli` y no de
++       `environments.javaBaseEnvironment`.
++   entry #workingDirectory   el directorio desde el que se ejecutó el comando
++   entry #proceed   si debe ejecutarse siquiera el propio cuerpo de la aplicación
++       `false` cuando el ejecutivo ya ha atendido él mismo la invocación —los subcomandos `{admin}`
++       del ejecutivo de compleciones— y `true` para una ejecución ordinaria.
++   entry #login   el usuario que ejecutó el comando: un `Login` con el nombre de usuario y, si se conoce, el `UserId`
++   entry #register   registra que el código consultó una opción, con el `Discoverable` y el marcador de posición de su operando
++       Toda lectura de un `Flag` o de un `Setting` llama a esto, así que una opción que el programa
++       comprueba es una opción que ofrece una `Completion`. Una opción declarada con
++       `secret = true` se consulta pero nunca se registra. No hace nada en una `Invocation`.
++   entry #record   registra los estados de salida que puede devolver un bloque `execute`
++       Lo llama `execute` con la lista `Status.Admissible` reificada a partir del tipo del
++       resultado del bloque, así que una `Completion` y una sonda de `Help` conocen los estados sin
++       ejecutar el bloque.
++   entry #present   registra que una opción se especificó en la línea de comandos
++       Una `Completion` lo usa para dejar de ofrecer una opción no repetible que ya está presente.
++   entry #demand   registra que una opción es obligatoria, y si se dio
++       Los requisitos se acumulan, nunca fallan de inmediato: una `Invocation` reúne las opciones
++       que faltan para que `execute` las notifique juntas, y una `Completion` anota la
++       obligatoriedad para la ayuda mientras sigue ofreciendo sugerencias, ya que completar un
++       comando cuyas opciones obligatorias aún no están todas presentes es el caso habitual.
++   entry #fault   registra que una opción se dio pero su operando no pudo decodificarse, con el motivo
++       Como con `#demand`, los fallos se acumulan para que `execute` los notifique juntos, y nunca
++       impiden las compleciones. `Flag#validate` es lo que lo llama.
++   entry #locate   los argumentos de operando en bruto de una opción, o `Unset` si la opción no se dio en absoluto
++       Distingue una opción presente con un operando mal formado de una que falta, lo cual necesita
++       `Flag#validate`; por defecto es `Unset` en el trait, y ambas implementaciones delegan en el
++       `Interpreter`.
++   entry #explain   adjunta un párrafo de ayuda a la sección del subcomando actual
++       La función `update` recibe la explicación anterior como valor contextual con nombre
++       (`prior`) y devuelve la nueva; el `explain` de nivel superior es la manera habitual de
++       llamarlo. Solo lo registra una `Completion`, para la cabecera de compleción de zsh y para la
++       ayuda.
++   entry #matched   registra que un `Subcommand` coincidió con un argumento durante el despacho
++   entry #matches   los nombres de subcomando que han coincidido hasta el momento, como una serie contigua desde el primer argumento
++       En una `Invocation`, las coincidencias registradas se deduplican y se cortan en el primer
++       hueco, así que una coincidencia con un argumento posterior por sí sola no puede fabricar un
++       prefijo falso; el resultado es la ruta que toma `Help#local` para encontrar la sección del
++       subcomando actual.
++   entry #trap   instala un manejador de señales para el resto de la invocación
++       Recibe una `PartialFunction[Signal, Signal.Response]`; `#dispatchSignal` consulta los
++       manejadores empezando por el más reciente, y uno que responde `Signal.Response.Defer` pasa la
++       señal al siguiente. Un manejador coincide con una `Signal`, así que un caso se escribe
++       `case Signal(Interrupt.Int, _, _, _) => …`. El `trap` de nivel superior es la misma llamada
++       sobre el `Cli` que está en el ámbito.
++   entry #dispatchSignal   encamina una señal a través de los manejadores instalados, empezando por el más reciente
++       Devuelve la primera `Signal.Response` decidida, o `Signal.Response.Reject` cuando ningún
++       manejador reclama la señal. `application` conecta con esto cada `UnixSignal` solicitada.
++   entry #parameter   lee el operando de una opción a través del `Interpreter`, como un `Optional` del tipo del operando
++       Abstracto: tanto `Invocation` como `Completion` lo resuelven mediante el `read` del
++       intérprete, que registra la opción por el camino. `Flag#apply` y compañía son la fachada
++       tipada de esto.
++   entry #suggest   ofrece sugerencias para un argumento en el cursor
++       No hace nada salvo en una `Completion`, donde registra los candidatos si el argumento es el
++       que se está completando. `Argument#suggest` calcula el prefijo y el sufijo para el formato
++       del argumento y llama a esto.
+
+@ 0 4 0 0bf19a50dfa4b78f1e5479789e23c9bc
++ entry .trap   instala un manejador de señales en el `Cli` que está en el ámbito
++     `trap { case Signal(Interrupt.Int, _, _, _) => Signal.Response.Reject }` es
++     `summon[Cli].trap(handler)`: véase `Cli#trap`. Solo se entregan las señales nombradas en la
++     lista `signals` de `application`.
+
+% 1 1 0 04e51facc491166c00d178688352a55f
+
+@ 0 1 0 1fb2eae36ca5804e0982370901454e4a
++ entry .roff   representa un árbol `Help` como página de manual, con los metadatos de un `Manpages.Manual`
+
+@ 0 8 0 0d94462e36aa2e45172f3654bc4649f0
++       Una extensión sobre `Help`: `help.roff` (o `help.roff(using manual)`, que por defecto usa
++       un `Manpages.Manual` vacío) es una página `Roff` de virility, cuyo `serialize` es el texto troff. La
++       estructura —NAME, SYNOPSIS, DESCRIPTION, OPTIONS (GLOBAL OPTIONS y OPTIONS para una
++       herramienta con subcomandos), COMMANDS con una subsección por cada `CommandGroup`,
++       EXAMPLES, EXIT STATUS, ENVIRONMENT, FILES, AUTHORS, BUGS, SEE ALSO— procede del árbol y del
++       manual, y cada sección aparece solo cuando tiene contenido, así que `--help` y `man` no
++       pueden discrepar. Los estados y las variables se recogen de todas las órdenes del árbol. El
++       estilo de las descripciones se elimina.
+
+% 0 1 0 1bccb7f984e10a56042469dc5190e5e0
+
+% 1 1 0 07b141e18f87de37109719681db02091
+
+@ 0 1 0 07d2344e884b88480abe1c267e14ecde
++   entry .Manual   los metadatos estáticos que necesita una página de manual además de lo que descubre el árbol `Help`
+
+% 1 1 0 017aaa65f3c9c36c1eaffdd5ef632133
+
+@ 0 6 0 19d65118ebc5bb6e0af01d3f3727ae87
++         Se declara una vez, como `given Manpages.Manual` o pasado a `roff`; todos los campos son
++         opcionales, así que una aplicación sin él sigue representando una página completa,
++         aunque espartana. Las descripciones por orden y por opción no van aquí: se quedan en las
++         declaraciones `Subcommand`, `Flag` y `CommandGroup` que el árbol ya lleva. Un `Manpages.Manual`
++         añade lo que el descubrimiento no puede aportar: qué significa una variable de entorno,
++         un ejemplo de invocación, los autores, los ficheros, los fallos, y la sección, la
++         versión y la fecha de la página.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 06151668a1ab7946050303f42e13eea6
+
+% 0 1 0 070713c8209e263b0e1d8413dfce04d2
+
+% 0 1 0 1dab261536474586095ee8d43eed07da
+
+% 0 1 0 0a1ef452f383d1da1e606ab553df07cf
+
+% 0 1 0 1cfdc36875e16d3d1d19df2acd95ca14
+
+% 1 1 0 020d5843497ae34f11de9d52d110415b
+
+@ 0 3 0 0c23b934f467c61b117a5eef81241261
++         Un estado declarado en `exitStatuses` y uno descubierto a partir de un bloque `execute`
++         pueden compartir código; gana la descripción escrita a mano. Una variable descrita aquí
++         y una descubierta se fusionan por nombre.
+
+% 0 1 0 1e9375ae0c2ad7ea1ff44175bcce029c
+
+% 0 1 0 0bd5d81e21a014a508d37c838970fb6c
+
+@ 0 1 0 045885bc26bfebfc11ece869c6549400
++     entry .Section   la sección del manual a la que pertenece la página: órdenes de usuario, llamadas al sistema, …
+
+% 1 1 0 182749bcc08926b20e1864d4ab0a098b
+
+@ 0 32 0 19b5d0310bb9d0c616657fc4902da76c
++           Un enum de las ocho secciones estándar, de `UserCommands` a `SystemAdministration`,
++           cada una de las cuales conoce su `#number` (de 1 a 8) y su `#title`.
++       entry #number   el número de la sección, desde 1 para `UserCommands`
++       entry #title   el encabezado de la sección, como `User Commands`
++     entry .Reference   una entrada de `SEE ALSO`: el nombre de una página y su sección, 1 por defecto
++       entry #name   la página a la que se remite
++       entry #section   su número de sección
++     entry .ExitStatus   un estado de salida escrito a mano: un código y su descripción
++       entry #code   el código de salida
++       entry #description   lo que significa
++     entry .EnvironmentVariable   una variable de entorno descrita, para la sección `ENVIRONMENT`
++       entry #name   el nombre de la variable
++       entry #description   lo que controla
++     entry .ManFile   un fichero que usa el programa, para la sección `FILES`
++       entry #path   la ruta del fichero, mostrada en cursiva
++       entry #description   lo que contiene
++     entry .Example   un ejemplo de invocación, con una leyenda opcional
++       entry #caption   una frase que presenta el ejemplo, si la hay
++       entry #command   la línea de comandos que se muestra
++     entry #synopsisName   el resumen de una línea tras el nombre; por defecto, la descripción del árbol
++     entry #section   la sección del manual; `UserCommands` por defecto
++     entry #version   la versión del programa, que se muestra en el pie de la página como `command version`
++     entry #date   la fecha de la página, mostrada en ISO-8601
++     entry #prose   un párrafo para la sección `DESCRIPTION`, tras la descripción del árbol
++     entry #authors   un párrafo por autor en `AUTHORS`
++     entry #examples   la sección `EXAMPLES`
++     entry #exitStatuses   estados escritos a mano, fusionados por código con los descubiertos
++     entry #environment   variables descritas, fusionadas por nombre con las descubiertas
++     entry #files   la sección `FILES`
++     entry #seeAlso   las referencias de `SEE ALSO`
++     entry #bugs   la sección `BUGS`
++     entry #homepage   una URL, mostrada como `Homepage: …` tras las referencias
+
+% 0 1 0 16902b79724bd3061c037693285aa049
+
+@ 0 11 0 1f00e596d22638b3156db7b94fc2df2a
++   entry .Screenshot   la pantalla de un panel: sus líneas, su tamaño y el cursor
++     detail
++         `#screen` es un `Text` por fila sin espacios finales, `#size` es `(columns, rows)` y
++         `#cursor` es `(column, row)` como ordinales. `apply()` une las filas con saltos de
++         línea.
++     entry #screen   las filas
++     entry #size   las columnas y las filas
++     entry #cursor   la columna y la fila del cursor
++     entry #apply   la pantalla como un solo texto, con las filas unidas por saltos de línea
++     entry #currentLine   la fila en la que está el cursor, recortada, con el carácter bajo el cursor decorado
++         `screenshot.currentLine(_ => t"^")` es lo que lee `Pane.progress`.

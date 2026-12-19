@@ -1,13 +1,7 @@
 jiku 2 release
 
-@ 0 1 0 139241d4db4d97351b28452e6aa1d402
-+ case class Header(magic: B32, version: U16, flags: B16, length: U32) derives Discernible
+% 0 1 0 0e77c5000707da5205e08df98fce74f7
 
-@ 0 1 0 153107390ceccc8711d4a755441c8024
-+ `derives Discernible` gives the record its `==`, which a later sample compares two headers
-+ with. Each field's width follows from its type. Here the widths are four, two, two and four bytes,
+% 0 2 0 0dc6988363e8bf220839dd55655cd945
 
-@ 0 1 0 1c0d01e4d461ac351b700b2e3df60d23
-
-@ 0 1 0 1b8e1358d50db7b0011703e96f87d16b
-+     def store(value: Rgb, target: Array[Byte]^, offset: Int): Unit =
+% 0 1 0 134581353469331104821b098241354a

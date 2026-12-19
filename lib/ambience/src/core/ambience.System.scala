@@ -44,6 +44,11 @@ import prepositional.*
 import vacuous.*
 
 object System:
+  transparent inline given solvable: (System is Solvable) =
+    Solvable
+      ( "this reads the system's properties, from a source which must be chosen: `import "+
+        "systems.javaBaseSystem` for the JVM's own, or `systems.emptySystem` for none" )
+
   object Property:
     case class Access[name <: String](property: String) extends Dynamic:
       def selectDynamic(key: String): Access[name+"."+key.type] =

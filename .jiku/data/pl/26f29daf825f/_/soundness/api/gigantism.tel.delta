@@ -1,0 +1,146 @@
+jiku 2 language
+
+% 0 1 0 1b58446e4d72d6460c381f14befb38ed
+
+% 0 1 0 16cefce456372ccb00be1950ef286f24
+
+@ 0 48 0 1e30e3227a805bae199ce5bf4860329a
++   entry .apply   term dla wartości znanej w chwili działania makra: `Term(42)`
++       Typ wartości musi być `Quotable`. Typem statycznym termu może być dowolny nadtyp
++       typu wartości, więc przyjmuje on typ, którego oczekuje kontekst.
++   entry .termIsExpr   konwersja `Term of topic` lub termu ograniczonego przez `topic` na `Expr[topic]`
++       To dzięki niej term wkleja się do cytatu bez pisania żadnej konwersji.
++   entry .exprIsTerm   konwersja `Expr[topic]` na `Term of topic`
++       To dzięki niej cytat może stać wszędzie tam, gdzie oczekiwany jest `Term`.
++   entry .summon   instancja given typu w zasięgu w miejscu rozwinięcia makra albo `Unset`
++       `Term.summon[topic]` daje `Optional[Term of (? <: topic)]`: to, co zostaje znalezione,
++       jest instancją tego typu, której własny typ jest często węższy. `Term.summon(tpe,
++       ignoring*)` przyjmuje typ jako wartość i daje `Optional[Term]` z wyszukiwania, które
++       pomija definicje given, które kazano mu ignorować.
++   entry .summonAll   każda instancja given typu w zasięgu, w kolejności preferowanej przez kompilator
++       Każde wyszukiwanie ignoruje instancje już znalezione. Dwie wzajemnie niejednoznaczne
++       instancje zostają znalezione obie. Z tego zbudowane jest `every`.
++   entry .search   instancja given typu przechowywanego jako wartość albo `Term.Failure` tam, gdzie jej nie ma
++       Jak `.summon(tpe, ignoring*)`, ale nieudane wyszukiwanie pozostawia to, co kompilator
++       zdążył złożyć, zanim się poddał – `Term.Failure`, którego `explanation` to opis
++       niepowodzenia sporządzony przez kompilator.
++   entry .unavailable   opis kompilatora, dlaczego wyszukiwanie nie znajduje instancji given, albo `Unset`, gdy ją znajduje
++   entry .assuming   instancja given, którą znalazłoby wyszukiwanie, gdyby w zasięgu były instancje pewnych innych typów
++       `Term.assuming(givens*)(tpe)` nie ma odpowiednika w standardowym API. Znaleziony term
++       może odwoływać się do zakładanych instancji, a wtedy można go tylko badać, nie wklejać.
++   entry .list   term dla listy `List` termów
++       `Term.list[element](terms)` przyjmuje `List[Term of (? <: element)]` i jest `Term of
++       List[element]`. Typ elementu nie jest wnioskowany z listy ograniczonych termów, więc się
++       go zapisuje.
++   entry .array   term dla zamrożonej tablicy termów
++       `Term.array[element](terms*)` przyjmuje termy jeden po drugim albo ich listę lub tablicę
++       z `*` i jest `Term of (Array[element]^{})`. `ClassTag` elementów jest wyszukiwany w
++       miejscu rozwinięcia makra, a rozwinięcie zawodzi, jeśli go nie ma.
++   entry .variadic   lista termów jako argument powtarzany
++       `Term.variadic[element](terms)` jest `Term of scala.Seq[element]`, wklejanym jako
++       `${…}*`. Druga postać, `Term.variadic(element, terms)`, przyjmuje typ elementu jako
++       `Type`, dla parametru metody, którą makro wyszukało.
++   entry .tuple   term dla krotki termów, w kolejności, niezależnie od typu każdego z nich
++   entry .lambda   term dla funkcji jednego lub dwóch parametrów, każdy jako nazwa i typ
++       Ciało tworzy się z termów, które odwołują się do parametrów. `Term.Lambda` tworzy
++       funkcję o dowolnej liczbie parametrów.
++   entry .classOf   klasa wartości typu, tak jak podaje ją `classOf`
++   entry .construct   term, który tworzy nową instancję klasy z argumentów jej konstruktora
++       `Term.construct(tpe, arguments*)` używa konstruktora głównego;
++       `Term.construct(tpe, constructor, arguments*)` używa jednego z `constructors` klasy,
++       czego wymaga klasa Javy.
++   entry .expr   `Term of topic` jako `Expr[topic]`
++   entry .value   wartość termu, który jest stałą, albo `Unset`
++       Typ termu musi być `Spliceable`. Makro, które potrzebuje wartości, mówi, co
++       jest nie tak, gdy jej nie ma: `count.value.or(halt(m"the count must be a
+
+@ 0 18 0 143f540f3af94e33101fa7a3ca5d8697
++   entry .narrow   ten sam term w typie statycznym, który, jak sprawdzono, ma: `term.narrow[Int]`
++       Term, który nie ma tego typu, jest błędem w makrze, zgłaszanym w miejscu rozwinięcia.
++       W ten sposób term utworzony przez makro, taki jak `Term.Block`, staje się `Term of Int`
++       do zwrócenia.
++   entry .tpe   typ termu, jako `Type`
++   entry .show   term jako tekst źródłowy
++   entry .symbol   definicja, do której odwołuje się term, jeśli się do jakiejś odwołuje
++   entry .position   miejsce, w którym zapisano term, jako `Position`
++   entry .underlying   term, za który stoi argument, z każdą nazwą lokalną zastąpioną tym, czym jest zdefiniowana
++   entry .uninlined   term pod opakowaniami `Inlined`, w których przychodzi argument metody inline
++       To, co wiadomo o typie statycznym termu, zostaje zachowane; jego kształt – nie.
++   entry .select   term, który wybiera składową tego termu, według jej symbolu lub nazwy
++       Według nazwy typ termu musi mieć jedną składową o tej nazwie; jedno z kilku przeciążeń
++       wybiera się według jego symbolu albo rozstrzyga na podstawie argumentów za pomocą
++       `.call`.
++   entry .call   aplikacja składowej o danej nazwie, z przeciążeniem rozstrzygniętym na podstawie argumentów
++   entry .betaReduce   ten sam term, w którym literał funkcji zaaplikowany w miejscu zapisu zastąpiono jego ciałem
++   entry .parts   części literalne interpolowanego napisu, każda jako `Term.Literal of String` z własną pozycją
++   entry .Variadic   dopasowuje argument powtarzany, który został wypisany, dając jego termy jako `List`
+
+@ 0 4 0 03d3918ac0a1b11c116b28c8745da167
++         Odpowiednik `Term.variadic`: `case Term.Variadic(elements) =>` dopasowuje `Term
++         of scala.Seq[element]` zapisany jako literalne argumenty.
++     entry .unapply   termy argumentu powtarzanego, jeśli wypisano je jeden po drugim
++   entry .Apply   kształt termu, który aplikuje funkcję do jednej klauzuli argumentów
+
+@ 0 16 0 0873f11c9169fd45039b2ecb174b4f43
++         `Term.Case(pattern, guard, body)` albo `Term.Case(pattern, body)`, aby utworzyć
++         przypadek bez strażnika. Jest `Tree`, a sam nie jest termem.
++     entry .pattern   `Pattern`, do którego dopasowywana jest wartość
++     entry .guard   warunek po `if`, jeśli jest
++     entry .body   term, który jest wartością przypadku
++   entry #If   kształt wyrażenia warunkowego: `Term.If(condition, affirmative, negative)`
++   entry #While   kształt pętli: `Term.While(condition, body)`
++   entry #Assign   kształt termu, który nadaje `var` nową wartość: `Term.Assign(target, value)`
++   entry #This   kształt termu, który jest `this` klasy, którą nazywa
++   entry #New   kształt termu, który jest `new` typu, przed zaaplikowaniem jego konstruktora
++       Tylko dopasowywany: nową instancję tworzy się za pomocą `Term.construct`.
++   entry #Repeated   elementy argumentu powtarzanego, wypisane
++       Występuje pod `Term.Typed`. `Term.Variadic` dopasowuje oba razem, a `Term.variadic`
++       je tworzy.
++   entry #Closure   kształt termu, który tworzy wartość funkcyjną z metody
++   entry #Lambda   kształt literału funkcji: `Term.Lambda(parameters, body)`
+
+@ 0 1 0 1f392ec80653a4c70d42d6aa5ac6995b
++ entry .Quotable   typ, którego wartości makro potrafi zapisać jako termy: `value is Quotable`
+
+% 1 1 0 03271ca9d923341a05723e214082a9b4
+
+@ 0 7 0 1144ee5d78b77bcd0748ff6fc3adc03f
++       Wymaga go `Term(value)`. Istnieją instancje dla typów prostych, `String` i `Text`,
++       `StringContext`, `BigInt`, `BigDecimal`, `Class`, `Option`, pary oraz kolekcji `List`,
++       `Sequence`, `Chain`, `Set`, `Map` i `Ledger` i zamrożonej `Array`, których każdy element
++       musi być `Quotable`. Kolekcja jest zapisywana jako jej własny literał, `List(1, 2, 3)`;
++       `Set`, `Map` lub `Ledger` potrzebuje też instancji `Discernible` dla swoich elementów lub
++       kluczy w zasięgu w miejscu rozwinięcia makra. `List` i `Seq` z biblioteki standardowej
++       również mają instancje, dla makra, którego generowany kod wciąż na nich działa.
+
+@ 0 4 0 1f28035250104e9801c5d5bca350e061
++       Klasę case, wyliczenie lub typ zapieczętowany deklaruje się z `derives Quotable` tam, gdzie
++       zaimportowano `gigantism.derived`, i zapisuje się ją jako jej konstruktor zaaplikowany do
++       termu każdego pola albo jako odwołanie do obiektu. Typ każdego pola musi mieć własną
++       instancję. Klasa, która przyjmuje typ, ma zamiast tego zapisaną swoją instancję: `given
+
+% 0 1 0 1b57809e1ee2a5b919086a287403760f
+
+@ 0 1 0 1f94e35c336d5e3d0f8bf990008a7908
++   entry #quote   term, który jest wartością, w miejscu rozwinięcia makra
+
+@ 0 1 0 07fdd2232d0c2bc907a29da9227219e8
++ entry .Spliceable   typ, którego termy makro potrafi odczytać jako wartości: `value is Spliceable`
+
+% 1 1 0 1b2f249a7435af4a159dde90bcb21bec
+
+@ 0 7 0 1ecaea149b9f69a21582c2b15522fa90
++       Wymaga go `term.value`, które jest `Unset` dla termu, który nie jest stałą ani nie jest
++       zbudowany wyłącznie ze stałych. Istnieją instancje dla typów prostych, `String` i `Text`,
++       `StringContext`, `Option`, pary oraz kolekcji `List`, `Sequence`, `Set`, `Map` i `Ledger`;
++       nie dla `Chain`, która jest leniwa. Kolekcję odczytuje się z jej własnego literału,
++       niezależnie od tego, czy jej elementy zapisano jeden po drugim, `List(1, 2, 3)`, czy jako
++       argument powtarzany, a także z jej `empty`; `Set`, `Map` lub `Ledger` potrzebuje instancji
++       `Discernible` dla swoich elementów lub kluczy tam, gdzie kompilowane jest makro.
+
+@ 0 5 0 1c77c1e69aed07c31c00afbf35e3d3ae
++       Klasę case, wyliczenie lub typ zapieczętowany deklaruje się z `derives Spliceable` tam, gdzie
++       zaimportowano `gigantism.derived`: term, który aplikuje jej konstruktor albo `apply` jej obiektu
++       towarzyszącego do termów, z których każdy jest wartością, jest odczytywany jako wartość, którą one
++       tworzą. Żadna instancja nie wymaga, by typ był `Lucid`: wartość odczytuje się z samego drzewa.
++   entry #splice   wartość, którą jest term, albo `Unset`

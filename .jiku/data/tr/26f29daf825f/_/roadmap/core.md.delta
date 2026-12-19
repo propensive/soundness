@@ -1,0 +1,85 @@
+jiku 2 language
+
+@ 0 5 0 058c0e6cfdebdefd0b6803473981afd3
++ Bu nedenle standart kütüphaneler tek bir sınırın arkasında tutulur. Tek bir kütüphane veri yapılarını
++ total API'lerle sağlar, bir dizinin değiştirilmesini derleyicinin denetlediği bir şey
++ yapar ve bu özenle seçilmiş yüzeyi, olağan varsayılanların yerine her yerde kapsama koyar. Diğer
++ her kütüphane ona karşı yazılır. Standart kütüphaneler başka her yerde gözden kaybolduğunda izlek
++ tamamlanır: imzalarda, yığın izlerinde ve yazdırılan değerlerde.
+
+@ 0 1 0 045df122d10e74481bd1ec326d652aa2
++ ## Platformun kendi koleksiyonları
+
+@ 0 6 0 03eb8a22875073670c81387e39761d42
++ Soundness, bir sınır dışında Java ya da Scala standart kütüphanelerinin hiçbir koleksiyonuna
++ dayanmaz. Sınır, bir değerin Soundness'ın sahibi olmadığı koda verildiği ya da ondan alındığı
++ yerdir: JDK'nın ya da derleyicinin bir API'si, üçüncü taraf bir kütüphane, bir kıyaslamadaki bir
++ rakip. Bir koleksiyon oradan, adıyla bulunabilen tek bir köprü aracılığıyla geçer ve başka hiçbir
++ yerde bir kütüphane, ne imzalarında ne de çalışma belleğinde, standart bir koleksiyon tutmaz,
++ kurmaz ya da döndürmez.
+
+@ 0 1 0 09cd0aada03c929e1541c3a0ffa87810
++ Buradan üç koşul çıkar ve her biri bu izleğin bir taahhüdüdür.
+
+@ 0 16 0 19aaacf261e5bd9417ee25052b4b1a05
++ - **Her kullanım karşılanır.** Platformda bulunmayan bir yapıya ihtiyaç duyan bir kütüphanenin
++   standart olandan başka kullanacağı bir şey yoktur; bu yüzden platform, kütüphanelerinin ihtiyaç
++   duyduğu her türü sağlar: bağlı ve tembel listeler, dizinli diziler, büyütülebilir arabellekler,
++   karma tabanlı, ekleme sırasına göre düzenli ya da sıralı map'ler ve kümeler, kuyruklar ve
++   bunların altındaki özelleşmiş tablolar.
++ - **Hızdan hiçbir şey kaybedilmez.** Platformun kendi koleksiyonu, bir kütüphanenin dayandığı her
++   işlemde, yerini aldığı standart koleksiyon kadar hızlıdır ve o koleksiyona karşı bir kıyaslama
++   bunu gösterir. Daha yavaş olan bir yapı bitmiş sayılmaz ve öyle olmayı bırakana kadar hiçbir
++   şeyin yerini almaz.
++ - **En yüksek güvenlik standardı, her şeyden önce eşzamanlı kodda.** Değişmez bir koleksiyon,
++   istenen sayıda iş parçacığının okuyabileceği saf bir değerdir. Değişebilir bir koleksiyon ise
++   özel olarak tutulur ve derleyici bunu denetler: tek bir sahip tarafından doldurulur, bütün
++   olarak devredilir ya da kopyalanmadan değişmez biçimine dondurulur. Birkaç iş parçacığının
++   yazdığı bir koleksiyon farklı bir koleksiyon değildir. Aynı özel koleksiyondur; onu bir seferde
++   bir iş parçacığına ödünç veren bir hücrenin içindedir ve yakalama denetimi, ödünç verildiği
++   bloktan çıkmasını engeller. Bu nedenle platformun her yapının eşzamanlı bir türevine ihtiyacı
++   yoktur ve hiçbir kütüphaneye, başka bir iş parçacığının hâlâ yazdığı değişebilir bir koleksiyon
++   verilemez.
+
+@ 0 2 0 12c4fc7e29f3518603445cd4a15607a5
++ Sınır mevcuttur ve her kütüphane ona karşı derlenir. Geçiş sırasında eski kodun derlenmeye devam
++ etmesini sağlayan yönlendirici metotlar katmanı boşaltılmış ve silinmiştir.
+
+@ 0 7 0 1dd4d9f77239c60e16e4b46574c38297
++ Bağlı liste, tembel liste, map, küme ve ekleme sırasına göre düzenli map platformun kendi
++ yapılarıdır; son üçünün her birinin dondurularak elde edildiği değişebilir map, küme ve düzenli
++ map de öyledir. Tek adımda oluşturulan bir map düz bir tablodur; ilkel anahtarlar ve değerler için
++ kutulanmamış biçimleri vardır ve anahtarları önceden bilinen bir map mükemmel bir karma
++ aracılığıyla okunur. Değişebilir bir map ya da küme, onu bir kilit altında ödünç veren bir hücre
++ içinde iş parçacıkları arasında paylaşılabilir. Dizinli dizi, platformun koleksiyonları arasında
++ altında hâlâ standart bir koleksiyon bulunan sonuncusudur.
+
+@ 0 5 0 17181bfaa265042e12f180b0715d9b8a
++ Kütüphanelerin içinde standart koleksiyonlar çalışma belleği olarak hâlâ yaygındır. Yaklaşık iki
++ yüz kaynak dosyası bir Scala koleksiyonunu doğrudan içe aktarır, yaklaşık yüz elli tanesi Scala
++ ya da Java kütüphanelerinin büyütülebilir bir arabelleğini kullanır, elli kadarı bir Java
++ koleksiyonunu adlandırır ve kırka yakını eşzamanlı bir koleksiyonu. Bir tamsayı indeksini sayan
++ döngüler, hızın en çok önemli olduğu en alt katmanlarda hâlâ yaygındır.
+
+@ 0 7 0 10a20a620f833e270f097001b60d0f2f
++ Eksik yapılar önce gelir, çünkü birine ihtiyaç duyan her yeni kütüphane borca eklenir. Dizinli
++ dizi, platformun kendi gevşek tabanlı (relaxed-radix) vektörü olur (`core-7`). Bunun özel olarak
++ tutulan, yerinde ekleme ve güncelleme yapan ve sabit zamanda değişmez diziye dondurulan
++ değişebilir bir biçimi vardır; bu biçim büyütülebilir arabellektir ve kalan kullanımların en
++ çoğunu oluşturan standart arabelleklerin yerini alır. Ardından sıralı map ve küme gelir
++ (`core-1`), sonra da kuyruk, çift uçlu kuyruk, bit kümesi ve kimliğe göre anahtarlanan ya da
++ zayıf tutulan tablolar (`core-8`).
+
+@ 0 5 0 011e58c64f337a8208e9d7ba5cf83b13
++ Sırada eşzamanlı kod var (`core-9`). Değişebilir bir map'i ya da kümeyi bir seferde bir iş
++ parçacığına ödünç veren hücre, her özel koleksiyon için tek bir hücre olur ve bugün bir engelleyici
++ kuyruğun yaptığı yerde görevler arasında değerleri bir kanal taşır. Bunlarla birlikte standart
++ kütüphanelerin eşzamanlı koleksiyonlarına yapacak bir şey kalmaz ve platformun kendi kilitsiz
++ tablosu yalnızca bir kıyaslamanın kilidi sınır olarak gösterdiği yerde yazılır.
+
+@ 0 5 0 147d4922b959d3130cca10d5c37eb678
++ Her değiştirme yapıldığı anda ölçülür (`core-10`): her koleksiyonun, yerini aldığı standart
++ koleksiyona karşı her commit ile saklanan bir kıyaslaması vardır ve hiçbiri daha yavaş değildir.
++ Yapılar yerine oturup ölçüldüğünde, standart bir koleksiyon yalnızca bir sınırda görünene kadar
++ kalan kullanımlar kaldırılır (`core-3`). Değişebilir olanlar için yanıt, derleyicinin denetlediği
++ güvenli değişebilirliktir; ne pahasına olursa olsun değişmez yapılara geri çekilmek değil.

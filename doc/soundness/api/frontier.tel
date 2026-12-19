@@ -47,6 +47,12 @@ detail
     a given from a companion, and the search's result has the type `Nothing`: an operator
     such as `*` fails there with `Nothing#Result is not defined in inferred type`.
 
+    A type may give its own account of its absence, with a `Solvable` instance in its
+    companion. Where what was sought has one, or a requirement which its candidates left
+    unmet has, the message leads with its text, and the tree follows. `List#size` without
+    its gate is explained so: _this counts the elements of a linked list by walking all of
+    them_, and the import which accepts that.
+
     The catch-all is brought into scope in either of two ways:
 
     - `import soundness.*` brings in `soundness.explainMissingContext`, an old-style `implicit

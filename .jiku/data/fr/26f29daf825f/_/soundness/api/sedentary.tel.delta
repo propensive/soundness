@@ -1,0 +1,149 @@
+jiku 2 language
+
+@ 0 9 0 1e12953f7030709b1b5dc1da8b0515d5
++     - un `Bench` mesure la **vitesse** : le temps que prend une opération répétée en série, avec
++       sa dispersion, son intervalle de confiance, son allocation par opération et, si l'on fournit
++       une `OperationSize`, son débit en octets ou en caractères par seconde ;
++     - un `Stress` mesure le **comportement sous charge** : l'opération exécutée en concurrence sur
++       de nombreux workers pendant une fenêtre de temps réel, en rapportant l'allocation, le pic de
++       tas, l'ensemble vivant retenu, le ramasse-miettes et les percentiles de latence sous forme
++       de `Strain`, et éventuellement en balayant ou en cherchant le nombre de workers qui donne le
++       meilleur débit soutenu (`Stress.Search`) ;
++     - un `Profile` mesure **où passe le temps** : l'opération exécutée sous un enregistrement JFR
++       dans le processus, ses méthodes les plus chaudes étant rapportées sous forme de
++       `Hotspots`.
+
+@ 0 6 0 0438658d2e9e653319e56067a6d536f8
++         detail
++             Comme `Bench.Plan#over` pour un axe. Le corps est une fonction partielle de la valeur
++             d'axe vers un corps quoté : une valeur pour laquelle elle n'est pas définie est un
++             trou dans la ligne, détecté sans rien mettre en étapes. Si le plan a une `baseline`
++             parmi les valeurs de l'axe, cette cellule est rapportée comme l'ancre à laquelle les
++             autres sont comparées : elle est trouvée par l'instance de `Discernible` du type des
++             valeurs de l'axe, et une `baseline` qui n'est pas de ce type ne compile pas.
+
+@ 0 4 0 055cc22f130491b50a0ae80f77c54eed
++         detail
++             Comme `Bench.Plan#over` pour deux axes. Le corps est une fonction partielle d'une
++             paire de valeurs d'axes vers un corps quoté, de sorte qu'une combinaison qui n'a pas
++             de sens est laissée comme un trou. Une `baseline` est cherchée parmi les valeurs du
++             premier axe, puis parmi celles du second, si elle est de leur type ; une `baseline`
++             qui n'est du type des valeurs d'aucun des deux axes ne compile pas.
+
+@ 0 14 0 0c2ff848df1eb00b09bd4c07b8635e8e
++         - `name` est un `Message`, `m"…"`, et `tags` marquent le benchmark pour la sélection
++           (`n"slow"`, qui requiert le `Nominative` du plan des tags importé par son nom :
++           `import soundness.{nominative, taggingNominative}`) ;
++         - `target` est le temps de mesure, n'importe quelle durée (`1*Second`,
++           `50*Milli(Second)`) ;
++         - `operationSize` est la taille d'une opération, généralement une quantité comme
++           `4096*Byte`, convertie par `OperationSize.conversion`, pour un chiffre de débit ;
++         - `iterations` est le nombre de lots chronométrés (cinq par défaut), et `warmups` le
++           nombre de lots de calibrage (autant que `iterations` par défaut) ;
++         - `confidence` est le percentile de l'intervalle de confiance : 80, 85, 90, 95 (la valeur
++           par défaut), 96, 97, 98 ou 99 ;
++         - `baseline` est une valeur d'axe dont la cellule sert d'ancre à une comparaison, pour un
++           plan réparti (`over`) sur un axe, et `comparison` la façon dont la comparaison est
++           faite, une `Baseline` de probably. Le plan est typé par le type de la baseline,
++           `Bench.Plan[anchor]`, ou est un `Bench.Plan[Nothing]` s'il n'en a pas.
+
+@ 0 4 0 0ebbba9999d1091a0964d6a05c16ed62
++       Une seule fenêtre constitue une mesure. Trois réglages de `#apply` la transforment en
++       recherche sur le nombre de workers, le nombre de chaque fenêtre étant choisi par une
++       `Stress.Search` d'après le résultat des fenêtres précédentes, et chaque fenêtre étant
++       rapportée comme une cellule sur l'axe `N` du test, de sorte qu'une recherche se lit comme
++       une courbe en fonction de `N` dans un seul test plutôt que comme de nombreux tests :
+
+% 0 1 0 03ed2964ac19971f17b6081ff64ccf8d
+
+@ 0 5 0 106d19ce5fd0fdac0662c864f4271cb9
++   entry .Search
++     info
++         choisit le nombre de workers de chaque fenêtre d'une recherche `Stress`, d'après les
++         fenêtres précédentes
++     detail
++         La recherche qu'effectue un `Stress` avec `sweep`, `threshold` et `compliance`, ou `refine`.
++         Elle s'exécute dans la JVM de mesure, appelée depuis la boucle mise en étapes, mais c'est
++         une classe ordinaire, de sorte qu'une recherche peut être testée contre une charge simulée
++         sans rien mettre en étapes :
+
+% 0 2 0 11621829530a7bef0191b6af5796467c
+
+% 0 2 0 0465f1702c90e4fd0bc8b7098740260a
+
+% 0 3 0 1482c9887ef6a5180630ff1dd61effa7
+
+% 0 2 0 0e8a02b4f9b7cb691df8b2d96276c699
+
+@ 0 3 0 04409a9f472994d60df621d8dba74026
++         Le constructeur prend le premier nombre de workers, le plus grand, s'il y a un objectif de
++         latence (un SLO), et s'il faut affiner. Toute recherche commence par une **ascension**, qui
++         double le nombre et tombe exactement sur le plafond même quand ce n'est pas une puissance de
++         deux :
+
+@ 0 36 0 161544dc3cb36a0d09333103d6955485
++         - Sans SLO, l'ascension constitue la totalité d'un simple balayage, qui s'arrête au plafond
++           ou à une fenêtre qui a épuisé la mémoire ou s'est emballée. Un simple balayage n'a pas de
++           gagnant.
++         - Avec un SLO, l'ascension s'arrête à la première fenêtre qui manque l'objectif, et la
++           limite entre le plus grand nombre conforme et le plus petit nombre non conforme est
++           recherchée par dichotomie à environ 12 % près. Le plus grand nombre conforme est confirmé
++           sur une fenêtre étendue, en redescendant d'environ 12 % à chaque fois, jusqu'à trois fois,
++           si la confirmation échoue. Si même la première fenêtre manque l'objectif, la recherche
++           s'arrête là, sans gagnant.
++         - Avec `refine`, après l'ascension (et toute recherche de limite), elle sonde à mi-chemin
++           des écarts autour du nombre faisable le plus rapide jusqu'à ce qu'ils soient à environ 6 %
++           près — d'abord le **sommet**, puis le **coude**, le plus petit nombre à `.Plateau` près du
++           plus rapide — et remesure le coude, le nombre juste en dessous et le sommet sur des
++           fenêtres étendues. Le plus petit d'entre eux à 5 % près de la remesure la plus rapide
++           l'emporte. Si la remesure du sommet est inférieure de plus de 5 %, le sommet était une
++           fenêtre chanceuse : les remesures remplacent les premières mesures et la recherche
++           recommence, jusqu'à `.Restarts` fois. Une fenêtre qui a échoué ou manqué le SLO borne le
++           sondage mais n'est jamais candidate.
++     refer sedentary.Stress
++     entry .MaxProbes
++       info
++           le nombre maximal de fenêtres consacrées à sonder autour du sommet, puis autour du coude :
++           12
++     entry .Plateau
++       info
++           la fraction du meilleur débit à laquelle un nombre est jugé aussi bon que le meilleur :
++           0.05
++     entry .Restarts
++       info
++           le nombre de fois qu'une recherche affinée recommence après avoir trouvé un sommet
++           chanceux : 2
++     entry .Phase
++       info
++           l'étape où en est une recherche, de son ascension jusqu'à sa fin
++       detail
++           `Ascent` double le nombre ; `Boundary` recherche par dichotomie la limite du SLO ; `Peak`
++           et `Knee` sondent l'optimum dans une recherche affinée ; `Confirmation` remesure les
++           candidats sur des fenêtres étendues ; `StepDown` recule d'environ 12 % à la fois après une
++           confirmation échouée ; et `Done` termine la recherche.
++     entry #done
++       info
++           si la recherche est terminée, de sorte qu'aucune autre fenêtre ne doit s'exécuter
++     entry #current
++       info
++           le nombre de workers avec lequel la prochaine fenêtre doit s'exécuter
++     entry #extended
++       info
++           si la prochaine fenêtre est une confirmation, exécutée trois fois plus longtemps que la
++           cible
++     entry #winner
++       info
++           le rang de la fenêtre gagnante, en comptant à partir de zéro toutes les fenêtres
++           enregistrées, ou -1
++       detail
++           Un simple balayage, et une recherche dans laquelle aucune confirmation n'a tenu, n'ont pas
++           de gagnant. Un `Stress` marque `sustained` la ligne de la fenêtre gagnante.
++     entry #record
++       info
++           enregistre le résultat de la fenêtre qui vient de s'exécuter avec `#current` workers
++       detail
++           `record(throughput, ok, exhausted)` : le débit de la fenêtre en opérations par
++           nanoseconde ; si elle était faisable — aucun échec, aucun épuisement de la mémoire, aucun
++           emballement, et dans le SLO s'il y en a un ; et si elle a manqué de mémoire ou s'est
++           emballée, ce qui met fin à l'ascension d'un simple balayage. La recherche choisit ensuite
++           le `#current` suivant, ou se termine.

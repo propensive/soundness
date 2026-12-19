@@ -1,0 +1,33 @@
+jiku 2 language
+
+@ 0 2 0 1c611cda3ae473f20ac78e4b23644e6e
++     Um nome deliberadamente *não* é exportado: `Variable`, uma palavra geral demais para
++     `soundness`. Uma variável do depurador é alcançada como `vivisection.Variable`.
+
+@ 0 2 0 1961f3d7d8bebe6809b69117d74b9516
++       `Variable` não é exportada para `soundness`, por ser uma palavra geral demais para ele:
++       escreva `vivisection.Variable`.
+
+@ 0 22 0 1980f02bc479fe5100104eb8d8cc75f6
++         `Ref[kind]` é um `Long` em tempo de execução e um tipo distinto por `Ref.Kind` em tempo de
++         compilação, então um `ThreadId` nunca pode ser passado onde se espera um `FieldId`, enquanto
++         a covariância na categoria permite que um `ThreadId` se alargue para um `ObjectId`. `Ref(long)`
++         cria um e `Ref.empty` é o objeto nulo (identificador zero); as extensões `long`
++         e `empty` o leem de volta. A largura de transmissão de cada categoria é negociada por conexão
++         (`IdSizes`), e é por isso que `Reader` e `Writer` são construídos com os tamanhos.
++     entry .Kind   a raiz das categorias fantasmas que uma referência pode carregar
++     entry .Object   a categoria de qualquer referência de objeto; `Thread`, `Group`, `Str` e `Loader` a estendem
++     entry .Thread   a categoria de uma referência de thread
++     entry .Group   a categoria de uma referência de grupo de threads
++     entry .Str   a categoria de uma referência de string
++     entry .Loader   a categoria de uma referência de class loader
++     entry .Type   a categoria de um identificador de tipo de referência (classe, interface ou tipo array)
++     entry .Method   a categoria de um identificador de método
++     entry .Field   a categoria de um identificador de campo
++     entry .Frame   a categoria de um identificador de frame
++     entry .apply   `Ref[kind](long)`: encapsula um identificador que a VM enviou
++     entry .empty   o objeto nulo, identificador zero, em qualquer categoria
++     entry .showable   renderiza uma referência como seu identificador decimal
++   entry .long   o identificador que uma referência encapsula, como `Long`; uma extensão sobre qualquer `Ref`
++   entry .empty   se uma referência é o objeto nulo (identificador zero); uma extensão sobre qualquer `Ref`
++   entry .IdSizes   as cinco larguras de identificador negociadas, em bytes, cada uma de 1 a 8

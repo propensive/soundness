@@ -97,5 +97,9 @@ trait Dialect:
   // The name the members of a foreign type which belong to the type itself, and not to a
   // value of it, are defined under.
   def statics(name: Text): Text = name
+
+  // The foreign type the length of an array is read as, for a grammar whose arrays have a
+  // length which can be read. One which has none says nothing of it.
+  def length: Optional[Foreign.Type] = Unset
   def resolves: Boolean = false
   def resolve(typeName: Text): Optional[Map[Text, Prototype]] = Unset

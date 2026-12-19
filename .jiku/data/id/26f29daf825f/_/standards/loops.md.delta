@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 1ddf000a7c27d59d03272fc10cf22f89
++ Array beku (`Array[e]^{}`) tidak pernah ditulisi; sebuah suntingan adalah salinan, dan bentuk
++ salinan itu menamai suntingannya. Suntingan satu slot, dengan `:+`, `+:`, dan `lead`, digerbangi
++ oleh `dysasymptotics.linearEdit`, yang diimpor di tempat salinan tunggal itu diterima; di dalam
++ loop, baris terakhirlah yang harus dipakai:

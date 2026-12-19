@@ -1,0 +1,109 @@
+jiku 2 language
+
+% 1 1 0 1fd4e29740a6581e1cc3a4047f3c615e
+
+@ 0 9 0 1783d888d4ef82d20077da757dee58fe
++     - `delicious.core` – `Markup`, `SemanticMessage`, `Placeholder`, `Placeholder.Kind` i
++       `Rendition`: czyste parsowanie, niezależne od niczego poza tekstem i dostępne na każdej
++       platformie.
++     - `delicious.scala` – `Reifier` i rozszerzenie `render`, które osadzają kompilator Scali,
++       aby deserializować TASTy, więc działają tylko na JVM.
++     - `delicious.ansi` – rozszerzenie `teletype`, przedstawiające komunikat z podświetlaniem
++       składni przez harlequin; tylko JVM.
++     - `delicious.compiler` – `Shim` nad jedynym wewnętrznym konstruktorem kompilatora, który
++       różni się między liniami Scali 3.9 i 3.10; nie do bezpośredniego użytku.
+
+% 0 1 0 040f3a239ea175d9021499bfdf9d68c3
+
+% 0 1 0 18594cac9c88e14b0fbe9f04fde23331
+
+@ 0 19 0 154c849d664811f513ae63a2abda3102
++   entry .Prefix   zastrzeżony przedrostek wartownika, `⟨scala-diag:`
++       Prawdziwy typ literału napisowego, który przypadkiem się od niego zaczyna, kompilator
++       zabezpiecza postacią `esc:`, którą odczytuje z powrotem `escaped`.
++   entry .text   tekst wartownika dla numeru zastępnika: `⟨scala-diag:N⟩`
++   entry .reference   numer zastępnika, jeśli tekst jest odwołaniem do wartownika
++       `Unset` dla każdego innego tekstu, łącznie z zabezpieczonym literałem.
++   entry .escaped   oryginalny literał, jeśli tekst jest zabezpieczonym prawdziwym literałem napisowym
++       `⟨scala-diag:esc:…⟩` zwraca `…`.
++   entry .decode   zastępnik z jego sześciu pól rozdzielonych znakiem `|` albo `Unset`
++       Pola to numer, rodzaj, nazwa, arność, miejsce definicji (które
++       może być puste) i wypisany tekst, każde zakodowane procentowo tam, gdzie w przeciwnym razie
++       zawierałoby `|`. Nienumeryczny numer albo za mało lub za dużo pól daje `Unset`;
++       nieznany rodzaj jest zachowywany jako `Placeholder.Kind.Other`.
++   entry #id   numer zastępnika, do którego odwołuje się wartownik
++   entry #kind   co zostało zastąpione: lokalny typ lub term, błąd, zmienna typu lub skolem
++   entry #name   nazwa tego, co zostało zastąpione
++   entry #arity   liczba parametrów typu tego, co zostało zastąpione
++   entry #definedAt   miejsce definicji, tak jak zarejestrował je kompilator, albo `Unset`
++   entry #printed   tekst, który kompilator dla niego wypisał, używany w jego miejsce przy przedstawianiu
+
+@ 0 3 0 080cb1e49d7c118a0e445511de2c583e
++   entry .Kind   rodzaj rzeczy, którą zastąpił zastępnik
++     detail
++         `Placeholder.Kind(text)` odczytuje rodzaj z jego nazwy przesyłowej:
+
+@ 0 12 0 0631e5f58ba7336616d88439dacf0e90
++         ```tabular
++         column  Przypadek
++         column  Nazwa przesyłowa
++         column  Zastąpiono
++         row  `LocalType`  `local-type`  definicję typu lokalną dla kompilacji
++         row  `LocalTerm`  `local-term`  definicję termu lokalną dla kompilacji
++         row  `Error`  `error`  typ błędu
++         row  `Typevar`  `typevar`  nieukonkretnioną zmienną typu
++         row  `Skolem`  `skolem`  skolem
++         row  `Other(kind)`  cokolwiek innego  rodzaj, którego ta biblioteka nie zna, z zachowaniem tekstu kompilatora
++         ```
++     entry .apply   rodzaj z jego nazwy przesyłowej, z nieznaną nazwą zachowaną jako `Other`
+
+% 0 1 0 0ebb1a1174b102f219fdf694eb81b501
+
+@ 0 3 0 033ff23eb15f81fe118ad37fd409ce24
++       Reifikator to wartość do przechowywania, a nie do tworzenia dla każdego komunikatu: jego kontekst ładuje
++       tablicę symboli ścieżki klas raz. `render` i `teletype` przyjmują go, a `#imports` buduje
++       `Syntax.Imports`, względem których skraca przedstawienie. W `delicious.scala`.
+
+% 0 2 0 01467ec9db84937c036f980621d92cfb
+
+@ 0 10 0 034d83c47f6019c118539171123e9940
++   entry #imports   `Syntax.Imports` do przedstawiania względem tej ścieżki klas, z rozwiązanymi `export`
++       `reifier.imports(designators, direct)` to `Syntax.Imports.resolve` w kontekście reifikatora:
++       `Syntax.Imports`, którego zasięgami importu wieloznacznego są `designators`, a nazwami importowanymi
++       bezpośrednio są `direct`, rozszerzone o cele (typ i obiekt towarzyszący) każdego
++       aliasu `export` zadeklarowanego w każdym z `designators`. To sprawia, że typ osiągany
++       przez importowany wieloznacznie prolog – `jacinta.Json` pod `import soundness.*` –
++       przedstawia się swoją nazwą liścia, `Json`, tak jak zapisałby go użytkownik, podczas gdy `Syntax.Imports` zbudowane
++       ręcznie przedstawia go z kwalifikacją. Zasięg, który nie deklaruje eksportów albo którego nie da się
++       rozwiązać, niczego nie dodaje i nie rzuca wyjątku. Oba zbiory to
++       `scala.collection.immutable.Set[Syntax.Designator]` ze stdlib, tak jak przechowuje je samo `Syntax.Imports`.
+
+% 0 3 0 1333f330ad51e11c0b4aab8ce02059b4
+
+@ 0 8 0 0c53a056c52b50391ac05e74d172a0be
++ entry .render   komunikat semantyczny jako tekst, z każdym typem przedstawionym ponownie przez stenography
++     Rozszerzenie dla `SemanticMessage`, w `delicious.scala`:
++     `message.render(reifier)(using Syntax.Imports)` łączy węzły komunikatu, przedstawiając każdy
++     węzeł `Markup.Typed` jako `Syntax#text` z `reifier.syntax(node)` – w skrócie zależnym
++     od `Syntax.Imports` w zasięgu, więc `List[Int]` czyta się jako `List[Int]` przy imporcie
++     `scala.*`, a jako `scala.collection.immutable.List[scala.Int]` przy `Syntax.Imports.empty` –
++     a każdy inny węzeł jako jego widoczny tekst. Typ, którego nie da się zreifikować, wraca do
++     tekstu wypisanego przez kompilator, więc wynik nigdy nie jest gorszy niż `SemanticMessage#plain`.
+
+% 0 1 0 19aca85d9069c66d0e3fd18c7a0ef55e
+
+% 0 1 0 0352cae5b6e968b11237b360ea570d5b
+
+@ 0 10 0 0883a4a87972fac81cac8e446b89ce11
++ entry .teletype   komunikat semantyczny jako sformatowany tekst terminala, z podświetloną składnią kodu i typów
++     Rozszerzenie dla `SemanticMessage`, w `delicious.ansi`, wywoływane jako
++     `delicious.teletype(message)(reifier)` – nie jest eksportowane do modułu zbiorczego, gdzie
++     `teletype` to przedstawianie `Teletypeable` z escapade. Wymaga `Syntax.Imports`,
++     `ScalaSyntaxPalette` i `Highlight` w zasięgu (`Highlight.default`, tokenizowane, jest
++     znajdowane bez importu). Każdy węzeł `Markup.Code` jest podświetlany przez harlequin jako term
++     Scali, a każdy węzeł `Markup.Typed` jest reifikowany przez `Reifier`, przedstawiany względem
++     `Syntax.Imports` i podświetlany w pozycji typu; typ, którego nie da się zreifikować, jest zamiast tego
++     podświetlany na podstawie tekstu wypisanego przez kompilator. Wszelkie formatowanie ANSI, które kompilator
++     sam umieścił w tekście, jest najpierw usuwane, więc podświetlanie odbywa się od zera.
+
+% 1 1 0 0bd0d87dd714da6113726634e3a3e6b9

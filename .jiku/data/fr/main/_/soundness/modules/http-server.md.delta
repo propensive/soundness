@@ -33,7 +33,7 @@ jiku 2 language
 + sans TLS. Le choix se fait par un given `Frontend`, dans la portée au moment de l'appel à
 + `handle` :
 
-@ 0 5 0 184234c1891c7ea216e38bb10502bd5a
+@ 2 5 0 1f9d5afdecc9f2bd10bed437091ef86a
 + HTTP/2 y gagne davantage. Avec le frontal réactif, les flux d'une connexion sont servis
 + directement, l'un après l'autre, à mesure que sont lues les trames qui les transportent, et les
 + réponses à tout ce qu'une lecture a apporté sont écrites ensemble : sur TLS, dans aussi peu
@@ -52,6 +52,6 @@ jiku 2 language
 + longueur déclarée, est de même traitée sur son propre thread virtuel, qui lit le corps au fur et
 + à mesure de son arrivée ; les autres flux de sa connexion restent sur la boucle.
 
-@ 0 2 0 04a553bde7f87789052378f5fa269817
+@ 2 2 0 1645c5569c809d6518e0152c21dc8916
 + `handleSession` est toujours servi par le frontal par défaut, puisque l'état d'une session
 + appartient au thread de sa connexion.

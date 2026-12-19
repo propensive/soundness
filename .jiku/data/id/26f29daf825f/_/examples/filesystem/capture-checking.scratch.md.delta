@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 19970c734daf89b600ba347defbf3e09
++ Direktori yang dibuka sebagai `Scratch` dibuat untuk sebuah blok dan dihapus ketika blok berakhir.
++ Handle-nya adalah cara blok itu membaca dan menulis apa yang ada di dalamnya, dan handle itu tidak
++ dapat dikembalikan, sehingga tidak ada bagian program yang tertinggal memegang direktori terbuka
++ yang sudah tidak ada. Path hanyalah sebuah nilai: path yang dikembalikan blok itu tidak menamai
++ apa pun setelah direktorinya dihapus.

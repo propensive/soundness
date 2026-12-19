@@ -1,0 +1,19 @@
+jiku 2 release
+
+@ 0 2 0 0ca492aae8dcb99c0fa8890c6ff2b1d0
++       `.apply`, which turns a nullable Java result into an `Optional`.
+
+@ 0 1 0 06892508358897c812981c3e87eaa9a6
++ entry .Absence   the object which holds `Unset` and the given which says it is its type's one value
+
+@ 0 1 0 08d0016306d6c39f0c420f4e675b322b
++       package level and from `Optional`, and the given is found without an import,
+
+@ 0 5 0 001835c3cf4eb48f0380c983bb9c8f6e
++   entry .sole   `Unset is Discernible.Sole`: the evidence that `Unset` has the one value
++       An `Optional` is compared, and hashed, by the `Discernible` instance of its other type,
++       with `Unset` equal to itself alone; this given is what says so, for `Optional[Int]` and
++       for the union written out as `Unset | Int` alike.
+
+@ 0 1 0 062ebc57408de88813956344e1865f31
++     Test for it with `absent` and `present`, match with

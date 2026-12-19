@@ -1,0 +1,23 @@
+jiku 2 language
+
+% 0 1 0 0c131bf97a341dec09efa36c41b87b4f
+
+% 0 1 0 1842f150f5cece85089477ddb7710845
+
+@ 0 4 0 1affb7ca1cb61a60103cdfbb2b4eb6f7
++ Dictionary informasi dokumen dibaca sebagai `Pdf.Info`, dengan tanggal-tanggalnya diurai dari
++ format `D:` milik PDF, termasuk offset-nya jika diberikan. Tanggal yang cacat dilaporkan sebagai
++ tidak ada, bukan sebagai galat. Destinasi bernama di-resolve melalui pohon nama modern atau
++ dictionary `/Dests` yang lama, dan bookmark membentuk pohon berisi nilai-nilai `Pdf.Bookmark`:
+
+@ 0 6 0 02b6077c50ea5f3f03720f41fe1734c4
++ column  Memberikan
++ row  `info`  informasi dokumen, sebagai `Pdf.Info`
++ row  `destinations`  destinasi-destinasi bernama, sebagai `Map[Text, Pdf.Destination]`
++ row  `bookmarks`  kerangka dokumen, sebagai pohon berisi `Pdf.Bookmark`
++ row  `attachments`  berkas-berkas yang disematkan
++ row  `annotations`, pada sebuah halaman  anotasi-anotasi halaman itu, sebagai `List[Pdf.Annotation]`
+
+@ 0 2 0 0a2e300d15d92a921c0facf1344e609b
++ Anotasi adalah case bertipe, seperti `Pdf.Annotation.Link` dengan persegi panjang dan URI-nya, atau
++ `Pdf.Annotation.Note` dengan isinya, dan bukan dictionary yang harus diinspeksi menurut kunci.

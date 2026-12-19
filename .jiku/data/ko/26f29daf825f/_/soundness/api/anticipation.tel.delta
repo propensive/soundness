@@ -1,0 +1,52 @@
+jiku 2 language
+
+@ 0 6 0 005118516223a713083934f4e4619d25
++     `Text`가 기대되는 곳에서 `String`은 암묵적으로 변환되며(`Text.conversion`), `tt`와 `s`는
++     명시적으로 변환합니다. 컴패니언은 `Text`나 `String`과의 `+`, `Int`에 의한 `*`, `Zeroic`으로서의
++     빈 텍스트, 컬렉션 타입클래스들(`Traversable by Char`, `Reshapable`, `Inclusive`,
++     `Reversible`), 자기 자신 및 `String`과의 동등성, 그리고 `case text: Text`가 `String`에
++     매칭되게 하는 `Typeable`을 제공합니다. 모두 암묵적 스코프에 있으며, 어느 것도 임포트가
++     필요 없습니다.
+
+@ 0 1 0 1b9ba37c66e5719313430a47e684ef95
++ entry .Builder   덧붙인 조각들로 텍스트 값을 만들어 내는 가변 누산기
+
+@ 0 6 0 1161a3c4efaade530f1af83de383b353
++       `Builder[textual]`는 `TextBuilder`, 그리고 Gossamer의 `Ascii.Builder`, `Writing.Builder`와
++       다른 텍스트 타입의 빌더들 뒤에 있는 추상 클래스이며, 각 빌더는 그 타입의
++       `Textual#builder`에서 얻습니다. 조각은 `#append`(그 타입의 값, 또는 `Char` 하나)로
++       추가하고, 결과는 `#apply`로 읽습니다. Gossamer의 `build`는 패키지 수준의 `append`와
++       `appendln`이 컨텍스트 값인 빌더에 쓰는 블록을 실행합니다.
+
+@ 0 2 0 1705c730f54a173a17c6809faa84144d
++       빌더는 가변 상태이므로 스레드 사이에 공유하는 것은 안전하지 않습니다. 텍스트에는 빌더 하나를
++       블록에 한정하는 `Text.build`를 쓰는 것이 좋습니다.
+
+@ 0 1 0 00eef8e649f60e140618cb5a066eced1
++ entry .TextBuilder   `StringBuilder` 위에 구현된, `Text`를 위한 `Builder`
+
+@ 0 5 0 11f40bf655cd88561068909eb533ec9e
++       `TextBuilder(size)`는 처음에 `size`개 문자를 위한 공간을 마련하고, `TextBuilder()`는
++       16개를 마련합니다. Gossamer의 `Textual.text.builder`가 이것을 반환하며, `Text.build`는
++       하나를 블록의 스코프 안에 둡니다.
++   entry #put   문자 하나를 추가함
++   entry #length   지금까지 추가한 문자의 수
+
+@ 0 17 0 027b0034a788f5710fd8dd308da0b345
++         불투명 타입 `Text <: Matchable & caps.Pure`이며, 런타임에는 `String`입니다. 컴패니언은
++         이 타입을 일급 텍스트 타입으로 만드는 인스턴스들을 담습니다.
++     entry .apply   `String`, 문자 배열, 또는 ASCII 바이트 배열로 `Text`를 만듦
++         바이트는 US-ASCII로 디코딩됩니다. 다른 문자 집합이라면 디코더를 쓰십시오.
++     entry .s   `String`으로 나타낸 `Text`: `text.s`
++     entry .zeroic   `Text`의 영으로서의 빈 텍스트
++     entry .concatenable   `text+text`, 두 `Text`를 이어 붙임
++     entry .addableString   `text+string`, `Text`에 `String`을 덧붙임
++     entry .multiplicable   `text*n`, `Text`를 `n`번 반복함, 음수 횟수는 빈 텍스트를 줌
++     entry .fromString   `@main` 메서드가 명령줄에서 `Text` 매개변수를 받게 함
++     entry .traversable   `Text`를 그 `Char`들로 순회함
++     entry .reshapable   `Char`들의 순회로부터 `Text`를 다시 만듦
++     entry .inclusive   `Text`가 `Char`를 포함하는지 여부
++     entry .convertible   `Char`들의 어떤 순회든 `Text`로 모음
++     entry .reversible   서로게이트 쌍을 유지하며 `Text`를 뒤집음
++     entry .conversion   `Text`가 기대되는 곳 어디서나 `String`을 `Text`로 변환함
++     entry .typeable   패턴 `case text: Text`가 어떤 `String`에든 매칭되게 함

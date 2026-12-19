@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 09bee4cb817009a6095c50c7de2ee58f
++       `Archetype.ThemeColor(color)` takes the colour as CSS colour text, such as `t"#336699"`.

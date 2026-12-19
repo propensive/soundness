@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 17de155d735d5bbe1f434630e466a8f6
++   entry #|   combina as traduções de dois polyglots
++       `a | b` funde dois polyglots num cujo tipo de idioma é a interseção dos dois.
++       O resultado é sempre um `Polyglot`, qualquer que seja o `Locale` em âmbito: um valor só é
++       lido ao aplicá-lo. Onde ambos contêm um idioma, vence a tradução da direita.

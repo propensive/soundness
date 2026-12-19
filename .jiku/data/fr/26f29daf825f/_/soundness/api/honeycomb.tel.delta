@@ -1,0 +1,72 @@
+jiku 2 language
+
+@ 0 2 0 04f64905a8e7b0f1052a2f6837e63f0b
++     detail
++         `Html` est un `zephyrine.Parse.Format`, de sorte qu'un échec d'analyse se lit _the HTML was not
++         valid at line 1, column 23 because the content ended while the tag `<ul>` was left open_.
+
+@ 0 17 0 09bc5af942edaa5610be149077407ca9
++     detail
++         Une énumération de `zephyrine.Parse.Format.Issue`, chacune avec un message `describe`, portée
++         dans la `Parse.Error(Html, position, issue)` que lève une lecture stricte, avec une
++         `Html.Position`. Les cas : `BadInsertion` (_a value cannot be inserted into HTML at this
++         point_, une substitution `h"…"` à une position où aucune valeur ne convient) ;
++         `ExpectedMore` (_the content ended prematurely_) ; `UnexpectedDoctype` ; `BadDocument`
++         (_the document did not contain a single root tag_, issu de `load[Html]`) ; `InvalidCdata`
++         (_CDATA content is only permitted in foreign namespaces_) ; `InvalidTag(name)` (_`<name>`
++         is not a valid tag_) ; `InvalidTagStart(prefix)` ; `DuplicateAttribute(name)` ;
++         `InadmissibleTag(name, parent)` (_`<name>` cannot be a child of `<parent>`_) ;
++         `OnlyWhitespace(char)` (un caractère là où un élément en mode espaces n'admet que des
++         espaces) ; `Unexpected(char)` ; `UnknownEntity(name)` (_the entity `&name` is not
++         defined_) ; `ForbiddenUnquoted(char)` (un caractère interdit dans une valeur d'attribut
++         sans guillemets) ; `MismatchedTag(open, close)` ; `UnopenedTag(close)` ; `Incomplete(tag)`
++         (_the content ended while the tag `<tag>` was left open_) ; `UnknownAttribute(name)` ;
++         `UnknownAttributeStart(name)` ; et `InvalidAttributeUse(attribute, element)` (_the
++         attribute `name` cannot be used on the tag `<tag>`_).
+
+@ 0 7 0 0b8ec01951e2071a1f0445a276b783f1
++     detail
++         La `zephyrine.Parse.Format.Position` d'une analyse HTML : `line` et `column` sont des `Ordinal`
++         (de sorte que `line.n1` est le numéro à partir de 1), et `offset` et `length` — présents
++         sur une erreur d'étendue connue, et sur toute position que renvoie `document.locate` —
++         comptent des chars depuis le début de la source. Lignes et colonnes comptent des points de
++         code, de sorte qu'un caractère non ASCII occupe une colonne ; les longueurs comptent des
++         chars. La colonne signalée avec une erreur est celle du prochain caractère à lire.
+
+@ 0 4 0 144bbd462f0981590ef35b3e5ee77c0a
++       Deux `Html.Element` sont égaux quel que soit l'ordre dans lequel leurs attributs ont été écrits ;
++       l'itération (`keys`, `iterator`, `each`, `to[List]`, `toMap`) suit l'ordre du document. Un
++       `Attributes` s'inspecte en `html{class="a", hidden}`, tels que les attributs apparaîtraient
++       dans une balise ouvrante.
+
+@ 0 22 0 1c11126b4dbd49580d50b8dd91859a35
++     entry .empty   aucun attribut
++     entry .inspectable   rend les attributs sous la forme `html{class="a", hidden}`
++     entry .traversable   les paires dans l'ordre du document, de sorte que `attributes.to[List]` ne requiert aucune conversion
++     entry .apply   `Attributes(pairs*)` construit à partir de paires ; `attributes(key)` est la valeur, ou `Unset`
++         Le constructeur conserve l'ordre des paires ; la valeur d'une paire est `Unset` pour un
++         attribut de présence. La recherche donne `Unset` aussi bien pour une clé absente que
++         pour une clé présente sans valeur ; `contains` les distingue.
++     entry .from   construit à partir d'une `Map[Text, Optional[Text]]`, dans l'ordre d'itération de la map
++     entry .countable   le given `Countable` : `attributes.size` est le nombre d'attributs, et `attributes.nil` indique s'il n'y en a aucun
++     entry .contains   si une clé est présente, avec ou sans valeur
++     entry .keys   les clés, dans l'ordre du document, sous forme d'`Iterator`
++     entry .iterator   les paires `(key, value)`, dans l'ordre du document, sous forme d'`Iterator`
++     entry .toMap   les attributs sous forme de `Map[Text, Optional[Text]]` qui itère toujours dans l'ordre du document
++     entry .removed   les attributs sans une clé ; la même valeur si la clé est absente
++     entry .-   `attributes - key`, identique à `removed`
++     entry .--   les attributs sans chacune de plusieurs clés
++     entry .updated   les attributs avec une clé définie à une valeur, sur place si elle est présente, ajoutée à la fin sinon
++         La valeur est `Optional` : `updated(t"disabled", Unset)` définit un attribut de présence.
++     entry .++   les attributs fusionnés avec un autre `Attributes` ou une `Map`, le côté droit l'emportant
++         Les clés de gauche conservent leurs positions, avec les valeurs de droite là où les deux
++         ont une clé, et les nouvelles clés de droite suivent dans leur ordre.
++     entry .showAttributes   un rendu de débogage, `Attributes(class -> a, hidden -> Unset)`, sous forme de `String`
+
+@ 0 1 0 0b72cedfc5ce16fe0b01d39d12821505
++     entry .Capture   les valeurs du `capture` d'un `<input type="file">` : `Environment` ou `User`
+
+@ 0 3 0 00add16fb13d90b909b70665dc4b190a
++           Affichées en minuscules. Aucun given d'attribut `capture` n'est déclaré dans le
++           vocabulaire WHATWG ; l'énumération n'est donc pour l'instant qu'un vocabulaire de noms.
++       entry .showable   rend une valeur par son nom en minuscules

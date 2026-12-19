@@ -71,14 +71,14 @@ jiku 2 language
 +   entry #sleep   çağıran lifi, uyandırma kanalı olmadan, belirli sayıda nanosaniye askıya alır
 +   entry #interrupted   çağıran lifin iptal kesmesi durumunu denetler ve temizler
 
-@ 0 5 0 19a5ca837d97ca9d0545c30da7f4627e
+@ 2 5 0 118a3ddd313388261b2bf0a29b8d0197
 +   entry .Platform   her görevi yeni bir platform iş parçacığında çalıştırır
 +       `Supervisor.Platform.fork`, görev başına, adı işçinin yığınından türetilen bir `java.lang.Thread`
 +       başlatır. Adı `platform`'dur; `threads.platformThreads` ile seçilir ve
 +       `supervisors.globalSupervisor` ile `unsupervised.orphanMonitor`'ün arkasındaki denetleyicidir. Scala Native'de
 +       `Supervisor.Virtual` ve `Supervisor.Adaptive` da onun üzerinden çatallar.
 
-@ 0 7 0 0f0f609b4446864c0c53e9e2b751441a
+@ 8 7 0 19757ebb2009eeea1a871656693eb859
 +   entry .Pooling   görev başına bir iş parçacığı başlatmak yerine görevleri boşta bekleyen taşıyıcı iş parçacıklarına veren bir denetleyici
 +     detail
 +         `fork`, bekleyen boşta bir taşıyıcı varsa görevi ona verir ve yalnızca hiç yoksa yeni bir taşıyıcı
@@ -87,14 +87,14 @@ jiku 2 language
 +         birkaç mikrosaniye sürer; böylece ince taneli yayılım — öğe başına bir görev, bir döngüde
 +         başlat ve birleştir — artık iş parçacığı oluşturmanın baskınlığında olmaz.
 
-@ 0 5 0 1e54ef6f06e64b93037e940aca0125bd
+@ 16 5 0 0aef7fe4818e8c3d0ccf9a8d3bf00152
 +         Havuz asla aç kalmaz: `park` ile ya da başka herhangi bir yolla (JDK G/Ç,
 +         `Thread.sleep`, bir `synchronized` bloğu) engellenen bir görev taşıyıcısını tutar ve sonraki `fork`
 +         bir başkasını başlatır; böylece en kötü durum tam olarak görev başına bir iş parçacığıdır; sabit boyut,
 +         görevlerin beklediği bir kuyruk ya da telafi mantığı yoktur. `idleLimit`'in (varsayılan olarak 256) üzerindeki boşta taşıyıcılar
 +         emekliye ayrılır; bu, bir patlamadan sonra havuzun belleğini sınırlar.
 
-@ 0 8 0 066f4a1f306e6c3d0e4f059a7c80fc44
+@ 22 8 0 133ac83457c6a5eb12d76462bf9389f2
 +         İptal bir el sıkışmadır: her görev girdisi küçük bir durum makinesi çalıştırır; böylece bir göreve
 +         yöneltilen kesme, görev bağlıyken iletilir ya da bağlanana kadar ertelenir ve aynı taşıyıcı üzerinde
 +         sonraki çalışan göreve asla sızmaz. Bedelleri şunlardır: bir görevin kendine ait bir
@@ -104,7 +104,7 @@ jiku 2 language
 +         yükleyen kod, iş parçacığınınki yerine bilinen bir sınıf yükleyiciden başlamalıdır. Bir görevin
 +         `Thread.currentThread`'i, görev süresince sabittir.
 
-@ 0 11 0 10f63996fd161bd40f46c789c7f6346c
+@ 31 11 0 13efd54ad77ccd9a04666b6cafad4694
 +         Alt sınıflar `spawn`'ı (bir taşıyıcı iş parçacığının nasıl başlatılacağı) sağlar ve
 +         `idleLimit`'i geçersiz kılabilir; `Supervisor.Pooled` her platform için örnektir.
 +     refer parasite.PlatformSupervisors#Pooled
@@ -117,7 +117,7 @@ jiku 2 language
 +     entry #strand   çağıran bir taşıyıcıysa çağıran taşıyıcının lifi, değilse geçerli iş parçacığınınki
 +     entry #park   kısa bir süre döner, ardından çağıran taşıyıcıyı park eder; önceki bir unpark'ın bıraktığı izni dikkate alır
 
-@ 0 9 0 0e9bf27219c7575c12668850bc28e033
+@ 43 9 0 038b938621c42f2a1c096bd16dd65b9c
 +   entry .Javascript   JavaScript'in olay döngüsü için tek iş parçacıklı, hevesli model
 +       Çatallanan her görev, `fork` anında, çağıran lif üzerinde sonuna kadar çalışır; böylece böyle bir görevin
 +       sonuçlandırdığı her söz, kimse onu bekleyemeden önce zaten tamamlanmıştır ve park etmeye
@@ -131,6 +131,16 @@ jiku 2 language
 % 0 5 0 17a771a226aab7a202c2eb765d82b8a9
 
 % 0 5 0 18b0644a9a5d3c821b9ea4fb39b8bc7f
+
+@ 0 8 0 14fd26704ec6ad2c11235ba8a2f37297
++ entry .ThreadSupervisor   her JVM ve Native denetleyicisinin paylaştığı, iş parçacığı tabanlı askıya alma ilkelleri
++     `strand()`'i `Strand.Threaded` olarak sarmalanmış geçerli `Thread` olan,
++     `park`'ı `LockSupport.park` ve `parkNanos` olan, `interrupted()`'ı
++     `Thread.interrupted()` olan ve `sleep`'i süre sınırına kadar tekrar tekrar park eden bir `Supervisor` —
++     çünkü `parkNanos` erken, sahte biçimde ya da önceki bir `unpark`'ın bıraktığı bir izinle dönebilir — ve
++     yalnızca iş parçacığı kesilirse erken durur. Alt sınıfa yalnızca `name` ve `fork`
++     bırakılır. `soundness` şemsiyesine aktarılmaz: iş parçacığı tabanlı özel bir denetleyici
++     `parasite.ThreadSupervisor`'ı genişletir.
 
 @ 0 2 0 1a67f8494c30538804e12aee3ad50ee7
 + entry .PlatformSupervisors   platforma göre değişen, `Supervisor`'ın companion nesnesine karıştırılan denetleyiciler

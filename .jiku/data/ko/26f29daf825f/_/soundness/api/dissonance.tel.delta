@@ -1,0 +1,36 @@
+jiku 2 language
+
+% 0 1 0 01c9a61bea3acd1e1e8beb588263712d
+
+% 0 2 0 0f469184f8912c5f00f8065155b983f2
+
+@ 0 21 0 181166de549253c805d0ca8c3ee4d42b
++         오류 `↯/s.78.1`: _could not read the diff at line `lineNo`: `line`_.
++         `Diff.aggregable`(`read[Diff[Text]]`)이 범위가 숫자가 아니거나 아예 명령이 아닌
++         명령 줄에 대해 발생시킵니다. 형식이 잘못된 범위는 읽기를 중단시킵니다. 인식할 수
++         없는 명령 줄은 오류를 발생시킨 뒤 건너뛰므로, 복구하는 전술 아래에서는 디프의
++         나머지를 계속 읽습니다.
++     entry #lineNo   읽을 수 없었던 줄의 1부터 센 줄 번호
++     entry #line     읽을 수 없었던 줄의 텍스트
++   entry #edits     편집, 적용되는 순서대로
++   entry #size      바뀌지 않은 요소를 세지 않은 삽입과 삭제의 수
++       두 시퀀스가 같았을 때 정확히 0입니다.
++   entry .flip      오른쪽 시퀀스를 다시 왼쪽으로 바꾸는 역 디프
++       모든 `Ins`는 `Del`이 되고 모든 `Del`은 `Ins`가 되며, 각 `Par`의 위치는 서로
++       바뀝니다. 이것은 확장 한 쌍입니다. `diff`의 결과처럼 `Diff[element] & Retained`에서는 모든
++       편집이 값을 지니므로, 결과는 오른쪽 시퀀스를 다시 왼쪽으로 패치하는
++       `Diff[element] & Retained`입니다. 그 밖의 `Diff[element]`에서는 삭제에 값이 없을 수 있으므로
++       요소 타입이 `Optional[element]`가 됩니다.
++   entry #map       모든 편집의 요소에 함수를 적용함
++       위치는 유지되며, 값이 없는 편집은 값이 없는 채로 남습니다. 결과는 `Retained`가 아닌
++       그냥 `Diff`입니다. 모든 편집이 여전히 값을 지닌다면 `retained`로 다시 표시하십시오.
++   entry #patch     원본 시퀀스에 디프를 적용하여 대상을 얻음
+
+@ 0 5 0 05316e6bb98708b8019a1da760134319
++         `diff.patch(original)`은 원본 요소의 `Sequence` 위에서 편집을 따라갑니다. 삽입은
++         디프에서 가져오고, 삭제는 요소 하나를 건너뛰며, 바뀌지 않은 요소는 유지합니다.
++         `Chain`을 반환합니다. 값이 있는 `Par`에 대해서는 선택적 두 번째 인자
++         `update(fromDiff, fromOriginal)`이 내보낼 것을 고릅니다. 기본값은 디프 자체의
++         값이며, 파싱한 디프처럼 값이 없는 `Par`이면 원본의 값입니다.
+
+% 0 1 0 0ff9a62fe3e93bc60b97a4e285d68046

@@ -1,0 +1,66 @@
+jiku 2 release
+
+@ 0 1 0 1e62f11b2ac5812701687b19c2f06228
++ row  `linearSize`  `size` and `last` of a `List`  each walks the whole list
+
+@ 1 0 0 08b5daf624fa93fc1eb4896340ede1cc
++ row  `linearEdit`  `define` and `omit` on a `Map`, and `:+` on a `Set` or a `List`  each copies the whole collection to change one entry
+
+@ 3 0 0 1827153e208f4b451766b96ebed56934
++ `linearEdit` is for a single change. A collection which is made by many of them costs the square
++ of its size, so it is filled in place and frozen instead: `Map.build` and `Set.build` lend a
++ builder to a block, and `Map.thaw` and `Set.thaw` give an editable copy of a collection which
++ already exists, which `Map.freeze` and `Set.freeze` make immutable again.
++
+
+@ 0 1 0 17c4080a72a4511e14724e8df4195b8b
++ import dysasymptotics.{linearSize, linearAccess, linearEdit}
+
+@ 0 3 0 12787f9e6defdedf1680e71ffb271af2
++ The keys must be literals: texts, numbers or characters, each given once. The values can be any
++ expressions. A fixed map keeps its keys by their `Discernible` instance, as any other map does,
++ so that instance must be found where the map is written; and since it is consulted while the
++ code is compiled, it must be one a library provides, not one defined beside the map. A fixed
++ map is an ordinary `Map` to everything which uses it, and `define` and `omit` work on it as on
++ any other.
+
+@ 0 1 0 0aa62d6c6ea7097309ad1edaff12e8c6
++ in disguise. Giving a key twice, or two keys which the instance holds equal, is one such error:
+
+@ 0 3 0 142a051211e5b3501c00f762f66054a1
++ A key which is not a literal is another. A map of more than 1,024 entries is too large to write
++ out this way, and is better filled with `Map.build`.
+
+@ 2 0 0 07cf87f2ccec00690949796eea5e0d68
++ `Set.fixed` does the same for a set, whose elements are the keys of a fixed map with no values:
++
++ ```scala fuel
++ run
++ ##
++ val vowels = Set.fixed('a', 'e', 'i', 'o', 'u')
++
++ Out.println(vowels.has('o').inspect)
++ Out.println(vowels.has('y').inspect)
++ ```
++
+
+@ 0 7 0 1bc7adc40807421f17f3b2fef44f9361
++ `set.optimize` does the same for a `Set`.
+
+@ 2 0 0 0c26e5fe59a994770571bb33d0b43dcf
++ The map is hashed by its keys' `Discernible`, which must be one the map was built with, or that
++ of texts, numbers or characters. Keys whose instance gives each a single word, such as an
++ enumeration's or that of `Scene` above, are hashed by those words, and a read compares two
++ numbers; when the words are every value of a range, as an enumeration's usually are, there is
++ no hash at all, and a key's slot is its word's distance from the first. Any other keys, texts
++ and records of several fields among them, are hashed by their digests, and a read which finds a
++ match is confirmed by the instance.
++
++ Whether this is faster depends on the map. It gains most when keys are often absent, since a
++ perfect hash rejects almost every absent key at its first slot, and for records of several
++ fields, which a table built with `Map.build` must compare field by field. A map of texts or of
++ integers which are usually found reads no faster, and may read slower, than the table it was
++ built as; and a map of a hundred thousand entries or more is decided by the memory it occupies,
++ not by its hash. Measure before relying on it. A map of four entries or fewer, or one whose
++ keys are kept by no instance which can be found, is given back as it was.
++

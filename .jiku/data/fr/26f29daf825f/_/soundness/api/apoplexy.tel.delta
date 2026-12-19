@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 5 0 0d74de9ed4f28e1d07edc77173e7c12e
++     detail
++         `Api.Body` est une énumération à deux cas. `Empty` est une requête sans corps, la valeur
++         par défaut d'`Api.Request`. `Content(mediaType, spring)` est un corps du `MediaType` que
++         la spécification déclare pour lui et un `Stream.Source[Data]`, qui produit les octets à nouveau à
++         chaque envoi de la requête, si bien qu'une requête réessayée n'est pas envoyée depuis un
++         flux épuisé.

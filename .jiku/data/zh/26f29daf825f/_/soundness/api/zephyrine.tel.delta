@@ -1,0 +1,163 @@
+jiku 2 language
+
+@ 0 12 0 1ae35d1c218942b81b5eb9c78d475e2c
++         一个不透明的 `Long`：调用 `Cursor#mark` 时的绝对流偏移量。
++         标记在压缩之后依然有效，因为它们是流位置而不是缓冲区索引，但标记只能在 `Cursor#hold` 内部获取，后者使其区域保持在缓冲区中。
++         两个标记界定一次 `grab`、`clone` 或 `slice`，`cue` 返回到一个标记。
++         `Mark.Initial` 是位置零。
++         标记按偏移量比较。
++         `Mark` 也在包层级导出，即 `zephyrine.Mark`。
++     entry .Initial   流开始处的标记：偏移量零
++     entry .unsafeAt   位于绝对流偏移量处的标记，并非由任何 `mark` 调用给出
++         接受 `using Unsafe`：由标记计算出的位置是否位于被 hold 的区域之内，仅凭调用者的担保。
++     entry .comparable   标记按其绝对偏移量比较和排序
++   entry .Offset   打包进一个 `Long` 的行和列，在 lineation 处于活动状态时为每个标记记录
+
+@ 0 19 0 0d033b35fc7ac68409d29f11ca34d150
++         `Offset(line, column)` 把两个序数打包进一个 `Long`；`Cursor#offset(mark)` 查找获取某个标记时所记录的偏移量，从而使 `cue` 在恢复位置的同时恢复行和列。
++         偏移量按其打包值比较。
++         `Offset` 也在包层级导出，即 `zephyrine.Offset`。
++     entry .apply   由行和列（均为序数）构成的偏移量
++     entry .comparable   偏移量按其打包值比较
++   entry .absolute   `Mark` 的绝对流偏移量，表示为 `Long`
++   entry .line   `Offset` 的行，表示为序数
++   entry .column   `Offset` 的列，表示为序数
++   entry .Held   表明 hold 已打开的见证，`mark` 需要它
++       一个无状态的令牌：`Cursor#mark` 接受一个 `using Cursor.Held`，只有 `Cursor#hold`（以及 `.lookahead`）提供它，因此只能在压缩无法丢弃已标记区域的地方获取标记。
++       一个实例服务于每个 hold，并且它不是公开的。
++   entry .unsafeHeld   没有 hold 时的 `Cursor.Held` 令牌，供自行保持 hold 打开的解析器使用
++       接受 `using Unsafe`。
++       只打开一个 hold 并在自己的各个方法中获取标记、返回标记和抓取内容的解析器，无法把令牌作为参数传给每个方法；调用它的一方担保，在使用该令牌的游标上有一个 hold 处于打开状态。
++   entry .Loader   加载器 thunk 类型：`() => Optional[data]`，每次调用一个数据块，末尾为 `Unset`
++   entry .Filler   直接写入游标缓冲区、绕过数据块协议的重新填充策略
+
+@ 0 4 0 1372c0b88850a2ca122d116f822d1d78
++   entry #skip   消耗 `lend` 刚刚展示的若干元素，并保持行和列正确
++       绝不多于 `lend` 所展示的，也绝不重新填充，因此它可以消耗活动流上一条消息的最后一个元素。
++       它是取走对借出区域的扫描已处理部分的安全方式。
+
+@ 0 22 0 05bdf20a198fd93e1f91b64f81029680
++   entry #consume   逐个元素匹配一个字面量字符串，在第一次不匹配时运行 `otherwise`
++       一个宏：`cursor.consume(fail())("--")` 展开为字面量每个字符各一次 `next()` 和比较，该字面量必须是常量。
++       每个字符都在一次 `next()` *之后*比较，因此调用时游标必须停在字面量之前的那个元素上，调用之后停在字面量的最后一个字符上。
++       每一步都使用 `next()`，因此对于活动流上消息的最后几个字节，它是不安全的。
++   entry #mark   当前位置，表示为 `Cursor.Mark`，在 hold 内部获取
++       需要一个 `Cursor.Held`，只有 `#hold` 和 `.lookahead` 提供它。
++       标记带有该令牌的烙印，类型为 `Cursor.Mark in held.type`；`#cue`、`#grab`、`#slice`、`#clone` 和 `#offset` 只接受所给 hold 的标记，因此从一个 hold 中保留下来的标记在另一个 hold 中是类型错误。
++       lineation 处于活动状态时，行和列记录在标记旁边的未装箱并行数组中，以便 `#cue` 恢复它们。
++   entry #offset   获取标记时所记录的行和列，在 hold 内部读取
++   entry #cue   把游标返回到一个标记，并恢复其行和列
++       标记必须属于当前 hold，这一点由它的类型说明，因为只有被 hold 的区域才保证仍在缓冲区中。
++       接收标记的方法要在标记之前接收令牌：`def rewind(using held: Cursor.Held)(mark: Cursor.Mark in held.type)`。
++   entry #hold   在缓冲区从当前位置起被固定的情况下运行一个动作，从而可以获取标记
++       从最外层 hold 开始直到它结束，压缩都不得丢弃 hold 起点之后的任何内容，因此在其内部获取的每个标记都仍在缓冲区中；嵌套的 hold 共享外层的固定。
++       当最外层 hold 返回时，各 hold 被关闭，标记被释放。
++       跨越很长区域的 hold 会把整个区域保留在内存中。
+
+@ 0 13 0 178dbc27712627a70781c767b66baa38
++   entry #grab   两个标记之间的元素，物化为媒介的一个值
++       标记重合或顺序颠倒时为空值。
++       两个标记都必须位于当前 hold 之内。
++   entry #slice   把两个标记之间的存储、偏移量和长度借给一个 lambda，零拷贝
++       lambda 不得保留该存储引用，因为调用之后压缩可能使它失效。
++       与 `#grab` 一样，需要一个 `Cursor.Held`。
++   entry #clone   把两个标记之间的元素复制到媒介的 `Target` 类型的构建器中
++       对于 `Text`，目标是 `java.lang.StringBuilder`；对于 `Data`，目标是 `ByteArrayOutputStream`。
++       与 `#grab` 一样，需要一个 `Cursor.Held`。
++   entry #take   接下来的 `length` 个元素，作为一个值，如果来源先结束，则为 `otherwise`
++       它在消耗每个元素之前确保该元素已就绪，并且在最后一个元素之后从不重新填充，因此对于活动流上消息的最后几个字节是安全的（WebSocket 帧的掩码和随后的载荷，每个数据块到达一个字节）。
++       如果流提前结束，则产出 `otherwise`。
+
+@ 0 5 0 0e2670231eb4c57b0814f5631a1d416b
++       从 `internal` 导出的不透明 `Int`：一个无符号字节（`0..255`）、
++       一个字符的编码，或者表示游标已耗尽的哨兵值 `Datum.End`（`-1`），
++       这是唯一一个不能由字节或字符得出的 datum。它与原始 `Int` 不同，
++       因此算术运算或字节与字符的混淆不会悄无声息地发生；它是 `Int` 的子类型，
++       因此与 `Byte` 或 `Char` 的比较就是整数自身的比较，并编译为一次 `int == int`。
+
+@ 0 8 0 162fcfb93c2390fe023e9f0faec6a98a
++       例如 `Json is Positionable by JsonPointer to Json.Ast.Position`：`Operand` 是路径类型，`Result` 是具体的 `Parse.Format.Position`。
++       统一的 `locate` 和 `locateKey` 扩展通过它分派，因此每种支持跟踪的格式都以相同的方式提供位置查找。
++       在作用域中没有 `parsing.trackPositions` 时解析得到的值不携带位置，每次查找都是 `Unset`。
++   entry #Result   该格式解析到的位置类型，一个 `Parse.Format.Position`
++   entry #locate   路径所寻址节点的位置，或 `Unset`
++   entry #locateKey   与路径最后一段匹配的键的位置，或 `Unset`
+
+@ 0 1 0 0e315ac86f4f7fe81c7d349422349973
++   entry .Format   已解析格式的名称，以及其解析错误所携带的位置类型和问题类型
+
+% 1 1 0 12fcfec835a9df48119f54c056c89ec6
+
+@ 0 3 0 1e492b79e9131cc817c41ca34a61f406
++         每个格式对象（jacinta 的 `Json`、stratiform 的 `Tel` 等）都是一个 `Parse.Format`，它指定自己的 `Position`（在源码中的何处）和 `Issue`（哪里出了错）类型，使 `Parse.Error` 能够统一地报告 `the JSON was not valid at line 3, column 7 because …`。
+
+% 0 1 0 052eb116e7e9eb700bee67bba0d6c0fa
+
+@ 0 1 0 1ecaf006a4218fc517c4095324bc80f8
++     entry .Position   在源码中发现错误的位置
+
+% 1 1 0 1a010fafe5a79f5c1b6b46211d5e93da
+
+@ 0 12 0 0cf82bf3318e96ba14d080ffd2dab285
++           `describe` 渲染该位置；`offset` 和 `length` 默认都是 `Unset`，给出一个字符范围；`span` 是公共错误 API 所暴露的统一 `Span`，由偏移量和长度构造，除非某个跟踪行的实现覆盖了它。
++       entry #describe   该位置，渲染为文本
++       entry #offset   字符偏移量（如果已知）
++       entry #length   受影响范围的长度（如果已知）
++       entry #span   该位置，作为一个 `Span`
++     entry .Issue   输入中出了什么错
++       entry #describe   该问题，作为一条消息
++     entry #name   格式的名称，即它在错误消息中的写法
++     entry #Position   格式的位置类型
++     entry #Issue   格式的问题类型
+
+@ 0 6 0 099f2f441b95c53308cacadbfb55fed9
++       它以数据的状态命名，而不是以抛出者命名：`Stream.Source` 的拉取以及 turbulence 的 `Streamable`、`Writable` 和 `Sink` 都会报告它，因此它与 `Stream` 和 `Stream.Source` 放在一起。
++       turbulence 重新导出了它，因此 `Truncation` 通过 `import soundness.*` 和 `import turbulence.*` 都能解析。
++   entry .Error   错误 `↯/s.60.1`：_the stream was cut prematurely after `total`_
++     entry #total   流被截断时已经交付了多少
+
+@ 0 2 0 06f69d704bd490ce1aae212cede11c00
++       在 JVM 上它是 `java.lang.foreign.MemorySegment`。在 Scala.js 和 Scala Native 上没有这样的类型，它没有值。
+
+@ 0 1 0 1e41e63f1f5da1b2110f380520d96945
++   entry .Source   可重新物化的流来源：每次拉取都在相同内容之上创建一个新的、独占的端点
+
+% 1 1 0 1f6f023275ff45b50e028f625cc7a3ae
+
+@ 0 8 0 0a5ecbddc485e548023b88ed438f314c
++         `Stream` 只能读取一次；`Stream.Source[medium]` 可以被拉取任意多次，每次 `apply()`
++         都给出一个覆盖相同内容的新流。它是一个特质而不是函数类型，因为 lambda
++         不能把一个新的作用域能力作为结果创建出来，而方法的结果会在每个调用点重新定级；
++         又由于 `apply` 接受一个 `Tactic[Truncation.Error]`（拉取是报告来源被截断的地方），
++         lambda 不能转换为它。`Stream.Source(expression)` 创建一个在每次 `apply()`
++         时重新求值该表达式的来源；在仅凭期望类型无法确定类型参数时，要给出类型参数，
++         如 `Stream.Source[Data](…)`。匿名类也可以。
+
+% 2 1 0 109876e9a5404c00061a75d3d8a7d74b
+
+% 3 1 0 0d1655580824a46c1748ea7e9c7633f0
+
+% 4 1 0 0b08014efb2469c808296e31217f6f63
+
+% 0 1 0 05163ffe2d75ef6516d44825e935aaec
+
+% 0 1 0 1b1d71d63ed431761c1ef04ec38c40f7
+
+% 1 1 0 0c7bb8203f27cdb71d7e34b3713428af
+
+@ 0 2 0 0901233f44361c160bcf551b7f99bd9e
++     entry .apply   `Stream.Source(expression)`：每次拉取都会对表达式求值以获得新流的来源
++     entry #apply   覆盖该内容的新流，如果被截断则抛出 `Truncation.Error`
+
+@ 0 11 0 05b3d87b1e0fea630dade7666c8510ba
++       不供直接使用：`Credit` 和 `Datum` 从这里导出到
++       `zephyrine` 包，`consume` 是 `Cursor#consume` 背后的宏。
++   entry .Credit   需求类型；参见 `zephyrine.Credit`
++     entry .apply   `count` 个元素的额度
++     entry .count   额度授予的元素数，作为 `Long`
++   entry .Datum   预览的元素类型；参见 `zephyrine.Datum`
++     entry .End   耗尽的游标的哨兵值
++     entry .apply   把一个无符号字节或一个字符提升为 `Datum`
++     entry .asInt   底层的 `Int`；一旦泄漏出去，区别就会丢失
++     entry .isEnd   产生此数据的游标是否已耗尽
++   entry .consume   `Cursor#consume` 背后的宏：字面量的每个字符一次 `next()` 和一次比较

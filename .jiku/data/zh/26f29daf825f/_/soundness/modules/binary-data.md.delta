@@ -1,0 +1,8 @@
+jiku 2 language
+
+% 0 1 0 0e77c5000707da5205e08df98fce74f7
+
+@ 0 3 0 0e9b31ec1e3d7a5016fce4ec9ff15e73
++ `derives Discernible` 为记录提供它的 `==`，后面的一个示例会用它比较两个头部。
++ 每个字段的宽度由其类型决定。这里的宽度分别是四、二、二和四字节，
++ 因此记录共十二字节。`Structural.width` 无需手头有值就能给出这一点：

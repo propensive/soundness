@@ -1,0 +1,136 @@
+jiku 2 language
+
+@ 0 29 0 0cdafe98d90bd4891815728287b592fe
++     entry .Reason   işlemin başarısız olma nedeni: `Cyclic` ya da `NodeMissing(node)`
++         `number` (`NodeMissing` için 1, `Cyclic` için 2) içeren bir enum; her durum, hatanın
++         iletisinin alıntıladığı bir `Clarification`'dır.
++     entry .communicable   bir nedeni iletisi olarak gösterir
++     entry #reason   `Dag.Error.Reason`: `Cyclic` ya da `NodeMissing(node)`
++   entry .nodal   `Nodal` örneği: bir `Dag`'in düğümleri ve her düğümün ardılları
++       Companion aracılığıyla örtük kapsamdadır. `nodes`, düğümlerin verildikleri sıradaki halidir;
++       `successors(n)`, `n`'nin gösterdiği düğümlerdir (çizgenin sahip olmadığı bir düğüm için boş) ve
++       `has` bir tarama değil, bir eşleme aramasıdır.
++   entry .bidirectional   `Dysasymptotic.LinearScan` ile kısıtlanan `Bidirectional` örneği
++       Bir `Dag` yalnızca ileri yönü saklar; bu yüzden öncülleri, her kenarı tarayarak değer başına
++       bir kez hesaplanan bir devrikten gelir. Bu nedenle örnek, `import dysasymptotics.linearScan` ile onaylanan
++       bir `Dysasymptotic.LinearScan` alır; genel `predecessors` genişletmesinin bir `Dag` üzerinde
++       ihtiyaç duyduğu da budur. Dondurulmuş bir `Topology` aynı soruyu bu kısıtlama olmadan
++       yanıtlar.
++   entry .topological   bir `Dag`'in döngü barındırmadığını onaylayan işaretleyici
++       Örtük kapsamdaki `Topological` örneği. Bir `Dag`'i genel genişletmeler aracılığıyla `linearized`,
++       `reduction`, `traversal` ve `layered` işlemlerine ve
++       `dendrology` diyagramlarına kabul eden budur.
++   entry .traversable   düğümlerinin topolojik sıradaki bir koleksiyonu olarak bir `Dag`
++       `Traversable` örneği; böylece `dag.each`, `dag.fold`, `dag.to[List]` ve koleksiyon sözcük dağarcığının
++       geri kalanı, düğümleri her düğüm bağımlılıklarından sonra gelecek şekilde görür.
++   entry .inclusive   `dag.has(node)`: düğümün çizgede olup olmadığı
++   entry .countable   `dag.size` ve `dag.nil`: kaç düğüm olduğu ve hiç olmayıp olmadığı
++   entry #map   `dag.map(lambda)`: düğümleri yeniden adlandırır ve bir `Digraph` döndürür
++       Bir metottur, `Mappable` örneği değildir; çünkü yeni düğümler, çağrının yazıldığı yerde onlar
++       için bulunan `Discernible` örneğiyle birbirinden ayrılır. İki düğüm tek bir düğüme eşlenebilir;
++       bu, kenarlarını birleştirir ve bir döngüyü kapatabilir; bu yüzden sonuç,
++       `acyclic` onu denetleyene kadar bir `Dag` değildir.
+
+@ 0 52 0 10e7b0389e257dd806cf7794c19c3f69
++   entry .apply   kenarlardan, ardıllarıyla birlikte düğümlerden, bir düğüm kümesi ve bir fonksiyondan ya da bir `Map`'ten bir `Digraph`
++       `Dag.apply` ile aynı dört biçim, döngü denetimi ve hata olmadan: kenarlardan `Digraph(a -> b,
++       …)` (her iki uç da ilk görünme sırasıyla düğüm olur), her düğümden ardıllarıyla birlikte `Digraph(a ->
++       Set(b, c), …)` (girdisi olmayan bir ardıl
++       düğüm olur), bir düğüm kümesinden ve bir fonksiyondan `Digraph(nodes)(node => successors)` ve
++       bir `Map[node, Set[node]]`'den, her hedefi kapsayacak şekilde kapatılmış `Digraph(adjacency)`.
++   entry .nodal   `Nodal` örneği: bir `Digraph`'ın düğümleri ve her düğümün ardılları
++       Companion aracılığıyla örtük kapsamdadır; `has` bir eşleme aramasıdır.
++   entry .bidirectional   `Dysasymptotic.LinearScan` ile kısıtlanan `Bidirectional` örneği
++       Öncüller, her kenarı tarayarak değer başına bir kez hesaplanan bir devrikten gelir; bu yüzden
++       örneğin çözümlenmesi için `import dysasymptotics.linearScan` gerekir.
++   entry .traversable   düğümlerinin verildikleri sıradaki bir koleksiyonu olarak bir `Digraph`
++   entry .inclusive   `graph.has(node)`: düğümün çizgede olup olmadığı
++   entry .countable   `graph.size` ve `graph.nil`
++   entry #map   `graph.map(lambda)`: düğümleri yeniden adlandırır, birleşen herhangi iki düğümün kenarlarını birleştirir
++   entry #nodes   bir küme olarak tüm düğümler
++   entry #successors   bir düğümün gösterdiği düğümler ya da bulunmayan bir düğüm için boş küme
++   entry #edges   `(from, to)` çifti olarak her kenar
++   entry #sources   ardılı olmayan düğümler: hiçbir şeye bağımlı olmayanlar
++   entry #sinks   öncülü olmayan düğümler: hiçbir şeyin bağımlı olmadığı düğümler
++       Kenarlar üzerinden tek bir geçiş; soru tüm çizgeyle ilgili olduğundan onay gerekmez.
++   entry #invert   her kenarı ters çevrilmiş aynı çizge
++   entry #digraph   bu çizgenin kendisi
++       Böylece `Dag`/`Digraph` yüzeyine karşı yazılmış kod, ikisinden de `Digraph`'ını isteyebilir.
++   entry #including   yoksa, kenarsız bir düğüm eklenmiş çizge
++   entry #add   `from -> to` kenarı denetimsiz olarak eklenmiş çizge
++       Yeni bir hedef düğüm olur. `+` kenarı bir çift olarak alır.
++   entry #+   `graph + (from -> to)`: eklenen kenar
++   entry #++   `graph ++ other`: iki çizgenin düğümlerinin ve kenarlarının birleşimi
++   entry #remove   `from -> to` kenarı kaldırılmış, her iki düğümü korunmuş çizge
++   entry #-   `graph - node`: düğüm ve her iki ucundaki her kenar atılır
++       `Dysasymptotic.LinearScan` gerektirir.
++   entry #bypass   düğüm atılır; öncüllerinin her biri ardıllarının her birine yeniden yönlendirilir
++       Düğümden geçen her yol korunur. `Dysasymptotic.LinearScan` gerektirir.
++   entry #bypassAll   birkaç düğüm art arda atlanır
++       Bir yüklem değil, bir düğüm `Set`'i; atılan düğümlerin bir dizisi üzerinden bağlantı
++       korunur. `Dysasymptotic.LinearScan` gerektirir.
++   entry #subgraph   bir düğüm kümesinin oluşturduğu alt çizge: o düğümler ve aralarındaki kenarlar
++       `Dysasymptotic.LinearSize` gerektirir.
++   entry #reachable   bir düğümün eriştiği her şey, kendisi dahil; bulunmayan bir düğüm için `Dag.Error` bildirir
++       Döngülü bir çizgede de tamdır: `Digraph(1 -> 2, 2 -> 1).reachable(1)`, `Set(1, 2)`'dir.
++   entry #descendants   bir düğümün eriştiği alt çizge, kendisi dahil; bulunmayan bir düğüm için `Dag.Error` bildirir
++   entry #ancestors   bir düğüme erişen alt çizge, kendisi dahil; bulunmayan bir düğüm için `Dag.Error` bildirir
++       `Dysasymptotic.LinearScan` gerektirir.
++   entry #lineage   bir düğümün eriştiği ve ona erişen her şeyin alt çizgesi
++       `Dysasymptotic.LinearScan` gerektirir; bulunmayan bir düğüm için `Dag.Error` bildirir.
++   entry #cycle   çizgede varsa bir döngü: her biri bir sonrakini gösteren, başladığı yerde biten düğümler
++       Döngüsüz bir çizge için `Unset`; aksi halde ilk ve son düğümleri aynı olan ve ardışık her
++       çifti bir kenar olan bir `List`. Daha önceki bir dalın tamamladığı bir düğüm üzerinden kapanan
++       bir döngüyü de yakalayan derinlik öncelikli bir aramayla bulunur.
++   entry #acyclic   tek denetimden sonra bir `Dag` olarak çizge; bir döngü varsa `Dag.Error` bildirir
++       O(n + e), bir kez: döndürdüğü `Dag` bir daha asla denetlemez.
+
+@ 0 48 0 17e4593843e884310e7c30eb8e74e332
++   entry .countable   `frozen.size` ve `frozen.nil`
++   entry .grown   daha büyük bir diziye kopyalanan bir `Int` dizisi; gerçekleştirimin bir yardımcısı
++       Doğrudan kullanım için değildir. Büyütme yardımcıları sınıfta değil companion'da yer alır; böylece
++       ayrım denetleyicisi yalnızca argümanlarını görür.
++   entry .grownLongs   daha büyük bir diziye kopyalanan bir `Long` dizisi; gerçekleştirimin bir yardımcısı
++   entry .grownRefs   daha büyük bir diziye kopyalanan bir `AnyRef` dizisi; gerçekleştirimin bir yardımcısı
++   entry .grownFlags   daha büyük bir diziye kopyalanan bir `Boolean` dizisi; gerçekleştirimin bir yardımcısı
++   entry #size   topolojinin şu anda kaç düğümü olduğu
++   entry #edgeCount   topolojinin şu anda kaç kenarı olduğu
++   entry #has   bir düğümün topolojide olup olmadığı, bir karma sorgusuyla
++   entry #add   bir düğüm ya da `from -> to` kenarını ekler; bir döngüyü kapatacaksa `Dag.Error` bildirir
++       Yalnızca düzenlenebilir bir tanıtıcıda. `add(node)`, yoksa sıranın sonuna bir düğüm ekler
++       ve onun dahili kimliğini döndürür; `add(from, to)` kenarı ekler (`from`, `to`'ya bağımlıdır),
++       düğümlerden biri yoksa onu da ekler. `to` zaten `from`'un altında sıralanıyorsa hiçbir şey yer değiştirmez; aksi halde
++       `from`'a bağımlı olanlarla `to`'nun ikisi arasında yer alan bağımlılıkları yeniden sıralanır
++       — ve bu arama `from`'a bağımlı olanlar arasında `to`'ya rastlarsa kenar bir döngüyü kapatacaktır:
++       kapsamdaki `Tactic[Dag.Error]` aracılığıyla `Dag.Error` (`Reason.Cyclic`) bildirilir ve
++       çizge tam olarak önceki haliyle bırakılır. Yinelenen bir kenar yok sayılır.
++   entry #remove   bir düğümü ve her iki ucundaki her kenarı atar
++       Yalnızca düzenlenebilir bir tanıtıcıda. Bilinmeyen düğümler yok sayılır.
++   entry #bypass   bir düğümü atar; ona bağımlı olanların her birini onun bağımlılıklarının her birine yeniden yönlendirir
++       Yalnızca düzenlenebilir bir tanıtıcıda. Yeniden sıralama gerekmez, çünkü her bağımlı
++       zaten her bağımlılığın üstünde sıralanır.
++   entry #reachable   bir düğümün eriştiği her şey, kendisi dahil; bulunmayan bir düğüm için boş küme
++       Çıkış listelerinde derinlik öncelikli bir yürüyüş; `Dag#reachable`'ın aksine bulunmayan bir düğüm
++       hata bildirmek yerine boş kümeyi döndürür.
++   entry #reaches   bir düğümün diğerine erişip erişmediği; erişilebilirlik matrisi var olduğunda O(1)'de
++       `frozen.reaches(from, to)`: matrisin tek bir biti; matris ilk kullanımda kurulur ve
++       dondurulmuş bir tanıtıcıda saklanır. Düğümlerden biri yoksa `false`.
++   entry #edges   `(from, to)` çifti olarak her kenar
++   entry #successors   bir düğümün gösterdiği düğümler ya da bulunmayan bir düğüm için boş küme
++   entry #predecessors   bir düğümü gösteren düğümler, onun için tutulan giriş listelerinden
++       Onay gerekmez: topoloji her iki yönü de saklar.
++   entry #sources   ardılı olmayan düğümler; çizge değiştikçe güncel tutulur
++   entry #sinks   öncülü olmayan düğümler; çizge değiştikçe güncel tutulur
++   entry #linearized   güncel tutulan topolojik sıra, önce bağımlılıklar: O(n)'de bir okuma
++   entry #nodes   bir küme olarak tüm düğümler
++   entry #closure   örtük her kenar açık hale getirilir, bir `Dag` olarak, erişilebilirlik matrisinden
++       Dondurulmuş bir tanıtıcı için. Matrisin her düğüme ait satırı onun ardıl kümesi olur.
++   entry #reduction   aynı erişilebilirliğe sahip en küçük çizge, bir `Dag` olarak, erişilebilirlik matrisinden
++       Dondurulmuş bir tanıtıcı için. Aho, Garey ve Ullman yöntemi: bir düğümün ardıllarını
++       azalan sırayla, satırlarının sürekli birleşimiyle ziyaret etmek her kenara
++       O(derece·n/64)'te karar verir; bu yüzden bin düğümlük bir çizgenin indirgemesi bir milisaniyenin
++       küçük bir kesrini alır.
++   entry #invert   her kenar ters çevrilmiş, başka bir dondurulmuş topoloji olarak
++       Ters çevrilmiş sıra, ters çevrilmiş kenarlar için geçerli bir sıradır; bu yüzden kopya yeniden
++       sıralama gerektirmez; `frozen.invert.linearized`, `frozen.linearized.reverse`'tür.
++   entry #snapshot   tanıtıcıdan vazgeçmeden, geçerli çizgenin kalıcı bir `Dag`'i

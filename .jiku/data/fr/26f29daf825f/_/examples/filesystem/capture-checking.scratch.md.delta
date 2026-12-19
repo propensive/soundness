@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 19970c734daf89b600ba347defbf3e09
++ Un répertoire ouvert comme `Scratch` est créé pour un bloc et supprimé quand le bloc se termine.
++ Sa poignée est le moyen par lequel le bloc lit et écrit ce qu'il contient, et elle ne peut pas être
++ renvoyée : aucune partie du programme ne reste donc en possession d'un répertoire ouvert qui
++ n'existe plus. Un chemin n'est qu'une valeur : celui que le bloc renvoie ne désigne plus rien une
++ fois le répertoire supprimé.

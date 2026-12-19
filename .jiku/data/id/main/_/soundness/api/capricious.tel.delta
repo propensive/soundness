@@ -34,12 +34,12 @@ jiku 2 language
 
 % 0 1 0 1c8f2c5fc15a45a900a6bb992789f3f0
 
-@ 0 1 0 12fd35e9ab484ad20550174378aa9b84
+@ 2 1 0 16c809fb803205a7181956b737f8ce5d
 +   entry .Uniform   distribusi datar antara sebuah awal dan sebuah akhir
 
-% 1 1 0 18127e80b72388240c7445562d2fbf95
+% 3 1 0 1f83bd54784978420e6e6ece4230f96d
 
-@ 0 5 0 06e4db6a8c11606e14bf9b47232682f7
+@ 4 5 0 14c33db5a5632055161fe4885cf39784
 +         Case class berisi `start` dan `end`: setiap nilai dalam rentang tersebut memiliki peluang
 +         yang sama. `randomDistributions.uniformUnitIntervalDistribution` adalah rentang 0 hingga 1
 +         dan `uniformSymmetricUnitIntervalDistribution` rentang −1 hingga 1.

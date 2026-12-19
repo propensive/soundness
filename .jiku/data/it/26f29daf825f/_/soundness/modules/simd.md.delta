@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 3 0 1de0abbd3492ba100c5362bbc7ca9d47
++ Un backend dev'essere noto dove è scritto il suo ciclo, poiché decide il codice che viene
++ generato. Un metodo che prende un `Simd.Backend` come parametro `using` non può passare la scelta
++ a un ciclo nel suo corpo.
+
+@ 0 9 0 1d5c6a3195192ba514d6234e1e1778c9
++ Ci sono due cicli che `adaptiveSimd` esegue di solito come ciclo ordinario. Uno è lo `sweep` di
++ una corsia filtrata. Riunire gli elementi di un registro che vengono tenuti è una sola
++ istruzione su alcuni processori e una lenta imitazione di essa su altri, e il ciclo ordinario
++ è più veloce dell'imitazione.
++ Dove un registro è largo 128 bit, gli elementi tenuti possono invece essere spostati da
++ una permutazione cercata in base allo schema di quelli tenuti, e `adaptiveSimd` lo fa per
++ lo `sweep` di elementi di 8 o 16 bit, dove è più veloce del ciclo ordinario.
++ L'altro è un ciclo che tiene un totale progressivo: ogni totale
++ dipende dal precedente, quindi un registro di totali richiede diverse istruzioni per essere costruito, e
++ un elemento alla volta è più veloce. `jdkIncubatorVector` usa comunque la Vector API per
++ entrambi.

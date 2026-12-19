@@ -1,592 +1,74 @@
 jiku 2 language
 
-@ 0 5 0 0a948fc32317dcce014e52101f487a0b
-+ Los miembros de un valor foráneo son los miembros que declara su interfaz WebIDL, y seleccionar
-+ uno da un valor foráneo del tipo de resultado declarado. `Document` declara `createElement`, que
-+ devuelve un `Element`. Por tanto, se sigue navegando desde el resultado hasta los miembros de
-+ `Element`, como `setAttribute` y `remove`. La herencia se aplana, de modo que un
-+ `Element` ofrece también todo lo que declaran `Node` y `EventTarget`:
+@ 0 2 0 028b983566d6d3f512c01db4b7e1bef8
++ Un array, que WebIDL llama `sequence` o `FrozenArray`, tiene un `length`,
++ y se indexa con un `Int` o con un [ordinal](numbers.md#ordinals):
 
-% 0 6 0 1101dceda4265fff02d86834fe7192a7
+% 2 1 0 18a1188dee7f86f41379390b2f6ebe68
 
-@ 0 1 0 1f84d4e4f8a4c0ba1524847e8247b7ec
-+ `Window` declara un atributo `document`, así que puede llegarse a la
-+ misma página por cualquiera de las dos vías.
+% 3 1 0 17a220e777728e751d2e7b3e54916941
 
-@ 0 3 0 0d89ef23b47d24300106ece32014c4dc
-+ Las definiciones son las del propio navegador. Son el WebIDL de las especificaciones del W3C y
-+ del WHATWG para el DOM, HTML, Fetch, las URL y los service workers, y vienen incluidas con la
-+ biblioteca.
+% 4 1 0 1c4f24cd218d9f691cadee9669b38ede
 
-@ 0 1 0 15e44d813a26a1f50c1feed8fbec04cc
-+ ### Valores que pueden estar ausentes
+% 0 1 0 1ae17f044c3211eb0baee34ea65c0dca
 
-@ 0 5 0 1254ee982dc71cd4106f349896fd2c87
-+ `getElementById` no siempre encuentra un elemento, y su declaración lo dice: devuelve
-+ `Element?`, que es un `Element` o `null`. El tipo foráneo de un resultado así es
-+ `Optional["Element"]`, y no tiene ningún miembro de `Element`. Una llamada sobre él es el
-+ error que un navegador notifica como `Cannot read properties of null`, y no
-+ compila:
+% 0 1 0 19a17461f4f9f1d608249b181b4f93c5
 
-% 2 1 0 0de3aac86eb97922073bc5a5b588d48e
+% 0 1 0 0088f3fae088e10908722684255183a0
 
-% 3 1 0 168f34baf5fa13fd1646af1ad5aa1fca
+% 1 1 0 0440b3ab67aa509a0b4dec8462abaa1c
 
-% 4 1 0 1caee222f77facb409b4ac55b5fe7e64
+@ 0 3 0 178013ba010eb3610757c27f4760310d
++ Un array no tiene más miembros, y seleccionar uno es un error de compilación. En un
++ programa que se compila a JavaScript, un array entero se lee como una `List`, o como una
++ `Sequence`, de aquello como lo que se leen sus elementos: `tongues.call[List[Text]]()`.
 
-% 5 1 0 0055039d0e25cf320edbff5bfdbdbbf9
+@ 0 2 0 0c6c80264dfa24ba0ebffd24682f2412
++ Una operación que WebIDL declara como getter, setter o deleter, y a la que da un nombre,
++ se llama por ese nombre. `Storage` declara así `getItem`, `setItem` y `removeItem`:
 
-% 0 1 0 0eea0de51d76097c00ad71246834bd9f
+% 2 1 0 1cb882a673c207c30072af76eaf68e0b
 
-% 1 1 0 178d3978b03e5e5a006533a838d0fd0e
+% 3 1 0 1b56efc8df1f9e5a0e2d8acdaedf2453
 
-@ 0 3 0 0da5bb43ca5e88ff05f66f602787a379
-+ Un valor que puede estar ausente tiene, en cambio, el vocabulario de un
-+ [`Optional`](optional-values.md), y cada operación dice qué se hace cuando no hay
-+ nada:
+% 4 1 0 16655c72c5c3874904e74c454aa7aa02
 
-% 2 1 0 1309b83ea127d4b20259703e39c90842
+% 0 1 0 00d6a92fa0f1c77415c300943a6284fc
 
-@ 0 7 0 041167d84d4b09151edd463c0bd38d5a
-+ column  Operación
-+ column  Da
-+ column  Se escribe como
-+ row  `present`, `absent`  un booleano foráneo  `value != null`, `value == null`
-+ row  `or(other)`  el valor, u otro en su lugar  `value ?? other`
-+ row  `let(function)`  lo que la función hace del valor, si está presente  una comprobación de `null` alrededor de la llamada
-+ row  `lay(other)(function)`  lo que la función hace del valor, u otro valor  lo mismo, con el otro valor para `null`
+% 1 1 0 07ca24a9ef6a285d0b3fea16d5c1188e
 
-% 1 1 0 184025e82ea6f31f1aafb7b0a329a6ef
+@ 0 3 0 14df04cd2f9a24560cf9e3673b8d593e
++ `map` es el `then` de JavaScript. Una función que produce a su vez una promesa da
++ una promesa del valor de esta, no una promesa de una promesa, y lo mismo ocurre
++ con `recover`, y con un bloque `promise` cuyo último valor es una promesa:
 
-% 3 1 0 18fd582a831931701f0affdc154cecbd
+@ 0 4 0 186d2c5c489b517a055cacd1e206a599
++ Todos los `await()` de un bloque se esperan, en el orden en que están escritos, se
++ haga lo que se haga con su valor. Por tanto, una promesa que solo debería esperarse
++ si un valor está ausente no puede esperarse en el argumento del `or` de ese valor,
++ ni en el primer argumento de su `lay`, y hacerlo es un error de compilación:
 
-% 3 1 0 1ba4ca4d3f4f3c581e95b14aed4cf220
+% 2 1 0 1a1d36165656c9a508ded241c2576892
 
-% 4 1 0 1ef3f9c56b399d0f1fcb7e5a6eea1603
+% 3 1 0 10e5a958384b945e02c03fdb4136e57a
 
-% 0 1 0 1dec434b4cdbf5ba04a12e86a78058ac
+% 4 1 0 0bab5f3dce4fb0ab19a812e5a208c830
 
-% 0 1 0 1d4a5c8a77abf93309b497118b796ba7
+% 0 1 0 155725aa4a564e4d054e6fd9884a4f33
 
-% 0 1 0 1ee9c7ffc3c41ba61b65b44f47c8fe67
+% 1 1 0 1ab5d68951958c950527cc0c029dac12
 
-% 1 1 0 1cf9812f09b9500c1893187b0a40e6e1
+% 2 1 0 0c0e755247f8a3821aaf45ecd85c1683
 
-@ 0 2 0 048385a60041043d05cb138f6d03dbe9
-+ El parámetro de la función se escribe con su tipo, que es el tipo del valor cuando está
-+ presente.
+% 3 1 0 1381f76ce85a5f22044c3daed5d3b2cf
 
-@ 0 5 0 0fb5b6173632e5860ab63ed612d8bb9b
-+ `getElementById` promete un `Element`, aunque el elemento que se encuentra suele ser algo
-+ más concreto, como un `HTMLElement`, que puede recibir el foco. `narrow` dice cuál. Solo
-+ acepta un tipo que herede del declarado, y nada comprueba, cuando la página se ejecuta,
-+ que el elemento sea de ese tipo, como tampoco lo haría JavaScript. Un valor que puede
-+ estar ausente puede seguir estándolo:
+% 4 1 0 1a19c515950a3b2b1077dee62cbf5fba
 
-% 2 1 0 1a0cc9781c28f8771d9fc9b8c6de0838
+% 5 1 0 08632eb3a73387940ebe994416108994
 
-% 3 1 0 09dfcba07ca6b6700b7b5e94bb79df13
+% 6 1 0 0b1e7c16c1c4454c040e3cf13acb0b84
 
-% 4 1 0 1299d0cebe8ddf6f1337f81f8c4fca3e
-
-% 0 1 0 04bcab8b026dc4dc02783dea354cf44d
-
-% 0 1 0 0ac590209fd0544515bf75e22dc3d87b
-
-% 1 1 0 1d8fff464e89b3d90b1a25a4092c946a
-
-@ 0 2 0 179c62682e509cc2190c91f389ae07dc
-+ Una secuencia se indexa con un entero para obtener un elemento de su tipo declarado. Un índice
-+ puede quedar más allá del final, así que el elemento también puede estar ausente:
-
-% 2 1 0 0f8819cd541f35bd0a1f2dfe0672ad41
-
-% 3 1 0 0d9367e62bcf91f911b9a4b48c498d58
-
-% 4 1 0 1d831a3a1b7b5dac07cf9615b9af77e0
-
-% 0 1 0 118d041dac34a8810285b7dd634c102b
-
-% 1 1 0 1cafa28209e1001700e599ef07eaa775
-
-% 0 1 0 1515e69df534e82a1caab8f3e3f707d0
-
-% 0 1 0 12b9dd58101bdf2b05a52312a804a23a
-
-@ 0 3 0 1d673b674fbd416704594ff5aed7212d
-+ Los números tienen [tamaño](numbers.md#numeric-types), así que un parámetro declarado como
-+ `unsigned short` recibe un `U16`. Un `Int` es un `long`, y un `Double` es un `double`, así que los
-+ números más comunes no necesitan ninguna ceremonia:
-
-% 0 4 0 07f6a70fc85bab0d06aac1e43051962e
-
-@ 0 3 0 009f92e5669151870bdff1189c24971c
-+ Cada argumento se comprueba contra el tipo declarado de su parámetro, en los términos del propio
-+ sistema de tipos foráneo. Un método sobrecargado, o que tiene parámetros opcionales, recibe
-+ tantos argumentos como admita una de sus declaraciones.
-
-@ 0 4 0 1967451fa57659d41edf9c0dd6c902be
-+ Un valor de otro tipo se pasa donde se sabe cómo crea el navegador uno a partir de él. Una
-+ instancia de `Constructible` indica que un valor foráneo de cierto tipo se construye a partir de
-+ un valor que ya cruza la frontera, como aquí un `Cue` se entrega al navegador como un `Event`
-+ con su nombre:
-
-% 2 1 0 0d5ac9dd0a5c5cbb1f5a23602f388a7c
-
-% 3 1 0 05b5e4f3b40c71141cda150efcab33df
-
-% 4 1 0 158a3ef52a8157c2046f492cf9713d1b
-
-% 0 1 0 00b0cdc7e1ff0ec11dadc20981759867
-
-% 0 1 0 1891b983f35dcfd11f4bca7dbda8e878
-
-% 0 1 0 187ca5a53938bf4c097327a2c6f68d7c
-
-% 1 1 0 1f9e728a32b3eb40011243b03e8edf03
-
-@ 0 3 0 0cc3d6d9f3ce5ed10e675f6b88986bff
-+ `dispatchEvent` quiere un `Event`, así que el cue se pasa como `new Event('exit')`. La
-+ construcción se comprueba contra el constructor que declara `Event`, como cualquier otra
-+ llamada. Donde un parámetro quiere el texto en sí, el cue se pasa como tal.
-
-@ 0 2 0 1d6b9ebbc8d5701e05358bcbe4ef7022
-+ Una [dirección](network-addresses.md) ya es `Constructible`, como la `URL` del navegador. Los
-+ métodos del propio navegador reciben una dirección como cadena, así que una `Url` se pasa como su texto:
-
-% 2 1 0 03f7b0b408bea31e1a7ba624896e9723
-
-% 3 1 0 0865404d20973f5015270a377975f920
-
-% 4 1 0 1b6c700c3c69dad017290c544c5dce73
-
-% 0 1 0 1adbe6fa26deeeb202effbbab654698d
-
-% 0 1 0 0e6d3be8ea50499e04b73affdda02f4b
-
-% 1 1 0 1a42bce6a4e911e70ea5797363d476fe
-
-@ 0 2 0 0768e51a0d5e12ae13e174fda4d81e10
-+ row  `Construct(name, arguments)`  un valor nuevo  `new Event('exit')`
-+ row  `Record(names, values)`  un diccionario  `{'bubbles': true}`
-
-% 0 1 0 19c51421ea56bbf8011b49015b3d1e20
-
-% 0 1 0 1fd0e32247304893030f79698bcd474e
-
-% 0 1 0 19599c56e331df051e1f9603928f9bb9
-
-@ 0 3 0 074ff6f5911e31301928880878f5e054
-+ La expresión en sí son datos simples, y puede inspeccionarse o someterse a coincidencia de
-+ patrones. El primer ejemplo de arriba es un `Apply` de un `Select`, sobre otro `Apply`,
-+ con dos argumentos `Literal`, y las [pruebas](testing.md) de los scripts
-+ generados pueden hacer aserciones exactamente sobre esa estructura.
-
-% 0 1 0 110e3ef94e3b7cbf06ab3fc12d9b2ad4
-
-@ 0 1 0 10d5dda33d95031917229fec2ba9303e
-+ ### Scripts completos
-
-@ 0 5 0 1e7725017cba5cb1043a7d2009fecae1
-+ Una expresión sobre la página basta para un manejador de eventos. El programa propio de una
-+ página, o el service worker que la mantiene en funcionamiento sin red, es más que una expresión,
-+ y se escribe como un bloque citado de Scala. `Javascript.script` compila el bloque a JavaScript
-+ con [Scala.js](https://www.scala-js.org/), y lo enlaza con todo lo que usa, mientras se
-+ compila el código que lo rodea:
-
-% 2 1 0 049e3a3d2d8b8fc60164cc9733b63885
-
-% 3 1 0 10e80d155ecdbe930dba80e87ccdbdc8
-
-% 4 1 0 06bbe118992c52a8139cf7c45cafb83a
-
-% 0 1 0 184644feafa1286910cf121d41865b3f
-
-% 1 1 0 0aa42cf3daa5eb6e1d5cea844fcb2de9
-
-% 0 1 0 1ad600b0f78b3a2f1486578c09a5a0dc
-
-% 0 1 0 07240c35f99bf6a3079073c34bb22ff1
-
-% 1 1 0 04f6abbd9d58db130b1b9dfc5b678c93
-
-% 2 1 0 14fd3f2d4801214d050d423bd69532cf
-
-@ 0 4 0 0c3eb6f1433e72a90cac18c3aaa2ac29
-+ El resultado es un valor `Javascript`, cuyo `source` es el script completo como una constante del
-+ programa compilado. Nada se compila ni se enlaza cuando el programa se ejecuta, y una cita que
-+ no puede compilarse o enlazarse para el navegador es un error de compilación allí donde se escribe.
-+ `Javascript.module` es lo mismo, para un módulo ECMAScript en lugar de un script clásico.
-
-@ 0 2 0 07868460be620b80196b2258d5ba0775
-+ Un valor `Javascript` tiene el tipo de medio `text/javascript`, así que un
-+ [servidor HTTP](http-server.md) puede responder con uno directamente:
-
-% 2 1 0 0ac1ad24db5dcab519d2abc16ca79fa1
-
-% 3 1 0 116cb17295f50584015688cc80b8027f
-
-% 4 1 0 06f7aeea24b3cd680870df0f0dd91a41
-
-% 0 1 0 1cbcf755f06bd0730483c5aa48743aee
-
-% 0 1 0 18ff27120ec1e4f315d520cdbcec01ff
-
-% 0 1 0 194c42a8a89cd63f1be430e81885cd3e
-
-% 1 1 0 024a4834cfa6cb4f04ad050779cb5096
-
-@ 0 2 0 0146893e02298dbd13d2a291c3a8501c
-+ La cita se compila una segunda vez, para otra plataforma, y eso limita lo que puede
-+ mencionar:
-
-@ 0 5 0 19abd824439d9da708174b8af4d4a6db
-+ - sus propias definiciones;
-+ - las definiciones de una biblioteca que esté a su vez compilada para Scala.js, como lo está la
-+   mayor parte de Soundness;
-+ - pero no un valor del código que la rodea, a menos que se inserte, ni ninguna definición del
-+   módulo en el que está escrita, que no se compila para Scala.js antes que ella.
-
-@ 0 2 0 07e116418411628f105959de7950f163
-+ El código que comparten la página y el servidor debe estar, por tanto, en un módulo propio, del
-+ que ambos dependan.
-
-@ 0 2 0 0a2a8e9b5cb75efc02259b2b206c7019
-+ También hay que indicar al compilador dónde están las formas para Scala.js de las dependencias
-+ del módulo. La compilación las pasa en un fichero de manifiesto, nombrado por una opción del compilador:
-
-% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
-
-% 0 1 0 18ad2922082f87c01302935942c500cd
-
-% 1 1 0 0c985ac25a7f44940e3165d805fec964
-
-@ 0 6 0 1f2f081b862b2ef6112fdfe95819a7f3
-+ Cada línea del manifiesto es una clave y un valor, separados por un tabulador: una línea
-+ `classpath` por cada entrada del classpath de Scala.js, una línea `option` por cada opción del
-+ compilador de la que dependen las expansiones inline de la cita, y una línea `cache`, un
-+ directorio donde se guardan los scripts enlazados entre compilaciones. El enlazador de Scala.js
-+ también debe estar en el classpath del compilador. La propia compilación de Soundness hace todo
-+ esto para un módulo que incorpora su trait `Scripted`. Sin la opción, `Javascript.script` es un error de compilación que así lo dice.
-
-@ 0 3 0 056d599555efb6270e730a16fc5886ea
-+ Un valor del código que rodea la cita se inserta en ella con `Javascript.embed`. Se escribe en
-+ el script cuando se crea el script, no cuando se compila, así que un solo script compilado sirve
-+ para cualquier número de valores:
-
-% 2 1 0 1d986cfb3730d2dc1e80f8c1625ab2df
-
-% 3 1 0 19074e2b915c232d010c170253fbccda
-
-% 4 1 0 05d382fc860201cb03e5867c27abb186
-
-% 0 1 0 0ea0f7bb8eefbc1d1dee6348eae2e0cb
-
-% 0 1 0 13c2b551abdf22131fd121c77ddba033
-
-% 1 1 0 001e178ff1f2ffca1593acfd031c2dea
-
-@ 0 7 0 1ebd12b18ddf390b03da2eda1f5e376e
-+ Con `import embeddings.scriptEmbedding`, la inserción puede escribirse `$name`. Los valores se
-+ ponen antes del script como JSON, que el propio navegador analiza, así que el script no lleva
-+ ningún analizador de JSON. Un valor puede insertarse si tiene tanto una instancia de
-+ `Encodable in Js` como una de `Decodable in Js`: `Text`, `Boolean`, `Int`, `Double` y los enteros
-+ con tamaño de hasta 32 bits. Cualquier otra cosa en una inserción es un error de compilación. Una
-+ importación que necesite el código de una cita, como `strategies.throwUnsafely`, debe escribirse
-+ dentro de la cita: la cita se compila de nuevo sin las importaciones que la rodean. En una cita no puede definirse una clase case.
-
-@ 0 1 0 1dd03ea634f19493106d345ed70b3d7d
-+ ### Llamar al navegador desde un script
-
-@ 0 4 0 1268d10a2bdceb7c04870718ad7b7c04
-+ En un manejador de eventos, una navegación es una expresión que la página evalúa más tarde. En
-+ un script es código, y se ejecuta donde está escrita. Una navegación que es una sentencia se
-+ hace por su efecto. Una que se liga a un nombre se hace una sola vez, y el nombre representa
-+ lo que produjo, para seguir navegando desde él o pasarlo como argumento:
-
-% 2 1 0 0e821967ad4daba91c52c1aa3d749dd3
-
-% 3 1 0 17bba3936a48b2631620862495ce3ce1
-
-% 4 1 0 196a6609d9dd5d7f10d4e95f7157b5a7
-
-% 0 1 0 17b6e3dbe6fb43a20688f7386263a5dc
-
-% 1 1 0 06ab67baee8d35a706e6ff5f0dc4e63c
-
-% 2 1 0 0cf6ff11edda32da0b05701d128f1275
-
-% 0 1 0 11d8e6d3ec9f870614acbffb8fe0fc84
-
-% 0 1 0 01ead30af84daf3b055936fd55b393ad
-
-% 0 1 0 1f1a2b65247457650faca1ded4cddf26
-
-% 0 1 0 0e3cc2f9f71c66560e34bd16a72c29a0
-
-% 1 1 0 0908d32ef0655d7a1d164ff0a54b6758
-
-% 2 1 0 194bdca903f674a012c376df21504a91
-
-@ 0 2 0 13f262aa4e72a0ad1ccf792c776baf8d
-+ La última línea es una asignación a un atributo. Se comprueba como un argumento: `title` debe
-+ ser un atributo de `HTMLElement`, no debe ser `readonly` y debe recibir una cadena.
-
-@ 0 3 0 153ae8f9d93070f707ea7873a159a6d8
-+ `call` lee una navegación como un valor de Scala. El tipo es el que se espera de ella, o el que
-+ se da al propio `call`, y debe ser un tipo que pueda leerse de lo que produce la
-+ navegación:
-
-% 2 1 0 027f1bb583c30aa30e3251ec2be21ee4
-
-% 3 1 0 0e12df8e7a07c7cb0a0485434f0a1178
-
-% 4 1 0 0cba490cc57ac7fc04c3e7858f370edf
-
-% 0 1 0 1235ff62e8d46dba18465bc826ca15a3
-
-% 1 1 0 148faf1f2b3aa87010d0d5e4ca65b3a7
-
-% 2 1 0 1c0b676dd6ea8a561224d890212c25d7
-
-% 0 1 0 1f932df5d9c34c1209304424136d7e3b
-
-% 0 1 0 11fcc1c3cb86451f07ad4cec863dbe1f
-
-% 0 1 0 11e0356617126e5f0ab3014a791fd555
-
-% 1 1 0 063842190b76ab330ec26758abf6cdae
-
-% 2 1 0 06404815aedd180a1112a7031e1cb84a
-
-@ 0 2 0 1116815fdae3500a14c1fd6291a940f9
-+ Un valor que puede estar ausente se lee como un `Optional`, de un valor foráneo o de uno de
-+ Scala, y a partir de ahí es un `Optional` ordinario:
-
-% 2 1 0 071fabc2003aedd207478a1f5f4486e9
-
-% 3 1 0 1ea5aae52ee2ffbe10315d91ef54cefd
-
-% 4 1 0 09b93e47f497556802ad4293af4d4924
-
-% 0 1 0 01eb8c5c4ea28a460898fcdbe8384f28
-
-% 1 1 0 02be9e87a264d8370ad598ed0d10a1da
-
-% 0 1 0 10b440880745f64b1a5ca1f49332d203
-
-% 0 1 0 1c7dd4c2d1a49e8113a1a92cdf3264f8
-
-% 0 1 0 0be1159251c298b001fad96709b87125
-
-% 1 1 0 17743ff76936f4c8014ca64b13321f08
-
-% 2 1 0 1cc1f78ace6947e31807bbd9f3e7cc87
-
-@ 0 1 0 04a9c578e25dd5bb1ca85d87ad84319d
-+ ### Funciones y eventos
-
-@ 0 4 0 1122950fc6a6c1c90d65c4ace7645a88
-+ Donde el navegador espera un callback, como un oyente de eventos, se pasa una función de Scala.
-+ Sus parámetros se escriben con sus tipos foráneos, que se comprueban contra aquello con lo que
-+ el navegador la llamará. Un oyente puede declarar una clase de evento más concreta que
-+ `Event`, igual que un oyente de JavaScript puede dar una por supuesta:
-
-% 2 1 0 1aaa0b78e72a0d081444f30f991c6ab6
-
-% 3 1 0 06ee0e8d6aeecfd7016664451bab47a1
-
-% 4 1 0 17b2eca9acd59e551d2ffc28d610d151
-
-% 0 1 0 1c4eb3d8163470b814a644077fa507c6
-
-% 1 1 0 17d440135d6125c70b285d8764e10509
-
-% 0 1 0 17c15153606730ea097095ccee3b1fdd
-
-% 0 1 0 1de49879593872db080cf16480724f9c
-
-% 0 1 0 1f3f124d9c46f1fd00b357fdda8602e3
-
-% 0 1 0 1e16329068647872093163d4ecf622df
-
-% 0 1 0 1c8d0f410ffe2c130f7a626c0c700f63
-
-% 0 1 0 0a799253788c14ef0de7edf877754727
-
-% 0 1 0 0c3d123397aa62ac0a86af6fbbf138df
-
-% 1 1 0 00c8793df51f3af607be3d71e30ab320
-
-% 2 1 0 00557b5502b2edbd1332359b005ccf5b
-
-@ 0 4 0 05478f2f7a6e72a9089211cb03ec358e
-+ El cuerpo de la función forma parte del script, y las navegaciones que contiene se hacen cuando
-+ el navegador la llama. Una función puede asignarse del mismo modo a un atributo de manejador de
-+ eventos, como `onclick`. Lo que produce una función también se comprueba: una función de la
-+ que el navegador espera un número debe producir uno.
-
-@ 0 1 0 01580e5910c0078a1da3f9225b44e8c2
-+ ### Promesas
-
-@ 0 2 0 1ca6af7cd8548b0a04e96e53349d8dd0
-+ Buena parte del navegador responde más tarde, con una `Promise`. Una promesa es un valor foráneo
-+ como cualquier otro, del tipo `Promise<Response>`, por ejemplo, y tiene tres operaciones propias:
-
-% 2 1 0 1fce264c03046f7903f9b246f87d1cd3
-
-@ 0 5 0 0c1d27a0d45e0e7606a1fcadfc5a6767
-+ column  Operación
-+ column  Da
-+ row  `map(function)`  una promesa de lo que la función hace del valor, cuando llega
-+ row  `recover(function)`  la misma promesa, o lo que la función hace de su fallo
-+ row  `await()`  el valor en sí, en un bloque `promise`
-
-% 1 1 0 1e4df7e9bc9c0dba042b593b64f180d4
-
-@ 0 2 0 0c4f8d61c6b3376e17b98b27bddba46b
-+ `map` es el `then` de JavaScript. Una función que produce a su vez una promesa da una promesa
-+ del valor de esta, no una promesa de una promesa:
-
-% 2 1 0 0fb6cbc8435347f20e0d69d7b9b0cfc2
-
-% 3 1 0 145bcb35e3bb9d3c1827d1c831793e52
-
-% 4 1 0 10543e2e43fa16f311c47f68d38fed1a
-
-% 0 1 0 01932f993bd9c82a0c766c1c48df30ad
-
-% 1 1 0 09e00ae36cda862910316742f2400885
-
-% 0 1 0 0951d4b95ecf7d5f09e975f697bae597
-
-% 0 1 0 0a79a062da045c9e08c2929cfaecec32
-
-% 0 1 0 1cfee1de108022da1c35c2d7b4df6523
-
-% 0 1 0 10f9a4ddc64c43531b85ea9528fa7141
-
-% 1 1 0 085967d1b03ee5f107b2583c3f9f9484
-
-% 2 1 0 11ddce6cc754d4f81b99d0b62a16492c
-
-@ 0 3 0 1c20427ce76d85aa11cff2ee46d29e67
-+ Un bloque `promise` es la función `async` de JavaScript, llamada de inmediato. Dentro de él,
-+ `await()` espera una promesa, y da el valor con el que se resuelve. El bloque es a su vez una
-+ promesa de su último valor:
-
-% 2 1 0 12625616edbadb67022e90295e00c4b2
-
-% 3 1 0 02d20a7244fa605b0f2c35ba7c53fd90
-
-% 4 1 0 1f7b0d98fc32dcc50998ac5e368ebc92
-
-% 0 1 0 0eef60114daac60c180bf29e781a37ca
-
-% 1 1 0 0b6878c204c4660419550be77442d8cb
-
-% 0 1 0 106049475eac4e500859a54c4dc1af6d
-
-% 0 1 0 12a9e9b9fcbcc7c506c25599ca776b5d
-
-% 0 1 0 13de66829bb68dee099f5a598e7573a6
-
-% 0 1 0 1cd84f288e7b3bf30ce1d7425cf6fde6
-
-% 1 1 0 061d35def375d90a0ba3dc164aebbfc6
-
-% 2 1 0 1778e55ac7e4cd4518a9547618e12a3f
-
-@ 0 2 0 0656f9c3933131760337c96072b9fc78
-+ `await()` solo puede escribirse en un bloque `promise`, y no en una función dentro de uno, que
-+ se ejecuta en otro momento. Una función que deba esperar tiene un bloque `promise` propio.
-
-@ 0 1 0 1cb512d6f2ffb9ac0b1e8f48aa1a9b5c
-+ ### Valores nuevos y diccionarios
-
-@ 0 2 0 0d6d8528fe5cf802194b4a1f2868a925
-+ Un valor foráneo nuevo se crea aplicando `Browser` al nombre de su tipo, igual que JavaScript
-+ aplica `new`. Los argumentos se comprueban contra el constructor que declara el tipo:
-
-% 2 1 0 0c99b89a8eb92b721da215bf1dcc8028
-
-% 3 1 0 0d284b3023a0cbd4190bd92b23af6d09
-
-% 4 1 0 0cb5709ccac1c34f0d40b463543bda31
-
-% 0 1 0 007c7b0c2d4184c417b1c923eefd592c
-
-% 1 1 0 1e3b7ab5eae2e8c71ad33aea146898fa
-
-% 0 1 0 0c55feb8639cf0fb105e529bf8c01795
-
-% 0 1 0 1b100bc6bade66200698b5aee609063c
-
-% 0 1 0 1d1f28b4f8fb813c056b5213c14e84e4
-
-% 1 1 0 1261a468c76f20db1edbcc4a7f9f2761
-
-% 2 1 0 1d7f0394f85b494f03e36dcda64414bc
-
-@ 0 3 0 14c4442ccfc902c1117de8d62e982884
-+ Un tipo sin constructor, como `Document`, no puede crearse. Los miembros que pertenecen al tipo
-+ en sí, y no a sus valores, son miembros del mismo nombre. `Browser.URL.canParse` es el
-+ `URL.canParse` de JavaScript.
-
-@ 0 3 0 1be9669b0323df7f104963c6ddadbeae
-+ Muchos métodos reciben un *diccionario* de opciones, que JavaScript escribe como un literal de
-+ objeto. Se escribe como una tupla con nombres. Cada nombre debe ser un miembro del diccionario, cada
-+ valor debe ser del tipo del miembro, y un miembro que el diccionario exige debe estar presente:
-
-% 2 1 0 0829a0e4131993d60505681b5bc6f8da
-
-% 3 1 0 100034dc9ee7ccc31575d092a170dae7
-
-% 4 1 0 1e2177439105b8371ce9a7f39aa6d84d
-
-% 0 1 0 088bf6613e901ee702706f13149c0adc
-
-% 1 1 0 116db13461d861c106568382bb1426f1
-
-% 0 1 0 15d08a68e7990f46020c072b55dfe86a
-
-% 0 1 0 13fc03188b8822ff0473a72b794f3c28
-
-% 0 1 0 1771ef769cb39ace1f20f750c941b194
-
-% 1 1 0 14a1691334e7c5d21eed22daf68cdee7
-
-% 2 1 0 0e694ca0a2d3908817cd578f5c460f48
-
-% 0 1 0 1d277e73c646ec361b1b1b40bfc0ece7
-
-@ 0 4 0 00ebbd037aa104520df0ab4facdfdf5b
-+ Un [service worker](https://en.wikipedia.org/wiki/Progressive_web_app#Service_workers) es un
-+ script que el navegador ejecuta aparte de cualquier página, para responder a las peticiones de
-+ la página, con red o sin ella. No tiene `document` ni `window`. Su variable global es `worker`,
-+ que JavaScript llama `self`, y su script se compila con `Javascript.worker`:
-
-% 2 1 0 1152841fb2d9bd371ef776325157c8ce
-
-% 3 1 0 1d78b4b720f4ab4408dbb7d279d75219
-
-% 4 1 0 16aab7f5143204ba11f450d054804c28
-
-% 0 1 0 1e4b3e07625854e00dd87529cd9105e5
-
-% 1 1 0 0e5ecf020d9b1f570626257d79a4fbbc
-
-% 0 1 0 17ac8d21f4cf252d0c06987208c30a63
-
-% 0 1 0 1bcaf00902cd2ad7165acba800afcff0
-
-% 0 1 0 1ed22a8a7f27bcc014a51b349363599d
-
-% 0 1 0 1b58b56ddfedfe6d146e87359e22412a
-
-% 0 1 0 0778db4c0494806b03c602af3bcd646d
-
-% 0 1 0 06466183db3ccc46002b01db2517c1d0
+% 7 1 0 08432ec708cdb8ed05c1be12fdfce948
 
 % 0 1 0 138e1bb130676db5158fd66accea7703
 
@@ -594,99 +76,70 @@ jiku 2 language
 
 % 2 1 0 0853fa5d348392fc055e065f288b5487
 
-@ 0 3 0 09e492dc1e29af190e20a0b265ca0b2f
-+ El worker responde a cada petición desde su caché, y solo pide a la red lo que la caché no
-+ tiene. `match` da una `Response` que puede estar ausente, así que la elección entre las dos
-+ es un `or`.
+@ 0 3 0 0d4cab8200b057de0ecb406a24436f08
++ El compilador dice que una promesa así *is waited for whether or not the value is
++ absent*. En su lugar se da la promesa en sí. El bloque se resuelve entonces con
++ aquello con lo que se resuelve esa promesa, y la promesa solo se crea si hace falta.
 
-@ 0 5 0 1eead3e522abea6012c5b531bc9fe4e0
-+ WebIDL dice dónde se expone cada interfaz, y un script se comprueba contra el lugar para el que
-+ se compila. Una mención de `document` en una cita de `Javascript.worker`, o de `worker` en una
-+ cita de `Javascript.script`, es un error de compilación. Una página registra su worker con
-+ `window.navigator.serviceWorker.register`, dando la dirección desde la que se sirve el script
-+ del worker.
+% 0 1 0 1c9e00207df50b1f1a391024469bd4b3
 
-@ 0 1 0 00e7074c950c0a3f07c70454fb9c94ff
-+ ### Aplicaciones web progresivas
+@ 0 5 0 0097f120b99f54d80454617d568a7ebd
++ El worker responde a cada petición desde su caché, y solo pide a la red lo
++ que la caché no tiene. `match` da una `Response` que puede estar ausente,
++ así que la elección entre las dos es un `or`. Lo que da en lugar de una
++ respuesta ausente es la promesa que crea `fetch`, y no esa promesa esperada,
++ así que no se pide nada a la red cuando la caché tiene una respuesta.
 
-@ 0 4 0 11f18f54bf0a5d32037180c145427159
-+ Una [aplicación web progresiva](https://en.wikipedia.org/wiki/Progressive_web_app) es un sitio
-+ que el navegador puede instalar, y que funciona sin conexión. El navegador quiere de ella varias
-+ cosas además de sus páginas: un manifiesto que la nombra, iconos, un service worker y un
-+ script que registra el worker. Un valor `Pwa` las define todas en un solo lugar:
+@ 0 6 0 06285f744457079d1d00f0166a22fbde
++ El worker se sirve desde la raíz, porque un worker solo controla las páginas que están
++ bajo la ruta desde la que se carga. Cuando se instala, guarda el manifiesto, los iconos
++ y las páginas `offline` en una caché que lleva el nombre de la aplicación y su versión.
++ Cada cosa se guarda por separado, así que la que no se puede obtener se notifica en la
++ consola del worker, y las demás se conservan. Una versión nueva empieza con una caché
++ nueva, y borra las cachés de las versiones anteriores cuando su worker toma el control.
 
-% 2 1 0 1d84c20895b30c7e16bd39fbd0ad2ef4
+@ 0 2 0 0f305584d27e4fd7066d8706c578e423
++ Después, el worker responde a cada petición `GET` al propio origen de la
++ aplicación según una *estrategia*, y deja al navegador todas las demás peticiones:
 
-% 3 1 0 00873211d8d0aaa41be88782b5d0048c
+% 2 1 0 0fdd27d84d5efc3706e05865daf0867b
 
-% 4 1 0 1d07c01e9d109e3711e0c783775736ff
+@ 0 7 0 16f6f892bb42c2e60bbc333177f03260
++ column  Estrategia
++ column  Responde
++ column  Conviene a
++ row  `Pwa.Strategy.CacheFirst`  desde la caché, o desde la red si la caché no tiene respuesta  lo que no cambia mientras no cambie su dirección
++ row  `Pwa.Strategy.NetworkFirst`  desde la red, o desde la caché si no se puede llegar a la red  una página, que es tan reciente como puede serlo, y sigue ahí sin red
++ row  `Pwa.Strategy.Refreshing`  desde la caché de inmediato, mientras la respuesta de la red se obtiene para la próxima vez  lo que puede estar un poco desactualizado
++ row  `Pwa.Strategy.NetworkOnly`  nada: la petición se deja al navegador  lo que nunca debe guardarse
 
-% 0 1 0 069c8935ed9e23230178135614d3ce65
+% 1 1 0 07c6ea65812ef2060e32dad858c504ad
 
-% 0 1 0 1322e30bb97f65391ef8428301c0b9c9
+@ 0 5 0 1eaeb7c3cda8e8a80118b24e4f033b33
++ Una respuesta correcta de la red se guarda en la caché, con todas las estrategias salvo
++ la última. A una página a la que se navega se responde según `pages`, que es
++ `NetworkFirst` si no se indica, y a cualquier otra cosa según `assets`, que es
++ `CacheFirst`. `strategies` nombra las rutas que difieren: una estrategia se aplica a su
++ ruta y a todo lo que hay bajo ella, y la ruta más larga que coincide es la que decide:
 
-% 0 1 0 1f724ba972b259bc0762328343f2caf5
+% 2 1 0 057c59225bbbb67708752a88e0637976
 
-% 0 1 0 182f9aa37984c23c00dac7e2758e09e1
+% 3 1 0 046559f4334685fb0efed1c167ab1b8f
 
-% 0 1 0 114ab5ffd83b1a191b294e9c7309d3c0
+% 4 1 0 0b6b967b3fae083c00fc5553af5b71b0
 
-% 0 1 0 04b86d666dfd4f030563dba685b43c2c
+% 0 1 0 1e6fdede0562a12c1de1b877b36024e3
 
-% 0 1 0 11a0a4cbacec57221a44a2e6195c2dac
+% 1 1 0 077fcbb68d98a77b125f94ecaa077dcf
 
-% 0 1 0 05e4b63e262fa23706d512edca686d86
+% 0 1 0 1924151beacd84bc080133ce8550ddc2
 
-% 0 1 0 01fe3d30669d7fd70448d5af2b06bcac
+% 0 1 0 07f01d042291b56c076adb06e531b7a5
 
-% 1 1 0 102e3e1e013409f807ddc5b13b2b064b
+% 0 1 0 1117ec588405a2ae07a80b11590f5690
 
-@ 0 4 0 13013fa973a4bfa0070543bba8ab7c6b
-+ Cada parte tiene un tipo propio. Un icono es una [imagen PNG](images.md), un color es un
-+ [color](colors.md), la versión es una [versión semántica](versioning.md), y cada página que se
-+ conserva para su uso sin conexión es una [ruta](paths.md). Solo el nombre es obligatorio. Un navegador
-+ ofrece instalar una aplicación que tenga un icono cuadrado de 192 píxeles y otro de 512.
+% 0 1 0 1ad2c0ea0887907211c6da17c0f436eb
 
-@ 0 2 0 04158294cfb0555b0591f2dd37f1b94a
-+ `serve` responde a una petición de cualquier parte de la aplicación, y deja todas las demás
-+ peticiones al manejador que se le da:
+% 0 1 0 0fecef8d006881eb12cd046d383f0f24
 
-% 2 1 0 052be89098cd9a8f08641e346b5524c3
-
-% 3 1 0 1aa51f71098fe3560df7e0c02d5c0fc5
-
-% 4 1 0 140f782e74df6da51776b1e86ec942d3
-
-% 0 1 0 131dce4327833b3a19449953a6364e64
-
-% 0 1 0 127339ad2c93dacf1c6db3861255e6af
-
-% 0 1 0 0ee26608d2e5d8681c2e623870c4d702
-
-% 0 1 0 1a335795258fae951aab890611dae07e
-
-% 1 1 0 02a7bc5bc13b2cdb060430f25da532da
-
-% 2 1 0 0d319a2b6604f7aa00c8337e177f9257
-
-@ 0 6 0 068353a32500442e052d43f8e4fe4d1e
-+ column  Ruta
-+ column  Sirve
-+ row  `/manifest.webmanifest`  el manifiesto, como `application/manifest+json`
-+ row  `/worker.js`  el service worker
-+ row  `/register.js`  el script que registra el worker
-+ row  `/icon-192.png`  cada icono, según su anchura
-
-% 1 1 0 1327417803f6826812fa27ad9378046f
-
-@ 0 5 0 12e922a728cb2b890a91d9b9fa6c0e9e
-+ El worker se sirve desde la raíz, porque un worker solo controla las páginas que están bajo la
-+ ruta desde la que se carga. Cuando se instala, guarda el manifiesto, los iconos y las páginas
-+ `offline` en una caché que lleva el nombre de la aplicación y su versión, así que una versión
-+ nueva empieza con una caché nueva. Después responde a cada petición desde la caché, o desde la
-+ red si la caché no tiene respuesta.
-
-@ 0 3 0 18e5c635ad6a817d01b743772ba7efc8
-+ Una página se une a la aplicación incluyendo `globe.head` en su propio head: un enlace al
-+ manifiesto, y el script de registro. El navegador solo instala una aplicación desde un origen
-+ seguro, que es HTTPS o `localhost`.
+% 1 1 0 08486bbca51ae35711ab6cca92681846

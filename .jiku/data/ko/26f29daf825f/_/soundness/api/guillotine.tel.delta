@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 11 0 18ec833964d24aaf16febae730604a08
++   entry .showable   pid를 `↯` 뒤에 그 숫자를 붙여 렌더링함
++   entry .encodable   pid를 텍스트로 `↯1234`처럼 인코딩함
++   entry .inspectable   디버그 표현, 똑같이 `↯1234`
++   entry .decodable   텍스트 안의 10진수에서 pid를 읽으며, 그렇지 않으면 `Number.Error`를 발생시킴
++       `t"42".as[Pid]`는 `Pid(42L)`입니다. 텍스트는 `Long`으로 파싱되며, 형식이 잘못된 값은
++       `Tactic[Number.Error]`를 통해 `Number.Error(text, Long, Unparseable)`을 발생시킵니다.
++   entry .sshAgentPid   `Pid`로 읽은 `SSH_AGENT_PID` 환경 변수
++       ambience의 `Environment.Variable["sshAgentPid", Pid]`이므로, (스코프에 `Environment`가 있을 때)
++       `Environment.sshAgentPid`는 실행 중인 SSH 에이전트의 pid입니다. 변수가 숫자가 아니면
++       `Number.Error`를 발생시킵니다. `Tactic[Number.Error]`가 필요합니다.
++   entry .Error   주어진 pid를 가진 프로세스가 실행 중이지 않을 때 발생함

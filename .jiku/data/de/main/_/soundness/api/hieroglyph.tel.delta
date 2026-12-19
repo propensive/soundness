@@ -1,20 +1,20 @@
 jiku 2 language
 
-@ 0 1 0 011307cad34e59010dac1b597e05e0b5
+@ 2 1 0 0ac8782df9dc44440048060c3a01a370
 +   entry .Sanitizer   was ein `Codepage` mit einem Zeichen tut, das seine Kodierung nicht darstellen kann
 
-% 1 1 0 1e86ad52f676eb830bc5bad400df8487
+% 3 1 0 081b061830352bba1bcea8fab4f50853
 
-@ 0 5 0 02e3b3666a99c8311d47bc183d44e5bd
+@ 4 5 0 0805ce73b584cb8005c81d7dad97247c
 +         Das Gegenstück zu `TextSanitizer` beim Kodieren. Das Codepage ruft `#unmappable` mit
 +         jedem Zeichen auf, das es nicht kodieren kann; kehrt der Aufruf zurück, wird an der
 +         Stelle des Zeichens das Ersatzzeichen der Kodierung geschrieben. Eine Instanz, deren
 +         `#substitutes` `true` ist, wird nie aufgerufen, und das Ersetzen bleibt dem Encoder des
 +         JDK überlassen; das ist der schnelle Weg, den die Vorgabe nimmt.
 
-% 0 1 0 02c1d38ba1f4f3bc10a1cce6b6ed3801
+% 9 1 0 1697c9e2ae6ea4f9089e1a04a5af56c9
 
-@ 0 3 0 16622c8c1dc7ef9b0117131951c406cf
+@ 10 3 0 13ee075480a4923000618ae66aa1ca17
 +     entry .substitute   die Vorgabe: stillschweigend ersetzen
 +     entry #substitutes   ob nicht kodierbare Zeichen ersetzt werden, ohne dass `#unmappable` aufgerufen wird
 +     entry #unmappable   aufgerufen mit jedem Zeichen, das sich nicht kodieren lässt, und der Kodierung

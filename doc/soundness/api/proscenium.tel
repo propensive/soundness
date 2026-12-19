@@ -971,6 +971,60 @@ entry .prohibits   `result prohibits prohibited`: a given which is selected only
     …` reads as the guard it is. The arrow is pure so that an ordinary object can hold the
     given as a field.
 
+entry .switch   `value.switch { case … => … }`: a `match` whose cases are reached by a perfect hash
+    Takes the cases of a `match` and, while the code is compiled, finds a perfect hash of
+    the constants they fix, so that a subject goes to the one case it could fit without
+    being tested against the others. Each case keeps its own pattern, bindings and guard;
+    a subject which does not fit the case it reaches goes to the last case, if that
+    matches everything. Literals, `t"…"` texts and enumeration cases are constants, alone
+    or inside tuples and case classes. Cases which cannot be hashed are a compile error,
+    and cases too few to be worth a hash are matched in turn. Since it is an extension
+    on every value, it hides any other extension called `switch` which is not in lexical
+    scope; a member of that name is preferred to it.
+
+entry .Solvable   says, for a type, what to do when no given of it is found
+  detail
+      A type which is asked for as a contextual value, and is often not there for a reason
+      its author knows, says what to do about it with a `Solvable` instance for itself, in
+      its companion:
+
+      ```scala
+      import soundness.*
+
+      trait Prologue
+
+      object Prologue:
+        transparent inline given solvable: (Prologue is Solvable) =
+          Solvable("a play begins with its prologue: import prologues.chorus")
+      ```
+
+      The instance is never a candidate in a search for the type itself, so it changes
+      nothing about what resolves. It is read only by whatever explains a search which has
+      failed: Frontier's catch-all, `explainMissingContext`, looks for the `Solvable` of
+      what was sought, and of each requirement its candidates left unmet, and leads its
+      message with the text. Unlike an `@implicitNotFound` message, the text may be constructed: it is
+      read from the given as the code which lacks the value is compiled, and nothing is run
+      to compute it, so the given must be `transparent inline`, and its text a literal once
+      it has been inlined. That is one written out, one put together from literals and
+      `.name`, or one which a macro has computed.
+  entry .apply   `Solvable[self](text)`: an instance whose account is a text
+  entry .name   `Solvable.name[subject]`: the name of a type as it would be written, as a literal
+      For a text which names the type it is about, such as a type parameter of the given:
+      `Solvable("there is no verse in "+Solvable.name[metre])`.
+  entry .named   the macro behind `.name`
+  entry #Self   the type whose absence the instance explains
+  entry #text   what to do about the absence
+
+entry .Switchable   says which patterns of a type are constants a `switch` can hash
+    `T is Switchable` is consulted by the `switch` macro while it expands, for each
+    position of type `T` in the cases: `constant` reads a pattern's tree and gives the
+    word it fixes, if it is a constant; `word` gives the code which computes the same
+    word from a running value; and `cost` says what one test of such a constant costs a
+    `match`, where comparing two integers costs one. The two words must agree for equal
+    values. An instance is loaded and run by the compiler, so it must be an object
+    compiled before the code which switches on its type. The companion has those of the
+    integral types, `Char`, `Boolean`, `String` and enumerations; `Text` has its own.
+
 entry .unexported   marks a top-level definition deliberately absent from the `soundness` umbrella
     An annotation for a module, extension method or helper whose simple name would clash
     with another library's in the umbrella package, or which is a compile-time or internal
@@ -1087,7 +1141,6 @@ entry .MapHasAsJava   `.asJava` on a stdlib `Map`, from `CollectionConverters`
 
 entry .tailrec   `scala.annotation.tailrec`, re-exported
 entry .targetName   `scala.annotation.targetName`, re-exported
-entry .switch   `scala.annotation.switch`, re-exported
 entry .StaticAnnotation   `scala.annotation.StaticAnnotation`, re-exported: the base of a user annotation
 entry .missingContext   `scala.annotation.implicitNotFound`, renamed: the message for a missing given
     `@missingContext("…")` on a typeclass or a given's type sets the error reported when

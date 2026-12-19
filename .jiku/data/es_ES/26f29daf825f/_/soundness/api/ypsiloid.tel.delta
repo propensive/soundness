@@ -1,0 +1,110 @@
+jiku 2 language
+
+@ 0 73 0 0e71067a851e0fe5165a141077bff691
++     entry .name   el nombre del formato, `YAML`, tal como lo notifican los mensajes de `Parse.Error`
++     entry .showable   representa un nodo como texto YAML en estilo de bloque, dado un `Yaml.Formatting`
++         El mismo emisor que el `showable` de `Yaml`, sobre un nodo suelto.
++     entry .inspectable   una representación de depuración de un nodo en una línea, con el sufijo `ᵃˢᵗ`
++         Como se inspecciona un documento, con sus saltos de línea escapados, más un `ᵃˢᵗ`
++         volado para que un nodo suelto se distinga del `Yaml` que lo envolvería.
++     entry .apply   envuelve cualquier valor de la representación como nodo
++         `Yaml.Ast(value)` para un `Long`, `Double`, `Bcd`, `Boolean`, `String`, `Array[Any]`
++         congelado, `YamlNull` o `Unset`; los constructores tipados `.Str`, `.Integer`, … son
++         más claros cuando se conoce el tipo.
++     entry .Null   el nodo `null`
++     entry .Bool   `Yaml.Ast.Bool(true)` crea un nodo booleano; `case Yaml.Ast.Bool(b)` coincide con uno
++     entry .Integer   `Yaml.Ast.Integer(42L)` crea un nodo entero; `case Yaml.Ast.Integer(n)` coincide con uno
++         El extractor solo coincide con un entero dentro del rango de `Long`; un entero guardado
++         como `Bcd` coincide con `.BcdValue`.
++     entry .Decimal   `Yaml.Ast.Decimal(3.14)` crea un nodo decimal; `case Yaml.Ast.Decimal(d)` coincide con uno
++     entry .BcdValue   un nodo numérico de alta precisión, guardado como `Bcd`; coincide con uno en un patrón
++         Un entero más allá del rango de un `Long`, o un decimal con más de 17 cifras significativas,
++         se analiza en un `Bcd` en lugar de redondearse; esto construye o extrae uno.
++     entry .Str   `Yaml.Ast.Str(t"x")` crea un nodo de cadena; `case Yaml.Ast.Str(text)` coincide con uno
++     entry .Sequence   `Yaml.Ast.Sequence(items)` crea una secuencia a partir de un array congelado de nodos; coincide con una
++         El extractor produce los elementos como un `Array[Yaml.Ast]` congelado, sin el
++         centinela de relleno que puede llevar la representación; tanto el constructor como el
++         extractor copian cuando el número de elementos es par.
++     entry .Mapping   `Yaml.Ast.Mapping(entries)` crea un mapeo a partir de pares clave-valor; coincide con uno
++         El constructor recibe un `Array[(Yaml.Ast, Yaml.Ast)]` congelado y lo aplana; el
++         extractor produce los pares, en el orden del documento.
++     entry .sequenceLength   el número de elementos de un array de secuencia, sin contar el centinela de relleno
++         Un accesor de bajo nivel sobre la representación (`Array[Any]`); `arrayLength` es lo
++         mismo sobre un nodo.
++     entry .mappingSize   el número de entradas de un array de mapeo: la mitad de su longitud
++     entry .foreachItem   aplica un cuerpo inline a cada elemento de un array de secuencia
++         Un bucle de ruta crítica para los decodificadores de colecciones, sin iterador y sin boxing del índice.
++     entry .foreachEntry   aplica un cuerpo inline a cada clave y valor de un array de mapeo
++     entry .deepEquals   igualdad estructural de dos nodos, recorriendo secuencias y mapeos
++         Dos análisis del mismo texto son instancias de array distintas; esto los compara por
++         contenido, y es lo que usa `Yaml#equals`. Los números se comparan por tipo y valor, así
++         que `Integer(1)` y `Decimal(1.0)` no son iguales.
++     entry .isAbsent   si el nodo es el centinela de ausencia: un campo que falta, o `Yaml#apply` sobre una clave que falta
++     entry .isNull   si el nodo es un `null` de YAML
++     entry .isLong   si el nodo es un entero dentro del rango de un `Long`
++     entry .isDouble   si el nodo es un decimal guardado como `Double`
++     entry .isBcd   si el nodo es un número de alta precisión guardado como `Bcd`
++     entry .isNumber   si el nodo es un entero o un decimal de cualquier precisión
++     entry .isString   si el nodo es un escalar de cadena
++     entry .isBoolean   si el nodo es un escalar booleano
++     entry .isObject   si el nodo es un mapeo
++     entry .isArray   si el nodo es una secuencia
++     entry .arrayLength   el número de elementos de un nodo de secuencia; indefinido sobre cualquier otro nodo
++         Los accesores `arrayLength`, `arrayElement`, `objectSize`, `objectKey` y `objectValue` no
++         comprueban nada, por velocidad: primero se prueba `isArray` o `isObject`, o se usan los
++         comprobados `array`, `string`, `long`, …, que registran un `Yaml.Error`.
++     entry .arrayElement   el elemento en un índice de un nodo de secuencia, sin comprobar
++     entry .objectSize   el número de entradas de un nodo de mapeo, sin comprobar
++     entry .objectKey   la clave en un índice de par de un nodo de mapeo, como `String`, sin comprobar
++         El `String` de la clave; una clave que no es de cadena hace fallar la conversión, así que para un mapeo que
++         pueda tener claves escalares de otros tipos se usa `objectIndexOf` o se hace coincidencia con `.Mapping`.
++     entry .objectValue   el valor en un índice de par de un nodo de mapeo, sin comprobar
++     entry .objectIndexOf   el índice de par de una clave de cadena en un mapeo, o `-1`
++         Un recorrido lineal que solo coincide con claves de cadena; `-1` para una clave que falta y
++         para un nodo que no es un mapeo. El índice alimenta a `objectKey` y a `objectValue`.
++     entry .array   los elementos de un nodo de secuencia, o un `Yaml.Error` registrado y un array vacío
++         Necesita una `Tactic[Yaml.Error]`: un nodo que no es una secuencia registra
++         `Reason.NotType(found, Sequence)` (o `Reason.Absent`) y continúa sin elementos.
++     entry .double   el nodo como `Double`, a partir de un decimal, un entero o un `Bcd`; si no, un `Yaml.Error` registrado
++     entry .long   el nodo como `Long`, a partir de un entero, un decimal o un `Bcd`; si no, un `Yaml.Error` registrado
++     entry .bcd   el nodo como `Bcd`, con precisión completa, a partir de cualquier número; si no, un `Yaml.Error` registrado
++         La forma de leer sin pérdida un número demasiado grande para un `Long` o demasiado
++         preciso para un `Double`: `Yaml.unseal(doc).bcd.toBigDecimal`.
++     entry .string   el nodo como `Text`, a partir de un escalar de cadena; si no, un `Yaml.Error` registrado
++     entry .boolean   el nodo como `Boolean`; si no, un `Yaml.Error` registrado
++     entry .primitive   el tipo `Yaml.Primitive` del nodo
++     entry .Position   una posición en el código fuente: línea y columna (desde 1), con el desplazamiento y la longitud del nodo
+
+@ 0 10 0 07719abe4f055010008b5c04db354da4
++           La `Parse.Format.Position` de un análisis YAML, que lleva todo `Parse.Error` y que devuelve
++           `locate`. `line` y `column` empiezan en 1, como las muestra un editor; `span` es el
++           rango desde 0 que resalta un diagnóstico. `describe` representa `line 2, column 10`.
++       entry #line   la línea, desde 1
++       entry #column   la columna, desde 1
++       entry #offset   el desplazamiento en caracteres desde el principio del código fuente, si se conoce
++       entry #length   la longitud del texto fuente del nodo, si se conoce
++       entry #describe   la posición como texto: `line 2, column 10`
++       entry #span   la posición como un `Span` desde 0 de `length` caracteres
++     entry .Issue   lo que un análisis puede encontrar mal, cada cosa con su mensaje
+
+@ 0 18 0 1142f8dcc1205a3117486d445bd3f001
++           El `Parse.Format.Issue` de un análisis YAML: el `issue` de un `Parse.Error` es uno de
++           estos, y `describe` da su mensaje. Los casos cubren la estructura del documento (un
++           `---` que falta entre documentos, contenido después de `...`, una directiva fuera de
++           lugar o mal formada, `%YAML` repetida o sin versión `major.minor`, `%TAG` sin
++           descriptor y prefijo), las propiedades de los nodos (dos anclajes o dos etiquetas en
++           un nodo, un anclaje en un alias, una etiqueta literal sin terminar,
++           `UndefinedTagHandle(handle)`, `UnknownAlias(name)`, un indicador reservado al
++           principio de un nodo), la estructura de bloque (un tabulador en la sangría, un mapeo
++           que empieza en la línea `---`, una secuencia en la línea de una clave, una clave sin
++           su `:`, una clave implícita de varias líneas, un valor encadenado en una sola línea,
++           una continuación con sangría insuficiente), los escalares entre comillas (comillas
++           simples o dobles sin cerrar, un escape sin terminar, no válido o truncado, un dígito
++           hexadecimal incorrecto, contenido detrás de la comilla de cierre, un marcador de
++           documento dentro de un escalar de varias líneas), las colecciones de flujo (`[` o
++           `{` sin cerrar, una entrada vacía, se esperaba `,` o el cierre, una clave y su `:` en
++           líneas distintas, contenido con sangría insuficiente, un marcador de documento en
++           contexto de flujo), los escalares de bloque (una cabecera no válida, un indicador de
++           sangría fuera de 1–9 o repetido, un indicador de recorte repetido, líneas en blanco
++           iniciales con exceso de sangría, un comentario de cabecera sin espacio en blanco
++           delante), y un comentario sin espacio en blanco delante.

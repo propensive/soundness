@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 4 0 10d712903998f54204f7a9a993919e24
++       Um tipo cujos valores são capabilities rastreadas não é um `Monad`, já que nada num
++       `Monad` poderia registar o que eles capturam. Um tipo assim fornece um `.Tracked` no seu
++       objeto companheiro, como faz a `Task` do `parasite`, e nenhuma instância é derivada para
++       ele. Um `Monad` é `Findable`. `sequence` e `traverse` são as operações que cada `Monad`
+
+@ 0 1 0 0974afa1f014e225140e115c4685ffc8
++       a procura do seu `Monad` falhar como uma instância em falta, de modo que uma extensão do
+
+@ 0 3 0 17f0cf60e60c2c8b0959c5ccfcf1574c
++       Uma macro `inline given`, no âmbito implícito, para qualquer tipo sem `.Tracked`. `#bind`
++       chama o próprio `flatMap` do tipo, e `point` e o mapeamento vêm do `Functor` que encontra.
++       Um `Functor` em falta é um erro de

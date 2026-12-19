@@ -77,7 +77,7 @@ jiku 2 language
 +   entry #sleep   suspende o fio que chama por um número de nanossegundos, sem canal de despertar
 +   entry #interrupted   verifica e limpa o estado de interrupção por cancelamento do fio que chama
 
-@ 0 5 0 19a5ca837d97ca9d0545c30da7f4627e
+@ 2 5 0 118a3ddd313388261b2bf0a29b8d0197
 +   entry .Platform   executa cada tarefa numa nova thread de plataforma
 +       `Supervisor.Platform.fork` inicia uma `java.lang.Thread` por tarefa, nomeada a partir do
 +       stack do worker. Chama-se `platform`; é selecionado por `threads.platformThreads` e é o
@@ -85,7 +85,7 @@ jiku 2 language
 +       Scala Native, é também através dele que `Supervisor.Virtual` e `Supervisor.Adaptive` fazem
 +       fork.
 
-@ 0 7 0 0f0f609b4446864c0c53e9e2b751441a
+@ 8 7 0 19757ebb2009eeea1a871656693eb859
 +   entry .Pooling   um supervisor que entrega tarefas a threads portadoras ociosas, em vez de iniciar uma por tarefa
 +     detail
 +         `fork` entrega a tarefa a uma portadora ociosa quando há uma esperando, e só inicia uma
@@ -95,7 +95,7 @@ jiku 2 language
 +         fan-out de granularidade fina — uma tarefa por elemento, um criar-e-fazer-join num laço —
 +         deixa de ser dominado pela criação de threads.
 
-@ 0 5 0 1e54ef6f06e64b93037e940aca0125bd
+@ 16 5 0 0aef7fe4818e8c3d0ccf9a8d3bf00152
 +         O pool nunca passa fome: uma tarefa que bloqueia, por `park` ou de qualquer outra forma
 +         (E/S do JDK, `Thread.sleep`, um bloco `synchronized`), fica com sua portadora e o
 +         próximo `fork` inicia outra, então o pior caso é exatamente uma thread por tarefa, sem
@@ -103,7 +103,7 @@ jiku 2 language
 +         Portadoras ociosas acima de `idleLimit` (256 por padrão) se aposentam, o que limita a
 +         memória do pool depois de um pico.
 
-@ 0 8 0 066f4a1f306e6c3d0e4f059a7c80fc44
+@ 22 8 0 133ac83457c6a5eb12d76462bf9389f2
 +         O cancelamento é um aperto de mão: cada entrada de tarefa executa uma pequena máquina de
 +         estados, então uma interrupção dirigida a uma tarefa é entregue enquanto ela está montada
 +         ou adiada até sua montagem, e nunca vaza para a tarefa que executa em seguida na mesma
@@ -114,7 +114,7 @@ jiku 2 language
 +         classes ou recursos deve partir de um classloader conhecido, e não do da thread. O
 +         `Thread.currentThread` de uma tarefa é estável durante toda a sua duração.
 
-@ 0 11 0 10f63996fd161bd40f46c789c7f6346c
+@ 31 11 0 13efd54ad77ccd9a04666b6cafad4694
 +         As subclasses fornecem `spawn` (como uma thread portadora é iniciada) e podem
 +         sobrescrever `idleLimit`; `Supervisor.Pooled` é a instância para cada plataforma.
 +     refer parasite.PlatformSupervisors#Pooled
@@ -127,7 +127,7 @@ jiku 2 language
 +     entry #strand   o fio da portadora que chama, se quem chama é uma portadora, ou senão o da thread atual
 +     entry #park   gira brevemente e então estaciona a portadora que chama, respeitando uma autorização deixada por um unpark anterior
 
-@ 0 9 0 0e9bf27219c7575c12668850bc28e033
+@ 43 9 0 038b938621c42f2a1c096bd16dd65b9c
 +   entry .Javascript   o modelo ansioso de thread única para o laço de eventos do JavaScript
 +       Cada tarefa criada com fork executa até o fim no momento do `fork`, no fio que chama,
 +       então toda promessa que uma tarefa dessas resolve já está completa antes que alguém possa
@@ -142,6 +142,16 @@ jiku 2 language
 % 0 5 0 17a771a226aab7a202c2eb765d82b8a9
 
 % 0 5 0 18b0644a9a5d3c821b9ea4fb39b8bc7f
+
+@ 0 8 0 14fd26704ec6ad2c11235ba8a2f37297
++ entry .ThreadSupervisor   as primitivas de suspensão baseadas em threads, compartilhadas por todo supervisor da JVM e do Native
++     Um `Supervisor` cujo `strand()` é a `Thread` atual envolvida como `Strand.Threaded`, cujo
++     `park` é `LockSupport.park` e `parkNanos`, cujo `interrupted()` é
++     `Thread.interrupted()`, e cujo `sleep` estaciona repetidamente até seu prazo — já que
++     `parkNanos` pode retornar cedo, de forma espúria ou por uma autorização deixada por um
++     `unpark` anterior — e só para mais cedo se a thread for interrompida. Apenas `name` e
++     `fork` ficam para uma subclasse. Não é exportado para o guarda-chuva `soundness`: um
++     supervisor personalizado baseado em threads estende `parasite.ThreadSupervisor`.
 
 @ 0 2 0 1a67f8494c30538804e12aee3ad50ee7
 + entry .PlatformSupervisors   os supervisores que diferem por plataforma, incorporados ao companheiro de `Supervisor`

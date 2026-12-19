@@ -1,0 +1,159 @@
+jiku 2 language
+
+@ 0 9 0 1e12953f7030709b1b5dc1da8b0515d5
++     - ein `Bench` misst die **Geschwindigkeit**: wie lange eine Operation dauert, wenn sie
++       seriell wiederholt wird, mit ihrer Streuung, ihrem Konfidenzintervall, ihrer Allokation
++       pro Operation und, bei gegebener `OperationSize`, ihrem Durchsatz in Bytes oder Zeichen
++       pro Sekunde;
++     - ein `Stress` misst das **Verhalten unter Last**: die Operation läuft nebenläufig auf
++       vielen Workern über ein Zeitfenster der Wanduhr und berichtet Allokation, Spitzen-Heap,
++       die gehaltene Live-Menge, Garbage Collection und Latenzperzentile als `Strain`, und
++       durchläuft oder durchsucht optional die Anzahl der Worker nach dem besten dauerhaften
++       Durchsatz (`Stress.Search`);
++     - ein `Profile` misst, **wohin die Zeit geht**: die Operation läuft unter einer
++       prozessinternen JFR-Aufzeichnung, und ihre heißesten Methoden werden als `Hotspots`
++       berichtet.
+
+@ 0 13 0 02c2cf8234a6373f044556e3fa18656f
++           Das, was `Plan#sized` für eine Funktion eines Werts zurückgibt. Sein `#over` misst
++           jeden definierten Wert einer Achse und bemisst jede Zelle mit `#size`; eine Zelle, für
++           die die Funktion `Unset` liefert, fällt auf die eigene `operationSize` des Plans
++           zurück.
++       entry #plan   der Plan, dessen Einstellungen jede Zelle übernimmt
++       entry #size   die Größe der Zelle für einen Achsenwert, oder `Unset` für die des Plans
++       entry #over   eine Messung pro definiertem Wert einer Achse, jede mit `#size` bemessen
++           Wie `Bench.Plan#over` für eine Achse. Der Rumpf ist eine partielle Funktion vom
++           Achsenwert auf einen zitierten Rumpf: Ein Wert, für den sie nicht definiert ist, ist
++           eine Lücke in der Zeile, die ermittelt wird, ohne etwas zu stagen. Hat der Plan eine
++           `baseline` unter den Werten der Achse, wird diese Zelle als Anker berichtet, mit dem
++           die anderen verglichen werden: Sie wird über die `Discernible`-Instanz des Werttyps
++           der Achse gefunden, und eine `baseline`, die nicht von diesem Typ ist, kompiliert
++           nicht.
++     entry .Biaxial   ein Plan, dessen Zellen der Kreuztabelle jeweils eine eigene `OperationSize` erhalten
+
+@ 0 29 0 0f042262493a02e2162cb780c52766eb
++           Das, was `Plan#sized` für eine Funktion zweier Werte zurückgibt. Sein `#over` misst
++           jede definierte Kombination zweier Achsen und bemisst jede Zelle mit `#size`, mit der
++           eigenen `operationSize` des Plans überall dort, wo die Funktion `Unset` liefert.
++       entry #plan   der Plan, dessen Einstellungen jede Zelle übernimmt
++       entry #size   die Größe der Zelle für ein Paar von Achsenwerten, oder `Unset` für die des Plans
++       entry #over   eine Messung pro definierter Kombination zweier Achsen, jede mit `#size` bemessen
++           Wie `Bench.Plan#over` für zwei Achsen. Der Rumpf ist eine partielle Funktion von einem
++           Paar von Achsenwerten auf einen zitierten Rumpf, sodass eine sinnlose Kombination als
++           Lücke bleibt. Eine `baseline` wird unter den Werten der ersten Achse gesucht und dann
++           unter denen der zweiten, sofern sie von deren Typ ist; eine, die vom Werttyp keiner der
++           beiden Achsen ist, kompiliert nicht.
++     entry #bench   das `Bench`, das die Messungen des Plans stagt und ausführt
++     entry #name   der Name des Benchmarks, als `Message`
++     entry #tags   die Tags, die den Benchmark für Auswahl und Ausschluss kennzeichnen, etwa `slow`
++     entry #target   die angestrebte Messzeit, als `Long`-Anzahl von Nanosekunden
++         Das an `Bench#apply` übergebene `target`, als generische Dauer. Es wird auf die
++         gemessenen Batches aufgeteilt und vor der Verwendung mit dem Dauermultiplikator des
++         Runners skaliert.
++     entry #operationSize   die Größe einer Operation, für eine Durchsatzrate, oder `Unset`
++     entry #iterations   wie viele gemessene Batches jede Zelle ausführt: fünf, sofern nicht gesetzt
++     entry #warmups   wie viele volle Kalibrierungsbatches den gemessenen vorausgehen: so viele wie `#iterations`, sofern nicht gesetzt
++     entry #confidence   das Perzentil des berichteten Konfidenzintervalls: 95, sofern nicht gesetzt
++     entry #anchor   der Achsenwert, mit dessen Zelle die anderen verglichen werden, oder `Unset`
++     entry #comparison   wie die anderen Zellen mit dem Anker verglichen werden: eine `Baseline` von probably
++         Welche Statistik verglichen wird (`Min`, `Mean` oder `Max`), als Rate oder als Zeit,
++         und ob der Vergleich geometrisch oder arithmetisch ist; `Baseline()` vergleicht
++         geometrische Mittel der Raten.
++     entry #apply   eine einzelne Messung eines zitierten Rumpfs
++         `plan('{ … })` stagt den Rumpf, führt ihn auf dem Gerät des Plans aus und nimmt einen
++         `Benchmark` in den Bericht auf, sofern der Runner ihn ausgewählt hat; andernfalls wird
++         nichts gestagt. Der Rumpf ist ein zitierter Ausdruck beliebigen Typs, gebaut mit
++         superlunarys `References` und den Staging-`Quotes` im Kontext.
+
+@ 0 19 0 0f054be118667cd51130bf071527c4fe
++       - `name` ist eine `Message`, `m"…"`, und `tags` kennzeichnen den Benchmark für die
++         Auswahl (`n"slow"`, wofür das `Nominative` der Tag-Ebene namentlich importiert sein
++         muss: `import soundness.{nominative, taggingNominative}`);
++       - `target` ist die Messzeit, eine beliebige Dauer (`1*Second`, `50*Milli(Second)`);
++       - `operationSize` die Größe einer Operation, meist eine Größe wie `4096*Byte`, umgewandelt
++         durch `OperationSize.conversion`, für eine Durchsatzangabe;
++       - `iterations` die Anzahl gemessener Batches (standardmäßig fünf) und `warmups` die
++         Anzahl der Kalibrierungsbatches (standardmäßig so viele wie `iterations`);
++       - `confidence` das Perzentil des Konfidenzintervalls: 80, 85, 90, 95 (die Vorgabe), 96,
++         97, 98 oder 99;
++       - `baseline` ein Achsenwert, dessen Zelle einen Vergleich verankert, für einen mit
++         `over` über eine Achse verteilten Plan, und `comparison`, wie der Vergleich angestellt
++         wird, eine `Baseline` von probably. Der Plan ist nach dem Typ der Baseline typisiert,
++         `Bench.Plan[anchor]`, oder ohne eine solche ein `Bench.Plan[Nothing]`.
++   entry #stage   baut den zu messenden Code in ein JAR und verteilt es auf das Gerät
++       Bündelt den gestagten Code mit superlunarys Executor als Einstiegspunkt, benennt das
++       JAR nach einer frischen UUID und ruft `deploy` des Geräts auf. Ein Fehler beim Bauen oder
++       Verteilen wird als `Rig.Error` mit dem Grund `Staging` ausgelöst. `Bench`, `Stress` und
++       `Profile` stagen alle auf dieselbe Weise; eine Suite ruft dies nie selbst auf.
+
+@ 0 4 0 0ebbba9999d1091a0964d6a05c16ed62
++       Ein einzelnes Fenster ist eine Messung. Drei Einstellungen von `#apply` machen daraus eine
++       Suche über die Anzahl der Worker, wobei eine `Stress.Search` die Anzahl jedes Fensters aus
++       dem Ergebnis der vorangegangenen Fenster wählt und jedes Fenster als Zelle auf der Achse
++       `N` des Tests berichtet wird, sodass sich eine Suche als Kurve über `N` in einem Test
++       liest statt als viele Tests:
+
+% 0 1 0 03ed2964ac19971f17b6081ff64ccf8d
+
+@ 0 5 0 106d19ce5fd0fdac0662c864f4271cb9
++   entry .Search   wählt die Anzahl der Worker jedes Fensters einer `Stress`-Suche aus den vorangegangenen Fenstern
++     detail
++         Die Suche, die ein `Stress` mit `sweep`, `threshold` und `compliance` oder mit `refine`
++         durchführt. Sie läuft innerhalb der Mess-JVM, aufgerufen aus der gestagten Schleife, ist
++         aber eine gewöhnliche Klasse, sodass sich eine Suche gegen eine simulierte Last testen
++         lässt, ohne etwas zu stagen:
+
+% 0 2 0 11621829530a7bef0191b6af5796467c
+
+% 0 2 0 0465f1702c90e4fd0bc8b7098740260a
+
+% 0 3 0 1482c9887ef6a5180630ff1dd61effa7
+
+% 0 2 0 0e8a02b4f9b7cb691df8b2d96276c699
+
+@ 0 3 0 04409a9f472994d60df621d8dba74026
++         Der Konstruktor nimmt die erste Anzahl von Workern, die größte, ob es ein Latenzziel
++         gibt (ein SLO), und ob verfeinert werden soll. Jede Suche beginnt mit einem **Aufstieg**,
++         der die Anzahl verdoppelt und genau auf der Obergrenze landet, auch wenn diese keine
++         Zweierpotenz ist:
+
+@ 0 36 0 161544dc3cb36a0d09333103d6955485
++         - Ohne SLO ist der Aufstieg der ganze einfache Durchlauf; er hält an der Obergrenze an
++           oder bei einem Fenster, das den Speicher erschöpfte oder thrashte. Ein einfacher
++           Durchlauf hat keinen Gewinner.
++         - Mit SLO hält der Aufstieg beim ersten Fenster an, das das Ziel verfehlt, und die Grenze
++           zwischen der größten konformen und der kleinsten nicht konformen Anzahl wird binär auf
++           etwa 12 % gesucht. Die größte konforme Anzahl wird über ein verlängertes Fenster
++           bestätigt; schlägt die Bestätigung fehl, wird jeweils um etwa 12 % abgestuft, bis zu
++           dreimal. Verfehlt schon das erste Fenster das Ziel, hält die Suche dort an, ohne
++           Gewinner.
++         - Mit `refine` sondiert sie nach dem Aufstieg (und einer etwaigen Grenzsuche) die Lücken
++           um die schnellste machbare Anzahl jeweils auf halbem Weg, bis sie innerhalb von etwa
++           6 % liegen — zuerst den **Gipfel**, dann das **Knie**, die kleinste Anzahl innerhalb
++           von `.Plateau` der schnellsten —, und misst das Knie, die Anzahl darunter und den
++           Gipfel über verlängerte Fenster erneut. Die kleinste von ihnen innerhalb von 5 % der
++           schnellsten Neumessung gewinnt. Bleibt die Neumessung des Gipfels um mehr als 5 %
++           zurück, war der Gipfel ein Glückstreffer: Die Neumessungen ersetzen die ersten, und die
++           Suche beginnt von Neuem, bis zu `.Restarts`-mal. Ein Fenster, das fehlschlug oder das
++           SLO verfehlte, begrenzt die Sondierung, ist aber nie ein Kandidat.
++     refer sedentary.Stress
++     entry .MaxProbes   die meisten Fenster, die für die Sondierung um den Gipfel und erneut um das Knie aufgewandt werden: 12
++     entry .Plateau   der Anteil des besten Durchsatzes, innerhalb dessen eine Anzahl so gut ist wie die beste: 0.05
++     entry .Restarts   wie oft eine verfeinerte Suche nach einem Glückstreffer-Gipfel von Neuem beginnt: 2
++     entry .Phase   die Phase, in der sich eine Suche befindet, von ihrem Aufstieg bis zum Ende
++         `Ascent` verdoppelt die Anzahl; `Boundary` sucht die SLO-Grenze binär; `Peak` und `Knee`
++         sondieren in einer verfeinerten Suche nach dem Optimum; `Confirmation` misst Kandidaten
++         über verlängerte Fenster erneut; `StepDown` zieht sich von einer fehlgeschlagenen
++         Bestätigung jeweils um etwa 12 % zurück; und `Done` beendet die Suche.
++     entry #done   ob die Suche beendet ist, sodass kein weiteres Fenster laufen soll
++     entry #current   die Anzahl der Worker, mit der das nächste Fenster laufen soll
++     entry #extended   ob das nächste Fenster eine Bestätigung ist, die dreimal länger als das Ziel läuft
++     entry #winner   die Ordnungszahl des Gewinnerfensters, wobei jedes aufgezeichnete Fenster ab null gezählt wird, oder -1
++         Ein einfacher Durchlauf und eine Suche, in der keine Bestätigung standhielt, haben
++         keinen Gewinner. Ein `Stress` markiert die Zeile des Gewinnerfensters als `sustained`.
++     entry #record   zeichnet das Ergebnis des gerade mit `#current` Workern gelaufenen Fensters auf
++         `record(throughput, ok, exhausted)`: der Durchsatz des Fensters in Operationen pro
++         Nanosekunde; ob es machbar war — kein Fehler, keine Speichererschöpfung, kein Thrashing
++         und, falls es eines gibt, innerhalb des SLO; und ob ihm der Speicher ausging oder es
++         thrashte, was den Aufstieg eines einfachen Durchlaufs beendet. Die Suche wählt dann das
++         nächste `#current` oder ist beendet.

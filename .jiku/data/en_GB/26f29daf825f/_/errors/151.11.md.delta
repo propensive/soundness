@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 19ce50cbf8743e5702bc2095d9263967
++ # `↯/s.151.11` — A neighbour cannot be read
+
+@ 0 1 0 12eeeeb8e561d93f09678a191a9843bc
++ something which has no neighbours, or for a distance which is not the same for every element.
+
+@ 0 1 0 013312552113a665014d413ba4d57f23
++ A neighbour is an element of a collection at a distance from the loop's position, so
+
+@ 0 1 0 0929178c7463a9740d1e1cd10c46db84
++ Take the neighbour of the element itself, and do the arithmetic afterwards; give a distance

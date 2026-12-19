@@ -759,6 +759,33 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
         WebIdl.Dialect.parse(source).at(t"Cast").let(_.at(Dialect.Index)).let(_.result.text)
       . assert(_ == t"Player|null")
 
+      test(m"a special operation with a name is an operation of that name"):
+        val source =
+          t"""
+            interface Storage {
+              getter DOMString? getItem(DOMString key);
+              setter undefined setItem(DOMString key, DOMString value);
+              deleter undefined removeItem(DOMString key);
+              undefined clear();
+            };
+          """
+
+        val storage = WebIdl.Dialect.parse(source).at(t"Storage")
+
+        List(t"getItem", t"setItem", t"removeItem", t"clear").map: name =>
+          storage.let(_.at(name)).let(_.result.text).or(t"absent")
+      . assert(_ == List(t"string|null", t"undefined", t"undefined", t"undefined"))
+
+      test(m"a getter by name is not how a value is indexed"):
+        val source = t"interface Storage { getter DOMString? getItem(DOMString key); };"
+        WebIdl.Dialect.parse(source).at(t"Storage").let(_.at(Dialect.Index)).absent
+      . assert(_ == true)
+
+      test(m"a special operation without a name is no operation"):
+        val source = t"interface Cast { getter Player (DOMString name); undefined exit(); };"
+        WebIdl.Dialect.parse(source).at(t"Cast").let(_.size)
+      . assert(_ == 1)
+
       test(m"an interface is found in the scopes it is exposed in"):
         val source = t"[Exposed=(Window,Worker)] interface Play {}; dictionary Scene {};"
         val scopes = WebIdl.Dialect.exposure(source)
@@ -774,6 +801,47 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
 
         WebIdl.Dialect.records(source).at(t"Speech")
       . assert(_ == List(t"line", t"act"))
+
+      test(m"the length of a sequence is read as a number"):
+        val length: Foreign of "u32" from WebIdl = shape.labels().length
+        length.expr
+      . assert:
+          case Foreign.Expression.Select(_, member, owner) =>
+            member == t"length" && owner == t"sequence"
+
+          case _ =>
+            false
+
+      test(m"a sequence is indexed by a number which is not a constant"):
+        val index: Int = t"sea".length
+        val label: Foreign of "string" from WebIdl = shape.labels()(index)
+        label.expr
+      . assert:
+          case Foreign.Expression.Index(_, Foreign.Expression.Literal(index: Int)) => index == 3
+          case _                                                                   => false
+
+      test(m"a sequence is indexed by an ordinal"):
+        val label: Foreign of "string" from WebIdl = shape.labels()(Ter)
+        label.expr
+      . assert:
+          case Foreign.Expression.Index(_, Foreign.Expression.Literal(index: Int)) => index == 2
+          case _                                                                   => false
+
+      test(m"a sequence has no member but its length"):
+        demilitarize(shape.labels().size).map(_.message.tt)
+      . assert:
+          _ == List(t"a foreign sequence has a length, and is indexed, but has no member size")
+
+      test(m"a call whose result has no type is a compile error"):
+        demilitarize(shape.area.call()).map(_.message.tt).map(_.cut(t";").head)
+      . assert(_ == List(t"the type of what call yields is not known here"))
+
+      test(m"a call whose expected type is its only type is a compile error"):
+        demilitarize:
+          val area: Int = shape.area.call()
+
+        . map(_.message.tt).map(_.cut(t";").head)
+      . assert(_ == List(t"the type of what call yields is not known here"))
 
       test(m"passing a WebIDL argument of the wrong foreign type is a compile error"):
         demilitarize(shape.scale(t"large")).map(_.message.tt)

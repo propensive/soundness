@@ -44,7 +44,7 @@ jiku 2 language
 +         parents, et `Supervisor.Virtual` ne l'évalue jamais ; `Supervisor.Platform` en fait le nom
 +         du thread.
 
-@ 0 5 0 19a5ca837d97ca9d0545c30da7f4627e
+@ 2 5 0 118a3ddd313388261b2bf0a29b8d0197
 +   entry .Platform
 +     info
 +         exécute chaque tâche sur un nouveau thread de plateforme
@@ -55,7 +55,7 @@ jiku 2 language
 +         Scala Native, c'est aussi par lui que `Supervisor.Virtual` et `Supervisor.Adaptive` créent
 +         leurs threads.
 
-@ 0 7 0 0f0f609b4446864c0c53e9e2b751441a
+@ 8 7 0 19757ebb2009eeea1a871656693eb859
 +   entry .Pooling
 +     info
 +         un superviseur qui confie les tâches à des threads porteurs inactifs au lieu d'en démarrer
@@ -69,7 +69,7 @@ jiku 2 language
 +         lancement suivi d'une jonction dans une boucle — cesse d'être dominée par la création de
 +         threads.
 
-@ 0 5 0 1e54ef6f06e64b93037e940aca0125bd
+@ 16 5 0 0aef7fe4818e8c3d0ccf9a8d3bf00152
 +         Le pool n'est jamais affamé : une tâche qui bloque, par `park` ou de toute autre façon (E/S
 +         du JDK, `Thread.sleep`, un bloc `synchronized`), garde son porteur et le `fork` suivant en
 +         démarre un autre, si bien que le pire cas est exactement un thread par tâche, sans taille
@@ -77,7 +77,7 @@ jiku 2 language
 +         porteurs inactifs au-delà de `idleLimit` (256 par défaut) se retirent, ce qui borne la
 +         mémoire du pool après un pic.
 
-@ 0 8 0 066f4a1f306e6c3d0e4f059a7c80fc44
+@ 22 8 0 133ac83457c6a5eb12d76462bf9389f2
 +         L'annulation est une poignée de main : chaque entrée de tâche exécute une petite machine à
 +         états, si bien qu'une interruption visant une tâche est transmise pendant qu'elle est montée
 +         ou différée jusqu'à son montage, et ne fuit jamais vers la tâche qui s'exécute ensuite sur
@@ -89,7 +89,7 @@ jiku 2 language
 +         plutôt que de celui du thread. Le `Thread.currentThread` d'une tâche est stable pendant
 +         toute sa durée.
 
-@ 0 11 0 10f63996fd161bd40f46c789c7f6346c
+@ 31 11 0 13efd54ad77ccd9a04666b6cafad4694
 +         Les sous-classes fournissent `spawn` (la façon dont un thread porteur est démarré) et
 +         peuvent redéfinir `idleLimit` ; `Supervisor.Pooled` est l'instance pour chaque plateforme.
 +     refer parasite.PlatformSupervisors#Pooled
@@ -102,7 +102,7 @@ jiku 2 language
 +     entry #strand   le brin du porteur appelant si l'appelant est un porteur, sinon celui du thread courant
 +     entry #park   tourne brièvement puis met en attente le porteur appelant, en respectant un permis laissé par un unpark antérieur
 
-@ 0 9 0 0e9bf27219c7575c12668850bc28e033
+@ 43 9 0 038b938621c42f2a1c096bd16dd65b9c
 +   entry .Javascript
 +     info
 +         le modèle monothread et immédiat pour la boucle d'événements de JavaScript

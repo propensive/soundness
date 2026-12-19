@@ -1,0 +1,23 @@
+jiku 2 release
+
+@ 0 1 0 0891b31c5dd640ca0c1e454358f8e3c6
++         A `Parse.Format.Position` whose `Span` is in offset mode — a character index into the
+
+@ 0 1 0 0c00d0a36a55ec9b0e105c7090ff4364
++         `Parse.Format.Issue` with a `describe` message; the position is the `XPath.Position` at
+
+@ 0 4 0 11d3b6738d0a51150635b380a60598f8
++     entry .countable   the `Countable` given: `attributes.size` is the number of attributes, and `attributes.nil` whether there are none
+
+@ 0 1 0 1f02c0ca6548ba8601b126d50df37496
+
+@ 0 2 0 0b0758954791ec2f0354bf59ecbfde60
+
+@ 0 2 0 1e86e5e54b59e3110db2065d84e733eb
++     entry .countable   the `Countable` given: `scope.size` is the number of bindings, and `scope.nil` whether there are none
+
+@ 0 4 0 0d9d7991fc6f62810ea84314842fdad7
++       Two `Xml.Element`s are equal whatever order their attributes were written in;
++       iteration (`keys`, `values`, `iterator`, `eachPair`, `to[List]`) is in document order.
++       An `Attributes` inspects as `xml{id="x", class="y"}`, as the attributes would appear in a
++       start tag.

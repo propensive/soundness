@@ -1,0 +1,52 @@
+jiku 2 language
+
+@ 0 5 0 00f9a29a4aef4cea07427392442c06e3
++     Welche der beiden eine Schleife ist, entscheidet ein `Simd.Backend`, das aus
++     `simdBackends` dort importiert wird, wo die Schleife steht: `adaptiveSimd` erzeugt beide, und jede Schleife
++     führt ihre Vektorinstruktionen aus, wo die Vector API gefunden wird; `jdkIncubatorVector`
++     erzeugt allein die Vektorinstruktionen; und `soundnessSimd` allein die sequenzielle Schleife.
++     Es gibt keine Vorgabe, eine Schleife kompiliert also nicht, bis eines im Geltungsbereich ist.
+
+@ 0 5 0 0ee35f892b6723c11a3b6d6cea800528
++     Die Bibliothek hat eine einzige Komponente, `phalanx.core`, deren Vektorkernel in einem
++     Source-Set allein für die JVM liegen. `simd`, `Mask`, `Vectorizable`, `Updatable`,
++     `Broadcastable`, `Simd` (mit seinem `Backend`) und `Reassociation` werden in den
++     `soundness`-Umbrella exportiert, zusammen mit den Auswahlpaketen `simdBackends` und
++     `simdPermits` und auf der JVM `Offheap`. `Lane` nicht, da parasite ein eigenes `Lane`
++     exportiert und eine Schleife den Typ selten nennen muss.
+
+% 0 1 0 1f89174abfae714016ad25e9784a068d
+
+@ 0 2 0 108f8147ab22591419e2dc77b8a2d581
++       Die Schleife wird für das `Simd.Backend` kompiliert, das im Geltungsbereich ist, und kompiliert nicht,
++       wo keines ist.
+
+% 0 1 0 0badaa6554319c9201db1f449b345e0a
+
+@ 0 8 0 1a049c44715cc1250d9feac7ebd21fc7
++ entry .Simd   das SIMD-Vokabular neben der Erweiterung `simd`: die Wahl eines Backends
++   entry .Backend   wie die Schleifen eines Geltungsbereichs ausgeführt werden: mit der Vector API, ohne sie oder mit dem, was vorhanden ist
++     detail
++         Eine Schleife wird dort kompiliert, wo sie steht, und ihr Backend entscheidet über den Code, der
++         für sie erzeugt wird. Das Backend ist also dasjenige im Geltungsbereich der Schleife, gewählt durch den Import
++         eines Members von `simdBackends`, und es muss einer der drei Typen hier sein: Ein Backend, das
++         erst bekannt ist, wenn die Schleife läuft, etwa ein `using`-Parameter vom Typ `Simd.Backend`,
++         ist ein Kompilierfehler.
+
+% 0 4 0 0f33d7ea55f8f06009b97a176fc9d996
+
+% 0 1 0 0fbc741e9b94df740aef0e8488755670
+
+@ 0 12 0 0a16b0bb6df0b29915a4bae550f7c2d6
++         speech.simd(byte => (byte == ',').count)   // 1, counted one byte at a time
++         ```
++     refer phalanx.simdBackends
++     entry .Adaptive   das Backend, dessen Schleifen sowohl Vektorinstruktionen als auch eine sequenzielle Schleife enthalten und beim Lauf wählen
++         Eine Schleife führt ihre Vektorinstruktionen aus, wo `jdk.incubator.vector` gefunden wurde und
++         mindestens ein Register voll Arbeit anfällt, und sonst ihre sequenzielle Schleife. Das Sweepen
++         einer gefilterten Lane läuft immer sequenziell, ebenso eine Schleife, die eine laufende Summe führt.
++         Auf Scala.js und Scala Native ist jede Schleife die sequenzielle.
++     entry .JdkIncubatorVector   das Backend, dessen Schleifen allein die Vektorinstruktionen von `jdk.incubator.vector` sind
++         Seine Schleifen lassen sich auf einer JVM, die ohne `--add-modules jdk.incubator.vector` gestartet wurde, nicht linken,
++         und auf Scala.js und Scala Native ist es ein Kompilierfehler.
++     entry .Soundness   das Backend, dessen Schleifen sequenziell sind und nichts von der Vector API nennen

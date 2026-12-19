@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 101fde8de20e068711099429e5ac366a
++ `derives Discernible` dá ao registo o seu `==`, com o qual uma amostra posterior compara dois
++ cabeçalhos. A largura de cada campo decorre do seu tipo. Aqui as larguras são de quatro, dois, dois e
++ quatro bytes, então o registo tem doze bytes. `Structural.width` diz isso, sem nenhum valor em mãos:

@@ -1,0 +1,52 @@
+jiku 2 language
+
+@ 0 5 0 00f9a29a4aef4cea07427392442c06e3
++     Qual dos dois é um laço é a escolha de um `Simd.Backend`, importado de
++     `simdBackends` onde o laço é escrito: `adaptiveSimd` gera os dois, e cada laço
++     executa suas instruções vetoriais onde a Vector API é encontrada; `jdkIncubatorVector`
++     gera apenas as instruções vetoriais; e `soundnessSimd`, apenas o laço sequencial.
++     Não há padrão, então um laço não compila até que um esteja em escopo.
+
+@ 0 5 0 0ee35f892b6723c11a3b6d6cea800528
++     A biblioteca tem um único componente, `phalanx.core`, cujos kernels vetoriais estão em um
++     source set só para a JVM. `simd`, `Mask`, `Vectorizable`, `Updatable`, `Broadcastable`,
++     `Simd` (com o seu `Backend`) e `Reassociation` são exportados para o guarda-chuva
++     `soundness`, com os pacotes de escolhas `simdBackends` e `simdPermits`, e, na JVM,
++     `Offheap`. `Lane` não é, já que parasite exporta uma `Lane` própria, e um laço raramente
++     precisa nomear o tipo.
+
+% 0 1 0 1f89174abfae714016ad25e9784a068d
+
+@ 0 2 0 108f8147ab22591419e2dc77b8a2d581
++       O laço é compilado para o `Simd.Backend` que está em escopo, e não compila
++       onde não há nenhum.
+
+% 0 1 0 0badaa6554319c9201db1f449b345e0a
+
+@ 0 8 0 1a049c44715cc1250d9feac7ebd21fc7
++ entry .Simd   o vocabulário SIMD ao lado da extensão `simd`: a escolha de um backend
++   entry .Backend   como os laços de um escopo são executados: com a Vector API, sem ela, ou com o que estiver disponível
++     detail
++         Um laço é compilado onde é escrito, e seu backend decide o código que é
++         gerado para ele. Assim, o backend é o que está em escopo no laço, escolhido importando
++         um membro de `simdBackends`, e precisa ser um dos três tipos daqui: um backend que
++         só é conhecido quando o laço é executado, como um parâmetro `using` do tipo `Simd.Backend`,
++         é um erro de compilação.
+
+% 0 4 0 0f33d7ea55f8f06009b97a176fc9d996
+
+% 0 1 0 0fbc741e9b94df740aef0e8488755670
+
+@ 0 12 0 0a16b0bb6df0b29915a4bae550f7c2d6
++         speech.simd(byte => (byte == ',').count)   // 1, counted one byte at a time
++         ```
++     refer phalanx.simdBackends
++     entry .Adaptive   o backend cujos laços contêm tanto instruções vetoriais quanto um laço sequencial, e escolhem durante a execução
++         Um laço executa suas instruções vetoriais onde `jdk.incubator.vector` foi encontrado e há
++         pelo menos um registrador de trabalho a fazer, e seu laço sequencial nos outros casos. O `sweep` de
++         uma lane filtrada sempre roda sequencialmente, assim como um laço que mantém um total acumulado.
++         No Scala.js e no Scala Native, todo laço é o sequencial.
++     entry .JdkIncubatorVector   o backend cujos laços são apenas as instruções vetoriais de `jdk.incubator.vector`
++         Seus laços falham na ligação em uma JVM iniciada sem `--add-modules jdk.incubator.vector`,
++         e ele é um erro de compilação no Scala.js e no Scala Native.
++     entry .Soundness   o backend cujos laços são sequenciais, e não mencionam nada da Vector API

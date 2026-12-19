@@ -1,7 +1,5 @@
 jiku 2 release
 
-@ 0 1 0 07071ba7f6e8cfee130835538c1a7b3e
-+ row  system properties  `-D` arguments to `java` itself  dotted lower- or camel-case  `default.log.directory`  `System.Property.Error`
+% 0 1 0 1afba03de8b5b2d90e6224c892cf28e5
 
-@ 0 1 0 1ac1ce691062c9d5040806484514c8c2
-+ A property which is not defined raises a `System.Property.Error`, which is handled like any other
+% 0 1 0 171bd436bb2e224f069166472d020f7f

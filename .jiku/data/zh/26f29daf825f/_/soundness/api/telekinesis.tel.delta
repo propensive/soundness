@@ -1,0 +1,188 @@
+jiku 2 language
+
+@ 0 21 0 12398481777c779f13b895d4aa7de9f1
++     - `telekinesis.core`——模型（`Http` 及其中的一切）、类型类 `Postable`、`Receivable`、`Servable`、`Fetchable` 和 `Directive`、扩展方法 `fetch` 和 `submit`、`Auth`、`Cookie`、`Session`、`Context`、`Parameter`、`Submission`、`Connect.Error`，以及选择包 `httpRedirections`、`queryParameters` 和 `construables`。与平台无关；客户端逻辑（重定向、日志）位于此处，并将线上的传输委托给一个 `Http.Backend`。
++     - `telekinesis.forms`——`Orchestrate`/`orchestrate` 和 `Submission#form`：用 honeycomb 的 HTML 和 legerdemain 的部件渲染的表单往返。
++     - `telekinesis.sockets`——`httpBackends.soundnessHttp`，即直接在 coaxial 的套接字上（JVM 和 Scala Native）使用 HTTP/1.1 线上编解码器通信的后端，带有池化的 keep-alive 连接；在 JVM 上，它的 `https` 路径通过 ALPN 协商 HTTP/2。
++     - `telekinesis.jvm`——基于 `java.net.http` 的 `httpBackends.javaNetHttp`，以及 Unix 域套接字客户端（`udsFetchable`、`udsHttpClient`、`requestTransmissible`）。
++     - `telekinesis.http2`——HTTP/2 层（仅 JVM）：`Http2` 及其 `Connection`、`Stream`、`Frame`、`Event` 和 `Error`，编解码器 `Hpack` 和 `Hpack.Huffman`，`Http2.FrameReader` 和 `PseudoHeaders`，`Http.Session` 的各个实现，以及在 URL 上打开会话的 `httpUrlSessional` given（`url.session: session ?=> …`）。每个都有自己的页面。
++     - `telekinesis.wasi`——`httpBackends.wasiHttp`，即面向 Wasm 组件、基于 `wasi:http` 的后端，用于从组件提供服务的 `WasiHttpServer`，以及 `wasiApis.wasiHttpApi`。
+
+@ 0 24 0 0944da5064ef72c409a78561425516af
++         枚举没有指名的代码没有对应的 `Status`：对它，`Http.Status.unapply` 为 `None`，而携带这种代码的响应会以 `Http.Response.Error` 解析失败。
++     entry .unapply   某个代码对应的状态：对 `Int` 使用 `case Http.Status(status) =>`
++         `Http.Status.unapply(200)` 是 `Some(Http.Ok)`；枚举没有指名的代码为 `None`。
++     entry .communicable   将状态渲染为消息：`404 (Not Found)`
++     entry .Category   五类状态：信息、成功、重定向、客户端错误、服务器错误
++         `Informational`（1xx）、`Successful`（2xx）、`Redirection`（3xx）、`ClientError`（4xx）和 `ServerError`（5xx）。
++         `Http.Status#category` 给出状态的类别，`Receivable` 在读取正文之前检查的就是它，`Http.Client` 记录响应所用的级别也由它决定。
++     entry #code   数字代码，`200`
++     entry #description   原因短语，`OK`
++     entry #category   状态的 `Http.Status.Category`，由其第一位数字决定
++     entry #apply   `Http.Ok(headers, body)`：具有此状态的响应
++         版本为 `1.1`、带有给定头部和 `Http.Body` 的响应；结果保留正文所捕获的一切。
++   entry .Category   `Http.Status.Category`，导出到 `Http` 中
++       与 `Http.Status.Category` 是同一个枚举，通过导出 `Http.Status` 的成员，以 `Http.Category` 访问。
++   entry .emptyBody   一个新的、已为空的请求正文流
++       `Http.emptyBody()` 是不含任何内容的 `Stream[Data] over Credit`，每次调用都重新构建，因此返回它的请求正文 `Stream.Source` 可以按 `Stream.Source` 契约的要求被重新物化（用于重定向或日志记录）。
+
+% 0 1 0 1f06bc8de34e93ca022b90d19b5869d5
+
+@ 0 6 0 1c46e51132c073421d04abbd520d85b3
++         包含三个分支的枚举。
++         `Flowing(source: Stream.Source[Data]^)` 是由 `Stream.Source` 按需产生的正文，它可以在每次被请求时铸造一个新的流（请求正文可能被发送不止一次，比如在重定向之后），或者，对于从活动连接上读取的响应，重新借出同一个流，从上一个读取者停下的地方继续。
++         `Fixed(data)` 是字节已经在手的正文，而 `Empty` 没有正文。
++         `Fixed` 或 `Empty` 正文是纯的；`Flowing` 正文保留其 spring 所捕获的一切。
+
+@ 0 5 0 090531a93405f6701959afa85553efa4
++         客户端发送的请求，也是服务器接收的请求。
++         它可以直接构建（`Http.Request(method, version, host, target, headers, body)`，其中正文是一个每次调用都铸造新流的 `Stream.Source[Data]`），或者用 `.parse` 从连接上解析得到。
++         `fetch` 和 `submit` 宏从 URL 及其具名头部参数构建请求。
+
+@ 0 33 0 049961386c15d7d7006ba660f0301ebb
++       entry .communicable   将每个原因渲染为消息
++       entry #reason   `Http.Request.Error.Reason`
++     entry #method   方法
++     entry #version   协议版本
++     entry #host   请求所发往的主机，来自其 `Host` 头部
++     entry #target   书写形式的请求目标：路径，以及查询（如果有）
++     entry #textHeaders   所有头部字段，按顺序，作为 `Http.Header`
++     entry #body   作为 `Stream.Source[Data]` 的正文：调用它以获得新的流
++         `request.body()` 铸造一个流（需要一个 `Tactic[Truncation.Error]`）；对于解析得到的请求，它借出输入的剩余部分，因此只读取一次，或者将其 `memoize`。
++     entry #request   请求本身，供处理函数的上下文函数接收者使用
++     entry #path   目标的路径，作为以 `%` 为根的 `Path on Www`
++         将 `location` 解码为 `Path on Www under %.type`，即 URL 路径类型，因此各段可以用 `/` 模式匹配。
++     entry #on   给定一个源时请求的完整 URL：`request.on(origin)`
++         对于 `Origin["http"]` 或 `Origin["https"]` 为 `Url[scheme](origin, target)`；客户端在 `Http.Event.Send` 中记录的就是它。
++     entry #query   查询参数，来自 URL 和表单编码的正文
++         目标的 `?…` 部分组成的 `Query`，再加上当 `Content-Type` 表明正文是 `application/x-www-form-urlencoded` 时按此解码的正文。
++         读取正文需要一个 `Tactic[Truncation.Error]`；`Parameter` 读取其中的一个字段。
++     entry #location   不含查询的目标：从 `/path?q=1` 得到 `/path`
++     entry #headers   按名称对头部进行有类型的访问：`request.headers.contentType`
++         一个动态选择器：`request.headers.accept`、`request.headers.cookie`、`request.headers.contentLength` 各自是该字段值的 `List`，通过同名 `Directive` 的 `Decodable in Text` 解码为它所声明的类型（`MediaType`、`List[Cookie.Value]`、`Memory`）。
++         camelCase 名称会被转换为 kebab-case 的字段名。
++     entry #contentType   作为 `MediaType` 的 `Content-Type` 头部，或 `Unset`
++     entry #textCookies   请求的 cookie，作为从名称到值的 `Map`
++         从 `Cookie` 头部解析；`Cookie#apply()` 读取其中一个并解码为其类型。
++   entry .Backend   发送一个请求并返回其响应的传输层
+
+% 1 1 0 09209421ea6dc7d000fab852e410ab4f
+
+% 1 1 0 1009ab0a9699c5080db5008e1e919897
+
+@ 0 3 0 0b96cc78725a1947041db3a231c9d743
++       `Connection#fetch` 为一个 `Http.Request` 完成上述全部步骤，`Http2.FrameReader` 和 `Hpack#decode` 则是接收端的逆过程。
++       不支持服务器推送（客户端的 `SETTINGS` 禁用了它），来自对端的 `PUSH_PROMISE` 会被忽略。
+
+% 0 1 0 0bf6445870655bc9022ad6be00a1268b
+
+@ 0 3 0 010e6706becc74630c916ea348bd0574
++         手工使用该协议的程序在 `Duplex` 上发送 `frame.serialize`，并用 `Http2.FrameReader` 读取，它从套接字的任意数据块中重新组装出帧。
++     refer telekinesis.Http2.FrameReader
+
+@ 0 6 0 18c4044cdefe9adb165d67fb0338f816
++         _the HTTP/2 operation failed because `reason`_。
++         由 `Frame.decode`、`Http2.FrameReader`、`Hpack#decode`、`Hpack.Huffman.decode` 和 `PseudoHeaders` 通过 `Tactic[Http2.Error]` 抛出，也由 `Connection#fetch` 为它所驱动的交换抛出。
++         在连接的读取守护进程内部，该错误会拆除那一条连接，而不是逃逸出去；`https` 会话把它报告为 `Connect.Error`。
++     entry .Reason   HTTP/2 操作失败的原因
+
+@ 0 1 0 11a6b036de3b81b209fa87cbf7ae8608
++   entry .FrameReader   从以任意数据块到达的字节流中重新组装出完整的 HTTP/2 帧
+
+% 1 1 0 0b4d532ed3d1414d1413ff68b09cd659
+
+@ 0 6 0 02144de27d18ad9f012572d78bc15d42
++         套接字以网络产生的任意数据块交付字节，一个帧可能跨越多个数据块，也可能与其他帧共享一个数据块。
++         `Http2.FrameReader(source)` 接管一个 `Stream[Data] over Credit`——即 `Duplex` 的 `source`——的所有权，缓冲它已读取的内容，并不断重新填充，直到一个帧的九字节头部及其声明的载荷都已存在，因此 `#next` 一次返回一个解码后的 `Frame`，在流干净地结束时返回 `Unset`。
++         它是连接唯一的读取方：一种有状态的独占能力，它会像解析器那样消耗交给它的端点。
+
+% 2 1 0 16d5fa48465c40410cbcb63419fead91
+
+% 3 1 0 1659f200013f72b7167b8630b260a8f0
+
+% 4 1 0 07e1e12b4af6dddc02867c2ff2a395c7
+
+% 5 1 0 0a2d8f04b5d62fdc16a71d881599685b
+
+% 6 1 0 13dcfa7f6a5687a31dcb824b9d179af4
+
+% 0 1 0 1af377cf427d04a01bf539b3a1d5240d
+
+% 0 1 0 0292c6a24cb5b4791c166199934b71ba
+
+% 0 1 0 00c5c1b28c6eb62517d4c9fc52c923d3
+
+% 0 1 0 07dd5f9f0580c3350c898747079b734c
+
+% 0 1 0 090d55d0796e0e8906802d8324516041
+
+% 0 1 0 1f252264b56b93b614cef38cfdbd3ce4
+
+% 0 1 0 06458c105182e47b14eadb104267ed4b
+
+% 0 1 0 15b6057fd5925005132ffe8f9debfe0d
+
+% 1 1 0 067815a0f753711417dfe433d921bcd8
+
+@ 0 2 0 0b109665791f4ebe03f5840038b38ec5
++         服务器在第一次调用 `#next` 之前，用 `#expectPreface` 读取客户端 24 字节的连接前言。
++         作用域内必须有一个 `Buffering`，它决定读取的大小。
+
+% 0 1 0 0d325f06f672279e04294c56eb832569
+
+% 1 1 0 18b699073af7832707a24e648a960123
+
+@ 0 14 0 050adbc9209f707b03ba2bae341f6a95
++     entry .apply   一个基于拉取端点的读取器，它会消耗该端点：`Http2.FrameReader(duplex.source)`
++         以 `consume` 方式接收端点，因此调用方放弃了自己对它的使用：读取器现在是它唯一的读取方。
++         需要作用域内有一个 `Buffering`。
++         结果是 `Http2.FrameReader^`，一种全新的独占能力。
++     entry #expectPreface   在第一个帧之前消耗并检查连接前言
++         `reader.expectPreface(preface)` 恰好读取 `preface.length` 个字节并比较它们：不匹配，或者流在这些字节之内结束，都会抛出原因为 `Protocol`（_bad connection preface_）的 `Http2.Error`。
++         这是服务器角色在一条新连接上的第一次读取，客户端前言为 `PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n`。
++         这是一个更新方法。
++     entry #next   下一个完整的帧，或在流干净地结束时为 `Unset`
++         阻塞并重新填充端点，直到一个帧头部及其声明的载荷都已缓冲，然后用 `Http2.Frame.decode` 解码它们。
++         在头部之后、载荷完整之前结束的流会抛出原因为 `Truncated` 的 `Http2.Error`；在两帧之间结束的流为 `Unset`。
++         需要一个 `Tactic[Http2.Error]`。
++         这是一个更新方法。
+
+% 0 1 0 0e6ce9683d37dd500542c0ac7cd5a9b0
+
+@ 0 5 0 18ccf04cae4cd38a1d948728e4b25260
++   entry .Huffman   HPACK 的 Huffman 码：压缩和解压头部块中的字符串
++     detail
++         RFC 7541 附录 B 的规范码，作用于 256 个字节值和一个字符串结束符号。
++         对于每个名称和值，只要 Huffman 编码比原始字节更短，`Hpack` 就使用它；程序只有在手工使用 HPACK 时才需要直接使用它。
+
+% 0 4 0 193ad241936ab69c163ca7ec52f37442
+
+@ 0 12 0 1338317684faca050c9600b188f76504
++         val coded: Data = Hpack.Huffman.encode(t"www.example.com".in[Data])   // 12 bytes, from 15
++         Hpack.Huffman.decode(coded).utf8                                        // t"www.example.com"
++         ```
++     refer telekinesis.Hpack
++     entry .encode   对字节进行 Huffman 编码，用 1 位填充最后一个字节
++         最高有效位在前，最后一个不完整的字节用字符串结束符号的开头几位填充，正如 RFC 所要求的。
++         从不失败。
++     entry .decode   把 Huffman 编码的字符串解码回它的字节
++         依照码表遍历各个位，接受并丢弃尾随的填充。
++         需要一个 `Tactic[Http2.Error]`；对于超过 30 位仍不匹配任何符号的位序列，或者长度达到八位或以上、或不全为 1 的填充，以原因 `BadHuffman` 抛出。
++         解码器对每一位都线性扫描码表，因此它追求正确而不是快速。
+
+@ 0 25 0 0a1e13454a8238b10af36c420f2629e8
++   entry .request   请求的头部块：它的四个伪头部，然后是转为小写的各个头部
++       `PseudoHeaders.request(request, scheme, authority)`。
++       `Http.Request` 既不携带它的 scheme，也不携带它被发往的 authority，因此两者都要给出：`:method` 取自请求的方法，`:scheme` 按给定值，`:authority` 按给定值（浏览器会省略默认端口，写作 `localhost` 而不是 `localhost:443`），`:path` 取自请求的目标，然后是名称转为小写的每个头部。
++       `Http2.Connection#fetch` 调用它。
++   entry .response   根据解码后的响应块和一个正文流得到的 `Http.Response`
++       `PseudoHeaders.response(headerBlock, body)`：`:status` 选择 `Http.Status`，其他伪头部被丢弃，其余字段成为响应的头部；正文是基于给定字节块链的流动的 `Http.Body`。
++       当块中没有 `:status`，或其 `:status` 不是已知的状态码时，抛出原因为 `Protocol`（_missing :status_）的 `Http2.Error`。
++   entry .requestOf   根据解码后的请求块和一个正文源得到的 `Http.Request`
++       `PseudoHeaders.requestOf(headerBlock, body)`：`:method` 和 `:path` 成为方法和目标，`:authority` 成为主机（去除任何端口，与 HTTP/1.1 的 `Host` 头部一样），其他伪头部被丢弃，其余字段成为请求的头部；版本为 2.0。
++       正文是一个由请求接管所有权的 `Stream.Source[Data]`，通常基于该流的入站 `DATA` 帧。
++       需要一个 `Tactic[Http2.Error]`；对于缺少 `:authority`、`:path` 或 `:method` 的块，或 `:authority` 不是主机的块，以 `Protocol` 原因抛出。
++       这是服务器角色中 `.request` 的逆操作。
++   entry .entries   响应的头部块：`:status` 在前，然后是转为小写的各个头部，去除了特定于连接的头部
++       `PseudoHeaders.entries(response)`：`:status` 为状态码的数字，然后是转为小写的每个头部，其中 `connection`、`keep-alive`、`transfer-encoding`、`upgrade` 和 `proxy-connection` 被移除，因为 HTTP/2 禁止它们。
++       这是服务器角色中 `.response` 的逆操作；也就是 `ServerConnection#sendHeaders` 发送的块。

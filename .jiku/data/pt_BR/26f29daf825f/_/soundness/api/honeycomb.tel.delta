@@ -1,0 +1,90 @@
+jiku 2 language
+
+@ 0 8 0 10bcf8ebe124a4c112184d03ab08a148
++         Um elemento transparente — `<a>`, `<ins>`, `<del>`, `<map>`, `<object>` e afins — toma
++         seu modelo de conteúdo do pai, então `A(Li("x"))` não pode ser colocado num `<div>` onde
++         `<li>` não poderia. `Html.Transparent#apply` registra os rótulos dos filhos como o
++         `Topic` do resultado, então `A(Li("x"))` é um `Html.Element of "li"`, admitido
++         exatamente onde um `<li>` é.
++     entry #apply   o elemento com os filhos dados, cujo tópico passa a ser os rótulos deles
++   entry .name   o nome do formato, `HTML`, como `Parse.Error` o reporta
++       `Html` é um `zephyrine.Parse.Format`, então uma falha de parsing diz _the HTML was not valid at
+
+@ 0 14 0 140f22e966017f0b0631792ee8657669
++         Um enum de `zephyrine.Parse.Format.Issue`s, cada um com uma mensagem `describe`, levado no
++         `Parse.Error(Html, position, issue)` que uma leitura estrita lança, com um
++         `Html.Position`. Os casos: `BadInsertion` (_a value cannot be inserted into HTML at
++         this point_, uma substituição de `h"…"` numa posição em que nenhum valor cabe);
++         `ExpectedMore` (_the content ended prematurely_); `UnexpectedDoctype`; `BadDocument`
++         (_the document did not contain a single root tag_, de `load[Html]`); `InvalidCdata`
++         (_CDATA content is only permitted in foreign namespaces_); `InvalidTag(name)`
++         (_`<name>` is not a valid tag_); `InvalidTagStart(prefix)`; `DuplicateAttribute(name)`;
++         `InadmissibleTag(name, parent)` (_`<name>` cannot be a child of `<parent>`_);
++         `OnlyWhitespace(char)` (um caractere onde um elemento em modo de espaço em branco só
++         admite espaço em branco); `Unexpected(char)`; `UnknownEntity(name)` (_the entity
++         `&name` is not defined_); `ForbiddenUnquoted(char)` (um caractere proibido num valor de
++         atributo sem aspas); `MismatchedTag(open, close)`; `UnopenedTag(close)`;
++         `Incomplete(tag)` (_the content ended while the tag `<tag>` was left open_);
++         `UnknownAttribute(name)`; `UnknownAttributeStart(name)`; e
+
+@ 0 22 0 1fe23882d0b25f3f08c311ea030e619a
++         O `zephyrine.Parse.Format.Position` de um parsing de HTML: `line` e `column` são `Ordinal`s
++         (então `line.n1` é o número a partir de 1), e `offset` e `length` — presentes num erro
++         com extensão conhecida e em toda posição que `document.locate` retorna — contam chars a
++         partir do início da origem. Linhas e colunas contam code points, então um caractere não
++         ASCII é uma coluna; os comprimentos contam chars. A coluna informada com um erro é a do
++         próximo caractere a ser lido.
++     entry #line   a linha, como `Ordinal`
++     entry #column   a coluna na linha, como `Ordinal`, contando code points
++     entry #offset   o deslocamento em chars a partir do início da origem, se conhecido
++     entry #length   a extensão em chars, se conhecida
++     entry #describe   `line 2, column 8`, como `Parse.Error` o reporta
++     entry #span   a posição como um `Span` em modo de linhas
++   entry .PositionIndex   o registro das posições na origem que um `load[Html]` com rastreamento guarda no documento
++       Um tipo opaco sobre um array congelado de descritores, um por elemento e atributo,
++       construído depois do parsing percorrendo a árvore pronta — a construção da árvore HTML
++       reordena nós ao inferir ancestrais, adotar conteúdo de tabela mal colocado e reconstruir
++       elementos de formatação, então as posições não podem ser emitidas na ordem da origem. Ele
++       só é produzido sob `parsing.trackPositions`, fica em `Html.Provenance#positionIndex` e é
++       lido por `document.locate(path)` por meio de `Html.positionable`; não tem membros públicos
++       próprios. Um elemento que o parser inferiu começa no token que o motivou e não carrega
++       posições de atributos.
++   entry .Provenance   os metadados de um `Document[Html]`: o DOM segundo o qual foi analisado, e seu índice de posições
+
+@ 0 4 0 144bbd462f0981590ef35b3e5ee77c0a
++       Dois `Html.Element`s são iguais qualquer que seja a ordem em que os seus atributos foram
++       escritos; a iteração (`keys`, `iterator`, `each`, `to[List]`, `toMap`) segue a ordem do
++       documento. Um `Attributes` é inspecionado como `html{class="a", hidden}`, como os atributos
++       apareceriam numa tag de abertura.
+
+@ 0 25 0 121832ae317a10f21d0fc9aa5b7432af
++         O tipo opaco sobre um array congelado de chaves e valores opcionais intercalados, com
++         seus construtores, givens e extensões. Sua página sob o pacote `honeycomb` tem a
++         descrição completa.
++     entry .empty   nenhum atributo
++     entry .inspectable   renderiza os atributos como `html{class="a", hidden}`
++     entry .traversable   os pares na ordem do documento, de modo que `attributes.to[List]` não precisa de conversão
++     entry .apply   `Attributes(pairs*)` constrói a partir de pares; `attributes(key)` é o valor, ou `Unset`
++         O construtor mantém a ordem dos pares; o valor de um par é `Unset` para um atributo de
++         presença. A consulta dá `Unset` tanto para uma chave ausente quanto para uma presente
++         sem valor; `contains` distingue os dois casos.
++     entry .from   constrói a partir de um `Map[Text, Optional[Text]]`, na ordem de iteração do mapa
++     entry .countable   o given `Countable`: `attributes.size` é o número de atributos, e `attributes.nil` se não há nenhum
++     entry .contains   se uma chave está presente, com ou sem valor
++     entry .keys   as chaves, na ordem do documento, como um `Iterator`
++     entry .iterator   os pares `(key, value)`, na ordem do documento, como um `Iterator`
++     entry .toMap   os atributos como um `Map[Text, Optional[Text]]` que ainda itera na ordem do documento
++     entry .removed   os atributos sem uma chave; o mesmo valor se a chave estiver ausente
++     entry .-   `attributes - key`, o mesmo que `removed`
++     entry .--   os atributos sem cada uma de várias chaves
++     entry .updated   os atributos com uma chave definida com um valor, no lugar se presente, acrescentada ao fim se não
++         O valor é `Optional`: `updated(t"disabled", Unset)` define um atributo de presença.
++     entry .++   os atributos mesclados com outro `Attributes` ou um `Map`, prevalecendo o lado direito
++         As chaves da esquerda mantêm suas posições, com os valores da direita onde ambos têm uma
++         chave, e as novas chaves da direita vêm em seguida, na ordem dela.
++     entry .showAttributes   uma renderização para depuração, `Attributes(class -> a, hidden -> Unset)`, como `String`
+
+@ 0 3 0 00add16fb13d90b909b70665dc4b190a
++           Exibidos em minúsculas. Nenhum given para o atributo `capture` é declarado no vocabulário
++           WHATWG, então o enum é, por enquanto, apenas um vocabulário de nomes.
++       entry .showable   renderiza um valor como o seu nome em minúsculas

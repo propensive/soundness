@@ -1,5 +1,3 @@
 jiku 2 release
 
-@ 0 1 0 061f6bfd13240a230c99385272e7e967
-+ val labels: Catalog[Play, Text] =
-+   catalog(play)([field] => (field: field) => Universal.toString(field).tt)
+% 0 2 0 0fae216e881e51f910f8d8b75ce35430

@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 10575a51f84e41d30385147ffe63bd80
++       Um `Httpd.ErrorPage` é exigido por cada servidor; nenhum é escolhido por omissão.

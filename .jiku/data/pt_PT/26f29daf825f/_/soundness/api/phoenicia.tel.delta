@@ -1,0 +1,72 @@
+jiku 2 language
+
+@ 0 2 0 12ada7fd11d447a01b110177ee9faeb9
++     entry #weightClass   o peso na escala de 1 a 1000; `Face.Weight(weightClass)` é o `Face.Weight`
++     entry #widthClass   a classe de largura, de 1 a 9; `Face.Stretch.widthClass` nomeia-a
+
+@ 0 8 0 0c09c1fb3c96bffc0c02674e0ee151a3
++   entry .Weight   um peso na escala de 1 a 1000 que CSS e OpenType partilham, com os nomes usuais
++     detail
++         Um `Int` opaco (`phoenicia.internal.Weight`, exportado aqui). `Face.Weight(value)` leva um
++         valor fora da escala para a extremidade mais próxima em vez de rejeitá-lo. Os nove pesos
++         nomeados são `.Thin` (100), `.ExtraLight` (200), `.Light` (300), `.Regular` (400),
++         `.Medium` (500), `.Semibold` (600), `.Bold` (700), `.ExtraBold` (800) e `.Black`
++         (900). Um `.Range` é um intervalo inclusivo, como o que oferecem o eixo `wght` de uma
++         fonte variável ou uma declaração `@font-face`, criado com `lower to upper` ou `weight.range`.
+
+@ 0 8 0 17e257c5090ee73214e52cd84c229142
++   entry .Slant   se uma face se inclina: reta, um itálico verdadeiro, ou um oblíquo num ângulo
++     detail
++         `Upright` e `Italic` são as duas faces desenhadas; `Oblique(angle)` é uma face reta inclinada
++         num ângulo em graus, pendendo para a direita quando positivo. Para a cobertura, um oblíquo
++         conta como itálico. Uma inclinação aparece como `upright`, `italic` ou `oblique 11.5°`.
++     entry .showable   mostra uma inclinação como `upright`, `italic` ou `oblique 11.5°`
++     entry .inspectable   inspeciona uma inclinação como `Face.Slant.Upright`, `Face.Slant.Italic` ou `Face.Slant.Oblique(11.5)`
++     entry #upright   se a inclinação é `Upright`
+
+@ 0 7 0 10619c6f52debe041f296f751fff2d0e
++   entry .Stretch   a largura de uma face como percentagem da sua largura normal, de 50% a 200%
++     detail
++         Um `Double` opaco (`phoenicia.internal.Stretch`, exportado aqui), como o `font-stretch`
++         do CSS a mede. `Face.Stretch(percentage)` limita o valor a 50–200. As nove larguras nomeadas, de
++         `.UltraCondensed` (50%) passando por `.Normal` (100%) até `.UltraExpanded` (200%), são as
++         que o `usWidthClass` da tabela OS/2 numera de 1 a 9, que `.widthClass` mapeia. Um
++         `.Range` é um intervalo inclusivo, como o que oferece o eixo `wdth` de uma fonte variável.
+
+@ 0 8 0 02d0460245fb43961366c2b2e5de18d6
++   entry .Variation   uma posição num eixo de uma fonte variável
++     detail
++         `Face.Variation(axis, value)` é o que `Face#varying` acrescenta a uma face. Os eixos registados
++         de peso, largura, itálico e inclinação são definidos pelo `Face.Weight`, pelo `Face.Stretch` e pelo
++         `Face.Slant` de uma face, de modo que uma `Face.Variation` serve para o tamanho óptico e para os eixos
++         próprios de uma fonte. Uma provisão verifica cada variação contra os intervalos do `fvar` da
++         fonte: um eixo que falta à fonte é recusado com `Font.Error.Reason.UnknownAxis`, um valor
++         fora do intervalo com `AxisOutOfRange`.
+
+@ 0 23 0 0117050ebf83ab41098a13b95b8de20d
++         val display = Typeface["Inter"].face.varying(Face.Variation.Axis.OpticalSize, 24.0)
++         ```
++     refer phoenicia.Face
++     refer phoenicia.Font.Coverage
++     entry .Axis   um eixo de variação pela sua tag de quatro caracteres
++       detail
++           Um `Text` opaco. Os cinco eixos registados têm nomes — `.Weight` (`wght`), `.Width`
++           (`wdth`), `.Italic` (`ital`), `.Slant` (`slnt`) e `.OpticalSize` (`opsz`) — e os eixos
++           próprios de uma fonte são criados a partir das suas tags com `Face.Variation.Axis(tag)`.
++       entry .apply   um eixo a partir da sua tag
++       entry .Weight   o eixo `wght`
++       entry .Width   o eixo `wdth`
++       entry .Italic   o eixo `ital`
++       entry .Slant   o eixo `slnt`
++       entry .OpticalSize   o eixo `opsz`
++       entry .showable   mostra um eixo como a sua tag
++       entry .inspectable   inspeciona um eixo como `Face.Variation.Axis("opsz")`
++       entry .tag   a tag de quatro caracteres
++     entry .Range   os valores que uma fonte admite num eixo, a partir da sua tabela `fvar`
++       entry #axis   o eixo
++       entry #lower   o menor valor admitido
++       entry #upper   o maior valor admitido
++       entry #contains   se um valor está dentro do intervalo
+
+@ 0 1 0 1d1a77ceb89d8f701dc496edd348bcf5
++   entry .Stretch   uma largura como percentagem; veja `phoenicia.Face.Stretch`

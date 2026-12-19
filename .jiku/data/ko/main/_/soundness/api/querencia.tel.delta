@@ -1,242 +1,28 @@
 jiku 2 language
 
-% 0 1 0 10010ee03f5b42cf1595bd57243a780e
-
-% 0 2 0 0931149f36c8d8d8067e4c31cfef37d9
-
-% 0 2 0 16307cfdfe3c5c2b12f4f9f312d1bc4e
-
-@ 0 8 0 17b2f189abe885ab075c63167a583bcd
-+     WebIDL 인터페이스가 선언하지 않은 멤버나, 외부 타입 시스템에 대응하는 것이 없는 인자는
-+     컴파일 오류입니다. 이 장치는 외부 인터페이스를 위한 xenophile의 일반 장치이며, querencia는
-+     `Browser` 생태계, 브라우저 자신의 정의(DOM, HTML, Fetch, URL, Service Workers 명세의
-+     WebIDL이며, 클래스패스의 `/querencia/web.idl`로 함께 묶여 있음), Scala 값의
-+     WebIDL 타입 변환, 전역 객체들, JavaScript 렌더러를 제공합니다. 모든 given은 `Browser`
-+     컴패니언에 있고, 이 컴패니언은 타입이 `Browser`를 언급하는 곳이면 어디서나 암시적 스코프에
-+     있으므로, DOM을 탐색하거나 핸들러를 쓰는 데 아무것도 임포트할 필요가 없습니다.
-
-@ 0 4 0 0b052a2244e9e60f0e33c4e6b1c40261
-+     이 라이브러리에는 JVM과 Scala.js를 위한 소스 세트 `querencia.core` 하나가 있습니다(Scala
-+     Native는 지원하지 않습니다. 바탕이 되는 HTML 라이브러리가 런타임에 클래스패스 리소스를 읽기
-+     때문입니다). 모든 것이 `soundness` 우산 패키지로 익스포트되며, 그곳에서 `document`,
-+     `window`, `worker`, `promise`는 최상위 이름으로 익스포트됩니다.
-
-@ 0 6 0 14fd64b841e58f030c581f692ed5746b
-+     전체 스크립트는 인용된 Scala 블록으로 작성하며, `Javascript.script`가 주변 코드가 컴파일되는
-+     동안 Scala.js로 컴파일합니다. 그 안에서 탐색은 작성된 자리에서 실행되는 코드이고, Scala
-+     함수는 콜백이며, `promise`와 `await()`는 브라우저의 프로미스를 기다리고,
-+     `Browser.Event(…)`는 새 값을 만들며, 이름 있는 튜플은 딕셔너리입니다.
-+     `Javascript.worker`는 전역 객체가 `worker`인 서비스 워커에 대해 같은 일을
-+     합니다.
-
-@ 0 3 0 0a2aa4ccf0062f4106f18f88a754fc47
-+     JVM 전용 컴포넌트 `querencia.pwa`에는 `Pwa`가 있습니다. 프로그레시브 웹 애플리케이션의
-+     매니페스트, 아이콘, 서비스 워커, 등록 스크립트를 값 하나로 정의하고 메서드 하나로
-+     제공합니다.
-
-% 0 1 0 15f084ea97f499ee0cb6da6c1cb32ab5
-
-@ 0 6 0 1d7ad5719aea43ef0b40412fe03cf451
-+       `Browser`는 문법이 `WebIdl.Dialect`이고 인터페이스 정의가 함께 묶인 `/querencia/web.idl`에서
-+       읽은 브라우저의 정의인 xenophile `Ecosystem`입니다. `Foreign of "HTMLElement" from Browser`
-+       타입의 값은 WebIDL 인터페이스가 `HTMLElement`인 DOM 객체에 대한 참조입니다. 그 멤버를
-+       선택하면 선언된 타입의 외부 값이 더 나오며, 상속은 평탄화되므로 `HTMLElement`는
-+       `Element`와 `Node`가 선언하는 것도 제공합니다.
-
-% 0 2 0 028163981d81e6821b6a4fd45281d18f
-
-@ 0 3 0 19fd2184f5ca3efc0e2b717630d6485f
-+       `getElementById`의 결과처럼 WebIDL이 nullable로 선언한 결과는 토픽이
-+       `Optional["Element"]`입니다. `or`, `let` 또는 `lay`가 값이 없을 때 무엇을 할지 알려 주기
-+       전까지는 `Element`의 멤버가 없습니다.
-
-@ 0 4 0 11f9accb0dcb97931af6aba409971544
-+       `Browser`를 타입의 이름에 적용하면 JavaScript의 `new`처럼 그 타입의 새 값을 만듭니다.
-+       `Browser.Event(t"exit", (bubbles = true))`는 `new Event('exit', {'bubbles': true})`이며,
-+       `Event`가 선언하는 생성자에 대해 검사됩니다. 이름만 선택하면 그 타입의 정적 멤버를 가진
-+       객체를 얻습니다: `Browser.URL.canParse(t"/lear")`.
-
-@ 0 6 0 1d9d483e6db31ec50f95e23b7ee0c1a3
-+       Scala 값은 `Interoperable in Browser` 인스턴스가 그 외부 타입을 줄 때만 인자로 넘어갑니다.
-+       크기가 정해진 수 `S8`–`S64`, `U8`–`U64`, `F32`, `F64`는 같은 폭의 WebIDL 타입으로,
-+       `Int`는 `long`으로, `Double`은 `double`로, `Boolean`은 그대로, `Text`는
-+       문자열로, `List`는 `sequence`로, `Optional`은 nullable 타입으로 넘어가며, `Unset`은
-+       `null`로 건너갑니다. `Constructible in Browser` 인스턴스가 있는 값은 그 값으로 만든 외부
-+       값으로 넘어갑니다.
-
-@ 0 4 0 15fb30a2a6a3d2930bf50818fc5d73f6
-+   entry #Grammar   생태계의 문법: xenophile의 `WebIdl.Dialect`
-+   entry .document   페이지의 `document` 전역 객체, 외부 `Document`
-+       `Foreign of "Document" from Browser`이며, JavaScript 식별자 `document`로 렌더링됩니다.
-+       `soundness` 패키지에 최상위 이름으로 익스포트됩니다.
-
-@ 0 50 0 1121edb08dff611d1b86f5f2225186e3
-+   entry .worker   서비스 워커의 전역 객체인 외부 `ServiceWorkerGlobalScope`
-+       JavaScript 식별자 `self`로 렌더링됩니다. `document`와 `window`가 페이지용으로 컴파일된
-+       인용에서만 찾을 수 있듯이, `Javascript.worker`로 컴파일된 인용에서만 찾을 수 있습니다.
-+       WebIDL은 각 인터페이스가 어디에 노출되는지 알려 주며, 다른 환경을 위한 스크립트에서
-+       전역 객체를 언급하면 컴파일 오류입니다. `soundness` 패키지에 최상위 이름으로
-+       익스포트됩니다.
-+   entry .promise   다른 프로미스를 기다릴 수 있는 블록의 값에 대한 프로미스
-+       즉시 호출되는 JavaScript의 `async` 함수입니다. 블록은 `await()`로 기다리는 첫 프로미스까지
-+       실행되고, 그 결과는 블록의 마지막 값에 대한 외부 `Promise`입니다. `await()`는 블록 안에
-+       쓸 수 있지만, 그 안에 작성된 함수 안에는 쓸 수 없습니다. `soundness` 패키지에 최상위
-+       이름으로 익스포트됩니다.
-+
-+       ```scala
-+       promise:
-+         val response = window.fetch(t"/hamlet").await()
-+         val words: Text = response.text().await().call()
-+         window.alert(words)
-+       ```
-+   entry .applyDynamic   `Browser.Event(t"exit")`: 타입의 생성자로 만든 새 외부 값
-+       인자는 메서드의 인자처럼, 타입이 선언하는 생성자에 대해 검사됩니다. 정의되지 않았거나
-+       생성자를 선언하지 않는 타입은 컴파일 오류입니다.
-+   entry .selectDynamic   `Browser.URL`: 타입의 정적 멤버를 가진, 타입 이름의 객체
-+   entry .interface   클래스패스의 `/querencia/web.idl`에서 읽은 브라우저의 WebIDL 정의
-+       탐색 매크로가 각 외부 타입의 멤버를 찾으려고 소환하는 `Interface in Browser`입니다.
-+       hellenism을 통해 querencia 자신의 JAR에서 읽습니다.
-+   entry .scripting   `Foreign from Browser`가 HTML 스크립팅 속성의 값이 될 수 있게 함
-+       DOM 표현식을 honeycomb HTML 요소의 `onclick`, `onchange` 및 다른 이벤트 핸들러 속성에
-+       유효한 값으로 만드는 `Attributive to Whatwg.Scripting` 인스턴스이며, 페이지가 표시될 때
-+       `Javascript.serialize`로 렌더링됩니다. 평범한 텍스트는 스크립트가 아니므로
-+       `Button(onclick = t"…")`는 컴파일되지 않습니다.
-+   entry .s8   `S8`을 WebIDL 타입 `s8`(`byte`)로 넘김
-+   entry .s16   `S16`을 WebIDL 타입 `s16`(`short`)으로 넘김
-+   entry .s32   `S32`를 WebIDL 타입 `s32`(`long`)로 넘김
-+   entry .s64   `S64`를 WebIDL 타입 `s64`(`long long`)로 넘김
-+   entry .u8   `U8`을 WebIDL 타입 `u8`(`octet`)로 넘김
-+   entry .u16   `U16`을 WebIDL 타입 `u16`(`unsigned short`)으로 넘김
-+   entry .u32   `U32`를 WebIDL 타입 `u32`(`unsigned long`)로 넘김
-+   entry .u64   `U64`를 WebIDL 타입 `u64`(`unsigned long long`)로 넘김
-+   entry .f32   `F32`를 WebIDL 타입 `f32`(`float`)로 넘김
-+   entry .f64   `F64`를 WebIDL 타입 `f64`(`double`)로 넘김
-+   entry .int   `Int`를 WebIDL 타입 `s32`(`long`)로 넘김
-+   entry .double   `Double`을 WebIDL 타입 `f64`(`double`)로 넘김
-+   entry .boolean   `Boolean`을 WebIDL 타입 `boolean`으로 넘김
-+   entry .string   `Text`를 WebIDL 문자열로 넘김: `DOMString`, `USVString`, `ByteString`
-+   entry .sequence   상호 운용 가능한 값의 `List`를 WebIDL `sequence`로 넘김
-+   entry .nullable   `Unset`을 WebIDL `null`로 넘김
-+   entry .optional   상호 운용 가능한 타입의 `Optional`을 nullable WebIDL 타입으로 넘김
-+       `Optional[T]`는 `T?`에 대응하며, `Unset`은 `null`로 건너갑니다. 이 인스턴스는
-+       `Mandatable` 형태가 있는 타입에만 적용되므로, `T` 자체에 대한 인스턴스와 결코 경쟁하지
-+       않습니다.
-
-@ 0 5 0 15de40414591152e01868df08e7541d7
-+   entry .url   주소를 그 텍스트로 만든 브라우저의 `URL`로 넘김
-+       `HttpUrl`처럼 `Abstractable across Urls to Text`인 모든 타입을 위한
-+       `Constructible in Browser of "URL" by Text` 인스턴스입니다. 매개변수가 `URL`을 원하는
-+       곳에서는 주소가 `new URL('…')`로 넘어가고, 브라우저 자신의 메서드처럼 문자열을 원하는
-+       곳에서는 그 텍스트로 넘어갑니다.
-
-@ 0 1 0 0909829a3928256302bdc3191429d679
-+ entry .Javascript   JavaScript 프로그램: DOM 표현식에서 렌더링하거나, 인용된 Scala에서 컴파일함
-
-@ 0 3 0 03e6dcfac4c2e2d40eace5ae3ce53ec2
-+       `Javascript` 값은 스크립트이며, 그 `source` 텍스트와 어떻게 로드되는지 알려 주는 `kind`로
-+       이루어집니다. 그 컴패니언은 querencia의 이벤트 핸들러 뒤에 있는 렌더러이자, 인용된
-+       Scala를 전체 스크립트로 만드는 컴파일러입니다.
-
-@ 0 4 0 18e7b20980589cb10d9805b1cd1864d5
-+   entry .script   인용된 Scala 블록을 컴파일 타임에 클래식 스크립트로 컴파일함
-+       인용은 주변 코드가 컴파일되는 동안 Scala.js로 컴파일되고, 그것이 사용하는 모든 것과 함께
-+       링크되므로, 스크립트는 컴파일된 프로그램의 상수입니다. JavaScript용으로 컴파일하거나
-+       링크할 수 없는 인용은 컴파일 오류입니다.
-
-% 2 1 0 194ff8760b9ddbe30b15824273c533f4
-
-% 3 1 0 19d47478e4185f121cf6f61ac2e226a9
-
-% 0 1 0 17e90351e56c0ee51636cda43145ed20
-
-% 0 1 0 1cbe2b43e9d0e7511e7b98c71b094d50
-
-% 1 1 0 026090b20b93209716330da184293168
-
-@ 0 19 0 1034040e57e76b5c118de3513cce6d61
-+       인용은 자신의 정의와 Scala.js용으로 컴파일된 라이브러리의 정의를 언급할 수 있지만, 인용
-+       바깥의 값이나 인용이 작성된 모듈의 정의는 언급할 수 없습니다. 값은 `embed`로 인용 안에
-+       스플라이스합니다. 컴파일러에는 모듈 의존성의 Scala.js 클래스패스를
-+       `-Xmacro-settings:querencia.manifest=…`로 전달해야 하며, 이것이 없으면 `script`는
-+       컴파일 오류입니다.
-+   entry .module   인용된 Scala 블록을 컴파일 타임에 ECMAScript 모듈로 컴파일함
-+       `script`와 같되, 모듈로 로드되는 스크립트를 위한 것입니다.
-+   entry .worker   인용된 Scala 블록을 컴파일 타임에 서비스 워커의 스크립트로 컴파일함
-+       `script`가 만드는 것과 같은 클래식 스크립트이며, 서비스 워커가 가진 것에 대해 검사됩니다.
-+       전역 객체는 `worker`이고, `document`와 `window`는 컴파일 오류입니다.
-+   entry .embed   주변 코드의 값을 JavaScript로 컴파일되는 인용 안에 스플라이스함
-+       인용 안에서 `${Javascript.embed(value)}`로 씁니다. 값은 스크립트가 만들어질 때 인코딩되어,
-+       브라우저가 파싱하는 JSON으로 컴파일된 스크립트 앞에 놓입니다. 스크립트는 값의
-+       `Decodable in Js` 인스턴스를 통해 이를 읽습니다. `Encodable in Js` 인스턴스도 필요하며,
-+       그런 인용 바깥에서는 결코 호출되지 않습니다.
-+   entry .Kind   스크립트가 로드되는 방식: 클래식 `Script` 또는 `Module`
-+   entry .media   `Javascript` 값에 미디어 타입 `text/javascript`를 부여함
-+       `streamable`과 함께, HTTP 서버가 스크립트로 직접 응답할 수 있게 합니다.
-+   entry .streamable   스크립트의 소스를 텍스트로 스트리밍함
-
-@ 0 8 0 0d008a158983604f1d8d6be0bc07bf05
-+   entry .serialize   `Foreign.Expression`을 JavaScript 소스 텍스트로 렌더링함
-+       `Reference`는 그 이름으로, `Select`는 `target.member`로, `Apply`는
-+       `target(arguments)`로, `Index`는 `target[index]`로, `Construct`는
-+       `new Name(arguments)`로, `Record`는 객체 리터럴로, `Literal`은 JavaScript로
-+       렌더링됩니다. 텍스트는 작은따옴표로 감싸고 백슬래시, 따옴표, 줄 바꿈을 이스케이프하므로
-+       출력이 HTML 속성의 큰따옴표 안에 들어갈 수 있습니다. 불리언은 `true`와 `false`로, 수는
-+       그대로 렌더링됩니다. 없을 수도 있는 값에 대해 하는 일은 `null` 검사로 렌더링됩니다.
-+       `or`는 `??`로, `present`는 `!= null`로 렌더링됩니다.
-
-% 0 2 0 1a54a1e0416a4e97019b366f53aa7348
-
-@ 0 4 0 0d55251ab5dbf9f60a22a893f9f86b52
-+ entry .embeddings   값을 `$name`으로 스플라이스할 수 있게 하는 변환의 패키지
-+   entry .scriptEmbedding   값을 `Javascript.embed`가 그 값으로 만들 스플라이스로 변환함
-+       `import embeddings.scriptEmbedding`이 있으면, JavaScript로 컴파일되는 인용 안의 `$name`은
-+       `${Javascript.embed(name)}`입니다.
-
-@ 0 1 0 10aff533caa0c1391cb74255cedc54d3
-+ entry .Pwa   프로그레시브 웹 애플리케이션: 매니페스트, 아이콘, 서비스 워커, 등록을 값 하나에 담음
-
-% 1 1 0 05a59a18a46a43c31eebe3da51924e9a
-
-@ 0 3 0 08e1bfe5b1c46f6e05957b11e7dcdf1e
-+       `Pwa`는 애플리케이션 자체의 페이지 외에, 브라우저가 애플리케이션을 설치하고 오프라인에서
-+       실행하는 데 필요한 모든 것을 담으며, `#serve`는 각 부분에 대한 요청에 응답합니다. JVM용
-+       컴포넌트 `querencia.pwa`에 있습니다.
-
-% 2 1 0 1aa3bbeb38b910e4109e60fc2ac19a4c
-
-% 3 1 0 12b62d2673565f4b097bfbf6d1b402e2
-
-% 0 1 0 1e70c3c86ce90c9c1b9c1262da7a85fb
-
-% 0 1 0 141f1f0d8777b1031bc16caa4d12ac59
-
-% 0 1 0 1870b0ed28aa435411ba8c0ab4905558
-
-% 0 1 0 10851959b5e1c8411bb6d3e9d15028c2
-
-% 0 1 0 0af47444ec37738c17dc69f171b63cae
-
-% 0 1 0 1ef08064f99d0d5d1e3921a733f4046d
-
-% 0 1 0 124b3e356f9a7fa31d3240456f101dfd
-
-% 0 1 0 1092208e649e081812dc7b75ee94f976
-
-% 1 1 0 07581db88b0b019a16ddd13013a7fd36
-
-@ 0 3 0 1c1d5d055b8a429b09ce2dadd31d52a5
-+       이름만 필수입니다. 브라우저는 192픽셀과 512픽셀의 정사각형 아이콘이 하나씩 있는
-+       애플리케이션에 대해, 그리고 보안 출처, 즉 HTTPS나 `localhost`에서만 설치를
-+       제안합니다.
-
-% 1 1 0 1c9a5a866429d99909d3192bc43756fc
-
-@ 0 31 0 12e9e08b630ffa540e49a75911cec83f
+@ 0 59 0 0f1678759d74c12617d09c5865554e24
 +   entry .Display   애플리케이션 주위에 브라우저 자체의 인터페이스가 얼마나 표시되는지
 +     detail
 +         `Fullscreen`, `Standalone`, `MinimalUi` 또는 `Browser`이며, 매니페스트에는
 +         `fullscreen`, `standalone`, `minimal-ui`, `browser`로 기록됩니다.
 +     entry .showable   `Display`를 매니페스트에 쓰이는 대로 표시함
++   entry .Strategy   워커가 요청에 어떻게 응답하는지: 캐시에서, 네트워크에서, 또는 둘 다에서
++     detail
++         네 케이스의 열거형입니다:
++
++         ```tabular
++         column  케이스
++         column  응답
++         row  `CacheFirst`  캐시에 있으면 캐시에서, 없으면 네트워크에서
++         row  `NetworkFirst`  네트워크에서, 네트워크에 닿을 수 없으면 캐시에서
++         row  `Refreshing`  캐시에 있으면 즉시 캐시에서 응답하고, 그동안 네트워크의 응답을 가져와 다음번을 위해 보관함. 캐시에 아무것도 없으면 네트워크에서
++         row  `NetworkOnly`  응답하지 않음: 워커는 요청을 브라우저에 맡기고 아무것도 보관하지 않음
++         ```
++
++         네트워크의 응답은 성공일 때만 캐시에 보관됩니다. 전략은 애플리케이션 자신의 출처에 대한
++         `GET` 요청에만 적용되며, 그 밖의 요청은 브라우저에
++         맡깁니다.
++     entry .showable   `Strategy`를 `cache-first`, `network-first`, `refreshing` 또는 `network-only`로 표시함
 +   entry .manifestPath   매니페스트가 제공되는 경로: `/manifest.webmanifest`
 +   entry .workerPath   서비스 워커가 제공되는 경로: `/worker.js`
 +       루트입니다. 워커는 자신이 로드된 경로 아래의 페이지만 제어하기 때문입니다.
@@ -250,28 +36,27 @@ jiku 2 language
 +   entry #theme   애플리케이션 주위 브라우저 인터페이스의 색
 +   entry #background   애플리케이션이 로드되는 동안 표시되는 색
 +   entry #icons   애플리케이션의 아이콘들. 각각 PNG 이미지이며 너비로 구별됨
-+   entry #offline   네트워크가 없을 때 응답에 쓰도록 워커가 보관하는 페이지들
-+   entry #version   애플리케이션의 버전: 새 버전에는 새 캐시가 있음
++   entry #offline   네트워크가 없을 때 응답에 쓰도록, 워커가 설치될 때 저장하는 경로들
++       각각은 따로 가져와 저장합니다. 가져올 수 없는 것은 워커의 콘솔에 보고되고,
++       나머지는 보관됩니다.
++   entry #version   애플리케이션의 버전: 새 버전에는 새 캐시가 있으며, 이전 캐시들을 삭제함
++       캐시의 이름은 `<name>-<version>`입니다. 새 버전의 워커가 제어를 넘겨받으면, 애플리케이션의
++       이름과 다른 버전으로 이름 붙은 캐시를 각각 삭제하며, 그 밖의 캐시는 삭제하지 않습니다.
++   entry #pages   이동해 들어가는 페이지에 대한 전략. 지정하지 않으면 `NetworkFirst`
++   entry #assets   그 밖의 모든 요청에 대한 전략. 지정하지 않으면 `CacheFirst`
++   entry #strategies   자체 전략을 가진 경로들
++       전략은 그 경로와 그 아래의 모든 경로에 적용됩니다. 여러 전략이 적용되는 곳에서는
++       경로가 가장 긴 것이 결정합니다.
 +   entry #manifest   브라우저가 읽는 JSON으로서의 웹 애플리케이션 매니페스트
 +   entry #registration   서비스 워커를 등록하려고 페이지가 실행하는 스크립트
 +   entry #worker   서비스 워커
-+       설치될 때 매니페스트, 아이콘, `#offline` 페이지를 애플리케이션과 그 버전의 이름을 딴
-+       캐시에 저장합니다. 그 뒤로는 각 요청에 캐시에서 응답하고, 캐시에 답이 없으면
-+       네트워크에서 응답합니다.
++       설치될 때 매니페스트, 아이콘, `#offline` 경로를 애플리케이션과 그 버전의 이름을 딴
++       캐시에 저장하고, 제어를 넘겨받을 때 이전 버전들의 캐시를 삭제합니다. 그 뒤로는
++       애플리케이션 자신의 출처에 대한 각 `GET` 요청에 그 경로의 `Pwa.Strategy`에 따라
++       응답합니다. `#strategies`에 있는 전략이거나, 그렇지 않으면 페이지 이동에는 `#pages`,
++       그 밖의 것에는 `#assets`입니다.
 +   entry #head   애플리케이션에 합류하려고 페이지가 head에 포함하는 것
 +       매니페스트에 대한 링크와 등록 스크립트입니다.
 +   entry #serve   애플리케이션의 한 부분에 대한 요청에 응답하고, 그 밖의 요청은 인자에 맡김
 +       매니페스트는 `application/manifest+json`으로, 두 스크립트는
 +       `text/javascript`로, 각 아이콘은 `image/png`로 제공됩니다.
-
-% 2 1 0 14c3fb43a92cc9ef14387281ee579107
-
-% 0 1 0 1ecdcd0df238b7e31084458010c47df0
-
-% 0 1 0 0c4aef453432a46d1dfb372e1fe0c1fd
-
-% 0 1 0 0a07572909161af007ff0641868e21df
-
-% 0 1 0 144b1fb1bc554f5c1d0966999375f6b2
-
-% 1 1 0 06478cf4f0a0fc411d3b757d2d29aca1

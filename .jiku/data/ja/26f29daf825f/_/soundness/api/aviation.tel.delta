@@ -1,0 +1,197 @@
+jiku 2 language
+
+@ 0 6 0 06f82d47a67ac365148ef4a6f339d9d0
++     テキスト：`t"2011-12-13".as[Date]` は数字の `year-month-day`（月と日は 1 桁または 2 桁）をデコードし、それ以外には `Moment.Error` を発生させる。`date.encode` は ISO の `2024-01-15` であり、`RomanCalendar` を必要とする。`date.show` は `Date.Endianness`、`Date.Numerics`、`Date.Separation`、`Years`、またはこれら四つをまとめた `dateFormats` の given のいずれかを必要とする。そして日付は、何のコンテキストもなしに、ISO のグレゴリオ暦の形式 `2024-01-15T00:00:00` として検査用に表示される。
+
+@ 0 3 0 14f2a2cbbd3663b607602b03f26255a7
++     記念日は、スコープにある `Date.Endianness`、`Months`、`Date.Separation` で表示され（`14 March` や `March 14`）、ISO 8601 の年なしの形式 `--03-14` として検査用に表示される。`date.anniversary` は任意の日付の記念日である。
++     コンパニオンは隠された `internal` の下に挙げられている。
+
+% 0 1 0 1b52eaa2b97a11f61aa12ad1cf62c800
+
+@ 0 6 0 1970f2c05bca3ac301f7f82f5c6f028a
++       `date.show` には `Date is Showable` が必要であり、ここにある given はどれもそれで、`Date.Endianness`、`Date.Numerics`、`Date.Separation`、`Years` を一つの慣習にまとめている。
++       ここにない慣習には、代わりに `dateEndianness`、`dateNumerics`、`dateSeparators`、`yearFormats` のそれぞれから given を一つずつインポートすれば、`Timestamp.dateShowable` がそれらから形式を組み立てる。
++       年、月、日は、スコープ内の暦が何であれ、グレゴリオ暦で読まれる。
+
+@ 0 6 0 123a5ecfdaddf4a01747ca5eeb988b6d
++       `Date.Endianness` であり、`Timestamp.dateShowable`、`Anniversary.showable`、`Timestamp.monthShowable` が描画を組み立てる四つの部品の一つである。
++       名前でインポートするか、`dateFormats` の given にまとめられたものを使う。
++   entry .bigEndian   年、月、日
++   entry .littleEndian   日、月、年
++   entry .middleEndian   月、日、年
+
+@ 0 40 0 11b46222a1df4bc71c48db7fabfee185
++           メソッドを一つ持つポリシーであり、`#round(year)` は `(Feb - 29)(year)` が存在しないときに使う日付である。
++           三つの標準のポリシーは `nonexistentLeapDays` にあり、既定のものはない。
++       entry #round   2 月 29 日がない年において、2 月 29 日の代わりとなる日付
++     entry .apply   `Anniversary(month, day)`：部分からの記念日
++     entry .inspectable   ISO 8601 の年のない日付 `--03-14`。コンテキストを必要としない
++     entry .showable   スコープ内の `Date.Endianness`、`Months`、`Date.Separation` に従った `14 March` または `March 14`
++   entry .day   `Anniversary` の日
++   entry .month   `Anniversary` の月
++   entry .apply   `year()`、`day()`、`days()` は数値を読み、`anniversary(year)` はその年の日付である
++       同じ名前の拡張が四つある。
++       `Year` と `Day` に対するもの（ターゲット名は `yearValue` と `dayValue`）は基になる `Int` を、`WorkingDays` に対するものは数を、`Anniversary` に対するものは、スコープ内の `RomanCalendar` と `Anniversary.NonexistentLeapDay` を通して、与えられた年の日付を返す。
++   entry .tzInterpolator   `tz"…"` の背後にあるマクロ：`java.time` が名前を知っている `Timezone`
++       置換を含むリテラルと、`ZoneId.of` が拒否する名前を、_`name` is not a valid timezone identifier_ として拒否する。
++   entry .tsInterpolator   `ts"…"` の背後にあるマクロ：リテラルの精度に応じた年、月、日付、タイムスタンプ、またはモーメント
++       正準な ISO 8601（4 桁の年、続いて任意の月、日、時刻、小数部、タイムゾーン）または RFC 1123 をパースし、日付をグレゴリオ暦に照らして、時刻を時計に照らして検証し、精度に合った型の値をスプライスする。
++       うるう秒 `:60` は、`leap = Leap.Inserted` を持つ `:59` の `Moment` としてスプライスされる。
++   entry .durInterpolator   `dur"…"` の背後にあるマクロ：`Timespan` としての ISO 8601 の継続時間
++   entry .recInterpolator   `rec"…"` の背後にあるマクロ：`Recurrence` としての ISO 8601 の繰り返し区間
++       リテラルを `/` で繰り返し回数、開始（`ts"…"` としてパースする）、周期（`dur"…"` としてパースする）に分割し、失敗したセグメントに下線を引き、開始の型がリテラルの精度に従う `Recurrence` をスプライスする。
++   entry .parseDuration   `dur"…"` と `Timespan` のデコーダーが共有する、ISO 8601 の継続時間のパーサー
++       `P[nY][nM][nW][nD][T[nH][nM][nS]]` で、少なくとも一つの成分を持つ。
++       結果は年、月、週、日、時、分、（小数の）秒の組、またはメッセージである。
++   entry .monthstampMinus   `2024-Jan-15` の背後にあるマクロ：コンパイル時に検証される日付
++       インライン化されたオペランドをそのリテラルまでたどり、スコープ内の `RomanCalendar` を（必要ならローカルな別名を通して）標準のもののいずれかとして識別し、日付を検証して `Date.julianDay(n)` をスプライスする。
++       リテラルでない年、月、日、または認識できない暦は、その旨を述べ、暦の `jdn` を示すメッセージとともに停止する。
++   entry .validTime   `7.25.am` と `7.25.pm` の背後にあるマクロ：リテラルからの `Clockface`
++       分がちょうど 2 桁であること、分が 60 未満であること、時が 12 以下であることを要求し、それぞれ独自のエラーを持つ。
++       `pm` には 12 時間を加える（`12.xx.am` にも加え、`12.xx.pm` には加えない。
++       こうして正午と真夜中が正しくなる）。
++   entry .englishOrdinal   `1st`、`2nd`、`3rd`、`4th`、`11th`、`21st`：英語の `Vernacular` が使う接尾辞
+
+@ 0 49 0 0de3080c49ff2e4110f7240104fbc09f
++         不透明型 `Timestamp = Long` であり、ユリウス通日に 1 日のミリ秒数を掛け、その日のミリ秒を加えた値として詰め込まれる。
++         `Form` は幻の型の精度である。
++         `Timestamp(date, time)` で作る。
++     entry .apply   `Timestamp(date, time)`：日付と文字盤からのタイムスタンプ
++     entry .inspectable   `2023-05-28T14:30:59`：グレゴリオ暦での ISO 8601。コンテキストを必要としない
++         `Date` と `Monthstamp` も扱い、それらはゼロにした時刻を示す。
++         ミリ秒はゼロでないときだけ現れる。
++     entry .timestampShowable   スコープ内の `Clockface is Showable` と `Date is Showable` による `time, date`
++     entry .timestampSubtractable   `timestamp - timestamp`：日、時、分、秒の `Timespan`
++         切り捨ての除算による、暦に依存しない常用の差であり、その型は `.Difference` である。
++     entry .timestampDecodable   `t"2024-01-15T14:30:59".as[Timestamp]`。`Timestamp.Error` を発生させる
++         グレゴリオ暦で、`yyyy-MM-dd`、続いて空白か `T`、続いて `HH:mm:ss` を読む。
++         ほかの形には理由 `BadFormat`、整数でないフィールドには `BadNumber`、範囲外の日付や時刻には `BadTime` が付く。
++     entry .dateUnderlying   `Date` のイレイジャ後の表現 `Long` を宣言する
++     entry .dateSubtractable   `date - date`：間の日数を `Quanta[Days[1]]` として
++     entry .dateSubtractable2   `date - days`：何 `Quanta[Days[1]]` か前の日付
++     entry .dateAddable   `date + days`：何 `Quanta[Days[1]]` か後の日付
++     entry .dateAddable2   `days + date`：オペランドを逆にした同じもの
++     entry .dateShowable   スコープ内の `Date.Endianness`、`Date.Numerics`、`Date.Separation`、`Years` による `date.show`
++         スコープ内の暦にかかわらずグレゴリオ暦でフィールドを読み、エンディアンネスに従って並べ、`FixedWidth` のもとでは月と日を、`TwoDigitYear` のもとでは年を 2 桁にパディングし、区切りでつなぐ。
++         `dateFormats` の given は、この四つをまとめたものである。
++     entry .dateDecoder   `t"2011-12-13".as[Date]`：数字の `year-month-day`。`Moment.Error` を発生させる
++         `-` で三つの整数に切り分け、グレゴリオ暦で組み立てる。
++         月と日は 1 桁でも 2 桁でもよい。
++         ほかの形のテキストは `Moment.Error(_.Format(…))` を発生させ、範囲外の月や日は `Moment.Error(_.Unknown(…))` または `_.Invalid(…)` を発生させる。
++     entry .dateEncodable   `date.encode`：スコープ内の `RomanCalendar` での `2024-01-15`
++     entry .dateOrderable   日付の間の `<`、`<=`、`>`、`>=`
++     entry .dateComparable   日付をユリウス通日で順序付ける
++     entry .timestampOrderable   タイムスタンプの間の `<`、`<=`、`>`、`>=`
++         `Orderable` の `Self` は非変なので、比較は同じでも、`Date` と `Timestamp` はそれぞれインスタンスを必要とする。
++     entry .timestampComparable   タイムスタンプをミリ秒の格子の上で順序付ける
++     entry .dateWorkingDays   `date + WorkingDays(n)`：`n` 営業日先の営業日
++         `Holidays` と `Hebdomad` を必要とする。
++         週末の日と祝日を越えて先へ進み、`WorkingDays(0)` でも営業日に着地する。
++     entry .dateWorkingDaysSubtractable   `date - WorkingDays(n)`：`n` 営業日前の営業日
++     entry .monthShowable   `monthstamp.show`：スコープ内の `Months`、`Date.Separation`、`Date.Endianness`、`Years` による月と年
++         `LittleEndian` のもとでは `2024/Jan`、それ以外では `Jan/2024` であり、間に区切りが入る。
++     entry .monthstampSubtractable   `monthstamp - day` の結果の型の証人：`Date`
++         演算子の展開は常に `.monthstampSubtraction` のインラインの経路を通り、それがコンパイル時に日付を検査する。
++         この `subtract` に到達するのは直接の呼び出しだけであり、そこでは月にない日は欠陥である。
++     entry .monthstampSubtraction   `2024-Jan-15` の背後にあるインラインの演算子：`Monthstamp.MonthstampSubtraction`
++     entry .monthstampAddable   `monthstamp + span`：`Timespan` の月と年の整数部分を加え、月の精度を保つ
++     entry .monthstampTimespanSubtractable   `monthstamp - span`：`Timespan` の月と年の整数部分を引く
++     entry .Error   タイムスタンプでないテキストに対して `t"…".as[Timestamp]` が発生させる
+
+@ 0 13 0 174a4c9b27dc900a1d610b84fa1277b4
++           `Iso8601` と `Rfc1123` がこれを拡張し、それぞれパーサーが何を期待したかを示す独自の `#Issue` 型を持つ。
++           `Moment.Error(_.Format(text, format, offset)(issue))` は、これに対する誤りを報告する。
++       entry #name   形式の名前：`ISO 8601`、`RFC 1123`
++       entry #Issue   形式の異議の型。`Communicable` でなければならない
++     entry .Endianness   日付のフィールドの順序：`BigEndian`、`LittleEndian`、`MiddleEndian`
++         `BigEndian` は年、月、日（ISO 8601）、`LittleEndian` は日、月、年（ヨーロッパ）、`MiddleEndian` は月、日、年（アメリカ合衆国）である。
++         組み立てられる日付の描画が必要とする四つの given の一つで、`dateEndianness` からインポートするか、`dateFormats` にまとめられたものを使う。
++         `Anniversary` と `Monthstamp` もこれを読み、`LittleEndian` 以外はすべて月が先とみなす。
++     entry .Numerics   表示される日付の月と日をパディングするかどうか：`FixedWidth` または `VariableWidth`
++     entry .Separation   表示される日付のフィールドの間のテキスト
+
+@ 0 6 0 0b8ec340aca80e251408157ab60a2830
++       月と年の整数単位の算術は、結果の月の精度を保つ。
++       `(2024 - Nov) + 3*Month` は `2025 - Feb`、`(2024 - Jun) + 1*Year` は `2025 - Jun` であり、`Timespan` を引くと同じように戻る。
++       期間の日、時、それより細かい成分は無視される。
++       マンスタンプは（スコープに `Months`、`Date.Separation`、`Date.Endianness`、`Years` があれば）エンディアンネスに従って `Mar.2024` または `2024.Mar` として表示される。
++       これらの given は `Timestamp` のものと並んで、基になる型の暗黙のスコープにある。
+
+% 0 1 0 0c5e847ecca1159001399859f442dacd
+
+% 0 1 0 0b4c4fdc0bd8ce641dee12c961389f80
+
+@ 0 6 0 0f67baed2b58340d0dd2af86ab18c3c0
++       `WeekdayOrdinal(weekday, ordinal = Unset)` は `Rrule#byDay` の一つの要素である。
++       裸の曜日（`WeekdayOrdinal(Tue)`、RFC 5545 の `TU`）は周期の中のすべての火曜日を選ぶ。序数を伴うと一つを選ぶ。`WeekdayOrdinal(Mon, 3)` は第三月曜日（`3MO`）であり、`WeekdayOrdinal(Fri, -1)` は末尾から数えて最後の金曜日（`-1FR`）である。
++       序数が意味を持つのは `Rrule.Frequency.Monthly` と `Rrule.Frequency.Yearly` のもとでだけである。`Weekly` と `Daily` のもとでは、曜日はフィルターとして働き、序数は無視される。
+
+% 0 1 0 0ce1cd16dc26eb6a0d0f10de5e540211
+
+@ 0 8 0 05324c190241f72c0b78c7cfba3cdc0c
++       `Rrule[point]` は、繰り返し規則とその `DTSTART` を一つの値にしたものである。
++       `start`、`Rrule.Frequency`（`Secondly` から `Yearly` まで）、`interval`、上限（`count` または `until`）、各周期の中で選択を行う `by*` フィールド（`byMonth`、`byWeekNo`、`byYearDay`、`byMonthDay`、`byDay`、`byHour`、`byMinute`、`bySecond`、`bySetPos`）、そして `Weekly` の周期が揃える `weekStart` からなる。
++       `frequency`×`interval` の各周期が展開され、`by*` フィールドがその候補を選び、`bySetPos` が位置によってその中から選ぶ。
++       固定間隔の `Recurrence` では表現できないパターン、すなわち最後の金曜日、11 月の第四木曜日、毎平日などは規則である。
+
+% 0 1 0 156e57acc9df288f10cda077c17e4094
+
+% 0 1 0 13c13d2a373edfe11b1510b4882680de
+
+% 0 1 0 1e9ba39909b9ea0b1779040b83c4fef3
+
+% 0 1 0 1bc390ed2e2d1a0b137816536f3157da
+
+% 0 1 0 1447a3a4945dd9d41a9d4d52d2727943
+
+% 0 1 0 0ed09de7f83994201166b89b0d3e7362
+
+% 0 1 0 181d977ae2085f00069b9c11f915779b
+
+% 0 1 0 11a1a744f8710327170dbacada1e5c90
+
+@ 0 6 0 05a7be437e89e58c1e84ca82ba572293
++   entry .Frequency   `Rrule` のケイデンス：`Secondly` から `Yearly` まで
++       RFC 5545 の `FREQ` であり、`Secondly`、`Minutely`、`Hourly`、`Daily`、`Weekly`、`Monthly`、`Yearly` のいずれかで、規則の `interval` がこれを何倍かするので、`interval = 2` の `Rrule.Frequency.Weekly` は隔週である。
++       `Date` の上の規則は `Daily` 以上を使う。一日未満の頻度は `Timestamp` の上の規則に適用され、そこでは `byHour` と `byMinute` が一日の中で展開される。
+
+@ 0 5 0 1cc012279fecc0df1e8154ed5ec4da3e
++ entry .TimeUnit   継続時間や頻度を数える七つの単位、粗いものから順に
++     列挙型であり、`Years`、`Months`、`Weeks`、`Days`、`Hours`、`Minutes`、`Seconds` からなる。
++     `Vernacular` はそれらをその言語で名付ける。`Vernacular.components(span)` は期間を `(count, unit)` の組として表したものであり、`Vernacular.unitOf(frequency)` は `Rrule` の `Rrule.Frequency` が繰り返す単位である。
+
+% 0 1 0 1cd3a5ecc6314fd312b60c54907e37f9
+
+@ 0 29 0 1ff675f9b8954d981776388c54ad93fc
++   entry .components   期間のゼロでない成分を `(count, TimeUnit)` の組として、粗いものから順に
++   entry .unitOf   `Rrule.Frequency` が繰り返す `TimeUnit`：`Monthly` は `Months`
++   entry .english   英語の言い回し：_every year on the 4th Thursday of November_
++   entry .french   フランス語の言い回し：_tous les mois le 3e lundi_
++   entry .german   ドイツ語の言い回し：_jeden Monat am 3. Montag_
++   entry .spanish   スペイン語の言い回し：_cada mes el tercer lunes_
++   entry #units   数とその単位の単数形または複数形の名前：_1 month_、_3 months_
++   entry #conjunction   リストの最後の二項目をつなぐ語：_and_
++   entry #position   序数による位置。負の値は末尾から：_3rd_、_last_、_2nd-to-last_
++   entry #justNow   空の期間の記述：_just now_
++   entry #future   正の期間を未来の時刻として包む：_in 18 minutes_
++   entry #past   負の期間を過去の時刻として包む：_8 minutes ago_
++   entry #everyDuration   `Recurrence` のケイデンス：_every 2 weeks_
++   entry #everyUnit   `Rrule` のケイデンス：_every month_、_every 3 days_
++   entry #times   繰り返しの回数：_, 5 times_
++   entry #from   反復の開始：_from 2024-01-01_
++   entry #onDays   `(ordinal, weekday name)` の組からなる `byDay` 節：_on the 3rd Monday_
++   entry #onMonthDays   `byMonthDay` 節：_on the 1st and last day_
++   entry #inMonths   `byMonth` 節：_in November_、日の節の後では _of November_
++   entry #takingPositions   `bySetPos` 節：_taking the last_
++   entry #relativeTimespan   現在から見た期間。符号に応じて前方または後方へ。共通の組み立て部分
++       正の期間なら _in 18 minutes_、負の期間なら _8 minutes ago_、空の期間なら `#justNow` である。`timespanFormats.englishRelativeTimespan` が呼ぶのはこれである。
++   entry #recurrence   ISO 8601 の反復の記述：ケイデンス、回数、開始
++       `recurrence(period, repetitions, start)`。開始はすでにテキストとして描画されている：_every 2 weeks, 5 times from 2024-01-01_。
++   entry #rrule   `Rrule` の記述：ケイデンス、日の節、月の節、位置、回数
++       規則の月と曜日を名付けるために、スコープに `Months` と `Weekdays` が必要である。`Rrule` の `Showable` がそれらを求めるのはこのためである。
+
+@ 0 5 0 1d6f37fe5789fa7e10c6c2b457939bb1
++ entry .Years   日付における年の書き方：二桁か四桁か
++     `TwoDigitYear` と `FullYear` の列挙型であり、`Date` と `Monthstamp` の `Showable` がスコープから取る選択である。
++     `yearFormats.fullYears` と `yearFormats.twoDigitsYears` がその given で、名前でインポートする。`2024 - Mar` は前者のもとでは `Mar.2024`、後者のもとでは `Mar.24` と表示される（`Months`、`Date.Separation`、`Date.Endianness` もスコープにある場合）。

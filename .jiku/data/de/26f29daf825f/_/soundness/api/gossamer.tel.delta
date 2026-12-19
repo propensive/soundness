@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 1 0 071e4a82030ddc44049226ad9fe76bc3
++   entry .Builder   der `Builder` für `Writing`
+
+% 1 1 0 1c2283477ddfb841066dea9d9aeb4bbd
+
+@ 0 4 0 02a2680277501d5915a2abc08142e4bf
++         Akkumuliert den Text jedes angehängten `Writing` und berechnet die Graphemgrenzen des
++         Ganzen neu, wenn das Ergebnis gelesen wird; daher zählt `#length` beim Bauen Zeichen,
++         nicht Grapheme.
++     entry #length   die Anzahl der bisher angehängten Zeichen
+
+@ 0 3 0 0464d643669cbd8d0074b9b2a2f10e33
++       Die Member seines Begleitobjekts – `apply`, sein `Builder`, die Givens `showable`,
++       `inspectable`, `concatenable` und `textual` sowie die Erweiterung `bytes` – sind in
++       `internal.opaques.Ascii` deklariert, von wo der Typ exportiert wird, und dort dokumentiert.
+
+@ 0 16 0 06b8dd34bf32bdd505496eee3b806840
++           Das Begleitobjekt des opaken Typs `Ascii`, mit ihm in das Paket `gossamer` exportiert.
++       entry .Builder   der `Builder` für `Ascii`, der Bytes akkumuliert
++         detail
++             Jedes angehängte `Char` wird auf sein niedriges Byte gekürzt; ein angehängtes `Ascii` steuert
++             seine Bytes bei. Die `Textual`-Instanz von `Ascii` verwendet ihn für jede Bauoperation.
++         entry #put   hängt ein Zeichen als Byte an
++         entry #length   die Anzahl der bisher angehängten Bytes
++       entry .apply   umhüllt ein `Data` als `Ascii`, ohne seine Bytes zu prüfen
++       entry .showable   zeigt ein `Ascii` als den Text, den seine Bytes kodieren
++       entry .inspectable   inspiziert ein `Ascii` als `ascii"…"`, mit den Zeichen maskiert wie in einem Textliteral
++       entry .concatenable   `left + right` auf `Ascii`-Werten
++       entry .bytes   die zugrunde liegenden Bytes, als `Data`
++       entry .textual   die `Textual`-Instanz für `Ascii`, mit `Byte`-Elementen
++           `apply(text)` kodiert Text in der Codepage des Systems, `segment` und `concat`
++           kopieren Bytes, und der Builder ist ein `Ascii.Builder`.
++     entry .Grapheme   ein Graphem-Cluster; siehe `gossamer.Grapheme`

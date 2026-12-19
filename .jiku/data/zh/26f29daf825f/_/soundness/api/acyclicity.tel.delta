@@ -1,0 +1,136 @@
+jiku 2 language
+
+@ 0 29 0 0cdafe98d90bd4891815728287b592fe
++     entry .Reason   操作失败的原因：`Cyclic` 或 `NodeMissing(node)`
++         一个带有 `number` 的枚举（`NodeMissing` 为 1，`Cyclic` 为 2），
++         每个分支都是错误消息所引用的 `Clarification`。
++     entry .communicable   将原因渲染为其消息
++     entry #reason   `Dag.Error.Reason`：`Cyclic` 或 `NodeMissing(node)`
++   entry .nodal   `Nodal` 实例：`Dag` 的节点以及每个节点的后继
++       通过伴生对象处于隐式作用域中。`nodes`
++       是按给出顺序排列的节点，`successors(n)` 是 `n`
++       指向的节点（对图中没有的节点为空），而 `has` 是映射查找，从不扫描。
++   entry .bidirectional   `Bidirectional` 实例，以 `Dysasymptotic.LinearScan` 为门控
++       `Dag` 只存储正向，因此其前驱来自每个值计算一次的转置，
++       计算时扫描每条边。因此该实例需要一个 `Dysasymptotic.LinearScan`，
++       通过 `import dysasymptotics.linearScan` 确认，
++       这正是泛型 `predecessors` 扩展方法在 `Dag` 上所需要的。
++       冻结的 `Topology` 无需门控即可回答同样的问题。
++   entry .topological   证明 `Dag` 不含环的标记
++       `Topological` 实例，处于隐式作用域中。正是它让 `Dag`
++       能通过泛型扩展方法使用 `linearized`、`reduction`、`traversal`
++       和 `layered`，以及使用 `dendrology` 图示。
++   entry .traversable   将 `Dag` 视为其节点的集合，按拓扑顺序排列
++       `Traversable` 实例，因此 `dag.each`、`dag.fold`、`dag.to[List]`
++       及其余集合词汇看到的节点中，每个节点都位于其依赖之后。
++   entry .inclusive   `dag.has(node)`：节点是否在图中
++   entry .countable   `dag.size` 和 `dag.nil`：节点数量，以及是否没有节点
++   entry #map   `dag.map(lambda)`：重命名节点，返回 `Digraph`
++       这是一个方法，而不是 `Mappable` 实例，
++       因为新节点要靠调用处为它们找到的 `Discernible` 实例来区分。
++       两个节点可能映射为同一个，这会合并它们的边并可能闭合一个环，
++       因此在 `acyclic` 检查之前结果不是 `Dag`。
+
+@ 0 52 0 10e7b0389e257dd806cf7794c19c3f69
++   entry .apply   从边、从节点及其后继、从节点集合和函数或从 `Map` 构造 `Digraph`
++       与 `Dag.apply` 相同的四种形式，但不检查环，
++       也不抛出错误：`Digraph(a -> b, …)` 从边构造（两端都成为节点，
++       按首次出现的顺序排列），`Digraph(a -> Set(b, c), …)`
++       从每个节点及其后继构造（没有条目的后继成为节点），`Digraph(nodes)(node => successors)`
++       从节点集合和函数构造，`Digraph(adjacency)` 从 `Map[node, Set[node]]` 构造，并对每个目标闭合。
++   entry .nodal   `Nodal` 实例：`Digraph` 的节点以及每个节点的后继
++       通过伴生对象处于隐式作用域中；`has` 是映射查找。
++   entry .bidirectional   `Bidirectional` 实例，以 `Dysasymptotic.LinearScan` 为门控
++       前驱来自每个值计算一次的转置，计算时扫描每条边，
++       因此该实例需要 `import dysasymptotics.linearScan` 才能解析。
++   entry .traversable   将 `Digraph` 视为其节点的集合，按给出顺序排列
++   entry .inclusive   `graph.has(node)`：节点是否在图中
++   entry .countable   `graph.size` 和 `graph.nil`
++   entry #map   `graph.map(lambda)`：重命名节点，合并任意两个被合并节点的边
++   entry #nodes   以集合表示的所有节点
++   entry #successors   节点所指向的节点；对不存在的节点为空集
++   entry #edges   以 `(from, to)` 对表示的每条边
++   entry #sources   没有后继的节点：不依赖任何节点的节点
++   entry #sinks   没有前驱的节点：没有任何节点依赖的节点
++       对边做一次遍历；无需确认，因为问题针对整个图。
++   entry #invert   每条边都反转后的同一个图
++   entry #digraph   本图自身
++       使针对 `Dag`/`Digraph` 接口编写的代码可以向两者之一索取其 `Digraph`。
++   entry #including   如果节点不存在，则添加该节点（不带边）后的图
++   entry #add   添加边 `from -> to` 后的图，不经检查
++       新的目标成为节点。`+` 以对的形式接受边。
++   entry #+   `graph + (from -> to)`：添加该边
++   entry #++   `graph ++ other`：两个图的节点和边的并集
++   entry #remove   移除边 `from -> to` 后的图，两个节点都保留
++   entry #-   `graph - node`：删除该节点以及以它为任一端的每条边
++       需要 `Dysasymptotic.LinearScan`。
++   entry #bypass   删除节点，并将它的每个前驱重新连接到它的每个后继
++       经过该节点的每条路径都得以保留。需要 `Dysasymptotic.LinearScan`。
++   entry #bypassAll   依次绕过多个节点
++       接受节点的 `Set`，而不是谓词；穿过一串被删除节点的连通性得以保留。
++       需要 `Dysasymptotic.LinearScan`。
++   entry #subgraph   由节点集合导出的子图：这些节点及它们之间的边
++       需要 `Dysasymptotic.LinearSize`。
++   entry #reachable   节点能到达的一切，包括它自身；对不存在的节点抛出 `Dag.Error`
++       在有环图上也是全函数：`Digraph(1 -> 2, 2 -> 1).reachable(1)` 为 `Set(1, 2)`。
++   entry #descendants   节点能到达的子图，包括它自身；对不存在的节点抛出 `Dag.Error`
++   entry #ancestors   能到达节点的子图，包括它自身；对不存在的节点抛出 `Dag.Error`
++       需要 `Dysasymptotic.LinearScan`。
++   entry #lineage   节点能到达的一切以及能到达它的一切所构成的子图
++       需要 `Dysasymptotic.LinearScan`；对不存在的节点抛出 `Dag.Error`。
++   entry #cycle   图中的一个环（如果有）：每个节点指向下一个，终点即起点
++       对无环图为 `Unset`；否则是一个 `List`，其首尾节点相同，
++       且每对相邻节点都是一条边。通过深度优先搜索找到，
++       该搜索也能发现经由先前分支已完成的节点所闭合的环。
++   entry #acyclic   经过一次检查后以 `Dag` 表示的图；如果有环，则抛出 `Dag.Error`
++       O(n + e)，仅一次：它返回的 `Dag` 不再检查。
+
+@ 0 48 0 17e4593843e884310e7c30eb8e74e332
++   entry .countable   `frozen.size` 和 `frozen.nil`
++   entry .grown   将 `Int` 数组复制到更大的数组中；实现的辅助方法
++       不供直接使用。
++       增长辅助方法位于伴生对象而不是类中，这样分离检查器只看到它们的参数。
++   entry .grownLongs   将 `Long` 数组复制到更大的数组中；实现的辅助方法
++   entry .grownRefs   将 `AnyRef` 数组复制到更大的数组中；实现的辅助方法
++   entry .grownFlags   将 `Boolean` 数组复制到更大的数组中；实现的辅助方法
++   entry #size   拓扑当前的节点数
++   entry #edgeCount   拓扑当前的边数
++   entry #has   节点是否在拓扑中，通过哈希探测
++   entry #add   添加一个节点，或添加边 `from -> to`；如果会闭合环，则抛出 `Dag.Error`
++       仅用于可编辑句柄。`add(node)` 在节点不存在时将其添加到顺序末尾，
++       并返回其内部 id；`add(from, to)` 添加该边（`from` 依赖于 `to`），
++       并添加不存在的任一节点。如果 `to` 的排位已在 `from` 之下，
++       则什么都不移动；否则，对位于两者之间的 `from` 的依赖者和 `to`
++       的依赖重新排序——如果该搜索在 `from` 的依赖者中遇到了 `to`，
++       则这条边会闭合环：通过作用域中的 `Tactic[Dag.Error]` 抛出
++       `Dag.Error`（`Reason.Cyclic`），图保持原样。重复的边会被忽略。
++   entry #remove   删除一个节点以及以它为任一端的每条边
++       仅用于可编辑句柄。未知节点会被忽略。
++   entry #bypass   删除一个节点，并将依赖它的每个节点重新连接到它的每个依赖
++       仅用于可编辑句柄。
++       不可能需要重新排序，因为每个依赖者的排位都已在每个依赖之上。
++   entry #reachable   节点能到达的一切，包括它自身；对不存在的节点为空集
++       对出边列表进行深度优先遍历；与 `Dag#reachable` 不同，
++       不存在的节点返回空集，而不是抛出错误。
++   entry #reaches   一个节点是否能到达另一个节点，一旦可达性矩阵存在即为 O(1)
++       `frozen.reaches(from, to)`：矩阵中的单个位，矩阵在首次使用时构建，并在冻结句柄上保留。
++       任一节点不存在时为 `false`。
++   entry #edges   以 `(from, to)` 对表示的每条边
++   entry #successors   节点所指向的节点；对不存在的节点为空集
++   entry #predecessors   指向节点的节点，从为其保存的入边列表中读取
++       无需确认：拓扑存储两个方向。
++   entry #sources   没有后继的节点，随图的变化而维护
++   entry #sinks   没有前驱的节点，随图的变化而维护
++   entry #linearized   所维护的拓扑排序，依赖在前：一次读取，O(n)
++   entry #nodes   以集合表示的所有节点
++   entry #closure   使每条隐含的边都显式化，以 `Dag` 表示，由可达性矩阵得出
++       用于冻结句柄。矩阵中每个节点的行成为其后继集合。
++   entry #reduction   具有相同可达性的最小图，以 `Dag` 表示，由可达性矩阵得出
++       用于冻结句柄。Aho、Garey 和 Ullman 的方法：
++       按排位降序访问节点的后继，同时对它们的行做累积并集，
++       以 O(degree·n/64) 判定每条边，
++       因此千节点图的归约只需不到一毫秒。
++   entry #invert   每条边都反转，作为另一个冻结拓扑
++       反转后的顺序对反转后的边是有效顺序，
++       因此副本无需重新排序；`frozen.invert.linearized` 即 `frozen.linearized.reverse`。
++   entry #snapshot   当前图的持久 `Dag`，无需交出句柄

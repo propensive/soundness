@@ -1,0 +1,346 @@
+jiku 2 language
+
+@ 0 9 0 1512d4b15abb10ba002e96f592719027
++     上层是**排版请求**。
++     `Typeface` 是以名称表示的字体族，名称同时也是它的类型（`Typeface["Inter"]` 是 `Typeface of "Inter"`）；`Face` 说明它应如何排版——一个 `Face.Weight`、一个 `Face.Slant`、一个 `Face.Stretch`、在其他 `Face.Variation` 轴上的位置，以及要启用或禁用的 `Face.Feature`——而不涉及字体从何而来。
++     `Typesettable` 供给说明一个 `Medium`（网页、印刷，或渲染器定义的任何媒介）如何获得该字体族，以及随后能排版哪些字样，表示为一个 `Font.Coverage`。
++     `Font` 把一个字样与该媒介中其字体族在作用域内的供给配对，并且是渲染器接受字体的唯一形式，因此文档无法使用它未携带的字体族，也无法向供给索要它排不了的字样。
+
+@ 0 3 0 0643abe975dc97871979944af814fc83
++     所有内容都导出到 `soundness` 总括包：`Face`、`Font`（及 `Font.Coverage`）、`Glyph`、`Medium`、`Opentype`、`Sfnt`、`Face.Slant`、`Face.Stretch`、`Truetype`、`Typeface`、`Typesettable`、`Face.Variation` 和 `Face.Weight`。
+
+@ 0 6 0 08b0efbcbf01c1b1068c39ee66ea90de
++         `OS/2` 表，按其版本定义的偏移量逐字段读取。
++         字重等级（1–1000，即 `Face.Weight` 使用的刻度）和字宽等级（1–9，由 `Face.Stretch.widthClass` 命名）是 `Font.Coverage.of` 为静态字体记录的内容；选择位说明字样是否为斜体；排版上伸部、下伸部和行距，Windows 上升值和下降值，x 字高和大写字高，是 PDF 字体描述符所需要的。
++         表的版本早于其出现的字段为 `Unset`。
+
+@ 0 20 0 00213ee0ee72adb1174cc7b2531ccb6a
++     entry #offset   表在文件中的偏移量
++     entry #version   表的版本，决定后续哪些字段存在
++     entry #weightClass   1–1000 刻度上的字重；`Face.Weight(weightClass)` 即为相应的 `Face.Weight`
++     entry #widthClass   字宽等级，1 到 9；由 `Face.Stretch.widthClass` 命名
++     entry #fsType   嵌入权限位
++     entry #familyClass   IBM 字体类别和子类别
++     entry #selection   `fsSelection` 位：斜体、下划线、反色、空心、删除线、粗体……
++     entry #typoAscender   排版上伸部
++     entry #typoDescender   排版下伸部
++     entry #typoLineGap   排版行距
++     entry #winAscent   Windows 上升值：裁剪区域的顶部
++     entry #winDescent   Windows 下降值：裁剪区域的底部
++     entry #xHeight   x 字高，自该表第 2 版起提供；此前为 `Unset`
++     entry #capHeight   大写字高，自该表第 2 版起提供；此前为 `Unset`
++     entry #embeddable   字体是否可以嵌入文档
++         可安装嵌入为 0，而在限制位中只有 `0x0002` 完全禁止嵌入，因此“预览与打印”字体和可编辑字体都算作可嵌入。
++     entry #italic   选择位是否把字样标记为斜体或伪斜体
++         `fsSelection` 的第 0 位标记斜体字样，第 9 位标记伪斜体字样；两者都是倾斜的。
++   entry #NameTable   命名表：本地化的、按平台区分的字符串，例如族名和 PostScript 名称
+
+% 0 1 0 069b739c53a35e9c1d7a674b8f33b589
+
+@ 0 25 0 1b5a6235ccaba1c00d77124c4f506a7c
++   entry .apply   `Typeface["Inter"]`：由作为字面量类型的名称得到一个族的字体族
++       一个内联方法，其类型参数是族名，类型为 `Label`：名称用 `constValue` 从类型中读取，因此必须是字面量。
++       结果是 `Typeface of family`，名称既是值也是类型。
++   entry .SansSerif   CSS 通用 `sans-serif` 族，即 `Typeface of "sans-serif"`
++   entry .Serif   CSS 通用 `serif` 族，即 `Typeface of "serif"`
++   entry .Monospace   CSS 通用 `monospace` 族，即 `Typeface of "monospace"`
++   entry .Cursive   CSS 通用 `cursive` 族，即 `Typeface of "cursive"`
++   entry .Fantasy   CSS 通用 `fantasy` 族，即 `Typeface of "fantasy"`
++   entry .SystemUi   CSS 通用 `system-ui` 族，即 `Typeface of "system-ui"`
++   entry .showable   把字体族显示为它的族名
++   entry .inspectable   把字体族检视为 `Typeface["Inter"]`
++   entry #name   族名，作为文本
++   entry #Topic   作为字面量类型的族名：`Typeface["Inter"]` 的为 `"Inter"`
++   entry #face   字体族的常规直立字样，其他字样由此选出
++       一个 `Face of Topic`，采用 `Face.Weight.Regular`、`Face.Slant.Upright` 和 `Face.Stretch.Normal`，没有变化，也没有特性，其类型记录 `Weights = 400`、`Slanting = "upright"` 和 `Enabled = Nothing`。
++       `#regular` 是同一个字样。
++   entry #regular   常规直立字样；与 `#face` 相同
++   entry #light   细体（300）直立字样
++   entry #medium   中等（500）直立字样
++   entry #semibold   半粗（600）直立字样
++   entry #bold   粗体（700）直立字样
++   entry #black   特粗（900）直立字样
++   entry #italic   常规斜体字样
+
+% 0 1 0 1e9b940ee706118511919d6cc80d7a19
+
+% 0 4 0 13b3372f7defb4910c6975cbdc53f661
+
+@ 0 14 0 175567414c66e22009bf03d8448c6368
++   entry .Runtime   表示请求中在运行时决定之部分的标记类型
++       一个只作为类型使用的密封 trait：`Weights = Face.Runtime` 表示字重是计算得到的，而不是按名称选择的，因此编译时检查把它留给运行时检查。
++   entry .Shape   `Face.Shape[family, weights, slanting, enabled]`：整个请求都在类型中的字样
++       细化类型 `Face { type Topic = family; type Weights = weights; type Slanting = slanting; type Enabled = enabled }`，每个流畅方法都返回它。
++   entry .apply   由运行时的值构建的字样：`Face(typeface, weight, slant, stretch, variations, features)`
++       字体族之后的每个参数都有默认值——常规、直立、正常、无、无——结果是 `Face.Shape[family, Runtime, Runtime, Runtime]`，因此由它创建的字体只在运行时检查。
++   entry .showable   把字样显示为它的字体族、字重和倾斜：`Inter 700 italic`
++       直立时省略倾斜：`Inter 400`。
++   entry .inspectable   把字样检视为 `Face("Inter", Face.Weight(700), Face.Slant.Italic)`
++   entry .Feature   以四字符标签表示的 OpenType 布局特性，标签也是它的类型
+
+@ 0 58 0 095450906176dbf90b86591e6e28c316
++           字样在其 `features` 列表中持有的内容。
++           大多数特性只有开和关；字符变体和其他一些特性用更大的值在替代字形中进行选择。
++       entry #feature   特性
++       entry #value   值：0 为关，1 为开，或某个替代字形的编号
++     entry .showable   把特性显示为它的标签
++     entry .inspectable   把特性检视为 `Face.Feature("onum")`
++     entry #tag   四字符标签
++     entry #enabled   开启该特性的设置，值为 1
++     entry #disabled   关闭该特性的设置，值为 0
++     entry #set   带有所选值的设置，用于在替代字形中进行选择的特性
++   entry #typeface   字样所属的字体族
++   entry #weight   字重，在 1–1000 刻度上
++   entry #slant   直立、斜体，或按某个角度的伪斜体
++   entry #stretch   字宽，以正常宽度的百分比表示
++   entry #variations   在可变字体其他轴上的位置
++   entry #features   布局特性设置，按添加的顺序排列
++   entry #Topic   作为字面量类型的族名
++   entry #Weights   作为字面量类型的所请求字重（`700`），或 `Face.Runtime`
++   entry #Slanting   所请求的倾斜，为 `"upright"` 或 `"italic"`，或 `Face.Runtime`
++   entry #Enabled   已启用特性的标签，作为联合类型；没有则为 `Nothing`，或包含 `Face.Runtime`
++   entry #weighing   采用任意字重的字样，在运行时决定
++       `Weights` 变为 `Face.Runtime`，因此字重只在创建字体时检查。
++       具名字重（`#bold`、`#light`……）则会记录其字面量。
++   entry #thin   字重为 100 的字样
++   entry #light   字重为 300 的字样
++   entry #regular   字重为 400 的字样
++   entry #medium   字重为 500 的字样
++   entry #semibold   字重为 600 的字样
++   entry #bold   字重为 700 的字样
++   entry #black   字重为 900 的字样
++   entry #slanted   采用任意倾斜的字样，在运行时决定
++       `Slanting` 变为 `Face.Runtime`。
++       `#italic`、`#upright` 和 `#oblique` 则会记录倾斜。
++   entry #italic   斜体字样；`Slanting` 变为 `"italic"`
++   entry #upright   直立字样；`Slanting` 变为 `"upright"`
++   entry #oblique   按某个角度（以度表示）倾斜的字样，为正时向右倾斜
++       伪斜体是倾斜的直立字样，而不是单独绘制的斜体，但为了覆盖范围检查，它被记录为 `"italic"`，因为能排版它的是提供斜体字样的供给。
++   entry #stretched   采用任意字宽的字样
++       字宽不记录在类型中，因此只在创建字体时检查。
++   entry #condensed   宽度为正常宽度 75% 的字样
++   entry #expanded   宽度为正常宽度 125% 的字样
++   entry #varying   在可变字体的其他轴上带有某个位置的字样
++       `varying(Face.Variation.Axis.OpticalSize, 24.0)` 添加一个 `Face.Variation`。
++       已注册的字重、字宽、斜体和倾斜轴分别通过字重、字宽和倾斜来设定，因此对静态字体和可变字体的请求方式相同；`varying` 用于光学尺寸和字体自有的轴。
++       字体缺少的轴，或超出其范围的值，会在创建字体时被拒绝。
++   entry #featuring   带有在运行时生成的特性设置的字样
++       添加一个 `Face.Feature.Setting`。
++       该设置可能启用任何东西，因此 `Enabled` 会加入 `Face.Runtime`，编译时检查会跳过它看不到的内容。
++   entry #enabling   启用了某个特性的字样，其标签记录在类型中
++       `enabling(Face.Feature.OldstyleNumerals)` 向 `Enabled` 添加 `"onum"`，因此文件缺少该特性的供给会在代码编译时拒绝这个字体。
++   entry #disabling   禁用了某个特性的字样
++       禁用字体所缺的特性不会改变任何东西，因此它不添加任何要求，类型也不变。
+
+@ 0 8 0 05a5480e13dd3936113092f7f3743938
++   entry .Weight   位于 CSS 和 OpenType 共用的 1–1000 刻度上的字重，带有常用名称
++     detail
++         一个不透明的 `Int`（`phoenicia.internal.Weight`，在此导出）。
++         `Face.Weight(value)` 会把刻度之外的值移到较近的一端，而不是拒绝它。
++         九个具名字重是 `.Thin`（100）、`.ExtraLight`（200）、`.Light`（300）、`.Regular`（400）、`.Medium`（500）、`.Semibold`（600）、`.Bold`（700）、`.ExtraBold`（800）和 `.Black`（900）。
++         `.Range` 是一个闭区间，就像可变字体的 `wght` 轴或 `@font-face` 声明所提供的那样，用 `lower to upper` 或 `weight.range` 生成。
+
+% 2 2 0 14a342133c08a1e200440271d892b70e
+
+% 0 3 0 0681e3ab8061f62513ecb51dbeb5c66c
+
+@ 0 4 0 0a3cadd0d0ceef020c9e2dca48c45012
++         其伴生对象的成员声明在 `internal.Weight` 中，类型也从那里导出，并在那里有文档说明。
++     refer phoenicia.Face
++     refer phoenicia.Font.Coverage
+
+@ 0 8 0 12074c409a33b06205e119c386979227
++   entry .Slant   字样是否倾斜：直立、真正的意大利体，或带角度的倾斜体
++     detail
++         `Upright` 和 `Italic` 是两种绘制出来的字样；`Oblique(angle)` 是按以度为单位的角度倾斜的直立体，为正时向右倾。
++         就覆盖范围而言，倾斜体算作意大利体。
++         倾斜显示为 `upright`、`italic` 或 `oblique 11.5°`。
++     entry .showable   把倾斜显示为 `upright`、`italic` 或 `oblique 11.5°`
++     entry .inspectable   把倾斜检视为 `Face.Slant.Upright`、`Face.Slant.Italic` 或 `Face.Slant.Oblique(11.5)`
++     entry #upright   该倾斜是否为 `Upright`
+
+@ 0 7 0 049822e5ebbe5bb4170e36dcfccbb1c9
++   entry .Stretch   字样的宽度，以其正常宽度的百分比表示，从 50% 到 200%
++     detail
++         一个不透明的 `Double`（`phoenicia.internal.Stretch`，在此导出），按 CSS `font-stretch` 的度量方式。
++         `Face.Stretch(percentage)` 会钳制到 50–200。
++         从 `.UltraCondensed`（50%）经 `.Normal`（100%）到 `.UltraExpanded`（200%）的九个具名宽度，就是 OS/2 表的 `usWidthClass` 编号为 1 到 9 的宽度，由 `.widthClass` 映射。
++         `.Range` 是一个闭区间，就像可变字体的 `wdth` 轴所提供的那样。
+
+@ 0 3 0 10e749ea46aea56f15a9d42543fc5640
++         其伴生对象的成员声明在 `internal.Stretch` 中，类型也从那里导出，并在那里有文档说明。
++     refer phoenicia.Face
+
+@ 0 7 0 0a6b5cd0122835100ccf43a0777d40eb
++   entry .Variation   可变字体某个轴上的一个位置
++     detail
++         `Face.Variation(axis, value)` 是 `Face#varying` 添加到字样上的东西。
++         已注册的字重、宽度、意大利体和倾斜轴通过字样的 `Face.Weight`、`Face.Stretch` 和 `Face.Slant` 设置，因此 `Face.Variation` 用于光学尺寸和字体自己的轴。
++         供给会对照字体的 `fvar` 范围检查每个变体值：字体没有的轴以 `Font.Error.Reason.UnknownAxis` 拒绝，超出范围的值以 `AxisOutOfRange` 拒绝。
+
+% 2 2 0 15e0a60892a795a11e2ce42be79bba08
+
+@ 0 25 0 0909532205cac28a1abc5317cf53316a
++         val display = Typeface["Inter"].face.varying(Face.Variation.Axis.OpticalSize, 24.0)
++         ```
++     refer phoenicia.Face
++     refer phoenicia.Font.Coverage
++     entry .Axis   以四字符标签表示的变体轴
++       detail
++           一个不透明的 `Text`。
++           五个已注册的轴有名称：`.Weight`（`wght`）、`.Width`（`wdth`）、`.Italic`（`ital`）、`.Slant`（`slnt`）和 `.OpticalSize`（`opsz`）；字体自己的轴用 `Face.Variation.Axis(tag)` 从其标签生成。
++       entry .apply   由标签得到的轴
++       entry .Weight   `wght` 轴
++       entry .Width   `wdth` 轴
++       entry .Italic   `ital` 轴
++       entry .Slant   `slnt` 轴
++       entry .OpticalSize   `opsz` 轴
++       entry .showable   把轴显示为其标签
++       entry .inspectable   把轴检视为 `Face.Variation.Axis("opsz")`
++       entry .tag   四字符标签
++     entry .Range   字体在某个轴上接受的值，取自其 `fvar` 表
++       entry #axis   该轴
++       entry #lower   接受的最小值
++       entry #upper   接受的最大值
++       entry #contains   某个值是否位于该范围内
++     entry #axis   该轴
++     entry #value   在该轴上的位置
+
+@ 0 88 0 1f5345dae34d784a09adcd27c872a4e7
++       entry #number   原因的编号，1 到 10，即该错误的子代码
++     entry .communicable   把每个原因渲染为其消息
++     entry #reason   原因
++   entry .Coverage   供给能排版哪些字样：字重、倾斜、宽度、轴和特性
++     detail
++         `Font.Coverage` 要么是 `Unknown`，即对来源所提供的字样一无所知，因此接受每一个字样；要么是 `Entries(entries)`，一个 `Font.Coverage.Entry` 列表，每一项是供给提供的一个字样，或可变字体提供的一系列字样。
++         只有覆盖范围接受的字样才能生成 `Font`；`#complaint` 给出不接受时的 `Font.Error.Reason`，接受时给出 `Unset`。
++
++         覆盖范围的匹配方式与浏览器匹配 `@font-face` 声明的方式相同：先找出跨越该字重的条目，再从中找出具有该倾斜的条目，然后是宽度，最后对照剩下的条目检查字样的变体值和特性。
++         第一个失败的步骤决定拒绝的原因：`UncoveredWeight`、`UncoveredSlant`、`UncoveredStretch`、`UnknownAxis`、`AxisOutOfRange` 或 `MissingFeature`。
++
++         `.of(sfnt)` 从字体文件的表中读取其覆盖范围：可变字体的 `fvar` 轴，否则是 `OS/2` 表记录的单一字重和宽度、`OS/2` 和 `post` 的意大利体位，以及 `GSUB` 和 `GPOS` 的特性；`.combine` 求多个文件覆盖范围的并集。
++         `Font.Coverage(weights = …, italic = …)` 为文件不在手边的来源（一个 URL 或已安装的字体）声明覆盖范围；只接受所声明的内容，因此声明为某一字重的链接字体会拒绝对另一字重的请求，而不是让浏览器合成它。
++
++         ```scala
++         import soundness.*
++         import strategies.throwUnsafely
++
++         val file: Sfnt = Sfnt(cp"/fonts/Inter-BoldItalic.ttf")
++         Font.Coverage.of(file).complaint(Typeface["Inter"].bold.italic)    // Unset
++         Font.Coverage.of(file).complaint(Typeface["Inter"].light)          // UncoveredWeight("Inter", 300)
++
++         val declared: Font.Coverage = Font.Coverage(weights = Face.Weight.Light to Face.Weight.Bold, italic = true)
++         ```
++     refer phoenicia.Typesettable
++     refer phoenicia.Face
++     entry .Entry   供给提供的一个字样，或可变字体提供的范围
++       detail
++           所跨越的字重和宽度、该条目是直立、意大利体还是两者皆有、其他轴及其范围，以及所实现的布局特性；对于没有文件而声明的字样，特性为 `Unset`，此时接受任何特性。
++
++           ```scala
++           import soundness.*
++
++           val boldItalic = Font.Coverage.Entry(Face.Weight.Bold.range, false, true, Face.Stretch.Normal.range, Nil, Nil)
++           ```
++       entry #weights   字重的跨度
++       entry #upright   是否提供直立字样
++       entry #italic   是否提供意大利体字样
++       entry #stretches   宽度的跨度
++       entry #axes   其他变体轴，各带其范围
++       entry #features   所实现的特性；未知时为 `Unset`
++       entry #sets   该条目的字重、倾斜和宽度是否接受某个字样
++       entry #complaint   该条目无法给出的第一个变体值或特性设置，或 `Unset`
++           `complaint(name, variations, settings)` 对照 `axes` 检查每个变体值的轴和值（`UnknownAxis`、`AxisOutOfRange`），对照 `features` 检查每个设置的特性（`MissingFeature`），并在原因中指明字体族。
++           未知的特性接受任何东西。
++     entry .apply   为文件不在手边的来源声明的覆盖范围
++         `Font.Coverage(weights, upright, italic, stretches, axes)`，各参数都有默认值（常规字重、仅直立、正常宽度、无轴），生成一个特性未知的 `Entry`。
++         用于 URL 或已安装的字体，它们的字样就是声明所说的那些，别无其他。
++     entry .of   字体文件的覆盖范围，从其表中读取
++         对于可变字体，取自其 `fvar`：`wght` 轴作为字重跨度，`wdth` 作为宽度跨度，`ital` 或 `slnt` 轴表示两种姿态都提供，每个轴都作为一个 `Face.Variation.Range`。
++         对于静态字体：`OS/2` 的字重类别和宽度类别作为单一字重和宽度。
++         `OS/2` 的意大利体位和非零的 `post` 斜体角度使该条目成为意大利体。
++         特性为 `Sfnt#features`。
++         表无法读取的文件具有 `Unknown` 覆盖范围，接受一切，而不是拒绝它很可能具备的字样。
++     entry .combine   多个覆盖范围的并集；任何一个 `Unknown` 都会使整体成为 `Unknown`
++     entry #complaint   某个字样为何无法依此覆盖范围排版；可以排版时为 `Unset`
++         两个重载。
++         `complaint(face)` 检查整个字样。
++         `complaint(name, weight, slant, stretch, variations, features)` 只检查给出的部分：以 `Unset` 传入的部分不做检查，当字样的字重或倾斜在运行时才确定时，编译时检查使用的就是这种形式。
++         `Unknown` 覆盖范围从不报错。
++   entry .apply   `Font(face)`：在预期类型所指的媒介中，把字样与作用域中的供给配对
++       一个内联方法，其媒介从预期类型推断：`Font in Web` 或 `Optional[Font in Web]`，因为 `Form` 是类型成员，预期类型会将其固定。
++       需要一个 `Typeface of family is Typesettable in (? >: medium)` 和一个 `Tactic[Font.Error]`。
++       当供给带有 `Locus` 时，字样所记录的请求会在编译时检查；无论如何，随后都会执行运行时检查。
++       没有预期类型时，使用 `.of`。
++   entry .of   `Font.of[Web](face)`：同样的配对，但指明媒介
++       返回一个 `.Of[medium]`，其 `apply` 接受字样，这样只需写出媒介，字体族从字样推断。
++       Cataclysm 的 `Web.font(face)` 就是 `Font.of[Web](face)`。
++   entry .Of   `.of` 返回的辅助对象，其 `apply` 接受字样
+
+@ 0 14 0 1123bb0c588c77190bbec06787bc2479
++         `Font.of[medium]` 是一个 `Of[medium]`；`Font.of[medium](face)` 是它的 `apply`。
++         两个参数子句是分开的，因此可以只指明媒介而不指明字体族。
++     entry #apply   在指明的媒介中，把字样与作用域中其字体族的供给配对
++   entry .paired   内联形式展开成的运行时配对：先检查覆盖范围，再生成字体
++       `Font.paired[family, medium](face)` 检查 `provision.coverage.complaint(face)`，如有原因就以该原因抛出 `Font.Error`，否则生成 `Font in medium`。
++       内联的 `.apply` 和 `.of` 在它前面加上编译时检查；不需要静态检查的代码，或其字样的请求不在类型中的代码，可以直接调用它。
++   entry .showable   把字体显示为其字样：`Inter 700 italic`
++   entry .inspectable   把字体检视为 `Font(Face("Inter", Face.Weight(700), Face.Slant.Italic))`
++   entry #face   该字样
++   entry #provision   使该字体族在该媒介中可用的供给
++   entry #typeface   该字样的字体族
+
+@ 0 1 0 1ce833d8cc1060490ccbe2b4af9b01be
++ entry .internal   不透明类型 `Glyph`、`Face.Weight` 和 `Face.Stretch`，以及 `Font(…)` 背后的宏
+
+@ 0 5 0 175b707fd5ded07a18a35fcac2b68dc5
++       不供直接使用。`Glyph`、`Weight` 和 `Stretch` 在此连同其伴生对象一起声明为不透明类型；`Glyph` 导出到 `phoenicia` 包，`Weight` 和 `Stretch` 导出到 `Face`，它们的页面就在那里。这个对象的存在，是为了让这些不透明类型和 `Font` 宏有一个稳定的归属。
++   entry .Glyph   某个字体的一个字形；参见 `phoenicia.Glyph`
+
+@ 0 3 0 074a70e7efbf53cf0a5a05548e3cd65d
++         不透明类型 `Glyph` 的伴生对象，与之一起导出到 `phoenicia` 包。
++     entry .apply   `Glyph(font, id)`：把字形 id 包装为该字体的一个字形
++   entry .Weight   位于 1–1000 刻度上的字重；参见 `phoenicia.Face.Weight`
+
+@ 0 21 0 165d589fb97d785d0cb6e5f1a72f3436
++         不透明类型 `Weight` 的伴生对象，与之一起导出到 `Face`。
++     entry .apply   由整数得到的字重，钳制到 1–1000
++     entry .Thin   字重 100
++     entry .ExtraLight   字重 200
++     entry .Light   字重 300
++     entry .Regular   字重 400
++     entry .Medium   字重 500
++     entry .Semibold   字重 600
++     entry .Bold   字重 700
++     entry .ExtraBold   字重 800
++     entry .Black   字重 900
++     entry .Range   字重的闭区间
++       entry #lower   区间中最细的字重
++       entry #upper   区间中最粗的字重
++       entry #contains   某个字重是否位于该区间内
++     entry .showable   把字重显示为其数字：`700`
++     entry .inspectable   把字重检视为 `Face.Weight(700)`
++     entry .value   作为整数的字重
++     entry .to   `lower to upper`：两个字重之间的闭区间
++     entry .range   仅包含此字重的区间
++   entry .Stretch   以百分比表示的宽度；参见 `phoenicia.Face.Stretch`
+
+@ 0 2 0 1f0f7a9162284d2a1fd7614543d5307a
++         不透明类型 `Stretch` 的伴生对象，与之一起导出到 `Face`。
++     entry .apply   由百分比得到的宽度，钳制到 50–200
+
+@ 0 17 0 1f9b53c998ac3c2a0130b605d64fa2d4
++     entry .widthClass   OS/2 宽度类别 1 到 9 所对应的宽度；5 或未知值对应 `Normal`
++     entry .Range   宽度的闭区间
++       entry #lower   区间中最窄的宽度
++       entry #upper   区间中最宽的宽度
++       entry #contains   某个宽度是否位于该区间内
++     entry .showable   把宽度显示为百分比：`100.0%`
++     entry .inspectable   把宽度检视为 `Face.Stretch(100.0)`
++     entry .percentage   以正常宽度百分比表示的宽度
++     entry .to   `lower to upper`：两个宽度之间的闭区间
++     entry .range   仅包含此宽度的区间
++   entry .id   字形在其字体中的 id；0 是缺失字形
++   entry .font   `Font(face)` 和 `Font.of[medium](face)` 背后的宏
++       从供给的类型中读取其 `Locus`；如果它是一个字符串字面量，指向编译器类路径上的某个资源，就读取该字体（每个路径一次），推导其 `Font.Coverage`，并对照它检查字样的 `Weights`、`Slanting` 和 `Enabled` 类型成员，拒绝时以 _phoenicia: the font at `path` cannot set this face: …_ 中止。
++       然后展开为 `Font.paired`。

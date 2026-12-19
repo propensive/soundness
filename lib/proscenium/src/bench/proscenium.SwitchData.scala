@@ -47,7 +47,7 @@ object SwitchData:
         "Timon", "Lear", "Troilus", "Titus", "Tempest", "Twelfth",
         "Measure", "Merchant", "Shrew", "Verona", "Windsor", "Winter",
         "Dream", "Ado", "Errors", "Labour", "Antony", "Caesar",
-        "Romeo", "Richard", "Henry", "John", "Kinsmen", "Cardenio",
+        "Romeo", "Richard", "Henry", "Juliet", "Kinsmen", "Cardenio",
         "Edward", "Thomas" )
 
   private def shuffled(count: Int): Array[Int]^{} =
@@ -147,7 +147,7 @@ object SwitchData:
     case "Romeo" => 25
     case "Richard" => 26
     case "Henry" => 27
-    case "John" => 28
+    case "Juliet" => 28
     case "Kinsmen" => 29
     case "Cardenio" => 30
     case "Edward" => 31
@@ -182,7 +182,7 @@ object SwitchData:
     case "Romeo" => 25
     case "Richard" => 26
     case "Henry" => 27
-    case "John" => 28
+    case "Juliet" => 28
     case "Kinsmen" => 29
     case "Cardenio" => 30
     case "Edward" => 31

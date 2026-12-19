@@ -41,6 +41,7 @@ import fulminate.*
 import gigantism.*
 import gossamer.*
 import hypotenuse.*
+import murmuration.to
 import prepositional.*
 import rudiments.*
 import vacuous.*
@@ -190,19 +191,6 @@ object Js:
 
       def cast(term: Term, tpe: Type): Term = Term.TypeApply(term.select(t"asInstanceOf"), tpe)
 
-      // A term without the wrappers inlining leaves around it, and, where it is a name which
-      // inlining bound an argument or a receiver to, as what that name stands for. Each step of a
-      // navigation is an inline call whose receiver is bound in that way.
-      def strip(term: Term): Term = term.referent match
-        case Term.Inlined(_, body)                                  => strip(body)
-        case Term.Typed(body, _)                                    => strip(body)
-        case Term.Block(statements, body) if statements.all(bound)  => strip(body)
-
-        case Term.TypeApply(Term.Select(body, name), _*) if name.contains(t"asInstanceOf") =>
-          strip(body)
-
-        case other                                                  => other
-
       // Whether a statement binds a receiver or an argument of an inline call to a name. Inlining
       // puts these before what a call expands to, and a name among them is read as what it
       // stands for, so they are passed over.
@@ -212,6 +200,44 @@ object Js:
 
         case _ =>
           false
+
+      // Each name which inlining bound within the navigation, with what it was bound to. The
+      // compiler keeps the definition of such a name with the name, which is where `referent`
+      // finds it; but a navigation which was written in a block that was itself inlined, as
+      // the block of a `promise` is, is a copy, whose names are new ones with no definition
+      // kept. Those are found here, in the navigation itself.
+      val proxies: List[(Symbol, Term)] =
+        navigated.fold[List[(Symbol, Term)]](Nil): (found, next) =>
+          next match
+            case definition: Definition.Val if bound(definition) =>
+              definition.body.lay(found)((definition.symbol: Symbol, _) :: found)
+
+            case _ =>
+              found
+
+      def resolved(term: Term): Term = term.referent match
+        case name @ Term.Ident(_) =>
+          def among(todo: List[(Symbol, Term)], symbol: Symbol): Optional[Term] = todo match
+            case (key, value) :: rest => if key == symbol then value else among(rest, symbol)
+            case _                    => Unset
+
+          name.symbol.let(among(proxies, _)).lay(name)(resolved(_))
+
+        case other =>
+          other
+
+      // A term without the wrappers inlining leaves around it, and, where it is a name which
+      // inlining bound an argument or a receiver to, as what that name stands for. Each step of a
+      // navigation is an inline call whose receiver is bound in that way.
+      def strip(term: Term): Term = resolved(term) match
+        case Term.Inlined(_, body)                                  => strip(body)
+        case Term.Typed(body, _)                                    => strip(body)
+        case Term.Block(statements, body) if statements.all(bound)  => strip(body)
+
+        case Term.TypeApply(Term.Select(body, name), _*) if name.contains(t"asInstanceOf") =>
+          strip(body)
+
+        case other                                                  => other
 
       // `.tt` desugars to `tt("…")`; recover the string from the operand, or from a bare literal.
       def text(term: Term): Text = strip(term) match
@@ -227,8 +253,10 @@ object Js:
       // Whether a member of a foreign type is a method, which is called, and not a property,
       // which is read.
       def method(owner: Text, member: Text): Boolean =
-        val (members, _) = Xenophile.prototypes(navigated, origin, owner)
-        members(member).lay(false)(!_.parameters.absent)
+        // An array is defined nowhere, and what is read of it, its length, is a property.
+        if Xenophile.arrayConstructors.has(owner) then false else
+          val (members, _) = Xenophile.prototypes(navigated, origin, owner)
+          members(member).lay(false)(!_.parameters.absent)
 
       def literal(name: Text): Term = Term[String, String](name.s)(using Quotable.string)
 
@@ -521,7 +549,13 @@ object Js:
           Term.Block(statements, foreign(body))
 
         case other =>
-          val held: Term of Foreign = other.narrow[Foreign]
+          // A cast was peeled from the term, which may have been all that made it a foreign
+          // value to the compiler: what `Optional#or` expands to is a match, of no type but
+          // that which it is cast to.
+          val held: Term of Foreign =
+            if other.tpe <:< Type[Foreign] then other.narrow[Foreign]
+            else '{Universal.cast[Foreign](${other.narrow[Any]})}
+
           cast('{Js.held($held)}.term, dynamic.tpe)
 
       def reached(root: Term of Foreign, place: List[Int]): Term =
@@ -599,11 +633,14 @@ object Js:
 
           case Term.Apply(Term.Select(companion, t"apply"), target, second) =>
             if companion.show.ends(t"Index") then
-              val index: Term of Int = expression(second, at(1)).narrow[Int]
+              // An index which is not a constant is read from where the navigation was bound,
+              // as any other value held in it is, and is then typed only as a value. It is the
+              // number it was written as, and the property it names is that number's text.
+              val index: Term of Any = expression(second, at(1)).narrow[Any]
 
               property
                 ( cast(expression(target, at(0)), dynamic.tpe),
-                  '{Integer.toString($index).nn}.term )
+                  '{Js.position($index)}.term )
             else if companion.show.ends(t"Construct") then
               construction(text(target), operands(listed(second), 1))
             else if companion.show.ends(t"Record") then
@@ -657,6 +694,11 @@ object Js:
     case null    => true
     case _: Unit => true
     case _       => false
+
+  // The name of the property an element of an array is, for the number it is indexed by.
+  def position(index: Any): String = index match
+    case index: Int => Integer.toString(index).nn
+    case other      => panic(m"an array was indexed by a value which is not a number")
 
   // The live JavaScript value at a place within the navigation a `Foreign` holds: each step
   // of the place is the target of the node it is at, for zero, or the argument of that
@@ -757,6 +799,20 @@ object Js:
       case null    => Unset
       case _: Unit => Unset
       case value   => decodable.decoded(Js(value))
+
+  // A JavaScript array is read as a list of what its elements are read as, in order. Anything
+  // which has a `length` and is indexed is read so, as a `sequence` and a `FrozenArray` are.
+  given listDecodable: [element]
+  =>  ( decodable: element is Decodable in Js )
+  =>  ( List[element] is Decodable in Js ) =
+    dec[List[element], Any]: value =>
+      JsArray.elements(value).map: element => decodable.decoded(Js(element))
+
+  given sequenceDecodable: [element]
+  =>  ( decodable: element is Decodable in Js )
+  =>  ( Sequence[element] is Decodable in Js ) =
+    dec[Sequence[element], Any]: value =>
+      JsArray.elements(value).map { element => decodable.decoded(Js(element)) }.to[Sequence]
 
   given intEncodable: ((Int is Encodable in Js) { type Carrier = Int }) = enc(identity)
   given intDecodable: ((Int is Decodable in Js) { type Carrier = Int }) = dec(identity)

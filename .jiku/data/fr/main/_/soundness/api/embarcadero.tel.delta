@@ -44,7 +44,7 @@ jiku 2 language
 +           row  `NoManifest`  8  _the image index lists no manifests_
 +           row  `WriteUnsupported`  9  _OCI image archives cannot be opened for writing_
 
-@ 0 1 0 0bef3f5a8c93dd4105fda3e85f3116ef
+@ 1 1 0 17f076bb4f6569b5122e3fe41df35960
 +           row  `MalformedDigest(text)`  10  _`text` is not a digest, which is an algorithm and an encoded value, as sha256:<hex>_
 
 @ 0 6 0 11460b6410e6882f068d3df3aa082c1b

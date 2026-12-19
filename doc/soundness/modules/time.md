@@ -624,8 +624,8 @@ timestamps, with the step given in whatever units that kind of point moves by.
 
 A time zone names a place's rules for civil time. The `tz` interpolator checks, at
 compiletime, that the name exists in the
-[time-zone database](https://en.wikipedia.org/wiki/Tz_database). A misspelled zone therefore
-never reaches a running program:
+[time-zone database](https://en.wikipedia.org/wiki/Tz_database), a release of which is part of
+the library. A misspelled zone therefore never reaches a running program:
 
 ```scala
 val london = tz"Europe/London"
@@ -637,6 +637,9 @@ errors show
 ##
 tz"NotARealZone"
 ```
+
+The literal expands to code which constructs the zone's rules. Nothing is read, and nothing is
+parsed, when the program runs, and a program carries only the zones which it names.
 
 A `Moment` is a timestamp anchored to a zone: a reading of a wall clock, somewhere in
 particular. `instant` resolves it to physical time, and `in` places any instant into a zone:
@@ -724,20 +727,108 @@ Out.println((later.instant.long - earlier.instant.long).show)
 
 ### The zone database
 
-The rules behind all of this come from the [tz database](https://www.iana.org/time-zones). Its
-source files are parsed directly, and are not reached through a platform's API. The parser
-understands the format's own vocabulary: `Rule` lines, with day specifications such as
-`Sun>=8`, `Zone` lines, with their offsets and formats, and `Link` aliases. A database which
-is newer than the platform's own can therefore be loaded, which matters when a government
-changes its rules at short notice:
+The rules behind all of this come from the [tz database](https://www.iana.org/time-zones), and
+not from the platform. Its source files are read directly, in the format's own vocabulary:
+`Rule` lines, with day specifications such as `Sun>=8`, `Zone` lines, with their offsets and
+formats, and `Link` aliases. A zone therefore has the same rules on the JVM, in a browser and
+in a WebAssembly component, whatever release the platform itself has.
 
-```scala
-val lines = Chain(t"Zone\tAmerica/Nowhere\t-5:00\t-\tEST")
-val zones = Tzdb.parse(t"northamerica", lines)
+#### A zone as a value
+
+A zone's specification is an ordinary value, a `Tzdb.Zone`, and every time zone has one as its
+`zone`. It answers what holds at an instant, counted in seconds since the start of 1970:
+
+```scala fuel
+run
+##
+Out.println(london.zone.at(1721044800L).abbreviation)
+Out.println(london.zone.at(1705320000L).abbreviation)
 ```
 
-A file which does not exist, or a line which the format does not permit, raises a
-`Tzdb.Error` which names the fault. It never silently produces a zone with the wrong rules.
+A zone can be written in code, with no database at all. It is a list of eras, the earliest
+first, each with its offset from UT in seconds, the format of its abbreviation, and the rules
+by which its clocks change. Illyria keeps time an hour ahead of UT. Since 1601, its clocks have
+gone forward at 02:00 on the last Sunday of March, and back at 03:00 on the first Sunday on or
+after 25 October:
+
+```scala
+val illyria =
+  import Tzdb.*
+
+  val forward = Rule(1601, Forever, Mar, Day.Last(Sun), 7200, save = 3600, daylight = true)
+  val back = Rule(1601, Forever, Oct, Day.After(Sun, 25), 10800)
+  val eras = List(Era(4520, t"LMT", until = Until(1601)), Era(3600, t"IT/IST", List(forward, back)))
+
+  Zone(t"Illyria/Orsino", eras)
+```
+
+`Timezone` makes a time zone of it, which serves wherever one from the database would:
+
+```scala fuel
+run
+##
+Out.println(summer.in(Timezone(illyria)).time.show)
+```
+
+Inspecting a zone, or a time zone, writes its definition as the database itself would:
+
+```scala fuel
+run
+##
+Out.println(illyria.inspect)
+```
+
+The rule sets of a zone are named `A`, `B` and so on in what is written, since a zone does not
+keep the names which the database's authors gave them.
+
+#### Zones by name
+
+A name which is known only at runtime is looked up in a `Tzdb.Database`. The one in scope by
+default is the release which the library was built with, so nothing need be imported:
+
+```scala fuel
+run
+##
+Out.println(Timezone(t"Asia/Kolkata").zone.at(0L).abbreviation)
+```
+
+A name which the database does not have raises a `Timezone.Error`.
+
+A newer release can be read from its own files, which matters when a government changes its
+rules at short notice. `Tzdb.Database.parse` takes the text of each file, and a database which
+is given in scope is the one in which names are then found:
+
+```scala
+val source = t"Zone Illyria/Viola 2:00 - VT\nLink Illyria/Viola Illyria/Cesario\n"
+val database = Tzdb.Database.parse(List(source))
+```
+
+```scala fuel
+run
+##
+locally:
+  given Tzdb.Database = database
+
+  Out.println(Timezone(t"Illyria/Cesario").zone.at(0L).abbreviation)
+```
+
+A line which the format does not permit raises a `Tzdb.Error` which names the fault and its
+line. It never silently produces a zone with the wrong rules.
+
+#### Platforms without resources
+
+A program compiled to JavaScript has no resources to read, so its default database has no
+zones. A `tz` literal is unaffected, since it constructs its own zone. A program which must
+find zones by name there makes the whole release a part of itself, at a cost of about 155 kB:
+
+```scala fuel
+run
+##
+locally:
+  given Tzdb.Database = Tzdb.Database.embedded
+
+  Out.println(Timezone(t"Europe/Berlin").zone.at(0L).abbreviation)
+```
 
 ### Calendars
 

@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1868812e84eb598416b5121d3182beb3
++ Gwarancja obejmuje to, co zapisuje typ, więc leniwy typ musi zapisywać to, co czeka na wykonanie.
++ `Chain` jest leniwą listą, a łańcuch zbudowany wewnątrz bloku przez `map` lub `filter`, z funkcją
++ używającą zdolności bloku, ma typ, który to mówi: jest to `Chain[element]^{…}` i nie może opuścić
++ bloku. Taki łańcuch należy obliczyć wewnątrz bloku, przez `to[List]` lub `strict`, a to, co z tego
++ powstaje, niczego nie zachowuje.

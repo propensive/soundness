@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 5 1 0 1d158bc72efe5b761aebf8562c53620a
++       case class Size(width: Short, height: Short) derives Discernible
+
+@ 5 1 0 088d553f96433ffd0f8e8df0cbed2a07
++       case class Size(width: Short, height: Short) derives Discernible
+
+@ 5 1 0 1d78ff3c160686651a7cb291bcbe9fa4
++       case class Size(width: Short, height: Short) derives Discernible

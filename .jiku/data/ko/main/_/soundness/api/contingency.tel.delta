@@ -51,12 +51,12 @@ jiku 2 language
 +       케이퍼빌리티와 순수 값만 보유할 수 있으며, 오류 변환기가 그 밖의 것을 포착할 이유가
 +       없습니다. `strategies.mitigation`과 `mitigate`가 이 위에 만들어집니다.
 
-@ 0 1 0 0b4402e0f87e1fe10a870c7211729678
+@ 2 1 0 1f804189a0387bc40a67803bcfbed939
 +   entry .Track   `track`과 `validate`가 주입하는 전술: 각 오류를 포커스 기록에 등록하고 계속함
 
-% 1 1 0 081a24bfb30ccd5c0a54ba0414a4592c
+% 3 1 0 030a93c4cf6cf48a0a5021432dd54260
 
-@ 0 12 0 074eb6a3725d206d0bd4304bd45b22ef
+@ 4 12 0 0a58539ef7b76c0618cc07af2edc99f8
 +         `boundary` 레이블, 초기 누적값, 등록할 `Foci` 위의 `Tactic[error]`이며, 오류를 만들
 +         때 쓰는 `Diagnostics`를 가집니다. `record`는 오류를 등록하고 반환하며, `abort`는
 +         등록한 뒤 블록을 빠져나가고, `certify`는 포커스 기록이 오염되었으면 빠져나가며,
@@ -69,12 +69,12 @@ jiku 2 language
 +     entry #tolerate   블록의 값, 또는 블록이 등록한 오류를 포커스 기록에서 버린 뒤의 `Unset`
 +     entry #abort   오류를 등록하고 추적 중인 블록을 빠져나감
 
-@ 0 1 0 0835e89119d1d4be0b5ccc82e2aceb7a
+@ 17 1 0 1ab0615fb383b6d31774b50d5d45eaef
 +   entry .Venture   `venture`가 끼워 넣는 전술: 주변 스코프에 기록하고, 벤처만 중단함
 
-% 1 1 0 03674ded33a3e4fe17fa386e9dce2f27
+% 18 1 0 131e34a5c360d1e71084270df069226b
 
-@ 0 16 0 1c19699a6e2a897c1f96cb299239067a
+@ 19 16 0 18ba4391c33ac59d1ed7c218f6a947ba
 +         주변 전술과 벤처의 `boundary` 레이블 위의 `Tactic[error]`이자 `Guard`입니다.
 +         `record`는 오류를 세고 주변 전술에 전달하며, `abort`는 같은 일을 한 뒤
 +         `Venture.failed`로 벤처를 빠져나가고, `certify`는 무언가 기록했으면 벤처를
@@ -92,12 +92,12 @@ jiku 2 language
 +     entry #tolerate   주변 전술의 `tolerate`, 그 뒤에 이 벤처의 개수를 복원함
 +     entry #escape   벤처를 포기함, 더는 아무것도 기록하지 않음
 
-@ 0 1 0 1bac5d253df9f6041ec146e2c1ae1412
+@ 36 1 0 117b1ebf9555bfce0aa29297d9787efa
 +   entry .Throw   예외를 던지는 전술: `throwUnsafely`, `throwSafely`, `unsafely`, `throwErrors` 뒤에 있음
 
-% 1 1 0 1c4968ca8476383901c54cbd7af4b720
+% 37 1 0 0b551b8a6eade1c30983e3e52161404c
 
-@ 0 7 0 0d255ac6c34a2d7c1deefde6a5014a1a
+@ 38 7 0 0dc670cfdcae7a531ee0cb42d644e95e
 +         `record`와 `abort`가 모두 오류를 검사되지 않는 예외로 던지는 `Tactic[error]`로,
 +         `Diagnostics.capture`로 만들어지므로 스택 트레이스를 담습니다. 던지는 전술은
 +         아무것도 캡처하지 않으며(`CanThrow`는 지워짐), 그래서 자연스러운 주변 전략이 됩니다.
@@ -107,9 +107,9 @@ jiku 2 language
 +         `given tactic: Tactic[Json.Error] = Tactic.Throw()`은 전략을 임포트하지 않고 메서드
 +         하나에 던지는 전술을 공급하는 방법입니다.
 
-% 0 1 0 0f6608a47b4a997f1aba97026390ea6f
+% 45 1 0 0c41a9d4233f27540e4643e28cf3e250
 
-@ 0 8 0 19724030fd7e89671a8bd232dcf34360
+@ 46 8 0 02b39fc99b9d71e90e6a6d1c93e9d440
 +     entry .ambient   `strategies.throwUnsafely` 뒤의 순수 `Tactic.Throw[Hazard]^{}`
 +         `unsafeExceptions.canThrowAny`처럼 순수한 값입니다. 스코프 없는 던지기는 반환 지점을
 +         보존하지 않으며, 추적되는 주변 전술은 파생이 합성한 썽크도, 그것을 통해 오류를
@@ -119,146 +119,146 @@ jiku 2 language
 +     entry #abort   오류를 던짐
 +     entry #certify   아무 일도 하지 않음: 던져진 오류는 이미 탈출했음
 
-@ 0 1 0 07c50479bdf8189d10f9b1b52e90d241
+@ 55 1 0 079086aa51cf73520a1e9887b054dfe7
 +   entry .Optional   `safely`와 `dare`가 설치하는 전술: `Unset`으로 빠져나감
 
-% 1 1 0 0e842595aa7e9d030ccc237fc155308c
+% 56 1 0 1e6a8ed2f12f84fc1a801ed710966a55
 
-@ 0 3 0 08b4cbd295a4153801eaccb26ee1200b
+@ 57 3 0 0f9b3a0869f418f8185a246ccba23f12
 +         `boundary.Label[Optional[success]]` 위의 `Tactic[error]`입니다. `record`와 `abort`는
 +         모두 `Unset`으로 블록을 빠져나가며, 오류는 결코 구체화되지 않으므로
 +         `Diagnostics.omit`으로 만들어집니다.
 
-% 0 1 0 0e12e689ad35ce2f18f3789374f9f6a0
+% 60 1 0 1111077c64bec7bf12d1ca5cdcc60ee0
 
-% 0 1 0 1288b2d26b462cb20d6e2542cdef4dc4
+% 61 1 0 061912b01e1d92c1161420b29392ad94
 
-% 0 1 0 1a11a6986c72f1291a302af024d914d8
+% 62 1 0 10cf960b4502cf7b120c395aba5c3589
 
-@ 0 4 0 1ac452bdb8beb16714106342d2feade1
+@ 63 4 0 0bd0b1672661fbf01445f7a924c11492
 +     entry #diagnostics   `Diagnostics.omit`: 오류가 버려지므로 트레이스를 캡처하지 않음
 +     entry #record   `Unset`으로 블록을 빠져나감
 +     entry #abort   `Unset`으로 블록을 빠져나감
 +     entry #certify   아무 일도 하지 않음
 
-@ 0 1 0 0519dc7afbaee8ef0827acdc323f473c
+@ 68 1 0 18df43ef056788731935c41964bfa062
 +   entry .Attempt   `attempt`가 설치하는 전술: `Attempt.Failure(error)`로 빠져나감
 
-% 1 1 0 06d8f062da94e295004f12c537eddb64
+% 69 1 0 12373e687874d62d1e4fa34de0d47c52
 
-@ 0 3 0 18bf39036da9168d07ba76585273bda1
+@ 70 3 0 0bd8ad3a3d1b4c761717b85cb358da22
 +         `boundary.Label[Attempt[success, error]]` 위의 `Tactic[error]`이며, `attempt`
 +         지점에서 스코프에 있는 `Diagnostics`를 가집니다. `record`와 `abort`는 오류를
 +         `Failure`로 감싸 빠져나갑니다.
 
-% 0 1 0 1ea6b1be593bad47191452526e5424db
+% 73 1 0 02cf61017121823501ec32f990e2b89a
 
-% 0 1 0 199bc2f5accf85ea16d9d6bc654dbbbf
+% 74 1 0 11d61adebe2dbe44086b6d72f4cafdc7
 
-% 0 1 0 0ed7269b6171be951f366bc0019ebf9b
+% 75 1 0 0b151bc3d863f5fc0dd6713901ec0a6f
 
-@ 0 4 0 1cbcb9636c8dadbc10ac4f3c4193ae40
+@ 76 4 0 0e70b3c378962c7d08c7ee409e738976
 +     entry #diagnostics   `attempt` 지점에서 given인 `Diagnostics`
 +     entry #record   `Attempt.Failure(error)`로 빠져나감
 +     entry #abort   `Attempt.Failure(error)`로 빠져나감
 +     entry #certify   아무 일도 하지 않음
 
-@ 0 1 0 0cb8d3181953d4200843708d7db9c6e5
+@ 81 1 0 19f962090799e6de0492433fa58badf1
 +   entry .Either   `capture`가 설치하는 전술: `Left(error)`로 빠져나감
 
-% 1 1 0 07933b39c04edfad011f75880b1847f1
+% 82 1 0 00f2a39e465c639e1aa832d0f0d09fae
 
-@ 0 4 0 1b63e4553303b546180e85a37dbcb5da
+@ 83 4 0 1efdd7002cbb66aa0cf23b40c17ee1aa
 +         `boundary.Label[Either[error, success]]` 위의 `Tactic[error]`이며, 스코프에 있는
 +         `Diagnostics`를 가집니다. `record`와 `abort`는 `Left(error)`로 빠져나갑니다.
 +         `capture`는 `Either`를 풀어 오류를 반환하거나, `Right`이면 `Expectation.Error`로
 +         중단합니다.
 
-% 0 1 0 158d97499d1b73a41a23e9ed7856e25c
+% 87 1 0 017497099d8390c104726f3fb0d0c7c3
 
-@ 0 4 0 1f4538813ee508140050eab9be02dba6
+@ 88 4 0 1af846bafdec637f06b30752cac0bbe1
 +     entry #diagnostics   `capture` 지점에서 given인 `Diagnostics`
 +     entry #record   `Left(error)`로 빠져나감
 +     entry #abort   `Left(error)`로 빠져나감
 +     entry #certify   아무 일도 하지 않음
 
-@ 0 1 0 08ee6932cf7d22bf0126dfd561a9eefc
+@ 93 1 0 0d7e21d9b501b9e50068f0e8d2a05d29
 +   entry .Amalgamate   `amalgamate`가 설치하는 전술: 오류 그 자체로 빠져나감
 
-% 1 1 0 1067e3583ea49d261bdfde048c0b44b0
+% 94 1 0 178650fd3f4feafe034d97e1060b9fe2
 
-@ 0 3 0 04059f07c3aace121b8b5b2931ad916c
+@ 95 3 0 0aa7c76f8d5c573f055cd31c345f4f39
 +         `boundary.Label[success | error]` 위의 `Tactic[error]`이며, 스코프에 있는
 +         `Diagnostics`를 가집니다. `record`와 `abort`는 오류를 그대로 가지고 빠져나가며,
 +         호출자는 타입 매칭으로 이를 값과 구별합니다.
 
-% 0 1 0 03209ad0a0ceec2d0159e5ede0f2a2ee
+% 98 1 0 0c73ff0275d842e90d88603e243209c3
 
-% 0 1 0 0501106a84b5b87700ee931a1d7340c3
+% 99 1 0 1395804bda13af471b8fa3bb53c0da8a
 
-% 0 1 0 01ca89ff63ba02df1a16f4e38d21dcf2
+% 100 1 0 0ac70988adcbd6ee1316cee2a0c5bfe9
 
-@ 0 4 0 05d013e5526b0e7e0e3f97a29cb8e4d5
+@ 101 4 0 18b3ef4367a040e2042d28f2fad427b8
 +     entry #diagnostics   `amalgamate` 지점에서 given인 `Diagnostics`
 +     entry #record   오류를 가지고 빠져나감
 +     entry #abort   오류를 가지고 빠져나감
 +     entry #certify   아무 일도 하지 않음
 
-@ 0 1 0 1e28ebda6bfd03801086f5474373d667
+@ 106 1 0 0828c886e0fe4bec0d6683b24372bdf3
 +   entry .Halt   매크로를 위한 전술: 오류가 레이블 붙은 메시지와 함께 컴파일을 중단시킴
 
-% 1 1 0 10bb4e90228fe2271138cd7e22f42a77
+% 107 1 0 02be60c59e171b1e055da57b59f65990
 
-@ 0 5 0 17f0cc39154ec44d0582db62e1b809ef
+@ 108 5 0 0352bef617220d541b645612dbc755ef
 +         `error <: Error`에 대해 `Quotes`를 받는 `open class`입니다. `record`와 `abort`는
 +         모두 오류의 `labelled` 메시지(볼트 코드와 텍스트)로 `halt`를 호출하므로, 전개
 +         시점에 실패한 파싱은 컴파일 오류로 보고됩니다. `abortive`가 이것을 설치합니다.
 +         오류를 특정 트리에 위치시키고 싶은 매크로는 이것을 상속하여 `record`/`abort`를
 +         재정의해 위치를 전달합니다.
 
-% 0 1 0 02a58048335ca4d6067d5898a64ba29f
+% 113 1 0 1eca071211476b441813cf88186c826b
 
-@ 0 4 0 082310e234d425b910ff4667ae2c8726
+@ 114 4 0 1299a5c75bedd09a11c9bbeaee68f158
 +     entry #diagnostics   given으로서의 `Diagnostics.omit`: 컴파일 타임 오류에는 스택 트레이스가 필요 없음
 +     entry #record   오류의 메시지로 컴파일을 중단함
 +     entry #abort   오류의 메시지로 컴파일을 중단함
 +     entry #certify   아무 일도 하지 않음
 
-@ 0 1 0 0d34612157b843df08cb77509d69f1f5
+@ 119 1 0 0245bb83b1482d0c01aee62d013ccbb4
 +   entry .Unchecked   `Unchecked`로 분류된 오류를 던지는 전술
 
-% 1 1 0 107172ac80cc1fbc15196f95f0b4b126
+% 120 1 0 0998376e428d5d291117c2fc08424878
 
-@ 0 4 0 14c5dea7a7239a4a067bb35d632648e4
+@ 121 4 0 16759c269c94ec6d13cb992b20bcf64c
 +         `record`와 `abort`가 예외를 던지는 `Tactic[error]`로,
 +         `errorDiagnostics.stackTracesDiagnostics`로 만들어집니다. `error is Unchecked` 증거는
 +         전술이 보관하는 것이 아니라, 순수한 `.ambient` 인스턴스를 제공하는
 +         `strategies.uncheckedErrors`가 소환 지점에서 검사합니다.
 
-% 0 1 0 139f061b30864a8c11e5dec6e17c3707
+% 125 1 0 0749ce47c158cdff1b3ba06865c0ec8f
 
-@ 0 5 0 003befbc0f5c80a60df59aea0f6e6ee9
+@ 126 5 0 05595d21608af1fb0c6574529273d1d7
 +     entry .ambient   `strategies.uncheckedErrors` 뒤의 순수 `Tactic.Unchecked[Hazard]^{}`
 +     entry #diagnostics   given으로서, 스택 트레이스를 캡처함
 +     entry #record   오류를 던짐
 +     entry #abort   오류를 던짐
 +     entry #certify   아무 일도 하지 않음
 
-@ 0 1 0 0ae8f0235096ff930016c5faef922e4f
+@ 132 1 0 0fbf4a1fbb13f6da16b92fd4da5b33a9
 +   entry .Fatal   오류의 `Exit` 상태로 프로세스를 종료하는 전술
 
-% 1 1 0 154879d9bf473e8405fe4878a27d774f
+% 133 1 0 044a9dfd480f5bb10ef29df259459973
 
-@ 0 4 0 048f4c9bd7312ad60828b08e53cd95ea
+@ 134 4 0 1dc0e7e363f4dea30b9150776ef6131b
 +         `is Fatal` given이 있는 오류 타입을 위한 `Tactic[exception]`입니다. `record`와
 +         `abort`는 모두 `Fatal` 인스턴스에 오류의 `Exit` 상태를 물어 그 상태로 프로세스를
 +         `terminate()`합니다. `strategies.fatalErrors`가 순수 인스턴스를 제공합니다.
 +         `soundness` 우산 패키지로 익스포트되지 않습니다. 이름으로 직접 부르는 것이 아니라
 +         전략을 통해 도달하기 때문입니다.
 
-% 0 1 0 091716c8d3ea8fa404a0b22558327cee
+% 138 1 0 0e283b7f49a3de3a1c98d31653e875f5
 
-@ 0 4 0 1d6212fbf19f8cef07036730083f15e9
+@ 139 4 0 09b8e31ea3e735411e59f3d51286658f
 +     entry #diagnostics   given으로서, 스택 트레이스를 캡처함
 +     entry #record   오류의 상태로 프로세스를 종료함
 +     entry #abort   오류의 상태로 프로세스를 종료함

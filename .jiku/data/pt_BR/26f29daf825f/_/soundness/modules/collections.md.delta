@@ -1,0 +1,78 @@
+jiku 2 language
+
+@ 0 6 0 1efc41a8c3983440109dec2ff04770a4
++ column  Reconhecimento
++ column  Libera
++ column  Porque
++ row  `linearSize`  `size` e `last` de uma `List`  cada um percorre a lista inteira
++ row  `linearAccess`  ler uma `List` em um ordinal além dos primeiros  percorre da cabeça até a posição
++ row  `unboundedSize`  `size` e `last` de uma `Chain`  cada um força a cadeia inteira, que pode ser infinita
+
+@ 0 1 0 1f1eba51bd229b101528ca808b37ae9a
++ row  `linearEdit`  `define` e `omit` em um `Map`, e `:+` em um `Set` ou uma `List`  cada um copia a coleção inteira para alterar uma entrada
+
+@ 0 4 0 1151d1856c15035118016c69783240ad
++ `linearEdit` serve para uma única alteração. Uma coleção feita por muitas delas custa o quadrado
++ do seu tamanho, por isso ela é preenchida no lugar e congelada em vez disso: `Map.build` e
++ `Set.build` emprestam um builder a um bloco, e `Map.thaw` e `Set.thaw` dão uma cópia editável de
++ uma coleção que já existe, que `Map.freeze` e `Set.freeze` tornam imutável de novo.
+
+% 0 1 0 14fe36589b39a1280651d091e583b095
+
+@ 0 6 0 143e457c5e73438c06d6a23058012ac8
++ As chaves precisam ser literais: textos, números ou caracteres, cada uma dada uma só vez. Os
++ valores podem ser quaisquer expressões. Um mapa fixo mantém suas chaves pela instância de
++ `Discernible` delas, como qualquer outro mapa faz, de modo que essa instância precisa ser
++ encontrada onde o mapa é escrito; e, como ela é consultada enquanto o código é compilado, precisa
++ ser uma que uma biblioteca fornece, não uma definida ao lado do mapa. Um mapa fixo é um `Map`
++ comum para tudo o que o usa, e `define` e `omit` funcionam nele como em qualquer outro.
+
+@ 0 2 0 01098a4f58cc14851072382b6a90a2e5
++ Um mapa que não pode ser fixado não compila, de modo que um mapa feito com `fixed` nunca é um
++ mapa mais lento disfarçado. Dar uma chave duas vezes, ou duas chaves que a instância considera
++ iguais, é um desses erros:
+
+@ 0 2 0 172353014eb0fabb0df9313d9b49cd4a
++ Uma chave que não é literal é outro. Um mapa de mais de 1.024 entradas é grande demais para ser
++ escrito dessa forma, e é melhor preenchê-lo com `Map.build`.
+
+@ 0 1 0 0170dc6b6038acc81f581d5183daa6e7
++ `Set.fixed` faz o mesmo para um conjunto, cujos elementos são as chaves de um mapa fixo sem
++ valores:
+
+% 2 1 0 1249b6a2bda5bf5d0cf0b67e1cedef6f
+
+% 3 1 0 02688ada94fa67a20b2e50b51d8fe841
+
+% 4 1 0 0cfb3beef922a0e500a812bb4472b2cb
+
+% 0 1 0 112d559947e8cb2613eb845207afcecc
+
+% 0 1 0 071d5b824661f3330419c9dd02e23dd6
+
+% 0 1 0 08b07b1512806512056b37716ad2444c
+
+% 1 1 0 0199f4e5fa47e88102d624592daaf71b
+
+@ 0 1 0 04f36a19b21555a61efa46b32045ecf2
++ `set.optimize` faz o mesmo para um `Set`.
+
+@ 0 7 0 06d5a1fdc8345cee018ffb16f8f403b1
++ O hash do mapa é calculado pelo `Discernible` das suas chaves, que precisa ser aquele com que o
++ mapa foi construído, ou o de textos, números ou caracteres. Chaves cuja instância dá a cada uma
++ uma única palavra, como a de uma enumeração ou a de `Scene` acima, têm o hash calculado por essas
++ palavras, e uma leitura compara dois números; quando as palavras são todos os valores de um
++ intervalo, como costumam ser as de uma enumeração, não há hash nenhum, e o slot de uma chave é a
++ distância da sua palavra até a primeira. Quaisquer outras chaves, entre elas textos e registros de
++ vários campos, têm o hash calculado pelos seus digests, e uma leitura que encontra uma
++ correspondência é confirmada pela instância.
+
+@ 0 7 0 18965d6ba8b81b691045918ba31ec0af
++ Se isso é mais rápido depende do mapa. O ganho é maior quando as chaves costumam estar ausentes,
++ já que um hash perfeito rejeita quase toda chave ausente no seu primeiro slot, e para registros de
++ vários campos, que uma tabela construída com `Map.build` precisa comparar campo a campo. Um mapa
++ de textos ou de inteiros que costumam ser encontrados não é lido mais rápido, e pode ser lido mais
++ devagar, do que a tabela que ele era originalmente; e um mapa de cem mil entradas ou mais é
++ decidido pela memória que ocupa, não pelo seu hash. Meça antes de contar com isso. Um mapa de
++ quatro entradas ou menos, ou um cujas chaves não sejam mantidas por nenhuma instância que possa
++ ser encontrada, é devolvido como estava.

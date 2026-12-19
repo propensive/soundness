@@ -1,0 +1,15 @@
+jiku 2 release
+
+@ 0 1 0 0babfa4606c703e2188059a5ad525c97
++ generated. A method which takes a `Simd.Backend` as a `using` parameter cannot pass the choice
+
+@ 0 1 0 04999e7d734f89cb0cc4cf424f71cc11
++ There are two loops which `adaptiveSimd` usually runs as an ordinary loop. One is the sweep of
+
+@ 0 4 0 0432d1d6400120b01a2fbc211b6dbcb1
++ is faster than the imitation. Where a register is 128 bits wide, the kept elements can be
++ moved instead by a shuffle looked up for the pattern of those kept, and `adaptiveSimd` does
++ so for a sweep of elements of 8 or 16 bits, where it is faster than the ordinary loop. The
++ other is a loop which keeps a running total: each total depends on the one before it, so a
++ register of them takes several instructions to make, and one element at a time is faster.
++ `jdkIncubatorVector` uses the Vector API for both all the same.

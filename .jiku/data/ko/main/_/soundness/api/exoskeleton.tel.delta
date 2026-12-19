@@ -111,47 +111,47 @@ jiku 2 language
 
 % 1 1 0 07b141e18f87de37109719681db02091
 
-@ 0 1 0 07d2344e884b88480abe1c267e14ecde
+@ 2 1 0 0d5416b6513342db13999c4c51308a2a
 +   entry .Manual   `Help` 트리가 발견하는 것 외에 매뉴얼 페이지에 필요한 정적 메타데이터
 
-% 1 1 0 017aaa65f3c9c36c1eaffdd5ef632133
+% 3 1 0 106f22ffcac1f43a1648cc9e65057901
 
-@ 0 6 0 19d65118ebc5bb6e0af01d3f3727ae87
+@ 4 6 0 1608fd9638df614b0c8a9bcd326df837
 +         `given Manpages.Manual`로 한 번 선언하거나 `roff`에 넘깁니다. 모든 필드가 선택적이므로, 이것이
 +         없는 애플리케이션도 간소하나마 완전한 페이지를 렌더링합니다. 명령별, 플래그별 설명은
 +         여기에 두지 않습니다. 그것들은 트리가 이미 담고 있는 `Subcommand`, `Flag`,
 +         `CommandGroup` 선언에 남습니다. `Manpages.Manual`은 발견으로는 제공할 수 없는 것을 더합니다.
 +         환경 변수의 의미, 호출 예시, 저자, 파일, 버그, 그리고 페이지의 섹션, 버전, 날짜입니다.
 
-% 0 2 0 11621829530a7bef0191b6af5796467c
+% 11 2 0 0eb3beafac88215817f89174e4b4db86
 
-% 0 1 0 06151668a1ab7946050303f42e13eea6
+% 14 1 0 15894795e94e593e0949224fd8ec215d
 
-% 0 1 0 070713c8209e263b0e1d8413dfce04d2
+% 15 1 0 03912ac425565eb71ee6e2ab7f9ce028
 
-% 0 1 0 1dab261536474586095ee8d43eed07da
+% 16 1 0 11ae3f259ccbfcbc0b974f3312d38daf
 
-% 0 1 0 0a1ef452f383d1da1e606ab553df07cf
+% 17 1 0 077914f3be36e024150ffa0a435d27e6
 
-% 0 1 0 1cfdc36875e16d3d1d19df2acd95ca14
+% 18 1 0 1fc24d66b917e9e51e5aa139cfce9d82
 
-% 1 1 0 020d5843497ae34f11de9d52d110415b
+% 19 1 0 0899463725c734280450d93f6d40e7b3
 
-@ 0 3 0 0c23b934f467c61b117a5eef81241261
+@ 21 3 0 1c90200bc1fd2a7f1bf17ac73dd5374b
 +         `exitStatuses`에 선언된 상태와 `execute` 블록에서 발견된 상태는 코드가 같을 수
 +         있으며, 이때는 직접 쓴 설명이 이깁니다. 여기서 설명한 변수와 발견된 변수는 이름으로
 +         병합됩니다.
 
-% 0 1 0 1e9375ae0c2ad7ea1ff44175bcce029c
+% 24 1 0 162b72ec0ccc443c06e7e14a2a899869
 
-% 0 1 0 0bd5d81e21a014a508d37c838970fb6c
+% 25 1 0 09c1119926054a371ef149a68b1dfa43
 
-@ 0 1 0 045885bc26bfebfc11ece869c6549400
+@ 26 1 0 08e46d8855dbb4bc1d43606f538f89b5
 +     entry .Section   페이지가 속한 매뉴얼 섹션: 사용자 명령, 시스템 호출, …
 
-% 1 1 0 182749bcc08926b20e1864d4ab0a098b
+% 27 1 0 017bdfdc2f4f36370a45426b7bce9db4
 
-@ 0 32 0 19b5d0310bb9d0c616657fc4902da76c
+@ 28 32 0 01900c3d32f243480631b463c2e3a180
 +           표준 섹션 여덟 개, `UserCommands`부터 `SystemAdministration`까지의 열거형이며,
 +           각각 자신의 `#number`(1부터 8)와 `#title`을 압니다.
 +       entry #number   섹션의 번호, `UserCommands`의 1부터

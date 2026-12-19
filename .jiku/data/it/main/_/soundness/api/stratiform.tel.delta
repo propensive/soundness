@@ -204,10 +204,10 @@ jiku 2 language
 +       direttiva dell'interprete, al pragma, ai fine riga e alla continuazione. Sotto
 +       `parsing.trackPositions` il documento caricato conserva il suo indice delle posizioni.
 
-@ 0 1 0 04c6c7d5853dbaba070926f2daf9ae0c
+@ 2 1 0 1c6986e3e95caaae0c6778103dadc590
 +   entry .Reader   il bordo ristretto del parser TEL consegnato a un'istanza di `Tel.Parsable`
 
-@ 0 9 0 1d5ba987f13efebc17cc33c0d4370825
+@ 4 9 0 0bfb1c8b029a440908c0f8921dff6ec3
 +         Un'istanza di `Tel.Parsable` consuma voci composte direttamente dall'input, senza un albero
 +         di documento intermedio, tramite un `Tel.Reader`. Una voce è una riga con parola chiave più il
 +         suo sottoalbero: `#keyword(indent)` avanza alla voce successiva all'indentazione data
@@ -219,7 +219,7 @@ jiku 2 language
 +         input malformato interrompe tramite la tattica dell'ambiente della chiamata di lettura, e
 +         `#fault` e `#absentFault` rifiutano allo stesso modo il contenuto di una voce ben formata.
 
-@ 0 51 0 1eff3824b3ff230903682422c00b70b2
+@ 14 51 0 07d5193b0a7e99191db92c93a346a1ab
 +         È una capability esclusiva e con stato, come il parser che avvolge: posseduta da una
 +         chiamata a `parse` per la durata di quella chiamata, e non se ne può conservare nulla in
 +         seguito. Solo il percorso di lettura della libreria ne costruisce uno. I metodi a parola
@@ -298,12 +298,12 @@ jiku 2 language
 
 % 0 1 0 16752046cd6f9b15143fdc8405f0bcdd
 
-@ 0 1 0 0c99a83604d70a3e04da14b7c3a1975d
+@ 2 1 0 0b628dac815e1dc30bb323ef8ac35a4d
 +   entry .Schematic   il raffinamento TEL di `Schematic`: lo schema di un tipo con polarità e definizioni a livello di campo
 
-% 1 1 0 19a6396ba4717ba8103bc49487cc92c7
+% 3 1 0 0910c443b7db374718acad634eaf7baf
 
-@ 0 11 0 04079b00e04b8f1314130969c5c14c72
+@ 4 11 0 0885fb6f5b1b4b1c07380e52ac31bd8f
 +         `Schematic over Tels.Type` dice come si rappresenta lo schema di un tipo; `Tels.Schematic`
 +         aggiunge ciò che TEL registra sul campo anziché sul tipo — `#polarity` e `#repeatable`,
 +         così che un campo `Optional` sia `Loose` e un campo `List` ripetibile — e ciò che un tipo
@@ -316,7 +316,7 @@ jiku 2 language
 +         scriverne una a mano, `() => Tels.Scalar(Array(t"identifier"))`, per vincolare il modo in
 +         cui si deriva.
 
-@ 0 5 0 16285687c939232a1a16c22f1689f517
+@ 16 5 0 052265834b4fa7980a7d168b060f5d8a
 +         Le definizioni ricevono il nome dal `.Naming` dell'oggetto compagno, indicizzato sulla
 +         `.Identity` di un tipo anziché sul suo nome: un tipo mantiene il suo nome semplice a meno che
 +         un altro tipo raggiunto dalla radice non lo condivida, nel qual caso ciascuno del gruppo
@@ -324,17 +324,17 @@ jiku 2 language
 +         quindi un nome dipende solo da quali tipi lo schema raggiunge, mai dall'ordine in cui li
 +         raggiunge.
 
-% 0 1 0 003a0b4eefe359ac05a7b900c316ccae
+% 21 1 0 07717945724dfcc80c006c65bdec0f71
 
-@ 0 4 0 1fbc09165c2e9bf40060b47c4df88b4c
+@ 22 4 0 1e7df586ccd023fd0b4cf3998798c3fa
 +     entry .Definitions   le definizioni di record e di select che un tipo apporta
 +       entry #records   le definizioni di record, per prima quella del prodotto stesso
 +       entry #selects   le definizioni di select, per prima quella della somma stessa
 +     entry .Identity   l'identità di una definizione derivata: il nome semplice di un tipo e i nomi che lo racchiudono
 
-% 1 1 0 0ee16c18cbe9c0c60bb045222eaaf046
+% 26 1 0 1e2a83b7ed3a07f11a7f2f57a6965b36
 
-@ 0 11 0 16e3c735fa734c2803485e5aa943c89d
+@ 27 11 0 09c0b1e4d492715302e558ec71120494
 +           `enclosing` elenca i package, gli oggetti e le classi attorno al tipo, dal più interno, con
 +           i suffissi `$` generati dal compilatore rimossi. Indicizzare sul tipo anziché sul nome è
 +           ciò che distingue `Phrase.Code` da `Element.Code` pur riconoscendo un unico tipo raggiunto
@@ -347,9 +347,9 @@ jiku 2 language
 +           `PkgPhraseCode` a profondità 3. Un ambito anonimo non apporta nulla.
 +     entry .Naming   come si nominano le definizioni di uno schema, date tutte le identità che raggiunge
 
-% 1 1 0 13034f4b918646101ee9234320e044ac
+% 38 1 0 0e37f3069b4dd24606e5cfba359d3025
 
-@ 0 41 0 113c8b484508433b00edd3122e4e69ae
+@ 39 41 0 12dc9f6e4626f0a0022b87bb70d08d69
 +           Si costruisce con `Naming(identities)`: i tipi i cui nomi semplici collidono vengono
 +           raggruppati, e ogni gruppo viene qualificato (`Identity#qualified`) a profondità crescente
 +           finché i nomi non differiscono o smettono di cambiare. I nomi che coincidono comunque sono
@@ -395,14 +395,14 @@ jiku 2 language
 +         quei casi.
 +     entry #rootLayers   gli stessi strati come li apporta il documento radice: i suoi campi propri nella sovrapposizione
 
-@ 0 1 0 09e1c168599a695c0b7c4c1f32220139
+@ 81 1 0 1a0830c0aa1a498b181b413a01d6531b
 +   entry .Derivation   il `Derivable` dietro `Tels.schematic`: prodotti in record, somme in select
 
-% 1 1 0 040c4357da7b2bda1734f4dbaeb09804
+% 82 1 0 150ba0225c14628202308b0f69305d9a
 
-% 2 1 0 003f2c77ca78957e134f75b4aaae7daf
+% 83 1 0 09602f45b5bb780e19671ed3ca641475
 
-@ 0 10 0 1916a67ed183d4ce0a7fac4a8c2d6a19
+@ 84 10 0 1f14ab293128210915dba9c1d635ae46
 +         Non per uso diretto: la sede della derivazione a cui delega `Tels.schematic`.
 +         `conjunction` deriva un prodotto come un `Tels.Schematic` il cui `schema()` è lo struct dei
 +         suoi campi non assegnati a strati, il cui `fieldType` è un riferimento al suo record, e i

@@ -1,14 +1,24 @@
 jiku 2 language
 
-% 0 1 0 0726c8518459dc581371d5e77a730f03
+@ 0 3 0 1380e80237e4e13a004857d19b2afb77
++ Sebuah tipe dapat menyatakan sendiri apa yang harus dilakukan ketika ia tidak ada. Instans
++ `Solvable` di objek pendampingnya memuat saran itu, dan hook mengawali pesannya dengan
++ saran tersebut, entah tipe itu yang dicari atau yang disyaratkan oleh sebuah kandidat:
 
-% 0 1 0 1af3d05160f94dfd12f31d911506e105
+% 2 1 0 1e9f4725ce46e58406a759a27f3393e7
 
-@ 0 7 0 1b48352b2509201f0bd4492a34e3e022
-+ column  Fokus
-+ column  Menunjuk lokasi dengan
-+ row  [JSON](json.md)  `Json.Focus`  sebuah `JsonPointer`
-+ row  [XML](xml.md)  `Xml.Focus`  sebuah `XPath`
-+ row  [YAML](yaml.md)  `Yaml.Focus`  sebuah `YamlPath`
-+ row  [TEL](tel.md)  `Tel.Focus`  sebuah `Telp`
-+ row  [CSV](csv.md)  `Sheet.Cell`  nama baris dan kolom
+% 0 1 0 178ee95ccdcb0efd17a2873cab700ba6
+
+% 0 1 0 07d20663f0b8bb1908ec8c14aabf82be
+
+% 0 1 0 1a4e8de1d5755c3b1bd58dfb2a328692
+
+% 0 1 0 063c0351764d58d21caa23063d59ec07
+
+% 1 1 0 09851fdddca463761436442f1393dc69
+
+@ 0 4 0 08cbedea3d72f81b05b62954cee974fe
++ Instans itu hanya dibaca ketika sebuah pencarian telah gagal, dan tidak pernah menjadi kandidat
++ di dalamnya. Saran itu harus diketahui saat kode dikompilasi, sehingga given itu
++ `transparent inline`. Saran itu boleh dirangkai dari literal dan `Solvable.name`, yang memberikan
++ nama sebuah tipe, sehingga saran untuk `Verse[metre]` dapat menyebut metrum yang tidak ada.

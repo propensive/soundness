@@ -1,0 +1,11 @@
+jiku 2 language
+
+% 0 1 0 0d74ac07dbc0571c03bda09317b6eb4a
+
+@ 0 1 0 13506c849719d9bc0ef2ffbe7d8c3de7
++   entry .Diagnostic   um diagnóstico capturado por `demilitarize`: o seu motivo, mensagem, posição e severidade
+
+@ 0 3 0 12d31c196c7e069f04f2eb40447aa979
++         compilação que está dentro do ponto de chamada do utilizador.
++     entry #errors   os diagnósticos registados até agora
++     entry #doReport   regista um diagnóstico como um `Diagnostic`

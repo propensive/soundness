@@ -1,0 +1,32 @@
+jiku 2 language
+
+@ 0 10 0 153a61696264da5318f0332d957fc4be
++         Ошибка `↯/s.113.1`: _the OCI image archive could not be read because `reason`_.
++         Порождается методами `Image.Handle` и openable-экземплярами, с `.Reason`, который говорит,
++         что пошло не так. Причины: `MissingLayout` (нет маркера `oci-layout`), `UnsupportedLayout
++         (version)` (версия раскладки, не начинающаяся с `1.`), `MissingIndex` (нет `index.json`),
++         `MissingBlob(digest)`, `DigestMismatch(expected, actual)` (блоб, байты которого не дают при
++         хешировании тот дайджест, по которому он адресуется), `InvalidBlob(blob, detail)`
++         (документ, который не разбирается, или блоб, размер которого расходится с его
++         дескриптором), `UnsupportedDigest(algorithm)` (дайджест без префикса `sha256:`),
++         `NoManifest` (индекс, в котором нет манифестов), `WriteUnsupported` (архив, открытый с
++         `Write`) и `MalformedDigest(text)` (текст, декодируемый как `Oci.Digest`, но не являющийся им).
+
+% 0 1 0 04c9d2b4b690ea8100d3dcf64c26124b
+
+@ 0 1 0 0bef3f5a8c93dd4105fda3e85f3116ef
++         row  `MalformedDigest(text)`  10  _`text` не является дайджестом, то есть алгоритмом и закодированным значением, как sha256:<hex>_
+
+@ 0 12 0 061d35b78f9675da1c2f059cdce20f2b
++         Интерфейсы обычно не набирают вручную, а читают из мира WIT, с которым был скомпонован
++         компонент: `Wit.Dialect.worlds(wit)(name)` из xenophile даёт мир, чьи `exports` и `imports`
++         передаются напрямую; так OCI-граница anthology и собственный упаковщик Wasm для сквозных
++         тестов репозитория (`tests/wasm/packager`) строят артефакты, которые они запускают под
++         wasmtime и `wasmtime serve`. Байты никогда не разбираются: произвольная полезная нагрузка
++         упаковывается точно так же, как настоящий компонент.
++     entry .dataOpenable   given, стоящий за `data.open[Image]()`: открывает байты в памяти как архив OCI
++         Given в компаньоне, поэтому он разрешается без импорта. Он предоставляет
++         `Image.DataOpenable`, и ему нужны `Tactic[Oci.Error]`, `Tactic[Tar.Error]` и
++         `Tactic[Truncation.Error]` в области видимости, которые он захватывает. Открытие *пути* в
++         файловой системе — это `imagePathOpenable` в наборе исходников для JVM.
++     entry .Config   документ конфигурации образа OCI: платформа, цепочка diff_id для rootfs, конфигурация выполнения и история

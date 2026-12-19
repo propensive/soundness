@@ -1,0 +1,38 @@
+jiku 2 release
+
+@ 0 1 0 186e3b3d3a79d08e1a42fb799fbb897f
++ row  `frequency`  `Rrule.Frequency`  none  `Secondly`, `Minutely`, `Hourly`, `Daily`, `Weekly`, `Monthly` or `Yearly`
+
+@ 0 1 0 13115428c0588fc2167c60d5dd9cbb19
++ Out.println(dates(Rrule(2024-Jan-15, Rrule.Frequency.Monthly, count = 4).occurrences))
+
+@ 0 2 0 0eee7ddcbd87eba113ed7b1c42baeae4
++ Out.println(dates(Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byDay = List(WeekdayOrdinal(Mon, 3)), count = 2).occurrences))
++ Out.println(dates(Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byDay = List(WeekdayOrdinal(Fri, -1)), count = 2).occurrences))
+
+@ 0 1 0 091253814e42575a1cce73a9ea336ac1
++ Out.println(dates(Rrule(2024-Jan-1, Rrule.Frequency.Yearly, byMonth = List(Nov),
+
+@ 0 1 0 16b92328655fa4ad108c33df9d0800b1
++ Out.println(dates(Rrule(2024-Jan-1, Rrule.Frequency.Weekly, interval = 2, count = 3).occurrences))
+
+@ 0 1 0 1bafb80fa9f4c5191f09f62860c6ba89
++ Out.println(dates(Rrule(2024-Jan-1, Rrule.Frequency.Weekly, byDay = List(WeekdayOrdinal(Mon),
+
+@ 0 1 0 1d08d2c3ff2564971659cb069216dbd5
++ Out.println(dates(Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byDay = List(WeekdayOrdinal(Mon),
+
+@ 0 1 0 06e0ed91831a6acb02ff42985c41d815
++ val shifts = Rrule(Timestamp(2024-Jan-1, Clockface(0, 0, 0)), Rrule.Frequency.Daily,
+
+@ 0 1 0 0c4711813e9a305d0406f7297ccd60e3
++ Out.println(Rrule(2024-Jan-1, Rrule.Frequency.Monthly, interval = 2, count = 10,
+
+@ 0 1 0 1899497867a2ec0a0de1491fbd73026d
++ val weekly = Rrule(2024-Jan-1, Rrule.Frequency.Weekly, count = 4)
+
+@ 0 1 0 0f0ae6922e39a63b13fc9c1bac1a7066
++   Rrule(2024-Jan-1, Rrule.Frequency.Yearly, byMonth = List(Nov),
+
+@ 0 1 0 10b3a3f91b9d14060c19927bb956beff
++   Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byDay = List(WeekdayOrdinal(Mon, 3))).show

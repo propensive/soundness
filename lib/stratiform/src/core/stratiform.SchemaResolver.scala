@@ -113,14 +113,14 @@ object SchemaResolver:
           hash.readUnchecked(index) == signature.readUnchecked(index)
 
   // Keyed by identity, since `Tel` does not override `equals`.
-  private val fingerprints: ju.WeakHashMap[Tel, Fingerprint] = ju.WeakHashMap()
+  private val fingerprints: Recollection[Tel, Fingerprint] = Recollection()
   private val mutex: Mutex = Mutex()
 
   private def fingerprint(document: Tel, axiom: Tels)
     ( using Tactic[Bintel.Error], Tactic[Tel.Error] )
   :   Fingerprint =
 
-    val cached = mutex(fingerprints.get(document))
+    val cached = mutex(fingerprints(document))
 
     if cached != null && Universal.eq(cached.nn.axiom, axiom) then cached.nn else
       val schema = document.as[Tels]
@@ -129,7 +129,7 @@ object SchemaResolver:
       val layers = schema.layers.to[List].map(_.name).zip(components(1))
 
       val result = Fingerprint(axiom, components(0), layers)
-      mutex(fingerprints.put(document, result))
+      mutex(fingerprints(document) = result)
       result
 
   // Step 0 for a TEL document (§8.4): the schema an inline schema's `body`

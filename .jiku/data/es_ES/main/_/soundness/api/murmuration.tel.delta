@@ -39,7 +39,7 @@ jiku 2 language
 +       sensible al orden: `ledger.order(…)`, `distinct`, `trace`, `zip`.
 +   entry .Fallback   el peldaño intermedio de la escalera de prioridad de `Map`/`Ledger`
 
-@ 0 3 0 143047acf3f7ff610be576815907cc3b
+@ 2 3 0 00e1fcd4d3dcc93d15188f35f8b0cc65
 +       Un `Set` y una `Chain` no tienen instancia. El `map` de un conjunto es una extensión propia
 +       junto a la genérica, ya que necesita una instancia de `Discernible` para los nuevos elementos;
 +       el de una cadena es un miembro de `Chain`, cuyo resultado dice qué retiene.
@@ -53,7 +53,7 @@ jiku 2 language
 +   entry .ledger   un `Ledger` mapea sus valores en orden de inserción y conserva sus claves
 +   entry .Fallback   la instancia de menor prioridad para las colecciones en bruto de la biblioteca estándar
 
-@ 0 8 0 19803c99919dc73e18ceee5bf7734b15
+@ 2 8 0 0e03d91d85002a1a157a505f3b99f97f
 + entry .to   convierte una colección a una forma pedida: `xs.to[List]`, `text.to[Set]`, `pairs.to[Map]`
 +     `xs.to[Form]` pasa por una instancia `Convertible` del receptor a la forma, que puede ser un
 +     tipo propio o un constructor sin aplicar; cualquier `Traversable` tiene instancias para las
@@ -63,24 +63,24 @@ jiku 2 language
 +     punto de llamada; cuando ningún tipo esperado lo fija, el constructor desnudo puede quedar
 +     sin aplicar, y allí la forma de fábrica entre paréntesis `xs.to(List)` es la alternativa.
 
-% 2 1 0 0145e9dbad8894040e9421801346f5e3
+% 11 1 0 148be283db1e588518d08cc688356113
 
-% 3 1 0 0687585246a75b9b06cceb3888284f52
+% 12 1 0 13927be2aba24ad409221f0b5cc64adf
 
-% 0 1 0 1e5e7764220cbd490a2d76cf00b5f449
+% 14 1 0 1a03d3bc93fd35f01a8d460ae980b505
 
-% 0 1 0 1d7f4095206501b1089cbb72ee674199
+% 15 1 0 061b7d165d7e58cc093c4761f490fe98
 
-% 1 1 0 087e97e7542417aa037af40f42aa3d2c
+% 16 1 0 177dc35adc9ea8441dbc13242d3f7f6a
 
-@ 0 5 0 012381f31654c4361d14758994ce92e1
+@ 2 5 0 181f6dce7c7502a813b2673a8e50064b
 + entry .starts   `value.starts(prefix)`: si un valor empieza por un prefijo, para cualquier `Affixable`
 +     `t"hello".starts(t"he")` es `true`. Una `List`, una `Sequence` y un array congelado de bytes
 +     tienen instancias aquí, cada una de las cuales recibe un prefijo de su propia forma; todo tipo
 +     textual tiene una en gossamer, que recibe un `Text` y compara el texto simple, y cuyo `chomp`
 +     elimina el prefijo si está presente.
 
-@ 0 3 0 013d28c7ec71216215b6c16c4686628a
+@ 8 3 0 0b9fa0250bc5159d1e9cc67280d5f026
 + entry .ends   `value.ends(suffix)`: si un valor termina en un sufijo, para cualquier `Affixable`
 +     `t"hello".ends(t"lo")` es `true`. En un valor textual se compara el texto simple, y
 +     `chomp(suffix, Rtl)` elimina el sufijo si está presente.

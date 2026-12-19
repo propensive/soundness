@@ -151,6 +151,17 @@ else
       && CLAUDECODE=1 ./mill --no-daemon -j "$JOBS" --ticker false nativelink.testSuites
   }
 fi
+
+# `jslink` checks what it computes, so it is run as well as linked, where there is a `node` to
+# run it with; where there is none it is only linked, and the statement says which it was.
+if command -v node > /dev/null; then
+  JSLINK_STEP="./mill --no-daemon -j 6 --ticker false jslink.fastLinkJS && ./mill --no-daemon -j 6 --ticker false jslink.run"
+  jslink_run() { CLAUDECODE=1 ./mill --no-daemon -j "$JOBS" --ticker false jslink.run; }
+else
+  JSLINK_STEP="./mill --no-daemon -j 6 --ticker false jslink.fastLinkJS (not run: no node)"
+  jslink_run() { echo "node is not on the path: jslink was linked, but not run" >&2; }
+fi
+
 if [[ "${SOUNDNESS_CI_SKIP_BUILD:-0}" != "1" ]]; then
   mkdir -p out
   LOG="out/attest-$(date -u +%Y%m%dT%H%M%SZ).log"
@@ -184,6 +195,8 @@ if [[ "${SOUNDNESS_CI_SKIP_BUILD:-0}" != "1" ]]; then
       && CLAUDECODE=1 ./mill --no-daemon -j "$JOBS" --ticker false soundness.js.compile \
       && CLAUDECODE=1 ./mill --no-daemon -j "$JOBS" --ticker false 'sizes[_].fastLinkJS' \
       && python3 etc/check-link-size.py \
+      && CLAUDECODE=1 ./mill --no-daemon -j "$JOBS" --ticker false jslink.fastLinkJS \
+      && jslink_run \
       && CLAUDECODE=1 ./mill --no-daemon -j "$JOBS" --ticker false benches.compile \
       && native_stage \
       && CLAUDECODE=1 ./mill --no-daemon -j "$JOBS" --ticker false test.assembly \
@@ -214,9 +227,9 @@ trap 'rm -rf "$TMP"' EXIT
 STMT="$TMP/statement.json"
 ENV_FILE="$TMP/envelope.json"
 
-python3 - "$DIGEST" "$TREE" "$SIGNER" "$HEAD_SHA" "$WASM_STEP" "$NATIVE_STEP" > "$STMT" <<'PY'
+python3 - "$DIGEST" "$TREE" "$SIGNER" "$HEAD_SHA" "$WASM_STEP" "$NATIVE_STEP" "$JSLINK_STEP" > "$STMT" <<'PY'
 import datetime, json, sys
-digest, tree, signer, commit, wasm_step, native_step = sys.argv[1:7]
+digest, tree, signer, commit, wasm_step, native_step, jslink_step = sys.argv[1:8]
 mill_version = open(".mill-version").read().strip()
 now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 statement = {
@@ -230,6 +243,7 @@ statement = {
             "./mill --no-daemon -j 6 --ticker false soundness.all.compile",
             "./mill --no-daemon -j 6 --ticker false soundness.js.compile",
             "./mill --no-daemon -j 6 --ticker false 'sizes[_].fastLinkJS' && python3 etc/check-link-size.py",
+            jslink_step,
             "./mill --no-daemon -j 6 --ticker false benches.compile",
             native_step,
             "./mill --no-daemon -j 6 --ticker false test.assembly",

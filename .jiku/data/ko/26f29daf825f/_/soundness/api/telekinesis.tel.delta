@@ -1,0 +1,241 @@
+jiku 2 language
+
+@ 0 21 0 12398481777c779f13b895d4aa7de9f1
++     - `telekinesis.core`: 모델(`Http`와 그 안의 모든 것), 타입클래스 `Postable`, `Receivable`,
++       `Servable`, `Fetchable`, `Directive`, 확장 `fetch`와 `submit`, `Auth`, `Cookie`,
++       `Session`, `Context`, `Parameter`, `Submission`, `Connect.Error`, 그리고 선택 패키지
++       `httpRedirections`, `queryParameters`, `construables`. 플랫폼 중립적입니다. 클라이언트
++       로직(리다이렉트, 로깅)이 여기에 있으며, 전송은 `Http.Backend`에 위임합니다.
++     - `telekinesis.forms`: `Orchestrate`/`orchestrate`와 `Submission#form`. honeycomb의 HTML과
++       legerdemain의 위젯으로 렌더링하는 폼 왕복입니다.
++     - `telekinesis.sockets`: `httpBackends.soundnessHttp`. coaxial의 소켓 위에서 HTTP/1.1 전송
++       코덱을 직접 구사하는 백엔드이며(JVM과 Scala Native), keep-alive 연결을 풀로 관리합니다.
++       JVM에서는 그 `https` 경로가 ALPN으로 HTTP/2를 협상합니다.
++     - `telekinesis.jvm`: `java.net.http` 위의 `httpBackends.javaNetHttp`와 유닉스 도메인 소켓
++       클라이언트(`udsFetchable`, `udsHttpClient`, `requestTransmissible`).
++     - `telekinesis.http2`: HTTP/2 계층(JVM 전용). `Connection`, `Stream`, `Frame`, `Event`,
++       `Error`를 가진 `Http2`, `Hpack`과 `Hpack.Huffman` 코덱, `Http2.FrameReader`와 `PseudoHeaders`,
++       `Http.Session` 구현들, 그리고 URL에 세션을 여는 `httpUrlSessional` given
++       (`url.session: session ?=> …`). 각각 자기 페이지가 있습니다.
++     - `telekinesis.wasi`: Wasm 컴포넌트를 위해 `wasi:http` 위에서 동작하는 백엔드
++       `httpBackends.wasiHttp`, Wasm 컴포넌트에서 서비스하기 위한 `WasiHttpServer`, 그리고
++       `wasiApis.wasiHttpApi`.
+
+@ 0 24 0 0944da5064ef72c409a78561425516af
++         열거형이 이름 짓지 않은 코드에는 `Status`가 없습니다. 그런 코드에 대해
++         `Http.Status.unapply`는 `None`이며, 그런 코드를 담은 응답은 `Http.Response.Error`와
++         함께 파싱에 실패합니다.
++     entry .unapply   코드에 해당하는 상태: `Int`에 대한 `case Http.Status(status) =>`
++         `Http.Status.unapply(200)`은 `Some(Http.Ok)`이고, 열거형이 이름 짓지 않은 코드는
++         `None`입니다.
++     entry .communicable   상태를 메시지로 렌더링함: `404 (Not Found)`
++     entry .Category   상태의 다섯 부류: 정보, 성공, 리다이렉트, 클라이언트 오류, 서버 오류
++         `Informational`(1xx), `Successful`(2xx), `Redirection`(3xx), `ClientError`(4xx),
++         `ServerError`(5xx)입니다. `Http.Status#category`는 상태의 부류를 주며, 이는
++         `Receivable`이 본문을 읽기 전에 검사하는 것이고, `Http.Client`가 응답을 기록하는
++         수준을 정하는 것입니다.
++     entry #code   숫자 코드, `200`
++     entry #description   사유 문구, `OK`
++     entry #category   첫 숫자에서 얻은 상태의 `Http.Status.Category`
++     entry #apply   `Http.Ok(headers, body)`: 이 상태를 가진 응답
++         주어진 헤더와 `Http.Body`를 가진 버전 `1.1`의 응답이며, 결과는 본문이 캡처하는 것을
++         유지합니다.
++   entry .Category   `Http`로 내보낸 `Http.Status.Category`
++       `Http.Status.Category`와 같은 열거형으로, `Http.Status`의 멤버를 내보낸 덕분에
++       `Http.Category`로 접근합니다.
++   entry .emptyBody   새로 만든, 이미 비어 있는 요청 본문 스트림
++       `Http.emptyBody()`는 아무것도 없는 `Stream[Data] over Credit`이며, 호출할 때마다
++       새로 만들어지므로 이를 반환하는 요청 본문 `Stream.Source`은 `Stream.Source` 계약이 요구하는 대로
++       (리다이렉트이나 로깅을 위해) 다시 구체화될 수 있습니다.
+
+% 0 1 0 1f06bc8de34e93ca022b90d19b5869d5
+
+@ 0 6 0 1c46e51132c073421d04abbd520d85b3
++         세 케이스의 열거형입니다. `Flowing(source: Stream.Source[Data]^)`는 `Stream.Source`이 요청에 따라
++         만들어 내는 본문으로, 스프링은 요청받을 때마다 새 스트림을 발행할 수도 있고(요청 본문은
++         리다이렉트 뒤에 두 번 이상 보내질 수 있습니다), 살아 있는 연결에서 읽는 응답의 경우 마지막
++         독자가 멈춘 곳에서 이어지는 단일 스트림을 다시 빌려줄 수도 있습니다. `Fixed(data)`는
++         바이트가 이미 손에 있는 본문이고, `Empty`에는 아무것도 없습니다. `Fixed` 본문이나
++         `Empty` 본문은 순수하며, `Flowing` 본문은 그 스프링이 캡처하는 것을 유지합니다.
+
+@ 0 5 0 090531a93405f6701959afa85553efa4
++         클라이언트가 보내고 서버가 받는 그대로의 요청입니다. 직접 만들거나
++         (`Http.Request(method, version, host, target, headers, body)`, 본문은 호출할 때마다 새
++         스트림을 발행하는 `Stream.Source[Data]`) 연결에서 `.parse`로 파싱해 냅니다. `fetch`와 `submit`
++         매크로는 URL과 그 이름 있는 헤더 인자들로부터 요청을 만듭니다.
+
+@ 0 33 0 049961386c15d7d7006ba660f0301ebb
++       entry .communicable   각 사유를 메시지로 렌더링함
++       entry #reason   `Http.Request.Error.Reason`
++     entry #method   메서드
++     entry #version   프로토콜 버전
++     entry #host   `Host` 헤더에서 얻은, 요청이 향하는 호스트
++     entry #target   쓰인 그대로의 요청 대상: 경로와, 있으면 쿼리
++     entry #textHeaders   순서대로의 모든 헤더 필드, `Http.Header`로
++     entry #body   `Stream.Source[Data]`로 나타낸 본문: 호출하면 새 스트림을 얻음
++         `request.body()`는 스트림을 발행합니다(`Tactic[Truncation.Error]`가 필요함). 파싱된
++         요청에서는 입력의 나머지를 빌려주므로, 한 번만 읽거나 `memoize`하십시오.
++     entry #request   핸들러의 컨텍스트 함수 수신자를 위한, 요청 그 자체
++     entry #path   `%`를 루트로 하는 `Path on Www`로 나타낸 대상의 경로
++         URL 경로 타입인 `Path on Www under %.type`으로 디코딩한 `location`이므로, 세그먼트를
++         `/` 패턴으로 매칭할 수 있습니다.
++     entry #on   출처가 주어졌을 때 요청의 전체 URL: `request.on(origin)`
++         `Origin["http"]`나 `Origin["https"]`에 대한 `Url[scheme](origin, target)`이며,
++         클라이언트가 `Http.Event.Send`에 기록하는 것입니다.
++     entry #query   URL과 폼으로 인코딩된 본문을 합친 쿼리 매개변수
++         대상의 `?…` 부분으로 된 `Query`에, `Content-Type`이 그렇다고 말하면
++         `application/x-www-form-urlencoded`로 디코딩한 본문을 더한 것입니다. 본문을 읽으려면
++         `Tactic[Truncation.Error]`가 필요하며, `Parameter`는 그 필드 하나를 읽습니다.
++     entry #location   쿼리를 뺀 대상: `/path?q=1`에서 `/path`
++     entry #headers   이름으로 헤더에 타입 있게 접근함: `request.headers.contentType`
++         동적 선택자입니다. `request.headers.accept`, `request.headers.cookie`,
++         `request.headers.contentLength`는 각각 그 필드 값들의 `List`이며, 그 이름의
++         `Directive`가 선언하는 타입(`MediaType`, `List[Cookie.Value]`, `Memory`)으로 그
++         `Decodable in Text`를 통해 디코딩됩니다. camelCase 이름은 kebab-case 필드 이름으로
++         바뀝니다.
++     entry #contentType   `MediaType`으로 나타낸 `Content-Type` 헤더, 또는 `Unset`
++     entry #textCookies   이름에서 값으로 가는 `Map`으로 나타낸 요청의 쿠키
++         `Cookie` 헤더에서 파싱됩니다. `Cookie#apply()`는 그중 하나를 그 타입으로 디코딩해
++         읽습니다.
++   entry .Backend   요청 하나를 보내고 그 응답을 반환하는 전송 계층
+
+% 1 1 0 09209421ea6dc7d000fab852e410ab4f
+
+% 1 1 0 1009ab0a9699c5080db5008e1e919897
+
+@ 0 3 0 0b96cc78725a1947041db3a231c9d743
++       `Connection#fetch`는 `Http.Request`에 대해 이 모든 일을 하며, `Http2.FrameReader`와
++       `Hpack#decode`는 받는 쪽의 역연산입니다. 서버 푸시는 지원하지 않으며(클라이언트의
++       `SETTINGS`가 이를 끔), 피어의 `PUSH_PROMISE`는 무시됩니다.
+
+% 0 1 0 0bf6445870655bc9022ad6be00a1268b
+
+@ 0 3 0 010e6706becc74630c916ea348bd0574
++         프로토콜을 손으로 말하는 프로그램은 `Duplex`에 `frame.serialize`를 보내고, 소켓의 임의
++         청크에서 프레임을 재조립하는 `Http2.FrameReader`로 읽습니다.
++     refer telekinesis.Http2.FrameReader
+
+@ 0 6 0 18c4044cdefe9adb165d67fb0338f816
++         _the HTTP/2 operation failed because `reason`_. `Frame.decode`, `Http2.FrameReader`,
++         `Hpack#decode`, `Hpack.Huffman.decode`, `PseudoHeaders`가 `Tactic[Http2.Error]`를 통해
++         일으키며, `Connection#fetch`가 자신이 구동하는 교환에 대해 일으킵니다. 연결의 읽기
++         데몬 안에서는 이 오류가 빠져나가지 않고 그 연결 하나를 무너뜨립니다. `https` 세션은
++         이를 `Connect.Error`로 보고합니다.
++     entry .Reason   HTTP/2 연산이 실패한 이유
+
+@ 0 1 0 11a6b036de3b81b209fa87cbf7ae8608
++   entry .FrameReader   임의의 청크로 도착하는 바이트 스트림에서 완전한 HTTP/2 프레임을 재조립함
+
+% 1 1 0 0b4d532ed3d1414d1413ff68b09cd659
+
+@ 0 6 0 02144de27d18ad9f012572d78bc15d42
++         소켓은 네트워크가 만드는 대로의 청크로 바이트를 전달하며, 프레임 하나가 여러 청크에
++         걸치거나 한 청크를 다른 프레임과 나눠 쓸 수 있습니다. `Http2.FrameReader(source)`는
++         `Stream[Data] over Credit`(`Duplex`의 `source`)의 소유권을 가져가, 읽은 것을
++         버퍼링하고 프레임의 9바이트 헤더와 선언된 페이로드가 모두 있을 때까지 다시 채우므로,
++         `#next`는 디코딩된 `Frame`을 한 번에 하나씩, 스트림이 깔끔하게 끝나면 `Unset`을
++         반환합니다. 이것은 연결의 유일한 읽기 주체입니다. 파서처럼 주어진 엔드포인트를 소비하는,
++         상태를 가진 배타적 케이퍼빌리티입니다.
+
+% 2 1 0 16d5fa48465c40410cbcb63419fead91
+
+% 3 1 0 1659f200013f72b7167b8630b260a8f0
+
+% 4 1 0 07e1e12b4af6dddc02867c2ff2a395c7
+
+% 5 1 0 0a2d8f04b5d62fdc16a71d881599685b
+
+% 6 1 0 13dcfa7f6a5687a31dcb824b9d179af4
+
+% 0 1 0 1af377cf427d04a01bf539b3a1d5240d
+
+% 0 1 0 0292c6a24cb5b4791c166199934b71ba
+
+% 0 1 0 00c5c1b28c6eb62517d4c9fc52c923d3
+
+% 0 1 0 07dd5f9f0580c3350c898747079b734c
+
+% 0 1 0 090d55d0796e0e8906802d8324516041
+
+% 0 1 0 1f252264b56b93b614cef38cfdbd3ce4
+
+% 0 1 0 06458c105182e47b14eadb104267ed4b
+
+% 0 1 0 15b6057fd5925005132ffe8f9debfe0d
+
+% 1 1 0 067815a0f753711417dfe433d921bcd8
+
+@ 0 2 0 0b109665791f4ebe03f5840038b38ec5
++         서버는 첫 `#next` 전에 `#expectPreface`로 클라이언트의 24바이트 연결 서문을 읽습니다.
++         읽기 크기를 정하는 `Buffering`이 스코프에 있어야 합니다.
+
+% 0 1 0 0d325f06f672279e04294c56eb832569
+
+% 1 1 0 18b699073af7832707a24e648a960123
+
+@ 0 14 0 050adbc9209f707b03ba2bae341f6a95
++     entry .apply   풀 엔드포인트 위의 읽기 주체로, 엔드포인트를 소비함: `Http2.FrameReader(duplex.source)`
++         엔드포인트를 `consume`으로 받으므로 호출자는 자신의 사용을 포기합니다. 이제 이 읽기
++         주체가 유일한 읽기 주체입니다. 스코프에 `Buffering`이 필요합니다. 결과는
++         `Http2.FrameReader^`, 즉 새로운 배타적 케이퍼빌리티입니다.
++     entry #expectPreface   첫 프레임 앞의 연결 서문을 소비하고 검사함
++         `reader.expectPreface(preface)`는 정확히 `preface.length`바이트를 읽어 비교합니다.
++         불일치하거나 그 안에서 스트림이 끝나면 `Protocol` 사유 _bad connection preface_로
++         `Http2.Error`가 일어납니다. 새 연결에서 서버 역할이 처음 읽는 것이며, 클라이언트 서문은
++         `PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n`입니다. 갱신 메서드입니다.
++     entry #next   다음 완전한 프레임, 스트림이 깔끔하게 끝나면 `Unset`
++         프레임 헤더와 선언된 페이로드가 버퍼에 찰 때까지 엔드포인트를 다시 채우며 블록한 뒤,
++         `Http2.Frame.decode`로 디코딩합니다. 헤더 뒤, 페이로드가 완결되기 전에 스트림이 끝나면
++         사유 `Truncated`로 `Http2.Error`가 일어나고, 프레임 사이에서 스트림이 끝나면
++         `Unset`입니다. `Tactic[Http2.Error]`가 필요합니다. 갱신 메서드입니다.
+
+% 0 1 0 0e6ce9683d37dd500542c0ac7cd5a9b0
+
+@ 0 5 0 18ccf04cae4cd38a1d948728e4b25260
++   entry .Huffman   HPACK 허프만 코드: 헤더 블록의 문자열을 압축하고 압축 해제함
++     detail
++         256개의 바이트 값과 문자열 끝 기호에 대한, RFC 7541 부록 B의 정규 코드입니다.
++         `Hpack`은 원시 바이트보다 짧아지는 모든 이름과 값에 이를 씁니다. 프로그램은 HPACK을
++         손으로 말할 때만 이것이 직접 필요합니다.
+
+% 0 4 0 193ad241936ab69c163ca7ec52f37442
+
+@ 0 12 0 1338317684faca050c9600b188f76504
++         val coded: Data = Hpack.Huffman.encode(t"www.example.com".in[Data])   // 12 bytes, from 15
++         Hpack.Huffman.decode(coded).utf8                                        // t"www.example.com"
++         ```
++     refer telekinesis.Hpack
++     entry .encode   바이트를 허프만 코딩하며, 마지막 바이트를 1비트로 패딩함
++         최상위 비트부터이며, RFC가 요구하는 대로 마지막의 불완전한 바이트는 문자열 끝 기호의
++         앞쪽 비트로 패딩됩니다. 절대 실패하지 않습니다.
++     entry .decode   허프만 코딩된 문자열을 바이트로 다시 디코딩함
++         코드 테이블에 맞춰 비트를 따라가며, 뒤따르는 패딩을 받아들이고 버립니다.
++         `Tactic[Http2.Error]`가 필요하며, 어떤 기호와도 일치하지 않는 30비트 넘는 비트열, 또는
++         8비트 이상이거나 모두 1이 아닌 패딩에 대해 사유 `BadHuffman`으로 오류가 일어납니다.
++         디코더는 비트마다 테이블을 선형 탐색하므로, 빠르기보다는 올바릅니다.
+
+@ 0 25 0 0a1e13454a8238b10af36c420f2629e8
++   entry .request   요청의 헤더 블록: 네 개의 의사 헤더, 그다음 소문자로 바꾼 헤더들
++       `PseudoHeaders.request(request, scheme, authority)`. `Http.Request`는 스킴도, 보내지는
++       authority도 담지 않으므로 둘 다 주어집니다. `:method`는 요청의 메서드에서,
++       `:scheme`은 주어진 대로, `:authority`는 주어진 대로(브라우저처럼 기본 포트를 생략해
++       `localhost:443`이 아니라 `localhost`), `:path`는 요청의 대상에서 오며, 그다음 각
++       헤더가 이름을 소문자로 바꿔 옵니다. `Http2.Connection#fetch`가 이를 호출합니다.
++   entry .response   디코딩된 응답 블록과 본문 스트림으로 만든 `Http.Response`
++       `PseudoHeaders.response(headerBlock, body)`: `:status`가 `Http.Status`를 고르고, 다른
++       의사 헤더는 버려지며, 나머지 필드는 응답의 헤더가 됩니다. 본문은 주어진 바이트 블록
++       연쇄 위의 흐르는 `Http.Body`입니다. 블록에 `:status`가 없거나 그것이 알려진 상태 코드가
++       아니면 `Protocol` 사유 _missing :status_로 `Http2.Error`를 일으킵니다.
++   entry .requestOf   디코딩된 요청 블록과 본문 스프링으로 만든 `Http.Request`
++       `PseudoHeaders.requestOf(headerBlock, body)`: `:method`와 `:path`는 메서드와 대상이
++       되고, `:authority`는 (HTTP/1.1 `Host` 헤더처럼 포트를 떼어 낸) 호스트가 되며, 다른 의사
++       헤더는 버려지고, 나머지 필드는 요청의 헤더가 됩니다. 버전은 2.0입니다. 본문은 요청이
++       소유권을 가져가는 `Stream.Source[Data]`로, 보통 스트림에 들어오는 `DATA` 프레임 위의
++       것입니다. `Tactic[Http2.Error]`가 필요하며, `:authority`, `:path`, `:method`가 빠진
++       블록이나 `:authority`가 호스트가 아닌 블록에 대해 `Protocol` 사유로 오류가 일어납니다.
++       `.request`에 대한 서버 역할의 역연산입니다.
++   entry .entries   응답의 헤더 블록: `:status`가 먼저, 그다음 소문자로 바꾼 헤더들, 연결 전용 헤더는 제외
++       `PseudoHeaders.entries(response)`: 상태 코드의 숫자로 된 `:status`, 그다음 소문자로
++       바꾼 각 헤더이며, HTTP/2가 금지하므로 `connection`, `keep-alive`,
++       `transfer-encoding`, `upgrade`, `proxy-connection`은 제거됩니다. `.response`에 대한
++       서버 역할의 역연산이며, `ServerConnection#sendHeaders`가 보내는 블록입니다.

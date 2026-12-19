@@ -107,17 +107,17 @@ jiku 2 language
 +     entry .Issue   o que pode estar errado em um texto JSON: os motivos que um `Parse.Error` leva
 +         Cada caso tem uma mensagem, por meio de `#describe`: `EmptyInput` (_the input was empty_),
 
-@ 0 1 0 133ecde0714c2a81109e0ff0282ff1b5
+@ 2 1 0 01809f8c7ab21c4e027f79ed78853e49
 +   entry .NumberMode   o que acontece com um número JSON longo demais para o caminho rápido do parser
 
-% 1 1 0 02111145f2e99420098cb7c19b903ee9
+% 3 1 0 166f97b7d3b091e1038c0aa09d53c1f3
 
-@ 0 3 0 0f74032edbd90c0808775e1563a65e87
+@ 4 3 0 0f1cfd4216240b7e14640f3f383605c6
 +         Um número de até cerca de quinze dígitos é decodificado da mesma forma qualquer que seja
 +         o modo, como um `Long` ou um `Double`. O modo decide o resto, e é um given escolhido ao
 +         importar pelo nome um do pacote `numberModes`; `.default` é `Full`.
 
-@ 0 8 0 01d4484cc45c1c8f140a40265a07ccb1
+@ 8 8 0 106572d0b53ec5ac08f15afd55292a4a
 +         `Full` mantém todos os dígitos, acumulando-os como um decimal codificado em binário
 +         (`Bcd`) ao custo de uma alocação para esse número: é o padrão, porque perder dígitos
 +         silenciosamente é a coisa errada a fazer por padrão. `Double` descarta o excedente e
@@ -128,39 +128,39 @@ jiku 2 language
 +         carrega nibbles BCD em vez do valor do número, então esses números devem ser tratados
 +         como opacos.
 
-% 2 1 0 16e8c5c2a1b92bc404b826d1fe854f21
+% 17 1 0 0c91f08959419621012ec6ba64f070f6
 
-% 0 1 0 166c95347bd0f3d8079509cd45388f09
+% 18 1 0 00f04535b878ffe500e12bc7492a0a2b
 
-% 1 1 0 13a6c69482bdef6a1d8bf0fef2701859
+% 19 1 0 05855192b29249981374ec2de4ef0f41
 
-% 2 1 0 1aaee78f93ae6fa819653605d0b46ffe
+% 20 1 0 1166fddcb0d3d9a70082f73104222e09
 
-% 3 1 0 081668b0128d1baf10a7412fdf384973
+% 21 1 0 10709448be7f3f6408012e5cc2248257
 
-% 0 1 0 0a32be13613840691d08a5ee7b964498
+% 22 1 0 0118f225439e42fe1b1acc63036c2783
 
-% 0 1 0 1a0da4f761dee53c1fe0e5956e73d826
+% 24 1 0 1101cc5f7903719201b25fc5585dbe86
 
-% 0 1 0 1c99ab9dcc35ceba0c61b5850a509c32
+% 25 1 0 1b6fdaf46b16a0fe0110a0d11f7ae6e6
 
-% 1 1 0 1adc26903dc6dbb50cefa80616f85771
+% 26 1 0 0a4a1dcf920c059e06045cf1b12d9b49
 
-% 2 1 0 022534e495fa41d311675933b9d6c759
+% 27 1 0 1a1a23dbd8393cf80eade42d32b5f8a0
 
-% 3 1 0 12a31e8e1465a841198dad6b2f6f1957
+% 28 1 0 0f30ce2b3208e78c07141c51bcd4ae72
 
-% 0 1 0 02a5e58184c3bafe057b54177d2e3158
+% 29 1 0 174708881f1597f2011ae43999130312
 
-% 0 1 0 0bcb411ebb24ae7b18050cc9352efeb8
+% 31 1 0 1c5578ab4f4122671108a9ac643dec57
 
-% 1 1 0 120626eed5635ef50992cf10e2405349
+% 32 1 0 0582cdea25e759721cfeb83781878f29
 
-% 1 1 0 15f916aeae550be3198d58aa0afe3867
+% 33 1 0 1c41cf6a8e19f65a0a6c6b41122e6ac3
 
-% 0 1 0 1401315ff328290e1f0a0a2e020afa3e
+% 34 1 0 082e4dafc9b080e7046b724fe54f13c5
 
-@ 0 1 0 1a1267a8587df6070d33be878a4d7a2e
+@ 35 1 0 0ed6811fa57ce48b1173dcf5183bfc25
 +     entry .default   o modo no escopo quando nenhum é importado: `Full`
 
 @ 0 4 0 05c6fed98180afc7038aa2eb433ed3f5

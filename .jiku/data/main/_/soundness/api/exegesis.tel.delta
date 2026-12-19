@@ -1,48 +1,28 @@
 jiku 2 release
 
-@ 0 2 0 1189591dc255742b1242cdb30a873c8e
-+     itself is seven `@rpc` traits in `Lsp.Protocol` (`Lifecycle`, `Language`, `Navigation`,
-+     `Editing`, `Advanced`, `Workspace` and `Resolve`), unioned in the `Lsp` trait;
+% 0 2 0 19605eaefac348e516111465ac224acf
 
-@ 0 1 0 12e22821bfc5dd791ea2b94b193ca9e8
-+     - `exegesis.core` — everything above: `Lsp`, the seven wire traits, `Lsp.Sessional`,
+% 0 1 0 1a3e98f2ad3593130bc02b4cfaea47b2
 
-@ 0 1 0 18a815e97ee84e49037d804b4afcefa2
-+     `Lsp`, `rewrite` and `upstream` are exported to the `soundness` umbrella.
+% 0 1 0 00d587db9639e63d1b5b1a13b4110a11
 
-@ 0 1 0 1586f40001c12b700f776b33c37b88ec
-+ refer exegesis.Lsp.Sessional
+% 0 1 0 1aa71e46b4d2ffac00a607e37173d51c
 
-@ 0 2 0 0798721af0d28e400fad774dfaedae20
-+       Protocol wire surface — the union of the seven traits of `Lsp.Protocol` (`Lifecycle`,
-+       `Language`, `Navigation`, `Editing`, `Advanced`, `Workspace` and `Resolve`), mixed with obligatory's
+% 0 2 0 0a25591b9ae8d30d109a9b1d90eb32aa
 
-@ 0 1 0 173ebb8903678f33052b771de85a63e5
-+         before framing, so both directions read alike. `listen`, `proxy` and `Lsp.Sessional`
+% 0 1 0 1621cf13db8445790feb3702586f8128
 
-@ 0 1 0 1d6c330f8165b10b0fb36adff5bd46e3
-+     entry .silent   the given which supplies `Silent` to an `Lsp.Sessional`; in implicit scope
+% 0 1 0 089f3d1b9965ce2c1bc570972f36bb47
 
-@ 0 1 0 1c67198f4eaff9790220baa21dd1e901
-+     refer exegesis.Lsp.Sessional
+% 0 1 0 1d166e8a1e505c9c040bb44f1217ba6a
 
-@ 0 1 0 153652b44e8d442002acb2f5b3e91102
-+         An `Lsp.Sessional`, built from the context: it needs a `Monitor`, a `Probate`,
+% 0 1 0 08de7072e48120be0170c656b1d15789
 
-@ 0 1 0 0d8c799b9c97f7400683efc684f28051
-+         `Lsp.Sessional`'s reader — dispatches the same trait to an `Lsp.Listener`.
+% 0 1 0 1a5a6ca058fb367c09ba4e25c382ad6b
 
-@ 0 7 0 035000f227be66ea118a39ef67667cb9
-+     entry #lifecycle   the generated client for `Lsp.Protocol.Lifecycle`: initialize, shutdown and document sync
-+     entry #language   the generated client for `Lsp.Protocol.Language`: completion, hover, definition and the rest
-+     entry #navigation   the generated client for `Lsp.Protocol.Navigation`: declaration, folding, links, colors
-+     entry #editing   the generated client for `Lsp.Protocol.Editing`: range and on-type formatting, hierarchies
-+     entry #advanced   the generated client for `Lsp.Protocol.Advanced`: semantic tokens, inlay hints, diagnostics
-+     entry #workspace   the generated client for `Lsp.Protocol.Workspace`: symbols, commands, file operations
-+     entry #resolve   the generated client for `Lsp.Protocol.Resolve`: the `*/resolve` requests
+% 0 7 0 1b1657aceb71a3c014604502ddec8f90
 
-@ 0 1 0 15434ca0bd623dec1dd85d0962a53f9e
-+         reason `.reason` recovers from the wire code, and `Lsp.Sessional` raises `Unstarted`
+% 0 1 0 080c759d6ab88c071f6746f46c8c5702
 
 @ 2 0 0 0e031ba617e9ae7a1b01f8be1826f152
 +   entry .Sessional   the `Sessional` instance which opens a session with an `Lsp.Server`
@@ -97,7 +77,7 @@ jiku 2 release
 +     entry #session   opens the channel to a server, lends a connection to the block, and closes it after
 +
 
-@ 0 10 0 0201fc521e3235c80c47ee5deb063068
+@ 0 8 0 03fb1b40c751caa310b154eb38ff12a8
 +   entry .Protocol   the wire traits of the protocol, one per JSON-RPC dispatcher class
 +     entry .Lifecycle   the wire trait for the lifecycle and document-sync methods
 +         One of the seven `@rpc` traits which, unioned in `Lsp`, make up the wire surface; split
@@ -143,6 +123,6 @@ jiku 2 release
 +         the item itself as its `params`, not an object with named fields, so the parameter is
 +         marked `@bare`. `Lsp.Connection#resolve` is its client.
 
-@ 0 39 0 13c5961cb990c6a90381005fa4706062
+@ 0 42 0 183e33790054a35d0d4e0e76d3fd94f4
 
-@ 0 51 0 14cd8a34145415541ab29fb95774df2f
+@ 0 45 0 16b90cb915779d8e0f53ee4d159af09a

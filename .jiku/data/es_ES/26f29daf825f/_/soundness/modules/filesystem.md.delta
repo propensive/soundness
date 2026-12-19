@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1594c7ec360443fe1d66f6f29662e537
++ Un directorio *temporal* lo crea y lo elimina su ámbito, tanto si el ámbito tiene éxito como si
++ falla. Un *fichero* temporal funciona igual, para un índice desechable o una fixture de prueba.
++ Su descriptor conoce además su `path`, para lo que haya que decirle dónde está el fichero. El
++ descriptor no puede salir del ámbito, pero la ruta es un valor y sí puede. Una vez terminado el
++ ámbito, nombra un fichero que ya se ha borrado:

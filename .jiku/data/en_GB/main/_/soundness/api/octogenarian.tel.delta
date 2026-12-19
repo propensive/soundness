@@ -5,7 +5,7 @@ jiku 2 language
 @ 0 1 0 0056eee445194c4b0ba19266e6747dac
 +         committed it (each a `Git.Signature`, with a timestamp), the armoured signature block if
 
-@ 0 1 0 1e6fab0fee16706e084dcde9f7d46230
+@ 23 1 0 09703c204e0c96650d98f812cbb6a64f
 +     entry #signature   the armoured signature from its `gpgsig` header, if it is signed
 
 @ 0 1 0 13928509a61972d8140bdbd07019e6da

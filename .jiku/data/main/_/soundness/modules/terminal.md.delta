@@ -1,5 +1,3 @@
 jiku 2 release
 
-@ 0 2 0 036f52264b316fe71bcf38b244552908
-+     val sidebar = border(Tui.BorderStyle.rounded)(menu(pages, pages.head.or(t""), maxWidth = 20))
-+     val body = border(Tui.BorderStyle.heavy)(editor(LineEditor()))
+% 0 2 0 074d06e189baadb409133dac4555fd2f

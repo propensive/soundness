@@ -1,0 +1,20 @@
+jiku 2 language
+
+% 0 1 0 1fdde057707a701f1a69c696223938bc
+
+@ 0 8 0 12c7e42c1fee7f6d022bf1e97641d036
++ column  Atributo
++ column  Valores
++ column  Definido com
++ row  peso  1–1000, a escala que CSS e OpenType compartilham, de `Face.Weight.Thin` a `Face.Weight.Black`  `thin` … `black`, `weighing(weight)`
++ row  inclinação  `Upright`, `Italic`, ou `Oblique` com um ângulo  `upright`, `italic`, `oblique(angle)`, `slanted(slant)`
++ row  largura  uma porcentagem da largura normal  `condensed`, `expanded`, `stretched(stretch)`
++ row  variação  uma posição em um eixo de uma fonte variável  `varying(axis, value)`
++ row  recursos  recursos de layout OpenType, ligados ou desligados  `enabling`, `disabling`, `featuring`
+
+@ 0 5 0 03ff42507a1edf1915b167a158367fb0
++ Os eixos registrados de peso, largura e itálico de uma fonte variável são definidos pelos três
++ primeiros, de modo que uma fonte estática e uma variável são pedidas da mesma forma. Uma
++ `Face.Variation` serve para o tamanho óptico e para os eixos próprios de uma fonte. Os recursos são
++ nomeados por suas tags OpenType. Os conjuntos estilísticos, `Face.Feature.stylisticSet(n)`, e as
++ variantes de caracteres, `Face.Feature.characterVariant(n)`, são numerados:

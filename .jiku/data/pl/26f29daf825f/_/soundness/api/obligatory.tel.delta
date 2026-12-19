@@ -1,0 +1,57 @@
+jiku 2 language
+
+@ 0 8 0 02ef0bc855e58cb70920dc9d099b467d
++     - `obligatory.core` – klasa typów ramkowania `Framable`, rozszerzenie `frames`,
++       ramkowniki `CarriageReturn`, `Linefeed`, `CrLf`, `ContentLength` i `LengthPrefix`,
++       `Framing.Error`, adnotacje `@rpc` i `@bare` oraz `Rpc.Error`. Kompiluje się dla JVM,
++       Scala.js i Scala Native.
++     - `obligatory.json` – `JsonRpc`, `remote` i `Sse`. Tylko JVM, ponieważ sięga do HTTP
++       przez `telekinesis` i `jacinta.http`.
++     - `obligatory.grpc` – `Grpc` i `Grpc.Sessional`, nad klientem HTTP/2 z `telekinesis` i
++       Protocol Buffers z `locomotion`. Tylko JVM.
+
+% 0 1 0 13467cdd4a9c9ec918280179aea964cb
+
+@ 0 16 0 1cde21e94b74f20c158b7bb500bc29b7
++         Kanał jest świeżą zdolnością bloku: zwrócenie go z bloku albo czegokolwiek, co go
++         przechwytuje, odrzuca sprawdzanie przechwytywania.
++     entry .sessional   given, który czyni `Grpc.Endpoint` podmiotem sesji kanału ograniczonej do zasięgu
++         `Grpc.Sessional[endpoint]` w zasięgu niejawnym, dla dowolnego typu endpointu
++         `Connectable` i `Showable`. Wymaga w zasięgu `Monitor`, `Probate`,
++         `Tactic[Async.Error]`, `Tactic[Socket.Error]` i `Socket.Event is Loggable` oraz
++         przechwytuje je, ponieważ demony czytające i piszące połączenia działają pod nimi.
++     entry #endpoint   endpoint HTTP/2, z którym należy się połączyć
++     entry #defaults   metadane wysyłane z każdym wywołaniem w kanale
++   entry .remote   `Grpc.remote[Interface](channel, service)`: typowana zaślepka klienta nad kanałem
++       Makro, które buduje obiekt implementujący `Interface` z jego metod `@rpc`, z których
++       każda musi przyjmować dokładnie jeden komunikat żądania. Metoda zwracająca wartość
++       wykonuje wywołanie `Channel#unary`; zwracająca `Chain[Response]` – wywołanie
++       `Channel#serverStreaming`. `:path` każdej z nich to `/service/method`, z podanej w pełni
++       kwalifikowanej nazwy usługi proto i własnej nazwy metody, więc
++       `Grpc.remote[Echo](channel, t"echo.Echo")` wysyła `call` do `/echo.Echo/call`.
+
+@ 0 10 0 10f801213ed66f4d10941525bc4f2100
++   entry .Sessional   instancja `Sessional`, która pożycza kanał `Grpc.Channel` ograniczony do zasięgu dla `Grpc.Endpoint`
++     detail
++         `Grpc.Sessional[endpoint]` to klasa stojąca za `Grpc.Endpoint.sessional`: jej `Self` to
++         `Grpc.Endpoint[endpoint]`, a `Result` to świeży `Grpc.Channel^`. `session(target)`
++         otwiera połączenie HTTP/2 endpointu przez `Http2.EndpointSessional`, kończy uzgadnianie,
++         pożycza blokowi kanał nad nim i zamyka połączenie oraz jego demony czytające i piszące,
++         gdy blok się kończy – w przeciwieństwie do `Grpc.Channel.apply`, którego połączenie
++         zaparkowany demon trzyma otwarte aż do końca otaczającego zasięgu `supervise`. Jest to
++         nazwana klasa, a nie anonimowy given, ponieważ anonimowa instancja odświeżałaby typy
++         zdolności w swoim wywnioskowanym `Result`.
+
+@ 0 12 0 17b475e48352266502ebbb5e018b080b
++         Konstruuje się ją z `Monitor`, `Probate`, `Tactic[Async.Error]`,
++         `Tactic[Socket.Error]` i `Socket.Event is Loggable`, które
++         `Grpc.Endpoint.sessional` bierze z zasięgu; użytkownik pisze
++         `Grpc.Endpoint(endpoint).session: channel ?=> …` i nigdy nie nazywa tej klasy.
++     refer obligatory.Grpc
++     entry #Self   typ podmiotu, `Grpc.Endpoint[endpoint]`
++     entry #Result   pożyczona wartość, świeży `Grpc.Channel^`, który nie może opuścić bloku
++     entry #session   otwiera połączenie, pożycza blokowi kanał, a potem go zamyka
++         `session(target)(lambda)`: blok otrzymuje `Grpc.Channel^` jako wartość kontekstową,
++         więc wywołanie w nim to `channel.unary[…](…)`, gdzie `channel` to parametr
++         kontekstowy nazwany przez blok. Połączenie, którego nie da się nawiązać, zgłasza
++         `Socket.Error` lub `Async.Error` przez taktyki przechwycone przez instancję.

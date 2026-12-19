@@ -529,6 +529,69 @@ object Tests extends Suite("re2", m"Praxinoscope tests"):
       test(m"A script class rejects another script")(motif(t"\\p{Greek}+").matches(t"abc"))
       . assert(_ == false)
 
+      // The table of scripts is praxinoscope's own, since Scala.js has no
+      // `Character.UnicodeScript`; it is held here to the JDK's, script by script over every
+      // code point. A JDK on a later Unicode fails these: regenerate the table
+      // (`etc/generate-scripts.py`) from that version.
+      val jdkScripts: List[java.lang.Character.UnicodeScript] =
+        val values = java.lang.Character.UnicodeScript.values.nn
+
+        def recur(index: Int, done: List[java.lang.Character.UnicodeScript])
+        :   List[java.lang.Character.UnicodeScript] =
+          if index < 0 then done else recur(index - 1, values(index).nn :: done)
+
+        recur(values.length - 1, Nil)
+
+      test(m"The table names every script the JDK has"):
+        jdkScripts.filter: script =>
+          Ranges.unicode(script.name.nn).absent
+        . map(_.name.nn.tt)
+      . assert(_ == Nil)
+
+      test(m"Every script has the code points the JDK gives it"):
+        // The JDK's own runs of one script, found in a single pass over the code points and
+        // held last first, each as its end, its start and its script.
+        def runs(symbol: Int, start: Int, script: Int, done: List[Int]): List[Int] =
+          if symbol > Ranges.maxSymbol then symbol - 1 :: start :: script :: done else
+            val next = java.lang.Character.UnicodeScript.of(symbol).nn.ordinal
+
+            if next == script then runs(symbol + 1, start, script, done)
+            else runs(symbol + 1, symbol, next, symbol - 1 :: start :: script :: done)
+
+        val all = runs(1, 0, java.lang.Character.UnicodeScript.of(0).nn.ordinal, Nil)
+
+        def spans(todo: List[Int], script: Int, done: List[Int]): List[Int] = todo match
+          case hi :: lo :: `script` :: tail => spans(tail, script, lo :: hi :: done)
+          case _ :: _ :: _ :: tail          => spans(tail, script, done)
+          case _                            => done
+
+        jdkScripts.filter: script =>
+          Ranges.unicode(script.name.nn).or(Ranges.empty).spans != spans(all, script.ordinal, Nil)
+        . map(_.name.nn.tt)
+      . assert(_ == Nil)
+
+      test(m"A script's four-letter code names the same script"):
+        Ranges.unicode("Grek") == Ranges.unicode("Greek")
+        && Ranges.unicode("grek") == Ranges.unicode("GREEK")
+      . assert(_ == true)
+
+      test(m"A script's name may be written with underscores in any case"):
+        Ranges.unicode("old_italic") == Ranges.unicode("Ital")
+        && Ranges.unicode("Ital").present
+      . assert(_ == true)
+
+      test(m"Every code point has exactly one script"):
+        val scripts = praxinoscope.Scripts.names.tt.cut(t",").map(_.s.substring(0, 4).nn)
+        def count(spans: List[Int], total: Int): Int = spans match
+          case lo :: hi :: tail => count(tail, total + hi - lo + 1)
+          case _                => total
+
+        scripts.map(Ranges.unicode(_).or(Ranges.empty).spans).fuse(0)(count(next, state))
+      . assert(_ == 0x110000)
+
+      test(m"An unknown script is still rejected")(capture[Motif.Error](Motif.parse(t"\\p{Grik}")))
+      . assert(_.reason == Reason.UnknownUnicodeClass)
+
       test(m"A category nests inside a character class"):
         motif(t"[\\p{Lu}0-9]+").matches(t"A1B")
       . assert(_ == true)

@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 07237fea2aadcf9a062934cbd4adf3a0
++ `send` não recorre a um servidor de e-mail próprio. Ele tira do seu contexto um `Email.Courier`, que
++ entrega a mensagem, e um `Email.Sender`, que é de quem ela vem. Um método que envia e-mail declara-o, e o

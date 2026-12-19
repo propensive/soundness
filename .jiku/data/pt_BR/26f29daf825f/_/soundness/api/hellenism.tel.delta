@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 11 0 0ca501ae0021eec7079d330607823c55
++   entry .encodable   renderiza um classpath como texto de `java.class.path`, com o separador da plataforma
++       Precisa de um `System` em escopo para a propriedade `path.separator`. As entradas
++       `JavaRuntime` são descartadas, já que a propriedade não tem grafia para elas.
++   entry .inspectable   uma renderização de depuração: `classpath⟨/x.jar:/a/b/⟩`, sempre com `:`
++       Sempre disponível, sem `System`, de modo que não pode ser confundida com o texto de
++       plataforma que `.encodable` produz: as entradas são unidas com `:`, seja qual for a
++       plataforma, e `JavaRuntime` aparece como `‹jrt›`.
++   entry .decodable   lê um classpath a partir de texto de `java.class.path`
++       Divide o texto no `path.separator` da plataforma (precisando de um `System`, e lançando
++       `System.Property.Error` se ele não estiver definido). Um elemento que termina em `/` é um
++       `Directory`, um que casa com `*.jar` é um `Jar`, e qualquer outra coisa é um `Directory`.

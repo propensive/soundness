@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 0300e008576abd1e0a44a3da0e657c6e
++ column  Polecenie
++ column  Sprawdza
++ row  `make fuelcheck`  kompiluje każdy samouczek przez fuel względem własnego zestawu testowego `main` (`.pyrocosm/fuel/config.tel`)
++ row  `make fuelcheck FUELCHECK=doc/soundness/modules/json.md`  to samo dla jednego samouczka; `FUELCHECK='--language en'` tylko dla angielskiego
++ row  `make doccheck`  oblicza każdy blok kodu przez REPL flame (`etc/doccheck.py`) względem najnowszego wydania i sprawdza użyte nazwy względem źródeł (`etc/doccheck-names.py`)
++ row  `make doccheck DOC=json`  to samo, dla jednego samouczka

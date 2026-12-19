@@ -1,16 +1,14 @@
 jiku 2 release
 
-@ 2 1 0 13237822dd2aa2bd1c62cd5abec75a1d
+@ 2 1 0 0055d84c036735e5031d5575b4d95bbc
 +       import strategies.throwUnsafely
 
-@ 2 1 0 1ce49916b044d0d909be47fa1528ec59
+@ 2 1 0 0a16f93fd68164011078d0150b3aedf7
 +       import strategies.throwUnsafely
 
-@ 5 1 0 0e5488e6e80eb6131f306cb931cad302
-+       val edited = account.modify(t"name", Tel.scalar(t"Horatio"))
+% 5 1 0 0b0d0261eb51d7350411136a5924594b
 
-@ 2 1 0 1c7d4d24faf73f8b1cb404160f70b34c
+@ 2 1 0 09afad4e2133d2b3036e8c310582b4eb
 +       import strategies.throwUnsafely
 
-@ 5 1 0 03d768966c121db80412ddf7c1ce9336
-+       val edited = account.modify(t"name", Tel.scalar(t"Horatio"))
+% 5 1 0 008fe2116f553eda08f384a8e928197e

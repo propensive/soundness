@@ -1,0 +1,253 @@
+jiku 2 language
+
+@ 0 6 0 06f82d47a67ac365148ef4a6f339d9d0
++     Testo: `t"2011-12-13".as[Date]` decodifica un `year-month-day` di cifre (una o due cifre
++     per il mese e il giorno), sollevando `Moment.Error` per qualsiasi altra cosa;
++     `date.encode` è l'ISO `2024-01-15`, con bisogno di un `RomanCalendar`; `date.show` ha
++     bisogno di un `Date.Endianness`, di un `Date.Numerics`, di un `Date.Separation` e di un `Years`,
++     o di uno dei given `dateFormats` che raggruppa i quattro; e una data si ispeziona come la
++     sua forma gregoriana ISO, `2024-01-15T00:00:00`, senza alcun contesto.
+
+@ 0 3 0 14f2a2cbbd3663b607602b03f26255a7
++     Un anniversario si mostra con gli `Date.Endianness`, `Months` e `Date.Separation` nell'ambito
++     (`14 March` o `March 14`), e si ispeziona come il `--03-14` senza anno di ISO 8601.
++     `date.anniversary` è l'anniversario di qualsiasi data. L'oggetto compagno è elencato sotto
++     il nascosto `internal`.
+
+% 0 1 0 1b52eaa2b97a11f61aa12ad1cf62c800
+
+@ 0 6 0 1970f2c05bca3ac301f7f82f5c6f028a
++       `date.show` richiede un `Date is Showable`, e ogni given qui è uno di questi, che riunisce
++       un `Date.Endianness`, un `Date.Numerics`, un `Date.Separation` e un `Years` in una
++       convenzione. Per una convenzione non elencata, si importa invece un given da ciascuno tra
++       `dateEndianness`, `dateNumerics`, `dateSeparators` e `yearFormats`, e
++       `Timestamp.dateShowable` ne assembla il formato. L'anno, il mese e il giorno si leggono
++       nel calendario gregoriano, qualunque sia il calendario nell'ambito.
+
+@ 0 6 0 123a5ecfdaddf4a01747ca5eeb988b6d
++       Un `Date.Endianness`, una delle quattro parti da cui `Timestamp.dateShowable`,
++       `Anniversary.showable` e `Timestamp.monthShowable` compongono una resa. Si importa per
++       nome, oppure è incluso in un given di `dateFormats`.
++   entry .bigEndian   anno, mese, giorno
++   entry .littleEndian   giorno, mese, anno
++   entry .middleEndian   mese, giorno, anno
+
+@ 0 40 0 11b46222a1df4bc71c48db7fabfee185
++           Una politica con un solo metodo, `#round(year)`, la data da usare quando
++           `(Feb - 29)(year)` non esiste. Le tre politiche standard sono in
++           `nonexistentLeapDays`, e non c'è un valore predefinito.
++       entry #round   la data che sta per il 29 febbraio in un anno che non lo ha
++     entry .apply   `Anniversary(month, day)`: un anniversario dalle sue parti
++     entry .inspectable   la data senza anno di ISO 8601, `--03-14`, senza bisogno di contesto
++     entry .showable   `14 March` o `March 14`, secondo l'`Date.Endianness`, i `Months` e la `Date.Separation` nell'ambito
++   entry .day   il giorno di un `Anniversary`
++   entry .month   il mese di un `Anniversary`
++   entry .apply   `year()`, `day()` e `days()` leggono il numero; `anniversary(year)` è la data di quell'anno
++       Quattro estensioni con lo stesso nome: su `Year` e `Day` (con i nomi di destinazione
++       `yearValue` e `dayValue`), l'`Int` sottostante; su `WorkingDays`, il conteggio; e su
++       `Anniversary`, la data nell'anno dato, attraverso il `RomanCalendar` e
++       l'`Anniversary.NonexistentLeapDay` nell'ambito.
++   entry .tzInterpolator   la macro dietro `tz"…"`: un `Timezone` il cui nome è noto a `java.time`
++       Rifiuta un letterale con sostituzioni, e un nome che `ZoneId.of` rifiuta, come _`name` is
++       not a valid timezone identifier_.
++   entry .tsInterpolator   la macro dietro `ts"…"`: un anno, un mese, una data, un timestamp o un momento secondo la precisione del letterale
++       Analizza l'ISO 8601 canonico (un anno di quattro cifre, poi mese, giorno, orario,
++       frazione e fuso opzionali) o l'RFC 1123, convalida la data rispetto al calendario
++       gregoriano e l'orario rispetto all'orologio, e innesta il valore il cui tipo corrisponde
++       alla precisione; un secondo intercalare `:60` viene innestato come `Moment` a `:59` con
++       `leap = Leap.Inserted`.
++   entry .durInterpolator   la macro dietro `dur"…"`: una durata ISO 8601 come `Timespan`
++   entry .recInterpolator   la macro dietro `rec"…"`: un intervallo ripetuto ISO 8601 come `Recurrence`
++       Divide il letterale in corrispondenza di `/` nel numero di ripetizioni, nell'inizio
++       (analizzato come `ts"…"`) e nel periodo (analizzato come `dur"…"`), sottolineando il
++       segmento che fallisce, e innesta una `Recurrence` il cui tipo di inizio segue la
++       precisione del letterale.
++   entry .parseDuration   il parser delle durate ISO 8601 condiviso da `dur"…"` e dal decodificatore di `Timespan`
++       `P[nY][nM][nW][nD][T[nH][nM][nS]]`, con almeno un componente, come tupla di anni, mesi,
++       settimane, giorni, ore, minuti e secondi (frazionari), oppure un messaggio.
++   entry .monthstampMinus   la macro dietro `2024-Jan-15`: una data convalidata mentre il codice compila
++       Segue gli operandi resi inline fino ai loro letterali, identifica il `RomanCalendar`
++       nell'ambito come uno di quelli standard (attraverso un alias locale, se necessario),
++       convalida la data e innesta `Date.julianDay(n)`. Un anno, un mese o un giorno non
++       letterale, o un calendario non riconosciuto, interrompe la compilazione con un messaggio
++       che lo dice e che rimanda al `jdn` del calendario.
++   entry .validTime   la macro dietro `7.25.am` e `7.25.pm`: un `Clockface` da un letterale
++       Richiede esattamente due cifre di minuti, minuti inferiori a 60 e un'ora non superiore a
++       12, ciascuno con il proprio errore, e aggiunge dodici ore per `pm` (e per `12.xx.am`,
++       nessuna per `12.xx.pm`, così che mezzogiorno e mezzanotte risultino corretti).
++   entry .englishOrdinal   `1st`, `2nd`, `3rd`, `4th`, `11th`, `21st`: il suffisso che usa il `Vernacular` inglese
+
+@ 0 49 0 0de3080c49ff2e4110f7240104fbc09f
++         Il tipo opaco `Timestamp = Long`, impacchettato come il numero di giorno giuliano per i
++         millisecondi di un giorno, più il millisecondo del giorno; `Form` è la precisione
++         fantasma. `Timestamp(date, time)` ne crea uno.
++     entry .apply   `Timestamp(date, time)`: un timestamp da una data e un clockface
++     entry .inspectable   `2023-05-28T14:30:59`: ISO 8601 nel calendario gregoriano, senza bisogno di contesto
++         Copre anche `Date` e `Monthstamp`, che mostrano il loro orario del giorno azzerato; i
++         millisecondi compaiono solo quando non sono zero.
++     entry .timestampShowable   `time, date`, secondo i `Clockface is Showable` e `Date is Showable` nell'ambito
++     entry .timestampSubtractable   `timestamp - timestamp`: un `Timespan` di giorni, ore, minuti e secondi
++         La differenza civile, per divisione troncata, indipendente dal calendario; il suo tipo è
++         `.Difference`.
++     entry .timestampDecodable   `t"2024-01-15T14:30:59".as[Timestamp]`, che solleva `Timestamp.Error`
++         Legge `yyyy-MM-dd`, poi uno spazio o `T`, poi `HH:mm:ss`, nel calendario gregoriano, con
++         il motivo `BadFormat` per un'altra forma, `BadNumber` per un campo che non è un intero e
++         `BadTime` per una data o un orario fuori intervallo.
++     entry .dateUnderlying   dichiara la rappresentazione cancellata di `Date`, `Long`
++     entry .dateSubtractable   `date - date`: i giorni interi tra le due, come `Quanta[Days[1]]`
++     entry .dateSubtractable2   `date - days`: una data alcuni `Quanta[Days[1]]` prima
++     entry .dateAddable   `date + days`: una data alcuni `Quanta[Days[1]]` dopo
++     entry .dateAddable2   `days + date`: lo stesso, con gli operandi invertiti
++     entry .dateShowable   `date.show` secondo l'`Date.Endianness`, i `Date.Numerics`, la `Date.Separation` e gli `Years` nell'ambito
++         Legge i campi nel calendario gregoriano qualunque sia il calendario nell'ambito, li
++         ordina secondo l'endianness, completa con zeri il mese e il giorno con `FixedWidth` e
++         l'anno a due cifre con `TwoDigitYear`, e li unisce con il separatore. I given di
++         `dateFormats` raggruppano i quattro.
++     entry .dateDecoder   `t"2011-12-13".as[Date]`: un `year-month-day` di cifre, che solleva `Moment.Error`
++         Tagliato in corrispondenza di `-` in tre interi e costruito nel calendario gregoriano;
++         il mese e il giorno possono avere una o due cifre. Un testo di un'altra forma solleva
++         `Moment.Error(_.Format(…))`, e un mese o un giorno fuori intervallo
++         `Moment.Error(_.Unknown(…))` o `_.Invalid(…)`.
++     entry .dateEncodable   `date.encode`: `2024-01-15`, nel `RomanCalendar` nell'ambito
++     entry .dateOrderable   `<`, `<=`, `>`, `>=` tra date
++     entry .dateComparable   ordina le date per il loro numero di giorno giuliano
++     entry .timestampOrderable   `<`, `<=`, `>`, `>=` tra timestamp
++         Il `Self` di `Orderable` è invariante, quindi `Date` e `Timestamp` richiedono ciascuno
++         un'istanza, benché il confronto sia lo stesso.
++     entry .timestampComparable   ordina i timestamp sulla griglia dei millisecondi
++     entry .dateWorkingDays   `date + WorkingDays(n)`: il giorno lavorativo che viene `n` giorni lavorativi dopo
++         Richiede un `Holidays` e un `Hebdomad`. Avanza oltre i giorni del fine settimana e le
++         festività, arrivando su un giorno lavorativo anche per `WorkingDays(0)`.
++     entry .dateWorkingDaysSubtractable   `date - WorkingDays(n)`: il giorno lavorativo che viene `n` giorni lavorativi prima
++     entry .monthShowable   `monthstamp.show`: il mese e l'anno secondo i `Months`, la `Date.Separation`, l'`Date.Endianness` e gli `Years` nell'ambito
++         `2024/Jan` con `LittleEndian`, `Jan/2024` altrimenti, con il separatore in mezzo.
++     entry .monthstampSubtractable   il testimone del tipo del risultato per `monthstamp - day`: una `Date`
++         L'espansione dell'operatore prende sempre il percorso inline di
++         `.monthstampSubtraction`, che controlla la data mentre il codice compila; questo
++         `subtract` viene raggiunto solo con una chiamata diretta, e un giorno che il mese non ha
++         è lì un difetto.
++     entry .monthstampSubtraction   l'operatore inline dietro `2024-Jan-15`: `Monthstamp.MonthstampSubtraction`
++     entry .monthstampAddable   `monthstamp + span`: i mesi e gli anni interi di un `Timespan` aggiunti, mantenendo la precisione al mese
++     entry .monthstampTimespanSubtractable   `monthstamp - span`: i mesi e gli anni interi di un `Timespan` sottratti
++     entry .Error   sollevato da `t"…".as[Timestamp]` per un testo che non è un timestamp
+
+@ 0 13 0 174a4c9b27dc900a1d610b84fa1277b4
++           `Iso8601` e `Rfc1123` lo estendono, ciascuno con il proprio tipo `#Issue` che dice
++           che cosa si aspettava il parser; `Moment.Error(_.Format(text, format, offset)(issue))`
++           riporta un difetto rispetto a esso.
++       entry #name   il nome del formato: `ISO 8601`, `RFC 1123`
++       entry #Issue   il tipo di obiezione del formato, che deve essere `Communicable`
++     entry .Endianness   l'ordine dei campi di una data: `BigEndian`, `LittleEndian` o `MiddleEndian`
++         `BigEndian` è anno, mese, giorno (ISO 8601); `LittleEndian` giorno, mese, anno (Europa);
++         `MiddleEndian` mese, giorno, anno (Stati Uniti). Uno dei quattro given di cui ha bisogno
++         una resa composta di una data, importato da `dateEndianness` o incluso in `dateFormats`;
++         anche un `Anniversary` e un `Monthstamp` lo leggono, trattando qualsiasi valore diverso da
++         `LittleEndian` come mese per primo.
++     entry .Numerics   se il mese e il giorno di una data mostrata sono completati con zeri: `FixedWidth` o `VariableWidth`
++     entry .Separation   il testo tra i campi di una data mostrata
+
+@ 0 6 0 0b8ec340aca80e251408157ab60a2830
++       L'aritmetica in mesi e anni interi mantiene il risultato con precisione al mese:
++       `(2024 - Nov) + 3*Month` è `2025 - Feb`, `(2024 - Jun) + 1*Year` è `2025 - Jun`, e
++       sottrarre un `Timespan` torna indietro allo stesso modo; i giorni, le ore e i componenti
++       più fini della durata vengono ignorati. Un monthstamp si mostra (con un `Months`, una
++       `Date.Separation`, un `Date.Endianness` e un `Years` nell'ambito) come `Mar.2024` o
++       `2024.Mar`, secondo l'endianness. Questi given risiedono con quelli di `Timestamp`,
++       nell'ambito implicito del tipo sottostante.
+
+% 0 1 0 0c5e847ecca1159001399859f442dacd
+
+% 0 1 0 0b4c4fdc0bd8ce641dee12c961389f80
+
+@ 0 6 0 0f67baed2b58340d0dd2af86ab18c3c0
++       `WeekdayOrdinal(weekday, ordinal = Unset)` è un elemento di `Rrule#byDay`. Un giorno della
++       settimana da solo (`WeekdayOrdinal(Tue)`, `TU` nell'RFC 5545) seleziona ogni martedì del
++       periodo; con un ordinale ne seleziona uno — `WeekdayOrdinal(Mon, 3)` è il terzo lunedì
++       (`3MO`) e `WeekdayOrdinal(Fri, -1)` l'ultimo venerdì (`-1FR`), contando a ritroso dalla
++       fine. L'ordinale ha significato solo con `Rrule.Frequency.Monthly` e `Rrule.Frequency.Yearly`; con
++       `Weekly` e `Daily` un giorno della settimana agisce da filtro e l'ordinale viene ignorato.
+
+% 0 1 0 0ce1cd16dc26eb6a0d0f10de5e540211
+
+@ 0 8 0 05324c190241f72c0b78c7cfba3cdc0c
++       Una `Rrule[point]` è una regola di ricorrenza e il suo `DTSTART` come un unico valore: uno
++       `start`, una `Rrule.Frequency` (da `Secondly` a `Yearly`), un `interval`, un limite (`count` o
++       `until`), e i campi `by*` che selezionano all'interno di ciascun periodo — `byMonth`,
++       `byWeekNo`, `byYearDay`, `byMonthDay`, `byDay`, `byHour`, `byMinute`, `bySecond` e
++       `bySetPos` — più il `weekStart` a cui si allineano i periodi `Weekly`. Ogni periodo di
++       `frequency`×`interval` viene espanso, i campi `by*` ne selezionano i candidati, e
++       `bySetPos` sceglie tra di essi per posizione. Gli schemi che una `Recurrence` a intervallo
++       fisso non può esprimere — l'ultimo venerdì, il quarto giovedì di novembre, ogni giorno
++       feriale — sono regole.
+
+% 0 1 0 156e57acc9df288f10cda077c17e4094
+
+% 0 1 0 13c13d2a373edfe11b1510b4882680de
+
+% 0 1 0 1e9ba39909b9ea0b1779040b83c4fef3
+
+% 0 1 0 1bc390ed2e2d1a0b137816536f3157da
+
+% 0 1 0 1447a3a4945dd9d41a9d4d52d2727943
+
+% 0 1 0 0ed09de7f83994201166b89b0d3e7362
+
+% 0 1 0 181d977ae2085f00069b9c11f915779b
+
+% 0 1 0 11a1a744f8710327170dbacada1e5c90
+
+@ 0 6 0 05a7be437e89e58c1e84ca82ba572293
++   entry .Frequency   la cadenza di una `Rrule`: da `Secondly` a `Yearly`
++       Il `FREQ` di RFC 5545: `Secondly`, `Minutely`, `Hourly`, `Daily`, `Weekly`, `Monthly` o
++       `Yearly`, che l'`interval` della regola moltiplica, quindi `Rrule.Frequency.Weekly` con
++       `interval = 2` è una settimana sì e una no. Una regola su una `Date` usa `Daily` e
++       superiori; le frequenze infragiornaliere si applicano a una regola su un `Timestamp`, dove
++       `byHour` e `byMinute` si espandono all'interno del giorno.
+
+@ 0 5 0 1cc012279fecc0df1e8154ed5ec4da3e
++ entry .TimeUnit   le sette unità in cui si contano una durata o una frequenza, dalla più grossolana
++     Una enum: `Years`, `Months`, `Weeks`, `Days`, `Hours`, `Minutes`, `Seconds`. Un `Vernacular`
++     le nomina nella sua lingua — `Vernacular.components(span)` è una durata di calendario come
++     coppie `(count, unit)`, e `Vernacular.unitOf(frequency)` l'unità in cui si ripete la
++     `Rrule.Frequency` di un `Rrule`.
+
+% 0 1 0 1cd3a5ecc6314fd312b60c54907e37f9
+
+@ 0 29 0 1ff675f9b8954d981776388c54ad93fc
++   entry .components   le componenti non nulle di una durata di calendario come coppie `(count, TimeUnit)`, dalla più grossolana
++   entry .unitOf   la `TimeUnit` in cui si ripete una `Rrule.Frequency`: `Monthly` è `Months`
++   entry .english   il vernacolo inglese: _every year on the 4th Thursday of November_
++   entry .french   il vernacolo francese: _tous les mois le 3e lundi_
++   entry .german   il vernacolo tedesco: _jeden Monat am 3. Montag_
++   entry .spanish   il vernacolo spagnolo: _cada mes el tercer lunes_
++   entry #units   un conteggio con il nome singolare o plurale della sua unità, _1 month_, _3 months_
++   entry #conjunction   la parola che unisce gli ultimi due elementi di un elenco: _and_
++   entry #position   una posizione ordinale, con i negativi contati dalla fine: _3rd_, _last_, _2nd-to-last_
++   entry #justNow   la descrizione di una durata vuota: _just now_
++   entry #future   avvolge una durata positiva come tempo futuro: _in 18 minutes_
++   entry #past   avvolge una durata negativa come tempo passato: _8 minutes ago_
++   entry #everyDuration   la cadenza di una `Recurrence`: _every 2 weeks_
++   entry #everyUnit   la cadenza di un `Rrule`: _every month_, _every 3 days_
++   entry #times   un numero di ripetizioni: _, 5 times_
++   entry #from   l'inizio di una ricorrenza: _from 2024-01-01_
++   entry #onDays   la proposizione `byDay` da coppie `(ordinal, weekday name)`: _on the 3rd Monday_
++   entry #onMonthDays   la proposizione `byMonthDay`: _on the 1st and last day_
++   entry #inMonths   la proposizione `byMonth`: _in November_, oppure _of November_ dopo una proposizione sui giorni
++   entry #takingPositions   la proposizione `bySetPos`: _taking the last_
++   entry #relativeTimespan   una durata di calendario relativa all'adesso, in avanti o indietro secondo il suo segno; la composizione condivisa
++       _in 18 minutes_ per una durata positiva, _8 minutes ago_ per una negativa, `#justNow` per
++       una vuota; è ciò che chiama `timespanFormats.englishRelativeTimespan`.
++   entry #recurrence   la descrizione di una ricorrenza ISO 8601: cadenza, conteggio e inizio
++       `recurrence(period, repetitions, start)`, con l'inizio già reso come testo: _every 2 weeks,
++       5 times from 2024-01-01_.
++   entry #rrule   la descrizione di un `Rrule`: cadenza, proposizione sui giorni, proposizione sui mesi, posizioni e conteggio
++       Ha bisogno di un `Months` e di un `Weekdays` nell'ambito per nominare i mesi e i giorni della
++       settimana della regola, ed è per questo che i `Showable` di `Rrule` li richiedono.
+
+@ 0 5 0 1d6f37fe5789fa7e10c6c2b457939bb1
++ entry .Years   come si scrive un anno in una data: con due cifre o con quattro
++     Una enum di `TwoDigitYear` e `FullYear`, la scelta che i `Showable` di `Date` e di
++     `Monthstamp` prendono dall'ambito. `yearFormats.fullYears` e `yearFormats.twoDigitsYears`
++     sono i given, importati per nome; `2024 - Mar` si mostra come `Mar.2024` con l'uno e come
++     `Mar.24` con l'altro (con anche un `Months`, un `Date.Separation` e un `Date.Endianness`
++     nell'ambito).

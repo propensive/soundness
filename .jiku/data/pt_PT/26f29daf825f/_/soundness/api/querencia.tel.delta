@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 04c55404246936330693583e04edf149
++     interfaces estrangeiras; o querencia fornece o ecossistema `Browser`, as definições do próprio
++     navegador (o WebIDL das especificações DOM, HTML, Fetch, URL e Service Workers,
++     empacotado como `/querencia/web.idl` no classpath), as conversões de valores Scala para tipos
++     WebIDL, os globais e o renderizador de JavaScript. Cada given mora no objeto
++     companheiro `Browser`, que está no âmbito implícito onde quer que um tipo mencione
++     `Browser`, de modo que nada precisa de ser importado para navegar pelo DOM ou para usar um

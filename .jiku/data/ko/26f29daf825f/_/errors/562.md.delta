@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 6 0 074057682175791219f3be08ff3f74e0
++ **이 코드는 더 이상 발생하지 않습니다.** 잘못된 XPath *표현식*은 이제 코드베이스의 다른
++ 모든 파싱 실패와 마찬가지로 `XPath` 형식에 대한 `Parse.Error`(`↯/s.60.2`)입니다.
++ `Xml`이 이미 그랬듯이 `XPath`는 `zephyrine.Parse.Format`을 구현하며, 이전의 `Reason`
++ 케이스들은 이제 `XPath.Issue`입니다. `Position`은 여전히 문자 오프셋을 담고 있으므로,
++ `xp"…"` 보간자는 여전히 캐럿을 정확한 위치에 놓습니다.

@@ -1,0 +1,123 @@
+jiku 2 language
+
+@ 0 8 0 13ad106bd61f186d09c6708d00f3e519
++     Il y a deux chemins du texte vers une valeur. Le **décodeur de lignes** construit un `Dsv`
++     pour chaque ligne et le décode avec un `Decodable in Dsv`, que tout type produit dérive ; sous
++     une stratégie cumulative, il signale chaque cellule invalide, chacune ciblée sur une
++     `Sheet.Cell`. L'**analyseur direct** lit un type qui a un `Dsv.Parsable` directement dans le
++     tampon de ligne réutilisable de l'analyseur, sans construire aucun `Dsv`, ce qui est le chemin
++     rapide pour les gros fichiers. Les modes de `codecs` (`codecs.direct`, `codecs.derived`,
++     `codecs.strict`) choisissent entre les deux comme pour tous les autres formats. Un fichier
++     trop gros pour être gardé en mémoire se lit avec `rows` ou `rowsOf` sur un flux de caractères,
++     qui produit une ligne à la fois.
+
+@ 0 4 0 19d65b86ad7b5f9e1c1ec03417937b2c
++       Les décodeurs de cellules primitifs n'abandonnent pas sur une cellule invalide : ils lèvent
++       une `Dsv.Error` et poursuivent avec une valeur de substitution, de sorte que lorsqu'une
++       ligne se décode en produit sous une stratégie cumulative (`Validate[…, Sheet.Cell]`), chaque
++       cellule mal formée ou manquante est signalée, chacune ciblée sur la `Sheet.Cell` de sa colonne,
++       et pas seulement la première.
+
+% 0 1 0 15d95f305756d2db055618a7d945de9b
+
+@ 0 7 0 138fe60680cbfc461c2151af6d078be4
++     detail
++         Chaque champ prend autant de cellules que son étendue (`Spannable`) : une pour un champ
++         `Decodable in Text`, et la somme des étendues de ses propres champs pour une case class
++         imbriquée. Selon un format à en-tête, chaque champ est plutôt trouvé par la colonne qui
++         porte son nom, orthographié exactement comme le champ, et un champ dont la colonne est
++         absente reçoit une ligne vide, de sorte qu'un champ `Optional` vaut `Unset`. Sous une
++         stratégie cumulative, chaque champ est décodé à l'intérieur d'un `focus(Sheet.Cell(…))`, et
++         l'enregistrement n'est construit que si chaque champ s'est décodé sans erreur.
+
+@ 0 5 0 1f7ce9941ebcedc51a2829acc21bfc75
++     detail
++         Pas destiné à un usage direct : le given `Dsv.decodableDerivation` l'appelle. Elle
++         parcourt les champs une seule fois, décodant chacun à partir de son étendue (ou, avec un
++         en-tête, de sa colonne nommée), et sous une stratégie cumulative cible chacun sur une
++         `Sheet.Cell` et ne construit l'enregistrement que si chaque champ a réussi.
+
+@ 0 9 0 18cbec4e14de080b146db831e7b06f33
++     detail
++         Erreur `↯/s.83.1`, avec un sous-code tiré de sa `#reason`. Un échec d'**analyse**, un guillemet
++         trouvé après le début d'une cellule sans guillemets, se lit _could not parse row data at
++         row `row`, column `column` because a quote was found after the start of a cell_, et porte
++         la ligne et la colonne (à partir de 1) ainsi que le décalage en caractères dans l'entrée.
++         Un échec de **décodage** se lit _could not decode the cell because the cell was absent_,
++         ou _because the value `value` could not be parsed as `expected`_ ; sa position ne figure
++         pas dans l'erreur elle-même (`#row` et `#column` valent `Prim`, `#offset` vaut `0`) mais
++         dans le focus `Sheet.Cell` qu'une stratégie cumulative enregistre avec elle.
+
+@ 0 2 0 0b594351d1c69c6e0e6376abe61fd926
++       detail
++           La position est remplie avec des valeurs de substitution (`Prim`, `Prim`, `0`), puisque
++           la position d'un décodeur est portée par la `Sheet.Cell` sur laquelle il est ciblé.
+
+@ 0 2 0 18d7dbc2779d992e011b94926d72d5f1
++     detail
++         Requiert une `Tactic[Dsv.Error]`, et cumule par les `Foci[Sheet.Cell]` dans la portée, qui
++         sont celles par défaut à moins qu'une stratégie cumulative comme `Validate[…, Sheet.Cell]`
++         n'en fournisse.
+
+@ 0 2 0 046d9c4e491fcaf10864ee2a6aa6a997
++     detail
++         Requiert une `Tactic[Dsv.Error]` et des `Foci[Sheet.Cell]`, qui sont celles par défaut à
++         moins qu'une stratégie cumulative n'en fournisse.
+
+@ 0 1 0 0d240d56d5c2a52407bb75ea66fced44
++   entry .Cell
++     info
++         la position d'une cellule en cours de décodage : le focus avec lequel chaque `Dsv.Error`
++         cumulée est enregistrée
+
+% 1 1 0 0b9f8145d77074b3143d489c891d30e4
+
+@ 0 4 0 0d8982116af0ea120d9705ee924b1b89
++         Quand une ligne se décode en produit sous une stratégie cumulative, chaque champ est décodé
++         à l'intérieur d'un `focus(Sheet.Cell(…))`, de sorte que chaque erreur que recueille la
++         stratégie s'accompagne de la `Sheet.Cell` de la colonne où elle a été trouvée.
++         `Validate[…, Sheet.Cell]` la nomme comme type de focus, et son gestionnaire la lit sous le
++         nom `prior`.
+
+% 2 1 0 1cae96c251455015151b8d493a8447fc
+
+% 3 1 0 021ab547517179341d5316adc95c4461
+
+% 0 1 0 1d74aa1ef1d7a0400e9646bad29a9d5a
+
+% 0 1 0 17534543806f1be102a0a2171760f90b
+
+% 0 1 0 0043b54b07bc81c105559a4a6c10e9c6
+
+% 0 1 0 1f5648813b7ce4f816bd10bb31c20a5d
+
+% 0 1 0 0267e0cc8b4d15151a0137a0d35ebbee
+
+% 0 1 0 000665182073856f00ecb0c76ce41cdd
+
+% 0 1 0 00d68fa3bcb33a690475f9bffd022167
+
+% 0 1 0 02b8abfa9e57deff155676a6870181e6
+
+% 0 1 0 18d0c33675ba446d063d4a40f8b2bd9b
+
+% 0 1 0 1fc38eb58fce8d740c7009363e0e47d3
+
+% 0 1 0 0818110c1e4ccb0c1ecc99ae667d9d07
+
+% 0 1 0 06a136e7bb2463ed1439901a3260dd69
+
+% 0 1 0 0247f4ea798fc2e91d119dddd206085a
+
+% 1 1 0 03b93ea5e71b8de214913db94990fceb
+
+% 0 1 0 06408fb7ea9a644f0bc18c82b50523f4
+
+@ 0 2 0 1b68765e319dad4d09127798bd151b5d
++     entry #ordinal
++       info
++           la ligne de la cellule ; le décodeur dérivé, qui ne voit qu'une ligne, enregistre toujours
++           `Prim`
++     entry #column
++       info
++           le nom du champ en cours de décodage, qui est le nom de la colonne avec un en-tête

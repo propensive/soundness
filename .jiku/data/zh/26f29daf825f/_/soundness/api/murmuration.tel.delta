@@ -1,0 +1,95 @@
+jiku 2 language
+
+% 0 1 0 132eba1d1d0303f105891c4544b44726
+
+@ 0 6 0 05814a3e42b46eae11859b5c573cb32b
++       `reshape` 接受一个*捕获*迭代器（`Iterator[Operand]^`），
++       因为操作产生的迭代器会捕获调用者的 lambda。
++       每个实例都会急切地将其排空，因此没有任何东西逃逸。`Chain` 没有实例：
++       惰性重建的链会保留该迭代器及其持有的任何 lambda，
++       而固定的 `Result` 无法表达这一点，因此链的变换操作是 `Chain` 的成员。
++       自己编写的实例把迭代器排空到一个构建器中，正如 `List.build` 所给出的那样：
+
+@ 0 27 0 1bb92eb20469e88a12e2b6b7c790be59
++   entry #reshape   从新元素的迭代器构建 `Result`
++       该迭代器是独占的，并可能捕获产生其元素的 lambda；
++       严格实例会在调用内部将其完全消耗。
++   entry .Stable   其形状保持元素顺序的实例的子特质
++       由 `List`、`Sequence`、`IndexedSeq`、冻结数组、`Ledger`
++       以及（重建为 `Ledger` 或 `List` 的）`Map` 实例继承，
++       而 `.set` 和 `.map` 不继承它。要求 `self is Reshapable.Stable by e to r`
++       的操作因此在无序接收者上不可用，这就是 `Set(3, 1, 2).sort` 无法编译、
++       而不是返回一个顺序任意的集合的原因。这个名称说的是*形状*保持顺序，
++       而不是排序算法是稳定的；后者请参阅 `SortAlgorithm`。
++   entry .list   `List` 重建为新元素类型的 `List`（稳定）
++       在源上子类型参数化（`list <: List[element]`），
++       因此 `List[e] & Populated` 接收者也能重建；
++       结果是普通的 `List[element2]`，因为变换可能使其变空。
++   entry .set   `Set` 重建为 `Set`（无序，不稳定）
++   entry .sequence   `Sequence` 重建为 `Sequence`（稳定）
++   entry .indexedSeq   标准库 `IndexedSeq` 重建为 `IndexedSeq`（稳定）
++   entry .frozenArray   冻结的 `Array[e]^{}` 重建为全新的冻结 `Array[e2]^{}`
++       需要新元素类型的 `ClassTag`。
++       重建的数组是全新的，因此冻结它在构造上即已满足。
++   entry .map   由 `(key2, value2)` 对重建的 `Map` 是 `Map[key2, value2]`
++       优先级最高的 `Map` 实例：结果为对的 `remap` 和成对 `bind` 仍保持为 `Map`。
++       不是 `Stable` 的；稳定的对重建会落到 `.Fallback` 的 `mapToLedger`。
++   entry .ledger   由对重建的 `Ledger` 是 `Ledger`，且理所当然是稳定的
++       插入顺序是 `Ledger` 的身份，
++       因此它具备全部对顺序敏感的接口：`ledger.order(…)`、`distinct`、`trace`、`zip`。
++   entry .Fallback   `Map`/`Ledger` 优先级阶梯的中间一级
+
+@ 0 3 0 143047acf3f7ff610be576815907cc3b
++       `Set` 和 `Chain` 没有实例。集合的 `map` 是它自己的扩展方法，
++       与泛型的扩展方法并存，因为它需要新元素的 `Discernible` 实例；
++       链的 `map` 是 `Chain` 的成员，其结果表明它保留了什么。
+
+@ 0 7 0 081e407414f499a61e9be4626a49b00e
++   entry #Result   映射后容器的构造器，应用于新的元素类型
++   entry #map   通过 lambda 将每个 `Operand` 映射到 `Result[element2]` 中
++   entry .list   `List` 映射为 lambda 结果的 `List`
++   entry .sequence   `Sequence` 映射为 `Sequence`
++   entry .map   `Map` 映射其值并保留键：`Operand` 是值，`Result[v2] = Map[key, v2]`
++   entry .ledger   `Ledger` 按插入顺序映射其值并保留键
++   entry .Fallback   针对原始标准库集合的低优先级实例
+
+@ 0 8 0 19803c99919dc73e18ceee5bf7734b15
++ entry .to   将集合转换为所要求的形状：`xs.to[List]`、`text.to[Set]`、`pairs.to[Map]`
++     `xs.to[Form]` 通过一个从接收者到该形式的 `Convertible` 实例进行转换，
++     形式可以是真正的类型，也可以是未应用的构造器；
++     任何 `Traversable` 都有到各种集合的实例，`Text` 则转换为 `Char` 的集合。
++     第二个重载将元组转换为 case 类：`(t"Hamlet", 30).to[Person]`，
++     通过 `Mirror.ProductOf`。它是透明的，因此结果在调用处被完全应用；
++     在没有期望类型确定它的地方，裸构造器可能保持未应用，
++     此时以带括号的工厂形式 `xs.to(List)` 作为回退。
+
+% 2 1 0 0145e9dbad8894040e9421801346f5e3
+
+% 3 1 0 0687585246a75b9b06cceb3888284f52
+
+% 0 1 0 1e5e7764220cbd490a2d76cf00b5f449
+
+% 0 1 0 1d7f4095206501b1089cbb72ee674199
+
+% 1 1 0 087e97e7542417aa037af40f42aa3d2c
+
+@ 0 5 0 012381f31654c4361d14758994ce92e1
++ entry .starts   `value.starts(prefix)`：值是否以某个前缀开头，适用于任何 `Affixable`
++     `t"hello".starts(t"he")` 是 `true`。`List`、`Sequence`
++     和字节的冻结数组在这里有实例，各自接受与自身形状相同的前缀；
++     每种文本类型在 gossamer 中都有一个实例，它接受 `Text`
++     并在普通文本上比较，其 `chomp` 会在前缀存在时将其移除。
+
+@ 0 3 0 013d28c7ec71216215b6c16c4686628a
++ entry .ends   `value.ends(suffix)`：值是否以某个后缀结尾，适用于任何 `Affixable`
++     `t"hello".ends(t"lo")` 是 `true`。
++     对文本值在普通文本上比较；`chomp(suffix, Rtl)` 会在后缀存在时将其移除。
+
+@ 0 7 0 058beaa433f2f1d311c1fc7fa57a3add
++   entry .Exhausted   表示“没有更多元素”的哨兵值，既是类型也是值
++       一个纯的 `case object`，同时也是其单例的类型，
++       因此一个含有它的分支和元素类型分支的匹配会被判定为穷尽的，不需要 `@unchecked`。
++       只要 `element` 是纯的，联合类型 `element | Iterator.Exhausted` 就是纯的；
++       它不是 `null`，所以 `.nn` 不会去掉它。在 `#next` 循环或
++       `#pull` 匹配中首先匹配它——`case Iterator.Exhausted =>`。
++   entry .Cursor   位于一个存在的元素之上的线性令牌，拥有它所来自的迭代器

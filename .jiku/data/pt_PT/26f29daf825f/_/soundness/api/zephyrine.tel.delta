@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 3 0 0dd43a99768ce1a902133df73d7891d0
++     entry .unsafeAt   uma marca num deslocamento absoluto no stream, que nenhuma chamada a `mark` forneceu
++         Recebe `using Unsafe`: que uma posição calculada a partir de uma marca esteja dentro da
++         região retida, só a palavra de quem chama garante.
+
+@ 0 6 0 1a56a5fb681b5172069b13642bad6174
++       não pode descartar a região marcada. Uma única instância serve a todos os holds, e não é
++       pública.
++   entry .unsafeHeld   o token `Cursor.Held` sem um hold, para um parser que mantém o seu próprio hold aberto
++       Recebe `using Unsafe`. Um parser que abre um único hold e, a partir dos seus próprios métodos,
++       faz marcas, volta a elas e extrai o que elas delimitam não pode passar o token a cada um como
++       parâmetro; quem chama isto atesta que há um hold aberto no cursor com o qual o token é usado.
+
+@ 0 6 0 1158bfab5943209b1c4a0d5714201001
++       Precisa de um `Cursor.Held`, que só `#hold` e `.lookahead` fornecem. A marca é carimbada com
++       esse token, como uma `Cursor.Mark in held.type`, e `#cue`, `#grab`, `#slice`, `#clone` e
++       `#offset` aceitam apenas uma marca do hold que recebem: uma marca guardada de um hold é um
++       erro de tipo noutro. Quando o lineation está ativo, a linha e a coluna são registadas ao
++       lado da marca, em arrays paralelos sem boxing, para que `#cue` possa restaurá-las.
++   entry #offset   a linha e a coluna registadas quando uma marca foi feita, lidas dentro de um hold
+
+@ 0 2 0 0f807c7105394a1e039ee55f2da234f0
++       `Streamable`, `Writable` e `Sink` de turbulence relatam-no, por isso ele fica junto de
++       `Stream` e `Stream.Source`. turbulence reexporta-o, de modo que `Truncation` se resolve tanto

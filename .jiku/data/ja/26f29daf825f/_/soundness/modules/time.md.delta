@@ -1,0 +1,42 @@
+jiku 2 language
+
+@ 0 17 0 17bf6cd0daeafb500049806fed62313a
++ column  フィールド
++ column  型
++ column  既定
++ column  与えるもの
++ row  `start`  点の型  なし  最初の点。発生は既定でそのフィールドを受け継ぐ
++ row  `frequency`  `Rrule.Frequency`  なし  `Secondly`、`Minutely`、`Hourly`、`Daily`、`Weekly`、`Monthly`、`Yearly`
++ row  `interval`  `Int`  `1`  各ステップが頻度の周期をいくつ分またぐか
++ row  `count`  `Optional[Int]`  `Unset`  発生がいくつあるか
++ row  `until`  `Optional` の点  `Unset`  発生が終わる点
++ row  `byMonth`  `List[Month]`  `Nil`  選択する月
++ row  `byMonthDay`  `List[Int]`  `Nil`  選択する月の中の日
++ row  `byDay`  `List[WeekdayOrdinal]`  `Nil`  選択する曜日。序数で指定してもよい
++ row  `byYearDay`  `List[Int]`  `Nil`  選択する年の中の日
++ row  `byWeekNo`  `List[Int]`  `Nil`  選択する年の中の週
++ row  `byHour`, `byMinute`, `bySecond`  `List[Int]`  `Nil`  選択する時、分、秒
++ row  `bySetPos`  `List[Int]`  `Nil`  各周期の展開の中での位置
++ row  `weekStart`  `Weekday`  `Mon`  週の最初の日
+
+% 0 1 0 11602445c6d9f26d13e85bfb67d5d822
+
+% 0 2 0 048f64f1a553fd011789ec5987177d2c
+
+% 0 1 0 0ac1e04f073776b60f027ce89eb43e53
+
+% 0 1 0 1c04ba4b729a15981a22f6c4a879b6f2
+
+% 0 1 0 18430c9fa82740740522d43d155554d9
+
+% 0 1 0 04b0f130cfc6ee620b0db1a4d45b5b15
+
+% 0 1 0 152e5e5dab655d310dcbca56c2423ad4
+
+% 0 1 0 0e5613b28ee3877b150dfd080de781d7
+
+% 0 1 0 165b8aae43bea5c11381a1aaf2de0aad
+
+% 0 1 0 144d251fd7e65bc702143bb8961baa9c
+
+% 0 1 0 073c06c79e0fd6710215864f99656440

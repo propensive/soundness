@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 074057682175791219f3be08ff3f74e0
++ **Kode ini tidak lagi dimunculkan.** *Ekspresi* XPath yang salah bentuk kini menjadi
++ `Parse.Error` (`↯/s.60.2`) atas format `XPath`, sama seperti setiap kegagalan penguraian lain
++ dalam basis kode: `XPath` mengimplementasikan `zephyrine.Parse.Format`, seperti yang sudah dilakukan
++ `Xml`, dan case `Reason` yang dulu dimilikinya kini menjadi `XPath.Issue`. `Position` masih
++ membawa offset karakter, sehingga interpolator `xp"…"` tetap menempatkan tanda sisipannya dengan
++ tepat.

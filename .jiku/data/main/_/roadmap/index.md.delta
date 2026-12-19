@@ -1,12 +1,5 @@
 jiku 2 release
 
-@ 0 2 0 0a8b35ade351bfc71352c7e21acbf1b3
-+ row  `core-7`  an indexed sequence of the platform's own, with a mutable form that is frozen without a copy  near
-+ row  `core-1`  sorted collections of the platform's own  near
-+ row  `core-8`  queues, bit sets, and tables keyed by identity or held weakly  near to mid
-+ row  `core-9`  one cell shares any mutable collection between threads, and no concurrent collection of the standard libraries is used  near to mid
-+ row  `core-10`  no collection is slower than the standard one it replaces  near to mid
-+ row  `core-3`  no library uses a Scala or Java collection, except at a boundary  near to mid
+% 0 6 0 0a97962fac83a8c516cf2f825b604311
 
-@ 0 1 0 101a4b23a1df587a17d8c13ac518253b
-+ row  No library uses a collection of the Scala or Java standard libraries, except at a boundary, and none of the platform's own is slower than the one it replaces  `core-3`, `core-10`
+% 0 1 0 1bb94f93ce3d829c0785e1b4e9158d42

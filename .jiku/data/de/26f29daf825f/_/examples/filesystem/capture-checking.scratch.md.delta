@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 19970c734daf89b600ba347defbf3e09
++ Ein als `Scratch` geöffnetes Verzeichnis wird für einen Block angelegt und gelöscht, wenn der Block
++ endet. Sein Handle ist das, womit der Block liest und schreibt, was darin liegt, und das Handle kann
++ nicht zurückgegeben werden; so hält kein Teil des Programms ein geöffnetes Verzeichnis, das es nicht
++ mehr gibt. Ein Pfad ist nur ein Wert: Einer, den der Block zurückgibt, benennt nichts mehr, sobald
++ das Verzeichnis gelöscht wurde.

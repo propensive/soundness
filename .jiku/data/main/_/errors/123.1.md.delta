@@ -1,4 +1,3 @@
 jiku 2 release
 
-@ 0 1 0 153ab1ca982d11fa17ca7ca93dfe48fa
-+ row  `↯/s.123.1.13`  `NotFastForward`  A fast-forward was required (by `Git.FastForward.Only`, or by a remote refusing a non-fast-forward push) and the histories have diverged.  `↯/s.123.1.13 the Git operation could not be completed because the update is not a fast-forward`  Merge or rebase first, or force the update if that is what is meant.
+% 0 1 0 0de3c9840ca5adc618c079b35d1fc370

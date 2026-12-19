@@ -102,25 +102,25 @@ jiku 2 language
 +   entry #locate   경로가 가리키는 노드의 위치, 또는 `Unset`
 +   entry #locateKey   경로의 마지막 세그먼트와 일치하는 키의 위치, 또는 `Unset`
 
-@ 0 1 0 0e315ac86f4f7fe81c7d349422349973
+@ 2 1 0 1acfa25cbad7d3570f7b11788e2542c5
 +   entry .Format   파싱된 형식의 이름, 그리고 그 파싱 오류가 담는 위치와 문제의 타입
 
-% 1 1 0 12fcfec835a9df48119f54c056c89ec6
+% 3 1 0 1b58111a665654ca0b6ca2ea97d74bf9
 
-@ 0 3 0 1e492b79e9131cc817c41ca34a61f406
+@ 4 3 0 0540dcf8766fa67f13f3a6159bd16c84
 +         각 형식 객체(jacinta의 `Json`, stratiform의 `Tel`, …)는 `Parse.Format`이며, 자신의
 +         `Position`(소스의 어디인지) 타입과 `Issue`(무엇이 잘못되었는지) 타입을 명시하므로
 +         `Parse.Error`가 `the JSON was not valid at line 3, column 7 because …`를 일관되게
 +         보고할 수 있습니다.
 
-% 0 1 0 052eb116e7e9eb700bee67bba0d6c0fa
+% 7 1 0 1bd7be9794829aad16c17b441e216233
 
-@ 0 1 0 1ecaf006a4218fc517c4095324bc80f8
+@ 8 1 0 034556d1e87a25de008b959ed51d9ba3
 +     entry .Position   소스에서 오류가 발견된 곳
 
-% 1 1 0 1a010fafe5a79f5c1b6b46211d5e93da
+% 9 1 0 0d54e64cc0be80f90d8b2ad3d6064b6d
 
-@ 0 12 0 0cf82bf3318e96ba14d080ffd2dab285
+@ 10 12 0 03dfd5ff9fdbcb691eb949f96a036067
 +           `describe`는 위치를 렌더링합니다. `offset`과 `length`는 둘 다 기본값이 `Unset`이며
 +           문자 범위를 주고, `span`은 공개 오류 API가 드러내는 일관된 `Span`으로, 줄을
 +           추적하는 구현자가 재정의하지 않는 한 오프셋과 길이로 만들어집니다.
@@ -146,12 +146,12 @@ jiku 2 language
 +       JVM에서는 `java.lang.foreign.MemorySegment`입니다. Scala.js와 Scala Native에는 그런 타입이
 +       없으며, 값이 없습니다.
 
-@ 0 1 0 1e41e63f1f5da1b2110f380520d96945
+@ 2 1 0 09743bd8e440baa20b66e8c9160e1aac
 +   entry .Source   다시 구체화할 수 있는 스트림 원천: 당길 때마다 같은 내용 위에 새롭고 배타적인 엔드포인트를 만듦
 
-% 1 1 0 1f6f023275ff45b50e028f625cc7a3ae
+% 3 1 0 172ec219ff6e47050adba664f4ed1892
 
-@ 0 8 0 0a5ecbddc485e548023b88ed438f314c
+@ 4 8 0 034ff9d27122620c14e0c96e22ed04f2
 +         `Stream`은 한 번 읽히지만, `Stream.Source[medium]`은 몇 번이든 당길 수 있으며,
 +         `apply()`할 때마다 같은 내용 위의 새 스트림을 줍니다. 이것이 함수 타입이 아니라
 +         트레이트인 이유는, 메서드의 결과는 호출 지점마다 다시 수준이 매겨지는 반면 람다는
@@ -162,20 +162,20 @@ jiku 2 language
 +         인자가 정해지지 않는 곳에서는 `Stream.Source[Data](…)`처럼 타입 인자를 줍니다.
 +         익명 클래스도 됩니다.
 
-% 2 2 0 0d1655580824a46c1748ea7e9c7633f0
+% 13 2 0 08f71af4f9c13bb11f846562ac37d715
 
-% 4 1 0 0b08014efb2469c808296e31217f6f63
+% 15 1 0 1372d76869ce26fa06e5acf2c568b6f1
 
-% 0 1 0 05163ffe2d75ef6516d44825e935aaec
+% 17 1 0 0272636fb110383811cfad8e168c2c0f
 
-% 0 1 0 1b1d71d63ed431761c1ef04ec38c40f7
+% 19 1 0 05bcdb0c774f214a1300a7425e36c274
 
-% 1 1 0 0c7bb8203f27cdb71d7e34b3713428af
+% 20 1 0 19695866179e1091081830a78c21a006
 
-@ 2 0 0 0c7bb8203f27cdb71d7e34b3713428af
+@ 21 0 0 19695866179e1091081830a78c21a006
 +     entry .apply   `Stream.Source(expression)`: 당길 때마다 표현식을 평가해 새 스트림을 얻는 소스
 
-@ 0 2 0 0901233f44361c160bcf551b7f99bd9e
+@ 21 2 0 00467d176c4206001176e7e85581eaea
 +     entry #apply   내용 위의 새 스트림, 도중에 끊기면 `Truncation.Error`를 발생시킴
 
 @ 0 11 0 05b3d87b1e0fea630dade7666c8510ba

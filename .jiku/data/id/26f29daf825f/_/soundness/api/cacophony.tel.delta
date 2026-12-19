@@ -1,0 +1,127 @@
+jiku 2 language
+
+@ 0 7 0 13b8ca129148550c02f76ef29a8dc1ee
++     Pada dasarnya, audio tanpa kompresi adalah kisi angka yang diputar pada laju tetap, dan
++     format-formatnya lebih berbeda pada header-nya daripada substansinya; pustaka suara Java
++     mengeksposnya melalui objek mutabel dan format tanpa tipe, tempat jumlah kanal yang salah
++     muncul sebagai derau. Di sini, format adalah instans typeclass `Audible` (`Wave`, `Aiff`,
++     `Aifc`, `Au`, `Snd`), tata letak kanal adalah `Audio.ChannelLayout` opsional yang dibawa di dalam
++     tipe sebagai `across Stereo` atau `across Surround[6]`, dan audio yang belum berupa PCM
++     dikonversi ke PCM bertanda 16-bit saat dibaca, sehingga setiap `Audio` memiliki bentuk
++     internal yang sama.
+
+@ 0 8 0 0e26053de452d54a103f71558634c673
++     Perangkat adalah `Audio.Feed` (input, didaftar oleh `Audio.Feed.list`) dan `Audio.Outlet`
++     (output, didaftar oleh `Audio.Outlet.list`), masing-masing sebuah `Audio.Device` dengan nama,
++     vendor, deskripsi, dan `configurations` yang ditawarkannya. `Audio.Feed#record` dan
++     `Audio.Outlet#play` menahan perangkat selama program menginginkannya, dan mengembalikan
++     `Recording` atau `Playback`; untuk perangkat yang ditahan tepat selama satu blok, sebuah line
++     *dibuka* seperti berkas, dengan bentuk `Pcm` —
++     `feed.open[Pcm across Stereo](Read, Pcm.Flag.Rate(48000))` dan `outlet.open[Pcm](Write)` —
++     dan dilepaskan ketika blok berakhir, dengan pemutaran dibatasi oleh hak akses `Write` sehingga
++     kompiler, bukan driver, yang menolak memutar ke line perekaman.
+
+% 0 1 0 08346f3d44201b8a021c7b7d408ab90c
+
+@ 0 6 0 0fbdccebc71228e61dcb0451d23ae3ce
++         Feed-feed mesin adalah `Feed.list`; sebuah mesin mungkin tidak memilikinya, sehingga yang
++         pertama berupa `Optional`. Sebuah feed adalah `Device`, dengan nama, vendor, deskripsi, dan
++         `configurations`, serta `supports` untuk menanyakan sebuah format sebelum merekam.
++         `#record` membuka line dan mengembalikan `Recording` yang `stream`-nya menghasilkan
++         potongan `Audio` sampai dihentikan; untuk line yang ditahan tepat selama satu blok,
++         `feed.open[Pcm across Stereo](Read, Pcm.Flag.Rate(48000))` meminjamkan `Pcm.PcmInput`
++         sebagai gantinya (lihat `Pcm`).
+
+@ 0 1 0 039fde52161d3eaa03b7edf092b4e7cc
++   entry .ChannelLayout   tata letak kanal yang dibawa di dalam tipe: berapa banyak kanal, diketahui secara statis
+
+% 1 1 0 06b54fa3fc444bfa1679d59e90c6ec98
+
+@ 0 4 0 14e89d48e503183e1fbe49fff61f4186
++         Typeclass di balik `Audio across layout`, `Recording across layout`, dan
++         `Pcm across layout`: `Monaural` memiliki satu kanal, `Stereo` dua, dan `Surround[n]`
++         sebanyak literal `n`. Sebuah feed merekam dalam suatu tata letak — `feed.record[Stereo](…)`
++         — sehingga jumlah kanal dari apa yang dihasilkannya berada di dalam tipe, bukan angka yang
++         perlu diperiksa.
+
+% 2 1 0 10dee8c4eb59f20d09e59f1c81b05b64
+
+% 3 1 0 0dc13db31dba4bf017e938facba1ecd5
+
+% 0 1 0 06f70633885f487f09bae8a5e960c7e8
+
+% 0 1 0 16faf74c6abfc02411e25b0e3484cb0e
+
+% 0 1 0 1f707f418008e3e7033cabdddf0939d5
+
+% 1 1 0 132422b060fa3850093cfff51f14fb30
+
+% 0 1 0 1eb15c2b0b634700126376a9752e72d5
+
+% 0 1 0 1a43ba628aac089e0eacf0c5b415dcd0
+
+@ 0 1 0 02c86c687a98c643042149b1b024aabe
++     entry #channels   jumlah kanal dalam tata letak itu
+
+@ 0 3 0 1ee347a5264f0c5807ec01a366825794
++ entry .Monaural   tata letak satu kanal, sebagai `Audio across Monaural`
++     Tipe sealed yang objek pendampingnya memuat instans `Audio.ChannelLayout`-nya, `channelLayout`,
++     dengan satu kanal.
+
+@ 0 3 0 01c4ec080b76cc4f1e90efc55f6d8e47
++ entry .Stereo   tata letak dua kanal, sebagai `Audio across Stereo`
++     Tipe sealed yang objek pendampingnya memuat instans `Audio.ChannelLayout`-nya, `channelLayout`,
++     dengan dua kanal.
+
+% 0 1 0 1fea7643c2df6076051daf286d7ec82e
+
+@ 0 6 0 1d7fe0c7f325befb1fa6c9d014ec5b47
++       Konfigurasi diberikan sebagai `Pcm.Flag`: `Pcm.Flag.Rate(hertz)` (bawaan 44100),
++       `Pcm.Flag.Bits(bits)` (16), dan `Pcm.Flag.Chunk(bytes)` (65536); outlet hanya membaca `Chunk`,
++       karena setiap `play` membuka line untuk format audio itu sendiri. Pemutaran memerlukan hak
++       akses `Write`: `outlet.open[Pcm]()` tanpa hak akses meminjamkan `PcmOutput` yang padanya
++       `play` tidak dapat dikompilasi, sehingga line yang dibuka untuk perekaman tidak dapat
++       digunakan untuk memutar, dan kompiler, bukan driver audio, yang menyatakannya.
+
+% 0 1 0 05a8dd43f94b138e0f1a80e60fd10285
+
+@ 0 5 0 10b43325276b54cd11539182eade8252
++         Kapabilitas eksklusif atas line yang terbuka dan sudah dimulai, yang berlaku untuk blok
++         tempat ia dipinjamkan. `#stream` membaca potongan saat dipaksa, masing-masing berupa
++         `Audio across layout` hingga ukuran `Pcm.Flag.Chunk`; line dihentikan dan ditutup ketika
++         blok berakhir.
++     entry #stream   potongan yang direkam, sebagai rantai lazy, selama cakupan itu berlangsung
++   entry .PcmOutput   handle yang dipinjamkan dengan membuka `Outlet` sebagai `Pcm`: memutar nilai audio, dengan hak akses `Write`
+
+@ 0 9 0 10f5237d1043ff4e1baa416544911616
++         Kelas bernama alih-alih given anonim, agar anggota tipenya stabil: `Self = Audio.Feed`,
++         `Form = Pcm across layout`, `Operand = Pcm.Flag`, `Result = PcmInput[layout]`. Dibuat oleh
++         `.feedOpenable` dari `Audio.ChannelLayout` dan `Tactic[Audio.Feed.Error]` dalam cakupan.
++     entry #open   membuka line dengan laju, bit, dan ukuran potongan dari flag-flag itu dalam kanal-kanal tata letak, untuk blok itu
++         PCM bertanda little-endian pada `Pcm.Flag.Rate` (bawaan 44100) dan `Pcm.Flag.Bits` (16);
++         line dimulai sebelum blok dan dihentikan serta ditutup setelahnya. Memunculkan
++         `Audio.Feed.Error` dengan `UnsupportedConfiguration` atau `Unavailable`.
++   entry .OutletOpenable   `Openable` yang membuka `Outlet` sebagai `Pcm`, dengan meminjamkan `PcmOutput`
+
+@ 0 10 0 1bb7ffecb2a8a5e60f00e592521a4189
++         `Self = Audio.Outlet`, `Form = Pcm`, `Operand = Pcm.Flag`, `Result = PcmOutput`. Dibuat oleh
++         `.outletOpenable` dari `Tactic[Audio.Outlet.Error]` dalam cakupan. Pembukaan itu sendiri
++         tidak menyentuh line apa pun: setiap `play` di dalam blok membuka line untuk audionya.
++     entry #open   meminjamkan `PcmOutput` dengan ukuran potongan dari flag-flag itu kepada blok
++   entry .feedOpenable   given yang membuat `feed.open[Pcm across layout](…)` tersedia
++       Memerlukan `Audio.ChannelLayout` untuk tata letak itu dan `Tactic[Audio.Feed.Error]`, yang
++       ditangkapnya. Berada dalam cakupan implisit melalui objek pendamping.
++   entry .outletOpenable   given yang membuat `outlet.open[Pcm](…)` tersedia
++       Memerlukan `Tactic[Audio.Outlet.Error]`, yang ditangkapnya. Berada dalam cakupan implisit
++       melalui objek pendamping.
+
+@ 0 5 0 09581f0734106e00056d6f8840f6380e
++   entry .Flag   opsi line bercakupan: `Rate(hertz)`, `Bits(bits)`, dan `Chunk(bytes)`
++       Diteruskan ke `open[Pcm …]` setelah mode. `Rate(hertz)` adalah laju sampel dalam hertz (44100
++       jika absen), `Bits(bits)` kedalaman bit (16), dan `Chunk(bytes)` ukuran setiap potongan yang
++       dibaca dari feed atau ditulis ke outlet (65536). Feed membaca ketiganya; outlet hanya membaca
++       `Chunk`, karena line-line-nya mengambil format audio yang diputar.
+
+% 2 5 0 185c3b0be7fd606f1d2df62ae95fb249
+
+% 0 4 0 01be7bd7c6925bb70919e4b209001042

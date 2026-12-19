@@ -1,0 +1,56 @@
+jiku 2 language
+
+@ 0 8 0 02ef0bc855e58cb70920dc9d099b467d
++     - `obligatory.core` — класс типов кадрирования `Framable`, расширение `frames`, фреймеры
++       `CarriageReturn`, `Linefeed`, `CrLf`, `ContentLength` и `LengthPrefix`, `Framing.Error`,
++       аннотации `@rpc` и `@bare` и `Rpc.Error`. Компилируется для JVM, Scala.js и Scala Native.
++     - `obligatory.json` — `JsonRpc`, `remote` и `Sse`. Только для JVM, так как обращается к HTTP
++       через `telekinesis` и `jacinta.http`.
++     - `obligatory.grpc` — `Grpc` и `Grpc.Sessional`, поверх HTTP/2-клиента `telekinesis` и
++       Protocol Buffers из `locomotion`. Только для JVM.
+
+% 0 1 0 13467cdd4a9c9ec918280179aea964cb
+
+@ 0 16 0 1cde21e94b74f20c158b7bb500bc29b7
++         Канал — свежая возможность блока: возврат его или чего-либо, что его захватывает, из
++         блока отвергается проверкой захвата.
++     entry .sessional   given, делающий `Grpc.Endpoint` субъектом сессии канала, ограниченной областью видимости
++         `Grpc.Sessional[endpoint]` в неявной области видимости для любого типа конечной точки,
++         который `Connectable` и `Showable`. Ему нужны в области видимости `Monitor`,
++         `Probate`, `Tactic[Async.Error]`, `Tactic[Socket.Error]` и `Socket.Event is Loggable`,
++         и он их захватывает, поскольку под ними работают демоны чтения и записи соединения.
++     entry #endpoint   конечная точка HTTP/2, к которой нужно подключиться
++     entry #defaults   метаданные, отправляемые с каждым вызовом на канале
++   entry .remote   `Grpc.remote[Interface](channel, service)`: типизированная клиентская заглушка поверх канала
++       Макрос, строящий объект, который реализует `Interface` из его методов `@rpc`, каждый из
++       которых должен принимать ровно одно сообщение-запрос. Метод, возвращающий значение,
++       выполняет вызов `Channel#unary`; метод, возвращающий `Chain[Response]`, — вызов
++       `Channel#serverStreaming`. `:path` каждого — `/service/method`, из заданного полностью
++       квалифицированного имени сервиса proto и собственного имени метода, поэтому
++       `Grpc.remote[Echo](channel, t"echo.Echo")` отправляет `call` на `/echo.Echo/call`.
+
+@ 0 10 0 10f801213ed66f4d10941525bc4f2100
++   entry .Sessional   экземпляр `Sessional`, предоставляющий на время ограниченный областью видимости `Grpc.Channel` для `Grpc.Endpoint`
++     detail
++         `Grpc.Sessional[endpoint]` — класс, стоящий за `Grpc.Endpoint.sessional`: его `Self` —
++         `Grpc.Endpoint[endpoint]`, а `Result` — свежий `Grpc.Channel^`. `session(target)`
++         открывает соединение HTTP/2 конечной точки через `Http2.EndpointSessional`, завершает
++         рукопожатие, предоставляет блоку на время канал поверх него и разрывает соединение и
++         его демоны чтения и записи по завершении блока — в отличие от `Grpc.Channel.apply`,
++         соединение которого припаркованный демон держит открытым до завершения объемлющей
++         области видимости `supervise`. Это именованный класс, а не анонимный given, потому что
++         анонимный экземпляр освежил бы типы возможностей в своём выведенном `Result`.
+
+@ 0 12 0 17b475e48352266502ebbb5e018b080b
++         Он создаётся с `Monitor`, `Probate`, `Tactic[Async.Error]`, `Tactic[Socket.Error]` и
++         `Socket.Event is Loggable`, все из которых `Grpc.Endpoint.sessional` берёт из области
++         видимости; пользователь пишет `Grpc.Endpoint(endpoint).session: channel ?=> …` и
++         никогда не называет этот класс.
++     refer obligatory.Grpc
++     entry #Self   тип субъекта, `Grpc.Endpoint[endpoint]`
++     entry #Result   предоставляемое на время значение, свежий `Grpc.Channel^`, который не может покинуть блок
++     entry #session   открывает соединение, предоставляет блоку на время канал и затем закрывает его
++         `session(target)(lambda)`: блок получает `Grpc.Channel^` как контекстное значение,
++         поэтому вызов внутри него — `channel.unary[…](…)`, где `channel` — контекстный
++         параметр, который называет блок. Соединение, которое не удаётся установить, порождает
++         `Socket.Error` или `Async.Error` через тактики, захваченные экземпляром.

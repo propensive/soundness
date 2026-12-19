@@ -1,144 +1,5 @@
 jiku 2 language
 
-@ 0 14 0 174808779811ba6b01f006c531c1b920
-+     **Koleksiyonlar.** `List`, `Sequence`, `Set`, `Map`, `Ledger` ve `Array`,
-+     stdlib'in hiçbir üyesini açığa çıkarmayan *opak* türlerdir. Bir `Sequence`'ın altında
-+     standart kütüphanenin `Vector`'ü, bir `Array`'in altında ise bir JVM dizisi bulunur; bunların
-+     sarmalanmaları hiçbir maliyet getirmez. Bir `List`, Proscenium'un kendi hücrelerinden oluşan bir bağlı listedir;
-+     `Set`, `Map` ve `Ledger` ise onun kendi tablolarıdır. `Chain`, Proscenium'un kendi
-+     tembel dizisidir; türü, değerlendirilmemiş kısmının neyi tuttuğunu söyler. Companion nesneleri
-+     oluşturmayı (`apply`, `empty`, `from`, `fill`, `tabulate`, `range`), örüntü
-+     desteğini, makro yükseltmesini ve grep ile bulunabilen `stdlib` köprüsünü barındırır; diğer her işlem —
-+     `map`, `filter`, `fold`, `head`, `at`, `size`, `sort` — yukarıdaki kütüphanelerde
-+     (`murmuration`, `denominative`, `concordance`, `rudiments`) tanımlanan, tür sınıfı güdümlü
-+     bir genişletmedir ve `import soundness.*` ile erişilir. Kısmi bir sözcük dağarcığının yerini
-+     tam bir sözcük dağarcığı alır: alıcının `Populated` olduğu kanıtlanmadıkça `head` bir `Optional`
-+     döndürür ve maliyeti adıyla çelişen işlemler (bir `List`'in `size`'ı, bir
-+     `Chain`'inki) `dysasymptotics`'ten adıyla yapılan bir içe aktarmanın arkasına kapatılmıştır.
-
-% 0 1 0 10c4cb6b8ca60b7d1fcba4dfd903500b
-
-@ 0 10 0 09e57e5d24c7d72c105c4a047aee1398
-+     Opak bir koleksiyon ile stdlib biçimi arasında hiçbir yönde bilinçli olarak örtük
-+     dönüşüm yoktur: bir dönüşüm üye seçiminde de uygulanır ve kısmi API'nin tamamını sessizce
-+     geri getirirdi. Bir stdlib ya da Java API'sine geçiş `xs.stdlib` olarak yazılır — her dikiş
-+     yerinin grep ile bulunabilen bir işaretçisidir; bir `List`'i kopyalar, bir `Set`'in, bir `Map`'in
-+     ya da bir `Ledger`'ın ise bir görünümüdür — ve geri dönüş
-+     companion nesnesinin `from`'u ya da `.to(List)` ile yapılır. Bir varargs aktarımı, `f(xs*)`, opak bir
-+     koleksiyon üzerinde doğrudan, her koleksiyonun yanındaki `Spreadable` given'ları sayesinde çalışır. Bir maliyet
-+     kapısından kaçmak için `stdlib` kullanılmamalıdır: `xs.stdlib.length`, tam da
-+     `dysasymptotics.linearSize`'ın kabul etmek için var olduğu maliyeti gizler; kapıyı, maliyetin neden
-+     kabul edilebilir olduğunu söyleyen bir yorumla açın ya da kodu yeniden yapılandırın.
-
-@ 0 12 0 08f200657801e82002a9fdc092aabc20
-+     **Onaylı adlar.** `proscenium.prelude.scala`, `scala`'dan yalnızca Soundness kodunun
-+     içe aktarma olmadan ihtiyaç duyduklarını yeniden dışa aktarır: temel ve ilkel türler, araya yazılan
-+     `&`/`|`/`<:<`/`=:=`, `Option`/`Either` ve demet türleri, `Conversion`,
-+     `PartialFunction`, `StringContext`, sayısal soyutlamalar, ek açıklamalar, `Iterable`
-+     ve (şimdilik) `StringBuilder`. `proscenium_core.scala`, korunmaya değer Predef üyelerini
-+     ekler (`nn`, `summon`, `identity`, `locally`, `valueOf`, `is`, `ArrowAssoc`,
-+     ilkel sarmalayıcılar ve dizi işlemleri, `assert`, `???`), `ClassTag`, `Typeable`, `TreeMap`,
-+     `TreeSet`, `TrieMap`, `NonFatal`, `boundary`/`break`, `…HasAsScala`/`…HasAsJava`
-+     dönüştürücüleri, `tailrec`/`targetName`/`switch`/`missingContext`, `unchecked…`
-+     ek açıklamaları ve kendine ait birkaçını: `classOf` (bir dışa aktarma üzerinden de doğru çalışan
-+     inline bir sürüm), `absolve` (Predef'in `runtimeChecked`'ı), `Void`, `Nat`, `Label`, `Zero`,
-+     `Mono`, `~>`, `prohibits`, `infer`, `provide`, `->` ve `unexported` ek açıklaması.
-
-@ 0 3 0 1d0dc6b72872998f098ad6ab2dd1a5db
-+     Kütüphane, bağımlılığı olmayan tek bir kaynak kümesidir, `proscenium.core`; JVM,
-+     Scala.js ve Scala Native için derlenir. Her platformda koleksiyonların altında aynı
-+     yapılar bulunur; `Array`, platformun yerel dizisidir.
-
-@ 0 60 0 034ebc3e3e72bfe60c1a10c88b532e2a
-+   entry .thaw   okunabilir herhangi bir dizinin dışlayıcı kopyası, `freeze`'in tersi
-+       `Array.thaw(array)`, yeni bir dışlayıcı dizi ayırır ve kaynağı ona kopyalar;
-+       böylece çağıran birkaç yuvaya yazabilir (`copy(i) = value`) ve yeniden `freeze` edebilir. Her zaman
-+       bir kopyadır, asla kaynağın kendisi değildir: kaynak dondurulmuş ya da paylaşılan olabilir, bu yüzden diğer
-+       okuyucular onu değişmemiş olarak görmeye devam eder. Tek yuvalık bir düzenleme için rudiments'in `define`'ını; bir
-+       ekleme-çıkarma için `.concat`'i kullanın. Bir `ClassTag` gerektirir.
-+   entry .grow   dışlayıcı bir arabelleğin içeriğini tutan daha büyük bir dışlayıcı dizi; arabelleği tüketir
-+       `Array.grow(buffer, size)`, doğrusal biriktiren bir oluşturucunun adımıdır:
-+       `buffer`'ı tüketir, ondan sığabildiği kadarını `size` boyutunda yeni bir diziye kopyalar (daha küçük bir boyut
-+       keser) ve bunu dışlayıcı olarak döndürür. Eski arabellek tüketildiğinden,
-+       deyim, arabelleği `consume` parametreleri üzerinden taşıyan özyinelemedir — bir `var`
-+       dışlayıcı bir arabelleği tutamaz.
-+   entry .place   okunabilir bir diziyi dışlayıcı bir diziye, bir uzaklıkta kopyalar
-+       `Array[element]^` üzerindeki genişletmeler: `buffer.place(source)`, `source`'u başa kopyalar,
-+       `buffer.place(source, at)` `at` uzaklığına kopyalar ve `buffer.place(source, sourceStart,
-+       targetStart, count)` bir pencereyi kopyalar. Dondurulmuş ve paylaşılan kaynakların ikisi de olur. Altında
-+       `System.arraycopy` vardır ve her dondurulmuş oluşturucunun sonucunu doldurmak için kullandığı
-+       şey budur.
-+   entry .length   herhangi bir başvuruda yuva sayısı
-+   entry .readUnchecked   paylaşılan ya da dondurulmuş bir dizinin bir yuvasını sınır denetimi olmadan okur
-+       Sınırlar açısından kısmi okuma, inline: herhangi bir okunabilir başvuruda `array.readUnchecked(index)`.
-+       Paylaşılan bir başvuru üzerinden okumak sağlamdır, çünkü ayrılık, okuyucuların takma ad oluşturduğu her yerde
-+       canlı bir yazıcıyı dışlar. concordance'ın tam `at`'inin altındaki ilkeldir;
-+       sıradan bir çağrı noktasında onu ya da sınırlandırılmış bir ordinal'ı tercih edin; çıplak bir çağrı da
-+       indeksin aralıkta olduğunun kanıtını adlandıran bir yorum taşır.
-+   entry .raw   birlikte çalışma için dışlayıcı bir başvurunun altındaki JVM dizisi
-+       `buffer.raw`, dışlayıcı bir dizinin arkasındaki `scala.Array[element]^`'dir; onu dolduran bir Java API'si
-+       (`random.nextBytes`, `stream.read`) içindir. Sonuç diziyle takma ad oluşturur ve
-+       onun dışlayıcılığından kaçmak yerine onu paylaşır.
-+   entry .stdlib   okunabilir herhangi bir dizinin kopyasız, salt okunur `ArraySeq` görünümü
-+       Bir `Seq` isteyen stdlib ve Java API'lerine grep ile bulunabilen köprüdür; tıpkı
-+       listeler için `List.stdlib` gibi. Öğe erişimi için değildir: genel `apply`'ı kutulama yapar ve
-+       koleksiyon sözcük dağarcığının sunmadığı kısmi bir okumadır.
-+   entry .map   okunabilir herhangi bir diziden, bir fonksiyonun sonuçlarından oluşan dondurulmuş bir dizi
-+       Herhangi bir okunabilir başvuruda `array.map(lambda)` yeni bir dondurulmuş dizi verir; sonuç öğesi için
-+       bir `ClassTag` gerektirir; bu yüzden bir `Mappable` örneği değil, companion genişletmesidir
-+       (hiçbir tür sınıfı yuvası bu yükümlülüğü taşıyamaz). Lambda'nın
-+       sonuç türü açık bir tür parametresidir; böylece iç içe dondurulmuş bir dizinin yakalaması
-+       çağrıda yeniden üretilmez.
-+   entry .scratch   dışlayıcılık disiplininin altında, iç geçici kullanım için çıplak bir JVM dizisi
-+       `Array.scratch[element](size)`, `new scala.Array[element](size)`'dır; companion nesnesi
-+       üzerinden sunulur, böylece `caps.Mutable` durum makinelerinin alanları ve `Array`'in erişiminin
-+       altındaki diğer kodlar `new` yazmadan bu sözcük dağarcığını paylaşır. Bir `Array` değildir; dışlayıcı
-+       birlikte çalışma görünümü için `.raw`'a bakın.
-+   entry .unsafeFrozen   bir JVM dizisinin yazıcısı olmadığını öne sürer ve onu dondurulmuş olarak döndürür
-+       `consume`'u taşıyamayan birlikte çalışma kenarları için güvenilen sınır dönüşümüdür:
-+       çağıran, aktardığı `scala.Array`'e hiçbir yazıcı tutmadığını öne sürer. Öne sürülen şey denetlenmediği için
-+       `unsafe…` olarak adlandırılmıştır.
-+   entry .unsafeJvm   yalnızca okuyan Java API'leri için, okunabilir bir başvurunun arkasındaki JVM dizisi
-+       `Array.unsafeJvm(array)`, bir `scala.Array[element]`'i JDK'nın bayt dizisi
-+       yüzeyine — `OutputStream.write`, `MessageDigest.update`, `SecretKeySpec` — verir; bunlar argümanlarını okur
-+       ama asla yazmaz. Bu tarafta hiçbir şey öne sürülmez; iddianın tamamı
-+       çağrılan hakkındadır ve bir Java imzası bunu ifade edemez; bu yüzden ortam düzeyinde bir `Unsafe` yerine
-+       tek bir Javadoc'a karşı denetlenebilen, grep ile bulunabilen tek bir çağrıdır.
-+   entry .unapplySeq   `case Array(a, b, c)`: okunabilir herhangi bir dizi için örüntü desteği
-+       Bir örüntü okur ama asla yazmaz, bu yüzden dondurulmuş, paylaşılan ve dışlayıcı alıcıların hepsi
-+       eşleşir; yanlış argüman sayılı bir örüntü eşleşmez.
-+   entry .arrayIsSpreadable   dondurulmuş bir dizinin varargs içine aktarılmasını sağlar: `f(array*)`
-+       `f(array*)`'ın bir `Array[element]^{}` üzerinde `stdlib` geçişi olmadan çalışmasını sağlayan
-+       `Spreadable` given'ı (proscala derleyicisinden gelen bir `scala.Spreadable`).
-
-@ 0 1 0 09382cf4fac5d5a60b180d798c26a7ed
-+ entry .List   Proscenium'un kendi hücrelerinden oluşan değişmez bir bağlı liste
-
-@ 0 7 0 14df35eb01c456290ebf3bdc8bd0d687
-+       `List[element]`, iş gören koleksiyondur: başına eklemek ve üzerinde dolaşmak ucuz,
-+       indekslemek ya da saymak ise doğrusal maliyetlidir. Bu tür, Proscenium'un kendi hücrelerinden oluşan
-+       bir bağlı listedir ve bir standart kütüphane koleksiyonu değildir: stdlib'in
-+       üyelerinin hiçbiri üzerinde görünmez, bir stdlib örüntüsü onunla eşleşmez ve ikisi arasındaki bir tür
-+       dönüştürmesi (cast) başarısız olur. API'si yukarıdaki kütüphanelerin tür sınıfı güdümlü
-+       sözcük dağarcığıdır (`map`, `filter`, `bind`, `fold`, `each`, `head`, `at`, `sort`, …)
-+       ve bu dağarcık tamdır. Companion nesnesi oluşturmayı, örüntü desteğini, `stdlib`
-+       köprüsünü ve makro yükseltmesini barındırır.
-
-@ 0 5 0 1a4431c35ba3b22b13fc77e82297d85d
-+       Bir ile on iki arasında öğeden oluşan bir değişmez değer `& Populated` ile damgalanır — çağrının
-+       argüman sayısı boş olmamanın *kanıtıdır* — bu yüzden `head`, `last`, `tail` ve `reduce` onun üzerinde
-+       tamdır. On üç öğeli bir değişmez değer, bir `Seq`'ten `List(elements*)` ve
-+       herhangi bir dönüşümün sonucu düz `List[element]`'tir ve bunlarda `head` bir
-+       `Optional`'dır; rudiments'in `occupied`'ı kanıtı tek bir denetimle geri kazanır.
-
-@ 0 6 0 1424972b5660966d136e08c474023ddc
-+       stdlib'e geçiş, listeyi kopyalayan `list.stdlib` ya da kopyalamayan `list.view`'dur; geri dönüş ise herhangi bir stdlib koleksiyonunda `List.from`
-+       ya da `.to(List)` ile yapılır (`.factory` aracılığıyla); hiçbir yönde örtük
-+       dönüşüm yoktur. Bir varargs aktarımı `f(list*)` doğrudan çalışır. Companion nesnesinin
-+       ilkel işlemleri (`.size`, `.head`, `.at`, `.map`, …), yukarıdaki tür sınıfı örneklerinin çağırması için düz
-+       metotlardır; sıradan bir çağrı noktasında kullanılması gereken
-+       genişletme sözcük dağarcığıdır.
-
 @ 0 29 0 04db43bdfd48455304f94eedd2653509
 +   entry .apply   `List(a, b, c)`: argümanlarından oluşan bir liste, on ikiye kadar `Populated` ile damgalı
 +       Birden on ikiye kadar her argüman sayısı için bir sabit sayılı aşırı yükleme `List[element] &
@@ -193,36 +54,6 @@ jiku 2 language
 +   entry .slice   iki `Int` indeksi arasındaki öğeler: `excerpt` için bir ilkel
 +   entry .iterator   liste üzerinde bir stdlib yineleyicisi: `Traversable` için bir ilkel
 
-@ 0 5 0 118d7ea68c63cc2b0193af43615433d4
-+   entry .listIsSpreadable   bir listenin varargs içine aktarılmasını sağlar: `f(list*)`
-+       `f(list*)`'ın opak bir `List` üzerinde `stdlib` geçişi olmadan çalışmasını sağlayan
-+       `Spreadable` given'ı (proscala derleyicisinden gelen bir `scala.Spreadable`): liste, hiçbir şey
-+       kopyalamayan, kendisinin bir görünümü olarak geçirilir. Alt tür parametriktir, bu yüzden damgalı bir
-+       `List[a] & Populated` de aktarılabilir.
-
-@ 0 21 0 11643d6c832d089e1dd141da287ac904
-+   entry .sequenceIsSpreadable   bir dizinin varargs içine aktarılmasını sağlar: `f(sequence*)`
-+       Alt tür parametriktir, bu yüzden damgalı bir `Sequence[a] & Populated` de aktarılabilir.
-+   entry .size   sabit zamanlı uzunluk: `Countable` için bir ilkel
-+       Companion nesnesinin ilkel işlemleri yukarıdaki tür sınıfı örnekleri için düz metotlardır;
-+       çağrı noktasındaki kod genişletme sözcük dağarcığını kullanır.
-+   entry .nil   dizinin boş olup olmadığı: bir ilkel
-+   entry .head   ilk öğe, kısmi: `Populated` kapılı `head` için bir ilkel
-+   entry .tail   ilk öğeden sonraki her şey, kısmi: bir ilkel
-+   entry .last   son öğe, kısmi: bir ilkel
-+   entry .lead   son öğeden önceki her şey, kısmi: bir ilkel
-+   entry .at   bir `Int` indeksindeki öğe, kısmi: `Indexable` için bir ilkel
-+   entry .define   bir indeksteki öğesi değiştirilmiş bir dizi: bir ilkel
-+   entry .has   bir öğenin bulunup bulunmadığı: bir ilkel
-+   entry .drop   ilk `n` öğesi olmadan dizi: bir ilkel
-+   entry .append   sonuna bir öğe eklenmiş dizi: bir ilkel
-+   entry .prepend   başına bir öğe eklenmiş dizi: bir ilkel
-+   entry .concat   birleştirilmiş iki dizi: bir ilkel
-+   entry .invert   ters çevrilmiş dizi: `Reversible` için bir ilkel
-+   entry .map   her öğeye bir fonksiyon uygulanmış dizi: bir ilkel
-+   entry .slice   iki `Int` indeksi arasındaki öğeler: bir ilkel
-+   entry .iterator   dizi üzerinde bir stdlib yineleyicisi: `Traversable` için bir ilkel
-
 @ 0 5 0 1e31e03e68f1d3e5154ed4c05dbf1a6a
 +   entry .apply   `Set(a, b, c)`: argümanlarından oluşan bir küme, yinelenenler atılır
 +   entry .empty   türü belirtilmiş boş küme: `Set.empty[Int]`
@@ -243,358 +74,81 @@ jiku 2 language
 +   entry .map   öğeler üzerinde bir fonksiyonun sonuçlarından oluşan küme: `Mappable` için bir ilkel
 +   entry .iterator   öğeler üzerinde bir stdlib yineleyicisi: `Traversable` için bir ilkel
 
-@ 0 21 0 186416012685183a0e46fc1636103da2
-+   entry .apply   `Map(k1 -> v1, k2 -> v2)`: çiftlerinden oluşan bir eşlem; bir anahtar için sonraki çift kazanır
-+   entry .empty   türü belirtilmiş boş eşlem: `Map.empty[Text, Int]`
-+   entry .from   herhangi bir çift `IterableOnce`'ından oluşturulan bir eşlem
-+   entry .stdlib   kopyasız olarak altta yatan `scala.collection.immutable.Map`
-+   entry .factory   bir stdlib çift koleksiyonunda `.to(Map)` bir `Map` oluşturur
-+   entry .size   sabit zamanlı girdi sayısı: `Countable` için bir ilkel
-+       Companion nesnesinin ilkel işlemleri yukarıdaki tür sınıfı örnekleri için düz metotlardır;
-+       çağrı noktasındaki kod genişletme sözcük dağarcığını kullanır. `.read`, stdlib'in
-+       `Option` döndüren `get`'ini yansıtır; `Optional` döndüren `at` ise yukarıda,
-+       `vacuous`'u bilen kütüphanelerde katmanlanır.
-+   entry .nil   eşlemin boş olup olmadığı: bir ilkel
-+   entry .defines   bir anahtarın bulunup bulunmadığı: `Applicable` için bir ilkel
-+   entry .at   bir anahtarın değeri, kısmi: bir ilkel
-+   entry .read   bir anahtarın değeri bir `Option` olarak: stdlib'in `get`'ini yansıtan bir ilkel
-+   entry .define   bir anahtarı bir değere ayarlanmış bir eşlem: `Definable` için bir ilkel
-+   entry .omit   bir anahtarı olmayan bir eşlem: `Omissible` için bir ilkel
-+   entry .keys   bir `Set` olarak anahtarlar: bir ilkel
-+   entry .values   bir `List` olarak değerler: bir ilkel
-+   entry .concat   birleştirilmiş iki eşlem, sağdakinin girdileri kazanır: bir ilkel
-+   entry .map   her değere bir fonksiyon uygulanmış, anahtarları değişmemiş eşlem: `Mappable` için bir ilkel
-+   entry .iterator   girdiler üzerinde çiftler olarak bir stdlib yineleyicisi: `Traversable` için bir ilkel
+@ 0 10 0 00ace03b7ca5e8aa0068a064ff1da560
++ entry .switch   `value.switch { case … => … }`: durumlarına mükemmel bir karmayla ulaşılan bir `match`
++     Bir `match`'in durumlarını alır ve kod derlenirken bu durumların belirlediği sabit
++     değerlerin mükemmel karmasını bulur; böylece eşleştirilen değer, diğerleriyle sınanmadan,
++     uyabileceği tek duruma gider. Her durum kendi örüntüsünü, bağlamalarını ve koruma koşulunu
++     korur; ulaştığı duruma uymayan bir değer, son durum her şeyle eşleşiyorsa ona gider.
++     Değişmez değerler, `t"…"` metinleri ve numaralandırma durumları, tek başlarına ya da
++     demetlerin ve case class'ların içinde, sabit değerdir. Karmalanamayan durumlar bir derleme
++     hatasıdır; bir karmaya değmeyecek kadar az olan durumlar ise sırayla eşleştirilir. Her
++     değer üzerinde bir genişletme olduğundan, sözcüksel kapsamda bulunmayan `switch` adlı
++     diğer her genişletmeyi gizler; bu adı taşıyan bir üye ise ona tercih edilir.
 
-@ 0 19 0 153306036945896819a46549168cd84e
-+   entry .apply   `Ledger(k1 -> v1, k2 -> v2)`: çiftlerinden sırasıyla oluşan bir ledger
-+   entry .empty   türü belirtilmiş boş ledger: `Ledger.empty[Text, Int]`
-+   entry .from   herhangi bir çift `IterableOnce`'ından, onların sırasıyla oluşturulan bir ledger
-+   entry .stdlib   kopyasız olarak altta yatan `scala.collection.immutable.VectorMap`
-+   entry .factory   bir stdlib çift koleksiyonunda `.to(Ledger)` bir `Ledger` oluşturur
-+   entry .size   girdi sayısı: `Countable` için bir ilkel
-+       Companion nesnesinin ilkel işlemleri yukarıdaki tür sınıfı örnekleri için düz metotlardır;
-+       çağrı noktasındaki kod genişletme sözcük dağarcığını kullanır.
-+   entry .nil   ledger'ın boş olup olmadığı: bir ilkel
-+   entry .defines   bir anahtarın bulunup bulunmadığı: bir ilkel
-+   entry .at   bir anahtarın değeri, kısmi: bir ilkel
-+   entry .read   bir anahtarın değeri bir `Option` olarak: stdlib'in `get`'ini yansıtan bir ilkel
-+   entry .define   bir anahtarı bir değere ayarlanmış, varsa konumunu koruyan bir ledger: bir ilkel
-+   entry .omit   bir anahtarı olmayan bir ledger: bir ilkel
-+   entry .keys   ekleme sırasıyla bir `List` olarak anahtarlar: bir ilkel
-+   entry .values   ekleme sırasıyla bir `List` olarak değerler: bir ilkel
-+   entry .concat   birleştirilmiş iki ledger, sağdakinin girdileri sona eklenir ya da üzerine yazar: bir ilkel
-+   entry .map   her değere bir fonksiyon uygulanmış, sırası korunmuş ledger: bir ilkel
-+   entry .iterator   girdiler üzerinde ekleme sırasıyla bir stdlib yineleyicisi: bir ilkel
+@ 0 1 0 0ffc86fa800959da1ccb3de34db3ddc1
++ entry .Solvable   bir tür için, onun hiçbir given'ı bulunamadığında ne yapılacağını söyler
 
-@ 0 1 0 19efb76a467686da0a938ea7dfe327d1
-+ entry .Chain   tembel, sonsuz olabilen ve türü henüz neyi çalıştırmadığını söyleyen bir dizi
+% 1 1 0 14155c96b9b96ecd04436186b90f1544
 
-@ 0 27 0 0f95de4c3cdfb9290ec6d319ee9419d8
-+       Bir `Chain`, standart kütüphane koleksiyonu değil, Proscenium'un bir sınıfıdır: ya henüz
-+       çalıştırılmamış bir hesaplamayı ya da bu hesaplamanın verdiği başı ve ardından gelen zinciri
-+       tutan bir hücre. Bir hücre bir kez değerlendirilir ve çalıştıktan sonra hesaplamasını bırakır.
-+       İşi erteleyen her işlem, tuttuğu şeyi sonucuna kaydeder; bu yüzden
-+       `chain.map(lambda)` bir `Chain[element2]^{chain, lambda}`'dır: bir yetenek kullanan bir
-+       fonksiyonla kurulan bir zincir o yetenekten uzun yaşayamaz. Saf parçalardan oluşan bir zincir
-+       düz bir `Chain[element]`'tir. `strict` bir zinciri tümüyle değerlendirir ve onu
-+       hiçbir şey tutmayan bir zincir olarak döndürür; bir yetenek tutan bir zincir, yetenek
-+       canlıyken böyle tüketilir.
-+
-+       ```scala
-+       import soundness.*
-+
-+       var count = 0
-+       val counted = Chain(1, 2, 3).map { number => count += 1; number }   // retains `count`
-+       val kept: Chain[Int] = counted.strict   // evaluated in full, and retains nothing
-+       ```
-+
-+       Tasarımı bunun dışında `List`'inkidir — standart kütüphanenin üyeleri orada yoktur,
-+       `stdlib` köprüsü companion nesnesindedir ve örtük dönüşüm yoktur —
-+       tek bir farkla: bir `Chain` değişmez değeri asla `Populated` ile damgalanmaz, çünkü
-+       akış biçimi, transparent bir genişletmenin yakalama denetimli bir çağrı noktasına
-+       girmesine izin vermemelidir; boş olmamayı `occupied` ile ya da bir `#::` eşlemesiyle kanıtlayın. `Quotable`'dır ama
-+       `Spliceable` değildir, çünkü birini hevesle okumak tembel biçimi yanlış temsil ederdi. Bir `Chain`'in
-+       bilinçli olarak `Segmentable` örneği yoktur: `chainSegments`'taki tembel `keep`/`skip`
-+       sahip olduklarıdır ve katı bir örnek sınırsız bir zinciri
-+       zorlardı.
+@ 0 3 0 187bdacf2eba5b901e707adaf57cb312
++       Bağlamsal değer olarak istenen ve çoğu kez yazarının bildiği bir nedenle orada olmayan
++       bir tür, bu konuda ne yapılacağını companion nesnesinde kendisi için bir `Solvable`
++       örneğiyle söyler:
 
-@ 0 28 0 115bdb320019895d1f1cbaa0cd8d0aad
-+   entry .apply   `Chain(a, b, c)`: argümanlarından oluşan sonlu bir zincir, damgasız
-+   entry .empty   türü belirtilmiş boş zincir: `Chain.empty[Int]`
-+   entry .from   herhangi bir `IterableOnce` üzerinde, kaynağın izin verdiği yerde tembel değerlendirilen bir zincir
-+   entry .continually   by-name bir değeri tekrarlayan sonsuz bir zincir: `Chain.continually(7)`
-+   entry .iterate   bir tohumdan ve bir adımdan oluşan sonsuz bir zincir: `Chain.iterate(0)(_ + 1)`
-+       Tohum by-name'dir; zorlanana kadar hiçbir şey değerlendirilmez.
-+   entry .unfold   bir durumdan, `Option[(element, state)]` veren bir fonksiyonla üretilen bir zincir
-+       `Chain.unfold(init)(state => …)`, fonksiyon sonraki öğe ve durumun `Some`'ını döndürdüğü sürece
-+       devam eder ve `None`'da sona erer.
-+   entry .range   `Chain.range(start, end)`: `start`'tan `end`'e kadar tamsayı değerler
-+   entry .cons   ilkel tembel cons: `tail` by-name olmak üzere `Chain.cons(head, tail)`
-+       `#::`'in metot biçimi.
-+   entry .defer   değerlendirilmesi zorlanana kadar ertelenen bir zincir
-+       `Chain.defer(chain)`, by-name `chain`'i sonuç talep edilene kadar değerlendirilmemiş
-+       tutar; gövdesi hevesle çalışmaması gereken özyinelemeli bir tanım içindir.
-+   entry .lazily   ilk hücresi, istendiğinde bir thunk'ın verdiği şey olan bir zincir
-+       `Chain.lazily(thunk)`, her tembel işlemin kendisinden yapıldığı ilkeldir; sonucu
-+       thunk'ı tutar.
-+   entry .cell   değerlendirilmiş bir hücre: `tail`'i tutan `Chain.cell(head, tail)`
-+   entry .unapplySeq   `case Chain(a, b)`: adlandırdığı kadar hücreyi değerlendiren örüntü desteği
-+   entry .Elements   `Chain(a, b)` örüntüsünün bir zinciri üzerinden okuduğu şey
-+   entry .Spliceable   öğelerini `bind` ve `flat`'in bir zincire akıtabildiği katı bir koleksiyon
-+       `List`, `Sequence`, dondurulmuş bir `Array` ve bir standart kütüphane `Iterable`'ı için
-+       örnekler verilmiştir. Zincir döndüren bir lambda, zincir alan `bind` tarafından alınır.
-+   entry .stdlib   zincirin öğelerinden tembel olarak oluşturulan bir `scala.collection.immutable.LazyList`
-+       Bir `LazyList` saf olarak bildirilir; dolayısıyla bir zincirin tuttuğu şeyin kaydedilmesi
-+       burada sona erer.
-+   entry .factory   bir stdlib koleksiyonunda `.to(Chain)` bir `Chain` oluşturur
+% 2 1 0 181324c5047b53960fe9075f213ceff9
 
-@ 0 15 0 0ddb238f121ee54419683aa2fcc25151
-+   entry .chainIsSpreadable   bir zincirin varargs içine aktarılmasını sağlar: `f(chain*)`, onu zorlayarak
-+   entry .size   zincirin tamamını zorlayarak bulunan uzunluk: `unboundedSize` kapılı `size` için bir ilkel
-+       Companion nesnesinin ilkel işlemleri yukarıdaki tür sınıfı örnekleri için düz metotlardır;
-+       `size`, `last` ve `lead` zincirin tamamını zorlar ve sonsuz bir zincirde
-+       ıraksar; genişletmelerinin kapılı olmasının nedeni budur.
-+   entry .nil   zincirin boş olup olmadığı, yalnızca ilk düğümü zorlayarak: bir ilkel
-+   entry .head   ilk öğe, kısmi: `Populated` kapılı `head` için bir ilkel
-+   entry .tail   ilk öğesinden sonraki zincir, kuyruğun içeriğini zorlamadan: bir ilkel
-+   entry .last   son öğe, zincirin tamamını zorlayarak: bir ilkel
-+   entry .lead   son öğeden önceki her şey, zincirin tamamını zorlayarak: bir ilkel
-+   entry .append   sonuna tembel olarak bir öğe eklenmiş zincir: bir ilkel
-+   entry .prepend   başına tembel olarak bir öğe eklenmiş zincir: bir ilkel
-+   entry .concat   tembel olarak birleştirilmiş iki zincir: bir ilkel
-+   entry .map   her öğeye tembel olarak bir fonksiyon uygulanmış zincir: bir ilkel
-+   entry .iterator   zincir üzerinde bir stdlib yineleyicisi: `Traversable` için bir ilkel
+% 3 1 0 1f87b4070fbec0ca0bcf038c15b1498c
 
-@ 0 11 0 19b9e6e68a0ca756090bb834517f9659
-+   entry #map   tembel olarak dönüştürülmüş her öğe: sonuç, zinciri ve lambda'yı tutar
-+   entry #filter   bir yüklemi sağlayan öğeler, tembel olarak
-+   entry #withFilter   `filter`, bir `for` kavramasının koruyucusunun yazıldığı adla
-+   entry #bind   her öğenin kendi zinciri ya da katı koleksiyonu, art arda, tembel olarak
-+   entry #flatMap   `bind`, bir `for` kavramasının yazıldığı adla
-+   entry #flat   koleksiyonlardan oluşan bir zincirin öğeleri, koleksiyonlar art arda, tembel olarak
-+   entry #span   öğeleri bir yüklemi sağlayan en uzun önek ve onu izleyen kısım
-+   entry #strict   değerlendirilmiş hâliyle zincirin tamamı: hiçbir şey tutmayan bir zincir
-+       Sonsuz bir zincirde sonlanmaz.
-+   entry #nil   zincirin boş olup olmadığı; ilk hücresini değerlendirir, fazlasını değil
-+   entry #computed   ilk hücrenin değerlendirilmiş olup olmadığı, onu değerlendirmeden
+% 0 1 0 1e0debbf453377d0033b9b14fd1d71c1
 
-@ 0 4 0 0cc4b47c8af830c10263f784ccc93302
-+       `isEmpty` ve `_1`'i yalnızca ilk düğümü zorlayan, `_2`'si ise hiçbir parçası değerlendirilmeyen
-+       ve zincirin tuttuğundan fazlasını tutmayan kuyruk olan, ada dayalı bir çıkarıcı —
-+       bu yüzden başını okumak için bir zinciri eşlemek tam olarak bir öğe hesaplar.
-+       `head #:: tail` oluşturucusu `lazyCons`'taki genişletmedir.
+% 0 1 0 08ce4265beb106e305b5b63bf611754e
 
-@ 0 4 0 0ab5589f27a652bf11fe759dabacb5cb
-+ entry .nan   bir `Double` ya da `Float`'ın NaN olup olmadığı
-+     Kendisiyle örtüşmeyen tek sayı: `coincides`, IEEE 754'ün karşılaştırmasıdır ve bu karşılaştırmaya
-+     göre bir NaN hiçbir şeye eşit değildir. Hypotenuse'un `F64`, `F32` ve `F16` türlerinin kendilerine ait
-+     bir `nan`'ı vardır; bir rasyonelin tanımsız değeri ise `nar` ile sınanır.
+% 0 1 0 11b10aa3eaa1864206661f19fe92c9ee
 
-@ 0 1 0 17f72b7e237e0307196fd7727ac47376
-+ entry .Dysasymptotic   maliyeti öznesinin dışındaki verilerle büyüyen bir işlemi kapıya bağlayan işaretleyici türler
+% 0 1 0 11de8b1b832278401a0f30b41a5ec659
 
-% 1 1 0 0e3f5f6a02e20cd21202d967bd1026e0
+% 1 1 0 150e6fd779cf76f21b4efda6f88c0617
 
-@ 0 8 0 00e3e1cc072358060bba77be2f5bb168
-+       Bir veri yapısı üzerindeki bir işlem, maliyeti öznesi olmayan verilerle (logaritmikten
-+       fazla) büyüdüğünde *disasimptotik*tir — kapsayan yapının boyutu ya da öznenin erişim
-+       noktasına uzaklığı — öznenin kendisi sınırlı kalırken. Bir `List` üzerinde `size` (özne tek bir sayı, maliyet
-+       tüm liste), bir `List` üzerinde `at(n)` (tek bir öğe, `n` adımlık bir yürüyüş), bir `Chain` üzerinde `size` (tek bir
-+       sayı, sonuna kadar zorlanan bir akış) disasimptotiktir; bir `List` üzerinde `fold` ise değildir, çünkü
-+       maliyeti ne kadar büyük olursa olsun öznesini izler.
-+       Bu, bir *temsil* üzerindeki işlemin bir özelliğidir:
-+       `size` bir `Sequence` üzerinde bedavadır.
+@ 0 12 0 17b42aa928f834031e0e8440a8a2d138
++       Örnek, türün kendisi için yapılan bir aramada hiçbir zaman aday değildir; bu yüzden neyin
++       çözümlendiği konusunda hiçbir şeyi değiştirmez. Onu yalnızca başarısız olmuş bir aramayı
++       açıklayan şey okur: Frontier'ın hepsini yakalayan given'ı `explainMissingContext`, arananın
++       ve adaylarının karşılanmamış bıraktığı her gereksinimin `Solvable`'ını arar ve iletisine
++       o metinle başlar. Bir `@implicitNotFound` iletisinin aksine metin kurulabilir: değeri
++       bulunmayan kod derlenirken given'dan okunur ve onu hesaplamak için hiçbir şey çalıştırılmaz;
++       bu yüzden given `transparent inline` olmalı, metni de inline edildikten sonra bir sabit
++       olmalıdır. Bu, açıkça yazılmış, sabitlerden ve `.name`'den bir araya getirilmiş
++       ya da bir makronun hesapladığı bir metindir.
++   entry .apply   `Solvable[self](text)`: açıklaması bir metin olan bir örnek
++   entry .name   `Solvable.name[subject]`: bir türün yazılacağı biçimdeki adı, bir sabit olarak
++       Hakkında olduğu türü, örneğin given'ın bir tür parametresini adlandıran bir metin için:
 
-@ 0 5 0 12330ddf64c832621990640dbea2a90b
-+       Bu nedenle böyle bir işlemin tür sınıfı örneği bu işaretleyici türlerden birini bir `using`
-+       parametresi olarak alır ve bir program, eşleşen given'ı `dysasymptotics` paketinden adıyla
-+       içe aktararak buna katılır. Bunlar yetenek değil, düz işaretleyicilerdir: hiçbir yetki
-+       taşımazlar ve çözümlemeden başka hiçbir şeyi kısıtlamazlar; böylece gizli bir maliyetin her onayı
-+       grep ile bulunabilen bir içe aktarmadır, ideal olarak blok kapsamlı ve yorumlu.
+% 0 1 0 0efb9ed80a2d61420b192e1fe4e41997
 
-% 2 1 0 0b4433b324515b8302bd99bc7b80dfbf
+@ 0 3 0 1117b3516a03ffc61914418ad85bc410
++   entry .named   `.name` arkasındaki makro
++   entry #Self   örneğin yokluğunu açıkladığı tür
++   entry #text   yokluk konusunda ne yapılacağı
 
-% 3 1 0 0a1ecd78eae7fb3607ac63eb283adda6
+@ 0 9 0 11aa84703be4960419ce5bd212060698
++ entry .Switchable   bir türün hangi örüntülerinin bir `switch`'in karmalayabileceği sabit değerler olduğunu söyler
++     `T is Switchable` örneğine, `switch` makrosu genişlerken, durumlardaki `T` türünden her konum
++     için başvurulur: `constant` bir örüntünün ağacını okur ve örüntü bir sabit değerse belirlediği
++     sözcüğü verir; `word` aynı sözcüğü çalışma anındaki bir değerden hesaplayan kodu verir; `cost`
++     ise böyle bir sabit değerin tek bir sınamasının bir `match`'e neye mal olduğunu söyler; burada
++     iki tamsayıyı karşılaştırmanın maliyeti birdir. İki sözcük eşit değerler için aynı olmalıdır.
++     Bir örnek derleyici tarafından yüklenip çalıştırılır; bu yüzden türü üzerinde `switch` kullanan
++     koddan önce derlenmiş bir nesne olmalıdır. Companion nesnesinde tamsayı türlerinin, `Char`,
++     `Boolean`, `String` ve numaralandırmaların örnekleri bulunur; `Text`'in kendi örneği vardır.
 
-% 0 1 0 0dda7cf4052c4d9b0a8306bf742a9dcb
-
-% 0 1 0 03bd7cd25f1d86291b40d00fdbf26901
-
-% 0 1 0 1b08bc52fcaa9e0119e6f4a198a6359f
-
-% 1 1 0 13f57a8309334e5c1ad380d80e6c7211
-
-% 0 1 0 1fbe98ba288444ba07917571eff28fd0
-
-@ 0 21 0 09fa7fef561e851d1d808fcf5ee25703
-+   entry .LinearSize   katı bağlı bir yapının uzunluğunu hesaplamanın maliyeti
-+       Bir `List` üzerinde `size`'ı ve ondan türetilen her şeyi (`gamut`, `limit`, `ult`, `pen`,
-+       `ant`, `extent`, `iterate`, `retrace`) ve sonuna kadar yürüyen `List` üzerindeki `last`'ı kapıya bağlar.
-+       `dysasymptotics.linearSize` ile etkinleştirilir.
-+   entry .LinearEdit   bir yapının öğelerinden birini değiştirmek için bütün yapıyı yeniden kurmanın maliyeti
-+       Bir `Map` ya da bir `Ledger` üzerinde `define` ve `omit`'i, bir `Set`'e ya da bir
-+       `List`'e öğe eklemeyi, bir `List` üzerinde `lead`'i ve dondurulmuş bir dizinin yazınca-kopyala düzenlemelerini (`define`,
-+       `omit`, `lead` ve bir öğe ekleme ya da başa ekleme) kapıya bağlar: özne o tek öğedir ve
-+       diğer her öğe kopyalanır. Bu tür birçok değişiklikle oluşturulan bir yapının maliyeti O(n²)'dir; bu yüzden
-+       öğe öğe doldurulan bir yapı yerinde doldurulmalı ve ardından dondurulmalıdır. Şununla etkinleştirilir:
-+       `dysasymptotics.linearEdit`.
-+   entry .LinearAccess   katı bağlı bir yapıda başından yürüyerek bir konuma ulaşmanın maliyeti
-+       Bir `List`'in konumsal okumalarını (bir sıra sayısıyla `at`, `apply` ve `confine`) ve önekini
-+       yeniden kuran `List` üzerindeki `define`'ı kapıya bağlar. Baş bedavadır: onu okumak
-+       sınırlı bir yürüyüştür. `dysasymptotics.linearAccess` ile etkinleştirilir.
-+   entry .UnboundedSize   tembel bir yapıyı sonuna kadar zorlamanın maliyeti; sonsuz bir yapıda asla dönmez
-+       Bir `Chain` üzerinde `size`, `last` ve `lead`'i kapıya bağlar. `dysasymptotics.unboundedSize` ile etkinleştirilir.
-+       Boşluk (`nil`) yalnızca ilk hücreyi zorlar ve asla kapıya bağlanmaz.
-+   entry .LinearScan   bir özneyi, onun için indis tutmayan bir yapıyı tarayarak bulmanın maliyeti
-+       Örneğin yalnızca ardılları saklayan bir çizgede bir düğümün öncülleri: kaç öncül olursa olsun
-+       tüm çizgede doğrusaldır. Şununla etkinleştirilir:
-
-% 0 1 0 002b61e7047361520bc612370729c435
-
-@ 0 1 0 080edf30d10065ec0591bdc2262371c1
-+ entry .dysasymptotics   gizli bir maliyetin beş onayı; her biri adıyla içe aktarılacak bir given
-
-% 1 1 0 01a8d54269e32da604b408f60803b032
-
-@ 0 7 0 03d814a8f52568c918114c1af043f4c0
-+       Bu given'lardan birini içe aktarmak, içe aktarmanın kapsamı içinde, onun `Dysasymptotic` işaretleyicisine
-+       bağlı her işlemi açar. Adıyla içe aktarılmaları gerekir — `import
-+       dysasymptotics.linearSize` — çünkü joker `import dysasymptotics.*` given'ları kapsama
-+       getirmez. Paket şemsiyenin kendi paketiyle birleşir, bu yüzden `import soundness.*`
-+       ve ardından adlı içe aktarma yeterlidir. İçe aktarmayı maliyeti kabul eden bloğa,
-+       neden kabul edilebilir olduğunu söyleyen bir yorumla sınırlayın; ve bir kapıdan
-+       `.stdlib.length` ya da benzeriyle kaçmayın; bu, aynı maliyeti kimsenin bulamayacağı bir yere gizler.
-
-% 0 1 0 14116fcaa006993f068c95fd1ec862a2
-
-% 1 1 0 08d9458eb73012351c93056f35e51984
-
-@ 0 1 0 18820354cd6bd0b217ed8692da71eb0d
-+         label Kapısız: boşluk her biçimde O(1)'dir
-
-% 1 1 0 047da9c8193b0465164bc9394aef80b4
-
-% 2 1 0 18c891f5180a72231aca9824859532e6
-
-% 3 1 0 133057d4e3e2514f1db30d95d0960665
-
-% 0 1 0 1d5b3e32dba17a731bbc5af3cb53a329
-
-% 1 1 0 0170f0ad25e89cde09d3a221a8a35ead
-
-@ 0 1 0 076dbd4fc515f9f21f2767e4ff01d526
-+         label Kapıya bağlı: bir listenin boyutu bir dolaşmadır
-
-% 1 1 0 05dfe879bb6290711a76523b1a2974a3
-
-% 2 1 0 166375cd8f8f4fa8019439ff22e8c5e2
-
-% 3 1 0 02b69917f4d96c651386a36872bf074f
-
-% 0 1 0 078b7a0b4f5f43b40e29ca31bc676861
-
-% 1 1 0 11d2f838eef484200f5d31e738752a21
-
-@ 0 1 0 1d2f9fee97401b7f01e9a02ebbbfa0eb
-+         label Bedelini ödeyen blokta onaylanır
-
-% 1 1 0 05b885091770902d0c37063bd34386fd
-
-% 2 1 0 1686a4bed667b65e066f573618be1891
-
-% 0 1 0 15c8012edc25dc9f1dd358885bb6076e
-
-% 1 1 0 15384b54c774c2ab1a9f4877c752f51a
-
-% 0 1 0 13a5a08c5a3427f61b2f8289e8dbde15
-
-% 0 1 0 05324ab952d132031fa7821cd90c1137
-
-% 1 1 0 1a277342ea9dfdc5113023e785963c91
-
-% 0 1 0 0530e79f19856dcd0f31183542e24eee
-
-@ 0 5 0 03dbd5966f9af0d217f7a3f3fc911924
-+   entry .linearSize   bir `List` üzerinde `size`'ı, `last`'ı ve boyuttan türetilen işlemleri açar
-+   entry .linearEdit   tek bir öğeyi değiştirmek için bütün bir `Map`, `Ledger`, `Set`, `List` ya da dondurulmuş diziyi kopyalayan düzenlemeleri açar
-+   entry .linearAccess   bir `List`'e konumsal erişimi açar: `at`, sıra sayılı `apply` ve `define`
-+   entry .unboundedSize   bir `Chain` üzerinde `size`, `last` ve `lead`'i açar; bunlar sonsuz bir zincirde asla dönmez
-+   entry .linearScan   öznelerini indissiz bir yapıyı tarayarak bulan işlemleri açar
-
-@ 0 75 0 0d62c33fdfc617d90149a71945fccbbf
-+ entry .Any   yeniden dışa aktarılmış `scala.Any`
-+ entry .AnyKind   yeniden dışa aktarılmış `scala.AnyKind`: her tür kipinden bir türü kabul eden sınır
-+ entry .AnyRef   yeniden dışa aktarılmış `scala.AnyRef`
-+ entry .AnyVal   yeniden dışa aktarılmış `scala.AnyVal`
-+ entry .Matchable   yeniden dışa aktarılmış `scala.Matchable`
-+ entry .Nothing   yeniden dışa aktarılmış `scala.Nothing`
-+     Hiçbir zaman değer üretmeyen bir ifadenin türü — `panic`, `abort` ve bir taktiğin
-+     `raise`'i bunu döndürür — bu yüzden her türe uyar.
-+ entry .Null   yeniden dışa aktarılmış `scala.Null`
-+     Açık null'lar altında `null`'ın türü; bir Java API'sinin boş değer alabilen `T | Null`'ı
-+     `Optional(value)` ile bir `Optional` yapılır ya da `nn` ile öne sürülür.
-+ entry .Singleton   yeniden dışa aktarılmış `scala.Singleton`: değişmez değer tür parametresi için sınır
-+ entry .&   yeniden dışa aktarılmış, araya yazılan kesişim türü `A & B`
-+ entry .|   yeniden dışa aktarılmış, araya yazılan birleşim türü `A | B`
-+ entry .<:<   yeniden dışa aktarılmış alt tür kanıtı `A <:< B`
-+ entry .=:=   yeniden dışa aktarılmış tür eşitliği kanıtı `A =:= B`
-+ entry .Boolean   yeniden dışa aktarılmış `scala.Boolean`
-+ entry .Byte   yeniden dışa aktarılmış `scala.Byte`
-+ entry .Char   yeniden dışa aktarılmış `scala.Char`
-+ entry .Double   yeniden dışa aktarılmış `scala.Double`
-+ entry .Float   yeniden dışa aktarılmış `scala.Float`
-+ entry .Int   yeniden dışa aktarılmış `scala.Int`
-+ entry .Long   yeniden dışa aktarılmış `scala.Long`
-+ entry .Short   yeniden dışa aktarılmış `scala.Short`
-+ entry .Either   yeniden dışa aktarılmış `scala.Either`
-+ entry .Left   yeniden dışa aktarılmış `scala.Left`
-+ entry .Right   yeniden dışa aktarılmış `scala.Right`
-+ entry .Option   onu kullanan kodla sınır için yeniden dışa aktarılmış `scala.Option`
-+     Soundness kodu yokluğu bir `Optional` olarak temsil eder; `Option` stdlib ve
-+     üçüncü taraf API'ler için korunur ve dikiş yerinde `optional` ve `option` ile dönüştürülür.
-+ entry .Some   yeniden dışa aktarılmış `scala.Some`
-+ entry .None   yeniden dışa aktarılmış `scala.None`
-+ entry .Tuple   yeniden dışa aktarılmış `scala.Tuple`
-+ entry .EmptyTuple   yeniden dışa aktarılmış `scala.EmptyTuple`; `Zero` olarak da kullanılabilir
-+ entry .NonEmptyTuple   yeniden dışa aktarılmış `scala.NonEmptyTuple`
-+ entry .Tuple1   yeniden dışa aktarılmış `scala.Tuple1`
-+ entry .Tuple2   yeniden dışa aktarılmış `scala.Tuple2`
-+ entry .*:   yeniden dışa aktarılmış demet cons türü ve çıkarıcısı `head *: tail`
-+ entry .Conversion   yeniden dışa aktarılmış `scala.Conversion`: örtük bir dönüşümün sınıfı
-+ entry .Dynamic   yeniden dışa aktarılmış `scala.Dynamic`: `selectDynamic` üyeleri için işaretçi
-+ entry .Function   yeniden dışa aktarılmış `scala.Function`
-+ entry .PartialFunction   yeniden dışa aktarılmış `scala.PartialFunction`; araya `~>` olarak da yazılır
-+ entry .Product   yeniden dışa aktarılmış `scala.Product`
-+ entry .Selectable   yeniden dışa aktarılmış `scala.Selectable`: yapısal seçim
-+ entry .StringContext   yeniden dışa aktarılmış `scala.StringContext`: bir interpolatörün genişlettiği şey
-+ entry .BigDecimal   yeniden dışa aktarılmış `scala.BigDecimal`
-+ entry .BigInt   yeniden dışa aktarılmış `scala.BigInt`
-+ entry .Fractional   yeniden dışa aktarılmış `scala.Fractional`
-+ entry .Integral   yeniden dışa aktarılmış `scala.Integral`
-+ entry .Numeric   yeniden dışa aktarılmış `scala.Numeric`
-+     Sayısal soyutlamalar, onları alan stdlib dikiş yerleri için korunur; `Ordering`
-+     ve `Ordered` ise bilinçli olarak korunmaz, çünkü Soundness'ta karşılaştırma `Comparable`'dır.
-+ entry .deprecated   yeniden dışa aktarılmış `scala.deprecated`
-+ entry .unchecked   yeniden dışa aktarılmış `scala.unchecked`
-+ entry .volatile   yeniden dışa aktarılmış `scala.volatile`
-+ entry .transient   yeniden dışa aktarılmış `scala.transient`
-+ entry .native   yeniden dışa aktarılmış `scala.native`
-+ entry .main   yeniden dışa aktarılmış `scala.main`: bir programın giriş metodunun ek açıklaması
-+ entry .unsafeExceptions   yeniden dışa aktarılmış `scala.unsafeExceptions`: `import unsafeExceptions.canThrowAny`
-+     `canThrowAny` given'ı, istisnaları izlememeye karar vermiş kod için herhangi bir istisnanın
-+     `CanThrow` olmadan fırlatılmasını sağlayan nesne.
-+ entry .CanThrow   yeniden dışa aktarılmış `scala.CanThrow`: bir istisna türünü fırlatma yeteneği
-+ entry .DummyImplicit   yeniden dışa aktarılmış `scala.DummyImplicit`; `Void` olarak da kullanılabilir
-+ entry .MatchError   yeniden dışa aktarılmış `scala.MatchError`
-+ entry .NamedTuple   yeniden dışa aktarılmış `scala.NamedTuple`
-+ entry .Specializable   yeniden dışa aktarılmış `scala.Specializable`
-+ entry .ValueOf   yeniden dışa aktarılmış `scala.ValueOf`: kanıt olarak, tekil bir türün değeri
-+ entry .NoSuchElementException   yeniden dışa aktarılmış `scala.NoSuchElementException`
-+ entry .Iterable   yeniden dışa aktarılmış `scala.Iterable`: korunan tek stdlib koleksiyon arayüzü
-+     Soyut arayüz, koleksiyon tür sınıflarının iç para birimidir
-+     (`compact`, `entire` ve rudiments'teki `Iterable` alıcıları bir tane alır); somut
-+     stdlib koleksiyonları yeniden dışa aktarılmaz. `Iterator` burada *değildir*: `import
-+     soundness.*` altında murmuration'ınkidir.
-+ entry .StringBuilder   yeniden dışa aktarılmış `scala.StringBuilder`, şimdilik, değişebilir metin biriktirici olarak
-+     Değişebilir metin biriktirmenin gözden geçirilmesine kadar ön yüklemede geçici olarak işaretlenmiştir.
+@ 0 9 0 0d818e3e17d2a1b417f8f22527c60783
++ entry .tailrec   yeniden dışa aktarılmış `scala.annotation.tailrec`
++ entry .targetName   yeniden dışa aktarılmış `scala.annotation.targetName`
++ entry .StaticAnnotation   yeniden dışa aktarılmış `scala.annotation.StaticAnnotation`: kullanıcı ek açıklamasının tabanı
++ entry .missingContext   yeniden adlandırılmış `scala.annotation.implicitNotFound`: eksik bir given için ileti
++     Bir tür sınıfı ya da bir given'ın türü üzerindeki `@missingContext("…")`, hiçbir örnek bulunamadığında
++     bildirilen hatayı belirler.
++ entry .uncheckedVariance   yeniden dışa aktarılmış `scala.annotation.unchecked.uncheckedVariance`
++ entry .uncheckedCaptures   yeniden dışa aktarılmış `scala.annotation.unchecked.uncheckedCaptures`
++ entry .uncheckedStable   yeniden dışa aktarılmış `scala.annotation.unchecked.uncheckedStable`

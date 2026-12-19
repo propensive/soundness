@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 132bc5359e4025a7086a3d621481d763
++     entry .of   the definition of a named property, or `Unset` if it is not a recognised property

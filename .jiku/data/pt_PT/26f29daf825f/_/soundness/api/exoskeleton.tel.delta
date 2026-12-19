@@ -1,0 +1,16 @@
+jiku 2 language
+
+% 0 1 0 07b6149c76e1cfb402a584862b5f6031
+
+@ 0 11 0 02261abb2c61753118482573f36cd76f
++   entry .Screenshot   o ecrã de um painel: as suas linhas, o seu tamanho e o cursor
++     detail
++         `#screen` é um `Text` por linha, com os espaços finais removidos, `#size` é `(columns,
++         rows)` e `#cursor` é `(column, row)` como ordinais. `apply()` une as linhas com quebras de
++         linha.
++     entry #screen   as linhas
++     entry #size   as colunas e as linhas
++     entry #cursor   a coluna e a linha do cursor
++     entry #apply   o ecrã como um único texto, com as linhas unidas por quebras de linha
++     entry #currentLine   a linha em que o cursor está, aparada, com o carácter sob o cursor decorado
++         `screenshot.currentLine(_ => t"^")` é o que `Pane.progress` lê.

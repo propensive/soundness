@@ -1,0 +1,114 @@
+jiku 2 language
+
+% 1 1 0 1fd4e29740a6581e1cc3a4047f3c615e
+
+@ 0 9 0 1783d888d4ef82d20077da757dee58fe
++     - `delicious.core` — `Markup`, `SemanticMessage`, `Placeholder`, `Placeholder.Kind` et
++       `Rendition` : de l'analyse pure, qui ne dépend de rien d'autre que du texte, et disponible
++       sur toutes les plateformes.
++     - `delicious.scala` — `Reifier` et l'extension `render`, qui embarquent le compilateur Scala
++       pour désérialiser le TASTy, et ne fonctionnent donc que sur la JVM.
++     - `delicious.ansi` — l'extension `teletype`, qui rend un message avec la coloration
++       syntaxique de harlequin ; JVM seulement.
++     - `delicious.compiler` — le `Shim` sur l'unique constructeur interne au compilateur qui
++       diffère entre les branches Scala 3.9 et 3.10 ; pas destiné à un usage direct.
+
+% 0 1 0 040f3a239ea175d9021499bfdf9d68c3
+
+% 0 1 0 18594cac9c88e14b0fbe9f04fde23331
+
+@ 0 4 0 1a9c85bd0a8f2d8d0a1be72453bb5de5
++     detail
++         Les champs sont le numéro, le genre, le nom, l'arité, l'endroit où il a été défini (qui
++         peut être vide) et le texte affiché, chacun encodé en pourcentage là où il contiendrait
++         sinon un `|`. Un numéro non numérique, ou trop peu ou trop de champs, donne `Unset` ; un
++         genre inconnu est conservé sous la forme `Placeholder.Kind.Other`.
+
+@ 0 16 0 1c64afb71f741c1a1077c4dcd5dacf8f
++   entry .Kind
++     info
++         le genre de chose qu'a remplacée un emplacement
++     detail
++         `Placeholder.Kind(text)` lit un genre à partir de son nom de transmission :
+
+@ 2 0 0 10270e0446694ebb11dccf8bd172ad9f
++         ```tabular
++         column  Cas
++         column  Nom de transmission
++         column  Remplacé
++         row  `LocalType`  `local-type`  une définition de type locale à la compilation
++         row  `LocalTerm`  `local-term`  une définition de terme locale à la compilation
++         row  `Error`  `error`  un type d'erreur
++         row  `Typevar`  `typevar`  une variable de type non instanciée
++         row  `Skolem`  `skolem`  un skolem
++         row  `Other(kind)`  tout autre nom  un genre que cette bibliothèque ne connaît pas, en conservant le texte du compilateur
++         ```
++     entry .apply
++       info
++           un genre à partir de son nom de transmission, un nom inconnu étant conservé comme `Other`
++
+
+% 0 1 0 0ebb1a1174b102f219fdf694eb81b501
+
+@ 0 3 0 033ff23eb15f81fe118ad37fd409ce24
++       Un réificateur est une valeur à conserver, et non à créer pour chaque message : son contexte
++       charge une seule fois la table des symboles du classpath. `render` et `teletype` en prennent
++       un, et `#imports` construit les `Syntax.Imports` en fonction desquels un rendu abrège. Dans
++       `delicious.scala`.
+
+@ 0 2 0 01467ec9db84937c036f980621d92cfb
++         val placeholder = Placeholder(0, Placeholder.Kind.LocalType, t"Local", 0, Unset, t"Bad.Local")
++         val list = Syntax.Simple(Syntax.Designator(t"scala.collection.immutable.List"))
+
+@ 0 10 0 034d83c47f6019c118539171123e9940
++   entry #imports
++     info
++         des `Syntax.Imports` pour un rendu par rapport à ce classpath, avec les `export` résolus
++     detail
++         `reifier.imports(designators, direct)` est `Syntax.Imports.resolve` dans le contexte du
++         réificateur : des `Syntax.Imports` dont les portées jokers sont `designators` et dont les noms
++         importés directement sont `direct`, étendus par les cibles (type et objet compagnon) de
++         chaque alias `export` déclaré dans chacun des `designators`. C'est ce qui fait qu'un type
++         atteint via un prélude importé par joker — `jacinta.Json` avec `import soundness.*` — se
++         rend sous son nom terminal, `Json`, comme l'utilisateur l'écrirait, là où des `Syntax.Imports`
++         construits à la main le rendent qualifié. Une portée qui ne déclare aucun export, ou qui
++         ne peut être résolue, n'ajoute rien et ne lève pas d'exception. Les deux ensembles sont
++         des `scala.collection.immutable.Set[Syntax.Designator]` de la bibliothèque standard, tels que les
++         contient `Syntax.Imports` lui-même.
+
+@ 0 3 0 1333f330ad51e11c0b4aab8ce02059b4
++         val scope = scala.collection.immutable.Set(Syntax.Designator(t"soundness"))
++         given Syntax.Imports = reifier.imports(scope, scala.collection.immutable.Set())
++         Syntax.Simple(Syntax.Designator(t"stenography#Syntax")).text   // t"Syntax"
+
+@ 0 7 0 1020f95a6803401919cd8265d170951f
++   detail
++       Une extension sur `SemanticMessage`, dans `delicious.scala` :
++       `message.render(reifier)(using Syntax.Imports)` met bout à bout les nœuds du message, en rendant
++       chaque nœud `Markup.Typed` comme le `Syntax#text` de `reifier.syntax(node)` — abrégé selon
++       les `Syntax.Imports` dans la portée, si bien que `List[Int]` se lit `List[Int]` avec un import de
++       `scala.*` et `scala.collection.immutable.List[scala.Int]` avec `Syntax.Imports.empty` — et tout
++       autre nœud comme son texte visible. Un type qui ne peut être réifié se rabat sur le texte
++       affiché par le compilateur, si bien que le résultat n'est jamais pire que
++       `SemanticMessage#plain`.
+
+@ 0 1 0 19aca85d9069c66d0e3fd18c7a0ef55e
++               given Syntax.Imports = Syntax.Imports.empty
+
+@ 0 1 0 0352cae5b6e968b11237b360ea570d5b
++               given Syntax.Imports = reifier.imports(scala.collection.immutable.Set(Syntax.Designator(t"scala")), scala.collection.immutable.Set())
+
+@ 0 9 0 0dc34afbf0477e9e12791282de5ea82b
++   detail
++       Une extension sur `SemanticMessage`, dans `delicious.ansi`, appelée sous la forme
++       `delicious.teletype(message)(reifier)` — elle n'est pas exportée dans le package parapluie,
++       où `teletype` est le rendu `Teletypeable` d'escapade. Elle requiert des `Syntax.Imports`, une
++       `ScalaSyntaxPalette` et un `Highlight` dans la portée (`Highlight.default`, découpé en
++       jetons, est trouvé sans import). Chaque nœud `Markup.Code` est coloré par harlequin comme un
++       terme Scala, et chaque nœud `Markup.Typed` est réifié via le `Reifier`, rendu en fonction
++       des `Syntax.Imports`, et coloré en position de type ; un type qui ne peut être réifié est coloré à
++       partir du texte affiché par le compilateur. Tout style ANSI que le compilateur a lui-même
++       placé dans le texte est d'abord retiré, si bien que la coloration part de zéro.
+
+@ 1 1 0 0bd0d87dd714da6113726634e3a3e6b9
++       given Syntax.Imports = Syntax.Imports.empty

@@ -1,0 +1,16 @@
+jiku 2 release
+
+@ 0 1 0 1b968b7462f07430050c3b3ac3fea0b1
++       val latitude: Angle = 56*Degree
+
+@ 0 1 0 03648e723fb6e080037bd02e31c87531
++   highlight 30*ArcMinute  half a degree
+
+@ 0 1 0 1eff644753d27dfd0e98f4288e640db4
++       val latitude: Angle = 56*Degree + 30*ArcMinute
+
+@ 0 1 0 174b6d2371ae8d6b11ca2ea190c60eec
++   highlight 36*ArcSecond  a hundredth of a degree
+
+@ 0 1 0 1e8963a315104d03002fb2bb9746d9d5
++       val latitude: Angle = 56*Degree + 30*ArcMinute + 36*ArcSecond

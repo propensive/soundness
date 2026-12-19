@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 11 0 18ec833964d24aaf16febae730604a08
++   entry .showable   menampilkan pid sebagai `↯` diikuti angkanya
++   entry .encodable   mengodekan pid dalam teks, sebagai `↯1234`
++   entry .inspectable   tampilan debug, `↯1234` yang sama
++   entry .decodable   membaca pid dari angka desimal dalam teks, atau memunculkan `Number.Error`
++       `t"42".as[Pid]` adalah `Pid(42L)`; teks diurai sebagai `Long`, dan nilai yang cacat
++       memunculkan `Number.Error(text, Long, Unparseable)` melalui `Tactic[Number.Error]`.
++   entry .sshAgentPid   variabel lingkungan `SSH_AGENT_PID`, dibaca sebagai `Pid`
++       Sebuah `Environment.Variable["sshAgentPid", Pid]` milik ambience, sehingga `Environment.sshAgentPid`
++       (dengan `Environment` dalam cakupan) adalah pid agen SSH yang sedang berjalan; memunculkan
++       `Number.Error` jika variabel itu bukan angka. Memerlukan `Tactic[Number.Error]`.
++   entry .Error   dimunculkan ketika tidak ada proses dengan pid tertentu yang sedang berjalan

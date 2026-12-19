@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 1121f706bbdb5c531da5d422d929fa72
++ row  endereço IP  `ip"…"`  `Ipv4` ou `Ipv6`  `IpAddress.Error`
++ row  sub-rede  `subnet"…"`  `Ipv4.Subnet` ou `Ipv6.Subnet`  `IpAddress.Error`
++ row  endereço de email  `email"…"`  `EmailAddress`  `EmailAddress.Error`
++ row  porta  `tcp"…"`, `udp"…"`  `Port`  `Port.Error`
++ row  endereço MAC  `mac"…"`  `MacAddress`  `MacAddress.Error`
++ row  nome DNS  `dns"…"`  `Dns.Name`  `Dns.Error`

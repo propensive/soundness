@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 08145b27715a2bdb0649bde023f147ae
++       Il *topic* è ciò *di* cui un valore tratta: il tag di un elemento HTML (`Html of
++       "br"`), la proprietà che un'istanza di `ambience.System.Property` legge, l'evento che un
++       `Recurrent` descrive, il campo su cui è stata trovata un'istanza di `Annotated`. È il
++       membro per un tipo letterale o fantasma che classifica un valore senza esservi contenuto.
++   entry #Topic   ciò di cui tratta un valore: un tag, un nome, una classificazione

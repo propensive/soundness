@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1594c7ec360443fe1d66f6f29662e537
++ Un répertoire *temporaire* est créé et supprimé par sa portée, que celle-ci
++ réussisse ou échoue. Il en va de même d'un *fichier* temporaire, pour un index jetable ou une
++ fixture de test. Sa poignée connaît aussi son `path`, pour tout ce à qui il faut indiquer
++ où se trouve le fichier. La poignée ne peut pas quitter la portée, mais le chemin est une
++ valeur et le peut. Une fois la portée terminée, il désigne un fichier qui a été supprimé :

@@ -1,0 +1,269 @@
+jiku 2 language
+
+@ 0 13 0 141fe535de418745069afee1b3a0a40d
++     - `parasite.core`: todo lo que es neutral respecto a la plataforma: `supervise`, `async`,
++       `task`, `daemon`, `Task`, `Promise`, `Monitor`, `Worker`, `Probate`, `Timeout`,
++       `Tenacity`, `retry`, los givens `threads`, `probates`, `retryTenacities`, `supervisors` y
++       `unsupervised`, el `Supervisor.Platform`, el `Supervisor.Javascript` y el
++       `Supervisor.Pooling` abstracto, y las interceptaciones de `Vm` `Shutdown` y `Fault` (que
++       necesitan una JVM para dispararse).
++     - `parasite.core` en la JVM añade `Supervisor.Virtual` (hilos virtuales de Loom),
++       `Supervisor.Adaptive` (virtuales donde la JVM los tiene, de plataforma en caso contrario)
++       y `Supervisor.Pooled` (un pool de portadores de hilos virtuales).
++     - `parasite.core` en Scala Native declara los mismos tres nombres sobre hilos de
++       plataforma, puesto que Native no tiene Loom: `Supervisor.Virtual` y `Supervisor.Adaptive`
++       bifurcan hilos de plataforma, y `Supervisor.Pooled` los agrupa en un pool, que es donde
++       más ahorra el pooling.
++     - `parasite.jvm`: `GarbageCollection` (`Vm.intercept[GarbageCollection]`) y `Heap`, sobre
++       los management beans de la JVM.
+
+@ 0 3 0 1e196af956eaf6af0e2f16394a83bfbd
++     Con `Supervisor.Javascript`, un snooze termina al instante, puesto que es imposible retrasar
++     sin bloquear el bucle de eventos. Un *snooze* es el botón de repetición del despertador,
++     que una segunda alarma puede interrumpir; un `sleep` se duerme de principio a fin.
+
+@ 0 28 0 0a8c27b674676fc01ec1668747a8cf2f
++   entry #promise   la promesa que se resuelve con el resultado del cuerpo cuando termina el worker
++   entry #chain   el punto de generación de este worker seguido de los puntos de código de sus antepasados
++   entry #evaluate   el cuerpo, ejecutado una vez en la hebra del worker con el worker como argumento
++   entry #supervisor   el supervisor de la madre, tipado como `Supervisor^{this}`
++   entry #apply   el resultado, o `Unset` si el worker no ha terminado
++       `worker()` lee `#promise` sin esperar.
++   entry #relentlessness   los milisegundos transcurridos desde que se inició el worker, divididos por el número de llamadas a `relent()`
++       Un indicador aproximado de con qué frecuencia ofrece un cuerpo un punto de cancelación:
++       un cuerpo de larga ejecución con un valor alto es uno que no puede cancelarse con
++       prontitud.
++   entry #stack   la ruta del worker a través de sus madres, como `supervisor://name@site//name@site`
++   entry #relent   un punto de cancelación: devuelve al instante, o lanza `InterruptedException` si el worker está cancelado
++       Cuenta para `#relentlessness`; entra en pánico si se llama después de que el worker haya
++       terminado o fallado, puesto que entonces ningún cuerpo debería seguir ejecutándose.
++   entry #snooze   se pausa durante una duración, y lanza `InterruptedException` antes o después si el worker está cancelado
++   entry #map   una tarea que aplica una función al resultado de este worker
++       `worker.map(f)` es `async(f(worker.join()))`: una tarea nueva, hija del monitor que hay en
++       el ámbito, que se une a esta y transforma su resultado. La función solo puede capturar lo
++       que puede capturar el cuerpo de una tarea. Necesita un `Monitor` y un `Probate.Shared`.
++   entry #bind   una tarea que ejecuta una función productora de tareas sobre el resultado de este worker y se une a ella
++       `worker.bind(f)` es `async(f(worker.join()).join())`, el bind monádico sobre tareas.
++   entry #cancel   cancela el worker: interrumpe su hebra, lo marca como cancelado y espera a que termine la hebra
++       Un worker que ya ha terminado o fallado no se ve afectado, y cancelar un worker cancelado
++       simplemente lo espera. Los efectos de la cancelación se disparan exactamente una vez, y
++       solo después de que el estado cancelado sea visible, así que quien se une y es despertado
++       por la cancelación nunca ve un estado obsoleto. Un worker cancelado antes de que haya
++       empezado su cuerpo nunca lo ejecuta.
++   entry #result   el resultado si el worker ha terminado, sin esperar
++       Lanza `Async.Error(Incomplete)` si el cuerpo no ha acabado, `Async.Error(Cancelled)` si fue
++       cancelado, y vuelve a lanzar la excepción original si falló. Necesita una
+
+@ 0 6 0 08d14d2d3d41859e01a1f4ef4709fbae
++       Toda forma en que una hebra puede *suspenderse* pasa por su supervisor, así que un
++       supervisor es toda la costura con la plataforma: un backend para un modelo de ejecución
++       distinto —un bucle de eventos sobre conjuntos esperables de WASI, por ejemplo— es una
++       implementación de `Supervisor` seleccionada por un given `Threading`, y nada más en
++       parasite toca la plataforma. Las implementaciones proporcionadas son
++       `Supervisor.Platform`, `Supervisor.Virtual`, `Supervisor.Adaptive`, `Supervisor.Pooled` y
++       `Supervisor.Javascript`, cada una el valor que entrega un given de `threads`.
+
+@ 0 11 0 03dd46c52e5775bc0efa1a7787addbe8
++   entry #name   el nombre del supervisor, el primer segmento de cada `Monitor#stack` por debajo de él: `virtual`, `platform`, …
++   entry #fork   inicia un bloque en una hebra nueva, con un thunk que calcula el nombre de la hebra si se quiere
++       El nombre es un thunk porque calcular el `stack` de un worker recorre toda la cadena de
++       madres, y `Supervisor.Virtual` nunca lo evalúa; `Supervisor.Platform` lo establece como el
++       nombre del hilo.
++   entry #strand   la identidad de la hebra que llama, como un esperador que un `Strand#unpark` posterior puede liberar
++   entry #park   suspende la hebra que llama hasta que se la desaparque, o hasta un plazo
++       `park(blocker)` espera un `unpark`; `park(blocker, deadline)` también devuelve cuando vence
++       el plazo (sobre la base de `System.nanoTime`). Cualquiera de los dos puede devolver de
++       forma espuria.
++   entry #sleep   suspende la hebra que llama durante un número de nanosegundos, sin canal de despertar
++   entry #interrupted   comprueba y borra el estado de interrupción por cancelación de la hebra que llama
+
+@ 0 5 0 19a5ca837d97ca9d0545c30da7f4627e
++   entry .Platform   ejecuta cada tarea en un hilo de plataforma nuevo
++       `Supervisor.Platform.fork` inicia un `java.lang.Thread` por tarea, con un nombre tomado de
++       la pila del worker. Se llama `platform`; lo selecciona `threads.platformThreads`, y es el
++       supervisor que hay detrás de `supervisors.globalSupervisor` y de
++       `unsupervised.orphanMonitor`. En Scala Native es también aquello a través de lo cual
++       bifurcan `Supervisor.Virtual` y `Supervisor.Adaptive`.
+
+@ 0 1 0 0cae92e742c458a8105db3492327616e
++   entry .Pooling   un supervisor que entrega las tareas a hilos portadores ociosos en lugar de iniciar uno por tarea
+
+% 1 1 0 1ef98babe9bb4dc60dafc8d3eab57ad2
+
+@ 0 5 0 1ac547a8f3f5c0a607622b3bdad2f2b0
++         `fork` entrega la tarea a un portador ocioso cuando hay uno esperando, e inicia un portador
++         nuevo solo cuando no hay ninguno; un portador que termina una tarea se aparca en la lista
++         de ociosos para la siguiente. La entrega cuesta unos cientos de nanosegundos, donde el
++         inicio y la unión de un hilo cuestan unos microsegundos, así que el fan-out de grano fino
++         —una tarea por elemento, un generar-y-unirse dentro de un bucle— deja de estar dominado
++         por la creación de hilos.
+
+@ 0 5 0 1e54ef6f06e64b93037e940aca0125bd
++         El pool nunca se queda sin hilos: una tarea que se bloquea, con `park` o de cualquier otro
++         modo (E/S del JDK, `Thread.sleep`, un bloque `synchronized`), conserva su portador y el
++         siguiente `fork` inicia otro, así que el peor caso es exactamente un hilo por tarea, sin
++         tamaño fijo, sin cola en la que esperen las tareas y sin lógica de compensación. Los
++         portadores ociosos por encima de `idleLimit` (256 por defecto) se retiran, lo que acota la
++         memoria del pool tras una ráfaga.
+
+@ 0 8 0 066f4a1f306e6c3d0e4f059a7c80fc44
++         La cancelación es un apretón de manos: cada entrada de tarea ejecuta una pequeña máquina
++         de estados, de modo que una interrupción dirigida a una tarea se entrega mientras está
++         montada o se aplaza hasta su montaje, y nunca se filtra a la tarea que se ejecuta a
++         continuación en el mismo portador. Los costes son que una tarea no tiene un hilo propio
++         —las variables locales de hilo persisten entre las tareas que ejecuta un portador, y un
++         volcado de hilos muestra portadores donde `Monitor#stack` muestra tareas— y que un
++         cargador de clases de contexto de hilo establecido en una tarea puede verlo la siguiente,
++         así que el código que carga clases o recursos debería partir de un cargador de clases
++         conocido en lugar del del hilo. El `Thread.currentThread` de una tarea es estable durante
++         toda su duración.
+
+@ 0 2 0 04f05b3ed5ad21a61005a9d6abd095a7
++         Las subclases suministran `spawn` (cómo se inicia un hilo portador) y pueden sobrescribir
++         `idleLimit`; `Supervisor.Pooled` es la instancia para cada plataforma.
+
+% 0 1 0 0ef2a83353ac152e0a0fae829ce3d9d4
+
+% 0 1 0 019728935faf75700dc09dba50c60555
+
+@ 0 7 0 11c420d831979e491dc14fa0ac14c656
++     entry #active   el número de portadores que están ejecutando una tarea
++         Un pool en reposo no tiene ninguno; uno que no vuelve a ese estado tiene una tarea que
++         nunca terminó.
++     entry #idling   el número de portadores aparcados a la espera de una tarea
++     entry #fork   entrega el bloque a un portador ocioso, o inicia uno nuevo
++     entry #strand   la hebra del portador que llama si quien llama es un portador; si no, la del hilo actual
++     entry #park   gira brevemente y después aparca el portador que llama, respetando un permiso dejado por un desaparcamiento anterior
+
+@ 0 9 0 0e9bf27219c7575c12668850bc28e033
++   entry .Javascript   el modelo impaciente y de un solo hilo para el bucle de eventos de JavaScript
++       Cada tarea bifurcada se ejecuta hasta terminar en el momento del `fork`, en la hebra que
++       llama, así que toda promesa que resuelve una tarea así ya está completa antes de que nadie
++       pueda esperarla, y nunca hace falta aparcar. Es el modelo para un bucle de eventos, que no
++       tiene ninguna primitiva de bloquear y reanudar, aunque se ejecuta de forma idéntica en
++       cualquier plataforma. Su techo es la concurrencia estructurada de un solo hilo: sin
++       paralelismo y sin intercalación, así que esperar una promesa que no ha resuelto ninguna
++       tarea terminada —una espera que nunca podría acabar— entra en pánico en lugar de producir
++       un interbloqueo, `sleep` y `snooze` terminan al instante, e `interrupted()` es siempre
++       `false`. Se llama `javascript`; lo selecciona `threads.javascriptThreads`.
+
+% 2 1 0 1561e110610d3b3d1b710c2f21efc28e
+
+% 3 1 0 1cc257d61dcaa3d11f31e14617a5d49b
+
+% 0 1 0 0241775f2699a1aa0ca6c62c1db42c5e
+
+% 1 1 0 1fcd2d4905ca0e1d1643c33b0c3a0e45
+
+% 2 1 0 1041d9dde98a915f067b1c21d4908012
+
+% 4 1 0 1add20fdce3e18911dc799ba761ea014
+
+% 0 1 0 18cef59b4f87352512b104cdac459adb
+
+% 0 1 0 0d36b018e993afc212b919f0ed4e0ec5
+
+% 0 1 0 116b60ff52846f9218186e30c29e9ee5
+
+% 1 1 0 141194891507d021035053d357bd12d4
+
+@ 0 2 0 1a67f8494c30538804e12aee3ad50ee7
++ entry .PlatformSupervisors   los supervisores que difieren según la plataforma, incorporados al objeto compañero de `Supervisor`
++   hidden
+
+@ 0 5 0 147f651c6e5d96cc08e7dadf1100ca2a
++       No se hace referencia a él por su nombre: `object Supervisor` extiende este trait, así que sus tres
++       objetos son `Supervisor.Virtual`, `Supervisor.Adaptive` y `Supervisor.Pooled` en todas las plataformas.
++       El de la JVM los declara sobre los hilos virtuales de Loom; Scala Native compila un gemelo cuyos
++       objetos tienen los mismos nombres y bifurcan hilos de plataforma, ya que allí no hay Loom.
++   refer parasite.Supervisor
+
+@ 0 21 0 1a3329b3fce666c70e0f970f1f6dfe03
++   entry #Virtual   ejecuta cada tarea en un hilo virtual (JVM) o en un hilo de plataforma (Native)
++       En la JVM, `fork` es `Thread.ofVirtual().start(…)`: un hilo virtual de Loom, lo bastante
++       barato como para generarlo en grandes cantidades, que necesita Java 21 y falla en tiempo de
++       ejecución con `UnsupportedOperationException` en una JVM más antigua. En Scala Native, donde
++       no hay Loom, el objeto existe con el mismo nombre y bifurca un hilo de plataforma, así que el
++       código escrito para `threads.virtualThreads` es compatible en el código fuente: lo que se pide
++       es concurrencia barata, y se atiende con la más barata disponible. Se llama `virtual`.
++   entry #Adaptive   hilos virtuales donde la JVM los tiene, hilos de plataforma en caso contrario
++       En la JVM, sondea una vez con un hilo virtual que no hace nada y a partir de entonces bifurca a
++       través de `Supervisor.Virtual` si eso tuvo éxito y de `Supervisor.Platform` si lanzó
++       `UnsupportedOperationException`; solo se guarda en caché ese resultado determinista, así que un
++       fallo transitorio no puede fijar el proceso a los hilos de plataforma. Es lo que debería usar una
++       aplicación que no puede imponer su JVM, a través de `threads.adaptiveThreads`. En Scala Native
++       bifurca hilos de plataforma, exactamente como lo haría una JVM anterior a Loom. Se llama `adaptive`.
++   entry #Pooled   ejecuta tareas en un pool de hilos portadores reutilizables
++       La instancia de `Supervisor.Pooling`, seleccionada por `threads.pooledThreads`. En la JVM sus
++       portadores son hilos virtuales, así que una tarea que bloquea su portador no cuesta más que
++       un hilo virtual aparcado; en Scala Native son hilos de plataforma, donde reutilizar un hilo
++       entre tareas es la única forma de que una tarea cueste menos que el inicio de un hilo, así
++       que el ahorro es aún mayor, y una tarea que se bloquea retiene un hilo de plataforma hasta
++       que continúa. Se llama `pooled`.
+
+@ 0 4 0 098497949e6ecc8a14f0794f99bd12d5
++   entry .Eager   la hebra de una tarea que se ejecutó hasta terminar en su bifurcación, bajo `Supervisor.Javascript`
++       Interrumpirla, unirse a ella y desaparcarla no hacen nada: por construcción no hay nada en
++       ejecución que cancelar, esperar o despertar.
++   entry .Threaded   una hebra sobre un `java.lang.Thread`
+
+@ 0 5 0 1dc17da76005e2130e67395d49b65b6a
++       Las tareas se componen: `map` y `bind` derivan una tarea de otra, el `sequence` de una
++       `List[Task[result]]` es una única tarea con todos sus resultados en orden, el `race()` de
++       una colección es el primer resultado, con las demás canceladas. El descriptor de una tarea
++       es una capacidad compartida que captura su monitor, así que no puede salir del bloque
++       `supervise` en el que se generó. Por eso `Task` no es una `mercator.Monad`, cuyo
++       constructor de tipos es puro: `Task.tracked` así lo dice.
+
+@ 0 17 0 173a44d86e1ae77d1e5b1c37a312fa62
++         Un valor puro que envuelve el recurso exclusivo que consumió quien generó la tarea, y que
++         se recibe como primer parámetro contextual del cuerpo:
++         `producer.transfer: (producer, _, _) ?=> producer().put(…)`.
++         Solo lo construye `transfer`.
++     entry #apply   el recurso, como una referencia exclusiva nueva en cada acceso
++   entry .tracked   el `Monad.Tracked[Task]`: el descriptor de una tarea es una capacidad, así que `Task` no tiene `Monad`
++       Una `mercator.Monad` no podría registrar lo que captura una tarea, y una tarea compuesta
++       a través de una podría salir de su supervisor. Con esto en el ámbito, `tasks.sequence` es
++       el `.sequence` de más abajo y no el de mercator.
++   entry .sleep   una tarea que termina tras una duración o en un instante: el `snooze` monádico
++       `Task.sleep(0.5*Second)` es `async(snooze(time))`, para componerla con `bind`/`map` sin
++       suspender la hebra que llama; se acepta cualquier `Schedulable`. Necesita un `Monitor`,
++       una `Probate.Shared` y un `Codepoint`.
++   entry .sequence   una única tarea con todos los resultados de una `List[Task[result]]`, en el orden de la lista
++       Una extensión de `List[Task[result]]`: `tasks.sequence` es una tarea que se une a cada una
++       por turno y produce una `List[result]` en el mismo orden, así que el orden de los
++       resultados no dice nada del orden en que terminaron; las tareas ya se ejecutan en
++       paralelo. Un miembro cancelado o fallido lanza en el `await` de la secuencia. Necesita un
++       `Monitor` y una `Probate.Shared`.
+
+@ 0 11 0 126f6430a51718fb1f7969f991c22792
++   entry .platformThreads   cada tarea en un hilo de plataforma nuevo: `Supervisor.Platform`
++   entry .virtualThreads   cada tarea en un hilo virtual: `Supervisor.Virtual`
++       Necesita Java 21 y falla en tiempo de ejecución en una JVM más antigua; bifurca hilos de
++       plataforma en Scala Native, donde no hay Loom.
++   entry .adaptiveThreads   hilos virtuales donde la JVM los tiene, hilos de plataforma en otro caso: `Supervisor.Adaptive`
++   entry .pooledThreads   tareas en hilos portadores reutilizables: `Supervisor.Pooled`
++       Para un fan-out de grano fino, donde iniciar un hilo por tarea dominaría el coste; una
++       tarea no tiene hilo propio, así que las variables locales de hilo persisten entre las
++       tareas que ejecuta un portador.
++   entry .javascriptThreads   tareas que se ejecutan de forma impaciente al bifurcarse, en una única hebra: `Supervisor.Javascript`
++       El modelo para Scala.js, con los límites de una única hebra: sin intercalado, esperas
++       instantáneas, y un pánico ante una espera que ninguna tarea terminada podría acabar
++       nunca.
+
+@ 0 4 0 1e61f6cdca4f9d4701614c4bc81fce76
++       Un objeto que contiene `globalSupervisor`, un given `Supervisor` para el código que
++       necesita directamente un valor supervisor en lugar de un `Threading`. Sus givens son
++       capacidades, así que una definición pública que alcance uno declara
++       `uses parasite.supervisors`.
++   entry .globalSupervisor   `Supervisor.Platform`, como un given `Supervisor`
+
+@ 0 4 0 12be2c833083eec21fd24db173821dfc
++       Una vía de escape deliberada, que se importa explícitamente, para los puntos de llamada
++       —ciclos de vida de demonios, esperas de la duración del proceso— donde no puede existir
++       ningún ámbito de supervisión: `orphanMonitor` es una `Root` sobre `Supervisor.Platform`
++       que aparca el hilo de plataforma que llama y no supervisa nada. Es preferible `supervise`
++       allí donde la región de bloqueo ya tiene un ámbito.
+
+@ 0 1 0 10fb16dbd6ac12af164be22c901d3f9f
++   entry .orphanMonitor   un `Monitor` raíz sin ámbito, sobre `Supervisor.Platform`

@@ -1406,7 +1406,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
           files as well; `Merge` and `Keep` are git's safer variants. Returns the commit moved
           to; raises `NoSuchRef` if the revision does not resolve.
       entry .checkout   checks a revision out, detaching HEAD, conditional on a reading of HEAD; returns the new reading
-      entry .switch   switches to a branch, creating it at HEAD first if `create`, conditional on a reading of HEAD
+      entry #switch   switches to a branch, creating it at HEAD first if `create`, conditional on a reading of HEAD
           Returns the new `Stale[Git.Head]`. Raises `Dirty(paths)` if local changes would be
           overwritten, and `RefExists` if `create` names an existing branch.
       entry .merge   merges a revision into HEAD, conditional on a reading of HEAD, under a fast-forward policy

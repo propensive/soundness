@@ -8,10 +8,10 @@ jiku 2 language
 + est terminé lorsque les bibliothèques standard sont hors de vue partout ailleurs : dans les
 + signatures, dans les traces de pile et dans les valeurs affichées.
 
-@ 0 1 0 045df122d10e74481bd1ec326d652aa2
+@ 2 1 0 044b9610eb2bfe271e7cc722334f28e7
 + ## Des collections propres à la plateforme
 
-@ 0 6 0 03eb8a22875073670c81387e39761d42
+@ 4 6 0 1fe06a91a03e5c45016aa528ccb32873
 + Soundness ne repose sur aucune collection des bibliothèques standard de Java ou de Scala, sauf à
 + une frontière. Une frontière est un endroit où une valeur est remise à du code que Soundness ne
 + possède pas, ou reçue de lui : une API du JDK ou du compilateur, une bibliothèque tierce, un rival
@@ -19,10 +19,10 @@ jiku 2 language
 + nom, et nulle part ailleurs une bibliothèque ne détient, ne construit ni ne renvoie une collection
 + standard, que ce soit dans ses signatures ou dans son stockage de travail.
 
-@ 0 1 0 09cd0aada03c929e1541c3a0ffa87810
+@ 11 1 0 093461fba4b162980dc6ea38875553dc
 + Il en découle trois conditions, et chacune est un engagement de ce chantier.
 
-@ 0 16 0 19aaacf261e5bd9417ee25052b4b1a05
+@ 13 16 0 14be1be11865f5bd0977c8213916c428
 + - **Chaque usage est couvert.** Une bibliothèque qui a besoin d'une structure absente de la
 +   plateforme n'a rien d'autre à utiliser qu'une structure standard ; la plateforme fournit donc
 +   toutes celles dont ses bibliothèques ont besoin : des listes chaînées et paresseuses, des
@@ -63,7 +63,7 @@ jiku 2 language
 + comptent un indice entier restent courantes dans les couches les plus basses, là où la vitesse
 + compte le plus.
 
-@ 0 14 0 0b17eef5b4fde1700178bcc88db0a314
+@ 2 14 0 0e6a16ebd0b900d203d3d2aacc724693
 
 @ 0 7 0 10a20a620f833e270f097001b60d0f2f
 + Les structures qui manquent viennent en premier, car chaque nouvelle bibliothèque qui a besoin de
@@ -75,7 +75,7 @@ jiku 2 language
 + extrémité, l'ensemble de bits et les tables indexées par identité ou détenues faiblement
 + (`core-8`).
 
-@ 0 5 0 011e58c64f337a8208e9d7ba5cf83b13
+@ 2 5 0 11c52cc23faac41c06a5dcde05a223a1
 + Le code concurrent vient ensuite (`core-9`). La cellule qui prête une map ou un ensemble mutable
 + à un seul thread à la fois devient une cellule unique pour toute collection exclusive, et un
 + canal transporte des valeurs entre tâches là où le fait aujourd'hui une file bloquante. Avec
@@ -83,7 +83,7 @@ jiku 2 language
 + table sans verrou propre à la plateforme n'est écrite que là où un benchmark montre que le
 + verrou est la limite.
 
-@ 0 5 0 147d4922b959d3130cca10d5c37eb678
+@ 8 5 0 0df4d9057d14d5531427f7fef15af52e
 + Chaque remplacement est mesuré au moment où il est fait (`core-10`) : chaque collection a un
 + benchmark contre la collection standard qu'elle remplace, conservé à chaque commit, et aucune
 + n'est plus lente. Une fois les structures en place et mesurées, les usages restants sont

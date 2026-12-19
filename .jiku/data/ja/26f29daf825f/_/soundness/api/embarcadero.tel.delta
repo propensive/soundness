@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 10 0 153a61696264da5318f0332d957fc4be
++         エラー `↯/s.113.1`：_the OCI image archive could not be read because `reason`_。
++         `Image.Handle` のメソッドと openable が、何が問題だったかを示す `.Reason` とともに発生させる。
++         理由は次のとおりである。
++         `MissingLayout`（`oci-layout` マーカーがない）、`UnsupportedLayout (version)`（`1.` で始まらないレイアウトのバージョン）、`MissingIndex`（`index.json` がない）、`MissingBlob(digest)`、`DigestMismatch(expected, actual)`（バイトのハッシュが参照に使われるダイジェストと一致しない blob）、`InvalidBlob(blob, detail)`（パースできないドキュメント、またはサイズが記述子と一致しない blob）、`UnsupportedDigest(algorithm)`（`sha256:` で始まらないダイジェスト）、`NoManifest`（マニフェストを一つも挙げていないインデックス）、`WriteUnsupported`（`Write` で開かれたアーカイブ）、`MalformedDigest(text)`（`Oci.Digest` としてデコードされたが、ダイジェストでないテキスト）。
+
+% 0 1 0 04c9d2b4b690ea8100d3dcf64c26124b
+
+% 0 1 0 0bef3f5a8c93dd4105fda3e85f3116ef
+
+@ 0 12 0 061d35b78f9675da1c2f059cdce20f2b
++         インターフェースは通常、手で書くのではなく、コンポーネントがリンクされた WIT のワールドから読み取る。
++         xenophile の `Wit.Dialect.worlds(wit)(name)` は、その `exports` と `imports` をそのまま渡せるワールドを与える。
++         anthology の OCI の境界と、リポジトリ自身の Wasm のエンドツーエンドのパッケージャー（`tests/wasm/packager`）は、こうして wasmtime と `wasmtime serve` のもとで実行するアーティファクトを構築している。
++         バイトは決してパースされない。
++         任意のペイロードも、本物のコンポーネントとまったく同じようにパッケージされる。
++     entry .dataOpenable   `data.open[Image]()` の背後にある given：メモリ上のバイトを OCI アーカイブとして開く
++         コンパニオンにある given なので、インポートなしに解決される。
++         `Image.DataOpenable` を提供し、スコープに `Tactic[Oci.Error]`、`Tactic[Tar.Error]`、`Tactic[Truncation.Error]` を必要とし、それらをキャプチャする。
++         ファイルシステムの*パス*を開くのは、JVM のソースセットにある `imagePathOpenable` である。
++     entry .Config   OCI のイメージ構成のドキュメント：プラットフォーム、rootfs の diff_id の連鎖、実行の構成、履歴

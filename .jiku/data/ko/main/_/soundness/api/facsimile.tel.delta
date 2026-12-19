@@ -220,30 +220,30 @@ jiku 2 language
 
 % 2 3 0 03b713bcf0c6c4aa1c6f20750d7297e2
 
-% 0 5 0 110cbc05d162703e182b3cc2cc9f8780
+% 6 5 0 15bd2103c244fb1c1f3a641d33f37a0c
 
-@ 0 6 0 1af65ba206cd116302e78b1ed7ed3eda
+@ 12 6 0 0816278589c4b5901df10121d6bcdd50
 +         상자들은 형식의 기본값을 따릅니다. `/MediaBox`는 (페이지나 조상에) 반드시 있어야
 +         하고, 자르기 상자의 기본값은 미디어 상자이며, 상속되지 않는 블리드 상자, 재단 상자,
 +         아트 상자의 기본값은 자르기 상자입니다. 모든 상자는 페이지의 `/UserUnit`으로 크기가
 +         조정되므로 읽은 값은 포인트 단위입니다. `#width`와 `#height`는 표시되는 크기로,
 +         자르기 상자이되 페이지가 어느 쪽으로든 4분의 1 회전되어 있으면 축이 서로 바뀝니다.
 
-@ 0 1 0 0528eb350c085c0a1f5c250fad6e119e
+@ 19 1 0 1f1843884a926a9f124ae2626b7ac442
 +         편집 확장은 어느 페이지를 바꿀지 말하기 위해 `Pdf.Page`를 받습니다. `setContents`,
 
-% 0 1 0 00f54e08a1e9a5b61771130bef558431
+% 20 1 0 1d78f5fc9f1907341b2e3a125eb2ea64
 
-@ 0 1 0 1d2f57c1a7dafce50f890ff2bbaaffb7
+@ 21 1 0 036053896c22b7fe14b7f7859ad45f42
 +         `addLink`, `removePage`입니다.
 
-% 0 1 0 1577d908c442cedb1eeec324ffea1732
+% 22 1 0 0d9bc29c138a22270d86f741c93b9f03
 
-% 1 1 0 0977226ee7a285ca141999277f003126
+% 23 1 0 0eeaaf8a70c3d6bd160b5f25b3e218fa
 
-% 1 1 0 1a0e54b811b9d45904dda1b090f917d5
+% 24 1 0 1380b8cb230b793c02d38ebb0c0fd16f
 
-@ 0 23 0 095c5375627631210d9f498f74a5b767
+@ 25 23 0 0ad0ccd74fa4dd6f1975443438662112
 +     entry .Rotation   표시할 때 페이지를 돌리는 방식: `None`, `Quarter`, `Half` 또는 `ThreeQuarters`
 +         페이지의 `/Rotate`로, 형식에서는 시계 방향 각도를 90의 배수로 주며 이를
 +         정규화합니다. `Quarter`는 90, `Half`는 180, `ThreeQuarters`는 270이고, 이 중 하나가
@@ -268,17 +268,17 @@ jiku 2 language
 +         글꼴은 텍스트 추출 중에 기회가 있을 때 참조되므로, 해석할 수 없는 글꼴 사전은
 +         실패하지 않고 빠집니다.
 
-% 2 3 0 09a2ef04b6fe475604bfde6bb38a3e2a
+% 49 3 0 04bbb250aa3eae830004bcdb1086a80c
 
-% 0 1 0 0c671da1c8b995e010e5f7eee292d5bc
+% 53 1 0 088287d30dc20d1115ec5337fbd189e2
 
-% 1 1 0 18cbaba260348411049d0fd64a366a94
+% 54 1 0 007b77e3ceb80589005749a85834b44d
 
-% 0 1 0 0ee67ec98e4fcccc1ca6a3c6da7fbe02
+% 55 1 0 134aa661e5824d3406561ca1bedc55f2
 
-% 1 1 0 030b07d6977da9ef025f0fbb64935abc
+% 56 1 0 029631dea6db925b003fb7b2e5fce868
 
-@ 0 19 0 167d1b4356360f150cefbf229e12c91a
+@ 57 19 0 0f3d3addcdba2ffd1e997044675cd746
 +     entry #content   디코딩된 페이지의 콘텐츠 스트림
 +         페이지의 `/Contents`(스트림 하나, 또는 형식상 하나로 취급해야 하는 스트림의 배열)를
 +         각 스트림의 필터를 거쳐 디코딩하고 사이에 줄 바꿈을 넣어 이어 붙인 바이트입니다.
@@ -296,17 +296,17 @@ jiku 2 language
 +         따른 간격은 공백이 되며, 기준선이 바뀌면 줄 바꿈이 됩니다. `pdftotext -raw`의
 +         충실도입니다. 보이지 않는 렌더링 모드의 텍스트(OCR 계층)도 포함됩니다.
 
-% 2 3 0 026dd0015188370a1c59bce483dbdbca
+% 77 3 0 140fe45563d97be31ae8cfee97a2207d
 
-% 0 1 0 02459248ff653ba71502cc0089730302
+% 81 1 0 043ee4c0ea7bb53b1f6eeaa0f7b7abf1
 
-% 1 1 0 0b4256ecad2f521c19abfdf3a1cc0666
+% 82 1 0 05c82a55ce8b1a400056fd96089eb384
 
-% 0 1 0 167440e0aa2df78617dcbf4ab89c4d80
+% 83 1 0 0bc2cef5c135645d08666b8bf22d2f8c
 
-% 1 1 0 1e884cdcb3c97500156029f5887bf247
+% 84 1 0 14587f198532c4cf05a39eafffb22c8c
 
-@ 0 5 0 11e8a2f3af2e38a50b4ff88b2135fb06
+@ 85 5 0 1a43164d565a8e09092e6a6060b13bd1
 +     entry #annotations   타입 있는 `Pdf.Annotation`으로 나타낸 페이지의 주석
 +         페이지의 `/Annots` 배열을 읽습니다. 목적지(명시적, `/GoTo` 동작을 통한 것, 또는
 +         이름 붙은 것)와 URI를 가진 `/Link`, 내용을 가진 `/Text` 메모, 필드 이름을 가진

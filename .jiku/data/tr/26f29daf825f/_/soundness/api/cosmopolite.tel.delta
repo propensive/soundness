@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 8 0 1c69c359487849b0188aa714f15fd5a7
++   entry #values   `Language` ile anahtarlanmış çeviriler
++   entry #|   iki poliglotun çevirilerini birleştirir
++       `a | b`, iki poliglotu dil türü ikisinin kesişimi olan tek bir poliglotta birleştirir.
++       Sonuç, kapsamda hangi `Locale` olursa olsun her zaman bir `Polyglot`'tur: bir değer yalnızca
++       `apply` ile okunur. İkisi de bir dili taşıdığında sağ taraftaki çeviri kazanır.
++   entry #apply   kapsamdaki `Locale` değerinin dilindeki değer
++       Poliglotun `L` dil türü için bir `Locale[L]` gerektirir; o yerel ayar değerin taşıdığı
++       dillerden birini adlandırdığından okuma ıskalayamaz.

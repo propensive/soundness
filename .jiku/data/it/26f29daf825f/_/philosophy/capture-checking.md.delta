@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1868812e84eb598416b5121d3182beb3
++ La garanzia copre ciò che il tipo registra, per cui un tipo pigro deve registrare ciò che attende
++ di eseguire. Una `Chain` è una lista pigra, e una catena costruita dentro un blocco con `map` o
++ `filter`, con una funzione che usa la capability del blocco, ha un tipo che lo dice: è una
++ `Chain[element]^{…}`, e non può uscire dal blocco. Si valuti una tale catena dentro il blocco, con
++ `to[List]` o `strict`, e ciò che ne esce non trattiene nulla.

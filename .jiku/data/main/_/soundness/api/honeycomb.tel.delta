@@ -1,23 +1,11 @@
 jiku 2 release
 
-@ 0 1 0 15b2d6e96f1af27d01dc1c9323392d00
-+       `Html` is a `zephyrine.Parse.Format`, so a parse failure reads _the HTML was not valid at
+% 0 1 0 06a3685d50e2ad8315cefb9232b57394
 
-@ 0 1 0 03e5eeb5a994e56b06a56da24dbdf857
-+         An enum of `zephyrine.Parse.Format.Issue`s, each with a `describe` message, carried in the
+% 0 1 0 0a2b0f5086740e9f02335c7635922ea8
 
-@ 0 1 0 1de2c5ff2527b6fb1bf641f620650524
-+         The `zephyrine.Parse.Format.Position` of an HTML parse: `line` and `column` are `Ordinal`s
+% 0 1 0 0a81bffa460e685d1d0a4b36fa0e75b9
 
-@ 0 4 0 0feb426f7ddaabda1b33c8a9f6d0e457
-+       Two `Html.Element`s are equal whatever order their attributes were written in;
-+       iteration (`keys`, `iterator`, `each`, `to[List]`, `toMap`) is in document order. An
-+       `Attributes` inspects as `html{class="a", hidden}`, as the attributes would appear in a
-+       start tag.
+% 0 4 0 144bbd462f0981590ef35b3e5ee77c0a
 
-@ 0 4 0 11d3b6738d0a51150635b380a60598f8
-+     entry .countable   the `Countable` given: `attributes.size` is the number of attributes, and `attributes.nil` whether there are none
-
-@ 0 1 0 1b18c2cfa737c3cf12e140abc70056f7
-
-@ 0 2 0 0b0758954791ec2f0354bf59ecbfde60
+% 0 1 0 1cc5eadfe152001f1bc3463137995ec1

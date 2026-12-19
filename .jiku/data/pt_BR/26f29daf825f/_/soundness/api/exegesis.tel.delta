@@ -1,0 +1,196 @@
+jiku 2 language
+
+@ 0 8 0 062f4e0bcaa65c6208cd34d65369f575
++     O vocabulário do protocolo é modelado como case classes e enums comuns dentro de
++     `object Lsp` — `Lsp.Position`, `Lsp.Range`, `Lsp.Diagnostic`, `Lsp.Hover`,
++     `Lsp.CompletionList`, `Lsp.ServerCapabilities` e os demais —, cada um com um codec JSON
++     derivado, de modo que um handler recebe valores tipados, devolve valores tipados e nunca
++     monta JSON à mão. A própria superfície de transmissão são sete traits `@rpc` em
++     `Lsp.Protocol` (`Lifecycle`, `Language`, `Navigation`, `Editing`, `Advanced`, `Workspace`
++     e `Resolve`), unidas na trait `Lsp`; `Lsp.Dispatch` transforma qualquer implementação dela
++     em um despachante JSON-RPC, e `Lsp.Connection` guarda o proxy de cliente gerado para cada
++     uma.
+
+@ 0 6 0 04ad430f0a7014f8084a3f992afc4040
++     - `exegesis.core` — tudo o que foi descrito acima: `Lsp`, as sete traits de transmissão,
++       `Lsp.Sessional`, `rewrite` e `upstream`. Apenas JVM (depende de `obligatory.json`, que não
++       tem build para Scala.js).
++     - `exegesis.demo` — `DemoLspServer` e `DemoLspProxy`, dois programas completos no idioma de
++       daemon residente (`cli`/`execute` de ethereal), um deles um servidor de linguagem mínimo e
++       o outro um proxy que executa o servidor indicado por seus argumentos.
+
+@ 0 5 0 03e4a360db4f13a20e0a72dfa3b93e77
++     `Lsp`, `rewrite` e `upstream` são exportados para o módulo guarda-chuva
++     `soundness`. As traits de transmissão e as demos não são, e são acessadas com
++     `import exegesis.*`. Os givens de que uma sessão precisa — `Lsp.Listener.quiet`,
++     `Lsp.Observer.silent` e `Lsp.Server.sessional` — ficam nos objetos companheiros de seus sujeitos,
++     então nenhum é importado por nome; um listener ou observer próprio é vinculado como um
++     `given` local e tem precedência sobre eles.
+
+% 0 1 0 1aa71e46b4d2ffac00a607e37173d51c
+
+@ 0 6 0 16610e24070048b71ea9da68ba52b6c3
++       `Lsp` são duas coisas que compartilham um nome. Como **trait**, é a superfície de
++       transmissão completa do Language Server Protocol — a união das sete traits de
++       `Lsp.Protocol` (`Lifecycle`, `Language`, `Navigation`, `Editing`, `Advanced`, `Workspace`
++       e `Resolve`), combinada com o `JsonRpc` de obligatory e fixando `#Origin` em `Lsp.Client`
++       —, que a sessão de `Lsp.listen` implementa e `Lsp.Dispatch` serve. Uma implementação
++       própria é possível (`dispatcher` a roteia), mas a API de registro é a forma prevista de
++       construir um servidor.
+
+@ 0 7 0 19161085497950a9168c58ec73603692
++         A saída padrão de um servidor é o canal de transmissão, então ele não pode imprimir um
++         log do que troca; em vez disso, um observer vê cada mensagem, como o corpo JSON em que
++         ela foi transportada — na entrada, antes do parsing, de modo que uma mensagem que falha
++         ao decodificar também é observada, e na saída, antes do enquadramento, de modo que os
++         dois sentidos têm a mesma aparência. `listen`, `proxy` e `Lsp.Sessional` recebem um.
++         Ambos os métodos são abstratos, e o observer é chamado ao mesmo tempo pela tarefa de
++         escrita e pela tarefa de leitura, então uma implementação precisa ser segura para
++         chamadas a partir de duas threads.
+
+@ 0 7 0 175ed90b003d164707c91c3bb3a7676d
++         `Observer.Silent` é o padrão, e `Observer.silent` o fornece contextualmente a uma
++         sessão.
++     entry .Silent   o observer que não faz nada, como valor puro
++     entry .silent   o given que fornece `Silent` a um `Lsp.Sessional`; no escopo implícito
++     entry #received   chamado com cada mensagem lida do canal de transmissão, antes do parsing
++     entry #sent   chamado com cada mensagem escrita, como seu corpo codificado, antes do enquadramento
++   entry .Listener   o que um cliente faz com as mensagens que um servidor envia sem ser solicitado
+
+% 0 1 0 1d166e8a1e505c9c040bb44f1217ba6a
+
+@ 0 12 0 1e7543d04ba595e50150d02b6105926f
++     entry .apply   um servidor iniciado como subprocesso: `Lsp.Server(command)`
++     entry .streams   um servidor já em execução por trás de um stream de entrada e um de saída
++         Qual stream é qual é do ponto de vista deste processo: `input` é o que o servidor
++         escreve, `output` o que ele lê.
++     entry .sessional   o given que abre uma sessão com um `Server`; no escopo implícito
++         Um `Lsp.Sessional`, construído a partir do contexto: precisa de um `Monitor`, de um
++         `Probate`, de `Diagnostics`, de um `WorkingDirectory` e de um `Environment` (para
++         iniciar um subprocesso), de um `Tactic[Lsp.Error]`, e de um `Listener^` e um
++         `Observer^` — os silenciosos, a menos que haja no escopo um given próprio. Um listener
++         ou observer é fornecido vinculando-o como given, nunca passando-o: uma instância que
++         captura o monitor da sessão não poderia ser vinculada a um nome no local de uso.
++   entry .proxy   atende um editor por stdio enquanto encaminha tudo a um servidor upstream
+
+@ 0 6 0 1e5b1865a9f9f76d0a424715531a3d50
++         Os métodos de transmissão — `` `textDocument/publishDiagnostics` ``,
++         `` `window/showMessage` ``, `` `window/logMessage` ``, `` `telemetry/event` ``,
++         `` `$/logTrace` ``, `` `$/progress` `` e `` `$/cancelRequest` `` — são a superfície `@rpc`
++         que o proxy gerado implementa; os métodos nomeados os envolvem com os padrões habituais
++         (sem versão, níveis `Info` e `Log`, sem trace detalhado). Um cliente que *recebe* essas
++         mensagens — o leitor de `Lsp.Sessional` — despacha a mesma trait a um `Lsp.Listener`.
+
+@ 0 15 0 182c4384814885e402efc8dc492825f2
++     entry #Origin   a outra ponta da conexão: `Lsp`
++     entry #lifecycle   o cliente gerado para `Lsp.Protocol.Lifecycle`: initialize, shutdown e sincronização de documentos
++     entry #language   o cliente gerado para `Lsp.Protocol.Language`: conclusão, hover, definição e o resto
++     entry #navigation   o cliente gerado para `Lsp.Protocol.Navigation`: declaração, dobramento, links, cores
++     entry #editing   o cliente gerado para `Lsp.Protocol.Editing`: formatação de intervalo e durante a digitação, hierarquias
++     entry #advanced   o cliente gerado para `Lsp.Protocol.Advanced`: tokens semânticos, inlay hints, diagnósticos
++     entry #workspace   o cliente gerado para `Lsp.Protocol.Workspace`: símbolos, comandos, operações de arquivo
++     entry #resolve   o cliente gerado para `Lsp.Protocol.Resolve`: as requisições `*/resolve`
++     entry #send   envia uma mensagem exatamente como foi dada, sem criar id nem aguardar resposta
++         A costura bruta pela qual um proxy encaminha, de modo que os ids do próprio editor e os
++         métodos que esta biblioteca não modela atravessam sem alteração.
++     entry #initialize   o handshake: envia `initialize` e retorna as capacidades do servidor
++         `initialize(root, name, version, folders, capabilities)`: tudo opcional; o cliente se
++         apresenta como `soundness`, sem versão e sem capacidades, a menos que se diga o
++         contrário, e a resposta do servidor é um `InitializeResult`. Siga-o com
+
+@ 0 6 0 16c4ff9eb6b389a9033f49762879a794
++         Do lado do cliente, as requisições de `Connection` lançam um para uma resposta de erro,
++         com o motivo que `.reason` recupera do código de transmissão, e `Lsp.Sessional` lança
++         `Unstarted` quando não é possível fazer fork do comando do servidor. Construir um exige
++         `Diagnostics` no escopo, como todo erro de fulminate.
++     entry .Reason   por que a operação falhou, cada um com seu `code` de transmissão JSON-RPC e seu `number`
++         Os onze motivos acima. `code` é o código de transmissão, `number` o subnúmero do erro
+
+@ 0 8 0 03fb1b40c751caa310b154eb38ff12a8
++   entry .Sessional   a instância de `Sessional` que abre uma sessão com um `Lsp.Server`
++     detail
++         O que `session` executa sobre um `Lsp.Server`: cria o canal para o servidor — os pipes
++         de um subprocesso com fork para `Server.Process`, os streams dados para
++         `Server.Streams` —, inicia uma tarefa de escrita que esgota nele as mensagens de saída
++         da conexão e uma tarefa de leitura que encaminha o que volta, empresta uma
++         `Lsp.Connection^` ao bloco e cancela as duas tarefas depois, abortando um subprocesso em
++         vez de esperar por ele. Seu `Self` é `Lsp.Server` e seu `Result` é `Lsp.Connection^`.
+
+@ 0 5 0 00a05656e8733cfc196d9a509d7f23d4
++         O leitor despacha o que o servidor envia ao `Lsp.Listener` com que a instância foi
++         construída: uma notificação que a trait `Lsp.Client` modela chega ao método nomeado do
++         listener; qualquer outro método é uma requisição que o servidor faz ao seu cliente,
++         respondida por `Listener#request`; uma resposta é associada à requisição que a aguarda.
++         O observer vê cada mensagem nos dois sentidos.
+
+@ 0 3 0 133be69f765669f5011e56bbdc853bfd
++         A instância ambiente é o given `Lsp.Server.sessional`, construído a partir dos givens de
++         listener e de observer no escopo; construa uma explicitamente só para passar um listener
++         ou observer como valor, e vincule-a como given local:
+
+% 2 8 0 0aa9fa6808fe813a17b5220291ae4cdf
+
+% 0 3 0 0340efecbbb05a430eee8afac70b570e
+
+% 0 5 0 106473ed4e01805d065b9a9a21e2ff7d
+
+@ 0 12 0 1a7da989abc6a7920b7a183d9fe899ab
++         Ela precisa de um `Monitor`, de um `Probate`, de `Diagnostics`, de um `WorkingDirectory`,
++         de um `Environment` e de um `Tactic[Lsp.Error]`: um subprocesso que não pode ser iniciado
++         é informado como `Lsp.Error(Reason.Unstarted, details)` pela tática. Um quadro malformado
++         ou um stream truncado é falha do leitor ou do escritor, informada à sucessão.
++     refer exegesis.Lsp.Server
++     refer exegesis.Lsp.Connection
++     refer exegesis.Lsp.Listener
++     refer exegesis.Lsp.Observer
++     entry #Self   o sujeito: `Lsp.Server`
++     entry #Result   o que a sessão empresta: `Lsp.Connection^`
++     entry #session   abre o canal para um servidor, empresta uma conexão ao bloco e o fecha depois
+
+@ 0 44 0 1cd277d2484528701b7410d99573a1ba
++   entry .Protocol   as traits de transmissão do protocolo, uma por classe de despachante JSON-RPC
++     entry .Lifecycle   a trait de transmissão para os métodos de ciclo de vida e de sincronização de documentos
++         Uma das sete traits `@rpc` que, unidas em `Lsp`, compõem a superfície de transmissão;
++         separada para que o `JsonRpc.serve` e o `JsonRpc.proxy` de obligatory gerem uma classe de
++         tamanho administrável por trait. Ela declara `initialize`, `initialized`, `shutdown`,
++         `exit`, `textDocument/didOpen`, `textDocument/didChange`, `textDocument/didSave` e
++         `textDocument/didClose`, cada um com os nomes e tipos de parâmetros próprios do protocolo
++         (`textDocument: Lsp.TextDocumentIdentifier`, e assim por diante). `Lsp.Connection#lifecycle`
++         é o cliente gerado para ela, e a sessão de `Lsp.listen` a implementa. Não é exportada para
++         o guarda-chuva `soundness`: é acessada com `import exegesis.*` e só é necessária para um
++         servidor escrito à mão como um `Lsp` ou para um cliente que chama diretamente um método de
++         transmissão.
++     entry .Language   a trait de transmissão para os recursos centrais da linguagem
++         `textDocument/completion`, `textDocument/hover`, `textDocument/definition`,
++         `textDocument/references`, `textDocument/documentSymbol`, `textDocument/formatting`,
++         `textDocument/rename`, `textDocument/codeAction` e `textDocument/signatureHelp`. Veja
++         `Lifecycle` para saber por que a superfície é dividida; `Lsp.Connection#language` é seu
++         cliente.
++     entry .Navigation   a trait de transmissão para navegação, dobramento, links, lenses e cores
++         `textDocument/declaration`, `textDocument/typeDefinition`,
++         `textDocument/implementation`, `textDocument/documentHighlight`,
++         `textDocument/foldingRange`, `textDocument/selectionRange`, `textDocument/documentLink`,
++         `textDocument/codeLens`, `textDocument/documentColor` e
++         `textDocument/colorPresentation`. `Lsp.Connection#navigation` é seu cliente.
++     entry .Editing   a trait de transmissão para formatação de intervalo e durante a digitação, preparação de renomeação, salvamentos e hierarquias
++         `textDocument/rangeFormatting`, `textDocument/onTypeFormatting`,
++         `textDocument/prepareRename`, `textDocument/willSave`, `textDocument/willSaveWaitUntil`,
++         `textDocument/prepareCallHierarchy`, `callHierarchy/incomingCalls`,
++         `callHierarchy/outgoingCalls`, `textDocument/prepareTypeHierarchy`,
++         `typeHierarchy/supertypes` e `typeHierarchy/subtypes`. `Lsp.Connection#editing` é seu
++         cliente.
++     entry .Advanced   a trait de transmissão para tokens semânticos, inlay hints, valores inline, monikers e diagnósticos por pull
++         `textDocument/semanticTokens/full`, `textDocument/semanticTokens/full/delta`,
++         `textDocument/semanticTokens/range`, `textDocument/inlayHint`,
++         `textDocument/inlineValue`, `textDocument/linkedEditingRange`, `textDocument/moniker`
++         e `textDocument/diagnostic`. `Lsp.Connection#advanced` é seu cliente.
++     entry .Workspace   a trait de transmissão para símbolos do workspace, comandos, configuração e operações de arquivo
++         `workspace/symbol`, `workspace/executeCommand`, `workspace/didChangeConfiguration`,
++         `workspace/didChangeWatchedFiles`, `workspace/didChangeWorkspaceFolders`, os seis métodos
++         de `workspace/willCreateFiles` a `workspace/didDeleteFiles`, e `$/setTrace`.
++         `Lsp.Connection#workspace` é seu cliente.
++     entry .Resolve   a trait de transmissão para as requisições `*/resolve`
++         `completionItem/resolve`, `codeAction/resolve`, `codeLens/resolve`,
++         `documentLink/resolve`, `inlayHint/resolve` e `workspaceSymbol/resolve`. Cada um recebe o
++         próprio item como seus `params`, não um objeto com campos nomeados, então o parâmetro é
++         marcado com `@bare`. `Lsp.Connection#resolve` é seu cliente.

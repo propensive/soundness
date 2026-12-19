@@ -29,7 +29,7 @@ jiku 2 language
 +         boylam `[−180°, 180°)` aralığına indirgenir, enlemin aralığı ise denetlenmez; bu yüzden
 +         ±90°'nin ötesindeki bir enlem bir hata değil anlamsız bir konum verir.
 
-@ 0 4 0 1fe4b01ea98072fd1807b46f859b90c9
+@ 1 4 0 0abc2c09c0640fe11a2c7a73346c1c8d
 +     entry .microdegrees   bir enlem ve boylamdan, derecenin milyonda biri cinsinden bir konum
 +         Koordinat tabloları için derli toplu bir biçim: `Location.microdegrees(51500000, -130000)`
 +         51,5° K, 0,13° B'dir. Adlandırılmıştır ve `apply`'ın bir aşırı yüklemesi değildir; böylece

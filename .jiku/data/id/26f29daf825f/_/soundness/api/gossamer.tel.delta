@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 1 0 071e4a82030ddc44049226ad9fe76bc3
++   entry .Builder   `Builder` untuk `Writing`
+
+% 1 1 0 1c2283477ddfb841066dea9d9aeb4bbd
+
+@ 0 4 0 02a2680277501d5915a2abc08142e4bf
++         Mengakumulasi teks dari setiap `Writing` yang ditambahkan dan menghitung ulang batas-batas
++         grafem dari keseluruhannya ketika hasilnya dibaca, sehingga `#length` menghitung karakter
++         selama pembangunan, bukan grafem.
++     entry #length   jumlah karakter yang ditambahkan sejauh ini
+
+@ 0 3 0 0464d643669cbd8d0074b9b2a2f10e33
++       Anggota objek pendampingnya — `apply`, `Builder`-nya, given `showable`, `inspectable`,
++       `concatenable` dan `textual`, serta ekstensi `bytes` — dideklarasikan di
++       `internal.opaques.Ascii`, tempat tipe ini diekspor, dan didokumentasikan di sana.
+
+@ 0 16 0 06b8dd34bf32bdd505496eee3b806840
++           Objek pendamping tipe opaque `Ascii`, diekspor bersamanya ke paket `gossamer`.
++       entry .Builder   `Builder` untuk `Ascii`, yang mengakumulasi byte
++         detail
++             Setiap `Char` yang ditambahkan dipotong menjadi byte rendahnya; `Ascii` yang ditambahkan menyumbangkan
++             byte-byte-nya. Instans `Textual` milik `Ascii` menggunakannya untuk setiap operasi pembangunan.
++         entry #put   menambahkan satu karakter sebagai byte
++         entry #length   jumlah byte yang ditambahkan sejauh ini
++       entry .apply   membungkus `Data` sebagai `Ascii`, tanpa memeriksa byte-nya
++       entry .showable   menampilkan `Ascii` sebagai teks yang dikodekan oleh byte-nya
++       entry .inspectable   menginspeksi `Ascii` sebagai `ascii"…"`, dengan karakter di-escape seperti pada literal teks
++       entry .concatenable   `left + right` pada nilai-nilai `Ascii`
++       entry .bytes   byte yang mendasarinya, sebagai `Data`
++       entry .textual   instans `Textual` untuk `Ascii`, dengan elemen `Byte`
++           `apply(text)` mengodekan teks dalam code page sistem, `segment` dan `concat` menyalin
++           byte, dan pembangunnya adalah `Ascii.Builder`.
++     entry .Grapheme   satu kluster grafem; lihat `gossamer.Grapheme`

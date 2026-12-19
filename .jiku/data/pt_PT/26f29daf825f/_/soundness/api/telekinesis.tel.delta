@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 1 0 031563bfeee205a707f287798210c46f
++       cada chamada para que um `Stream.Source` de corpo de pedido que o devolve possa ser
+
+@ 0 5 0 1555034e7a31253e049be8a1f84a57f8
++   entry .Huffman   o código de Huffman do HPACK: comprime e descomprime as strings de um bloco de cabeçalhos
++     detail
++         O código canónico do Apêndice B da RFC 7541, sobre os 256 valores de byte e um símbolo de
++         fim de string. `Hpack` usa-o para cada nome e valor em que ele for mais curto do que os
++         bytes crus; um programa só precisa dele diretamente para falar HPACK à mão.
+
+@ 0 14 0 0fabf4fb1b8b16a30246e023c21545e2
++         val coded: Data = Hpack.Huffman.encode(t"www.example.com".in[Data])   // 12 bytes, from 15
++         Hpack.Huffman.decode(coded).utf8                                        // t"www.example.com"
++         ```
++     refer telekinesis.Hpack
++     entry .encode   codifica bytes com Huffman, preenchendo o último byte com bits um
++         O bit mais significativo primeiro, com o último byte parcial preenchido com os bits
++         iniciais do símbolo de fim de string, como a RFC exige. Nunca falha.
++     entry .decode   descodifica uma string codificada com Huffman de volta nos seus bytes
++         Percorre os bits comparando-os com a tabela de códigos, aceitando e descartando o
++         preenchimento final. Precisa de uma `Tactic[Http2.Error]`, lançada com o motivo
++         `BadHuffman` para uma sequência de mais de 30 bits que não corresponde a nenhum símbolo,
++         ou para um preenchimento de oito bits ou mais ou que não seja todo de uns. O
++         descodificador faz uma varredura linear da tabela a cada bit, então é correto, e não
++         rápido.
+
+@ 0 6 0 13d076f9f0389c211ae953838b0be259
++   entry .requestOf   uma `Http.Request` a partir de um bloco de pedido descodificado e de um spring de corpo
++       `PseudoHeaders.requestOf(headerBlock, body)`: `:method` e `:path` tornam-se o método e o
++       alvo, `:authority` torna-se o host (sem qualquer porta, como para um cabeçalho `Host` do
++       HTTP/1.1), os outros pseudocabeçalhos são descartados, e os campos restantes tornam-se os
++       cabeçalhos do pedido; a versão é 2.0. O corpo é um `Stream.Source[Data]` cuja posse o
++       pedido assume, tipicamente um sobre os quadros `DATA` recebidos do stream. Precisa de

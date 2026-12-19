@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 100794d0315336bc08ca17c9e70c4551
++     Um tipo pode dar o seu próprio relato da sua ausência, com uma instância de `Solvable`
++     no seu objeto companheiro. Onde o que era procurado tem uma, ou uma exigência que os seus
++     candidatos deixaram por satisfazer tem, a mensagem começa com o seu texto, e a árvore vem
++     em seguida. `List#size` sem o seu portão é explicado assim: _this counts the elements

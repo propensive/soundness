@@ -1,0 +1,15 @@
+jiku 2 language
+
+% 0 1 0 0726c8518459dc581371d5e77a730f03
+
+% 0 1 0 1af3d05160f94dfd12f31d911506e105
+
+@ 0 8 0 0b35aa2497a476cf01de29b79bb5fc62
++ column  형식
++ column  포커스
++ column  위치 지정 방식
++ row  [JSON](json.md)  `Json.Focus`  `JsonPointer`
++ row  [XML](xml.md)  `Xml.Focus`  `XPath`
++ row  [YAML](yaml.md)  `Yaml.Focus`  `YamlPath`
++ row  [TEL](tel.md)  `Tel.Focus`  `Telp`
++ row  [CSV](csv.md)  `Sheet.Cell`  행과 열 이름

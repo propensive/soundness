@@ -1,0 +1,365 @@
+jiku 2 language
+
+@ 0 7 0 182143473a8960b605d996043fbfdfde
++     _Facsimile_, [PDF](https://en.wikipedia.org/wiki/PDF) belgelerini harici bir PDF kütüphanesine
++     devretmeden okur ve yazar. Bir belgenin nesne sözdizimi (COS), çapraz
++     başvuru tabloları, akış filtreleri ve şifrelemesi tümüyle burada gerçekleştirilmiştir
++     ve bir programın gördüğü şey türlendirilmiştir: sayfalar ve geometrileri, kutuları
++     punto cinsinden olan `Pdf.Page` değerleri olarak, üzerlerine yerleştirilmiş metin `Text` ya da konumlu `TextRun`'lar olarak, yazı tipleri
++     `Pdf.Font` olarak, bilgi sözlüğü `Pdf.Info` olarak, yer imleri bir `Pdf.Bookmark` ağacı olarak,
++     bağlantılar ve notlar `Pdf.Annotation`'lar olarak ve gömülü dosyalar `Pdf.Attachment`'lar olarak.
+
+@ 0 7 0 1ae49c3b479cec4412264a57744c990b
++     Bir belge bir kapsam içinde **açılır**. Açmak, dosyayı eşler ve başlığını ve
++     çapraz başvuru zincirini okur (şifreli bir dosya için de parolayı denetler) ve blok,
++     paket düzeyindeki `pdf` erişimcisi üzerinden ulaşılan bağlamsal bir `Pdf` ile çalışır. `Pdf`,
++     yakalama denetimiyle bloğa hapsedilen bir yetenektir; hâlâ onun üzerinden çözümlenen her şey
++     (bir `Pdf.Page`, bir `Attachment`, bir akışın yükü üzerindeki bir `Stream.Source`) de öyledir; buna karşın
++     çözülen her şey — `Data`, `Cos` değerleri, `Text`, `Pdf.Info`, `Pdf.Font`, `Pdf.Bookmark`'lar —
++     saftır ve serbestçe dışarı kaçar:
+
+@ 0 8 0 1276c5413045528b068222821a964576
++     - `facsimile.core` — bellekteki bir belgeye ilişkin her şey: `Pdf`, `Pdf.Page`, `Cos`,
++       `Pdf.Operator`, `Pdf.Font`, `Print` ve standart on dört yazı tipi, düzenleme
++       genişletmeleri ve `winAnsi`. JVM ve Scala Native için derlenir (şifreleme katmanı
++       JCE'yi kullandığından Scala.js için derlenmez).
++     - `facsimile.file` — dosya sistemine ve baytlara köprü: `PdfFile`, bir belgenin açıldığı
++       konumlayıcı ve bir yolun ya da `Data`'nın `Pdf` olarak açılmasını ve bir yolun `Pdf` olarak
++       oluşturulmasını sağlayan `pdfPathOpenable`, `pdfDataOpenable` ve `pdfCreatable` given'ları.
++       Yalnızca JVM; çünkü diskteki belgeler bellek eşlemli bir `Ram` üzerinden okunur.
+
+% 0 1 0 02e7eec258039f251aee9a83687af563
+
+% 1 1 0 03dfb102d5a9959d136cce8a19771678
+
+@ 0 7 0 0079c10478fab1ca086224a26e7bb6f9
++         Bir `Pdf.Font` saf, tamamen somutlaştırılmış bir değerdir — kapsamdan daha uzun yaşar —;
++         `Pdf.Page#fonts` tarafından bir sayfanın `/Font` kaynaklarından okunur ve bir `SetFont`
++         işlecinin (`Tf`) başvurduğu kaynak adıyla anahtarlanır. ISO 32000-2 §9'daki yazı tipi alt türlerinin bir enum'udur:
++         `Type1`, `MmType1`, `TrueType`, `Type3` (glif uzayından metin uzayına dönüşüm olan
++         `matrix`'ini de taşır) ve `Type0` (kodları iki bayt olan
++         bileşik bir yazı tipi). Beşi de `#baseFont`, `#standard`, `#embedded`, `#descriptor`,
++         `#width`, `#codes` ve `#decode`'u paylaşır.
+
+% 1 1 0 199f4bf8c60b6ad0140a79c9b9c32865
+
+@ 0 25 0 06155e2373035eb80bd46db11662f542
++           `CourierBold`, `CourierOblique`, `CourierBoldOblique`, `Symbol` ve `ZapfDingbats`
++           (ISO 32000-2 §9.6.2.2). `/BaseFont`'u bu adlardan biri ya da ölçü uyumlu
++           takma adlardan biri olan (Helvetica için `ArialMT`, Times için `TimesNewRomanPSMT`,
++           Courier için `CourierNewPSMT`, kalın ve italik varyantlarıyla birlikte), `ABCDEF+` gibi bir
++           alt küme etiketi olsun ya da olmasın, bir yazı tipi `#standard` olarak tanınır ve sözlük hiç genişlik
++           bildirmediğinde yerleşik genişlikleri kullanılır. `Print.standard` bir `Font in
++           Print`'i bunlardan birine eşler.
++       entry #baseFont   bir `/BaseFont` girdisinin bu yazı tipine verdiği PostScript adı, örneğin `Helvetica-Bold`
++     entry #baseFont   yazı tipinin `/BaseFont` adı
++     entry #standard   bunun standart on dört yazı tipinden hangisi olduğu ya da başka herhangi bir yazı tipi için `Unset`
++     entry #embedded   varsa, bir `Sfnt` olarak gömülü yazı tipi programı
++         Yazı tipi tanımlayıcısının `/FontFile2`'si (ya da `OpenType` alt türündeki bir `/FontFile3`'ü),
++         bir phoenicia `Sfnt`'si olarak ayrıştırılır: ikinci dereceden anahatlar için bir `Truetype`,
++         CFF için bir `Opentype`. Bileşik bir yazı tipi için alt yazı tipinin programı.
++     entry #descriptor   ham `/FontDescriptor` sözlüğü ya da boş bir eşlem
++     entry #width   bir kodun ilerlemesi, em'in binde biri cinsinden
++         Basit bir yazı tipi için `/FirstChar` kadar kaydırılmış `/Widths` dizisinden; bileşik bir yazı tipi
++         için `/W`'den (ya da varsayılanı 1000 olan `/DW`'den); sözlükte kod için genişlik olmadığında
++         standart bir yazı tipinin yerleşik ölçülerinden; aksi hâlde `/MissingWidth`'ten,
++         o da yoksa 500.
++     entry #codes   bir metin gösterme işleneninin karakter kodları: baytlar ya da bileşik bir yazı tipi için big-endian çiftler
++     entry #decode   yazı tipinin izin verdiği ölçüde, bir metin gösterme işleneni Unicode metin olarak
++         Her kodu sırasıyla `/ToUnicode`, `/Differences`, taban kodlaması ve son olarak
++         yazdırılabilir ASCII üzerinden eşler ve hiçbirinin kapsamadığı bir kod için U+FFFD yazar. Bu,
++         `Pdf.Page#text` ve `Pdf.Page#runs`'ın kullandığı çözmedir.
+
+@ 0 6 0 1a419311d96a70c2056b74deb9e55c4f
++         Bir sayfanın içerik akışı bir işleç dizisidir (ISO 32000-2 §8–9, §14.6); `Pdf.Page#operators`
++         onu bir `List[Pdf.Operator]` olarak okur, `setContents` ve `appendPage` de ondan
++         geri yazar. Koordinatlar `Double` kalır: bunlar yalnızca geçerli dönüşüm matrisi altında
++         anlamlı olan kullanıcı uzayı değerleridir. Metin gösterme işlenenleri kodlanmış `Data` olarak kalır,
++         çünkü onları metne eşlemek yazı tipini gerektirir (`winAnsi`, basit bir WinAnsi yazı tipi için
++         metni kodlar). Enum, tam olarak geri serileştirilebilecek kadar simetriktir.
+
+% 1 1 0 0a19777646be8a2d104e939bdbc286c7
+
+@ 0 4 0 0537a7ca9510c62017e713e90e2725f5
++         `FillStrokeClip` ve `Clip`; `SetRenderMode` (`Tr`) işleneni, sıra sayısıyla 0'dan
++         7'ye. `Invisible` kipindeki metin — bir OCR katmanının taranmış bir sayfanın üzerine
++         yerleştirilmesinin olağan yolu — `Pdf.Page#text` tarafından yine de çıkarılır.
++   entry .Rect   varsayılan kullanıcı uzayında, punto cinsinden dört tür güvenli uzunlukla bir dikdörtgen
+
+@ 0 20 0 073471e8999d538e08623842866a754a
++   entry #version   `%PDF-` başlığındaki sürüm
++   entry #trailer   en yeni çapraz başvuru bölümünün bıraktığı biçimiyle kuyruk sözlüğü
++       En yeni kuyruğun girdileri, eski bölümlerin girdileri altlarında olmak üzere: `/Root`,
++       `/Info`, `/ID`, `/Encrypt`, `/Size`. Tablosu tarama yoluyla yeniden oluşturulmuş bir belgenin
++       kuyruğu, hayatta kalan bir `trailer` sözlüğünden kurtarılır ya da tarama ile bulunan
++       katalogdan oluşturulur.
++   entry #encrypted   kuyruğun bir `/Encrypt` girdisi olup olmadığı
++       Şifreli bir belgenin kilidi, kapsamın bloğu çalıştığında zaten açılmıştır — hiçbir parola
++       verilmediğinde boş parola denenir; bu, yalnızca izinleri kısıtlamak için şifrelenmiş bir dosyayı
++       kapsar —; bu yüzden bu, bir şeyin hâlâ kilitli olup olmadığını değil, dosyanın ne olduğunu
++       söyler.
++   entry #catalog   belge kataloğu, `/Root` sözlüğü
++       Kuyrukta `/Root` yoksa ya da bir sözlük değilse `MissingEntry(Root)` ile
++       `Pdf.Error` bildirir.
++   entry #page   düzleştirilmiş sayfa ağacında bir sıra konumundaki sayfa
++       `pdf.page(Prim)` ilk sayfadır. Sayfa ağacı derinlik öncelikli olarak okuma sırasına göre
++       dolaşılır ve kalıtılabilir öznitelikler — `/Resources`, `/MediaBox`, `/CropBox`
++       ve `/Rotate` — biriktirilir; böylece bir `Pdf.Page`, bunlar ister yaprakta ister bir
++       atada ayarlanmış olsun, onlar için yanıt verir. Döngü içeren bir ağaç `CircularPageTree` ile `Pdf.Error`
++       bildirir; son sayfanın ötesindeki bir sıra ise birden başlayan numarasıyla `MissingPage` bildirir.
+
+@ 0 2 0 19e92c98cb19d9d51d00db7b94e3c640
++       `Pdf.Page` belgeyi yakalar ve kapsamdan çıkamaz; kutuları, metni, yazı tipleri
++       ve ek açıklamaları ise çıkabilir.
+
+@ 0 30 0 1d08f859e796c43a1212f12a9c0aeaac
++   entry #bookmarks   bir `Pdf.Bookmark` ağacı olarak belge anahattı
++       `/Outlines` ağacını `/First` ve `/Next` üzerinden dolaşır ve her öğenin başlığını,
++       hedefini (`/Dest`'ten ya da adlandırılmış bir hedef aranarak bir `/GoTo` eyleminin `/D`'sinden)
++       ve alt öğelerini somutlaştırır. Kardeş ya da alt öğe zincirindeki bir döngü, dolaşmayı döngüye girmek
++       yerine durdurur. Sonuç saftır ve kapsamdan kaçar; `setBookmarks`
++       bir ağacı geri yazar.
++   entry #attachments   `/EmbeddedFiles` ad ağacından, belgeye gömülü dosyalar
++       Her biri, üst verisi şimdi okunan ve `data`'sı hâlâ belge üzerinden okuyan bir
++       `Pdf.Attachment`'tır; bu yüzden liste kapsama hapsedilmiştir.
++   entry #pageLabel   bir görüntüleyicinin bir sayfa için gösterdiği etiket, `/PageLabels`'tan
++       Kataloğun `/PageLabels` sayı ağacı (ISO 32000-2 §12.4.2) altında sayfanın etiketi:
++       `/P` öneki, ardından `/S` ile biçimlendirilmiş sayı — `D` ondalık, `R` ve `r` büyük ve
++       küçük harfli Roma rakamı, `A` ve `a` büyük ve küçük harfli alfabetik — aralığın başında `/St`'den
++       (varsayılan 1) itibaren sayılır. Bir `/PageLabels` ağacı yoksa ya da ilk aralıktan önceki bir sayfa
++       için, birden başlayan düz sayfa numarası.
++   entry #xmp   katalogda varsa, XMP üst veri akışının baytları
++       Kataloğun XML olan `/Metadata` akışının çözülmüş yükü ya da hiç yoksa
++       `Unset`.
++   entry #info   bir `Pdf.Info` olarak bilgi sözlüğü
++       Kuyruğun `/Info`'sunu okur; her metin girdisi PDFDocEncoding'den ya da
++       UTF-16'dan çözülür ve her tarih `D:` biçiminden ayrıştırılır. `/Info`'su olmayan bir belge, her alanı
++       `Unset` olan bir `Info` verir.
++   entry #apply   başvuruyla ya da numara ve kuşakla bir nesne
++       `pdf(ref)` ve `pdf(number, generation = 0)` dolaylı bir nesneyi çözümler: önce
++       yazma katmanından (böylece süren bir düzenleme görülür), sonra önbellekten, sonra dosyadaki
++       kayıtlı konumundan ya da içine sıkıştırıldığı nesne akışından. Serbest bırakılmış,
++       eksik ya da geçersiz bir girdi ya da eşleşmeyen bir kuşak, ISO
++       32000-2 §7.3.10'un belirttiği gibi bir hata değil, `Cos.Nil`'dir. Kayıtlı konumunda başka bir şey
++       bulunan bir nesne bunun yerine dosya taranarak bulunur. Yüklenirken kendine başvuran bir nesne
++       `CircularReference` ile `Pdf.Error` bildirir.
+
+@ 0 8 0 0714a445ec63d350123456cd4a0c24f6
++   entry #spring   yeniden somutlaştırılabilir bir öbek `Stream.Source`'i olarak bir akışın çözülmüş baytları
++       `#payload` bir akışı bütün olarak somutlaştırırken `spring`, her `apply()` çağrısı ham aralığı
++       64 KiB'lık öbekler hâlinde okuyan ve aynı filtre zinciri üzerinden akış hattı olarak çözen yeni bir çekme uç noktası
++       üreten bir `Stream.Source[Data]` döndürür (pneumatic'in inflater'ı
++       ve LZW açıcısı, öngörücüler ve ASCII çözücüler arkalarında toplanmış olarak);
++       böylece büyük bir gömülü dosya ya da görüntü hiçbir zaman bütün olarak tutulmaz. Uç nokta belge
++       üzerinden okur ve bu yüzden kapsamdan daha uzun yaşayamaz. Şifreli bir akışın şifresi, şifre yükün tamamına
++       yayıldığından, filtrelemeden önce bütün olarak çözülür.
+
+@ 0 6 0 14721f0ded66d86f001ec1294c9d09e1
++         Bir hedef açık bir diziden, `/D`'de bir diziyi saran bir sözlükten ya da belgenin
++         adlandırılmış hedefleri arasında aranan bir ad veya dizeden okunur (bir kez başvurulur, bu yüzden
++         kendine başvuran bir ad döngüye giremez). `Pdf#destinations` adlandırılmış olanları verir;
++         `Pdf.Annotation.Link` ve `Pdf.Bookmark` kendi hedeflerini taşır; `addLink` ve `setBookmarks` onları yazar.
++     refer facsimile.Pdf.Bookmark
++     refer facsimile.Pdf.Annotation
+
+@ 0 6 0 0bfb356afe1381240636bacdaf6fc90c
++   entry .Annotation   bir sayfa ek açıklaması: bir bağlantı, bir not, bir form parçacığı ya da sözlüğüyle başka herhangi bir alt tür
++     detail
++         Bir sayfanın `/Annots` dizisinin barındırdıklarının (ISO 32000-2 §12.5) bir enum'u; `Pdf.Page#annotations`
++         tarafından okunur. Üç alt tür türlendirilmiştir, geri kalan yirmi küsuru ise
++         `Other` olarak saklanır; her durum punto cinsinden dikdörtgenini ve bir kaçış kapısı olarak
++         ham sözlüğünü taşır.
+
+% 0 9 0 020b338598bac3840e832f7deca64d4f
+
+% 2 3 0 02ff43e45101e4191eb1e57b7d17f385
+
+% 0 6 0 1a63c02dda70c1b206b44636fc11f515
+
+@ 0 9 0 086733e5be223240173b6e16531ed8cd
++         `addLink` bir bağlantı ek açıklaması yazar; `setAnnotations` bir sayfanın ek açıklamalarını
++         ham sözlüklerle değiştirir.
++     refer facsimile.Pdf.Page
++     refer facsimile.Pdf.Destination
++     refer facsimile.addLink
++     entry .rect   hangi durum olursa olsun, ek açıklamanın punto cinsinden dikdörtgeni
++         `Pdf.Annotation` üzerinde bir genişletme, çünkü her durumun kendi `rect` alanı vardır.
++     entry .dictionary   hangi durum olursa olsun, ek açıklamanın ham sözlüğü
++         `Pdf.Annotation` üzerinde bir genişletme.
+
+@ 0 6 0 0e5c90011f7d0cc00677194f293fe29b
++   entry .Bookmark   hedefi ve alt öğeleriyle belge anahattının bir girdisi
++     detail
++         PDF'in "anahatları", her görüntüleyicinin yer imleri olarak sunduğu şeydir. `Pdf#bookmarks`
++         ağacı tamamen somutlaştırılmış bir `List[Pdf.Bookmark]` olarak okur; bu yüzden kapsamdan
++         kaçan saf bir değerdir; `setBookmarks` birini geri yazar ve tüm
++         `/First`/`/Last`/`/Next`/`/Prev`/`/Parent`/`/Count` bağlantısını yeniden kurar.
+
+% 2 2 0 1eceea091dfd794c1dc976c2f6f9f886
+
+@ 0 11 0 19769f90ec6d7bc41ce157bbeb3ca258
++         val outline = List
++           ( Pdf.Bookmark(t"Introduction", Pdf.Destination.Fit(Prim), Nil),
++             Pdf.Bookmark
++               ( t"Chapters", Unset,
++                 List(Pdf.Bookmark(t"One", Pdf.Destination.Fit(Sec), Nil)) ) )
++         ```
++     refer facsimile.Pdf.Destination
++     refer facsimile.setBookmarks
++     entry #title   yer iminin metni
++     entry #destination   götürdüğü yer ya da yalnızca alt öğelerini gruplayan bir başlık için `Unset`
++     entry #children   altına yerleştirilmiş yer imleri
+
+@ 0 8 0 1462de265f0d29ed0c8d1db3804f0173
++   entry .Page   kalıtılan öznitelikleri uygulanmış olarak belgenin bir sayfası
++     detail
++         Bir `Pdf.Page`, sayfa ağacının bir yaprağıdır; `Pdf#page` ile bir sıra konumunda ulaşılır;
++         biçimin bir sayfanın atalarından kalıtmasına izin verdiği öznitelikler — `/Resources`,
++         `/MediaBox`, `/CropBox`, `/Rotate` — zaten çözümlenmiştir; bir alt öğenin kendi girdisi bir
++         atanınkine üstün gelir. Belge üzerinden tembel olarak çözümlenir, bu yüzden `Pdf`'i yakalar ve
++         kapsamdan daha uzun yaşayamaz; ondan çıkarılan her şey — kutular, döndürme, yazı tipleri, metin,
++         ek açıklamalar — saftır ve taşınabilir.
+
+% 2 1 0 0bf2d686881de7c702e6b6c50cb46213
+
+% 3 1 0 06829f7918659eee078eecd180523400
+
+% 4 1 0 03b713bcf0c6c4aa1c6f20750d7297e2
+
+% 0 1 0 1d3fcf32671249450e20cde0aae04e2d
+
+% 1 1 0 08ba095fd2b26bb110e482d4710121b6
+
+% 0 1 0 1769217e9ebb6555040669b94154c2f4
+
+% 0 1 0 18344e04fa23394012986045a93f037f
+
+% 1 1 0 0428cbf46ab2e3a61ecec13e4eeb7dc7
+
+@ 0 6 0 1af65ba206cd116302e78b1ed7ed3eda
++         Kutular biçimin varsayılanlarını izler: bir `/MediaBox` gereklidir (sayfada ya da bir
++         atada); kırpma kutusu varsayılan olarak medya kutusudur; kalıtılamayan taşma, kesim ve resim
++         kutuları ise varsayılan olarak kırpma kutusudur. Her kutu sayfanın `/UserUnit`'i ile ölçeklenir,
++         bu yüzden okunan değer puntodur. `#width` ve `#height` görüntülenen
++         boyuttur: sayfa her iki yöne çeyrek tur döndürüldüğünde eksenleri yer değiştirmiş
++         kırpma kutusu.
+
+@ 0 1 0 0528eb350c085c0a1f5c250fad6e119e
++         Düzenleme genişletmeleri hangi sayfanın değiştirileceğini belirtmek için bir `Pdf.Page` alır: `setContents`,
+
+% 0 1 0 00f54e08a1e9a5b61771130bef558431
+
+@ 0 1 0 1d2f57c1a7dafce50f890ff2bbaaffb7
++         `addLink` ve `removePage`.
+
+% 0 1 0 1577d908c442cedb1eeec324ffea1732
+
+% 1 1 0 0977226ee7a285ca141999277f003126
+
+% 1 1 0 1a0e54b811b9d45904dda1b090f917d5
+
+@ 0 23 0 095c5375627631210d9f498f74a5b767
++     entry .Rotation   bir sayfanın görüntülenmek için nasıl döndürüldüğü: `None`, `Quarter`, `Half` ya da `ThreeQuarters`
++         Biçimin saat yönünde derece cinsinden 90'ın katı olarak verdiği sayfanın `/Rotate`'i,
++         normalleştirilmiş olarak: `Quarter` 90, `Half` 180, `ThreeQuarters` 270'tir ve bunlardan biri
++         olmayan her değer (ya da girdi yoksa) `None`'dır. `setRotation` birini geri yazar.
++     entry #index   sayfanın düzleştirilmiş sayfa dizisindeki sıra konumu
++     entry #dictionary   kalıtılan girdiler olmadan sayfanın kendi sözlüğü
++     entry #userUnit   bir kullanıcı uzayı biriminin 1/72 inçin katları olarak boyutu: `/UserUnit`, varsayılan 1
++         Kalıtılamaz. Sayfadaki her kutu onunla çarpılır; bu yüzden 300 puntoluk bir medya kutusu üzerinde
++         `/UserUnit 2` bildiren bir sayfa 600 punto genişliğinde okunur.
++     entry #mediaBox   punto cinsinden medya kutusu: sayfanın kendisininki ya da kalıtılan bir kutu
++         Ne sayfa ne de herhangi bir ata bir tane bildirmediğinde `MissingEntry(MediaBox)` ile
++         `Pdf.Error` bildirir.
++     entry #cropBox   varsayılanı medya kutusu olan kırpma kutusu
++     entry #bleedBox   varsayılanı kırpma kutusu olan taşma kutusu
++     entry #trimBox   varsayılanı kırpma kutusu olan kesim kutusu
++     entry #artBox   varsayılanı kırpma kutusu olan resim kutusu
++     entry #rotation   sayfanın kendi ya da kalıtılan döndürmesi
++     entry #width   görüntülenen genişlik: kırpma kutusunun genişliği ya da sayfa çeyrek tur döndürülmüşse yüksekliği
++     entry #height   görüntülenen yükseklik: kırpma kutusunun yüksekliği ya da sayfa çeyrek tur döndürülmüşse genişliği
++     entry #fonts   bir `Tf` işlecinin başvurduğu kaynak adıyla anahtarlanmış, sayfanın yazı tipleri
++         Sayfanın kaynaklarının (kendi ya da kalıtılan) `/Font` sözlüğünü `Pdf.Font`'lara
++         okur. Yorumlanamayan bir yazı tipi sözlüğü başarısız olmak yerine dışarıda bırakılır,
++         çünkü yazı tiplerine metin çıkarma sırasında fırsat buldukça başvurulur.
+
+% 2 1 0 16694fc8e639d5bc1fff339cde85039b
+
+% 3 1 0 13f7cb3cd5eca41d0d029a5329c2c97c
+
+% 4 1 0 09a2ef04b6fe475604bfde6bb38a3e2a
+
+% 0 1 0 0c671da1c8b995e010e5f7eee292d5bc
+
+% 1 1 0 18cbaba260348411049d0fd64a366a94
+
+% 0 1 0 0ee67ec98e4fcccc1ca6a3c6da7fbe02
+
+% 1 1 0 030b07d6977da9ef025f0fbb64935abc
+
+@ 0 19 0 167d1b4356360f150cefbf229e12c91a
++     entry #content   sayfanın çözülmüş içerik akışı
++         Sayfanın `/Contents`'i — tek bir akış ya da biçimin tek bir akış gibi ele alınmasını
++         gerektirdiği bir akış dizisi —; her akışın filtrelerinden geçirilerek çözülür ve aralarına
++         bir satır sonu konarak bayt olarak birleştirilir.
++     entry #operators   türlendirilmiş `Pdf.Operator`'lar olarak içerik akışı
++         `#content`'i sözcüklere ayırır ve her komutu yorumlar; kütüphanenin bilmediği bir işleç için
++         `Unrecognized` verir, bildiği ama işlenenleri yanlış olan bir işleç için ise `MalformedOperator` ile
++         `Pdf.Error` bildirir.
++     entry #runs   çözülmüş ve konumlandırılmış her metin gösterme işlemi, `TextRun`'lar olarak
++         İçerik akışının metin durumunu — yazı tipleri, boyutlar, matrisler, aralıklar, yükselme, satır aralığı
++         — `#operators` üzerinden yürütür ve her `ShowText`, `ShowTexts`, `NextLineShow` ve
++         `NextLineShowSpaced`'i Unicode metni, yazı tipi, etkin boyutu, taban çizgisi
++         başlangıcı ve ilerlemesiyle, punto cinsinden bir `TextRun` olarak verir. Bir paragraf yerine
++         koordinatlara ihtiyaç duyan bir okuyucu içindir.
++     entry #text   içerik sırasıyla sayfanın düz metni
++         Okuma sırasını gliflerin konumlarından yeniden oluşturur: bitişik gösterimler
++         birleşir, bir taban çizgisi boyunca bir boşluk bir boşluk karakteri olur ve bir taban çizgisi değişikliği bir
++         satır sonu olur — `pdftotext -raw` doğruluğunda. Görünmez bir işleme kipindeki metin (bir OCR
++         katmanı) dahil edilir.
+
+% 2 1 0 04ab00d6f7716eca0338ece259e86e94
+
+% 3 1 0 1ed86e5957c31af814dc2d456ed25de3
+
+% 4 1 0 026dd0015188370a1c59bce483dbdbca
+
+% 0 1 0 02459248ff653ba71502cc0089730302
+
+% 1 1 0 0b4256ecad2f521c19abfdf3a1cc0666
+
+% 0 1 0 167440e0aa2df78617dcbf4ab89c4d80
+
+% 1 1 0 1e884cdcb3c97500156029f5887bf247
+
+@ 0 5 0 11e8a2f3af2e38a50b4ff88b2135fb06
++     entry #annotations   türlendirilmiş `Pdf.Annotation`'lar olarak sayfanın ek açıklamaları
++         Sayfanın `/Annots` dizisini okur: hedefi (açık, bir `/GoTo` eylemi üzerinden
++         ya da adlandırılmış) ve URI'si ile bir `/Link`, içeriğiyle bir `/Text` notu, alan adıyla bir `/Widget`
++         ve diğer her şey alt türüyle birlikte `Pdf.Annotation.Other` olarak. Her biri
++         punto cinsinden dikdörtgenini ve ham sözlüğünü taşır.
+
+@ 0 5 0 1185326d18f5b36b076f9082994ed250
++       `Pdf.Page#runs`, her `ShowText`, `ShowTexts`, `NextLineShow` ya da
++       `NextLineShowSpaced` işleci için bir `TextRun` verir: Unicode `#text`'i, işlendiği `#font`,
++       etkin `#size`'ı (metin ve dönüşüm matrisleriyle ölçeklenmiş yazı tipi boyutu),
++       döndürülmemiş sayfa uzayındaki taban çizgisi başlangıcı `#x` ve `#y` ve ilerleme `#width`'i — hepsi
++       `Quantity[Points[1]]` olarak. Bir `TextRun` saf bir değerdir ve kapsamdan kaçar.
+
+% 1 1 0 03c8b2a03228a32e1afb4599e1b5b921
+
+@ 0 3 0 10583a0dce539c5709c4a6275431b918
++ entry .setRotation   bir sayfanın döndürmesini ayarlar
++     Yazma yetkisi verilmiş tanıtıcı üzerinde bir genişletme. Sayfanın `/Rotate`'ini `Pdf.Page.Rotation.None`, `Quarter`,
++     `Half` ve `ThreeQuarters` için 0, 90, 180 ya da 270 olarak yazar.
+
+@ 0 5 0 1808097d435c6e880b8bf83b3d404bc0
++ entry .setBookmarks   belge anahattını bir `Pdf.Bookmark` ağacıyla değiştirir
++     Yazma yetkisi verilmiş tanıtıcı üzerinde bir genişletme. Ağaç, tam
++     `/First`/`/Last`/`/Next`/`/Prev`/`/Parent`/`/Count` bağlantısıyla ve her hedef açık bir dizi olarak
++     yeni nesneler biçiminde yeniden oluşturulur ve kataloğun `/Outlines`'ı yeni köke yönlendirilir.
++     Önceki anahat nesneleri başvurusuz bırakılır.
+
+% 0 1 0 1591e6c7a11285b41c469cfce5d696f2
+
+% 0 1 0 11c4c51217211f910500f3c85dcfdc21

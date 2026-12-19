@@ -1,0 +1,94 @@
+jiku 2 language
+
+@ 0 73 0 0e71067a851e0fe5165a141077bff691
++     entry .name   形式の名前 `YAML`。`Parse.Error` のメッセージが報告するもの
++     entry .showable   `Yaml.Formatting` があるとき、ノードをブロックスタイルの YAML テキストとして描画する
++         `Yaml` の `showable` と同じエミッターを、裸のノードに対して用いる。
++     entry .inspectable   ノードのデバッグ用の一行の描画。末尾に `ᵃˢᵗ` が付く
++         ドキュメントと同じく改行をエスケープして表示し、さらに上付きの
++         `ᵃˢᵗ` を付けるので、裸のノードはそれを包む `Yaml` と区別できる。
++     entry .apply   任意の表現の値をノードとして包む
++         `Long`、`Double`、`Bcd`、`Boolean`、`String`、凍結済みの `Array[Any]`、
++         `YamlNull`、`Unset` に対する `Yaml.Ast(value)` である。種類が分かっている場合は、
++         型付きのコンストラクター `.Str`、`.Integer`、… の方が明確である。
++     entry .Null   `null` のノード
++     entry .Bool   `Yaml.Ast.Bool(true)` は真偽値のノードを作り、`case Yaml.Ast.Bool(b)` はそれにマッチする
++     entry .Integer   `Yaml.Ast.Integer(42L)` は整数のノードを作り、`case Yaml.Ast.Integer(n)` はそれにマッチする
++         抽出子は `Long` の範囲の整数にだけマッチする。
++         `Bcd` として保持された整数は `.BcdValue` にマッチする。
++     entry .Decimal   `Yaml.Ast.Decimal(3.14)` は小数のノードを作り、`case Yaml.Ast.Decimal(d)` はそれにマッチする
++     entry .BcdValue   `Bcd` として保持された高精度の数値のノード。パターンではそれにマッチする
++         `Long` の範囲を超える整数や、有効数字が 17 桁を超える小数は、
++         丸められずに `Bcd` にパースされる。これはそのノードを構築または抽出する。
++     entry .Str   `Yaml.Ast.Str(t"x")` は文字列のノードを作り、`case Yaml.Ast.Str(text)` はそれにマッチする
++     entry .Sequence   `Yaml.Ast.Sequence(items)` はノードの凍結済みの配列からシーケンスを作り、それにマッチする
++         抽出子は、表現が持ちうるパディングの番兵を除いて、
++         項目を凍結済みの `Array[Yaml.Ast]` として返す。
++         コンストラクターも抽出子も、個数が偶数のときはコピーを行う。
++     entry .Mapping   `Yaml.Ast.Mapping(entries)` はキーと値の組からマッピングを作り、それにマッチする
++         コンストラクターは凍結済みの `Array[(Yaml.Ast, Yaml.Ast)]`
++         を受け取って平坦化し、抽出子はドキュメントの順に組を返す。
++     entry .sequenceLength   シーケンスの配列の項目数。パディングの番兵を除く
++         表現（`Array[Any]`）に対する低レベルのアクセサーである。
++         ノードに対して同じことをするのは `arrayLength` である。
++     entry .mappingSize   マッピングの配列の項目数：長さの半分
++     entry .foreachItem   シーケンスの配列の各項目にインラインの本体を適用する
++         コレクションのデコーダーのためのホットパスのループで、イテレーターもインデックスのボックス化もない。
++     entry .foreachEntry   マッピングの配列の各キーと値にインラインの本体を適用する
++     entry .deepEquals   シーケンスとマッピングをたどる、二つのノードの構造的な等価性
++         同じテキストを二回パースすると、異なる配列のインスタンスとなる。
++         これはそれらを内容で比較するもので、`Yaml#equals` が用いる。
++         数値は種類と値で比較されるので、`Integer(1)` と `Decimal(1.0)` は等しくない。
++     entry .isAbsent   ノードが存在しないことを表す番兵かどうか：存在しないフィールド、または存在しないキーに対する `Yaml#apply`
++     entry .isNull   ノードが YAML の `null` かどうか
++     entry .isLong   ノードが `Long` の範囲内の整数かどうか
++     entry .isDouble   ノードが `Double` として保持された小数かどうか
++     entry .isBcd   ノードが `Bcd` として保持された高精度の数値かどうか
++     entry .isNumber   ノードが任意の精度の整数または小数かどうか
++     entry .isString   ノードが文字列のスカラーかどうか
++     entry .isBoolean   ノードが真偽値のスカラーかどうか
++     entry .isObject   ノードがマッピングかどうか
++     entry .isArray   ノードがシーケンスかどうか
++     entry .arrayLength   シーケンスのノードの項目数。他のノードでは未定義
++         アクセサー `arrayLength`、`arrayElement`、`objectSize`、`objectKey`、`objectValue`
++         は速度のために検査を行わない。先に `isArray` や `isObject` で判定するか、
++         `Yaml.Error` を登録する検査付きの `array`、`string`、`long`、… を使う。
++     entry .arrayElement   シーケンスのノードの、インデックス位置の項目。検査なし
++     entry .objectSize   マッピングのノードの項目数。検査なし
++     entry .objectKey   マッピングのノードの、組のインデックス位置のキーを `String` として返す。検査なし
++         キーの `String` である。文字列でないキーはキャストに失敗するので、
++         他の種類のスカラーのキーを持ちうるマッピングには `objectIndexOf` を使うか、`.Mapping` でマッチする。
++     entry .objectValue   マッピングのノードの、組のインデックス位置の値。検査なし
++     entry .objectIndexOf   マッピングにおける文字列のキーの組のインデックス、または `-1`
++         文字列のキーだけにマッチする線形走査である。存在しないキーや、マッピングでないノードでは
++         `-1` となる。インデックスは `objectKey` と `objectValue` に渡す。
++     entry .array   シーケンスのノードの項目、または登録された `Yaml.Error` と空の配列
++         `Tactic[Yaml.Error]` が必要である。シーケンスでないノードは
++         `Reason.NotType(found, Sequence)`（または `Reason.Absent`）を登録し、項目なしで処理を続ける。
++     entry .double   小数、整数、`Bcd` から読む `Double` としてのノード。そうでなければ登録された `Yaml.Error`
++     entry .long   整数、小数、`Bcd` から読む `Long` としてのノード。そうでなければ登録された `Yaml.Error`
++     entry .bcd   任意の数値から完全な精度で読む `Bcd` としてのノード。そうでなければ登録された `Yaml.Error`
++         `Long` には大きすぎる数値や `Double` には精度が高すぎる数値を、
++         損失なく読む方法である：`Yaml.unseal(doc).bcd.toBigDecimal`。
++     entry .string   文字列のスカラーから読む `Text` としてのノード。そうでなければ登録された `Yaml.Error`
++     entry .boolean   `Boolean` としてのノード。そうでなければ登録された `Yaml.Error`
++     entry .primitive   ノードの `Yaml.Primitive` の種類
++     entry .Position   ソース上の位置：行と列（1 から数える）、およびノードのオフセットと長さ
+
+@ 0 10 0 07719abe4f055010008b5c04db354da4
++           YAML のパースの `Parse.Format.Position` であり、すべての `Parse.Error` が運び、`locate` が返す。
++           `line` と `column` はエディターが表示するとおり 1 から数え、`span` は診断が強調する 0 から数える範囲である。
++           `describe` は `line 2, column 10` と描画する。
++       entry #line   1 から数える行
++       entry #column   1 から数える列
++       entry #offset   ソースの先頭からの文字オフセット（分かっている場合）
++       entry #length   ノードのソーステキストの長さ（分かっている場合）
++       entry #describe   位置をテキストとして返す：`line 2, column 10`
++       entry #span   位置を、`length` 文字の 0 から数える `Span` として返す
++     entry .Issue   パースが見つけうる誤りで、それぞれメッセージを持つ
+
+@ 0 18 0 1142f8dcc1205a3117486d445bd3f001
++           YAML のパースの `Parse.Format.Issue` である。
++           `Parse.Error` の `issue` はこれらのいずれかであり、`describe` はそのメッセージを返す。
++           ケースは次のものをカバーする。
++           ドキュメントの構造（ドキュメントの間に `---` がない、`...` の後に内容がある、ディレクティブの位置や形式が不正、`%YAML` が繰り返されているか `major.minor` のバージョンがない、`%TAG` にハンドルとプレフィックスがない）、ノードのプロパティ（一つのノードに二つのアンカーや二つのタグがある、エイリアスにアンカーがある、終端されていない逐語タグ、`UndefinedTagHandle(handle)`、`UnknownAlias(name)`、ノードの先頭にある予約済みの指示子）、ブロック構造（インデントの中のタブ、`---` の行で始まるマッピング、キーの行にあるシーケンス、`:` のないキー、複数行にわたる暗黙のキー、一行の中で連鎖した値、インデントの足りない継続行）、クォートされたスカラー（終端されていないシングルクォートやダブルクォート、終端されていない、不正な、あるいは途中で切れたエスケープ、不正な十六進数字、閉じクォートの後に続く内容、複数行のスカラーの中のドキュメントマーカー）、フローコレクション（終端されていない `[` や `{`、空の項目、`,` や閉じ記号が期待される、キーとその `:` が別の行にある、インデントの足りない内容、フローの文脈の中のドキュメントマーカー）、ブロックスカラー（不正なヘッダー、1–9 の範囲外または繰り返されたインデント指示子、繰り返されたチョンピング指示子、インデントが深すぎる先頭の空行、前に空白のないヘッダーコメント）、そして前に空白のないコメントである。

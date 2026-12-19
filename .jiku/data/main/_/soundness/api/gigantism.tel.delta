@@ -4,8 +4,7 @@ jiku 2 release
 + refer gigantism.Quotable
 + refer gigantism.Spliceable
 
-@ 0 1 0 18f0ff80e654924c01df2030e674aa77
-+       The value's type must be `Quotable`. The term's static type may be any supertype of
+@ 0 2 0 0a91e09f3bd1ac4e10bc7bdda906c762
 
 @ 1 0 0 098ef8f67338bbbb05eb60bdba9b35de
 +   entry .array   the term for a frozen array of terms
@@ -13,23 +12,10 @@ jiku 2 release
 +       with `*`, and is a `Term of (Array[element]^{})`. The `ClassTag` of the elements is found
 +       where the macro is expanded, and the expansion fails if there is none.
 
-@ 0 3 0 1b51fde4eb6b03f20f55d402ac455548
+@ 0 7 0 0343bec258bd7bbf195633678269cfdb
 +   entry .variadic   a list of terms as a repeated argument
 +       `Term.variadic[element](terms)` is a `Term of scala.Seq[element]`, spliced as
 +       `${…}*`. A second form, `Term.variadic(element, terms)`, takes the element type as a
-
-@ 0 1 0 0e6811af17fe3327156ae9fc8b99fd1d
-+       The term's type must be `Spliceable`. A macro which needs the value says
-
-@ 0 1 0 0c27e60ccb8ea383099b309718653bfd
-+   entry .Variadic   matches a repeated argument which was written out, giving its terms as a `List`
-
-@ 0 1 0 1d790611d0c60e701ace08fd825a9bd8
-+         The counterpart of `Term.variadic`: `case Term.Variadic(elements) =>` matches a `Term
-
-@ 0 2 0 1677a7774ff4feec0f12615651e16863
-+       Found beneath a `Term.Typed`. `Term.Variadic` matches the two together, and
-+       `Term.variadic` makes them.
 
 @ 2 0 0 023c3dc26da75d8708564343868f370c
 + entry .Quotable   a type whose values a macro can write out as terms: `value is Quotable`
@@ -65,3 +51,5 @@ jiku 2 release
 +       instance needs the type to be `Lucid`: a value is read from the tree alone.
 +   entry #splice   the value which a term is, or `Unset`
 +
+
+@ 0 33 0 1332dac503c3503c02e3cb6e83849482

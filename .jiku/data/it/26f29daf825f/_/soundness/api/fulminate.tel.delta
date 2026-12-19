@@ -1,0 +1,33 @@
+jiku 2 language
+
+@ 0 26 0 0e453a08e22e62cf1bfbb9f2b55ec42e
++   entry .apply   qualsiasi `Throwable` come `Error`: se stesso se lo è, altrimenti incapsulato come `Error.Unchecked`
++       `Error(throwable)` lascia passare invariato un `Error` e incapsula qualsiasi altro
++       `Throwable` in un `Error.Unchecked`, che ne conserva il messaggio e lo stack trace. È così
++       che un'eccezione del JDK diventa un `Hazard` che si può sollevare.
++   entry #module   il numero della libreria dell'errore: il `25` di `↯/s.25.1.2`, o 0 per un errore senza numero
++   entry #number   il numero dell'errore all'interno della sua libreria: l'`1` di `↯/s.25.1.2`
++   entry #variant   il numero del motivo all'interno dell'errore: il `2` di `↯/s.25.1.2`, o 0
++   entry #bolt   il codice bolt dell'errore; `Bolt.Uncoded` per un errore senza numero
++       Un errore segnalato a causa di un errore di un altro progetto lo ridefinisce per portare il
++       codice di quell'errore: il `Tel.Error` di Stratiform per un motivo che la TEL Specification
++       numera è `↯/s.118.1/t.1.7`.
++   entry #message   il messaggio dell'errore, come `Message` strutturato
++   entry #diagnostics   le `Diagnostics` con cui l'errore è stato costruito
++       Disponibile così che un errore tradotto possa essere costruito con la scelta
++       dell'originale: `InputError(text)(using error.diagnostics)`.
++   entry #fullClass   il nome completamente qualificato della classe dell'errore, come segmenti
++   entry #className   il nome semplice della classe dell'errore
++   entry #component   il primo segmento del nome della classe: la libreria che la definisce
++       Il primo segmento del nome completamente qualificato della classe, che è il package di
++       livello superiore per un errore di Soundness. Uno stack trace lo nomina insieme alla classe dell'errore, per dire da dove viene l'errore; nessun messaggio lo ha come prefisso.
++   entry #errorCode   il codice come testo, `↯/s.25.1` o `↯/s.25.1.2`; vuoto per un errore senza numero
++   entry #colourCode   il codice come `↯/s.25.1.2`, con colori ANSI; vuoto per un errore senza numero
++   entry #labelled   il messaggio preceduto dal suo codice: `↯/s.25.1.2 message`
++       Il solo messaggio quando l'errore non ha numero. È ciò che `Tactic.Halt` riporta quando un
++       errore diventa un errore di compilazione.
+
+@ 0 2 0 1eeaa7f8b159517c10d45aeb22289d6c
++     `Tactic.Halt`, da `contingency`, trasforma un `Error` sollevato in un `halt` del suo messaggio
++     `labelled`, così un parser che solleva a runtime riporta lo stesso errore a tempo di
++     compilazione.

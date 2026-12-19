@@ -1,8 +1,8 @@
 jiku 2 language
 
-% 0 1 0 1b58446e4d72d6460c381f14befb38ed
+% 1 1 0 00b1d95a3d568bd6096ea0e06a7eeefa
 
-% 0 1 0 16cefce456372ccb00be1950ef286f24
+% 2 1 0 1b7aa1ee407f00f61371dedf7b49073a
 
 @ 0 48 0 1e30e3227a805bae199ce5bf4860329a
 +   entry .apply   매크로가 실행될 때 알려진 값에 대한 항: `Term(42)`
@@ -96,7 +96,7 @@ jiku 2 language
 +   entry #Closure   메서드로부터 함수 값을 만드는 항의 형태
 +   entry #Lambda   함수 리터럴의 형태: `Term.Lambda(parameters, body)`
 
-@ 0 9 0 1d39d771078ab8080f42d24276647098
+@ 2 9 0 19dfc9e3fb5e40ca0b9ada9869c8a1db
 + entry .Quotable   매크로가 항으로 써낼 수 있는 값을 가진 타입: `value is Quotable`
 +   detail
 +       `Term(value)`가 이를 요구합니다. 기본 타입, `String`과 `Text`, `StringContext`,
@@ -107,7 +107,7 @@ jiku 2 language
 +       `Discernible` 인스턴스도 필요합니다. 표준 라이브러리의 `List`와 `Seq`에도 인스턴스가
 +       있는데, 생성된 코드가 여전히 그것들로 동작하는 매크로를 위한 것입니다.
 
-@ 0 6 0 14df4aca2ea067a00ea0689c7df71094
+@ 12 6 0 0f64d37a6fdd8f581296446b2718989f
 +       case 클래스, 열거형, 봉인된 타입은 `gigantism.derived`를 임포트한 곳에서
 +       `derives Quotable`로 선언하며, 각 필드의 항에 생성자를 적용한 것으로, 또는 객체에 대한
 +       참조로 써냅니다. 각 필드의 타입에는 그 자신의 인스턴스가 있어야 합니다. 타입을 받는
@@ -115,7 +115,7 @@ jiku 2 language
 +       [content: {Lucid, Quotable}] => Brace[content] is Quotable = Quotable.derived`.
 +   entry #quote   매크로가 전개되는 곳에서 값이 되는 항
 
-@ 0 9 0 0d138551766d0d5217c6102c73f6ad13
+@ 19 9 0 19d8ab2f4a14e06d131f1d4a95355c2a
 + entry .Spliceable   매크로가 값으로 읽을 수 있는 항을 가진 타입: `value is Spliceable`
 +   detail
 +       `term.value`가 이를 요구하며, 상수가 아니거나 상수만으로 이루어지지 않은 항에 대해서는
@@ -126,7 +126,7 @@ jiku 2 language
 +       `Set`, `Map`, `Ledger`는 매크로가 컴파일되는 곳에 요소나 키에 대한
 +       `Discernible` 인스턴스가 필요합니다.
 
-@ 0 5 0 1c77c1e69aed07c31c00afbf35e3d3ae
+@ 29 5 0 0013ac3cdff3eb841e355e21e25026f0
 +       case 클래스, 열거형, 봉인된 타입은 `gigantism.derived`를 임포트한 곳에서
 +       `derives Spliceable`로 선언합니다. 생성자나 컴패니언의 `apply`를 각각 값인 항들에
 +       적용하는 항은 그것들이 만드는 값으로 읽힙니다. 어떤 인스턴스도 타입이 `Lucid`일 필요가

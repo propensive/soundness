@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 7 0 0a6397e0c094538506cc4bd6d0c3e999
++ column  Źródło
++ column  Pochodzi z
++ column  Nazywane
++ column  Na przykład
++ column  Gdy brakuje
++ row  zmienne środowiskowe  powłoka, która uruchomiła proces  wielkimi literami  `PATH`, `XDG_CONFIG_HOME`  `Environment.Error`
++ row  właściwości systemowe  argumenty `-D` samego `java`  małymi literami z kropkami lub w camel case  `default.log.directory`  `System.Property.Error`
+
+@ 0 2 0 051d0b01162810e60fc45de46ff610dd
++ Właściwość, która nie jest zdefiniowana, zgłasza `System.Property.Error`, obsługiwany jak każdy inny
++ błąd.

@@ -1,13 +1,10 @@
 jiku 2 release
 
-@ 1 1 0 0266af18b09fa2e41561a8621949455c
-+         Signal.Response.Accept
+% 1 1 0 1aa47ab29b6ffaab01c594d96efd48d4
 
-@ 1 1 0 19a76d285daed8501fbb9374a466afff
-+         Signal.Response.Accept
+% 1 1 0 11e538c2487f30180c1f7febfa1ab377
 
-@ 1 1 0 047bf575af39cb2113b7e4ee9245e555
-+         Signal.Response.Accept
+% 1 1 0 1cb9c10f9a0a22e8001bd165e7f9e8cd
 
 @ 0 1 0 06355b4bd8ee407517fc9e4bf6eea3a3
 +       In.readLine().or(t"")

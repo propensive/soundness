@@ -1,0 +1,63 @@
+jiku 2 language
+
+@ 0 7 0 06f0cfc8417c1a9a1d0c1767e15a6236
++       Kendilerine ait bir örnek olmadan akış olarak açılabilen değerler: `Data` ve `Text`
++       (`.bytes`, `.text` ve metni kapsamdaki `Codepage` aracılığıyla bayt olarak akıtmak için `.textData`),
++       öbeklerden oluşan bir `Chain[Data]` ya da `Chain[Text]`, bir `HttpStreams.Body`, bir
++       zephyrine `Stream.Source[Data]` ve JDK'nin `InputStream`, `ReadableByteChannel` ve
++       `Reader` türleri. Bir JDK kaynağından açılan akış, kaynak okuma ortasında başarısız olursa `Truncation.Error` hatasını
++       given'ın yakaladığı `Tactic` aracılığıyla bildirir ve sona erdiğinde
++       kaynağı kapatır.
+
+@ 0 43 0 122b734714aa6c3c01e33ce3a78e4a25
++   entry #Transport   akışın çekildiği talep türü: buradaki her örnek için `Credit`
++   entry #stream   değeri yeni bir çekme uç noktası olarak açar
++       Her çağrı yeni bir `(Stream[Operand] over Transport)^` üretir; akış, tek bir tüketici tarafından
++       boşaltılan dışlayıcı bir yetenektir. `value.source[element]` akıcı biçimidir.
++   entry #contramap   `self2` için, onu önce bir `Self`'e dönüştürerek bir örnek
++       `streamable.contramap(lambda)`, `lambda(value)` değerini akıtan
++       `self2 is Streamable by Operand over Transport` örneğidir. Sonuç hem özgün örneği hem de
++       lambda'yı yakalar.
++   entry .bytes   bir `Data`, tek bir pencerede kendisi olarak akar
++       `Data is Streamable by Data over Credit`: `Stream(data)`, tek penceresi dizinin kendisi olan,
++       referansla paylaşılan ve asla kopyalanmayan, bölgece kararlı bir akış.
++   entry .sizedBytes   bir `Data & Sized[length]`, baytları olarak akar
++       Boyutlu bir blok, tam `Self` eşleşmesi arayan `.bytes` örneğinin eşleşmediği bir `Data`
++       inceltmesidir; bu yüzden aynı davranışa sahip kendi örneği vardır.
++   entry .transported   bir biçimle etiketlenmiş baytlar, `Data over transport`, düz baytlar olarak akar
++       `value.in[Data over Protobuf]` ifadesinin yazdığı, olağan bayt işlem hattından geri okunur:
++       etiket bir hayalettir ve akış `Stream(data)` olur.
++   entry .text   bir `Text` (ya da herhangi bir alt türü), tek bir pencerede kendisi olarak akar
++       Her `textual <: Text` için `textual is Streamable by Text over Credit`; böylece inceltilmiş
++       ya da damgalanmış bir metnin kendine ait bir örneğe ihtiyacı yoktur.
++   entry .textData   bir `Text`, kapsamdaki `Codepage` aracılığıyla kodlanarak bayt olarak akar
++       Bir `Codepage` ve bir `Buffering` gerektirir. Metin, kodlayıcı kanalı aracılığıyla artımlı olarak kodlanır;
++       böylece `text.source[Data]` ve `text.read[Data]` hiçbir zaman kodlamanın tamamını
++       aynı anda tutmaz. Kapsamda bir `Codepage` varken `load`, bir `Text` kaynağı için,
++       `read` gibi, bu bayt yolunu tercih eder.
++   entry .chainData   öbeklerden oluşan tembel bir `Chain[Data]` bir bayt kaynağıdır
++       Her öbek bir pencere olur. Zincirin üretimi akışın talep denetiminin dışındadır
++       — bir `Chain`, onu kim kurduysa onun tarafından üretilir — bu yüzden kredi yalnızca
++       her öbeğin bir seferde ne kadarının gösterileceğini sınırlar.
++   entry .chainText   öbeklerden oluşan tembel bir `Chain[Text]` bir metin kaynağıdır
++   entry .httpBody   bir `HttpStreams.Body` (HTTP gövdesi değiş tokuş protokolü) bir bayt kaynağıdır
++       Bir `Buffering` gerektirir. Her yeniden doldurma gövdeden blok boyutunda bir öbek ister; böylece bir istek
++       ya da yanıt gövdesi önce somutlaştırılmadan doğrudan `read` ile okunur.
++   entry .spring   bir zephyrine `Stream.Source[Data]` bir bayt kaynağıdır ve her çekişte yeni bir uç nokta üretir
++       Örneğin yakaladığı bir `Tactic[Truncation.Error]` gerektirir: bir spring'in `apply()` metodu
++       kaynak kesildiğinde bu hatayı bildirir; böylece bir istek gövdesi ya da çok parçalı bir parça olduğu gibi `read`
++       ile okunabilir ya da bir ayrıştırıcıya verilebilir.
++   entry .inputStream   her `java.io.InputStream` bir bayt kaynağıdır
++       Bir `Tactic[Truncation.Error]` ve bir `Buffering` gerektirir. Okumalar, akış üzerindeki bir kanal
++       aracılığıyla doğrudan akışın kendi depolamasına, bir seferde en fazla bir verilmiş blok
++       (`buffering.capacity(Substrate.Bytes)`) olarak yapılır. Girdinin sonu
++       `InputStream`'i kapatır; okuma ortasındaki bir `IOException` onu kapatır ve o ana dek iletilen
++       baytları taşıyan `Truncation.Error` ile işlemi durdurur.
+
+@ 0 6 0 180e9cd71d4e72f017d0e2843dbafb8d
++       `Truncation.Error(total)`, `↯/s.60.1` hatasıdır, _the stream was cut prematurely after `total`_;
++       burada `total`, kesintiden önce teslim edilen `Memory` miktarıdır. Bir `Stream.Source`'in çekişi ve
++       JDK kaynakları için `Streamable` given'ları bir `Tactic` aracılığıyla bununla işlemi durdurur; JDK hedefleri için `Writable` ve
++       `Sink` given'ları ise onu bir `Emit` aracılığıyla `raise` eder, çünkü bir yazıcı yalnızca bir
++       kesintiyi bildirir ve asla işlemi durdurmaz. Tür, `Stream` ve `Stream.Source` ile birlikte zephyrine'de yaşar; bu
++       dışa aktarma, onu adlandıran modüller için `import turbulence.*`'ın yeterli olmasını sağlar.

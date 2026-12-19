@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 6 0 074057682175791219f3be08ff3f74e0
++ **Questo codice non viene più sollevato.** Un'*espressione* XPath malformata è ora un
++ `Parse.Error` (`↯/s.60.2`) sul formato `XPath`, come ogni altro errore di parsing nel codice:
++ `XPath` implementa `zephyrine.Parse.Format`, come già faceva `Xml`, e i suoi precedenti casi `Reason`
++ sono ora degli `XPath.Issue`. La `Position` porta ancora l'offset del carattere, quindi
++ l'interpolatore `xp"…"` colloca ancora il cursore con esattezza.

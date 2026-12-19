@@ -1,23 +1,5 @@
 jiku 2 release
 
-@ 0 3 0 1a626b2637915d60071bd7dba5368561
-+ `createElement`, which returns an `Element`. The result is therefore navigated onward, to
-+ the members of `Element`, such as `setAttribute` and `remove`. Inheritance is flattened, so
-+ an `Element` also offers everything which `Node` and `EventTarget` declare:
-
-@ 0 4 0 14a7eadee00959d31426cfb054556e14
-+ ```scala fuel
-+ typecheck
-+ ##
-+ val paragraph: Foreign of "Element" from Browser = document.createElement(t"p")
-+ val marked = paragraph.setAttribute(t"lang", t"da")
-+ val removed = window.document.createElement(t"p").remove()
-
-@ 0 3 0 109b4582561f0f561d5c846b51743b11
-+ `Window` declares a `document` attribute, so the same page can be reached by either route.
-
-@ 0 5 0 1fc58bbea2079912124864ac508afb2e
-
 @ 3 0 0 006ef1dd7f79263c0bc2e2459cdd3ef3
 + The definitions are the browser's own. They are the WebIDL of the W3C and WHATWG
 + specifications for the DOM, HTML, Fetch, URLs and service workers, and are bundled with the
@@ -86,31 +68,34 @@ jiku 2 release
 + val first: Foreign of Optional["Node"] from Browser = document.querySelectorAll(t".btn")(0)
 + ```
 +
-
-@ 0 1 0 01dd63dd599abe5d132aabc320a3b4ec
-+ row  `S32`, `Int`  `long`
-
-@ 0 1 0 060bafbbcfa44864077a1a65f16a1f6b
-+ row  `F64`, `Double`  `double`, `unrestricted double`
-
-@ 0 1 0 097e521a2a6095d71db3a353e88bf847
-
-@ 0 2 0 0b7737f7eb94111201697f9c2d127bdc
-+ The numbers are [sized](numbers.md#numeric-types), so a parameter which is declared
-+ `unsigned short` takes a `U16`. An `Int` is a `long`, and a `Double` is a `double`, so the
-+ commonest numbers need no ceremony:
-
-@ 0 5 0 023ce6b8fc9f9f971249da714cb519b6
++ An array, which WebIDL calls a `sequence` or a `FrozenArray`, has a `length`, and is indexed
++ by an `Int` or by an [ordinal](numbers.md#ordinals):
++
 + ```scala fuel
 + typecheck
 + ##
-+ val scrolled = window.scrollTo(0, 480)
++ val tongues = window.navigator.languages
++ val count = tongues.length
++ val mother = tongues(Prim)
++ ```
++
++ An array has no other members, and selecting one is a compile error. In a program which is
++ compiled to JavaScript, a whole array is read as a `List`, or as a `Sequence`, of whatever
++ its elements are read as: `tongues.call[List[Text]]()`.
++
++ An operation which WebIDL declares as a getter, a setter or a deleter, and gives a name, is
++ called by that name. `Storage` declares `getItem`, `setItem` and `removeItem` so:
++
++ ```scala fuel
++ typecheck
++ ##
++ val prompted = window.localStorage.getItem(t"cue")
++ ```
++
 
-@ 0 2 0 19407a27ade35cd812d99b510a541315
-+ system's own terms. A method which is overloaded, or which has optional parameters, takes as
-+ many arguments as one of its declarations allows.
+@ 0 67 0 1949fb29130c9c321b63099ac30d0cc9
 
-@ 2 0 0 1233c1fd0903f7870ad880496cd46602
+@ 2 0 0 1fdebadd1fbfe7c21b130b29fe980769
 + A value of another type is passed where it is known how the browser makes one from it. A
 + `Constructible` instance says that a foreign value of some type is constructed from a value
 + which already crosses the boundary, as a `Cue` here is given to the browser as an `Event`
@@ -141,25 +126,24 @@ jiku 2 release
 + ```
 +
 
+@ 0 29 0 0cafbe491da5597704ab7191726dc6c0
+
 @ 1 0 0 1b9d835537955ebb01b0ab6074a530b9
 + row  `Construct(name, arguments)`  a new value  `new Event('exit')`
 + row  `Record(names, values)`  a dictionary  `{'bubbles': true}`
+
+@ 0 2 0 0768e51a0d5e12ae13e174fda4d81e10
 
 @ 5 0 0 1c00c0d3e42a1c3706c8ace1c4c7050e
 + Out.println(Javascript.serialize(marked.expr))
 + Out.println(Javascript.serialize(title.expr))
 
-@ 0 1 0 0fbcf02b250e51170fdfeefd369c4fe4
+@ 0 2 0 0fff729b0ba5ad3d01b9d72992dba5bd
 
 @ 1 0 0 13296006bb9760a3147e8e72dd1d4ff7
 + Out.println(Javascript.serialize(exit.expr))
 
-@ 0 3 0 103138e4ea3d4f6215ad9f6d5cb01e29
-+ above is an `Apply` of a `Select`, on another `Apply`, with two `Literal` arguments, and
-+ [tests](testing.md) of generated scripts can assert on exactly that structure.
-
-@ 0 1 0 078de6bd1092872f1a63ab7518f04b20
-+ Out.println(Button(onclick = focused).show)
+@ 0 1 0 19599c56e331df051e1f9603928f9bb9
 
 @ 2 0 0 09f8bb1bdb31fbfb0503218f39d86e17
 + ### Whole scripts
@@ -337,7 +321,8 @@ jiku 2 release
 + ```
 +
 + `map` is JavaScript's `then`. A function which yields a promise itself gives a promise of
-+ that one's value, not a promise of a promise:
++ that one's value, not a promise of a promise, and the same is so of `recover`, and of a
++ `promise` block whose last value is a promise:
 +
 + ```scala fuel
 + parse
@@ -369,6 +354,30 @@ jiku 2 release
 +
 + `await()` may be written only in a `promise` block, and not in a function inside one, which
 + runs at another time. A function which must wait has a `promise` block of its own.
++
++ Every `await()` in a block is waited for, in the order they are written, whatever is done
++ with its value. A promise which should be waited for only if a value is absent cannot
++ therefore be awaited in the argument of that value's `or`, or in the first argument of its
++ `lay`, and to do so is a compile error:
++
++ ```scala fuel
++ parse
++ ##
++ val hasty: Javascript = Javascript.worker:
++   '{
++     worker.addEventListener
++       ( t"fetch",
++         (event: Foreign of "FetchEvent" from Browser) =>
++           event.respondWith:
++             promise:
++               val kept = worker.caches.`match`(event.request).await()
++               kept.or(worker.fetch(event.request).await()) )
++   }
++ ```
++
++ The compiler says that such a promise *is waited for whether or not the value is absent*.
++ The promise itself is given instead. The block then settles as what that promise settles as,
++ and the promise is made only if it is needed.
 +
 + ### New values and dictionaries
 +
@@ -423,13 +432,15 @@ jiku 2 release
 +           event.respondWith:
 +             promise:
 +               val kept = worker.caches.`match`(event.request).await()
-+               kept.or(worker.fetch(event.request).await()) )
++               kept.or(worker.fetch(event.request)) )
 +   }
 + ```
 +
 + The worker answers each request from its cache, and asks the network only for what the
 + cache does not have. `match` gives a `Response` which may be absent, so the choice between
-+ the two is an `or`.
++ the two is an `or`. What it gives in place of an absent response is the promise which
++ `fetch` makes, and not that promise awaited, so the network is not asked when the cache has
++ an answer.
 +
 + WebIDL says where each interface is exposed, and a script is checked against the place it
 + is compiled for. A mention of `document` in a `Javascript.worker` quote, or of `worker` in a
@@ -487,11 +498,45 @@ jiku 2 release
 +
 + The worker is served from the root, because a worker controls only the pages beneath the
 + path it is loaded from. When it is installed, it stores the manifest, the icons and the
-+ `offline` pages in a cache named for the application and its version, so a new version
-+ starts with a new cache. Afterwards it answers each request from the cache, or from the
-+ network if the cache has no answer.
++ `offline` pages in a cache named for the application and its version. Each is stored on its
++ own, so one which cannot be fetched is reported on the worker's console, and the rest are
++ kept. A new version starts with a new cache, and deletes the caches of the versions before
++ it when its worker takes over.
++
++ Afterwards, the worker answers each `GET` request for the application's own origin by a
++ *strategy*, and leaves every other request to the browser:
++
++ ```tabular
++ column  Strategy
++ column  Answers
++ column  Suits
++ row  `Pwa.Strategy.CacheFirst`  from the cache, or from the network if the cache has no answer  what does not change while its address does not
++ row  `Pwa.Strategy.NetworkFirst`  from the network, or from the cache if the network cannot be reached  a page, which is as new as it can be, and still there offline
++ row  `Pwa.Strategy.Refreshing`  from the cache at once, while the network's answer is fetched for the next time  what may be a little out of date
++ row  `Pwa.Strategy.NetworkOnly`  nothing: the request is left to the browser  what must never be kept
++ ```
++
++ A successful answer from the network is kept in the cache, by every strategy but the last.
++ A page which is navigated to is answered by `pages`, which is `NetworkFirst` unless it is
++ given, and anything else by `assets`, which is `CacheFirst`. `strategies` names the paths
++ which differ: a strategy applies to its path and to everything beneath it, and the longest
++ path which matches is the one which decides:
++
++ ```scala fuel
++ typecheck
++ ##
++ val stage: Pwa =
++   Pwa
++     ( name       = t"The Globe",
++       offline    = List(%.on[Www]),
++       version    = v"3.2.0",
++       assets     = Pwa.Strategy.Refreshing,
++       strategies = List((% / "prompts").on[Www] -> Pwa.Strategy.NetworkOnly) )
++ ```
 +
 + A page joins the application by including `globe.head` in its own head: a link to the
 + manifest, and the registration script. The browser installs an application only from a
 + secure origin, which is HTTPS or `localhost`.
 +
+
+@ 0 333 0 1d0e13278aad778901758362dd0eb8cc

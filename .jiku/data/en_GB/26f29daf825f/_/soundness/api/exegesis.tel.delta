@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 7 0 1b1657aceb71a3c014604502ddec8f90
++     entry #lifecycle   the generated client for `Lsp.Protocol.Lifecycle`: initialise, shutdown and document sync
++     entry #language   the generated client for `Lsp.Protocol.Language`: completion, hover, definition and the rest
++     entry #navigation   the generated client for `Lsp.Protocol.Navigation`: declaration, folding, links, colours
++     entry #editing   the generated client for `Lsp.Protocol.Editing`: range and on-type formatting, hierarchies
++     entry #advanced   the generated client for `Lsp.Protocol.Advanced`: semantic tokens, inlay hints, diagnostics
++     entry #workspace   the generated client for `Lsp.Protocol.Workspace`: symbols, commands, file operations
++     entry #resolve   the generated client for `Lsp.Protocol.Resolve`: the `*/resolve` requests
+
+% 0 3 0 133be69f765669f5011e56bbdc853bfd
+
+@ 0 1 0 1e7df9accae9a1ec18c019f45339fcf2
++     entry .Navigation   the wire trait for navigation, folding, links, lenses and colours

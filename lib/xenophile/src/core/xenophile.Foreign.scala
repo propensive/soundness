@@ -32,9 +32,11 @@
                                                                                                   */
 package xenophile
 
+import scala.annotation.targetName
 import scala.language.dynamics
 
 import anticipation.*
+import denominative.*
 import gossamer.*
 import prepositional.*
 import rudiments.*
@@ -155,6 +157,11 @@ trait Foreign extends Dynamic, Topical, Original:
   // returning a `Foreign` of the element type. This is a real `apply` (taking precedence over
   // `Dynamic`), so `array(0)` resolves here; the macro rejects indexing a non-array foreign type.
   transparent inline def apply(index: Int): Foreign = ${Xenophile.index('this, 'index)}
+
+  // The same by an `Ordinal`, so that the first element is `Prim`, and a traversal by ordinals
+  // needs no conversion.
+  @targetName("applyOrdinal")
+  transparent inline def apply(index: Ordinal): Foreign = ${Xenophile.index('this, '{index.n0})}
 
   // An argument is a `Foreign`, or a Scala value with an `Interoperable` instance for this
   // receiver's source language, which the macro converts to a `Foreign` literal; it then checks

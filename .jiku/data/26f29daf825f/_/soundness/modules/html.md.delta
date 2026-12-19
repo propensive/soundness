@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 0a31c26fd41ed2e30331eb06d7cab46c
++ extends Archetype, Masthead, Hero(t"Welcome"), Archetype.StandardMetadata(t"A home page"):

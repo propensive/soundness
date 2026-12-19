@@ -1,18 +1,14 @@
 jiku 2 language
 
-@ 0 7 0 132d18ccbfd8c3a80e8cd6bca9fb1dcc
-+     **As coleções.** `List`, `Sequence`, `Set`, `Map`, `Ledger` e `Array` são tipos
-+     *opacos* que não expõem nenhum dos membros da stdlib. Uma `Sequence` é, por baixo, o
-+     `Vector` da biblioteca padrão, e um `Array` é um array da JVM, que não custam nada para
-+     envolver; uma `List` é uma lista ligada de células do próprio Proscenium, e um `Set`, um
-+     `Map` e um `Ledger` são tabelas do próprio Proscenium. `Chain` é
-+     uma sequência preguiçosa do próprio Proscenium, cujo tipo diz o que a sua parte não
-+     avaliada retém. Os seus objetos companheiros contêm a construção (`apply`, `empty`, `from`,
+@ 0 2 0 1792139847b3954c04d1b387bef079e4
++       lá por um motivo que o seu autor conhece, diz o que fazer a respeito com
++       uma instância de `Solvable` para si próprio, no seu objeto companheiro:
 
-@ 0 4 0 00b14bc2edaad9731849761f274ed8f6
-+       percorrer, linear para indexar ou contar. É uma lista ligada de células do próprio
-+       Proscenium, e não uma coleção da biblioteca padrão: nenhum dos membros da stdlib é
-+       visível nela, um padrão da stdlib não corresponde a ela, e um cast entre as duas falha. A
-+       sua API é o vocabulário guiado por classes de tipos das
+@ 0 4 0 0e31125501574b97187c50cf1a50678c
++       A instância nunca é candidata numa procura pelo próprio tipo, pelo que não muda nada no que
++       é resolvido. Ela é lida apenas por aquilo que explica uma procura que falhou: o catch-all
++       do Frontier, `explainMissingContext`, procura o `Solvable` do que era procurado, e de cada
++       exigência que os seus candidatos deixaram por satisfazer, e começa a sua mensagem com o texto.
 
-% 0 1 0 1c970f6c935287c01c5a330bc405a99f
+@ 0 1 0 03a270f763330a68001b215917348134
++       para calculá-lo, pelo que o given precisa de ser `transparent inline`, e o seu texto um literal

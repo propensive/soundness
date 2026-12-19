@@ -621,7 +621,7 @@ final class PerfectHash private[proscenium]
   // an array once. `null` if an entry is too large to be a character of a constant.
   def tableText: String | Null =
     if table.exists { entry => entry < 0 || entry >= 0xD800 } then null
-    else new String(table.map(_.toChar))
+    else String.valueOf(table.map(_.toChar)).nn
 
   // The same program, reading its table through `entry`, which gives the code for the entry
   // at an index: for a table kept as something other than an array.

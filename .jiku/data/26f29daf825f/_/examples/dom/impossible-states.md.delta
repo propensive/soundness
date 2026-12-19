@@ -1,0 +1,15 @@
+jiku 2 release
+
+@ 0 1 0 0189e74445d87b851a735c8b0ba4c460
++ compile error and not `undefined is not a function` in somebody's browser. An element which
++ may not be found has no members until the script says what is done without it.
+
+@ 0 2 0 1202fb5f1455e894139188e862334f8c
++   label And one which its result declares, if an element is found
++   highlight remove()  a member of `Element`
+
+@ 0 1 0 119af0a3d7ab5a901b707e53f4e73e29
++       val cleared = heading.let((found: Foreign of "Element" from Browser) => found.remove())
+
+@ 0 1 0 1aeff8b033bbde6317de96c1e415def5
++ Out.println(Javascript.serialize(cleared.expr))

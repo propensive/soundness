@@ -1,0 +1,19 @@
+jiku 2 release
+
+@ 0 2 0 00a8ee3ec3ed2e590d663f66a90ced09
++ row  `add(a, b)`  a `Dag`, or raises `Dag.Error`  `linearEdit`
++ row  `remove(a, b)`  a `Dag`  `linearEdit`
+
+@ 0 1 0 19d4a05bce0cc3131e72ca553e506f73
++ row  `+ (a -> b)`  a `Digraph`  `linearEdit`
+
+@ 0 1 0 10ce7f93b78759b409e4632b56bad0f3
++ `add` adds a dependency, and `remove` takes one away. Each copies the graph's table of edges to
++ change one of them, which `linearEdit` acknowledges; a graph which takes many edits is thawed
++ into a `Topology` and edited in place:
+
+@ 2 0 0 086289fe39f31d510562fd2cd8cbf3e3
++ ```scala
++ import dysasymptotics.linearEdit
++ ```
++

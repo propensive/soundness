@@ -91,6 +91,9 @@ object WebIdl:
     // The static members of an interface are those of the object of its name.
     override def statics(name: Text): Text = t"typeof $name"
 
+    // The length of a `sequence` or a `FrozenArray` is an `unsigned long`.
+    override def length: Optional[Foreign.Type] = Foreign.Type.Named(t"u32")
+
     // An interface is found where its `[Exposed]` attribute says. One with no such attribute,
     // as a mixin or a dictionary has none, is found wherever what refers to it is.
     override def exposure(source: Text): Map[Text, List[Text]] =
@@ -171,7 +174,10 @@ object WebIdl:
                   if !indexed then Nil
                   else List(xenophile.Dialect.Index -> Prototype(member.arguments.map(_.typed), member.typed))
 
-                if member.name.s.isEmpty || special.present && !indexed then getter
+                // A special operation which has a name (`getter DOMString? getItem(DOMString key)`)
+                // is an ordinary operation as well, to be called by that name; only one
+                // without a name has nothing to be called by.
+                if member.name.s.isEmpty then getter
                 else
                   val parameters = member.arguments.map(_.typed)
                   val prototype = Prototype(parameters, member.typed, optional = spare(member))

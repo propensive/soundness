@@ -1,0 +1,41 @@
+jiku 2 language
+
+@ 0 5 0 05da7140a1c4c9a01d6e945a81788fb7
++ entry .Chain   la secuencia diferida opaca `proscenium.Chain`, con su objeto compañero como valor estable
++     `type Chain[+element] = proscenium.Chain[element]` y `val Chain = proscenium.Chain`: la
++     secuencia diferida propia de Proscenium, reenviada como alias y como `val` estable por los
++     mismos motivos que `List`. Sus `keep` y `skip` diferidos viven en su objeto compañero, y los
++     propios `keep` y `skip` del paraguas tienen una forma tal que un receptor `Chain` sigue
++     llegando a ellos.
+
+@ 0 6 0 18d85e4c9a2701d01bbadc158cc24813
++ entry .dispose   `handle.dispose()`: libera un descriptor de recurso WIT, en código compilado a Wasm
++     Una extensión inline sobre `xenophile.Wasm.Handle`, solo en el componente `wasm` de
++     xenophile. Se expande a `Wasm.Invoke.dispose`, que emite la importación `[resource-drop]` del
++     Component Model del recurso; como `invoke`, es un `inline` simple para que la importación se
++     materialice en el punto de invocación enlazado con Wasm, aguas abajo. Un programa debe
++     liberar cada descriptor que obtiene cuando termina con él, normalmente en un `finally`.
+
+@ 0 3 0 02310577204d999e1e8dc1c15354b2ac
++ entry .supervisors   el supervisor global de parasite, como given que se importa por nombre
++     Un objeto que reenvía `parasite.supervisors.globalSupervisor`, el `Supervisor.Platform` como
++     given `Supervisor`, para el código que necesita directamente un supervisor en lugar de un
+
+@ 0 7 0 0d5030394dd93d971bc69174dfedaa2a
++   entry .throwUnsafely   lanza todo error como una excepción corriente, sin requerir ninguna capacidad
++       Un `Tactic.Throw[Hazard]^{}` puro que delega en `contingency.strategies.throwUnsafely`, de
++       modo que por contravarianza satisface a la vez toda `Tactic[error]`. Es un given que delega
++       y no un reenviador de exportación: un reenviador es un método, y el nombre en el paraguas de
++       un given de valor acabaría en el conjunto de captura de toda instancia `^{tactic}` convocada
++       a través de él, donde un método no es una referencia de captura válida. Conviene a los
++       scripts y a la capa más externa de un programa; una biblioteca debe indicar en cambio qué
++       lanza.
+
+@ 0 7 0 0e529c752dbfa2b302115fbaf9ec4254
++       El paquete de elección `httpServers` del paraguas: qué servidor responde a
++       `tcp"8080".serve[Http]` se elige importando uno de estos por nombre. Los cuatro se declaran
++       aquí como reenviadores escritos a mano a `scintillate.httpServers`, porque un reenviador
++       `export` sintetizado pierde los tipos de refinamiento anotados con capturas de los givens.
++       Cada uno tiene el tipo `scintillate.httpServers.HttpdFor[port]` para un puerto 80, 443,
++       8080 u 8000, captura la `Tactic[Httpd.Error]` y el `Monitor` que se le dan, y necesita en el
++       ámbito una `Probate`, un `Httpd.Event is Loggable` y una `Httpd.ErrorPage`.

@@ -1,0 +1,96 @@
+jiku 2 language
+
+@ 0 7 0 13b8ca129148550c02f76ef29a8dc1ee
++     その下では、非圧縮の音声は一定のレートで再生される数の格子であり、形式どうしは中身よりもヘッダーで異なる。Java のサウンドライブラリはそれを可変のオブジェクトと型のない形式を通じて公開し、そこでは誤ったチャンネル数はノイズとして表に出る。
++     ここでは、形式は `Audible` 型クラスのインスタンス（`Wave`、`Aiff`、`Aifc`、`Au`、`Snd`）であり、チャンネルのレイアウトは `across Stereo` や `across Surround[6]` として型の中に持たれる省略可能な `Audio.ChannelLayout` である。そして、まだ PCM でない音声は読まれるときに 16 ビット符号付き PCM に変換されるので、どの `Audio` も同じ内部の形を持つ。
+
+@ 0 8 0 0e26053de452d54a103f71558634c673
++     デバイスは `Audio.Feed`（入力。`Audio.Feed.list` で一覧される）と `Audio.Outlet`（出力。`Audio.Outlet.list` で一覧される）であり、それぞれが名前、ベンダー、説明、提供する `configurations` を持つ `Audio.Device` である。
++     `Audio.Feed#record` と `Audio.Outlet#play` は、プログラムが望む間デバイスを保持し、`Recording` または `Playback` を返す。ちょうど一つのブロックの間だけ保持するデバイスには、ファイルと同じようにラインを `Pcm` の形式で*開き*（`feed.open[Pcm across Stereo](Read, Pcm.Flag.Rate(48000))` と `outlet.open[Pcm](Write)`）、ブロックが終わるときに解放する。再生は `Write` の権限で制限されるので、録音用のラインへの再生を拒否するのはドライバーではなくコンパイラである。
+
+% 0 1 0 08346f3d44201b8a021c7b7d408ab90c
+
+@ 0 6 0 0fbdccebc71228e61dcb0451d23ae3ce
++         マシンのフィードは `Feed.list` である。マシンにフィードがないこともあるので、最初のものは `Optional` である。
++         フィードは `Device` であり、名前、ベンダー、説明、`configurations`、そして録音する前に形式について尋ねるための `supports` を持つ。
++         `#record` はラインを開き、止められるまで `Audio` のチャンクを生み出す `stream` を持つ `Recording` を返す。ちょうど一つのブロックの間だけ保持するラインには、代わりに `feed.open[Pcm across Stereo](Read, Pcm.Flag.Rate(48000))` が `Pcm.PcmInput` を貸し出す（`Pcm` を参照）。
+
+@ 0 1 0 039fde52161d3eaa03b7edf092b4e7cc
++   entry .ChannelLayout   型の中に持たれるチャンネルのレイアウト：チャンネルがいくつあるかを静的に知る
+
+% 1 1 0 06b54fa3fc444bfa1679d59e90c6ec98
+
+@ 0 4 0 14e89d48e503183e1fbe49fff61f4186
++         `Audio across layout`、`Recording across layout`、`Pcm across layout` の背後にある型クラスである。`Monaural` は一つのチャンネル、`Stereo` は二つ、`Surround[n]` はリテラルの `n` 個を持つ。
++         フィードはあるレイアウトで録音する（`feed.record[Stereo](…)`）ので、それが生み出すもののチャンネル数は、検査すべき数ではなく、型の中にある。
+
+% 2 1 0 10dee8c4eb59f20d09e59f1c81b05b64
+
+% 3 1 0 0dc13db31dba4bf017e938facba1ecd5
+
+% 0 1 0 06f70633885f487f09bae8a5e960c7e8
+
+% 0 1 0 16faf74c6abfc02411e25b0e3484cb0e
+
+% 0 1 0 1f707f418008e3e7033cabdddf0939d5
+
+% 1 1 0 132422b060fa3850093cfff51f14fb30
+
+% 0 1 0 1eb15c2b0b634700126376a9752e72d5
+
+% 0 1 0 1a43ba628aac089e0eacf0c5b415dcd0
+
+@ 0 1 0 02c86c687a98c643042149b1b024aabe
++     entry #channels   レイアウトのチャンネルの数
+
+@ 0 3 0 1ee347a5264f0c5807ec01a366825794
++ entry .Monaural   一チャンネルのレイアウト。`Audio across Monaural` として
++     コンパニオンが、一つのチャンネルを持つ `Audio.ChannelLayout` インスタンス `channelLayout` を持つシールされた型である。
+
+@ 0 3 0 01c4ec080b76cc4f1e90efc55f6d8e47
++ entry .Stereo   二チャンネルのレイアウト。`Audio across Stereo` として
++     コンパニオンが、二つのチャンネルを持つ `Audio.ChannelLayout` インスタンス `channelLayout` を持つシールされた型である。
+
+% 0 1 0 1fea7643c2df6076051daf286d7ec82e
+
+@ 0 6 0 1d7fe0c7f325befb1fa6c9d014ec5b47
++       構成は `Pcm.Flag` として与える：`Pcm.Flag.Rate(hertz)`（既定値は 44100）、`Pcm.Flag.Bits(bits)`（16）、`Pcm.Flag.Chunk(bytes)`（65536）。アウトレットは `Chunk` だけを読む。各 `play` は音声自身の形式のためのラインを開くからである。
++       再生には `Write` の権限が必要である。権限なしの `outlet.open[Pcm]()` は、`play` がコンパイルできない `PcmOutput` を貸し出すので、録音のために開いたラインには再生できず、そう告げるのはオーディオドライバーではなくコンパイラである。
+
+% 0 1 0 05a8dd43f94b138e0f1a80e60fd10285
+
+@ 0 5 0 10b43325276b54cd11539182eade8252
++         開かれて開始されたラインの上の排他的なケイパビリティで、貸し出されたブロックの間だけ有効である。
++         `#stream` は強制されるにつれてチャンクを読み、それぞれが最大 `Pcm.Flag.Chunk` の大きさの `Audio across layout` である。ブロックが終わるとき、ラインは止められて閉じられる。
++     entry #stream   録音されたチャンク。スコープが続く間の遅延チェーンとして
++   entry .PcmOutput   `Outlet` を `Pcm` として開くことで貸し出されるハンドル：`Write` の権限で音声の値を再生する
+
+@ 0 9 0 10f5237d1043ff4e1baa416544911616
++         型メンバーが安定するように、匿名の given ではなく名前付きのクラスになっている：`Self = Audio.Feed`、`Form = Pcm across layout`、`Operand = Pcm.Flag`、`Result = PcmInput[layout]`。
++         `.feedOpenable` が、スコープにある `Audio.ChannelLayout` と `Tactic[Audio.Feed.Error]` から作る。
++     entry #open   ブロックのために、フラグのレート、ビット数、チャンクの大きさで、レイアウトのチャンネルのラインを開く
++         `Pcm.Flag.Rate`（既定値は 44100）と `Pcm.Flag.Bits`（16）での符号付きリトルエンディアンの PCM である。ラインはブロックの前に開始され、その後に止められて閉じられる。
++         `UnsupportedConfiguration` または `Unavailable` を伴う `Audio.Feed.Error` を発生させる。
++   entry .OutletOpenable   `Outlet` を `Pcm` として開き、`PcmOutput` を貸し出す `Openable`
+
+@ 0 10 0 1bb7ffecb2a8a5e60f00e592521a4189
++         `Self = Audio.Outlet`、`Form = Pcm`、`Operand = Pcm.Flag`、`Result = PcmOutput`。
++         `.outletOpenable` が、スコープにある `Tactic[Audio.Outlet.Error]` から作る。
++         開くこと自体はどのラインにも触れない。ブロックの中の各 `play` が、その音声のためにラインを一つ開く。
++     entry #open   フラグのチャンクの大きさを持つ `PcmOutput` をブロックに貸し出す
++   entry .feedOpenable   `feed.open[Pcm across layout](…)` を使えるようにする given
++       レイアウトに対する `Audio.ChannelLayout` と `Tactic[Audio.Feed.Error]` を必要とし、後者をキャプチャする。
++       コンパニオンを通じて暗黙のスコープにある。
++   entry .outletOpenable   `outlet.open[Pcm](…)` を使えるようにする given
++       `Tactic[Audio.Outlet.Error]` を必要とし、それをキャプチャする。
++       コンパニオンを通じて暗黙のスコープにある。
+
+@ 0 5 0 09581f0734106e00056d6f8840f6380e
++   entry .Flag   スコープ付きのラインのオプション：`Rate(hertz)`、`Bits(bits)`、`Chunk(bytes)`
++       モードの後に `open[Pcm …]` へ渡す。
++       `Rate(hertz)` はヘルツ単位のサンプルレート（なければ 44100）、`Bits(bits)` はビット深度（16）、`Chunk(bytes)` はフィードから読まれる、またはアウトレットに書かれる各チャンクの大きさ（65536）である。
++       フィードは三つすべてを読む。アウトレットは `Chunk` だけを読む。そのラインは再生される音声の形式を取るからである。
+
+% 2 5 0 185c3b0be7fd606f1d2df62ae95fb249
+
+% 0 4 0 01be7bd7c6925bb70919e4b209001042

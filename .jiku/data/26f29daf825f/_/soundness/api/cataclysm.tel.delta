@@ -1,0 +1,72 @@
+jiku 2 release
+
+@ 0 1 0 0e6e63bd860dc6b4076b51d1e8a77145
++       dataset (`Css.Property`, `Css.Syntax.Matcher`, `Css.Syntax`, `ValueToken`, `Css.Outcome`); the
+
+@ 0 1 0 1b8b5a251a8376950c2b1b40128db44e
++ refer cataclysm.Css.Property
+
+@ 0 1 0 1f88529129e197f613ba16389aeb2267
++   refer cataclysm.Css.Property
+
+@ 0 1 0 0cc867adfb1d897a1874aaabbe4c170f
++         against. `Css.Property#grammar` is the `Css.Syntax` of a property.
+
+@ 0 1 0 026b7fb46772449f1ed46aae6ce41462
++     refer cataclysm.Css.Property
+
+@ 0 1 0 0efb5e5172f3856800dcc3db18225d0d
++       refer cataclysm.Css.Property
+
+@ 2 0 0 1ba6749d0d8765ba0763c551405266be
++   entry .Property   the definition of a CSS property from the MDN dataset: its name and value grammar
++     detail
++         Every known CSS property — over six hundred, from the MDN `css/properties.json`
++         dataset (CC0), compiled into the library at build time — is a `Css.Property` of its
++         `#name` and its `#syntax`, the raw value-definition-syntax string, which `#grammar`
++         parses on demand into a `Css.Syntax`. `Css.Property.of(name)` looks one up; `.all` is
++         the whole table and `.list` the same in dataset order.
++
++         ```scala
++         import soundness.*
++         import strategies.throwUnsafely
++         import errorDiagnostics.stackTracesDiagnostics
++
++         val width: Css.Property = Css.Property.of(t"width").or(halt(t"unknown"))
++         width.syntax                                      // the dataset's grammar text
++         Css.Syntax.Matcher.check(width, t"4px")                // Css.Outcome.Valid
++         Css.Syntax.Matcher.check(width, t"wide")               // Css.Outcome.Invalid
++         Css.Property.of(t"colour")                         // Unset
++         ```
++
++         Custom properties (`--name`) are valid without a definition and are the caller's
++         responsibility: `of` returns `Unset` for them.
++     refer cataclysm.Css.Syntax.Matcher
++     refer cataclysm.Css.Syntax
++     entry .list   every known property, in dataset order
++     entry .all   every known property, keyed by name in a `Dictionary`
++     entry .descriptors   every known descriptor of an at-rule, keyed as `rule/descriptor` in a `Dictionary`
++     entry .descriptor   the definition of a descriptor of an at-rule, such as `src` in `font-face`, or `Unset`
++     entry .descriptive   whether an at-rule is one whose block holds descriptors the dataset defines
++     entry .of   the definition of a named property, or `Unset` if it is not a recognized property
++     entry #name   the property's name, in kebab-case
++     entry #syntax   the value grammar as the dataset writes it, `<length> | auto`
++     entry #grammar   the value grammar parsed to a `Css.Syntax`, computed on first use
++
+
+@ 0 1 0 0744e88aa9bccb8707e3f1f45df90f80
++       Two overloads: `check(property: Css.Property, value)` uses the property's parsed
+
+@ 0 34 0 155403d750cb1a6e1a2b5d1340661cc8
+
+@ 10 1 0 0910609b9679525c13cff87a432f4ae2
++                 Font.Coverage(weights = Face.Weight.Thin to Face.Weight.Black, italic = true),
+
+@ 10 1 0 1cb9e1b064257f0f16b50789eafee86e
++                 Font.Coverage(weights = Face.Weight.Thin to Face.Weight.Black, italic = true),
+
+@ 10 1 0 109f42a57f87821b140bc3d53c7858ea
++                 Font.Coverage(weights = Face.Weight.Thin to Face.Weight.Black, italic = true),
+
+@ 0 1 0 18a3778012bf373c0d70cf7630056eea
++     inter.face.varying(Face.Variation.Axis.OpticalSize, 14.0).disabling(Face.Feature.Ligatures).style.text

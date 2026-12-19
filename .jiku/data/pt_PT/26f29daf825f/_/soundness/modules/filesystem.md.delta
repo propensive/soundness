@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 5 0 1209ca132ba9dd610380eff347102872
++ Um diretório *temporário* é criado e removido pelo seu âmbito, quer o âmbito tenha sucesso,
++ quer falhe. Um *ficheiro* temporário também, para um índice descartável ou uma fixture de
++ teste. O seu handle também conhece o seu `path`, para o que quer que precise saber onde o
++ ficheiro está. O handle não pode sair do âmbito, mas o caminho é um valor e pode. Depois de o
++ âmbito terminar, ele nomeia um ficheiro que foi apagado:
+
+@ 0 1 0 135a07ffcb6408940180dc0987d2dbae
++ programa ou noutro, é recusado com `Busy`:

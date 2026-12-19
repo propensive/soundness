@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 11 0 0ca501ae0021eec7079d330607823c55
++   entry .encodable   将类路径渲染为使用平台分隔符的 `java.class.path` 文本
++       需要作用域中有 `System`，以读取 `path.separator` 属性。
++       `JavaRuntime` 条目会被丢弃，因为该属性无法表示它们。
++   entry .inspectable   调试渲染：`classpath⟨/x.jar:/a/b/⟩`，始终使用 `:`
++       始终可用，无需 `System`，因此不会与 `.encodable` 产生的平台文本相混淆：无论在什么平台上，条目都用 `:` 连接，`JavaRuntime` 显示为 `‹jrt›`。
++   entry .decodable   从 `java.class.path` 文本读取类路径
++       按平台的 `path.separator` 拆分文本（需要 `System`，若该属性未设置则抛出 `System.Property.Error`）。
++       以 `/` 结尾的元素是 `Directory`，匹配 `*.jar` 的是 `Jar`，其他任何元素是 `Directory`。

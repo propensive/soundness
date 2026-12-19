@@ -1,0 +1,573 @@
+jiku 2 language
+
+@ 0 8 0 0382e54d3075c30d0accd7bd2cdb20dd
++     _Octogenarian_은 [Git](https://git-scm.com/)을 손으로 조립한 명령 문자열과 나중에
++     파싱하는 텍스트 출력이 아니라, 저장소 핸들에 대한 타입 있는 작업으로 Scala에서
++     다룹니다. 브랜치(`Git.Branch`), 태그(`Git.Tag`), 커밋 해시(`Git.Hash`)는 서로 다른
++     타입이므로, 브랜치를 기대하는 작업은 태그를 받지 않습니다. 결과는 다시 파싱할
++     텍스트가 아니라 값(`Git.Commit`, `Git.Delta`, `Git.Head`, `Git.Merge.Outcome`)으로
++     돌아옵니다. 실패는 번호가 매겨진 `Git.Error.Reason`을 가진 `Git.Error`입니다. 그리고
++     이 API는 모든 Git 라이브러리가 정직해야 하는 한 가지에 대해 정직합니다. 저장소는
++     디스크에 있고, 다른 프로세스들이 거기에 씁니다.
+
+@ 0 16 0 107ac32aa7dcf7bc01ec3563a290ce5d
++     - `octogenarian.core`: 모델(`Git`과 그 안에 중첩된 모든 것, `Git.Delta`,
++       `Git.Hunk`, `Git.Patch`, `Git.Remote`, `Git.Reflog.Entry`, `Notes`, `NoteRef`),
++       `Git.Repo`와 `Git.Worktree` 핸들, 그리고 핸들이 구동하는 `Git.Backend` 타입클래스.
++       여기서는 어떤 프로세스도 생성되지 않으므로, 네이티브 백엔드를 쓰는 쪽은 guillotine을
++       컴파일하지 않습니다. JVM과 Scala Native용이며, javalib에 `java.time`이 없는 Scala
++       Native에서는 새 커밋에 UTC 시각이 찍힙니다.
++     - `octogenarian.cli`: `git`을 실행하는 백엔드인 `Commandline`
++       (`gitBackends.commandlineGit`로), `gitCommands.searchpathGitCommand`, 그리고 `Gpg`.
++     - `octogenarian.native`: 저장소의 파일을 직접 읽고 쓰는 백엔드인 `Native`
++       (`gitBackends.soundnessGit`로), 전송 프로토콜의 양 끝인 `Transport`와 `Peer`,
++       `SshAddress`.
++     - `octogenarian.http`: 스마트 HTTP(S) 위의 원격 저장소인 `SmartHttp`
++       (`gitTransports.smartHttp`로).
++     - `octogenarian.ssh`: 생성한 `ssh` 위의 원격 저장소인 `SshCommand`
++       (`gitTransports.sshCommand`로), 그리고 `ssh-keygen`을 통해 서명하는 `SshKeygen`.
++     - `octogenarian.sshNative`: 네이티브 SSH 클라이언트 위의 원격 저장소인 `SshNative`
++       (`gitTransports.soundnessSsh`로).
+
+% 0 1 0 15be02d793dc8c3615df6ea10d10993f
+
+% 0 1 0 18a12ffad16d38de00f9c316df098b3b
+
+@ 0 8 0 0a668839d888db640f12a9f1f8e417cc
++         `Git.Commit#author`, `Git.Commit#committer`, `Git.Tag.Annotation#tagger`가 지니는 형태의,
++         `Git.Timestamp`를 가진 `Git.Identity`입니다. 암호학적 서명과 혼동하지 마십시오. 그것은
++         `Git.Signer`의 일입니다.
++     entry .parse   헤더 줄 `Hamlet <hamlet@example.com> 1700000000 +0100`에서 만든 서명, 또는 `Unset`
++     entry #identity   누가
++     entry #timestamp   언제
++     entry #text   git이 쓰는 형태의 줄: `name <email> seconds offset`
++   entry .Object   데이터베이스에서 읽은 git 객체: 블롭, 트리, 커밋 또는 태그
+
+@ 0 13 0 0d513c20292421011de8a43ec08a0635
++         `.Outcome`은 브랜치가 단순히 앞으로 나아갔으면 `FastForwarded(head)`, 병합 커밋을
++         만들었으면 `Merged(head)`, 할 일이 없었으면 `UpToDate`, 충돌 시에는
++         `Stopped(operation)`이며, 충돌은 오류가 아닙니다. 경로를 해결하고 추가한 뒤
++         `continue()`하면 됩니다.
++     entry .Outcome   `FastForwarded(head)`, `Merged(head)`, `UpToDate` 또는 `Stopped(operation)`
++   entry .Rebase   리베이스가 받는 옵션
++     entry .Option   `Autosquash`, `KeepEmpty`, `NoRenames`, `Signoff` 또는 `Autostash`
++   entry .Pull   pull이 가져온 것을 통합하는 방법
++     entry .Mode   `Merge`, `Rebase` 또는 `FastForwardOnly`
++         `Merge`는 `Git.FastForward.Auto`가 하듯이 `FETCH_HEAD`를 병합하고, `FastForwardOnly`는
++         fast-forward가 아닌 것을 모두 거부하며, `Rebase`는 브랜치를 그 위로 리베이스하고
++         완료된 리베이스를 `Merged`로 보고합니다.
++   entry .Push   push의 강제 정책과, 각 ref에 일어난 일
+
+@ 0 90 0 096c11d0e225774f08f6e782f7012c50
++           `Unconditional`은 ref가 무엇을 가지고 있든 덮어씁니다. `Absent`는 ref가 존재하지 않을
++           것을 요구하며(브랜치나 태그를 만드는 방식), `Exactly(hash)`는 그 해시를 가지고 있을
++           것을 요구합니다. `.apply`는 `Optional[Git.Hash]`(`Stale` 읽은 값의 값)를 `Absent`나
++           `Exactly`로 끌어올리며, 모든 비교 후 교환이 이렇게 표기됩니다. 붕괴될
++           `Optional[Optional[Git.Hash]]`가 아니라 열거형입니다.
++       entry .apply   `Unset`이면 `Absent`, 그 밖에는 `Exactly(hash)`
++       entry #expected   요구하는 해시, 또는 `Unset`
++     entry .Target   ref의 내용: `Direct(hash)` 또는 `Symbolic(ref)`
++     entry .StatusLine   경로를 텍스트로 가진 status 한 줄, 핸들의 플레인에 맞게 타입이 정해지기 전
++       entry #index   HEAD에 대한 인덱스의 상태, 바뀌었다면
++       entry #worktree   인덱스에 대한 작업 파일의 상태, 바뀌었다면
++       entry #path   작업 트리에 대한 상대 경로
++       entry #origin   이름이 바뀌거나 복사된 경로의 원래 위치
++     entry .NoteEdit   노트 트리에 대한 편집 하나: `Add`, `Append`, `Remove`, `Copy`
++         `#editNotes`가 적용하는 것입니다: `Add(target, body, force)`, `Append(target, body)`,
++         `Remove(target, ignoreMissing)`, `Copy(source, target, force)`.
++     entry .WorktreeEntry   백엔드가 나열하는 연결된 워크트리 하나; 핸들의 형태는 `Git.Worktree.Entry`
++       entry #path   워크트리의 루트
++       entry #head   체크아웃된 커밋, 있다면
++       entry #branch   체크아웃된 브랜치, 붙어 있다면
++       entry #bare   항목이 베어 저장소 자체인지 여부
++       entry #locked   워크트리가 잠겨 있다면 잠금의 사유
++       entry #prunable   워크트리를 정리할 수 있다면 그 이유
++     entry #locate   경로를 담은 저장소가 있는 곳, 없으면 `Unset`
++     entry #init   경로에 초기 브랜치를 가진 저장소를 만듦, 베어이든 아니든
++     entry #clone   소스(경로나 URL)를 경로로 클론함, 액티비티를 통해 보고
++     entry #head   git 디렉터리에서 HEAD가 있는 곳
++     entry #readRef   ref의 내용, 직접 또는 심볼릭, 존재하지 않으면 `Unset`
++     entry #listRefs   접두사 아래의 모든 ref와 그 해시
++     entry #peel   태그 객체가 최종적으로 지정하는 커밋
++     entry #updateRef   `Expectation`을 조건으로 reflog 메시지와 함께 ref를 옮기거나 삭제함
++         ref를 옮기는 모든 작업이 기대는 비교 후 교환입니다. ref가 기대한 것을 가지고 있지
++         않으면 `Moved`를, 다른 프로세스가 그 잠금을 쥐고 있으면 `Locked`를 발생시킵니다.
++     entry #updateSymbolicRef   `HEAD` 같은 심볼릭 ref가 다른 ref를 가리키게 함
++     entry #resolve   리비전 표현식이 지정하는 해시, 또는 `Unset`
++     entry #revList   리비전에서 도달할 수 있는 커밋들, 최신순, 선택적으로 경계·개수 제한·경로 필터 적용
++     entry #reflog   ref의, 또는 `HEAD`의 reflog
++     entry #mergeBase   두 커밋의 가장 좋은 공통 조상, 있다면
++     entry #isAncestor   한 커밋이 다른 커밋에서 도달 가능한지 여부
++     entry #readObject   객체의 종류와 원시 내용, 또는 `Unset`
++     entry #readObjects   여러 객체의 해시, 종류, 내용을 한 번에
++     entry #writeObject   원시 내용을 특정 종류의 객체로 저장하고 그 해시를 반환함
++     entry #diffTree   두 트리 사이의 파일 차이
++     entry #status   인덱스와 작업 파일의 상태, status 줄들로
++     entry #add   경로들을, 또는 `all`이면 모든 것을 스테이징함
++     entry #remove   경로들을 인덱스에서, 그리고 `cached`가 아니면 작업 트리에서도 제거함
++     entry #move   인덱스와 작업 트리에서 경로의 이름을 바꿈
++     entry #restore   소스로부터 인덱스나 작업 트리의 경로들을 복원함
++     entry #clean   추적되지 않는 파일을 삭제하고, 제거한 경로들을 반환함
++     entry #writeTree   인덱스를 트리 객체로 쓰고 그 해시를 반환함
++     entry #readTree   `Git.Reset.Mode`에 따라 인덱스(그리고 `Hard`면 작업 파일)를 HEAD에 맞춤
++     entry #diffWorktree   작업 파일이나 인덱스를 HEAD나 리비전과 비교함
++     entry #tracked   인덱스가 추적하는 모든 경로
++     entry #conflicts   충돌 중인 모든 경로
++     entry #checkout   리비전을 체크아웃하고 HEAD를 분리함
++     entry #switch   브랜치로 전환함, 요청하면 먼저 브랜치를 만듦
++     entry #merge   fast-forward 정책 아래에서 리비전을 HEAD에 병합함
++     entry #cherryPick   커밋들을 HEAD 위에 적용함
++     entry #revert   커밋들의 역을 HEAD 위에 적용함
++     entry #rebase   옵션과 함께 HEAD를 리비전 위로 리베이스함
++     entry #sequence   진행 중인 작업을 계속하거나, 건너뛰거나, 중단하거나, 그만둠
++     entry #operation   진행 중인 작업, 있다면
++     entry #stash   커밋되지 않은 상태를 stash 항목으로 저장하고 그 커밋을 반환함, 아무것도 없었다면 `Unset`
++     entry #stashes   stash의 항목들, 최신순
++     entry #applyStash   stash 항목을 적용함, 요청하면 인덱스도 복원하고, 요청하면 항목을 버림
++     entry #dropStash   stash 항목을 삭제함
++     entry #readNote   노트 ref에서 대상에 붙은 노트, 있다면
++     entry #listNotes   노트 ref의 모든 노트, 노트 블롭과 대상의 쌍으로
++     entry #editNotes   기반 커밋과 편집으로부터 어떤 ref에도 속하지 않은 새 노트 커밋을 만듦
++         그런 다음 핸들이 비교 후 교환으로 노트 ref를 그 커밋으로 옮기며, 이것이 두 작성자가 서로의
++         노트를 덮어쓰지 않게 막아 줍니다.
++     entry #configRead   설정 소스의 모든 키와 값
++     entry #configWrite   키를 설정하거나, 키에 값을 추가함
++     entry #configUnset   키의 값 하나 또는 모든 값을 제거함
++     entry #remoteRefs   리모트가 알리는 모든 ref와 그 해시
++     entry #fetch   리모트에서 refspec들을 fetch하고, 갱신된 ref들을 반환함
++     entry #push   강제 정책 아래에서 refspec들을 리모트로 push하고, 각 ref의 결과를 반환함
++     entry #worktrees   모든 연결된 워크트리
++     entry #addWorktree   리비전에서 체크아웃한 연결된 워크트리를 경로에 추가함
++     entry #removeWorktree   연결된 워크트리를 제거함
++     entry #lockWorktree   사유와 함께 연결된 워크트리를 잠금
++     entry #unlockWorktree   연결된 워크트리의 잠금을 해제함
++     entry #moveWorktree   연결된 워크트리를 다른 경로로 옮김
++     entry #pruneWorktrees   디렉터리가 사라진 워크트리의 기록을 제거하고 그 경로들을 반환함
++   entry .OpenFlag   열기에 줄 수 있는 플래그: `Await`
++       `Await`는 `Busy`로 즉시 실패하지 않고 이 JVM에서 충돌하는 배타적 핸들이 닫히기를
++       기다립니다. `path.open[Git.Repo](Exclusive & Write, Git.OpenFlag.Await)`처럼 넘깁니다.
++       배타성은 galilei의 디렉터리 핸들과 같은 레지스터를 통해 이 JVM 안의 핸들들 사이에서만
++       중재되며, 다른 프로세스는 결코 기다리지 않습니다.
++   entry .Repo   경로를 저장소로 여는 형태: 그 객체 데이터베이스와 ref들, `Handle`을 대여함
+
+@ 0 22 0 01546de3a4a8494f02a8240907fd782d
++           핸들 자신의 필드는 저장소가 있는 곳입니다: `#gitDir`, `#commonDir`, `#worktree`,
++           그리고 핸들을 연 모드의 `#atoms`입니다.
++       entry .head   HEAD가 있는 곳, `Stale[Git.Head]`로
++           워크트리에서 HEAD를 옮기는 모든 쓰기가 전제로 삼는 읽은 값입니다.
++       entry .ref   심볼릭 ref를 따라가며 ref가 담은 해시, `Stale[Optional[Git.Hash]]`로
++           존재하지 않는 ref는 `Unset`입니다. `Git.Refs.defaultNotes`를 읽은 값은 노트 쓰기가
++           전제로 삼는 것입니다.
++       entry .refs   접두사 아래의 모든 ref(또는 전부)와 그 해시, `Stale` 맵으로
++           완전한 이름의 ref가 아닌 이름(`HEAD`)은 제외됩니다.
++       entry .symbolicRef   `HEAD` 같은 심볼릭 ref가 가리키는 것을 텍스트로, 심볼릭이 아니면 `Unset`
++       entry .resolve   리비전이 가리키는 해시, git이 해석하지 못하면 `Unset`
++           모든 `Git.Revision`을 받습니다: 브랜치, 태그, 해시, `Git.Ref`, 또는
++           `Git.Revision.head(2)` 같은 표현식입니다. 알 수 없는 리비전은 오류가 아니라
++           `Unset`입니다.
++       entry .branches   모든 브랜치와 그 끝 커밋, `Stale` 맵으로
++       entry .tags   모든 태그와 그것이 가리키는 커밋(peel한 것), `Stale` 맵으로
++           주석 태그는 그 태그 객체가 가리키는 커밋으로 peel됩니다. `.tag`는 peel하지 않은
++           `Git.Tag.Target`을 읽습니다.
++       entry .tag   가벼운 태그든 주석 태그든 태그가 가리키는 것, 그런 태그가 없으면 `Unset`
++       entry .log   리비전에서 도달할 수 있는 커밋, 가장 최근 것부터, `Stale[List[Git.Commit]]`로
++           `from`이 주어지지 않으면 `HEAD`에서 시작하고, 최대 `limit`개의 커밋이며, `paths`가
++           지정되면 그 경로를 건드리는 커밋만입니다. 아직 커밋이 없는 브랜치에는 히스토리가
++           없어 `Nil`을 주며, 그 밖에 해석할 수 없는 시작점은 `NoSuchRef`를 발생시킵니다.
+
+@ 0 68 0 1274d8ca80f445ee00df89bde5a7042d
++       entry .revList   리비전에서 도달할 수 있는 해시들, 최신순, 선택적으로 `until`에서 멈춤, `Stale` 목록으로
++       entry .reflog   ref가 가리켜 온 곳의 로컬 히스토리, 최신순, `Stale[List[Git.Reflog.Entry]]`로
++           `ref`가 주어지지 않으면 `HEAD`의 것입니다. 실수로 한 reset을 복구할 수 있게 해 주는
++           기록입니다.
++       entry .mergeBase   두 커밋의 가장 좋은 공통 조상, 공유하는 것이 없으면 `Unset`
++       entry .isAncestor   한 커밋이 다른 커밋에서 도달 가능한지 여부
++       entry .exists   해시를 가진 객체가 데이터베이스에 있는지 여부
++       entry .show   해시로 찾은 임의의 객체, `Git.Object`로; 없으면 `NoSuchObject`를 발생시킴
++       entry .commitAt   해시를 가진 커밋, `Git.Commit`으로; 다른 객체에 대해서는 `NoSuchObject`를 발생시킴
++           `commit`이 아니라 `commitAt`이라는 이름인 것은 `commit`이 워크트리의 쓰기 동작이고,
++           접근 권한으로 게이트된 핸들은 오버로드할 수 없기 때문입니다.
++       entry .treeAt   해시를 가진 트리의 항목들; 다른 객체에 대해서는 `NoSuchObject`를 발생시킴
++       entry .blobAt   해시를 가진 블롭의 내용, `Data`로; 다른 객체에 대해서는 `NoSuchObject`를 발생시킴
++       entry .annotationAt   해시를 가진 주석 태그 객체; 다른 객체에 대해서는 `NoSuchObject`를 발생시킴
++       entry .verifyCommit   스코프 안의 `Git.Verifier`로 커밋의 서명을 검사함
++           서명되지 않은 커밋에는 `Unknown("the commit is not signed")`, 그 밖에는
++           `Good(signer)`나 `Bad(detail)`입니다. `SshKeygen.Verifier(allowedSigners)`나
++           `Gpg.Verifier()` 같은 `Git.Verifier` given이 필요합니다.
++       entry .verifyTag   스코프 안의 `Git.Verifier`로 태그의 서명을 검사함, `Stale[Git.Verification]`으로
++           태그 이름은 ref이므로 `Stale`입니다. 경량 태그나 서명되지 않은 주석에는 `Unknown`입니다.
++       entry .config   블록에 저장소 자신의 설정을 읽기 전용으로 대여함
++           `repo.config { config ?=> config.get[Text](key).value }`. 전역 설정과 시스템 설정은
++           대신 그 파일에서 엽니다. `gitconfig: Path on Linux`가 사용자 자신의 파일이라면
++           `gitconfig.open[Git.Config](Read) { config ?=> … }`입니다.
++       entry .effectiveConfig   git이 이 저장소에 대해 참조할 모든 스코프를 읽기 전용으로 대여함
++           시스템, 전역, 로컬, 워크트리 설정을 git이 읽는 대로 함께 묶으며, 마지막 설정이
++           이깁니다. 쓸 수 없습니다.
++       entry .note   노트 ref에서 커밋에 붙은 노트, `Stale[Optional[Text]]`로
++           `ref`가 주어지지 않으면 `Git.Refs.defaultNotes`(`refs/notes/commits`)에서 찾습니다.
++           노트가 없으면 `Unset`입니다.
++       entry .notes   노트 ref의 모든 노트, 주석이 달린 커밋에서 노트 블롭으로의 `Stale` 맵으로
++       entry .remotes   저장소의 설정에서 읽은 모든 리모트, `Stale[List[Remote]]`로
++       entry .remote   이름으로 찾은 리모트 하나, `Stale[Optional[Remote]]`로
++       entry .remoteRefs   리모트가 알리는 모든 ref와 그 해시, `Stale` 맵으로
++           `Internet`이 필요합니다. 읽은 값들은 `Git.Push.Force.Lease`가 지니는 것입니다.
++       entry .upstream   설정되어 있다면 브랜치가 추적하는 리모트와 브랜치, `Stale` 쌍으로
++       entry .worktrees   모든 연결된 워크트리, `Stale[List[Git.Worktree.Entry]]`로
++           각 항목은 워크트리 쓰기(`.removeWorktree`, `.lockWorktree`, `.unlockWorktree`,
++           `.moveWorktree`)가 받는 읽은 값입니다.
++       entry .operation   진행 중인 merge, rebase, cherry-pick, revert, bisection, 있다면, `Stale`로
++       entry .updateRef   ref를 읽은 `Stale` 값을 조건으로 ref를 옮기거나 삭제함
++           `updateRef(ref, to, from, message)`: `ref`가 여전히 `from.value`를 가지고 있으면
++           `to`로 설정하고(`Unset`이면 삭제), 그렇지 않으면 `Moved`를 발생시킵니다. `message`는
++           reflog 줄입니다. `Grant.Write`가 필요합니다.
++       entry .forceRef   ref를 무조건 옮기거나 삭제함, 무엇을 가지고 있든 덮어씀
++       entry .updateSymbolicRef   `HEAD` 같은 심볼릭 ref가 `Git.Ref`를 가리키게 함
++       entry .writeObject   원시 내용을 특정 종류의 객체로 저장하고 그 해시를 반환함
++       entry .makeBranch   체크아웃하지 않고 커밋에 브랜치를 만듦; 존재하면 `Moved`를 발생시킴
++           생성은 브랜치가 없음을 조건으로 하므로 읽은 값을 받지 않습니다. 한 번에 만들고
++           체크아웃하려면 워크트리에서 `switch(branch, head, create = true)`를 씁니다.
++       entry .deleteBranch   끝 커밋을 읽은 값을 조건으로 브랜치를 삭제함; 강제하지 않으면 병합되지 않은 브랜치는 거부함
++           끝 커밋이 HEAD의 조상이 아니고 `force`가 false이면 `Unmerged(branch, tip)`를,
++           브랜치가 더 이상 `at.value`를 가지고 있지 않으면 `Moved`를 발생시킵니다.
++       entry .renameBranch   끝 커밋을 읽은 값을 조건으로 브랜치의 이름을 바꿈; 붙어 있던 HEAD는 따라감
++       entry .makeTag   커밋에 경량 태그를 만듦; 존재하면 `Moved`를 발생시킴
++       entry .annotatedTag   메시지와 함께, 선택적으로 서명하여 주석 태그 객체를 쓰고 그 해시를 반환함
++           `annotatedTag(tag, at, message, tagger, signer)`: 태거는 주어지지 않으면 설정된
++           신원이며 현재 시각이 찍힙니다. `Git.Signer`는 `git tag -v`가 받아들이는 아머링된 서명을
++           덧붙입니다. 태그 ref는 그것이 없음을 조건으로 만들어집니다.
++       entry .deleteTag   태그의 객체(`tags()`가 보고하는 대로 주석 태그이든 아니든)를 읽은 값을 조건으로 태그를 삭제함
++       entry .configure   블록에 저장소 자신의 설정을 읽기와 쓰기용으로 대여함
++           `repo.configure { config ?=> config.set(key, value) }`. `Grant.Write`가 필요합니다.
++       entry .addNote   노트 ref를 읽은 값을 조건으로 커밋에 노트를 붙임; 노트 커밋을 반환함
++           `addNote(target, body, from, ref, force)`: `from`은 `repo.ref(ref)`, 즉 노트
++           ref(`ref`가 주어지지 않으면 `Git.Refs.defaultNotes`)를 읽은 값입니다. 노트가 이미
++           붙어 있고 `force`가 false이면 `NoteExists`를, `from`을 읽은 뒤 노트 ref가 옮겨졌으면
++           `Moved`를 발생시킵니다. 빌드 증명과 그 밖의 대역 외 메타데이터가 한 작성자가 다른
++           작성자의 것을 덮어쓰지 않으면서 저장소와 함께 이동하는 방식이 이것입니다.
+
+@ 0 67 0 001847833ee7f4f11e7f30f133370fb4
++           충돌은 오류가 아닙니다. `merge`, `cherryPick`, `revert`, `rebase`, stash 적용은
++           충돌 상태인 경로를 가리키는 `Stopped(operation)` 결과를 반환하며, 그 경로를 해결하고
++           추가하고 나면 `continue()`가 작업을 마칩니다.
++       entry .status   바뀐 모든 경로의 상태, `Stale[List[Git.PathStatus[worktree.Plane]]]`로
++           추적되지 않는 파일은 `untracked = false`가 아니면 포함되고, 무시되는 파일은
++           `ignored = true`일 때만 포함됩니다.
++       entry .diff   인덱스에 대한 작업 파일의 차이, `Stale[List[Delta]]`로
++       entry .diffStaged   HEAD에 대한 인덱스의 차이, `Stale[List[Delta]]`로
++       entry .diffAgainst   리비전에 대한 작업 파일의 차이, `Stale[List[Delta]]`로
++       entry .diffBetween   두 커밋의 트리를 서로 비교한 차이, 평범한 `List[Delta]`로
++           해시를 키로 하므로 `Stale`이 아닙니다.
++       entry .tracked   인덱스가 추적하는 모든 경로, 핸들의 플레인에서, `Stale` 리스트로
++       entry .conflicts   충돌 상태인 모든 경로, 핸들의 플레인에서, `Stale` 리스트로
++       entry .currentBranch   체크아웃된 브랜치, HEAD가 분리되어 있으면 `Unset`, `Stale`로
++       entry .stashes   stash의 항목, 가장 최근 것부터, `Stale[List[Git.Stash.Entry]]`로
++       entry .add   경로를 스테이징함
++           `worktree / "name"`으로 만든 `Path on worktree.Plane`을 몇 개든 받습니다.
++       entry .addAll   `git add --all`처럼 모든 변경을 스테이징함
++       entry .rm   인덱스에서, 그리고 `cached`가 아니면 작업 트리에서도 경로를 제거함
++           `rm(paths*)(cached, force)`: `force`는 로컬 변경이 있는 경로도 제거합니다.
++       entry .mv   인덱스와 작업 트리에서 경로의 이름을 바꿈
++       entry .unstage   작업 파일은 그대로 둔 채 인덱스에서 경로를 제거함
++       entry .restore   리비전으로부터 작업 트리(또는 `staged`이면 인덱스)의 경로를 복원함
++           `restore(paths*)(source, staged)`: `source`가 주어지지 않으면 인덱스로부터
++           복원합니다.
++       entry .clean   추적되지 않는 파일과, 요청하면 디렉터리나 무시되는 파일도 삭제하고, 제거한 경로를 반환함
++       entry .commit   HEAD를 읽은 값을 전제로 인덱스를 커밋하고, 새 커밋의 해시를 반환함
++           `commit(message, head, author, signer, allowEmpty)`: 트리를 쓰고, 커밋 객체를
++           여기서 조립하며(설정된 신원을 커미터로 하고, `user.name`이나 `user.email`이
++           설정되지 않았으면 `NoSuchConfig`를 발생시키며, `author`가 주어지지 않으면 저자로도
++           씀), `Git.Signer`가 주어지면 그것으로 서명하고, 저장한 뒤, 비교 후 교환으로 HEAD를
++           옮깁니다. 부모의 트리와 바뀌지 않은 트리는 `allowEmpty`가 아니면
++           `NothingToCommit`을 발생시킵니다. 객체는 `git commit`으로 만들지 않고 조립하므로
++           서명이 프로세스를 결코 벗어나지 않으며 같은 코드가 두 백엔드 모두에 쓰입니다.
++           훅은 실행되지 않고 `commit.gpgsign`은 참조되지 않습니다.
++       entry .amend   부모와 저자는 유지한 채 끝 커밋을 새 메시지나 서명으로 다시 씀
++           `amend(message, head, signer)`: 트리는 지금 상태의 인덱스입니다. 아직 커밋이 없는
++           브랜치에서는 `NoSuchRef(HEAD)`를 발생시킵니다.
++       entry .reset   HEAD를 읽은 값을 전제로 `Git.Reset.Mode`에 따라 HEAD를 리비전으로 옮김
++           `Soft`는 HEAD만 옮기고, `Mixed`는 인덱스도 재설정하며, `Hard`는 작업 파일까지
++           재설정합니다. `Merge`와 `Keep`은 git의 더 안전한 변형입니다. 옮겨 간 커밋을
++           반환하며, 리비전이 해석되지 않으면 `NoSuchRef`를 발생시킵니다.
++       entry .checkout   HEAD를 읽은 값을 전제로 리비전을 체크아웃하며 HEAD를 분리함, 새로 읽은 값을 반환함
++       entry .switch   HEAD를 읽은 값을 전제로 브랜치로 전환함, `create`이면 먼저 HEAD에 브랜치를 만듦
++           새 `Stale[Git.Head]`를 반환합니다. 로컬 변경이 덮어쓰일 상황이면
++           `Dirty(paths)`를, `create`가 기존 브랜치를 지정하면 `RefExists`를 발생시킵니다.
++       entry .merge   HEAD를 읽은 값을 전제로, fast-forward 정책에 따라 리비전을 HEAD로 병합함
++           `merge(revision, head, ff, message, sign)`: `Git.FastForward.Auto`는 가능하면
++           fast-forward하고, `Only`는 그 밖의 것을 거부하며(`NotFastForward`), `Never`는 항상
++           병합 커밋을 만듭니다. 결과는 `FastForwarded`, `Merged`, `UpToDate`, 또는 충돌 시
++           `Stopped(operation)`입니다.
++       entry .cherryPick   HEAD를 읽은 값을 전제로 커밋들을 HEAD 위에 적용함, `noCommit`이면 인덱스에만 적용함
++       entry .revert   HEAD를 읽은 값을 전제로 커밋들의 역을 HEAD 위에 적용함
++       entry .rebase   HEAD를 읽은 값을 전제로, 옵션과 함께 HEAD를 리비전 위로 리베이스함
++           `rebase(onto, head, upstream, options)`: `upstream`은 `git rebase --onto`가 받는
++           것처럼 다시 적용할 커밋의 범위를 정합니다. 충돌 시의 `Stopped(operation)`은 커밋이
++           몇 개 끝났고 몇 개 남았는지 담고 있습니다.
++       entry .pull   HEAD를 읽은 값을 전제로, 리모트에서 브랜치를 fetch하여 병합하거나 리베이스함
++           `pull(remote, head, branch, mode, activity)`: `branch`가 주어지지 않으면 현재
++           브랜치이고(HEAD가 어느 브랜치에도 없으면 `Detached`를 발생시킴), `mode`가 달리
++           말하지 않으면 `Git.Pull.Mode.Merge`입니다. `Internet`이 필요합니다.
++       entry .continue   충돌을 해결하고 추가한 뒤, 진행 중인 작업을 마침
++           진행 중인 작업이 없으면 `NoOperationInProgress`를 발생시킵니다.
++       entry .skip   진행 중인 작업의 현재 커밋을 건너뜀
++       entry .abandon   진행 중인 작업을 포기하고, HEAD, 인덱스, 작업 파일을 시작한 상태로 되돌림
++           git의 `--abort`입니다. 복원된 `Stale[Git.Head]`를 반환합니다.
++       entry .quit   git의 `--quit`처럼, 아무것도 복원하지 않고 진행 중인 작업에서 빠져나옴
++       entry .stash   커밋되지 않은 상태를 stash 항목으로 저장하고 그 커밋을 반환함, 저장할 것이 없으면 `Unset`
+
+@ 0 7 0 0660db7e86a8c3311cc1dd13921b77b6
++     entry #oldPath   변경 전의 경로, 추가된 파일이면 `Unset`
++     entry #newPath   변경 후의 경로, 삭제된 파일이면 `Unset`
++     entry #status   파일이 바뀐 방식
++     entry #hunks   헝크들, 순서대로; 바이너리 변경이나 모드만의 변경이면 비어 있음
++     entry .Status   파일이 바뀐 방식: `Added`, `Modified`, `Deleted`, `Renamed`, `Copied`, `TypeChanged`
++         각 `Delta`가 지닙니다. `Patch.parse`는 패치 헤더에서 이를 추론합니다. 한쪽의
++         `/dev/null`, `rename from`, `copy from`, `new file mode`, `deleted file mode`입니다.
+
+@ 0 4 0 198701b168937ed21b1e8eec61ecfdd8
++   entry .FastForward   병합이 fast-forward해도 되는지, 해야 하는지, 하면 안 되는지: `Auto`, `Only` 또는 `Never`
++       `merge`가 받는 정책으로, 병합 커밋을 만들지 여부를 설정에서 물려받지 않고 명시하게
++       합니다. `Auto`는 가능하면 fast-forward하고, `Only`는 그 밖의 것을 거부하며
++       `NotFastForward`를 발생시키고, `Never`는 항상 병합 커밋을 만듭니다.
+
+@ 0 11 0 0b8006b2b86f5f6901f7f9cd12a27681
++   entry .Reflog   `reflog()`가 읽는 ref의 이동 기록
++     entry .Entry   reflog의 한 줄: ref가 가리킨 곳, 시각, 옮겨진 이유
++       detail
++           `reflog()`가 가장 최근 것부터 나열하는 것입니다. 옮긴 뒤 ref가 담은 해시,
++           선택자(`HEAD@{0}`), 초 단위 epoch 이후 시간으로 나타낸 옮긴 시각, 그리고 작업이
++           기록한 메시지(`commit: Add notes`, `branch: Created from …`, `reset: moving to
++           main`)입니다.
++       entry #hash   옮긴 뒤 ref가 담은 해시
++       entry #selector   항목의 선택자, `HEAD@{0}`
++       entry #timestamp   ref가 옮겨진 시각, epoch 이후 초 단위
++       entry #message   작업이 기록한 대로의, 옮겨진 이유
+
+@ 0 8 0 19776e5192ed2fb112be2643cbbc8f92
++   entry .Reset   `reset`의 모드들의 네임스페이스
++     entry .Mode   `reset`이 HEAD 외에 옮기는 것: `Soft`, `Mixed`, `Hard`, `Merge` 또는 `Keep`
++       detail
++           `Soft`는 인덱스와 작업 파일을 그대로 두고 HEAD만 옮깁니다. `Mixed`는 인덱스도
++           재설정하고, `Hard`는 작업 파일까지 재설정하여 로컬 변경을 버립니다. `Merge`와
++           `Keep`은 커밋되지 않은 변경을 버리기를 거부하는 git의 변형입니다. `#flag`는 명령줄
++           표기입니다.
++       entry #flag   git이 그 모드를 부르는 플래그: `--soft`, `--mixed`, `--hard`, `--merge`, `--keep`
+
+@ 0 6 0 174edc037167e9b81e1bd08b29cd8d4c
++   entry .Commit   저장된 그대로의 커밋: 해시, 트리, 부모, 작성자, 커미터, 서명, 메시지
++     detail
++         `log()`가 나열하고 `commitAt(hash)`가 읽는 것입니다. 커밋 자신의 해시, 커밋이
++         스냅숏으로 담는 트리, 부모(루트 커밋은 없고 병합 커밋은 둘), 누가 작성하고 누가
++         커밋했는지(각각 타임스탬프가 있는 `Git.Signature`), `gpgsig` 헤더가 있다면 아머링된 서명
++         블록, 그리고 git이 덧붙이는 끝의 줄바꿈을 뺀 메시지로 이루어집니다.
+
+% 2 1 0 1e5e37368991c9020183b224f282e681
+
+% 3 1 0 0cdde13b903cc23f1e0b920d7bd1078c
+
+% 4 1 0 0e8657e7addda6f0123d24e666661622
+
+% 5 1 0 07657fddb90887e5155f6fc17f6e0da1
+
+% 6 1 0 0ce9716eed9b1e2110a0ef8381316d97
+
+% 7 1 0 1043623e03038d871c718c00e365320c
+
+% 8 1 0 118b426b6b17c1d712b733d57617ff5d
+
+% 9 1 0 188c9bc83d15687d08540b3fc8150e7e
+
+% 11 1 0 12725f0212241c9807159b30774a8d03
+
+% 13 1 0 1f0cead2bd0ee5110608083120e21e8c
+
+% 0 1 0 0cfe42d81aa149a91818de54072e931f
+
+% 0 1 0 012ce32b2639a4061d3526e97a044af5
+
+% 1 1 0 1ad730e3b5bff24701b8152ad73385a2
+
+% 0 1 0 115b351f12e5401b0d3561bcfd8df19e
+
+@ 0 7 0 08faf2651a07b54f0fa0bd825928f0b8
++     entry #commit   커밋 자신의 해시
++     entry #tree   커밋이 스냅숏으로 담는 트리의 해시
++     entry #parents   부모들, 오래된 히스토리부터: 루트 커밋은 없음, 병합은 둘
++     entry #author   작성한 사람과 시각
++     entry #committer   커밋한 사람과 시각
++     entry #signature   서명되었다면 `gpgsig` 헤더의 아머링된 서명
++     entry #message   git이 저장하는 끝 줄 바꿈을 뺀 메시지
+
+@ 0 178 0 18579b24b9191b131fe7b97ad4543fef
++   entry #locate   경로가 속한 저장소를 찾음: 그 git 디렉터리, 공통 디렉터리, 워크트리
++       `.git` 디렉터리가 있는 디렉터리는 워크트리입니다. `.git`이 `gitdir:`을 지정하는 파일인
++       디렉터리는 연결된 워크트리이며, 그 자신의 git 디렉터리가 `commondir`에서 공유 디렉터리를
++       지정합니다. `HEAD`, `objects`, `refs`가 있는 디렉터리는 그 자체가 git 디렉터리입니다
++       (베어 저장소, 또는 부모가 워크트리인 `.git`). 그 밖의 것이나 존재하지 않는 경로는
++       `Unset`입니다. `path.open[Git.Repo]`와 `open[Git.Worktree]`가 참조하는 것이 이것입니다.
++   entry #init   초기 브랜치에 `HEAD`를 둔 저장소를 만듦
++       `objects/`, `refs/heads/`, `refs/tags/`, `info/` 등을 만들고, `HEAD`를 브랜치(이름이
++       주어지지 않으면 `main`)에 대한 심볼릭 ref로 쓰며, `core.repositoryformatversion`,
++       `core.filemode`, `core.bare`, 그리고 베어가 아닌 저장소에는 `core.logallrefupdates`를
++       담은 `config`와 `description` 파일을 씁니다. 베어 저장소는 대상 자체에, 그 밖의 저장소는
++       그 `.git`에 만들어집니다. git이 하듯 파일 시스템을 시험해 보아, 실행 비트가 설정한
++       대로 유지되지 않는 곳에서는 `core.filemode`가 false이고, 심볼릭 링크를 만들 수 없는
++       곳에서는 `core.symlinks = false`가 추가됩니다. 이미 있는 파일은 유지되므로 다시
++       초기화해도 해가 없습니다. 정문은 `Git.init`입니다.
++   entry #clone   저장소를 새 저장소로 fetch하고 그 기본 브랜치를 체크아웃함
++       소스(로컬 경로, 또는 어떤 전송 계층이 받아들이는 URL)에 연결하고, 브랜치 이름이 주어지지
++       않으면 브랜치를 고르기 위해 소스의 심볼릭 `HEAD`를 묻고, 대상을 초기화하고, 통상의 fetch
++       refspec(`+refs/heads/*:refs/remotes/origin/*`, 베어 클론이면
++       `+refs/heads/*:refs/heads/*`)으로 `origin` 리모트를 쓰고, fetch한 뒤, 베어가 아닌
++       클론이면 업스트림이 설정된 로컬 브랜치를 만들고 트리를 체크아웃하고 인덱스를 씁니다.
++       `depth`는 git이 존중하는 `shallow` 파일을 가진 얕은 클론을 만듭니다. `Internet` 증거가
++       필요하며, 서브모듈을 재귀적으로 클론하는 것은
++       `Git.Error(Unsupported(cloning submodules recursively))`입니다. 주어진 `Git.Activity`는
++       `Receiving`과 `Checkout` 단계를 보고합니다.
++   entry #head   `HEAD`의 상태: 브랜치에 붙어 있음(아직 커밋이 없을 수 있음), 또는 해시에서 분리됨
++       심볼릭 `HEAD`는 브랜치의 끝 커밋을 담은 `Git.Head.Attached`이며, 아직 커밋이 없는
++       브랜치라면 끝 커밋이 `Unset`입니다. 직접 ref인 경우는 `Git.Head.Detached`입니다. 읽을 수
++       있는 `HEAD`가 없는 저장소는 `Git.Error(NoSuchRef(HEAD))`입니다.
++   entry #readRef   loose 파일이나 `packed-refs`에서 읽은 ref의 내용, 직접 또는 심볼릭
++   entry #listRefs   접두사 아래의 모든 ref와 그 해시, 이름 순서
++       git에서와 마찬가지로 loose ref가 같은 이름의 팩된 ref를 가립니다.
++   entry #peel   주석 태그를 따라가 그것이 최종적으로 가리키는 객체에 도달함
++   entry #updateRef   ref의 비교 후 교환(compare-and-swap): 기대한 값을 가지고 있으면 옮기거나 삭제함
++       배타적 생성으로 `<ref>.lock`을 잡고(다른 프로세스가 잡고 있으면 `Git.Error(Locked)`),
++       ref의 현재 값을 `Git.Backend.Expectation`과 비교하고(다르면 `Git.Error(Moved)`), 쓰거나
++       삭제한 뒤, `core.logallrefupdates`가 그렇게 하라고 하면 메시지와 함께 reflog 줄을
++       덧붙입니다. 갱신되는 팩된 ref는 loose로 쓰입니다. 핸들에서 ref를 옮기는 모든 동작이 이
++       기본 연산에 기댑니다.
++   entry #updateSymbolicRef   심볼릭 ref(`HEAD` 등)가 다른 ref를 가리키게 함
++   entry #resolve   리비전 표현식을 해시로, 일치하는 것이 없으면 `Unset`
++       전체 해시와 모호하지 않은 축약 해시, `HEAD`와 `@`, git의 순서(`refs/<name>`,
++       `refs/tags/<name>`, `refs/heads/<name>`, `refs/remotes/<name>`, …)로 시도하는 ref 이름,
++       `<ref>@{n}` 형태의 reflog 항목, 그리고 오른쪽부터 결합하는 `~n`, `^n`, `^{}`,
++       `^{commit}`, `^{tree}`, `^{tag}` 접미사를 이해합니다.
++   entry #revList   한 리비전에서는 도달할 수 있고 다른 리비전에서는 도달할 수 없는 커밋들, 최신순
++       `from`에서 부모를 따라 걸으며, `until`과 `shallow` 경계에서 멈추고, 커밋 날짜의 내림차순을
++       따릅니다. `limit`은 개수의 상한을 정하고, `paths`는 그중 하나를 바꾸는 커밋만 남깁니다.
++       해석할 수 없는 리비전은 `Git.Error(NoSuchRef)`입니다.
++   entry #reflog   ref(기본은 `HEAD`)의 reflog, 최신순
++   entry #mergeBase   두 커밋의 가장 가까운 공통 조상, 없으면 `Unset`
++   entry #isAncestor   한 커밋이 다른 커밋에서 도달 가능한지 여부
++   entry #readObject   loose 저장소, 팩, 또는 대체 저장소에서 읽은 객체의 종류와 바이트
++       어느 저장소에도 없으면 `Unset`입니다. 다른 프로세스가 다시 팩했을 수 있으므로, 해시를
++       찾지 못하면 팩 목록을 다시 읽습니다.
++   entry #readObjects   여러 객체를 한 번에 읽음, 없는 것은 건너뜀
++   entry #writeObject   객체를 loose로 저장하고 그 해시를 반환함
++       git이 해시하는 방식대로 `<kind> <size>\0` 헤더와 바이트에 대해 해시합니다. 이미 있는
++       객체는 다시 쓰지 않습니다.
++   entry #diffTree   두 트리 사이의 파일 차이, 헝크를 가진 `Delta`들로
++   entry #status   모든 경로의 인덱스와 작업 트리 상태, `git status --porcelain`이 보고하는 대로
++       `HEAD`의 트리, 인덱스, 작업 파일을 비교하며 `.gitignore`와 `info/exclude`를 존중합니다.
++       `ignored`와 `untracked`는 그런 파일을 나열할지 정합니다. stat 데이터가 여전히 파일과
++       일치하는 인덱스 항목은, git의 racy-git 규칙이 허용하는 대로 파일을 해시하지 않고 신뢰합니다.
++   entry #add   경로들을, 또는 `all`이면 워크트리 아래의 모든 변경을 스테이징함
++       파일의 블롭을 쓰고 인덱스를 갱신하며, 아직 스테이징되지 않은 파일에 대해서는
++       `.gitignore`를 존중합니다. 어떤 파일과도 일치하지 않고 스테이징되지도 않은 경로는
++       `Git.Error(Untracked(path))`입니다.
++   entry #remove   경로들을 인덱스에서, 그리고 `cached`가 아니면 작업 트리에서도 제거함
++       인덱스가 추적하지 않는 경로는 `Git.Error(Untracked(path))`이며, 스테이징된 내용이나 작업
++       내용이 `HEAD`와 다른 파일은 `force` 없이는 `Git.Error(Dirty)`입니다.
++   entry #move   추적되는 경로의 이름을 인덱스와 디스크에서 바꿈
++   entry #restore   인덱스나 소스 리비전에서 경로들을 인덱스, 작업 파일, 또는 둘 다로 복원함
++   entry #clean   추적되지 않는 파일을, `directories`면 추적되지 않는 디렉터리도 삭제하고, 삭제한 것을 반환함
++       무시된 파일은 `ignored`가 설정되었을 때에만 삭제됩니다.
++   entry #writeTree   인덱스를 트리 객체로 쓰고 그 해시를 반환함
++       병합되지 않은 항목이 있는 인덱스는 `Git.Error(Conflict(paths))`입니다.
++   entry #readTree   인덱스를, `Git.Reset.Mode.Hard`면 작업 파일도 `HEAD`로 재설정함
++       `Soft`는 아무것도 바꾸지 않습니다. `Mixed`는 stat 데이터를 검증되지 않은 채로 두고 `HEAD`에서
++       인덱스를 다시 쓰므로, 다음 status가 각 파일을 해시합니다. `Hard`는 작업 파일도 다시
++       쓰는데, 인덱스가 아니라 디스크에 있는 것과 비교하므로 수정된 파일이 교체됩니다. 그 밖의
++       모드는 `Git.Error(Unsupported)`입니다.
++   entry #diffWorktree   작업 파일(또는 `staged`면 인덱스)과 `HEAD`나 리비전 사이의 차이
++   entry #tracked   인덱스의 모든 경로
++   entry #conflicts   병합되지 않은 인덱스 항목을 가진 경로들
++   entry #checkout   `HEAD`를 리비전으로 옮겨 분리하고, 인덱스와 파일을 갱신함
++       브랜치 이름은 붙은 상태로, 그 밖의 것은 분리된 상태로 체크아웃됩니다. 인덱스나 작업
++       트리에서 수정되어 체크아웃이 덮어쓰게 될 경로가 있으면 `Git.Error(Dirty)`입니다.
++   entry #switch   `HEAD`를 브랜치로 옮김, `create`면 현재 커밋에서 브랜치를 만듦
++       `create`가 없으면 존재하지 않는 브랜치는 `Git.Error(NoSuchRef)`이며, 전환은 그 브랜치를
++       붙은 상태로 체크아웃하는 것입니다. 이 옵션이 있으면 브랜치가 없을 것을 기대하는 비교 후
++       교환으로 현재 커밋에 브랜치를 만드므로, 이미 존재하는 브랜치는 `Git.Error(Moved)`이며,
++       `HEAD`는 파일을 건드리지 않고 그 브랜치를 가리키게 됩니다.
++   entry #merge   리비전을 `HEAD`에 병합함: fast-forward, 병합 커밋, 또는 충돌 시 멈춤
++       `Git.FastForward` 정책을 존중하고, 두 쪽을 그 병합 기준에 대해 diff3 병합하여 충돌 표시를
++       쓰며, 충돌 시 `sequence`가 계속하거나 중단할 수 있도록 `MERGE_HEAD`와 `MERGE_MSG`를
++       남깁니다. 병합 커밋에 네이티브로 서명하는 것은 `Git.Error(Unsupported)`입니다.
++   entry #cherryPick   커밋들을 하나씩 `HEAD` 위에 적용함, 첫 충돌에서 멈춤
++       git과 정확히 같게 `CHERRY_PICK_HEAD`와 현재 항목을 유지하는 `sequencer/` 할 일 목록을
++       쓰므로, 어느 쪽이든 계속할 수 있습니다. `noCommit`이면 변경을 스테이징하고 커밋하지
++       않으며, 그렇지 않으면 아무것도 바꾸지 않는 pick은 `Git.Error(NothingToCommit)`입니다.
++   entry #revert   커밋들의 역을 `HEAD` 위에 적용함, `cherryPick`을 거꾸로 하듯
++   entry #rebase   `upstream` 이후의 커밋들을 `onto` 위에 다시 적용함, 충돌에서 멈춤
++       git이 배치하는 대로, 멈춘 pick이 이미 `done`에 들어 있는 상태로 `rebase-merge/`에 상태를
++       보관합니다. sign-off 등을 위한 `Git.Rebase.Option`들을 존중하며, `--autosquash`는
++       `Git.Error(Unsupported)`입니다.
++   entry #sequence   진행 중인 merge, cherry-pick, revert, rebase를 계속하거나 건너뛰거나 중단함
++       어떤 작업인지 알기 위해 존재하는 상태 파일을 읽으며, 없으면
++       `Git.Error(NoOperationInProgress)`입니다. `am` 방식 리베이스를 계속하는 것과 병합을
++       건너뛰는 것은 `Git.Error(Unsupported)`입니다.
++   entry #operation   진행 중인 작업과 그 충돌 경로들, 있다면
++   entry #stash   인덱스와 작업 변경을 stash 항목으로 저장하고 트리를 재설정함
++       git이 쓰는 세 커밋(인덱스, 요청하면 추적되지 않는 파일, 그리고 stash 자체)을 reflog
++       항목과 함께 `refs/stash` 아래에 씁니다. `keepIndex`는 스테이징된 변경을 그대로 둡니다.
++       깨끗한 트리는 항목을 만들지 않고 `Unset`을 주며, 병합되지 않은 항목이 있는 인덱스는
++       `Git.Error(Unmerged)`입니다.
++   entry #stashes   `refs/stash` reflog에서 읽은 stash 항목들, 최신순
++   entry #applyStash   stash 항목을 트리에 적용함, `index`면 인덱스도 복원하고 `drop`이면 항목을 버림
++       없는 항목은 `Git.Error(NoSuchStash)`이며, 충돌이 나면 병합이 멈추듯 멈춥니다.
++   entry #dropStash   reflog에서 stash 항목을 제거함
++   entry #readNote   노트 ref 아래에서 객체에 붙은 노트, 있다면
++   entry #listNotes   노트 ref 아래의 모든 노트, 각각 주석이 달린 객체와 노트 블롭으로
++       평평한 노트 트리와 팬아웃된 노트 트리를 똑같이 읽습니다.
++   entry #editNotes   노트를 추가하거나, 덧붙이거나, 제거하거나, 복사하여 새 노트 커밋을 씀
++       노트 ref의 현재 끝 커밋을 `base`로 받고(첫 노트라면 `Unset`) 새 커밋을 반환하며, ref는
++       호출자가 옮깁니다. 이미 있는 노트는 편집이 강제하지 않는 한 `Git.Error(NoteExists)`이며,
++       노트가 없는 객체에서 복사하는 것은 `Git.Error(NoteNotFound)`입니다.
++   entry #configRead   설정 파일 하나의 항목들, 또는 효력이 있는 모든 항목
++       `Git.Config.Source.Effective`는 시스템, XDG, 전역, 로컬, 워크트리 파일을 git의 순서로
++       주며, `include.path` 파일들을 (깊이 10까지) 끼워 넣습니다. 그 밖의 소스는 파일 하나로
++       읽습니다.
++   entry #configWrite   설정 파일에 키를 설정하거나, `add`면 값을 하나 더 추가함
++       `config.lock` 아래에서 쓰며, 주석과 파일의 나머지를 보존합니다. 새 섹션의 키에는 섹션
++       헤더가 붙습니다.
++   entry #configUnset   설정 파일에서 키를, `all`이면 그 키의 모든 값을 제거함
++   entry #remoteRefs   `ls-remote`처럼 리모트의 ref들을 나열함, `HEAD`가 먼저이고 태그는 벗겨 낸 대상과 함께
++       `Internet` 증거가 필요합니다. 리모트는 설정된 이름(그 URL은 `remote.<name>.url`이며,
++       push의 경우 설정되어 있으면 `remote.<name>.pushurl`)이거나, 그대로 쓰는 URL이나
++       경로입니다.
++   entry #fetch   리모트에서 fetch하고, refspec이 지정하는 로컬 ref들을 옮기고, `FETCH_HEAD`를 씀
++       refspec이 주어지지 않으면 리모트에 설정된 refspec을 쓰고, 피어의 `download`와 협상하며,
++       도착한 것을 loose로 저장하고, 히스토리를 `depth`로 자르고 그 경계를 `shallow`에 기록하며,
++       `tags`면 refspec에 `refs/tags/*:refs/tags/*`를 더하고, `prune`이면 리모트 쪽 대응물이
++       사라진, 패턴 대상과 일치하는 로컬 ref들을 삭제합니다. 바꾼 ref들을 반환합니다.
++       `Internet` 증거가 필요합니다.
++   entry #push   리모트에 없는 객체들을 보내고 리모트에 ref를 옮기도록 요청함
++       각 refspec은 `Git.Push.Force` 정책이 기대값을 정하는 `RefUpdate`가 됩니다. 일반 push는
++       리모트의 현재 값을 기대하고 fast-forward가 아닌 이동을 로컬에서 거부하며, `Always`는
++       아무것도 기대하지 않고, `Lease`는 자신이 지닌 읽은 값을 기대합니다. 결과는 각 ref를
++       `Created`, `Updated`, `Deleted`, `UpToDate`, 또는 피어의 사유와 함께 `Rejected`로
++       밝힙니다. `setUpstream`은 브랜치의 remote 키와 merge 키를 설정합니다. `Internet`
++       증거가 필요합니다.
++   entry #worktrees   주 워크트리와 모든 연결된 워크트리, 각각의 head, 브랜치, 잠금 상태와 함께
++       `gitdir`이 더 이상 존재하지 않는 디렉터리를 가리키는 연결된 워크트리는 정리 가능으로
++       표시됩니다.
++   entry #addWorktree   리비전을 새 연결된 워크트리에 체크아웃함, 요청하면 새 브랜치에
++       `gitdir`, `commondir`, 그리고 자신의 `HEAD`와 함께 `worktrees/<name>` 아래에 등록하고,
++       새 트리에 `.git` 파일을 쓰고, 파일을 체크아웃하고 인덱스를 씁니다. 기존 브랜치의 이름인
++       리비전은 `detach`가 설정되지 않는 한 `HEAD`를 그 브랜치에 붙입니다. `newBranch`는 먼저
++       그곳에 브랜치를 만듭니다(있으면 `Git.Error(Moved)`). 존재하며 비어 있지 않은 대상은
++       `Git.Error(Unexpected)`입니다.
++   entry #removeWorktree   연결된 워크트리와 그 등록 항목을 삭제함
++       잠긴 워크트리는 `Git.Error(Locked)`이며, 변경이 있는 워크트리는 `force` 없이는
++       `Git.Error(Dirty)`입니다.
++   entry #lockWorktree   선택적 사유와 함께 `locked` 파일을 써서 워크트리가 정리되지 않게 함
++       이미 잠긴 워크트리를 잠그는 것은 `Git.Error(Locked)`입니다.
++   entry #unlockWorktree   워크트리의 `locked` 파일을 제거함
++       잠기지 않은 워크트리는 `Git.Error(Unexpected)`입니다.
++   entry #moveWorktree   연결된 워크트리의 디렉터리를 옮기고 그 등록 항목을 다시 씀
++       잠긴 워크트리는 `Git.Error(Locked)`이며, 존재하는 대상 위치는 `Git.Error(Unexpected)`입니다.
++   entry #pruneWorktrees   워크트리가 사라진 등록 항목들을 제거하고 그 경로들을 반환함
++       잠긴 항목은 유지됩니다.

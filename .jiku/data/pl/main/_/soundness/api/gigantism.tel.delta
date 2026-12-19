@@ -1,8 +1,8 @@
 jiku 2 language
 
-% 0 1 0 1b58446e4d72d6460c381f14befb38ed
+% 1 1 0 00b1d95a3d568bd6096ea0e06a7eeefa
 
-% 0 1 0 16cefce456372ccb00be1950ef286f24
+% 2 1 0 1b7aa1ee407f00f61371dedf7b49073a
 
 @ 0 48 0 1e30e3227a805bae199ce5bf4860329a
 +   entry .apply   term dla wartości znanej w chwili działania makra: `Term(42)`
@@ -99,7 +99,7 @@ jiku 2 language
 +   entry #Closure   kształt termu, który tworzy wartość funkcyjną z metody
 +   entry #Lambda   kształt literału funkcji: `Term.Lambda(parameters, body)`
 
-@ 0 9 0 1d39d771078ab8080f42d24276647098
+@ 2 9 0 19dfc9e3fb5e40ca0b9ada9869c8a1db
 + entry .Quotable   typ, którego wartości makro potrafi zapisać jako termy: `value is Quotable`
 +   detail
 +       Wymaga go `Term(value)`. Istnieją instancje dla typów prostych, `String` i `Text`,
@@ -110,7 +110,7 @@ jiku 2 language
 +       kluczy w zasięgu w miejscu rozwinięcia makra. `List` i `Seq` z biblioteki standardowej
 +       również mają instancje, dla makra, którego generowany kod wciąż na nich działa.
 
-@ 0 6 0 14df4aca2ea067a00ea0689c7df71094
+@ 12 6 0 0f64d37a6fdd8f581296446b2718989f
 +       Klasę case, wyliczenie lub typ zapieczętowany deklaruje się z `derives Quotable` tam, gdzie
 +       zaimportowano `gigantism.derived`, i zapisuje się ją jako jej konstruktor zaaplikowany do
 +       termu każdego pola albo jako odwołanie do obiektu. Typ każdego pola musi mieć własną
@@ -118,7 +118,7 @@ jiku 2 language
 +       [content: {Lucid, Quotable}] => Brace[content] is Quotable = Quotable.derived`.
 +   entry #quote   term, który jest wartością, w miejscu rozwinięcia makra
 
-@ 0 9 0 0d138551766d0d5217c6102c73f6ad13
+@ 19 9 0 19d8ab2f4a14e06d131f1d4a95355c2a
 + entry .Spliceable   typ, którego termy makro potrafi odczytać jako wartości: `value is Spliceable`
 +   detail
 +       Wymaga go `term.value`, które jest `Unset` dla termu, który nie jest stałą ani nie jest
@@ -129,7 +129,7 @@ jiku 2 language
 +       argument powtarzany, a także z jej `empty`; `Set`, `Map` lub `Ledger` potrzebuje instancji
 +       `Discernible` dla swoich elementów lub kluczy tam, gdzie kompilowane jest makro.
 
-@ 0 5 0 1c77c1e69aed07c31c00afbf35e3d3ae
+@ 29 5 0 0013ac3cdff3eb841e355e21e25026f0
 +       Klasę case, wyliczenie lub typ zapieczętowany deklaruje się z `derives Spliceable` tam, gdzie
 +       zaimportowano `gigantism.derived`: term, który aplikuje jej konstruktor albo `apply` jej obiektu
 +       towarzyszącego do termów, z których każdy jest wartością, jest odczytywany jako wartość, którą one

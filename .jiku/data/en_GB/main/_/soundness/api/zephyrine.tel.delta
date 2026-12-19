@@ -1,5 +1,7 @@
 jiku 2 language
 
-% 0 1 0 1ac752278bd32b61170011d7fd666351
+@ 0 1 0 1e41e63f1f5da1b2110f380520d96945
++   entry .Source   a re-materialisable source of streams: each pull mints a fresh, exclusive endpoint over the same content
 
-% 0 19 0 11e9cadec8a5547a099cb621780b1799
+@ 0 1 0 0f8e5fa910bd6a2c10af2d75d1efab89
++         where a method's result is re-levelled at each call site; and since `apply` takes a

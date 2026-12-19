@@ -1,13 +1,6 @@
 jiku 2 release
 
-@ 0 5 0 0e1e70711df35c4c1899440030322d69
-+ The standard libraries are therefore kept behind a single boundary. One library provides the
-+ data structures, with total APIs, makes the mutation of an array something the compiler checks,
-+ and puts that curated surface in scope everywhere, in place of the usual defaults. Every other
-+ library is written against it. The theme is complete when the standard libraries are out of
-+ sight everywhere else: in signatures, in stack traces, and in printed values.
-
-@ 2 0 0 03dfdb83fff503cb155dec0558e4acd1
+@ 2 0 0 0aa3dc8d45c21630117c92f0e1ddcb31
 + ## Collections of the platform's own
 +
 + Soundness does not rely on a collection of the Java or Scala standard libraries, except at a
@@ -37,10 +30,9 @@ jiku 2 release
 +   mutable collection that another thread is still writing.
 +
 
-@ 0 4 0 11ddb9be5e48d15c01ccf671b8f8b4ea
-+ that let old code keep compiling during the move has been emptied and deleted.
+@ 0 28 0 1d497a1a044f5da80c0033a832806a08
 
-@ 2 0 0 0f2f5bc98772225604ade0bc8a6fa8da
+@ 2 0 0 00669297ca0b30a90e3348ea06bfbe68
 + The linked list, the lazy list, the map, the set and the map ordered by insertion are the
 + platform's own structures, and so are the mutable map, set and ordered map that each of the
 + last three is frozen from. A map made in one step is a flat table, with unboxed forms for
@@ -56,16 +48,9 @@ jiku 2 release
 + layers, where speed matters most.
 +
 
-@ 0 5 0 12c33cfdb1ca85ce06f97f9e7c92cdcb
-+ The structures that are missing come first, because each new library that needs one adds to the
-+ debt. The indexed sequence becomes a relaxed-radix vector of the platform's own (`core-7`). It
-+ has a mutable form, held exclusively, which appends and updates in place and is frozen into the
-+ immutable sequence in constant time; that form is the growable buffer, and it replaces the
-+ standard buffers, which are the most numerous of the remaining uses. The sorted map and set
-+ follow (`core-1`), and then the queue, the double-ended queue, the set of bits and the tables
-+ keyed by identity or held weakly (`core-8`).
+@ 0 14 0 0b17eef5b4fde1700178bcc88db0a314
 
-@ 2 0 0 04cb8f19e398cf83194458bc45bcf303
+@ 2 0 0 19cba32161fa671e0cd4721e902b3f6a
 + Concurrent code is next (`core-9`). The cell which lends a mutable map or set to one thread at a
 + time becomes one cell for any exclusive collection, and a channel carries values between tasks
 + where a blocking queue does today. With those, the concurrent collections of the standard
@@ -78,3 +63,5 @@ jiku 2 release
 + collection appears only at a boundary. The answer for the mutable ones is safe mutability,
 + checked by the compiler, and not a retreat to immutable structures at any cost.
 +
+
+@ 0 12 0 1a235780370c034819fa162abb004508

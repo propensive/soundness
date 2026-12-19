@@ -40,24 +40,24 @@ jiku 2 language
 +         ```
 +     entry .apply   `Svg.Circle(center, radius, transforms, style, id)`：その半径の楕円
 
-@ 0 1 0 041f6ee14b254fcc09baa47bc1128793
+@ 2 1 0 0c32e1a763f21afd04629fae3e8a2a40
 +   entry .Stop   グラデーションの色の停止点：`[0, 1]` の中のオフセットと、任意の `Chromatic` な型の色
 
-% 1 1 0 028a353d0849c6ce0501623f21fa9d39
+% 3 1 0 0fb50b2b20d888c0118a50c255375466
 
-@ 0 4 0 0770b2438995153c10af3c584ed87204
+@ 4 4 0 19bbd9448022a1b80713c5fac729762f
 +         `Svg.Stop(offset, color)`。オフセットは cardinality の `0.0 ~ 1.0` — 範囲付きの数なので、範囲外のオフセットはコンパイルされない — であり、色は `WebColors` の値や `Srgb` のような、`Chromatic` インスタンスを持つ任意の型である。
 +         `stop.in[Xml]` として描画すると、色は 6 桁の 16 進数になる。
 
-% 2 2 0 105e74a827aac3ff16bb78bdff518868
+% 9 2 0 045e7eadd75ae3ae1ccffc1056edaf06
 
-% 0 1 0 00e4d92fb138a71e17484b0c773c2f01
+% 12 1 0 18f8bd9090109d140feca8ada9fc78f8
 
-% 1 1 0 17d5b2409cb8aac913d51140650f3ef1
+% 13 1 0 09bcb1300745b5fa0819536bc0b8536c
 
-% 0 1 0 06e140bf460ac1bb139f3ae05a9657cf
+% 14 1 0 122f571b086ebcb5074032b8a63c5c50
 
-@ 0 6 0 1e69b519f5b7e88e0a88430b57586c02
+@ 15 6 0 0c9a2fddc56db7731809d59cc7524401
 +     entry .encodable   色を `#rrggbb` とする `<stop>` 要素。`stop.in[Xml]` として
 +         裸のパラメーターではなく `stop <: Stop[color]` で上限が定められているので、xylophone の包括的な XML エンコーダーより特定的である。
 +     entry #offset   停止点がグラデーションのどこにあるか。`0.0` から `1.0` まで

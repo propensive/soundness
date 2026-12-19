@@ -1,0 +1,52 @@
+jiku 2 language
+
+@ 0 5 0 00f9a29a4aef4cea07427392442c06e3
++     루프가 둘 중 어느 쪽인지는 루프를 작성한 곳에서 `simdBackends`로부터 임포트하는
++     `Simd.Backend`가 정합니다. `adaptiveSimd`는 둘 다 생성하며, 각 루프는 Vector API가
++     있는 곳에서 벡터 명령을 실행합니다. `jdkIncubatorVector`는
++     벡터 명령만, `soundnessSimd`는 순차 루프만 생성합니다.
++     기본값은 없으므로, 스코프에 하나가 있기 전까지 루프는 컴파일되지 않습니다.
+
+@ 0 5 0 0ee35f892b6723c11a3b6d6cea800528
++     라이브러리에는 컴포넌트가 `phalanx.core` 하나 있으며, 그 벡터 커널은 JVM 전용
++     소스 세트에 있습니다. `simd`, `Mask`, `Vectorizable`, `Updatable`,
++     `Broadcastable`, `Simd`(그 `Backend` 포함), `Reassociation`은 `soundness`
++     엄브렐라로 익스포트되며, 선택 패키지 `simdBackends`와 `simdPermits`, 그리고
++     JVM에서는 `Offheap`도 익스포트됩니다. `Lane`은 익스포트되지 않습니다. parasite가
++     자체 `Lane`을 익스포트하고, 루프에서 그 타입의 이름을 쓸 일은 드물기 때문입니다.
+
+% 0 1 0 1f89174abfae714016ad25e9784a068d
+
+@ 0 2 0 108f8147ab22591419e2dc77b8a2d581
++       루프는 스코프에 있는 `Simd.Backend`에 맞추어 컴파일되며, 백엔드가 없는 곳에서는
++       컴파일되지 않습니다.
+
+% 0 1 0 0badaa6554319c9201db1f449b345e0a
+
+@ 0 8 0 1a049c44715cc1250d9feac7ebd21fc7
++ entry .Simd   `simd` 확장 옆의 SIMD 어휘: 백엔드의 선택
++   entry .Backend   스코프의 루프를 실행하는 방법: Vector API로, Vector API 없이, 또는 있는 쪽으로
++     detail
++         루프는 작성된 곳에서 컴파일되며, 백엔드가 루프를 위해 생성되는 코드를
++         결정합니다. 그래서 백엔드는 루프 지점의 스코프에 있는 것이며, `simdBackends`의 멤버를
++         임포트하여 고르고, 여기 있는 세 타입 중 하나여야 합니다. `Simd.Backend` 타입의
++         `using` 매개변수처럼 루프가 실행될 때에야 알 수 있는 백엔드는
++         컴파일 오류입니다.
+
+% 0 4 0 0f33d7ea55f8f06009b97a176fc9d996
+
+% 0 1 0 0fbc741e9b94df740aef0e8488755670
+
+@ 0 12 0 0a16b0bb6df0b29915a4bae550f7c2d6
++         speech.simd(byte => (byte == ',').count)   // 1, counted one byte at a time
++         ```
++     refer phalanx.simdBackends
++     entry .Adaptive   루프가 벡터 명령과 순차 루프를 모두 담고, 실행하면서 고르는 백엔드
++         루프는 `jdk.incubator.vector`가 발견되었고 처리할 것이 적어도 레지스터 하나만큼
++         있으면 벡터 명령을, 그렇지 않으면 순차 루프를 실행합니다. 필터링된 레인의 스윕은
++         언제나 순차적으로 실행되며, 누적 합계를 유지하는 루프도 마찬가지입니다.
++         Scala.js와 Scala Native에서는 모든 루프가 순차 루프입니다.
++     entry .JdkIncubatorVector   루프가 `jdk.incubator.vector`의 벡터 명령만으로 이루어진 백엔드
++         그 루프는 `--add-modules jdk.incubator.vector` 없이 시작한 JVM에서 링크에 실패하며,
++         Scala.js와 Scala Native에서는 컴파일 오류입니다.
++     entry .Soundness   루프가 순차적이며 Vector API의 어떤 것도 언급하지 않는 백엔드

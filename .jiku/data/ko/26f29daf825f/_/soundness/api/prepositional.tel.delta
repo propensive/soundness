@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 08145b27715a2bdb0649bde023f147ae
++       *주제*는 값이 *관한* 것, 또는 값이 *속한* 것입니다. HTML 요소의 태그(`Html of
++       "br"`), `ambience.System.Property` 인스턴스가 읽는 속성, `Recurrent`가 기술하는 이벤트,
++       `Annotated` 인스턴스가 발견된 필드가 그렇습니다. 값 안에 담기지 않으면서 값을
++       분류하는 리터럴이나 팬텀 타입을 위한 멤버입니다.
++   entry #Topic   값이 관한 것: 태그, 이름, 분류

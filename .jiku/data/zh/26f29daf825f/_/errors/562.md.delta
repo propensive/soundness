@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 6 0 074057682175791219f3be08ff3f74e0
++ **此代码已不再抛出。** 格式错误的 XPath *表达式*现在是 `XPath` 格式上的 `Parse.Error`（`↯/s.60.2`），与代码库中其他所有解析失败一样：`XPath` 实现了 `zephyrine.Parse.Format`，正如 `Xml` 早已做到的那样，其原有的 `Reason` 分支现在是 `XPath.Issue`。
++ `Position` 仍然携带字符偏移量，因此 `xp"…"` 插值器仍能精确地放置插入点。

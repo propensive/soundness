@@ -1,0 +1,11 @@
+jiku 2 language
+
+% 0 2 0 09088dac9c3fd45f00c99dd046a28cc0
+
+@ 0 5 0 07c7ae87ac93c56316387c61761da28d
++ `record` 和 `play` 适合开放式的使用，设备会在程序需要的期间一直被持有。
++ 当设备应恰好在一个代码块期间被持有时，则改为*打开*一条线路，就像[打开文件](filesystem.md)一样。
++ 线路的存续期恰好与作用域相同。
++ 布局和配置以形式及其标志给出，标志为 `Pcm.Flag.Rate`、`Pcm.Flag.Bits` 和 `Pcm.Flag.Chunk`：
+
+% 0 1 0 08163bb1439476fd0af9b01ba7d81097

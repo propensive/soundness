@@ -1,0 +1,96 @@
+jiku 2 language
+
+@ 0 8 0 0f5bdfdff041791a11b7d9771af320ca
++     `handle` mem-bind port dan mengembalikan sebuah `Service`, yang `cancel()`-nya
++     menghentikan server dan yang `port`-nya adalah port yang di-bind (pilihan sistem, untuk
++     permintaan `0`). Server berjalan pada tugas-tugas dari `supervise` yang melingkupinya,
++     sehingga blok itu bertahan selama server berjalan, dan server memerlukan `Monitor`,
++     `Probate`, `Httpd.Event is Loggable` (seperti `logging.silentLogging`),
++     `Tactic[Httpd.Error]` untuk port yang tidak dapat di-bind, dan `Httpd.ErrorPage` untuk
++     handler yang melempar eksepsi. Di dalam handler, `request` adalah `Http.Connection` yang
++     sedang dilayani — metode, target, header, cookie, dan body-nya — dan `cookie`,
++     `basicAuth` serta `as[Multipart]` membaca darinya.
+
+@ 0 6 0 0f778a9e296ae0c912a45a1394d49520
++       `Http2Session`, pembungkus respons `Redirect`, `NotFound`, `NoCache` dan
++       `Unfulfilled`, `Acceptable`, `Httpd.ErrorPage`, helper handler `request`, `cookie`,
++       `basicAuth` dan `as`, serta paket pilihan `frontends`, `httpServers` dan
++       `webserverErrorPages`.
++     - `scintillate.servlet` (JVM) — `JavaServlet` dan anotasi `@servlet`, untuk kontainer
++       servlet.
+
+% 0 1 0 104a37fecb2f33f5040d68578e8fdd1c
+
+@ 0 7 0 000c1917201d1e300b738d1dc6a88fc5
++       `SocketServer(port, local, tls)` adalah server HTTP di atas `java.net.ServerSocket`,
++       tidak bergantung pada `httpserver` milik JDK. `port` adalah port yang akan di-bind, atau
++       `0` untuk port bebas yang dipilih sistem; `local` (bawaan `true`) hanya mem-bind
++       `localhost`, dan `false` mem-bind setiap antarmuka; `tls` adalah
++       `Optional[Tls]` yang, bila ada, melayani TLS dan menawarkan `h2`
++       lalu `http/1.1` melalui ALPN, sehingga klien yang berbicara HTTP/2 menegosiasikannya
++       selama handshake. Server ini memerlukan given `Httpd.ErrorPage`, yang mengubah
++       handler yang melempar eksepsi menjadi respons.
+
+% 0 1 0 192caaf4be7a4c8811c6c6bc6d1ac158
+
+@ 0 1 0 171ee6ce21b5953109d907947ae5942a
++   entry .ErrorPage   bagaimana eksepsi sebuah handler menjadi respons
+
+% 1 1 0 17d01109f0f796d40eaebbd340a63712
+
+@ 0 5 0 094c3253d8d64c25199992bb2421c1e2
++         Sebuah `Httpd.ErrorPage` adalah fungsi dari `Throwable` yang dilempar handler dan
++         `Http.Request` yang sedang dilayaninya ke `Http.Response` yang diterima klien. Setiap
++         backend membutuhkannya sebagai given saat dibuat (`SocketServer`, `Httpd`, `Reactor`),
++         dan ketiga yang ada di `webserverErrorPages` — minimal, bergaya, dan dengan stack trace —
++         diimpor berdasarkan nama; milik program sendiri berupa lambda:
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 178cf4d445907c1819a0a7c7fac78ac8
+
+% 0 1 0 1971a131a7a8c44113e0b73440baaf6b
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 3 0 1017711af2f6bc561f6d75c4a7ea03b6
++         Eksepsi sebuah handler hanya mencapai halaman galat bila ia lolos dari handler sebagai
++         eksepsi yang dilempar; galat yang dimunculkan melalui `Tactic` yang disediakan handler
++         adalah urusan handler itu sendiri.
+
+% 0 1 0 089d494aa61f0d1605cc6a88963121cb
+
+% 0 1 0 072cc7d931cb36d41644b9c1711a167e
+
+@ 0 1 0 07f17f23fc28703717e31d8cdc9e7549
++     entry #handle   respons untuk sebuah throwable dan permintaan yang diinterupsinya
+
+@ 0 4 0 08e4e96f02d7f3400d15da5d3a53a82d
++       `SocketServer.handle` membuatnya bila `frontends.reactiveFrontend` ada dalam cakupan;
++       ia juga dapat digunakan secara langsung, sebagai nilai dengan `#port` dan `#stop()`, yang
++       merupakan cara sebuah tes menjalankannya tanpa `Monitor`. Ia membutuhkan
++       `Httpd.ErrorPage` dan `Httpd.Event is Loggable`.
+
+@ 0 6 0 066ea86a6863b12517c30e57c83cd7f4
++       Setiap server memerlukan sebuah `Httpd.ErrorPage`; tidak ada yang dipilih secara
++       bawaan. `minimalErrorPage` adalah respons teks satu baris, tanpa dependensi.
++       `styledErrorPage` dan `stackTracesErrorPage` adalah halaman HTML yang dibangun dari
++       templat yang dibundel dalam jar scintillate, dibaca melalui `Classloader` yang ada dalam
++       cakupan (seperti `classloaders.threadContextClassloader`), dan yang terakhir menyertakan
++       stack trace eksepsinya, yang cocok untuk pengembangan, bukan untuk produksi.
+
+% 0 1 0 00213aaa070f8f080cc52bc4cfb423d4
+
+@ 0 9 0 1c96810512698900190cf0cc84769acf
++       `port.serve[protocol](handler)` milik urticose melayani sebuah protokol pada sebuah port
++       melalui given `protocol is Protocolic over port`, dan keempat given ini menjadikan `Http`
++       protokol semacam itu di atas `Tcp.Port` `80`, `443`, `8080`, dan `8000`: `jdkHttpserver`
++       dan `jdkHttpserverPublic` melayani melalui `Httpd`, `soundnessHttpd` dan
++       `soundnessHttpdPublic` melalui `SocketServer`, dengan varian `Public` mem-bind setiap
++       antarmuka jaringan alih-alih hanya `localhost`. Salah satunya diimpor berdasarkan nama,
++       dan handler-nya adalah fungsi konteks yang sama dengan yang diterima `handle`. Setiap
++       given menyimpan `Tactic[Httpd.Error]`, `Monitor`, `Probate`, `Httpd.Event is Loggable`,
++       dan `Httpd.ErrorPage` yang menjadi bahan pembuatannya, sehingga nilai kontekstual yang
++       sama dibutuhkan seperti untuk `SocketServer#handle`.

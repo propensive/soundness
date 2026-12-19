@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 6 0 16db9ced46cde6120bc1ae594f59f5d0
++ `onclick`이나 `onchange` 같은 페이지에 붙는 동작은 JavaScript 문자열이 아니라 타입 있는 DOM
++ 표현식으로 작성합니다. `document`와 `window` 값은 WebIDL에 대해 검사된 DOM의 실제 인터페이스를
++ 탐색하며, [HTML](html.md) 속성이 스크립트를 기대하는 곳에서 JavaScript로 렌더링됩니다.
++ `getElementById`는 [없을 수도 있는](dom.md#values-which-may-be-absent) `Element`를 반환한다고
++ 선언되어 있으므로, 스크립트는 그것이 포커스를 받을 수 있는 `HTMLElement`라고 말하고, 요소가
++ 있을 때만 포커스를 줍니다:
+
+% 0 6 0 1198e355d77cddd0096bc6f2354250b7

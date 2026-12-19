@@ -547,3 +547,52 @@ object Benchmarks extends Suite("text-bench", m"Gossamer benchmarks"):
       . over(Dispatch):
           case Dispatch.Switched => '{ gossamer.SwitchData.fontEvenSwitched() }
           case Dispatch.Matched  => '{ gossamer.SwitchData.fontEvenMatched() }
+
+    suite(m"Choosing among a few texts, 1024 times"):
+      bench(m"Choose among two plays' names")
+        ( target = 1*Second, baseline = Dispatch.Matched, comparison = Baseline(compare = Min) )
+      . over(Dispatch):
+          case Dispatch.Switched => '{ gossamer.SwitchFew.twoHashed() }
+          case Dispatch.Matched  => '{ gossamer.SwitchFew.twoMatched() }
+
+      bench(m"Choose among three plays' names")
+        ( target = 1*Second, baseline = Dispatch.Matched, comparison = Baseline(compare = Min) )
+      . over(Dispatch):
+          case Dispatch.Switched => '{ gossamer.SwitchFew.threeHashed() }
+          case Dispatch.Matched  => '{ gossamer.SwitchFew.threeMatched() }
+
+      bench(m"Choose among four plays' names")
+        ( target = 1*Second, baseline = Dispatch.Matched, comparison = Baseline(compare = Min) )
+      . over(Dispatch):
+          case Dispatch.Switched => '{ gossamer.SwitchFew.fourHashed() }
+          case Dispatch.Matched  => '{ gossamer.SwitchFew.fourMatched() }
+
+      bench(m"Choose among six plays' names")
+        ( target = 1*Second, baseline = Dispatch.Matched, comparison = Baseline(compare = Min) )
+      . over(Dispatch):
+          case Dispatch.Switched => '{ gossamer.SwitchFew.sixHashed() }
+          case Dispatch.Matched  => '{ gossamer.SwitchFew.sixMatched() }
+
+      bench(m"Choose among two plays' names, for a name which is half the time none")
+        ( target = 1*Second, baseline = Dispatch.Matched, comparison = Baseline(compare = Min) )
+      . over(Dispatch):
+          case Dispatch.Switched => '{ gossamer.SwitchFew.twoStrangeHashed() }
+          case Dispatch.Matched  => '{ gossamer.SwitchFew.twoStrangeMatched() }
+
+      bench(m"Choose among three plays' names, for a name which is half the time none")
+        ( target = 1*Second, baseline = Dispatch.Matched, comparison = Baseline(compare = Min) )
+      . over(Dispatch):
+          case Dispatch.Switched => '{ gossamer.SwitchFew.threeStrangeHashed() }
+          case Dispatch.Matched  => '{ gossamer.SwitchFew.threeStrangeMatched() }
+
+      bench(m"Choose among four plays' names, for a name which is half the time none")
+        ( target = 1*Second, baseline = Dispatch.Matched, comparison = Baseline(compare = Min) )
+      . over(Dispatch):
+          case Dispatch.Switched => '{ gossamer.SwitchFew.fourStrangeHashed() }
+          case Dispatch.Matched  => '{ gossamer.SwitchFew.fourStrangeMatched() }
+
+      bench(m"Choose among six plays' names, for a name which is half the time none")
+        ( target = 1*Second, baseline = Dispatch.Matched, comparison = Baseline(compare = Min) )
+      . over(Dispatch):
+          case Dispatch.Switched => '{ gossamer.SwitchFew.sixStrangeHashed() }
+          case Dispatch.Matched  => '{ gossamer.SwitchFew.sixStrangeMatched() }

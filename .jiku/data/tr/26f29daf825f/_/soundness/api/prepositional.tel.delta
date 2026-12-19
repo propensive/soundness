@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 08145b27715a2bdb0649bde023f147ae
++       *Konu*, bir değerin *neyle ilgili* ya da *neyin* olduğudur: bir HTML öğesinin etiketi (`Html of
++       "br"`), bir `ambience.System.Property` örneğinin okuduğu özellik, bir `Recurrent`'in
++       tarif ettiği olay, bir `Annotated` örneğinin üzerinde bulunduğu alan. Bir değeri, onun içinde
++       yer almadan sınıflandıran bir literal ya da hayalet tür için kullanılan üyedir.
++   entry #Topic   bir değerin neyle ilgili olduğu: bir etiket, bir ad, bir sınıflandırma

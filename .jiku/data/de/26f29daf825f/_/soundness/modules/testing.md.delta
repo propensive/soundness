@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 8 0 0cd5556c4b882e940013b2284e0b6032
++ Es funktioniert über ein Compiler-Plugin, und ungefähr zu wissen, wie, ist nützlich, wenn es sich
++ falsch verhält. Das Plugin läuft nach dem Parsen, aber vor der Typprüfung. Findet es im
++ untypisierten Code einen `demilitarize`-Block, startet es eine *separate* Kompilierung derselben
++ Datei, auf demselben Klassenpfad, aber ohne das Plugin, und erwartet, dass sie fehlschlägt. Die
++ Fehler, die in den Block fallen, werden erfasst. In der Hauptkompilierung werden sie durch Code
++ ersetzt, der die entsprechenden `Subcompiler.Diagnostic`-Werte konstruiert. Die Typprüfung sieht dann nur
++ diese Konstruktionen und nie den fehlerhaften Code, sodass der Build gelingt, solange außerhalb
++ eines `demilitarize`-Blocks nichts falsch ist.

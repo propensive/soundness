@@ -1,10 +1,7 @@
 jiku 2 release
 
-@ 4 1 0 1d1ce6e32311a09e1ab6e95f23a596ed
-+       case class Lover(@primary email: Text, name: Text) derives Discernible
+% 4 1 0 1d942c0b19e055411a7014a0d55b86ce
 
-@ 4 1 0 0fba10f4a953111312522d6ac56dbfca
-+       case class Lover(@primary email: Text, name: Text) derives Discernible
+% 4 1 0 1031561ca021c5b6120b58ac7723afab
 
-@ 4 1 0 1f2ad9748e13cd7110aef801478df45e
-+       case class Lover(@primary email: Text, name: Text) derives Discernible
+% 4 1 0 1fa21e9c84e2821410682342f943e43f

@@ -32,36 +32,36 @@ jiku 2 language
 
 % 0 1 0 192caaf4be7a4c8811c6c6bc6d1ac158
 
-@ 0 1 0 171ee6ce21b5953109d907947ae5942a
+@ 2 1 0 17a2b6c8cfc97e5f0d7b59d4f54df296
 +   entry .ErrorPage   jak wyjątek handlera staje się odpowiedzią
 
-% 1 1 0 17d01109f0f796d40eaebbd340a63712
+% 3 1 0 14a0fed46f4b6a270e40e94cfafcd1ad
 
-@ 0 5 0 094c3253d8d64c25199992bb2421c1e2
+@ 4 5 0 192ebb4cbe2051e40328c19c1492358a
 +         `Httpd.ErrorPage` to funkcja z `Throwable` rzuconego przez handler i `Http.Request`,
 +         które obsługiwał, do `Http.Response`, którą otrzymuje klient. Każdy backend potrzebuje jej
 +         jako givena przy konstrukcji (`SocketServer`, `Httpd`, `Reactor`), a trzy strony z
 +         `webserverErrorPages` – minimalną, ostylowaną i ze śladem stosu – importuje się po nazwie;
 +         własna strona programu to lambda:
 
-% 0 2 0 11621829530a7bef0191b6af5796467c
+% 10 2 0 0ad943b6f73221e801c5b0864625f41a
 
-% 0 1 0 178cf4d445907c1819a0a7c7fac78ac8
+% 13 1 0 0034e230ef8a7e2b181db263fc5e261e
 
-% 0 1 0 1971a131a7a8c44113e0b73440baaf6b
+% 14 1 0 0dfe913f8a09f10002d3cef5fbfaaab6
 
-% 0 1 0 02125690b11d560710feb200e65921bd
+% 15 1 0 1b15b3afa94f84ca07de481d8f69fd5f
 
-@ 0 3 0 1017711af2f6bc561f6d75c4a7ea03b6
+@ 17 3 0 17922291f01ad155138be3cb1688fe15
 +         Wyjątek handlera trafia na stronę błędu tylko wtedy, gdy wydostaje się z handlera jako
 +         rzucony wyjątek; błąd zgłoszony przez `Tactic` dostarczoną przez handler jest sprawą samego
 +         handlera.
 
-% 0 1 0 089d494aa61f0d1605cc6a88963121cb
+% 20 1 0 14602f105c40e7311ea73146bd1ed774
 
-% 0 1 0 072cc7d931cb36d41644b9c1711a167e
+% 21 1 0 12c129525e67bb8d07d3ffff714ec632
 
-@ 0 1 0 07f17f23fc28703717e31d8cdc9e7549
+@ 22 1 0 023362b795d22b0817ef0581baf082af
 +     entry #handle   odpowiedź dla wyjątku i przerwanego przez niego żądania
 
 @ 0 4 0 08e4e96f02d7f3400d15da5d3a53a82d

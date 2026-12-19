@@ -1,0 +1,87 @@
+jiku 2 language
+
+@ 0 5 0 058c0e6cfdebdefd0b6803473981afd3
++ Por eso las bibliotecas estándar se mantienen detrás de una única frontera. Una biblioteca
++ proporciona las estructuras de datos, con API totales, hace que la mutación de un array sea algo
++ que comprueba el compilador, y pone esa superficie seleccionada en el ámbito en todas partes, en
++ lugar de los valores por defecto habituales. Todas las demás bibliotecas se escriben contra ella.
++ El tema está completo cuando las bibliotecas estándar quedan fuera de la vista en todas las demás
++ partes: en las signaturas, en las trazas de pila y en los valores impresos.
+
+@ 0 1 0 045df122d10e74481bd1ec326d652aa2
++ ## Colecciones propias de la plataforma
+
+@ 0 6 0 03eb8a22875073670c81387e39761d42
++ Soundness no depende de ninguna colección de las bibliotecas estándar de Java o de Scala, salvo
++ en una frontera. Una frontera es un lugar donde se entrega un valor a código que no es de
++ Soundness, o donde se recibe de él: una API del JDK o del compilador, una biblioteca de terceros,
++ un rival en un benchmark. Una colección cruza por ahí a través de un único puente, que puede
++ encontrarse por su nombre, y en ningún otro sitio una biblioteca guarda, construye o devuelve una
++ colección estándar, ni en sus signaturas ni en su almacenamiento de trabajo.
+
+@ 0 1 0 09cd0aada03c929e1541c3a0ffa87810
++ De ahí se siguen tres condiciones, y cada una es un compromiso de este tema.
+
+@ 0 16 0 19aaacf261e5bd9417ee25052b4b1a05
++ - **Todo uso está cubierto.** Una biblioteca que necesita una estructura que la plataforma no
++   tiene no puede usar más que una estándar, así que la plataforma proporciona todos los tipos que
++   necesitan sus bibliotecas: listas enlazadas y perezosas, secuencias indexadas, búferes
++   ampliables, mapas y conjuntos con hash, ordenados por inserción u ordenados, colas, y las
++   tablas especializadas que hay debajo de ellos.
++ - **No se pierde nada de velocidad.** Una colección propia de la plataforma es al menos tan
++   rápida como la colección estándar que sustituye, en cada operación de la que depende una
++   biblioteca, y un benchmark frente a esa colección lo demuestra. Una estructura más lenta no
++   está terminada, y no sustituye nada hasta que deje de serlo.
++ - **El nivel de seguridad más alto, sobre todo en el código concurrente.** Una colección
++   inmutable es un valor puro, que puede leer cualquier número de hilos. Una mutable se mantiene
++   en exclusiva, y el compilador lo comprueba: la llena un único dueño, se entrega entera o se
++   congela, sin copia, en su forma inmutable. Una colección en la que escriben varios hilos no es
++   una colección distinta. Es la misma colección exclusiva, dentro de una celda que la presta a un
++   hilo cada vez, y la comprobación de capturas impide que salga del bloque al que se prestó. Por
++   eso la plataforma no necesita una variante concurrente de cada estructura, y a ninguna
++   biblioteca se le puede entregar una colección mutable en la que otro hilo sigue escribiendo.
+
+@ 0 2 0 12c4fc7e29f3518603445cd4a15607a5
++ La frontera existe, y todas las bibliotecas compilan contra ella. La capa de métodos de reenvío
++ que permitía que el código antiguo siguiera compilando durante la transición se ha vaciado y
++ borrado.
+
+@ 0 7 0 1dd4d9f77239c60e16e4b46574c38297
++ La lista enlazada, la lista perezosa, el mapa, el conjunto y el mapa ordenado por inserción son
++ estructuras propias de la plataforma, y también lo son el mapa, el conjunto y el mapa ordenado
++ mutables a partir de los que se congela cada uno de los tres últimos. Un mapa construido en un
++ solo paso es una tabla plana, con formas sin boxing para claves y valores primitivos, y un mapa
++ cuyas claves se conocen de antemano se lee mediante un hash perfecto. Un mapa o un conjunto
++ mutable puede compartirse entre hilos en una celda que lo presta bajo un bloqueo. La secuencia
++ indexada es la última de las colecciones de la plataforma que por debajo es una estándar.
+
+@ 0 5 0 17181bfaa265042e12f180b0715d9b8a
++ Dentro de las bibliotecas, las colecciones estándar siguen siendo habituales como almacenamiento
++ de trabajo. Unos doscientos ficheros fuente importan directamente una colección de Scala, unos
++ ciento cincuenta usan un búfer ampliable de las bibliotecas de Scala o de Java, unos cincuenta
++ nombran una colección de Java, y casi cuarenta una concurrente. Los bucles que cuentan un índice
++ entero todavía son habituales en las capas más bajas, donde la velocidad importa más.
+
+@ 0 7 0 10a20a620f833e270f097001b60d0f2f
++ Las estructuras que faltan van primero, porque cada nueva biblioteca que necesita una aumenta la
++ deuda. La secuencia indexada pasa a ser un vector de radix relajado propio de la plataforma
++ (`core-7`). Tiene una forma mutable, mantenida en exclusiva, que añade y actualiza en su sitio y
++ se congela en la secuencia inmutable en tiempo constante; esa forma es el búfer ampliable, y
++ sustituye a los búferes estándar, que son los más numerosos de los usos que quedan. Les siguen el
++ mapa y el conjunto ordenados (`core-1`), y después la cola, la cola de doble extremo, el conjunto
++ de bits y las tablas indexadas por identidad o mantenidas de forma débil (`core-8`).
+
+@ 0 5 0 011e58c64f337a8208e9d7ba5cf83b13
++ El código concurrente va a continuación (`core-9`). La celda que presta un mapa o un conjunto
++ mutable a un hilo cada vez pasa a ser una sola celda para cualquier colección exclusiva, y un
++ canal lleva valores entre tareas donde hoy lo hace una cola bloqueante. Con eso, a las colecciones
++ concurrentes de las bibliotecas estándar no les queda nada que hacer, y una tabla sin bloqueos
++ propia de la plataforma solo se escribe donde un benchmark muestre que el bloqueo es el límite.
+
+@ 0 5 0 147d4922b959d3130cca10d5c37eb678
++ Cada sustitución se mide a medida que se hace (`core-10`): cada colección tiene un benchmark
++ frente a la colección estándar que sustituye, que se conserva con cada commit, y ninguna es más
++ lenta. Con las estructuras en su sitio y medidas, se eliminan los usos que quedan (`core-3`),
++ hasta que una colección estándar solo aparece en una frontera. La respuesta para las mutables es
++ la mutabilidad segura, comprobada por el compilador, y no una retirada a estructuras inmutables a
++ cualquier precio.

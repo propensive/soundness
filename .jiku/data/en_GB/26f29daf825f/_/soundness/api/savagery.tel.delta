@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 1 0 041f6ee14b254fcc09baa47bc1128793
++   entry .Stop   a colour stop of a gradient: an offset in `[0, 1]` and a colour of any `Chromatic` type
+
+@ 0 1 0 05784c3b5fe8fdf9163f754eec527674
++         so an offset outside the range does not compile — and the colour any type with a
+
+@ 0 1 0 081af7dbc5f2c2a4159e86c9e836ff91
++         the colour is six hexadecimal digits.
+
+@ 0 1 0 0de8e356e6c4a951131b4134eadd3db1
++     entry .encodable   a `<stop>` element with its colour as `#rrggbb`, as `stop.in[Xml]`
+
+@ 0 2 0 17aedf2548637825186738653dcc98ec
++     entry #color   the colour
++     entry #chromatic   the colour type's `Chromatic` instance, captured at construction

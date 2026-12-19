@@ -81,14 +81,14 @@ jiku 2 language
 +   entry #sleep   zawiesza wywołujące pasmo na określoną liczbę nanosekund, bez kanału budzenia
 +   entry #interrupted   sprawdza i czyści status przerwania anulowania wywołującego pasma
 
-@ 0 5 0 19a5ca837d97ca9d0545c30da7f4627e
+@ 2 5 0 118a3ddd313388261b2bf0a29b8d0197
 +   entry .Platform   uruchamia każde zadanie na nowym wątku platformowym
 +       `Supervisor.Platform.fork` uruchamia jeden `java.lang.Thread` na zadanie, nazwany według
 +       stosu workera. Nazywa się `platform`; wybiera go `threads.platformThreads` i to on stoi
 +       za `supervisors.globalSupervisor` i `unsupervised.orphanMonitor`. W Scala Native przez
 +       niego rozwidlają także `Supervisor.Virtual` i `Supervisor.Adaptive`.
 
-@ 0 7 0 0f0f609b4446864c0c53e9e2b751441a
+@ 8 7 0 19757ebb2009eeea1a871656693eb859
 +   entry .Pooling   nadzorca, który przekazuje zadania bezczynnym wątkom nośnym zamiast uruchamiać jeden wątek na zadanie
 +     detail
 +         `fork` przekazuje zadanie bezczynnemu nośnikowi, gdy jakiś czeka, i uruchamia nowy
@@ -98,7 +98,7 @@ jiku 2 language
 +         drobnoziarnisty fan-out – jedno zadanie na element, uruchomienie i oczekiwanie w pętli –
 +         przestaje być zdominowany przez tworzenie wątków.
 
-@ 0 5 0 1e54ef6f06e64b93037e940aca0125bd
+@ 16 5 0 0aef7fe4818e8c3d0ccf9a8d3bf00152
 +         Pula nigdy nie głoduje: zadanie, które się blokuje, przez `park` lub w jakikolwiek inny
 +         sposób (operacje we/wy JDK, `Thread.sleep`, blok `synchronized`), zatrzymuje swój
 +         nośnik, a następny `fork` uruchamia kolejny, więc najgorszy przypadek to dokładnie jeden
@@ -106,7 +106,7 @@ jiku 2 language
 +         logiki kompensacji. Bezczynne nośniki ponad `idleLimit` (domyślnie 256) są wycofywane,
 +         co ogranicza pamięć puli po skoku obciążenia.
 
-@ 0 8 0 066f4a1f306e6c3d0e4f059a7c80fc44
+@ 22 8 0 133ac83457c6a5eb12d76462bf9389f2
 +         Anulowanie jest uzgadnianiem: każdy wpis zadania uruchamia małą maszynę stanów, więc
 +         przerwanie skierowane do zadania jest dostarczane, gdy zadanie jest zamontowane, albo
 +         odkładane do jego zamontowania, i nigdy nie przecieka do zadania, które jako następne
@@ -118,7 +118,7 @@ jiku 2 language
 +         nie od classloadera wątku. `Thread.currentThread` zadania jest stały przez cały czas
 +         jego trwania.
 
-@ 0 11 0 10f63996fd161bd40f46c789c7f6346c
+@ 31 11 0 13efd54ad77ccd9a04666b6cafad4694
 +         Podklasy dostarczają `spawn` (sposób uruchamiania wątku nośnego) i mogą nadpisać
 +         `idleLimit`; `Supervisor.Pooled` to instancja dla każdej platformy.
 +     refer parasite.PlatformSupervisors#Pooled
@@ -131,7 +131,7 @@ jiku 2 language
 +     entry #strand   pasmo wywołującego nośnika, jeśli wywołujący jest nośnikiem, w przeciwnym razie pasmo bieżącego wątku
 +     entry #park   przez chwilę aktywnie czeka, a potem parkuje wywołujący nośnik, respektując zezwolenie pozostawione przez wcześniejsze odparkowanie
 
-@ 0 9 0 0e9bf27219c7575c12668850bc28e033
+@ 43 9 0 038b938621c42f2a1c096bd16dd65b9c
 +   entry .Javascript   jednowątkowy, zachłanny model dla pętli zdarzeń JavaScriptu
 +       Każde rozwidlone zadanie działa do końca w chwili `fork`, na wywołującym paśmie, więc
 +       każda obietnica rozstrzygana przez takie zadanie jest już spełniona, zanim ktokolwiek
@@ -146,6 +146,17 @@ jiku 2 language
 % 0 5 0 17a771a226aab7a202c2eb765d82b8a9
 
 % 0 5 0 18b0644a9a5d3c821b9ea4fb39b8bc7f
+
+@ 0 8 0 14fd26704ec6ad2c11235ba8a2f37297
++ entry .ThreadSupervisor   oparte na wątkach prymitywy zawieszania wspólne dla każdego nadzorcy JVM i Native
++     `Supervisor`, którego `strand()` to bieżący `Thread` opakowany jako `Strand.Threaded`,
++     którego `park` to `LockSupport.park` i `parkNanos`, którego `interrupted()` to
++     `Thread.interrupted()`, a którego `sleep` parkuje wielokrotnie aż do terminu – ponieważ
++     `parkNanos` może wrócić wcześniej, fałszywie lub z powodu zezwolenia pozostawionego przez
++     wcześniejsze `unpark` – i kończy się wcześniej tylko wtedy, gdy wątek zostanie
++     przerwany. Podklasie pozostają tylko `name` i `fork`. Nie jest eksportowany do modułu
++     zbiorczego `soundness`: własny nadzorca oparty na wątkach rozszerza
++     `parasite.ThreadSupervisor`.
 
 @ 0 2 0 1a67f8494c30538804e12aee3ad50ee7
 + entry .PlatformSupervisors   nadzorcy, którzy różnią się w zależności od platformy, wmieszani w obiekt towarzyszący `Supervisor`

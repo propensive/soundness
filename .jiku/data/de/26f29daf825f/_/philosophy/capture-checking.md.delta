@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 5 0 1868812e84eb598416b5121d3182beb3
++ Die Garantie deckt ab, was der Typ festhält, also muss ein lazy Typ festhalten, was er noch
++ auszuführen hat. Eine `Chain` ist eine lazy Liste, und eine Chain, die innerhalb eines Blocks mit
++ `map` oder `filter` und einer Funktion gebaut wird, die die Capability des Blocks benutzt, hat
++ einen Typ, der das sagt: Sie ist eine `Chain[element]^{…}` und kann den Block nicht verlassen.
++ Eine solche Chain wird innerhalb des Blocks mit `to[List]` oder `strict` ausgewertet, und was
++ dabei herauskommt, behält nichts zurück.

@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 027bbb91f9d97ab5003320e21f4bef37
++       each call so that a request body `Stream.Source` which returns it can be re-materialised
++       (for a redirect, or for logging) as the `Stream.Source` contract requires.

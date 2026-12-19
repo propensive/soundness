@@ -1,0 +1,12 @@
+jiku 2 release
+
+@ 0 1 0 0dec36f4c2ada2820a9221a57a4e1dea
++ case class Box(name: Text) derives Discernible
+
+@ 3 0 0 1c0d3a073da0a8790e9d91b1f80f81d2
++ `Box` derives [`Discernible`](collections.md#keys-told-apart-another-way), the equality by which
++ a `Set` keeps its elements, because the boxes on a shelf will be gathered into one.
++
+
+@ 0 1 0 08b9bc67268c95300da76963aa47c11f
++ case class Person(@primary email: Text, name: Text) derives Discernible

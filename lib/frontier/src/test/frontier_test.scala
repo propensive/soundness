@@ -640,3 +640,186 @@ object Tests extends Suite("givens", m"Frontier Tests"):
           m.contains("contextual value not found: ") && m.linesIterator.next().contains("Closing")
           && !m.linesIterator.next().contains("Opening") && m.contains("Opening")
 
+
+    // A type may say why it is not there with a `Solvable` instance, which is read only here,
+    // as a failed search is explained: its text leads, where what was sought has one, or
+    // where what its closest candidate lacks has.
+    suite(m"A type's own account of how its absence is solved"):
+      test(m"the size of a list says what it costs, and which import accepts that"):
+        demilitarize:
+          import frontier.context.explainMissingContext
+          val cast: List[Text] = List(t"Lear", t"Kent")
+          cast.size
+        . map(_.message)
+      . assert: messages =>
+          messages.exists: message =>
+            message.contains("walking all of them") &&
+              message.contains("import dysasymptotics.linearSize") &&
+              message.contains("requires") && message.contains("Dysasymptotic.LinearSize")
+
+      test(m"appending to a list says what it costs"):
+        demilitarize:
+          import frontier.context.explainMissingContext
+          val cast: List[Text] = List(t"Lear", t"Kent")
+          cast :+ t"Fool"
+        . map(_.message)
+      . assert(_.exists(_.contains("import dysasymptotics.linearEdit")))
+
+      test(m"a list whose cost is accepted still compiles"):
+        demilitarize:
+          import frontier.context.explainMissingContext
+          import dysasymptotics.linearSize
+          val cast: List[Text] = List(t"Lear", t"Kent")
+          cast.size
+        . filter(_.error).map(_.message)
+      . assert(_ == Nil)
+
+      test(m"positional access to a list says what it costs"):
+        demilitarize:
+          import frontier.context.explainMissingContext
+          summon[Dysasymptotic.LinearAccess]
+        . map(_.message)
+      . assert(_.exists(_.contains("import dysasymptotics.linearAccess")))
+
+      test(m"the size of a chain says that it may not end"):
+        demilitarize:
+          import frontier.context.explainMissingContext
+          summon[Dysasymptotic.UnboundedSize]
+        . map(_.message)
+      . assert(_.exists(_.contains("import dysasymptotics.unboundedSize")))
+
+      test(m"a scan of a whole structure says what it costs"):
+        demilitarize:
+          import frontier.context.explainMissingContext
+          summon[Dysasymptotic.LinearScan]
+        . map(_.message)
+      . assert(_.exists(_.contains("import dysasymptotics.linearScan")))
+
+      test(m"a value which cannot be shown is named"):
+        demilitarize:
+          import frontier.context.explainMissingContext
+          case class Purse(pence: Int)
+          Purse(1099).show
+        . map(_.message)
+      . assert(_.exists(_.contains("a value of Purse is not Showable")))
+
+      test(m"the width of a character asks for a text metric"):
+        demilitarize:
+          import frontier.context.explainMissingContext
+          '身'.metrics
+        . map(_.message)
+      . assert(_.exists(_.contains("import one from `textMetrics`")))
+
+      test(m"assuming an optional value says what it may throw"):
+        demilitarize:
+          import frontier.context.explainMissingContext
+          val name: Optional[Text] = Unset
+          name.assume
+        . map(_.message)
+      . assert: messages =>
+          messages.exists: message =>
+            message.contains("throws an Optional.Error") &&
+              message.contains("import strategies.throwUnsafely")
+
+      test(m"presuming a value with no default names its type"):
+        demilitarize:
+          import frontier.context.explainMissingContext
+          case class Volume(level: Int)
+          val setting: Optional[Volume] = Unset
+          setting.presume
+        . map(_.message)
+      . assert(_.exists(_.contains("there is no default value of Volume to presume")))
+
+      test(m"a task outside a supervisor says where it may be started"):
+        demilitarize:
+          import frontier.context.explainMissingContext
+          summon[Monitor]
+        . map(_.message)
+      . assert(_.exists(_.contains("inside a `supervise` block")))
+
+      test(m"use of the network says how it is allowed"):
+        demilitarize:
+          import frontier.context.explainMissingContext
+          summon[Online]
+        . map(_.message)
+      . assert(_.exists(_.contains("import internetAccess.online")))
+
+      test(m"reading the system's properties asks for their source"):
+        demilitarize:
+          import frontier.context.explainMissingContext
+          summon[System]
+        . map(_.message)
+      . assert(_.exists(_.contains("import systems.javaBaseSystem")))
+
+      test(m"an account may name the type it is about"):
+        demilitarize:
+          import frontier.context.explainMissingContext
+          class Verse[metre]
+          object Verse:
+            transparent inline given solvable: [metre] => (Verse[metre] is Solvable) =
+              Solvable("there is no verse in "+Solvable.name[metre])
+
+          summon[Verse[List[Text]]]
+        . map(_.message)
+      . assert(_.exists(_.contains("there is no verse in List[Text]")))
+
+      test(m"what was sought speaks before what its candidate lacks"):
+        demilitarize:
+          import frontier.context.explainMissingContext
+          trait Prologue
+          object Prologue:
+            transparent inline given solvable: (Prologue is Solvable) = Solvable("no prologue")
+
+          trait Play
+          object Play:
+            transparent inline given solvable: (Play is Solvable) = Solvable("no play")
+            given staged: (prologue: Prologue) => Play = new Play {}
+
+          summon[Play]
+        . map(_.message)
+      . assert: messages =>
+          messages.exists: message =>
+            message.linesIterator.next().contains("no play") &&
+              !message.linesIterator.next().contains("no prologue") &&
+              message.contains("requires")
+
+      test(m"each thing a candidate lacks gives its own account"):
+        demilitarize:
+          import frontier.context.explainMissingContext
+          trait Prologue
+          object Prologue:
+            transparent inline given solvable: (Prologue is Solvable) = Solvable("no prologue")
+
+          trait Epilogue
+          object Epilogue:
+            transparent inline given solvable: (Epilogue is Solvable) = Solvable("no epilogue")
+
+          trait Play
+          object Play:
+            given staged: (prologue: Prologue, epilogue: Epilogue) => Play = new Play {}
+
+          summon[Play]
+        . map(_.message)
+      . assert: messages =>
+          messages.exists: message =>
+            message.contains("no prologue") && message.contains("no epilogue")
+
+      test(m"a type with no account is reported as it was"):
+        demilitarize:
+          import frontier.context.explainMissingContext
+          trait Interval
+          summon[Interval]
+        . map(_.message)
+      . assert(_.exists(_.contains("contextual value not found")))
+
+      test(m"an account is no instance of the type it speaks for"):
+        demilitarize:
+          import frontier.context.explainMissingContext
+          trait Prologue
+          object Prologue:
+            transparent inline given solvable: (Prologue is Solvable) = Solvable("no prologue")
+
+          def staged(using absent: scala.util.NotGiven[Prologue]): Int = 1
+          staged
+        . filter(_.error).map(_.message)
+      . assert(_ == Nil)

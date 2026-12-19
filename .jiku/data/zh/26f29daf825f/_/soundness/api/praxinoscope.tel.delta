@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 20 0 1a257ab969ee65d11bdc6c4c7adb203b
++       被拒绝的内容及原因：反向引用 `\1` 或 `\k<name>`（`Backreference`），
++       环视 `(?=…)`、`(?!…)`、`(?<=…)`、`(?<!…)`（`Lookaround`），
++       占有量词 `*+`（`PossessiveQuantifier`），原子组 `(?>…)`
++       （`AtomicGroup`），`i`、`m`、`s`、`U` 以外的标志字母（`Flag`），
++       超过 1000 的重复次数（`RepetitionTooLarge`），
++       对没有含义的字母的转义（`InvalidEscape`），以及各种结构性错误：
++       未闭合的组、类或重复，多余的 `)`，空的 `[]` 或颠倒的 `[z-a]`。
++       后面不跟数字的 `{` 是字面量，与 RE2 的读法一致，因此 `a{x}` 匹配这四个字符。
++   entry .apply   `Motif(text)`：与 `.parse` 相同
++   entry .staged   重建一个在编译时编译的 motif，每个模式至多一次
++       `Motif.staged(pattern, captures, program)` 是分阶段执行的 motif
++       展开后的形式：程序是传名参数，只在某个模式第一次调用时物化，
++       之后从以模式文本为键的缓存中提供。`regexBackends.re2` 下的
++       `case r"…" =>` 每次匹配都会构造它的提取器，因此没有缓存的话，
++       分阶段执行得到的表每次都会被重建。分阶段执行的 motif 的 `node` 是 `Node.Empty`。
++   entry .quotable   `Motif is Quotable`：一个 `Motif.staged(pattern, captures, program)` 调用，按模式缓存
++   entry .maxRepetition   `{n,m}` 量词可以指定的最大次数：1000，与 RE2 的设定一致
++       有界重复通过展开来编译，因此这个上限限制了程序的大小；
++       超出它就是 `Motif.Error.Reason.RepetitionTooLarge`。
++   entry .Node   解析后模式的结构形式
+
+@ 0 1 0 05508330437cf8b71ad04456e445ab86
++ entry .internal   静态匹配器生成器，在代码编译时把程序编译为 `Fsa`
+
+@ 0 10 0 04c8aba91dd5abd81bf4983fd280e426
++       不供直接使用：`matcher`，
++       它通过子集构造把程序编译为没有捕获的字面量所使用的 `Fsa`。
++       让 kaleidoscope 的 `r"…"` 宏把 `Motif` 拼接到它所发出的提取器中的
++       `Quotable` 实例位于伴生对象中：`Motif.quotable`，以及
++       `Motif.Program`、`Motif.Program.Op` 和 `Motif.Node.Anchor` 所派生的实例。
++   entry .maxStates   生成的自动机的上限：512 个状态，超过后 `.matcher` 放弃
++   entry .matcher   为程序生成一个 `Fsa` 表达式，或 `Unset`
++       子集构造为一张基于字母表等价类的稠密表，ASCII 使用直接索引的类映射，
++       更高的码点使用二分查找；对含有单词或行边界的程序，
++       或状态数超过 `.maxStates` 的程序，为 `Unset`。

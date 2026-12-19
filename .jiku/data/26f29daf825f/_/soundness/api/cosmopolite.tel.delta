@@ -1,0 +1,8 @@
+jiku 2 release
+
+@ 0 1 0 0649b47b02a515231d637aa3b5a67f0f
++   entry #|   combines the translations of two polyglots
+
+@ 0 4 0 1b3b10ffef1047bb1406b91861daaa18
++       The result is always a `Polyglot`, whatever `Locale` is in scope: a value is read only
++       by applying it. Where both carry a language, the right-hand translation wins.

@@ -1,0 +1,55 @@
+jiku 2 language
+
+@ 0 3 0 0a13db5225a8d72500f6760d0e550b80
++       método falível recebe uma tática como parâmetro contextual, `raise` chama o seu `record` e
++       `abort` chama o seu `abort`. O que cada um faz é escolha da tática: uma `Tactic.Throw` lança
++       uma exceção, uma `Tactic.Optional` sai de `safely` com `Unset`, uma `AccrueTactic` incorpora
+
+@ 0 1 0 1c44f303b7078a93137a767214896f76
++       (`AccrueTactic`, `Tactic.Track`, `Tactic.Venture`) também reverte a sua acumulação ao que era
+
+@ 0 1 0 13a89e66e3f8232f07ad3fa6fed58e96
++       capturado. `Tactic.Throw` captura um; `Tactic.Optional` omite-o, já que o erro é
+
+@ 0 3 0 06cc94a75bd3a00f0118d0e5eb1b7f18
++ entry .safely   executa um bloco e torna a sua falha ausente: o valor, ou `Unset`
++     `safely(block)` avalia o bloco com uma `Tactic.Optional` no âmbito e devolve
++     `Optional[success]`: o valor do bloco, ou `Unset` no primeiro erro registado ou abortado.
+
+@ 0 1 0 1ba5accb42a90aaa05f8313662986319
++     `unsafely(block)` avalia o bloco sob uma `Tactic.Throw`, então um erro que de facto ocorra
+
+@ 0 7 0 1fe4ba070931971503fc0c977e69cd9f
++ entry .capture   executa um bloco que se espera que falhe e devolve o erro que ele lançou
++     `capture[error](block)` avalia o bloco com uma `Tactic.Either` e devolve o `error` que ele
++     registou ou com que abortou. Um bloco que tem sucesso é ele próprio uma falha — o teste
++     estava a verificar a coisa errada — e aborta com `Expectation.Error` carregando o valor
++     produzido: por meio da `Tactic[Expectation.Error[success]]` no âmbito, se houver uma, e,
++     caso contrário, lançando-o como exceção. Nada precisa de ser importado para o próprio
++     `capture`: sem um `Diagnostics` no âmbito, os seus erros não têm stack trace. Uma exceção do
+
+@ 0 3 0 1a64b0ba6cd567431a55f82ff7054761
++ entry .attempt   executa um bloco e devolve um `Attempt`: o seu valor, ou o erro com que falhou
++     `attempt[error](block)` avalia o bloco com uma `Tactic.Attempt` e devolve
++     `Attempt.Success(value)`, ou `Attempt.Failure(error)` no primeiro erro registado ou
+
+@ 0 3 0 07c045a0fb59f47403ec6982530fb586
++ entry .amalgamate   executa um bloco e devolve o seu valor ou o seu erro, como uma união
++     `amalgamate[error](block)` avalia o bloco com uma `Tactic.Amalgamate` e devolve
++     `success | error`: o valor, ou o primeiro erro registado ou abortado. Um match no
+
+@ 0 5 0 11d378654c3faf031696767186a6d48d
++ entry .abortive   executa o bloco de uma macro sob uma `Tactic.Halt`: um erro torna-se um erro de compilação
++     Para implementações de macros, com `Quotes` no âmbito. `abortive[error](block)` fornece
++     uma `Tactic.Halt[error, success]` e `Diagnostics.omit`, então um erro registado ou
++     abortado no bloco interrompe a compilação com a mensagem `labelled` do erro (o seu código
++     bolt e o seu texto) como diagnóstico. Uma macro que analisa um literal em tempo de expansão
+
+@ 0 1 0 1acee20e0d2bd6510b438826b2d88bc9
++       Um `Foci[focus]` é o registo mutável no qual uma `Tactic.Track` relata: cada erro, com
+
+@ 0 4 0 08d753df28cf60a0065b8dfa234c1e61
++       presente e devolve o novo.
++   entry #truncate   descarta cada erro registado depois dos primeiros `length`
++       É assim que um `Tactic.Track#tolerate` desfaz o que o seu bloco registou.
++   entry #tainted   se algum erro foi registado

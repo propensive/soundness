@@ -1,0 +1,66 @@
+jiku 2 language
+
+@ 0 7 0 06f0cfc8417c1a9a1d0c1767e15a6236
++       Wartości, które da się strumieniować bez żadnej własnej instancji: `Data` i `Text`
++       (`.bytes`, `.text` oraz `.textData` do strumieniowania tekstu jako bajtów poprzez
++       `Codepage` w zasięgu), `Chain[Data]` lub `Chain[Text]` porcji, `HttpStreams.Body`,
++       `Stream.Source[Data]` z zephyrine oraz `InputStream`, `ReadableByteChannel` i `Reader` z JDK.
++       Strumień otwarty ze źródła JDK zgłasza `Truncation.Error` poprzez `Tactic` przechwyconą
++       przez given, jeśli źródło zawiedzie w trakcie odczytu, i zamyka źródło, gdy się kończy.
+
+@ 0 43 0 122b734714aa6c3c01e33ce3a78e4a25
++   entry #Transport   typ zapotrzebowania, z jakim pobierany jest strumień: `Credit` dla każdej instancji tutaj
++   entry #stream   otwiera wartość jako świeży endpoint pobierania
++       Każde wywołanie tworzy nowy `(Stream[Operand] over Transport)^`; strumień jest zdolnością
++       na wyłączność, opróżnianą przez jednego konsumenta. `value.source[element]` to forma
++       płynna.
++   entry #contramap   instancja dla `self2`, przez wcześniejsze przekształcenie go w `Self`
++       `streamable.contramap(lambda)` to `self2 is Streamable by Operand over Transport`,
++       strumieniujące `lambda(value)`. Wynik przechwytuje zarówno pierwotną instancję, jak i
++       lambdę.
++   entry .bytes   `Data` strumieniuje się jako samo siebie, w jednym oknie
++       `Data is Streamable by Data over Credit`: `Stream(data)`, strumień stabilny względem
++       regionu, którego jedynym oknem jest sama tablica, współdzielona przez referencję i nigdy
++       niekopiowana.
++   entry .sizedBytes   `Data & Sized[length]` strumieniuje się jako swoje bajty
++       Blok o rozmiarze to uściślenie `Data`, do którego nie pasuje instancja `.bytes` z
++       dokładnym `Self`, więc ma on własną instancję o tym samym zachowaniu.
++   entry .transported   bajty oznaczone formatem, `Data over transport`, strumieniują się jako zwykłe bajty
++       To, co zapisuje `value.in[Data over Protobuf]`, odczytuje się z powrotem przez zwykły
++       potok bajtów: tag jest fantomem, a strumień to `Stream(data)`.
++   entry .text   `Text` (lub dowolny podtyp) strumieniuje się jako samo siebie, w jednym oknie
++       `textual is Streamable by Text over Credit` dla każdego `textual <: Text`, więc
++       uściślony tekst lub tekst z marką nie potrzebuje własnej instancji.
++   entry .textData   `Text` strumieniuje się jako bajty, kodowane poprzez `Codepage` w zasięgu
++       Wymaga `Codepage` i `Buffering`. Tekst jest kodowany przyrostowo przez kanał kodera, więc
++       `text.source[Data]` i `text.read[Data]` nigdy nie przechowują całego zakodowania naraz.
++       Gdy w zasięgu jest `Codepage`, `load` preferuje tę bajtową drogę dla źródła `Text`, tak
++       jak `read`.
++   entry .chainData   leniwy `Chain[Data]` porcji jest źródłem bajtów
++       Każda porcja staje się jednym oknem. Wytwarzanie łańcucha leży poza kontrolą
++       zapotrzebowania strumienia – `Chain` wytwarza ten, kto go zbudował – więc kredyt
++       ogranicza tylko to, jaka część każdej porcji jest jednocześnie udostępniona.
++   entry .chainText   leniwy `Chain[Text]` porcji jest źródłem tekstu
++   entry .httpBody   `HttpStreams.Body` (protokół wymiany treści HTTP) jest źródłem bajtów
++       Wymaga `Buffering`. Każde napełnienie prosi treść o jedną porcję wielkości bloku, więc
++       treść żądania lub odpowiedzi odczytuje się przez `read` bezpośrednio, bez wcześniejszego
++       materializowania.
++   entry .spring   `Stream.Source[Data]` z zephyrine jest źródłem bajtów, tworzącym świeży endpoint przy każdym pobraniu
++       Wymaga `Tactic[Truncation.Error]`, którą instancja przechwytuje: `apply()` sprężyny
++       zgłasza ten błąd, gdy źródło zostanie przerwane, więc treść żądania lub część multipart
++       można odczytać przez `read` lub przekazać do parsera taką, jaka jest.
++   entry .inputStream   dowolny `java.io.InputStream` jest źródłem bajtów
++       Wymaga `Tactic[Truncation.Error]` i `Buffering`. Odczyty przechodzą przez kanał nad
++       strumieniem, bezpośrednio do własnej pamięci strumienia, co najwyżej jeden przyznany blok
++       (`buffering.capacity(Substrate.Bytes)`) naraz. Koniec danych wejściowych zamyka
++       `InputStream`; `IOException` w trakcie odczytu zamyka go i przerywa działanie z
++       `Truncation.Error` niosącym dotychczas dostarczone bajty.
+
+@ 0 6 0 180e9cd71d4e72f017d0e2843dbafb8d
++       `Truncation.Error(total)` to błąd `↯/s.60.1`, _the stream was cut prematurely after `total`_,
++       gdzie `total` to liczba `Memory` dostarczonych przed przerwaniem. Pobieranie ze `Stream.Source` i
++       giveny `Streamable` dla źródeł JDK przerywają z nim działanie przez `Tactic`; giveny
++       `Writable` i `Sink` dla celów JDK zgłaszają go (`raise`) przez `Emit`, ponieważ zapisujący
++       jedynie zgłasza przerwanie i nigdy nie przerywa działania. Typ znajduje się w zephyrine, obok
++       `Stream` i `Stream.Source`; ten eksport sprawia, że `import turbulence.*` wystarcza modułom, które go
++       nazywają.

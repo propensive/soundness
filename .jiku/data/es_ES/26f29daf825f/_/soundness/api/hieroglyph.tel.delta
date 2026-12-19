@@ -1,0 +1,64 @@
+jiku 2 language
+
+@ 0 1 0 011307cad34e59010dac1b597e05e0b5
++   entry .Sanitizer   lo que hace un `Codepage` con un carácter que su codificación no puede representar
+
+% 1 1 0 1e86ad52f676eb830bc5bad400df8487
+
+@ 0 5 0 02e3b3666a99c8311d47bc183d44e5bd
++         El equivalente para la codificación de `TextSanitizer`. La página de códigos llama a
++         `#unmappable` con cada carácter que no puede codificar; si la llamada retorna, se escribe
++         el sustituto de la codificación en el lugar del carácter. Una instancia cuyo
++         `#substitutes` es `true` nunca se llama, y la sustitución se deja al codificador del
++         JDK, que es el camino rápido que toma el valor por defecto.
+
+% 0 1 0 02c1d38ba1f4f3bc10a1cce6b6ed3801
+
+@ 0 3 0 16622c8c1dc7ef9b0117131951c406cf
++     entry .substitute   el valor por defecto: sustituir en silencio
++     entry #substitutes   si los caracteres que no se pueden codificar se reemplazan sin que se llame a `#unmappable`
++     entry #unmappable   se llama con cada carácter que no se puede codificar, y la codificación
+
+@ 0 6 0 1705e0c4415a78321bba27f26afcdf28
++       Por defecto, un carácter que la codificación no puede representar se reemplaza (por el
++       sustituto de la codificación, `?` en ASCII). Con
++       `encodingSanitizers.strictEncodingSanitizer`, en cambio, lanza `Codepage.Error`; decide
++       el `Encoding.Sanitizer` del ámbito donde se convoca la página de códigos. Codificar un
++       flujo es incremental y hace pasar los caracteres por un búfer, de modo que un par
++       sustituto partido entre dos fragmentos se codifica como un único carácter astral, cuando
++       codificar cada fragmento por separado lo corrompería.
+
+@ 0 20 0 0d231fc6d48da00709a7539bd1678da5
++         Error `↯/s.35.1`: _character `char` cannot be encoded with the encoding `encoding`_. El
++         tipo de error para un carácter fuera del repertorio de una codificación.
++         `Codepage#encoded` lo lanza con `encodingSanitizers.strictEncodingSanitizer`; por
++         defecto, un carácter que no se puede asignar se reemplaza, como lo reemplaza
++         `String#getBytes`.
++     entry #char   el carácter que no se pudo codificar
++     entry #encoding   la codificación que no pudo codificarlo
++   entry #encoding   la codificación con la que codifica esta página de códigos, de la que se sabe que puede codificar
++       Con el tipo `Encoding { type CanEncode = true }`.
++   entry #sanitizer   el `Encoding.Sanitizer` que se consulta en cada carácter que no se puede codificar
++   entry #sanitized   la misma página de códigos con otro `Encoding.Sanitizer`
++   entry #Self   lo que consume esta página de códigos: `Text`
++   entry #Form   lo que produce esta página de códigos: `Data`
++   entry #encoded   los bytes de un texto, o un flujo de bytes a partir de un flujo de texto
++       `encoded(text)` codifica un `Text` entero como un `Data`, mediante `String#getBytes` con
++       el charset resuelto. `encoded(stream)` toma una `Chain[Text]` y da una `Chain[Data]`,
++       codificando carga de búfer a carga de búfer: un par sustituto cuyas mitades caen en
++       fragmentos distintos se arrastra y se codifica entero, una codificación con estado se
++       vacía una vez al final, y los fragmentos vacíos se descartan de la salida. La entrada mal
++       formada o que no se puede asignar se reemplaza, o se notifica al `Encoding.Sanitizer` de
++       la página de códigos, que, si es el estricto, la lanza como `Codepage.Error`.
+
+@ 0 1 0 1ba2a3251b47a1a2067d2b96d40a69bd
++ entry .encodingSanitizers   las políticas para los caracteres que no se pueden codificar, cada una un given `Encoding.Sanitizer` que se importa por nombre
+
+@ 0 4 0 0dedfe2103f394711b1d65ef4f0c0fcc
++       Un `Codepage` consulta el `Encoding.Sanitizer` del ámbito donde se convoca por cada
++       carácter que su codificación no puede representar. A diferencia de un `TextSanitizer`,
++       siempre hay uno disponible: el valor por defecto, en el objeto compañero de
++       `Encoding.Sanitizer`, sustituye en silencio, así que solo hace falta importar de aquí
++       para ser estricto.
+
+% 0 1 0 0b9491a8a51a26591eada53a293c3d1a

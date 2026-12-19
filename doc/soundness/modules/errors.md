@@ -555,3 +555,20 @@ A decoder which cannot be [derived](derivation.md#when-derivation-fails) because
 type has no instance is therefore reported at that field. A strategy missing from a fallible
 call is named as the strategy, with the choice packages which supply one. The hook does nothing
 when resolution succeeds, so it costs nothing in a program that compiles.
+
+A type can say for itself what should be done when it is missing. A `Solvable` instance in
+its companion holds the advice, and the hook leads its message with it, whether the type is
+the one which was sought or one which a candidate required:
+
+```scala
+trait Prologue
+
+object Prologue:
+  transparent inline given solvable: (Prologue is Solvable) =
+    Solvable("a play begins with its prologue: import prologues.chorus")
+```
+
+The instance is read only when a search has failed, and is never a candidate in one. The
+advice must be known as the code compiles, so the given is `transparent inline`. It may be
+put together from literals and `Solvable.name`, which gives the name of a type, so that the
+advice for a `Verse[metre]` can name the type which is missing.

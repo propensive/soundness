@@ -1,250 +1,28 @@
 jiku 2 language
 
-% 0 1 0 10010ee03f5b42cf1595bd57243a780e
-
-% 0 2 0 0931149f36c8d8d8067e4c31cfef37d9
-
-% 0 2 0 16307cfdfe3c5c2b12f4f9f312d1bc4e
-
-@ 0 8 0 17b2f189abe885ab075c63167a583bcd
-+     Um membro que a interface WebIDL não declara, ou um argumento sem contraparte no sistema de
-+     tipos estrangeiro, é um erro de compilação. O mecanismo é o mecanismo geral do xenophile para
-+     interfaces estrangeiras; o querencia fornece o ecossistema `Browser`, as definições do próprio
-+     navegador (o WebIDL das especificações DOM, HTML, Fetch, URL e Service Workers,
-+     empacotado como `/querencia/web.idl` no classpath), as conversões de valores Scala para tipos
-+     WebIDL, os globais e o renderizador de JavaScript. Todo given mora no objeto
-+     companheiro `Browser`, que está no escopo implícito onde quer que um tipo mencione
-+     `Browser`, de modo que nada precisa ser importado para navegar pelo DOM ou para usar um
-+     handler.
-
-@ 0 4 0 0b052a2244e9e60f0e33c4e6b1c40261
-+     A biblioteca tem um único source set, `querencia.core`, para a JVM e o Scala.js (não o Scala
-+     Native, já que as bibliotecas HTML sobre as quais ela é construída carregam recursos do
-+     classpath em tempo de execução). Tudo é exportado para o guarda-chuva `soundness`, onde
-+     `document`, `window`, `worker` e `promise` são exportados como nomes de nível superior.
-
-@ 0 5 0 020e6e982ecbee5b16acdd820053941d
-+     Um script inteiro é escrito como um bloco citado de Scala, que `Javascript.script` compila
-+     com o Scala.js enquanto o código em torno dele é compilado. Nele, uma navegação é código que
-+     roda onde é escrito, uma função Scala é um callback, `promise` e `await()` esperam pelas
-+     promises do navegador, `Browser.Event(…)` cria um novo valor, e uma tupla nomeada é um
-+     dicionário. `Javascript.worker` faz o mesmo para um service worker, cujo global é
-
-% 0 1 0 1565b8b401dc46ba0b32d20818bd57c8
-
-@ 0 3 0 0a2aa4ccf0062f4106f18f88a754fc47
-+     O componente `querencia.pwa`, só para a JVM, tem `Pwa`: o manifesto, os ícones, o service
-+     worker e o script de registro de uma aplicação web progressiva, definidos em um único valor e
-+     servidos por um único método.
-
-% 0 1 0 15f084ea97f499ee0cb6da6c1cb32ab5
-
-@ 0 6 0 1d7ad5719aea43ef0b40412fe03cf451
-+       `Browser` é um `Ecosystem` do xenophile cuja gramática é o `WebIdl.Dialect`, e cujas
-+       definições de interface são as do navegador, lidas do `/querencia/web.idl` empacotado. Um valor
-+       do tipo `Foreign of "HTMLElement" from Browser` é uma referência a um objeto do DOM cuja
-+       interface WebIDL é `HTMLElement`; selecionar seus membros dá outros valores estrangeiros
-+       dos tipos declarados, com a herança achatada, de modo que um `HTMLElement` também oferece
-+       o que `Element` e `Node` declaram.
-
-% 0 2 0 028163981d81e6821b6a4fd45281d18f
-
-@ 0 3 0 19fd2184f5ca3efc0e2b717630d6485f
-+       Um resultado que o WebIDL declara anulável, como o de `getElementById`, tem o tópico
-+       `Optional["Element"]`. Ele não tem nenhum membro de `Element` até que `or`, `let` ou `lay`
-+       diga o que é feito quando ele está ausente.
-
-@ 0 4 0 11f9accb0dcb97931af6aba409971544
-+       Aplicar `Browser` ao nome de um tipo cria um novo valor dele, como faz o `new` do
-+       JavaScript: `Browser.Event(t"exit", (bubbles = true))` é `new Event('exit', {'bubbles': true})`,
-+       verificado contra o construtor que `Event` declara. Selecionar só o nome dá o objeto
-+       que tem os membros estáticos do tipo: `Browser.URL.canParse(t"/lear")`.
-
-@ 0 6 0 1d9d483e6db31ec50f95e23b7ee0c1a3
-+       Um valor Scala só passa como argumento onde uma instância de `Interoperable in Browser`
-+       dá seu tipo estrangeiro: os números com tamanho definido `S8`–`S64`, `U8`–`U64`, `F32` e
-+       `F64` como os tipos WebIDL de mesma largura, `Int` como um `long` e `Double` como um
-+       `double`, `Boolean`, `Text` como uma string, uma `List` como uma
-+       `sequence` e um `Optional` como um tipo anulável, com `Unset` atravessando como `null`.
-+       Um valor com uma instância de `Constructible in Browser` é passado como o valor estrangeiro
-+       feito a partir dele.
-
-@ 0 4 0 15fb30a2a6a3d2930bf50818fc5d73f6
-+   entry #Grammar   a gramática do ecossistema: o `WebIdl.Dialect` do xenophile
-+   entry .document   o global `document` da página, um `Document` estrangeiro
-+       `Foreign of "Document" from Browser`, renderizado como o identificador JavaScript
-+       `document`. É exportado para o pacote `soundness` como um nome de nível superior.
-
-@ 0 50 0 1121edb08dff611d1b86f5f2225186e3
-+   entry .worker   o global de um service worker, um `ServiceWorkerGlobalScope` estrangeiro
-+       É renderizado como o identificador JavaScript `self`. Só é encontrado em uma citação
-+       compilada com `Javascript.worker`, assim como `document` e `window` só são encontrados em
-+       uma compilada para uma página: o WebIDL diz onde cada interface é exposta, e uma menção a um
-+       global em um script para outro lugar é um erro de compilação. É exportado para o pacote
-+       `soundness` como um nome de nível superior.
-+   entry .promise   uma promise do valor de um bloco, no qual se pode esperar por outras promises
-+       A função `async` do JavaScript, chamada imediatamente: o bloco roda até a primeira
-+       promise pela qual espera com `await()`, e o resultado é uma `Promise` estrangeira de seu
-+       último valor. `await()` pode ser escrito no bloco, mas não em uma função escrita nele. É
-+       exportado para o pacote `soundness` como um nome de nível superior.
-+
-+       ```scala
-+       promise:
-+         val response = window.fetch(t"/hamlet").await()
-+         val words: Text = response.text().await().call()
-+         window.alert(words)
-+       ```
-+   entry .applyDynamic   `Browser.Event(t"exit")`: um novo valor estrangeiro, criado pelo construtor de seu tipo
-+       Os argumentos são verificados contra o construtor que o tipo declara, como os de um método.
-+       Um tipo que não está definido, ou que não declara nenhum construtor, é um erro de compilação.
-+   entry .selectDynamic   `Browser.URL`: o objeto do nome de um tipo, que tem seus membros estáticos
-+   entry .interface   as definições WebIDL do navegador, lidas de `/querencia/web.idl` no classpath
-+       A `Interface in Browser` que a macro de navegação convoca para encontrar os membros de
-+       cada tipo estrangeiro. Ela é lida por meio do hellenism a partir do próprio JAR do
-+       querencia.
-+   entry .scripting   permite que um `Foreign from Browser` seja o valor de um atributo HTML de script
-+       A instância de `Attributive to Whatwg.Scripting` que torna uma expressão DOM um valor
-+       válido para `onclick`, `onchange` e os demais atributos de handler de evento dos elementos
-+       HTML do honeycomb, renderizada com `Javascript.serialize` quando a página é exibida. Um
-+       texto simples não é um script, então `Button(onclick = t"…")` não compila.
-+   entry .s8   passa um `S8` como o tipo WebIDL `s8` (`byte`)
-+   entry .s16   passa um `S16` como o tipo WebIDL `s16` (`short`)
-+   entry .s32   passa um `S32` como o tipo WebIDL `s32` (`long`)
-+   entry .s64   passa um `S64` como o tipo WebIDL `s64` (`long long`)
-+   entry .u8   passa um `U8` como o tipo WebIDL `u8` (`octet`)
-+   entry .u16   passa um `U16` como o tipo WebIDL `u16` (`unsigned short`)
-+   entry .u32   passa um `U32` como o tipo WebIDL `u32` (`unsigned long`)
-+   entry .u64   passa um `U64` como o tipo WebIDL `u64` (`unsigned long long`)
-+   entry .f32   passa um `F32` como o tipo WebIDL `f32` (`float`)
-+   entry .f64   passa um `F64` como o tipo WebIDL `f64` (`double`)
-+   entry .int   passa um `Int` como o tipo WebIDL `s32` (`long`)
-+   entry .double   passa um `Double` como o tipo WebIDL `f64` (`double`)
-+   entry .boolean   passa um `Boolean` como o tipo WebIDL `boolean`
-+   entry .string   passa `Text` como uma string WebIDL: `DOMString`, `USVString` ou `ByteString`
-+   entry .sequence   passa uma `List` de valores interoperáveis como uma `sequence` WebIDL
-+   entry .nullable   passa `Unset` como o `null` do WebIDL
-+   entry .optional   passa um `Optional` de um tipo interoperável como um tipo WebIDL anulável
-+       `Optional[T]` corresponde a `T?`, com `Unset` atravessando como `null`. A instância só se
-+       aplica a tipos com uma forma `Mandatable`, de modo que nunca concorre com a instância para
-+       o próprio `T`.
-
-@ 0 5 0 15de40414591152e01868df08e7541d7
-+   entry .url   passa um endereço como a `URL` do navegador, feita a partir de seu texto
-+       Uma instância de `Constructible in Browser of "URL" by Text` para qualquer tipo que seja
-+       `Abstractable across Urls to Text`, como `HttpUrl`. Onde um parâmetro quer uma `URL`, o
-+       endereço é passado como `new URL('…')`; onde quer uma string, como fazem os métodos do
-+       próprio navegador, é passado como seu texto.
-
-@ 0 1 0 0909829a3928256302bdc3191429d679
-+ entry .Javascript   um programa JavaScript: renderizado a partir de uma expressão DOM, ou compilado a partir de Scala citado
-
-@ 0 3 0 03e6dcfac4c2e2d40eace5ae3ce53ec2
-+       Um valor `Javascript` é um script, na forma de seu texto `source` e do `kind` que diz como
-+       ele é carregado. Seu objeto companheiro é o renderizador por trás dos handlers de evento do
-+       querencia, e o compilador de Scala citado para scripts inteiros.
-
-@ 0 4 0 18e7b20980589cb10d9805b1cd1864d5
-+   entry .script   compila um bloco citado de Scala para um script clássico, em tempo de compilação
-+       A citação é compilada com o Scala.js e ligada, com tudo o que ela usa, enquanto o código
-+       em torno dela é compilado, de modo que o script é uma constante do programa compilado. Uma
-+       citação que não pode ser compilada ou ligada para JavaScript é um erro de compilação.
-
-% 2 1 0 194ff8760b9ddbe30b15824273c533f4
-
-% 3 1 0 19d47478e4185f121cf6f61ac2e226a9
-
-% 0 1 0 17e90351e56c0ee51636cda43145ed20
-
-% 0 1 0 1cbe2b43e9d0e7511e7b98c71b094d50
-
-% 1 1 0 026090b20b93209716330da184293168
-
-@ 0 19 0 1034040e57e76b5c118de3513cce6d61
-+       A citação pode mencionar suas próprias definições e as de bibliotecas compiladas para o
-+       Scala.js, mas não um valor de fora dela, nem uma definição do módulo em que é escrita. Um
-+       valor é inserido nela com `embed`. O compilador precisa receber o classpath Scala.js das
-+       dependências do módulo, como `-Xmacro-settings:querencia.manifest=…`; sem isso,
-+       `script` é um erro de compilação.
-+   entry .module   compila um bloco citado de Scala para um módulo ECMAScript, em tempo de compilação
-+       Como `script`, para um script que é carregado como um módulo.
-+   entry .worker   compila um bloco citado de Scala para o script de um service worker, em tempo de compilação
-+       Um script clássico, como o que `script` cria, verificado contra o que um service worker
-+       tem: o global é `worker`, e `document` e `window` são erros de compilação.
-+   entry .embed   insere um valor do código circundante em uma citação compilada para JavaScript
-+       Escrito `${Javascript.embed(value)}` na citação. O valor é codificado quando o script é
-+       criado, e posto antes do script compilado como JSON que o navegador analisa; o script
-+       o lê por meio da instância de `Decodable in Js` do valor. Ele precisa também de uma
-+       instância de `Encodable in Js`, e nunca é chamado fora de uma citação assim.
-+   entry .Kind   como um script é carregado: como um `Script` clássico, ou como um `Module`
-+   entry .media   dá a um valor `Javascript` o tipo de mídia `text/javascript`
-+       Com `streamable`, permite que um servidor HTTP responda diretamente com um script.
-+   entry .streamable   transmite o código-fonte de um script como texto
-
-@ 0 8 0 0d008a158983604f1d8d6be0bc07bf05
-+   entry .serialize   renderiza uma `Foreign.Expression` como texto-fonte JavaScript
-+       Uma `Reference` é renderizada como seu nome, um `Select` como `target.member`, um `Apply`
-+       como `target(arguments)`, um `Index` como `target[index]`, um `Construct` como
-+       `new Name(arguments)`, um `Record` como um literal de objeto e um `Literal` como JavaScript:
-+       textos entre aspas simples, com barras invertidas, aspas e quebras de linha com escape,
-+       para que a saída se aninhe dentro das aspas duplas de um atributo HTML; booleanos como
-+       `true` e `false`; números literalmente. O que é feito com um valor que pode estar ausente é
-+       renderizado como um teste de `null`: `or` como `??`, `present` como `!= null`.
-
-% 0 2 0 1a54a1e0416a4e97019b366f53aa7348
-
-@ 0 3 0 1b0e1d168d71b570182b3c78ae61976c
-+ entry .embeddings   o pacote da conversão que permite que um valor seja inserido como `$name`
-+   entry .scriptEmbedding   converte um valor na inserção que `Javascript.embed` faria dele
-+       Com `import embeddings.scriptEmbedding`, `$name` em uma citação compilada para JavaScript é
-
-% 0 1 0 037efa15d011134d1c8d9e6f67999773
-
-@ 0 1 0 10aff533caa0c1391cb74255cedc54d3
-+ entry .Pwa   uma aplicação web progressiva: seu manifesto, ícones, service worker e registro, em um único valor
-
-% 1 1 0 05a59a18a46a43c31eebe3da51924e9a
-
-@ 0 3 0 08e1bfe5b1c46f6e05957b11e7dcdf1e
-+       Um `Pwa` contém tudo de que um navegador precisa, além das páginas da própria aplicação,
-+       para instalá-la e executá-la offline, e `#serve` responde às requisições de cada parte. Fica
-+       no componente `querencia.pwa`, para a JVM.
-
-% 2 1 0 1aa3bbeb38b910e4109e60fc2ac19a4c
-
-% 3 1 0 12b62d2673565f4b097bfbf6d1b402e2
-
-% 0 1 0 1e70c3c86ce90c9c1b9c1262da7a85fb
-
-% 0 1 0 141f1f0d8777b1031bc16caa4d12ac59
-
-% 0 1 0 1870b0ed28aa435411ba8c0ab4905558
-
-% 0 1 0 10851959b5e1c8411bb6d3e9d15028c2
-
-% 0 1 0 0af47444ec37738c17dc69f171b63cae
-
-% 0 1 0 1ef08064f99d0d5d1e3921a733f4046d
-
-% 0 1 0 124b3e356f9a7fa31d3240456f101dfd
-
-% 0 1 0 1092208e649e081812dc7b75ee94f976
-
-% 1 1 0 07581db88b0b019a16ddd13013a7fd36
-
-@ 0 2 0 0cedfb35b0efe0fc030963f0a187d7ba
-+       Só o nome é obrigatório. Um navegador oferece a instalação de uma aplicação que tenha um
-+       ícone quadrado de 192 pixels e um de 512, e só a partir de uma origem segura: HTTPS, ou
-
-% 0 1 0 1a6c3006f38d5f1f05dd32cb2da2e7b3
-
-% 1 1 0 1c9a5a866429d99909d3192bc43756fc
-
-@ 0 31 0 12e9e08b630ffa540e49a75911cec83f
+@ 0 59 0 0f1678759d74c12617d09c5865554e24
 +   entry .Display   quanto da interface do próprio navegador é exibido em torno da aplicação
 +     detail
 +         `Fullscreen`, `Standalone`, `MinimalUi` ou `Browser`, escritos no manifesto como
 +         `fullscreen`, `standalone`, `minimal-ui` e `browser`.
 +     entry .showable   exibe um `Display` como o manifesto o escreve
++   entry .Strategy   como o worker responde a uma requisição: a partir de seu cache, da rede, ou de ambos
++     detail
++         Um enum de quatro casos:
++
++         ```tabular
++         column  Caso
++         column  Responde
++         row  `CacheFirst`  a partir do cache, se estiver lá; caso contrário, da rede
++         row  `NetworkFirst`  a partir da rede; do cache, se a rede não puder ser alcançada
++         row  `Refreshing`  a partir do cache de imediato, se estiver lá, enquanto a resposta da rede é buscada e guardada para a próxima vez; da rede, se o cache não tiver nada
++         row  `NetworkOnly`  nada: o worker deixa a requisição para o navegador, e não guarda nada
++         ```
++
++         Uma resposta da rede só é guardada no cache se for um sucesso.
++         Uma estratégia só se aplica a uma requisição `GET` à própria
++         origem da aplicação; qualquer outra é deixada para o navegador.
++     entry .showable   exibe uma `Strategy` como `cache-first`, `network-first`, `refreshing` ou `network-only`
 +   entry .manifestPath   de onde o manifesto é servido: `/manifest.webmanifest`
 +   entry .workerPath   de onde o service worker é servido: `/worker.js`
 +       A raiz, porque um worker só controla as páginas abaixo do caminho de onde é carregado.
@@ -258,28 +36,27 @@ jiku 2 language
 +   entry #theme   a cor da interface do navegador em torno da aplicação
 +   entry #background   a cor exibida enquanto a aplicação carrega
 +   entry #icons   os ícones da aplicação, cada um uma imagem PNG, distinguidos pela largura
-+   entry #offline   as páginas que o worker guarda, para responder com elas quando não há rede
-+   entry #version   a versão da aplicação: uma nova versão tem um novo cache
++   entry #offline   os caminhos que o worker armazena ao ser instalado, para responder com eles quando não há rede
++       Cada um é buscado e armazenado separadamente: um que não possa ser
++       buscado é relatado no console do worker, e os demais são guardados.
++   entry #version   a versão da aplicação: uma nova versão tem um novo cache, e apaga os antigos
++       O cache se chama `<name>-<version>`. Quando o worker de uma nova versão assume,
++       ele apaga cada cache nomeado pela aplicação e por outra versão, e nenhum outro.
++   entry #pages   a estratégia para uma página para a qual se navega; `NetworkFirst`, a menos que seja dada
++   entry #assets   a estratégia para qualquer outra requisição; `CacheFirst`, a menos que seja dada
++   entry #strategies   os caminhos que têm uma estratégia própria
++       Uma estratégia se aplica a seu caminho e a todo caminho abaixo dele.
++       Onde várias se aplicam, decide a que tem o caminho mais longo.
 +   entry #manifest   o manifesto da aplicação web, como o JSON que o navegador lê
 +   entry #registration   o script que uma página executa para registrar o service worker
 +   entry #worker   o service worker
-+       Quando é instalado, ele armazena o manifesto, os ícones e as páginas `#offline` em um
-+       cache nomeado pela aplicação e por sua versão. Depois disso, ele responde a cada requisição
-+       a partir do cache, ou da rede, se o cache não tiver resposta.
++       Quando é instalado, ele armazena o manifesto, os ícones e os caminhos `#offline` em
++       um cache nomeado pela aplicação e por sua versão, e, quando assume, apaga os caches
++       das versões anteriores. Depois disso, ele responde a cada requisição `GET` à própria
++       origem da aplicação pela `Pwa.Strategy` de seu caminho: uma em `#strategies`, ou
++       então `#pages` para uma navegação e `#assets` para qualquer outra coisa.
 +   entry #head   o que uma página inclui em seu head para se juntar à aplicação
 +       Um link para o manifesto, e o script de registro.
 +   entry #serve   responde a uma requisição de uma parte da aplicação, e deixa qualquer outra para seu argumento
 +       O manifesto é servido como `application/manifest+json`, os dois scripts como
 +       `text/javascript`, e cada ícone como `image/png`.
-
-% 2 1 0 14c3fb43a92cc9ef14387281ee579107
-
-% 0 1 0 1ecdcd0df238b7e31084458010c47df0
-
-% 0 1 0 0c4aef453432a46d1dfb372e1fe0c1fd
-
-% 0 1 0 0a07572909161af007ff0641868e21df
-
-% 0 1 0 144b1fb1bc554f5c1d0966999375f6b2
-
-% 1 1 0 06478cf4f0a0fc411d3b757d2d29aca1

@@ -70,15 +70,15 @@ jiku 2 language
 +         수준으로 로깅됩니다. 링크 채널이 캡처하는 것은 무엇이든 캡처합니다.
 +   entry .Progress   진행 틱: 완료된 비율과 컴파일러의 현재 단계
 
-@ 0 4 0 1f40cf98bc84820609ffa60c1bd9af9d
+@ 2 4 0 07e515f524298f2006790c38585a1f73
 +   entry .Importance   진단의 수준: `Info`, `Warning`, `Error`
 +       Scala 컴파일러 자체의 수준과 같은 순서이므로(그 서수는 컴파일러의 것), 알림은 중요도가
 +       `Compiler.Importance.Error`일 때 오류로 셉니다. `Link.Error.Reason
 +       .CompilationFailed`도 같은 방식으로 오류를 셉니다.
 
-% 0 1 0 1f0b19eea5dcfb850aca57b49dfc3444
+% 6 1 0 165fe60a2676e18a15e2659dc9d9eb3e
 
-@ 2 0 0 1abafcaa45b3ef301db9a30127e134d4
+@ 8 0 0 1f365adeddb2b3ea090a4ae69de86633
 +
 
 @ 0 6 0 00a366825982449603f214de55c20dfe
@@ -163,41 +163,41 @@ jiku 2 language
 +         기록합니다.
 +   entry .Triple   네이티브 링크의 타깃 플랫폼, LLVM 타깃 트리플로 표현됨
 
-@ 0 1 0 0dbffb67177dd3121636d7c86f25ba8b
+@ 2 1 0 10f57a929a0b9c160dbc28b0392cf476
 +   entry .Edge   툴체인의 엣지 하나: `source` 형식에서 `target` 형식을 생산하는 도구
 
-% 1 1 0 1bdbacf73c006b8111e1c0f16ffddbe4
+% 3 1 0 04f24eaa3047b8341c22d0cf264ecbbd
 
-@ 0 2 0 1f68f8c2fb3f6d3f1488bc86e0f4f232
+@ 4 2 0 11fd26160d5f14d604f3d6881b6fcde3
 +         `Toolchain.Edge(source, target, tool)`. 소스는 결코 생산되지 않으므로 타깃의 타입은
 +         `Artifact.Ir | Artifact.Application`입니다. 엣지 제공자인 `jarEdges()`, `dexEdges()`,
 
-% 0 1 0 011f9d6fa4c157d61753be0189bbf065
+% 6 1 0 0be9b83d9acdc68504968e0073ef1540
 
-@ 0 3 0 0cf5a368c8046c271208e187cc183993
+@ 7 3 0 1e46bf20b9a1902505f14b47aa30b064
 +         `javacEdges(…)`, `kotlincEdges(…)`는 각각 자기 도구의 엣지를 반환하고,
 +         `Toolchain(…)`은 그런 목록을 몇 개든 조립합니다. 새 형식을 위한 엣지는 자신만의
 +         `Toolchain.Tool`과 함께 직접 작성합니다.
 
-% 2 1 0 16adc5fe4340f8a11bc8cc2a16df393f
+% 11 1 0 038be366fda7384002f8142be8fa9d4a
 
-% 0 1 0 09d9c2651e22755b1b7115974390d062
+% 12 1 0 0cd689fbd36360b00154759517d77cd1
 
-% 1 1 0 1bf6741eb30ed7e404658bbafddf274c
+% 13 1 0 05a5bed8b26df353123a1ee34d58f918
 
-% 2 1 0 0a905a16a5c17ee802283a23e1dd3372
+% 14 1 0 126eeacb5c7336c813f3bc903e10cbe8
 
-% 0 1 0 03b8f1c8e120a952063e95c038ecb122
+% 16 1 0 1e5470d2eb802dc516b9a76caaab51e7
 
-% 0 1 0 04148ff683b3cc3b0a734b7917efdd79
+% 17 1 0 11c9dd929e5502a00fe7aa2f791b6eba
 
-% 0 1 0 018d2cd9449b2e7f0309229bca1157c5
+% 19 1 0 1daa7b8cd82507431d745869b3fc7b7e
 
-% 0 1 0 17cdd69271c2ab5f160498ff7c424333
+% 20 1 0 1eaad5dec26a93980764cd1854af5b38
 
-% 1 1 0 0f3eabc451a97fcc1c287adac9c062a8
+% 21 1 0 18f49b5dc3fddd75051914995d97f61e
 
-@ 0 3 0 14de5c5343b2dcdc0b4c2c6875c2e1b5
+@ 22 3 0 1217cd9c5672820c0fa60ab4cbc06aae
 +     entry #source   도구가 소비하는 형식
 +     entry #target   도구가 생산하는 형식: 중간 표현 또는 애플리케이션
 +     entry #tool   엣지를 실행하는 도구

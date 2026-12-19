@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 3 0 123b7f83a4740d001fbced37cbe1e699
++ `<head>`에 기여하는 기능은 값을 트레이트 매개변수로 받으며, 본문에는 아무것도
++ 더하지 않습니다. 이런 기능은 `Archetype` 안에 중첩되어 있습니다.
++ `Archetype.StandardMetadata`는 거의 모든 페이지가 원하는 것을 제공하고, 나머지는
++ 각각 요소를 하나씩 더합니다:
+
+@ 0 10 0 070477ab17fd9ea21b9a5ca9e9b72806
++ column  기능
++ column  헤드에 추가하는 것
++ row  `Archetype.StandardMetadata(description)`  설명과 반응형 뷰포트
++ row  `Archetype.Description(text)`  `<meta name="description">`
++ row  `Archetype.Viewport`  `viewport`로부터 만든 `<meta name="viewport">`
++ row  `Archetype.Author(name)`  `<meta name="author">`
++ row  `Archetype.Keywords(keywords*)`  키워드를 쉼표로 구분한 `<meta name="keywords">`
++ row  `Archetype.Favicon(href)`  `<link rel="icon">`
++ row  `Archetype.Canonical(href)`  `<link rel="canonical">`
++ row  `Archetype.ThemeColor(color)`  `<meta name="theme-color">`
+
+% 0 4 0 0c3bf76b2dac46bc1bf5ae92b6bb4890

@@ -1,0 +1,208 @@
+jiku 2 language
+
+@ 0 9 0 193a582d9384ded4041c70dddc0d9bfa
++     呈现分两步进行，以便第二步可以针对不同的作用域重复执行。
++     第一步，`Syntax(repr)` 把编译器的 `TypeRepr` 转换为一棵 `Syntax` 树，它只依赖于类型本身：树中每个具名实体都是一个 `Syntax.Designator`，即由项选择和类型选择组成的路径，例如 `scala.collection.immutable.List`。
++     第二步，`Syntax#text` 根据一个 `Syntax.Imports` 把树写成文本；`Syntax.Imports` 说明哪些作用域已被导入（因此其成员不加限定地写出）、哪些类型可以通过 `export` 以其末端名称访问、可以使用哪些中缀类型别名，以及是否启用了纯函数（从而决定未标注的函数类型用哪种箭头写出，`->` 还是 `=>`）。
++     同一棵树在 `Syntax.Imports.empty` 下写出时是完全限定的；`Syntax#qualified` 就是它的简写。
+
+@ 0 7 0 019cecb4831630cb014da01bd1897394
++     本库覆盖 Scala 3 的全部类型语法：以最少括号写出的联合类型和交集类型，应用类型、投影类型、细化类型和结构类型，具名元组和无名元组，函数类型、上下文函数类型、依赖函数类型和多态函数类型，类型 lambda，匹配类型，传名类型，单例类型和常量类型，带界限的通配符，`into` 类型，递归类型（其绑定者由 `Syntax.Bindings` 命名），skolem，以及带有能力各种细化（`*`、`.rd`、`.only[…]`、`.except[…]`）的捕获集。
+
+@ 0 6 0 0ceeea5a803d84ed13457f7a65e19cc2
++     `Syntax` 树在宏内部构建，因为 `TypeRepr` 只存在于有 `Quotes` 的地方；之后它可以被带出宏，在多个作用域中写出，或作为普通枚举加以检查。
++     以类型来解释错误的库（frontier 的缺失 given 诊断信息、spectacular 的 `Showable` 回退、hyperbole 的树查看器）在自己的宏中调用 `stenography.internal.name`，而在任何宏之外呈现类型的 REPL 则用 `Syntax.Imports.resolve` 构建其 `Syntax.Imports`。
+
+@ 0 4 0 16a38f14c9c9c5ee1ab60f9d0ec4dc10
++     本库只有一个源集 `stenography.core`，它依赖 Scala 编译器本身（`dotty.tools.dotc`），因此只能用于宏以及与编译器一同运行的工具。
++     `Syntax.Bindings`、`Syntax.Designator`、`Syntax.Imports` 和 `Syntax` 都导出到 `soundness` 总括包。
+
+% 0 3 0 1a07bf317b0f9bc305255f1584b4742f
+
+@ 0 1 0 17a14e183ae68acd0d77523d7d66f313
++ entry .Syntax   以源代码形式表示的 Scala 类型树，根据 `Syntax.Imports` 写成文本
+
+@ 0 6 0 05f32a2c3b20bff81b05fcc2a152cb5d
++       `Syntax` 是类型的源代码形式，表示为一个枚举，其分支就是 Scala 类型语法中的各种形状。
++       它在宏内部由 `Syntax(repr)` 从编译器的 `TypeRepr` 构建，只依赖于类型本身；`#text` 根据一个 `Syntax.Imports` 写出它，由后者决定每个名称限定到什么程度、使用哪些中缀别名以及写出哪种函数箭头。
++       宏 `Syntax.name[T]` 一次完成这两步，根据其调用处的导入进行呈现。
+
+% 0 2 0 11285cf189e8f36118513c4a46994bff
+
+% 0 1 0 05b2afea8086af4b1a9acffb53b41082
+
+% 0 2 0 019c477982d4ce931accdbc9ff9797a7
+
+% 0 3 0 156fd67c1bdd3fa41f573f52815f13bb
+
+% 3 2 0 105d73dd684d5aec01ad1a1015868f90
+
+% 0 3 0 1181552d51aea03d06714e846012f539
+
+% 0 3 0 0ca1523183b7fbe91821dbcefeabc67d
+
+@ 0 12 0 08ed389c7df040d906e3d88560fe6b23
++       结果是一个字面量 `Text`，在代码编译期间计算得出。
++       在一次编译运行中，已呈现类型的树以及已搜索作用域的摘要都会被缓存，因此针对大作用域呈现许多类型的开销只需付出一次。
++   entry .apply   `Syntax(repr)`：在宏内部将编译器类型转换为 `Syntax` 树
++       接收一个 `quotes.reflect.TypeRepr`，要求作用域中有 `Quotes` 和 `Syntax.Bindings`（默认为新建的 `Syntax.Bindings()`），并返回其树。
++       树只依赖于类型，而不依赖于它将被写出的位置：在 `#text` 之前，不缩写任何名称，不替换任何中缀别名，也不选择箭头。
++       结果以类型为键缓存在 `Syntax.Bindings` 中，因此用同一个 `Syntax.Bindings` 转换两次的树只构建一次。
++       方法无法识别其形状的类型会以其类型符号的引用重试，若仍不成功则成为 `Primitive("<unknown>")`，因此转换永远不会失败。
+
+@ 0 53 0 0cfc4d3260230b6905e3d223305f7c76
++       skolem，即编译器为依赖方法的不稳定实参生成的 `?1`，会写成它所代表的类型；从 skolem 中选出的类型成员，若该类型为其别名，则写成该成员的别名，若该类型只为其设定界限，则写成该类型上的投影。
++   entry .term   宏内部项引用的 `Syntax.Designator`
++       用 `Syntax(…)` 转换一个 `quotes.reflect.TermRef`，并返回所得 `Value` 的指示符，例如导入中所指名的包或对象的指示符。
++       若引用转换后不是 `Value`，则引发 panic。
++   entry .signature   以 `Syntax.Declaration` 表示的成员声明类型，用于写出成员的签名
++       接收成员的名称及其以 `TypeRepr` 表示的信息，要求作用域中有 `Quotes` 和 `Syntax.Bindings`。
++       方法类型变为其参数列表和结果 `(x: Int): String`；无参数或传名成员只变为其结果 `: Int`；有界类型成员变为其界限 `? <: Int`；类型 lambda 变为其类型参数和主体。
++       结果的 `method` 标志说明它是项成员（`def`）还是类型成员（`type`）。
++   entry .clause   以源代码文本表示的参数子句：`(x: Int, y: Text)`、`(using Play)` 或 `[T <: U: Bound]`
++       呈现一个 `quotes.reflect.ParamClause`。
++       对于项子句，每个参数都以其名称和类型写出，声明为 `inline` 的写上 `inline`，设置了 `showUsing` 时在上下文参数前写上 `using`；匿名上下文参数只写出其类型，单个无名参数则不加括号。
++       名为 `evidence$…` 的参数是上下文界限脱糖的产物，会被省略，因为它们改为写作类型参数上的界限。
++       对于类型子句，每个参数都以其界限以及 `context` 中为其名称给出的上下文界限写出，`context` 即 `.contextBounds` 生成的映射。
++   entry .contextBounds   从方法的 `evidence$` 参数中恢复出的上下文界限
++       接收方法的参数子句，返回从每个类型参数名称到其声明时所带界限的映射：`T is Showable` 或 `Showable[T]` 变为 `T` 上的界限 `Showable`，一个参数上的多个界限变为序列 `{A, B}`。
++       `.clause` 需要它才能写出 `[T: Showable]`，而不是一个 `evidence$1` 参数。
++   entry .typeBounds   带界限的类型，`T <: U`、`T >: L` 或两者兼有，省略平凡的界限
++       接收被限定名称的 `Syntax` 及其下界和上界。
++       下界 `Nothing` 和上界 `Any` 会被省去，相等的界限写成它们所固定的类型，而捕获集参数（编译器将其编码为界限 `>: CapSet <: CapSet^`）按其声明的形式写作 `cap^`，只带上非平凡的界限：`cap^ >: {alpha}`。
++   entry .symbolic   以 `Syntax.Symbolic` 表示的名称，去掉编译器合成名称的 `_$` 前缀
++       用于从编译器读取的类型参数或其他裸名称，其 `_$1` 之类的合成形式不应原样呈现给用户。
++   entry .Space   表示单个空格的 `Syntax.Symbolic`，用于组装词法单元序列
++   entry .Colon   表示 `: ` 的 `Syntax.Symbolic`，位于名称与其类型之间
++   entry .Comma   表示 `, ` 的 `Syntax.Symbolic`，位于列表元素之间
++   entry .Open   表示 `(` 的 `Syntax.Symbolic`，开启参数列表或元组
++   entry .Close   表示 `)` 的 `Syntax.Symbolic`，关闭参数列表或元组
++   entry .OpenType   表示 `[` 的 `Syntax.Symbolic`，开启类型参数列表或类型实参列表
++   entry .CloseType   表示 `]` 的 `Syntax.Symbolic`，关闭类型参数列表或类型实参列表
++   entry .Plus   表示 `+` 的 `Syntax.Symbolic`，协变标记
++   entry .Minus   表示 `-` 的 `Syntax.Symbolic`，逆变标记
++   entry #text   以源代码文本写出的树，按 `Syntax.Imports` 的指示进行限定和缩写
++       要求作用域中有 `Syntax.Imports`。
++       每个 `Syntax.Designator` 都按 `Syntax.Designator#text` 的方式写出，在它或其所有者被导入时不加限定；中缀类型构造器在其名称可以不加限定地访问时写作 `A op B`；被 `Syntax.Imports#aliases` 中某个中缀别名细化的细化成员用该别名写出；没有捕获集的函数类型在设置了 `Syntax.Imports#pureFuns` 时写作 `->`，否则写作 `=>`，纯的传名类型也是如此。
+
+% 0 2 0 04ff6752bf7fff720c30e8c708dd7f9e
+
+% 0 2 0 11aaa651f38f0cd30c6cbf4c1482c09b
+
+% 0 2 0 14cb5f27f6353f270b061f7d54dd2ea6
+
+@ 0 10 0 1ba8ba33abae485d03d4ac0f71a1d5a0
++   entry #qualified   完全限定地写出的树：即根据 `Syntax.Imports.empty` 的 `#text`
++       每个名称都带完整路径，不使用中缀别名，并假定启用了纯函数，因此 `->` 和 `=>` 保持区分。
++       这是用于日志、缓存键或比较的形式，在这些场合读者的导入是未知的。
++   entry #precedence   节点结合的紧密程度，从 0（最松）到 10，决定 `#text` 在何处加括号
++       具名类型、应用类型、序列及其他原子为 10；投影类型或带捕获的类型为 9；中缀运算符类型按其运算符的首字符计分，与 Scala 运算符的规则一致（`|` 为 1，`^` 为 2，`&` 为 3，`=` 和 `!` 为 4，`<` 和 `>` 为 5，`:` 为 6，`+` 和 `-` 为 7，`*`、`/` 和 `%` 为 8，字母为 0）；函数类型为 4；细化、前缀、后缀或具名节点为 0，因此它被包含在何处都会加括号。
+
+@ 0 7 0 1ad82d55c38f36c4027955684b718d67
++   entry .Designator   指向具名类型或项的路径，例如 `scala.collection.immutable.List`，表示为由选择组成的树
++     detail
++         `Syntax.Designator` 通过从顶层名称到达某个类型或项的选择路径来指称它：第一段为 `Top(name)`，从父级选出的项为 `Term(parent, name)`，从父级选出的类型为 `Type(parent, name)`。
++         `Syntax.Simple` 或 `Syntax.Value` 持有一个指示符，`#text` 根据一个 `Syntax.Imports` 写出它，并在导入允许的范围内尽可能省略路径。
+
+% 2 2 0 0125de01150022da1fc2d7d29487049b
+
+% 0 4 0 0b1e0de83a91fc0c14980adacc46fa0a
+
+% 0 3 0 0393d56a30e63a6c01be900e1a4a42ea
+
+@ 0 4 0 1fc94a6e21cca3f502ebec5e1a7a11be
++         在 `Syntax.Designator(text)` 读取的文本形式中，后跟 `.` 的段是项，后跟 `#` 的段是类型，正如 Scala 写投影 `List#Value` 一样；最后一段总是项，因此类型要用 `.member` 从其父级构造。
++         `#text` 写出同样的分隔符。
+
+@ 0 36 0 130ad164913e61800a8de9c5562ed5b2
++         通过 `.top`、`.term`、`.member`、`.apply`、`#child`、`#companionObject` 和 `#companionType` 构造的每个指示符都会被驻留，因此以这些方式构造的相等指示符是同一个实例，比较时先按引用比较。
++         相等性仍然是结构性的，用分支构造器构建的指示符与驻留的指示符相等；哈希值只计算一次。
++         驻留表以弱引用持有其条目，因此不会使任何指示符保持存活。
++     refer stenography.Syntax
++     refer stenography.Syntax.Imports
++     entry .apply   `Syntax.Designator(text)`：从点号和 `#` 分隔的文本形式解析出的指示符
++         第一段成为 `Top`，后跟 `.` 的每一段成为 `Term`，后跟 `#` 的每一段成为 `Type`；最后一段是 `Term`。
++         `Syntax.Designator(t"scala")` 是 `scala` 包的指示符，`Syntax.Imports` 正是这样指称一个已导入的作用域。
++     entry .top   顶层指示符 `Top(name)`，已驻留
++     entry .term   从父指示符选出的项 `Term(parent, name)`，已驻留
++     entry .member   从父指示符选出的类型 `Type(parent, name)`，已驻留
++         这是构造 `scala.collection.immutable` 包中 `List` 这类类型的指示符的方式，因为 `Syntax.Designator(text)` 会把最后一段当作项。
++     entry #name   路径的最后一段：`scala.collection.immutable.List` 的 `List`
++     entry #parent   选出本指示符的那个指示符，对于 `Top` 则为 `Unset`
++     entry #child   从本指示符选出的指示符：若 `isType` 则为类型，否则为项
++     entry #companionObject   与类型指示符同名的项；若本指示符不是类型，则为其自身
++     entry #companionType   与项指示符同名的类型；若本指示符不是项，则为其自身
++     entry #qualified   以文本表示的完整路径 `scala.collection.immutable.List`：即根据 `Syntax.Imports.empty` 的 `#text`
++     entry #text   `Syntax.Imports` 所允许的最短路径形式
++         要求作用域中有 `Syntax.Imports`。
++         若 `Syntax.Imports#direct` 包含该指示符（它可通过 `export` 访问），或其父级已被导入，则只写出它的名称；否则递归地写出其父级，父级为类型时后跟 `#`，为项时后跟 `.`，然后是名称。
++         因此在导入了 `scala` 时，`scala.collection.immutable.List` 写作 `collection.immutable.List`。
++     entry #symbol   本指示符的父级与其名称之间的分隔符
++         父级为类型时是 `typeSymbol`（默认 `#`），为项或 `Top` 时是 `termSymbol`（默认 `.`），而对于没有父级的 `Top` 则是空文本。
++     entry #render   在类型后用 `⌗` 写出的完整路径，用于 `#` 可能被误读的显示场合
++         与 `#qualified` 相同，但从类型中选出成员时写作 `⌗` 而非 `#`，用于不能与 Scala 投影或 URL 片段混淆的呈现。
+
+@ 0 4 0 10917762fefd91e8116a6ed14c3acba1
++   entry .Imports   类型写出处有哪些名称在作用域中：已导入的作用域、导出、中缀别名、箭头
++     detail
++         `Syntax.Imports` 是 `Syntax#text` 和 `Syntax.Designator#text` 用来决定在源代码中某一位置如何写出类型的依据。
++         它是一个有四个字段的 case class：
+
+@ 0 11 0 1b63ed28795ba2a607851f75294f65c8
++         - `#designators`，其成员可以不加限定地访问的作用域：被通配导入的包和对象的指示符，以及外围包的指示符。
++         - `#direct`，虽然其所有者未被导入、却可以通过末端名称访问的指示符，`export` 别名的目标就是如此：在 `import soundness.*` 下，`jacinta.Json` 写作 `Json`，因为 `soundness` 导出了它。
++         - `#aliases`，从被细化的类型成员名称到作用域中细化该成员的中缀类型别名的映射，`"Form" -> t"in"`，从而 `Play { type Form = Json }` 可以写作 `Play in Json`。
++         - `#pureFuns`，被写入的代码是否启用了纯函数，捕获检查意味着启用。它决定未标注的函数类型写作 `->` 还是 `=>`。
+
+% 2 2 0 17874023f8357e2a1e1538b9c10fed25
+
+% 0 4 0 01556acd89cd29280560f46352e5066d
+
+% 0 1 0 132b9e2714204afe0ce39f30c19d22e6
+
+% 0 3 0 1ef2f19d1a272c5f15b348a9ed82c2b8
+
+@ 0 46 0 02b85ce3c420bd4b07f29411c594b94f
++         在宏内部，`Syntax.name` 和 `stenography.internal.name` 会自行构建调用处的 `Syntax.Imports`。
++         在任何宏之外呈现类型的代码——根据会话的导入缩写诊断信息的 REPL、文档工具——必须手工构建一个，并且应当用 `.resolve` 而非构造器来构建，因为只有这样才会包含每个已导入作用域的导出和中缀别名。
++         这些字段是标准库的 `Set` 和 `Map`，写作 `scala.collection.immutable.Set`，因为它们与编译器代码共享。
++     refer stenography.Syntax
++     refer stenography.Syntax.Designator
++     entry .empty   没有作用域、导出或别名，启用纯函数：一切都完全限定
++         即 `Syntax#qualified` 和 `Syntax.Designator#qualified` 所依据的 `Syntax.Imports`。
++     entry .resolve   由已导入作用域构成的 `Syntax.Imports`，并以每个作用域的导出和中缀别名加以扩展
++         `Syntax.Imports.resolve(designators, direct)` 即 `Syntax.Imports(designators, direct)`，其中 `direct` 以 `designators` 中每一项的 `.exports` 扩展，`aliases` 由每一项的 `.infixAliases` 填充，从而经由 `soundness` 这类通配导入的前导包访问的类型会按用户会写出的样子呈现。
++         它需要编译器的 `dotty.tools.dotc.core.Contexts.Context`，并且该上下文必须安装了 quote 缓存，宏的上下文就是如此，`delicious.Reifier` 也会在独立的上下文上安装它。
++         若两个作用域为同一成员提供了中缀别名，则选择按名称排在最前的别名，因此结果不依赖于作用域的顺序。
++     entry .exports   可通过某个作用域的 `export` 别名以末端名称访问的指示符
++         接收一个包或对象的指示符（例如 `Syntax.Designator(t"soundness")`）以及编译器的 `Context`，返回其中声明的每个导出类型别名的目标，连同该目标的伴生对象：在 `import soundness.*` 下，`Textual` 和 `Textual.text` 都不加限定地写出。
++         只有重命名其目标、或按顺序恰好以自身类型参数应用其目标的别名才算数；重新组织其参数的别名（元组类型、`Some`、`<:<`）不会使其目标可通过名称访问。
++         无法解析或无法读取其声明的作用域不贡献任何内容，因为呈现绝不能抛出异常。
++     entry .infixAliases   某个作用域中声明的、各自细化单个类型成员的中缀类型别名
++         接收作用域的指示符和编译器的 `Context`，返回从被细化成员的名称到别名的映射：对于 `infix type in[refined, form] = refined { type Form = form }`，得到 `"Form" -> t"in"` 这一对。
++         别名必须恰好接收两个类型参数，第一个作为细化的父类型，第二个作为成员的别名；其他中缀别名没有双操作数形式，会被跳过。
++         若作用域中有两个别名细化同一成员，则按名称排在最前的胜出。
++         从不抛出异常。
++     entry #designators   其成员不加限定地写出的作用域
++     entry #direct   以末端名称写出的指示符，`export` 别名的目标就是如此
++     entry #aliases   每个被细化成员名称所对应的、要写出的中缀类型别名，如 `"Form" -> t"in"`
++     entry #pureFuns   写出类型处是否启用了纯函数，从而使 `->` 与 `=>` 相区分
++         设置它时（这是默认值，也是启用捕获检查时的情形），没有捕获集的函数类型写作 `A -> B`，不纯的写作 `A => B`。
++         未设置时，每个函数箭头都写作 `=>`，因为此时 `A => B` 表示未标注的 `FunctionN`。
++     entry #has   某个指示符是否为 `#designators` 中的已导入作用域之一
++     entry #hasDirect   某个指示符是否在 `#direct` 中，即可通过末端名称访问
+
+@ 0 9 0 1e2fc7c75646b9cd0a8feb6d43fa073b
++   entry .Bindings   递归类型绑定者的名称以及树的缓存，在转换类型时共享
++     detail
++         `Syntax(repr)` 以上下文参数的形式接收一个 `Syntax.Bindings`。
++         它持有两样只依赖于所转换类型的东西：为每个递归类型的绑定者起的名称，使细化中的自引用写法保持一致；以及已构建的树的缓存。
++         其中没有任何内容依赖于树将被写出的位置，因此一个 `Syntax.Bindings` 可以由一次编译运行中的所有转换共享，`stenography.internal.name` 就共享一个；`Syntax.Bindings()` 新建一个，并且是未提供时的默认值。
+
+@ 0 8 0 040e3c01760dc21808c23d949cbe8d47
++         由于名称是共享的，若之前用同一个 `Syntax.Bindings` 转换的类型使用了相同的候选名称，递归类型的绑定者可能会被编号，如 `self2`。
++     refer stenography.Syntax
++     entry #nameFor   绑定者的名称，即候选名称或其编号变体，每次询问都相同
++         接收绑定者（按引用比较）和一个传名的候选名称，候选名称由递归类型的基类型派生而来，首字母小写。
++         第一个请求某个候选名称的绑定者得到原样的名称，之后的绑定者得到候选名称后跟 `2`、`3`、…。
++         对同一绑定者再次询问，返回它最初得到的名称。

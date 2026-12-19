@@ -1,14 +1,5 @@
 jiku 2 release
 
-@ 0 1 0 173357b9f1610963165d4d960c31aa01
-+     `Websocket`, `webSocket` and `Websocket.Sessional` are exported to the `soundness` umbrella.
-
-@ 0 1 0 171cccb58fe39f9c099ef8294cb58ea9
-+         `Stream.Source[Data]`, re-lent each time the chain is forced): data frames are accumulated
-
-@ 0 1 0 0ca61226e24684501b6469c496d9a286
-+         val spring: Stream.Source[Data] = new Stream.Source[Data]:
-
 @ 2 0 0 0b4f6671c2d632db0ae8cd24d25f77f1
 +   entry .Sessional   lends a connected `Websocket.Connection` to a scope: `url.session { connection ?=> … }`
 +     detail
@@ -45,5 +36,4 @@ jiku 2 release
 +     entry #Self   the subject: `Websocket.Url`
 +
 
-@ 0 35 0 1b70f3961201a32813a5b997b92e82af
-+ entry .wsSessional   the `Websocket.Sessional` given: imported by name, `import perihelion.wsSessional`
+@ 0 34 0 0ca1f04a4b3c520611fb1c4b895819e5

@@ -835,9 +835,11 @@ object Motif:
     val anySymbol: Ranges = new Ranges(0 :: maxSymbol :: Nil)
 
     // Every symbol the predicate admits, as coalesced runs. Scanning the whole domain is what
-    // makes the Unicode classes exact — the JDK's own tables answer the predicate, so there is no
-    // second copy of the Unicode database here to drift out of date — and it costs one pass per
-    // distinct class, which `unicode` memoises.
+    // makes the general categories exact — the platform's own tables answer the predicate, so
+    // there is no second copy of them here to drift out of date — and it costs one pass per
+    // distinct class, which `unicode` memoises. The scripts are another matter: Scala.js has no
+    // `Character.UnicodeScript`, so those are read from `Scripts`, and the suite holds that
+    // table to the JDK's for every code point.
     def where(predicate: Int => Boolean): Ranges =
       val spans = scala.collection.mutable.ListBuffer.empty[Int]
       var symbol = 0
@@ -896,11 +898,64 @@ object Motif:
       else if categories.has(name) then where: symbol => categoryName(symbol) == name
       else if categoryGroups.has(name)
       then where: symbol => categoryName(symbol).startsWith(name)
-      else
-        try
-          val script = Character.UnicodeScript.forName(name).nn
-          where: symbol => Character.UnicodeScript.of(symbol) == script
-        catch case _: IllegalArgumentException => Unset
+      else script(name)
+
+    // The index of the script called `name` among `Scripts.names`, by its name or its four-letter
+    // code in any case, as `Character.UnicodeScript.forName` would find it; or -1.
+    private def scriptIndex(name: String): Int =
+      val names = Scripts.names
+
+      // Each entry is a four-letter code, a space and a name, and a comma parts it from the
+      // next. They are walked by hand: a `split` would link `java.util.regex` (#2815).
+      def recur(start: Int, index: Int): Int =
+        if start >= names.length then -1 else
+          val comma = names.indexOf(',', start)
+          val end = if comma < 0 then names.length else comma
+
+          if names.substring(start, start + 4).nn.equalsIgnoreCase(name)
+             || names.substring(start + 5, end).nn.equalsIgnoreCase(name)
+          then index
+          else recur(end + 1, index + 1)
+
+      recur(0, 0)
+
+    // The code points of a script, read from `Scripts.table`, whose encoding is described there.
+    // `Unknown` is the script of every code point no other has, so it is what the table leaves.
+    private def script(name: String): Optional[Ranges] =
+      val wanted = scriptIndex(name)
+      val unknown = scriptIndex("Zzzz")
+      val table = Scripts.table
+      val spans = scala.collection.mutable.ListBuffer.empty[Int]
+      var position = 0
+
+      def number(): Int =
+        def recur(shift: Int, total: Int): Int =
+          val char = table.codePointAt(position)
+          val digit = char - 48 - (if char > 92 then 1 else 0)
+          position += 1
+          if digit >= 32 then recur(shift + 5, total | ((digit & 31) << shift))
+          else total | (digit << shift)
+
+        recur(0, 0)
+
+      def recur(last: Int): Unit = if position < table.length then
+        val start = last + 1 + number()
+        val end = start + number()
+        val index = number()
+
+        if index == wanted || wanted == unknown then
+          // A range which begins where the last one ended continues it.
+          if spans.nonEmpty && spans.last == start - 1 then spans(spans.length - 1) = end
+          else
+            spans += start
+            spans += end
+
+        recur(end)
+
+      if wanted < 0 then Unset else
+        recur(-1)
+        val found = new Ranges(spans.to(List))
+        if wanted == unknown then found.negate() else found
 
     // The two-letter general-category abbreviation for a codepoint, as Unicode names them.
     private def categoryName(symbol: Int): String = Character.getType(symbol) match

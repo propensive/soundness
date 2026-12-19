@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 6 0 1f29fcb158d6ec760d23f70b794f54e8
++         `Part`는 `Multipart.parse`가 본문의 각 구획에 대해 내놓는 것입니다.
++         `Content-Disposition` 헤더에서 얻은 `#disposition`과 `#name` 및 `#filename` 매개변수,
++         이름을 키로 하는 모든 `#headers`, 그리고 입력에서 대여된 `Stream.Source[Data]`인 `#body`로
++         이루어집니다. 부분은 `is Streamable by Data over Credit`(`.streamable`)이므로, 본문은
++         일반적인 동사로 읽습니다. `part.read[Data]`, 스코프에 `Charset`이 있으면
++         `part.read[Text]`, 스트림 자체가 필요하면 `part.body()`입니다.
+
+@ 0 14 0 05db1547903b180d1925b70d48e80fb8
++     entry .streamable   `Part is Streamable by Data over Credit`: `read[Data]`와 그 밖의 스트림 동사를 위한 부분의 본문
++         암묵적 스코프에 있습니다. 닫는 경계 전에 입력이 끝나는 본문을 위해
++         `Tactic[Truncation.Error]`가 필요하며, 인스턴스가 그것을 보유합니다.
++     entry #disposition   `Inline`, `Attachment` 또는 `FormData`. 부분에 `Content-Disposition`이 없었으면 `Unset`
++     entry #headers   부분의 모든 헤더. 쓰인 그대로의 이름을 키로 함
++         헤더 이름은 본문에 나타난 그대로 정확히 일치시킵니다. `content-type`이 아니라
++         `Content-Type`입니다.
++     entry #name   `Content-Disposition` 헤더의 필드 이름. 없으면 `Unset`
++     entry #filename   `Content-Disposition` 헤더의 파일 이름. 없으면 `Unset`
++         폼의 파일 필드에는 있고, 텍스트 필드에는 없습니다.
++     entry #body   입력에서 대여된 부분의 바이트: `body()`가 스트림임
++         `Stream.Source[Data]`입니다. `body()`는 이전 읽기가 멈춘 곳부터의 `Stream[Data] over Credit`을
++         주며, `Tactic[Truncation.Error]`가 필요합니다. 다음 부분이 강제되고 나면 빈 것으로
++         읽힙니다.

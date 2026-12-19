@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 002754d532ea4ac1131e143ac7187346
++ Die Menge der Knoten ist offen. `Artifact`, `Toolchain.Tool` und `Toolchain.Edge` sind gewöhnliche öffentliche
++ Typen, sodass eine Kante, die für ein Format registriert wird, von dem diese Bibliotheken nie
++ gehört haben, den Graphen erweitert. Ein Format kann als Daten deklariert werden, über seine Art
++ und seinen Namen, und so deklariert eine zur Laufzeit gelesene Registry eines:

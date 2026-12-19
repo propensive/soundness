@@ -31,7 +31,7 @@ jiku 2 language
 + Połączenia obsługuje jeden z dwóch front-endów, niezależnie od ich protokołu, z TLS lub bez.
 + Wyboru dokonuje given `Frontend` dostępny w zasięgu w chwili wywołania `handle`:
 
-@ 0 5 0 184234c1891c7ea216e38bb10502bd5a
+@ 2 5 0 1f9d5afdecc9f2bd10bed437091ef86a
 + HTTP/2 zyskuje więcej. We front-endzie reaktywnym strumienie połączenia są obsługiwane w miejscu,
 + jeden po drugim, w miarę odczytywania ramek, które je przenoszą, a odpowiedzi na wszystko, co
 + przyniósł jeden odczyt, są zapisywane razem: przez TLS w tak niewielu rekordach, ile je pomieści.
@@ -48,6 +48,6 @@ jiku 2 language
 + zadeklarowanej długości, jest podobnie obsługiwane na własnym wątku wirtualnym, który odczytuje
 + treść w miarę jej napływania; pozostałe strumienie jego połączenia zostają w pętli.
 
-@ 0 2 0 04a553bde7f87789052378f5fa269817
+@ 2 2 0 1645c5569c809d6518e0152c21dc8916
 + `handleSession` jest zawsze obsługiwane przez domyślny front-end, ponieważ stan sesji należy do
 + wątku jej połączenia.

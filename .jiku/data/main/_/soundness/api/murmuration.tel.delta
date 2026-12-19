@@ -1,29 +1,12 @@
 jiku 2 release
 
-@ 0 1 0 1937552efbee812107700684c6af4a56
-+ refer proscenium.dysasymptotics
-
-@ 0 3 0 11b7d130a034a7c202a85d12f25ca654
-+       operations produce capture the caller's lambda. Every instance drains it eagerly, so
-+       nothing escapes. A `Chain` has no instance: one rebuilt lazily would retain the iterator,
-+       and whatever lambda it holds, which a fixed `Result` cannot say, so the transforming
-+       operations of a chain are members of `Chain`. An instance of your own drains the iterator
-+       into a builder, as `List.build` gives:
-
-@ 0 1 0 1d8b42318e61d23d1707d40ac3b94c48
-+       Extended by the `List`, `Sequence`, `IndexedSeq`, frozen-array, `Ledger` and
-
-@ 0 3 0 062cca90b54e4e7712b0ace5dbb65cab
-
 @ 2 0 0 0d53b82c0ad7a5990969a10a2ba8fdfe
 +       A `Set` and a `Chain` have no instance. A set's `map` is an extension of its own beside
 +       the generic one, since it needs a `Discernible` instance for the new elements; a chain's
 +       is a member of `Chain`, whose result says what it retains.
 +
 
-@ 0 1 0 09d48bc4642f50db0b11d6379c55a0ce
-
-@ 0 1 0 03dd6e31e83d0d261e0fb8d2a54ce803
+@ 0 4 0 043292fca9c0cb590cff031ac51ffd70
 
 @ 2 0 0 06e9ce82c36348210fa79803f118b1e3
 + entry .to   converts a collection to a requested shape: `xs.to[List]`, `text.to[Set]`, `pairs.to[Map]`
@@ -43,6 +26,8 @@ jiku 2 release
 +     ```
 +
 
+@ 0 16 0 04af7fe4f13350ef0cc2f5ac45e35494
+
 @ 2 0 0 1e12d651a3e14ab31b2f32ba10a4a63d
 + entry .starts   `value.starts(prefix)`: whether a value begins with a prefix, for any `Affixable`
 +     `t"hello".starts(t"he")` is `true`. A `List`, a `Sequence` and a frozen array of bytes have
@@ -55,5 +40,4 @@ jiku 2 release
 +     `chomp(suffix, Rtl)` removes the suffix if present.
 +
 
-@ 0 4 0 019f1f91f60bb5d0159558ca67805264
-+       in a `#next` loop or a `#pull` match.
+@ 0 10 0 0a95ba62fd0e0a860947709303b831cf

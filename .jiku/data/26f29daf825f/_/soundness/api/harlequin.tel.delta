@@ -1,0 +1,110 @@
+jiku 2 release
+
+@ 0 2 0 09169a223ef9d968042c31b738cb7be1
++     `SourceCode.Token`s, where a token has its text, a `SourceCode.Accent` (the color category a
++     palette maps to a color), an optional `Token.Role` (binding or usage), its position as a `Span`, and,
+
+@ 0 2 0 1078a7356e8e8a931e9ba826388489f4
++     - `harlequin.core` — `SourceCode`, `SourceCode.Token`, `SourceCode.Accent`, `Token.Role`, `ProgrammingLanguage`
++       with `Scala` and `Java`, `Highlight` and `Highlight.Depth`, `Diagnostic`, `Fragment`, `Lexis`,
+
+@ 0 1 0 037f006333de47bb1d9100a0275740bf
++       as `SourceCode.Accent.Unparsed` tokens, so joining a line's token texts gives the line back. The
+
+@ 0 2 0 0fcd1e77c51065f30036504a8de7168a
++       call: at `Highlight.Depth.Tokenized` no token has a `Token.Meta` and `#diagnostics` is empty; at
++       `Highlight.Depth.Typechecked` and `Highlight.Depth.Compiled` each identifier the typer resolved carries its
+
+@ 0 1 0 008f83eaa3e1cdae1069b49098fca786
++       bindings; at `Highlight.Depth.Typechecked` or `Highlight.Depth.Compiled` it also runs the frontend of the
+
+@ 0 1 0 0bb3c2fc37c1645b03fefb94177fac37
++   entry #diagnostics   the compiler's diagnostics, empty at `Highlight.Depth.Tokenized`
+
+@ 0 2 0 012f22e593ed230a1ae7a09a15096e9f
++       `Diagnostic.Importance`. At `Highlight.Depth.Typechecked` they are the frontend's; at
++       `Highlight.Depth.Compiled` the later phases' too.
+
+@ 0 1 0 1c49e0a70aeae8f718fcee017a719300
++         val token = SourceCode.Token(t"xs", SourceCode.Accent.Term, role = Role.Binding)
+
+@ 0 1 0 12bbafd9c9f0c569014e32ffaafe1549
++     refer harlequin.SourceCode.Accent
+
+@ 0 1 0 16dcfc433d327aa2163a6e87223eb50e
++         `Token("\n", SourceCode.Accent.Unparsed)`. It never appears in a finished `SourceCode`'s lines,
+
+@ 0 1 0 114b9270e511a33c1e9e51effedb8d48
++         shown as `｢Meta｣` without its type, since rendering a `Syntax` needs a `Syntax.Imports`
+
+@ 0 1 0 09d73ee2e36ad64a06da57ceeff57747
++           Attached to a token only at `Highlight.Depth.Typechecked` or `Highlight.Depth.Compiled`, and only to
+
+@ 0 1 0 04d5565968859bc2174ca35b6cb9783a
++           Rendered with `Syntax#text` (abbreviated against a `Syntax.Imports` in scope) or
+
+@ 0 10 0 1f4134f46339a7b30ce0c0ec7994856b
++   entry .Accent   the color category of a token, which a palette maps to one color
++     detail
++         An accent is a color category and nothing more. `Error` is a token the scanner could
++         not read (an unterminated literal, say); `Number` a numeric literal; `String` a string,
++         character or interpolated-string literal; `Term` a term identifier, including symbolic
++         operators such as `+` and `::`, which Scala treats as identifiers; `Typal` a type
++         identifier; `Keyword` a hard keyword; `Modifier` a modifier keyword (`private`,
++         `lazy`, `override`, and a soft modifier such as `inline` where it is one); `Symbol` a
++         punctuation token such as `=`, `=>`, `:` or `,`; `Parens` a bracket; and `Unparsed`
++         whitespace, comments and anything else the scanner skipped.
+
+@ 0 5 0 09e9562aa95ac24f078ddae49bb735a3
++         Whether a `Term` or `Typal` token defines a name or uses one is a separate annotation,
++         `Token.Role`, so a `val`'s name and a use of it share one accent and a styling policy may add
++         italic or bold to bindings on top of the color. In the terminal, `ScalaSyntaxPalette`
++         gives each accent its color; in HTML, `CommonFormattable` makes each accent a CSS class
++         of the same name in lower case.
+
+@ 0 2 0 0b365f27704de7ae0683a3b57803985d
++         An accent shows as its name in lower case: `SourceCode.Accent.Keyword.show == t"keyword"`.
++     entry .showable   an accent shows as its lower-case name
+
+@ 0 1 0 185b8ede544298b10450f14cffdcb8f9
++       `sessionScala` outranks it. A custom `Highlight` is a value with a `Highlight.Depth` and a
+
+@ 1 1 0 1c1f4b132967ba2a09999782426c1933
++   refer harlequin.Highlight.Depth
+
+@ 0 8 0 00a6382ba1d8d3241ac0769d7a1913de
++   entry .Depth   the three depths of highlighting: tokenized, typechecked, compiled
++       `Tokenized` classifies tokens with the scanner and parser alone and needs no classpath.
++       `Typechecked` runs the compiler frontend as far as the typer, so identifiers carry their
++       types (`SourceCode.Token.Meta`), diagnostics are collected, and a caret yields the compiler's
++       completions. `Compiled` additionally runs the phases after the typer (stopping before
++       bytecode generation, so nothing is written) purely to surface the diagnostics only they
++       can produce; the types are still read from the typer-stopped run, so they stay
++       source-level. The `Highlight` given in scope carries the depth.
+
+@ 1 1 0 059a6993953ccb780933e8b828078f57
++   refer harlequin.Highlight.Depth
+
+@ 0 1 0 02f4ac17fdd9aa960629107b06938de5
++       `Highlight.Depth.Tokenized` with no `Highlight.Compilation`. In `harlequin.core`, and also the
+
+@ 0 1 0 147d27640ce63d4d0f7b6bd17918e68f
++       `Highlight.Depth.Typechecked`: runs the frontend of the given anthology `Scalac` with its
+
+@ 0 1 0 18ed3eec49f28a280964fa91b6ef3fb0
++       As `typecheckedScala`, at `Highlight.Depth.Compiled`: the post-typer phases also run, for the
+
+@ 0 1 0 0d9cc9469f739d801e3590436328cae6
++       `Highlight.Depth.Typechecked`, run on the session's own compiler and in a child of its base
+
+@ 0 1 0 086f5c3b76ed82f21efd21b3112b331c
++       What `SourceCode#diagnostics` holds, at `Highlight.Depth.Typechecked` or `Highlight.Depth.Compiled`. The
+
+@ 0 1 0 0f61eabc48882e9d1faf732c5b3340d4
++       Harlequin's own enum, named as anthology's `Compiler.Importance` and larceny's are, so that
+
+@ 0 1 0 0c09f071c085eb0916fd818d19ef0810
++     with `Form = Srgb`, refined with a color for each `SourceCode.Accent` — `scalaError`,
+
+@ 0 1 0 0c00e5e96b09d4a91d217845bff4fa78
++   refer harlequin.SourceCode.Accent

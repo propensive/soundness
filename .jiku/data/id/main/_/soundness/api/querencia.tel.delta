@@ -1,247 +1,28 @@
 jiku 2 language
 
-% 0 1 0 10010ee03f5b42cf1595bd57243a780e
-
-% 0 2 0 0931149f36c8d8d8067e4c31cfef37d9
-
-% 0 2 0 16307cfdfe3c5c2b12f4f9f312d1bc4e
-
-@ 0 8 0 17b2f189abe885ab075c63167a583bcd
-+     Member yang tidak dideklarasikan antarmuka WebIDL, atau argumen yang tidak memiliki padanan
-+     dalam sistem tipe asing, merupakan galat kompilasi. Mesinnya adalah mesin umum xenophile
-+     untuk antarmuka asing; querencia menyediakan ekosistem `Browser`, definisi milik peramban
-+     sendiri (WebIDL dari spesifikasi DOM, HTML, Fetch, URL, dan Service Workers, yang dibundel
-+     sebagai `/querencia/web.idl` di classpath), konversi nilai Scala ke tipe WebIDL,
-+     global-globalnya, dan penampil JavaScript. Setiap given berada di objek pendamping `Browser`, yang
-+     berada dalam cakupan implisit di mana pun sebuah tipe menyebut `Browser`, sehingga tidak ada
-+     yang perlu diimpor untuk menavigasi DOM atau menggunakan handler.
-
-@ 0 4 0 0b052a2244e9e60f0e33c4e6b1c40261
-+     Pustaka ini memiliki satu set sumber, `querencia.core`, untuk JVM dan Scala.js (bukan Scala
-+     Native, karena pustaka HTML yang menjadi dasarnya memuat sumber daya classpath saat waktu
-+     eksekusi). Semuanya diekspor ke payung `soundness`, tempat `document`, `window`, `worker`, dan
-+     `promise` diekspor sebagai nama tingkat atas.
-
-@ 0 6 0 14fd64b841e58f030c581f692ed5746b
-+     Skrip utuh ditulis sebagai blok Scala yang dikutip, yang dikompilasi `Javascript.script`
-+     dengan Scala.js selagi kode di sekelilingnya dikompilasi. Di dalamnya, navigasi adalah kode
-+     yang dijalankan di tempat ia ditulis, fungsi Scala adalah callback, `promise` dan `await()`
-+     menunggu promise milik peramban, `Browser.Event(…)` membuat nilai baru, dan named tuple adalah
-+     dictionary. `Javascript.worker` melakukan hal yang sama untuk service worker, yang globalnya
-+     adalah `worker`.
-
-@ 0 3 0 0a2aa4ccf0062f4106f18f88a754fc47
-+     Komponen `querencia.pwa`, hanya untuk JVM, memiliki `Pwa`: manifes, ikon, service worker, dan
-+     skrip pendaftaran sebuah aplikasi web progresif, yang didefinisikan dalam satu nilai dan
-+     disajikan oleh satu metode.
-
-% 0 1 0 15f084ea97f499ee0cb6da6c1cb32ab5
-
-@ 0 6 0 1d7ad5719aea43ef0b40412fe03cf451
-+       `Browser` adalah `Ecosystem` xenophile yang tata bahasanya adalah `WebIdl.Dialect`, dan
-+       yang definisi antarmukanya adalah milik peramban, dibaca dari `/querencia/web.idl` yang
-+       dibundel. Nilai bertipe `Foreign of "HTMLElement" from Browser` adalah referensi ke objek
-+       DOM yang antarmuka WebIDL-nya adalah `HTMLElement`; memilih member-membernya menghasilkan
-+       nilai asing lebih lanjut dengan tipe yang dideklarasikan, dengan pewarisan yang diratakan,
-+       sehingga `HTMLElement` juga menawarkan apa yang dideklarasikan `Element` dan `Node`.
-
-% 0 2 0 028163981d81e6821b6a4fd45281d18f
-
-@ 0 3 0 19fd2184f5ca3efc0e2b717630d6485f
-+       Hasil yang dideklarasikan WebIDL sebagai nullable, seperti hasil `getElementById`, memiliki
-+       topik `Optional["Element"]`. Ia tidak memiliki member `Element` sampai `or`, `let`, atau
-+       `lay` menyatakan apa yang dilakukan ketika nilai itu tidak ada.
-
-@ 0 4 0 11f9accb0dcb97931af6aba409971544
-+       Menerapkan `Browser` pada nama sebuah tipe membuat nilai baru dari tipe itu, seperti `new`
-+       milik JavaScript: `Browser.Event(t"exit", (bubbles = true))` adalah `new Event('exit', {'bubbles': true})`,
-+       yang diperiksa terhadap konstruktor yang dideklarasikan `Event`. Memilih namanya saja memberikan
-+       objek yang memiliki member statis tipe tersebut: `Browser.URL.canParse(t"/lear")`.
-
-@ 0 6 0 1d9d483e6db31ec50f95e23b7ee0c1a3
-+       Nilai Scala hanya dapat diberikan sebagai argumen jika ada instans
-+       `Interoperable in Browser` yang memberikan tipe asingnya: bilangan berukuran `S8`–`S64`,
-+       `U8`–`U64`, `F32`, dan `F64` sebagai tipe WebIDL dengan lebar yang sama, `Int` sebagai
-+       `long` dan `Double` sebagai `double`, `Boolean`, `Text` sebagai string, `List` sebagai
-+       `sequence`, dan `Optional` sebagai tipe nullable, dengan `Unset` menyeberang sebagai
-+       `null`. Nilai yang memiliki instans `Constructible in Browser` diberikan sebagai nilai
-+       asing yang dibuat darinya.
-
-@ 0 4 0 15fb30a2a6a3d2930bf50818fc5d73f6
-+   entry #Grammar   tata bahasa ekosistem: `WebIdl.Dialect` milik xenophile
-+   entry .document   global `document` milik halaman, sebuah `Document` asing
-+       `Foreign of "Document" from Browser`, ditampilkan sebagai identifier JavaScript
-+       `document`. Diekspor ke paket `soundness` sebagai nama tingkat atas.
-
-@ 0 50 0 1121edb08dff611d1b86f5f2225186e3
-+   entry .worker   global milik service worker, sebuah `ServiceWorkerGlobalScope` asing
-+       Ditampilkan sebagai identifier JavaScript `self`. Global ini hanya ditemukan dalam kutipan
-+       yang dikompilasi dengan `Javascript.worker`, sebagaimana `document` dan `window` hanya
-+       ditemukan dalam kutipan yang dikompilasi untuk halaman: WebIDL menyatakan di mana setiap
-+       antarmuka diekspos, dan penyebutan sebuah global dalam skrip untuk tempat lain merupakan
-+       galat kompilasi. Diekspor ke paket `soundness` sebagai nama tingkat atas.
-+   entry .promise   promise atas nilai sebuah blok, yang di dalamnya promise lain dapat ditunggu
-+       Fungsi `async` milik JavaScript, yang langsung dipanggil: blok itu berjalan sampai promise
-+       pertama yang ditunggunya dengan `await()`, dan hasilnya adalah `Promise` asing atas nilai
-+       terakhirnya. `await()` boleh ditulis dalam blok itu, tetapi tidak dalam fungsi yang ditulis
-+       di dalamnya. Diekspor ke paket `soundness` sebagai nama tingkat atas.
-+
-+       ```scala
-+       promise:
-+         val response = window.fetch(t"/hamlet").await()
-+         val words: Text = response.text().await().call()
-+         window.alert(words)
-+       ```
-+   entry .applyDynamic   `Browser.Event(t"exit")`: nilai asing baru, yang dibuat oleh konstruktor tipenya
-+       Argumennya diperiksa terhadap konstruktor yang dideklarasikan tipe tersebut, seperti argumen
-+       sebuah metode. Tipe yang tidak didefinisikan, atau yang tidak mendeklarasikan konstruktor,
-+       merupakan galat kompilasi.
-+   entry .selectDynamic   `Browser.URL`: objek dari nama sebuah tipe, yang memiliki member statisnya
-+   entry .interface   definisi WebIDL milik peramban, dibaca dari `/querencia/web.idl` di classpath
-+       `Interface in Browser` yang di-summon oleh makro navigasi untuk menemukan member setiap
-+       tipe asing. Dibaca melalui hellenism dari JAR milik querencia sendiri.
-+   entry .scripting   memungkinkan `Foreign from Browser` menjadi nilai atribut skrip HTML
-+       Instans `Attributive to Whatwg.Scripting` yang menjadikan ekspresi DOM sebagai nilai yang
-+       sah untuk `onclick`, `onchange`, dan atribut event-handler lainnya pada elemen HTML
-+       honeycomb, ditampilkan dengan `Javascript.serialize` ketika halaman ditampilkan. Teks
-+       biasa bukan skrip, sehingga `Button(onclick = t"…")` tidak dapat dikompilasi.
-+   entry .s8   memberikan `S8` sebagai tipe WebIDL `s8` (`byte`)
-+   entry .s16   memberikan `S16` sebagai tipe WebIDL `s16` (`short`)
-+   entry .s32   memberikan `S32` sebagai tipe WebIDL `s32` (`long`)
-+   entry .s64   memberikan `S64` sebagai tipe WebIDL `s64` (`long long`)
-+   entry .u8   memberikan `U8` sebagai tipe WebIDL `u8` (`octet`)
-+   entry .u16   memberikan `U16` sebagai tipe WebIDL `u16` (`unsigned short`)
-+   entry .u32   memberikan `U32` sebagai tipe WebIDL `u32` (`unsigned long`)
-+   entry .u64   memberikan `U64` sebagai tipe WebIDL `u64` (`unsigned long long`)
-+   entry .f32   memberikan `F32` sebagai tipe WebIDL `f32` (`float`)
-+   entry .f64   memberikan `F64` sebagai tipe WebIDL `f64` (`double`)
-+   entry .int   memberikan `Int` sebagai tipe WebIDL `s32` (`long`)
-+   entry .double   memberikan `Double` sebagai tipe WebIDL `f64` (`double`)
-+   entry .boolean   memberikan `Boolean` sebagai tipe WebIDL `boolean`
-+   entry .string   memberikan `Text` sebagai string WebIDL: `DOMString`, `USVString`, atau `ByteString`
-+   entry .sequence   memberikan `List` berisi nilai yang interoperabel sebagai `sequence` WebIDL
-+   entry .nullable   memberikan `Unset` sebagai `null` WebIDL
-+   entry .optional   memberikan `Optional` dari tipe yang interoperabel sebagai tipe WebIDL nullable
-+       `Optional[T]` berpadanan dengan `T?`, dengan `Unset` menyeberang sebagai `null`. Instans
-+       ini hanya berlaku untuk tipe yang memiliki bentuk `Mandatable`, sehingga tidak pernah
-+       bersaing dengan instans untuk `T` itu sendiri.
-
-@ 0 5 0 15de40414591152e01868df08e7541d7
-+   entry .url   memberikan sebuah alamat sebagai `URL` milik peramban, yang dibuat dari teksnya
-+       Instans `Constructible in Browser of "URL" by Text` untuk tipe apa pun yang
-+       `Abstractable across Urls to Text`, seperti `HttpUrl`. Di tempat parameter menginginkan
-+       `URL`, alamat itu diberikan sebagai `new URL('…')`; di tempat parameter menginginkan string,
-+       seperti pada metode milik peramban sendiri, alamat itu diberikan sebagai teksnya.
-
-@ 0 1 0 0909829a3928256302bdc3191429d679
-+ entry .Javascript   program JavaScript: ditampilkan dari ekspresi DOM, atau dikompilasi dari Scala yang dikutip
-
-@ 0 3 0 03e6dcfac4c2e2d40eace5ae3ce53ec2
-+       Nilai `Javascript` adalah sebuah skrip, berupa teks `source`-nya dan `kind` yang menyatakan
-+       cara skrip itu dimuat. Objek pendampingnya adalah penampil di balik event handler querencia,
-+       dan kompiler dari Scala yang dikutip menjadi skrip utuh.
-
-@ 0 4 0 18e7b20980589cb10d9805b1cd1864d5
-+   entry .script   mengompilasi blok Scala yang dikutip menjadi skrip klasik, pada waktu kompilasi
-+       Kutipan itu dikompilasi dengan Scala.js dan ditautkan, bersama semua yang dipakainya,
-+       selagi kode di sekelilingnya dikompilasi, sehingga skrip itu adalah konstanta dari program
-+       yang dikompilasi. Kutipan yang tidak dapat dikompilasi atau ditautkan untuk JavaScript merupakan galat kompilasi.
-
-% 2 1 0 194ff8760b9ddbe30b15824273c533f4
-
-% 3 1 0 19d47478e4185f121cf6f61ac2e226a9
-
-% 0 1 0 17e90351e56c0ee51636cda43145ed20
-
-% 0 1 0 1cbe2b43e9d0e7511e7b98c71b094d50
-
-% 1 1 0 026090b20b93209716330da184293168
-
-@ 0 19 0 1034040e57e76b5c118de3513cce6d61
-+       Kutipan boleh menyebut definisi-definisinya sendiri dan definisi pustaka yang dikompilasi
-+       untuk Scala.js, tetapi bukan nilai dari luar kutipan, dan bukan pula definisi dari modul
-+       tempat ia ditulis. Sebuah nilai di-splice ke dalamnya dengan `embed`. Kompiler harus diberi
-+       classpath Scala.js dari dependensi modul, sebagai `-Xmacro-settings:querencia.manifest=…`;
-+       tanpa itu, `script` merupakan galat kompilasi.
-+   entry .module   mengompilasi blok Scala yang dikutip menjadi modul ECMAScript, pada waktu kompilasi
-+       Seperti `script`, untuk skrip yang dimuat sebagai modul.
-+   entry .worker   mengompilasi blok Scala yang dikutip menjadi skrip sebuah service worker, pada waktu kompilasi
-+       Skrip klasik, seperti yang dibuat `script`, yang diperiksa terhadap apa yang dimiliki
-+       service worker: globalnya adalah `worker`, dan `document` serta `window` merupakan galat kompilasi.
-+   entry .embed   men-splice nilai dari kode di sekelilingnya ke dalam kutipan yang dikompilasi menjadi JavaScript
-+       Ditulis `${Javascript.embed(value)}` dalam kutipan. Nilai itu di-encode ketika skrip
-+       dibuat, dan diletakkan sebelum skrip yang telah dikompilasi sebagai JSON yang diurai
-+       peramban; skrip membacanya melalui instans `Decodable in Js` milik nilai tersebut. Nilai itu
-+       juga memerlukan instans `Encodable in Js`, dan tidak pernah dipanggil di luar kutipan semacam itu.
-+   entry .Kind   cara sebuah skrip dimuat: sebagai `Script` klasik, atau sebagai `Module`
-+   entry .media   memberi nilai `Javascript` tipe media `text/javascript`
-+       Bersama `streamable`, ini memungkinkan server HTTP langsung merespons dengan sebuah skrip.
-+   entry .streamable   mengalirkan sumber sebuah skrip sebagai teks
-
-@ 0 8 0 0d008a158983604f1d8d6be0bc07bf05
-+   entry .serialize   menampilkan `Foreign.Expression` sebagai teks sumber JavaScript
-+       `Reference` ditampilkan sebagai namanya, `Select` sebagai `target.member`, `Apply` sebagai
-+       `target(arguments)`, `Index` sebagai `target[index]`, `Construct` sebagai
-+       `new Name(arguments)`, `Record` sebagai literal objek, dan `Literal` sebagai JavaScript:
-+       teks dalam tanda kutip tunggal, dengan backslash, tanda kutip, dan pemisah baris di-escape,
-+       sehingga output dapat bersarang di dalam tanda kutip ganda atribut HTML; boolean sebagai
-+       `true` dan `false`; bilangan apa adanya. Apa yang dilakukan terhadap nilai yang mungkin
-+       tidak ada ditampilkan sebagai pengujian terhadap `null`: `or` sebagai `??`, `present`
-+       sebagai `!= null`.
-
-% 0 2 0 1a54a1e0416a4e97019b366f53aa7348
-
-@ 0 4 0 0d55251ab5dbf9f60a22a893f9f86b52
-+ entry .embeddings   paket berisi konversi yang memungkinkan sebuah nilai di-splice sebagai `$name`
-+   entry .scriptEmbedding   mengonversi sebuah nilai menjadi splice yang akan dibuat `Javascript.embed` darinya
-+       Dengan `import embeddings.scriptEmbedding`, `$name` dalam kutipan yang dikompilasi menjadi
-+       JavaScript adalah `${Javascript.embed(name)}`.
-
-@ 0 1 0 10aff533caa0c1391cb74255cedc54d3
-+ entry .Pwa   aplikasi web progresif: manifes, ikon, service worker, dan pendaftarannya, dalam satu nilai
-
-% 1 1 0 05a59a18a46a43c31eebe3da51924e9a
-
-@ 0 3 0 08e1bfe5b1c46f6e05957b11e7dcdf1e
-+       Sebuah `Pwa` memuat semua yang diperlukan peramban, di samping halaman-halaman aplikasi itu
-+       sendiri, untuk memasangnya dan menjalankannya secara luring, dan `#serve` menjawab permintaan
-+       atas setiap bagian. `Pwa` berada dalam komponen `querencia.pwa`, untuk JVM.
-
-% 2 1 0 1aa3bbeb38b910e4109e60fc2ac19a4c
-
-% 3 1 0 12b62d2673565f4b097bfbf6d1b402e2
-
-% 0 1 0 1e70c3c86ce90c9c1b9c1262da7a85fb
-
-% 0 1 0 141f1f0d8777b1031bc16caa4d12ac59
-
-% 0 1 0 1870b0ed28aa435411ba8c0ab4905558
-
-% 0 1 0 10851959b5e1c8411bb6d3e9d15028c2
-
-% 0 1 0 0af47444ec37738c17dc69f171b63cae
-
-% 0 1 0 1ef08064f99d0d5d1e3921a733f4046d
-
-% 0 1 0 124b3e356f9a7fa31d3240456f101dfd
-
-% 0 1 0 1092208e649e081812dc7b75ee94f976
-
-% 1 1 0 07581db88b0b019a16ddd13013a7fd36
-
-@ 0 3 0 1c1d5d055b8a429b09ce2dadd31d52a5
-+       Hanya nama yang wajib. Peramban menawarkan pemasangan aplikasi yang memiliki ikon persegi
-+       berukuran 192 piksel dan satu lagi berukuran 512, dan hanya dari origin yang aman: HTTPS,
-+       atau `localhost`.
-
-% 1 1 0 1c9a5a866429d99909d3192bc43756fc
-
-@ 0 31 0 12e9e08b630ffa540e49a75911cec83f
+@ 0 59 0 0f1678759d74c12617d09c5865554e24
 +   entry .Display   seberapa banyak antarmuka milik peramban sendiri ditampilkan di sekeliling aplikasi
 +     detail
 +         `Fullscreen`, `Standalone`, `MinimalUi`, atau `Browser`, yang ditulis dalam manifes sebagai
 +         `fullscreen`, `standalone`, `minimal-ui`, dan `browser`.
 +     entry .showable   menampilkan `Display` sebagaimana manifes menuliskannya
++   entry .Strategy   bagaimana worker menjawab sebuah permintaan: dari cache-nya, dari jaringan, atau keduanya
++     detail
++         Enum dengan empat case:
++
++         ```tabular
++         column  Case
++         column  Menjawab
++         row  `CacheFirst`  dari cache, jika ada di sana; jika tidak, dari jaringan
++         row  `NetworkFirst`  dari jaringan; dari cache jika jaringan tidak dapat dijangkau
++         row  `Refreshing`  dari cache seketika, jika ada di sana, sementara jawaban jaringan diambil dan disimpan untuk kali berikutnya; dari jaringan jika cache tidak memiliki apa pun
++         row  `NetworkOnly`  tidak ada: worker menyerahkan permintaan itu kepada peramban, dan tidak menyimpan apa pun
++         ```
++
++         Jawaban dari jaringan disimpan dalam cache hanya jika berhasil.
++         Sebuah strategi hanya berlaku untuk permintaan `GET` ke origin milik
++         aplikasi itu sendiri; permintaan lain diserahkan kepada peramban.
++     entry .showable   menampilkan `Strategy` sebagai `cache-first`, `network-first`, `refreshing` atau `network-only`
 +   entry .manifestPath   tempat manifes disajikan: `/manifest.webmanifest`
 +   entry .workerPath   tempat service worker disajikan: `/worker.js`
 +       Akar, karena sebuah worker hanya mengendalikan halaman-halaman di bawah path tempat ia dimuat.
@@ -255,28 +36,27 @@ jiku 2 language
 +   entry #theme   warna antarmuka peramban di sekeliling aplikasi
 +   entry #background   warna yang ditampilkan selagi aplikasi dimuat
 +   entry #icons   ikon-ikon aplikasi, masing-masing sebuah gambar PNG, dibedakan menurut lebarnya
-+   entry #offline   halaman-halaman yang disimpan worker, untuk dijadikan jawaban ketika tidak ada jaringan
-+   entry #version   versi aplikasi: versi baru memiliki cache baru
++   entry #offline   path-path yang disimpan worker saat dipasang, untuk dijadikan jawaban ketika tidak ada jaringan
++       Masing-masing diambil dan disimpan sendiri-sendiri: yang tidak
++       dapat diambil dilaporkan di konsol worker, dan sisanya disimpan.
++   entry #version   versi aplikasi: versi baru memiliki cache baru, dan menghapus cache-cache lama
++       Cache itu dinamai `<name>-<version>`. Ketika worker versi baru mengambil alih, ia menghapus
++       setiap cache yang dinamai menurut aplikasi itu dan versi lain, dan tidak yang lain.
++   entry #pages   strategi untuk halaman yang dinavigasi; `NetworkFirst` kecuali ditentukan
++   entry #assets   strategi untuk permintaan lain apa pun; `CacheFirst` kecuali ditentukan
++   entry #strategies   path-path yang memiliki strategi tersendiri
++       Sebuah strategi berlaku untuk path-nya dan untuk setiap path di bawahnya.
++       Bila beberapa berlaku, yang path-nya terpanjang yang menentukan.
 +   entry #manifest   manifes aplikasi web, sebagai JSON yang dibaca peramban
 +   entry #registration   skrip yang dijalankan halaman untuk mendaftarkan service worker
 +   entry #worker   service worker
-+       Ketika dipasang, worker menyimpan manifes, ikon, dan halaman-halaman `#offline` dalam
-+       cache yang dinamai menurut aplikasi dan versinya. Setelah itu, worker menjawab setiap
-+       permintaan dari cache, atau dari jaringan jika cache tidak memiliki jawaban.
++       Ketika dipasang, worker menyimpan manifes, ikon, dan path-path `#offline` dalam cache
++       yang dinamai menurut aplikasi dan versinya, dan ketika mengambil alih, ia menghapus
++       cache versi-versi sebelumnya. Setelah itu, worker menjawab setiap permintaan `GET` ke
++       origin milik aplikasi itu sendiri menurut `Pwa.Strategy` path-nya: yang ada di
++       `#strategies`, atau jika tidak, `#pages` untuk navigasi dan `#assets` untuk yang lain.
 +   entry #head   apa yang disertakan sebuah halaman dalam head-nya untuk bergabung dengan aplikasi
 +       Tautan ke manifes, dan skrip pendaftaran.
 +   entry #serve   menjawab permintaan atas sebuah bagian aplikasi, dan menyerahkan permintaan lain kepada argumennya
 +       Manifes disajikan sebagai `application/manifest+json`, kedua skrip sebagai
 +       `text/javascript`, dan setiap ikon sebagai `image/png`.
-
-% 2 1 0 14c3fb43a92cc9ef14387281ee579107
-
-% 0 1 0 1ecdcd0df238b7e31084458010c47df0
-
-% 0 1 0 0c4aef453432a46d1dfb372e1fe0c1fd
-
-% 0 1 0 0a07572909161af007ff0641868e21df
-
-% 0 1 0 144b1fb1bc554f5c1d0966999375f6b2
-
-% 1 1 0 06478cf4f0a0fc411d3b757d2d29aca1

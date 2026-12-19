@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 6 0 1f29fcb158d6ec760d23f70b794f54e8
++         Bir `Part`, `Multipart.parse`'ın gövdenin her bölümü için verdiği şeydir:
++         `Content-Disposition` başlığından `#disposition` ile `#name` ve `#filename` parametreleri,
++         adlarıyla tüm `#headers` değerleri ve girdiden ödünç verilen bir `Stream.Source[Data]` olan `#body`.
++         Bir parça `is Streamable by Data over Credit`'tir (`.streamable`), bu yüzden gövdesi
++         bilinen fiillerle okunur — `part.read[Data]`, kapsamda bir `Charset` ile `part.read[Text]`
++         ya da akışın kendisi için `part.body()`.
+
+@ 0 14 0 05db1547903b180d1925b70d48e80fb8
++     entry .streamable   `Part is Streamable by Data over Credit`: `read[Data]` ve diğer akış fiilleri için bir parçanın gövdesi
++         Örtük kapsamdadır. Girdisi kapanış sınırından önce biten bir gövde için örneğin tuttuğu
++         bir `Tactic[Truncation.Error]` gerektirir.
++     entry #disposition   `Inline`, `Attachment` ya da `FormData`; parçanın `Content-Disposition` başlığı yoksa `Unset`
++     entry #headers   parçanın her başlığı, yazıldığı gibi adıyla
++         Başlık adları tam olarak gövdede göründükleri gibi eşlenir: `content-type` değil,
++         `Content-Type`.
++     entry #name   `Content-Disposition` başlığından alan adı ya da `Unset`
++     entry #filename   `Content-Disposition` başlığından dosya adı ya da `Unset`
++         Bir formun dosya alanı için mevcuttur; bir metin alanı için yoktur.
++     entry #body   parçanın girdiden ödünç verilen baytları: `body()` akıştır
++         Bir `Stream.Source[Data]`: `body()`, önceki okumanın durduğu yerden itibaren `Stream[Data] over Credit`
++         verir ve bir `Tactic[Truncation.Error]` gerektirir. Sonraki parça zorlandıktan
++         sonra boş okunur.

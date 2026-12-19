@@ -1,16 +1,5 @@
 jiku 2 release
 
-@ 0 2 0 08826cfd75608053083d08e3919695e6
-+       Import one from `randomDistributions` or declare a `Gaussian`, `Gaussian.Polar`,
-+       `Distribution.Uniform` or `Gamma` as a given.
-
-@ 0 2 0 0075ea5ee28269130e144efdc680e912
-+       needs one in scope (`Randomizable.double`). `Gaussian`, `Gaussian.Polar`,
-+       `Distribution.Uniform` and `Gamma` are the built-in shapes, and `randomDistributions` has
-
-@ 0 1 0 024b5ce951c5aace1f3f9d4d858b2d30
-+         given Distribution = Distribution.Uniform(4.0, 6.0)
-
 @ 2 0 0 157319c61af0ef6f1ce6ded82aa294c2
 +   entry .Uniform   the flat distribution between a start and an end
 +     detail
@@ -21,19 +10,4 @@ jiku 2 release
 +     entry #end   the upper end of the range
 +
 
-@ 0 1 0 077af0fec416e48a18e8a126fbe04712
-+       the unit interval for each sample. `Gaussian.Polar` is the same distribution by the polar
-
-@ 0 7 0 07742c38432011860dc4be49c90ce816
-+   entry .Polar   the normal distribution of a mean and a standard deviation, by the polar method
-+     detail
-+         A case class of `mean` (default 0) and `std` (default 1). The Marsaglia polar method draws
-+         pairs of values from the symmetric unit interval, rejecting those outside the unit circle,
-+         and so avoids the trigonometry of `Gaussian`'s Box–Muller transform.
-+     entry #mean   the distribution's mean
-+     entry #std   the distribution's standard deviation
-
-@ 0 8 0 0e306b2926a70f48013e88e4bd2f7e75
-
-@ 0 1 0 17fa0909d7115fd3104a56f3faa5b163
-+       `Gaussian`, `Gaussian.Polar`, `Distribution.Uniform` or `Gamma` can be declared as a given
+@ 0 8 0 0c91b3e92c0db6b213737e8d9f2bc3b3

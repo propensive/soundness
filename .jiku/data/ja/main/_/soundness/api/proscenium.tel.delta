@@ -1,96 +1,5 @@
 jiku 2 language
 
-@ 0 14 0 174808779811ba6b01f006c531c1b920
-+     **コレクション。** `List`、`Sequence`、`Set`、`Map`、`Ledger`、`Array` は*不透明*な型であり、標準ライブラリのメンバーを一切公開しない。`Sequence` の下にあるのは標準ライブラリの `Vector` であり、`Array` の下にあるのは JVM の配列であって、包むコストはない。`List` は Proscenium 独自のセルからなる連結リストであり、`Set`、`Map`、`Ledger` は Proscenium 独自のテーブルである。`Chain` は Proscenium 独自の遅延列であり、その型は未評価の部分が何を保持するかを示す。
-+     そのコンパニオンは、構築（`apply`、`empty`、`from`、`fill`、`tabulate`、`range`）、パターンのサポート、マクロでの持ち上げ、grep で探せる `stdlib` の橋渡しを保持する。それ以外のすべての操作（`map`、`filter`、`fold`、`head`、`at`、`size`、`sort`）は、上位のライブラリ（`murmuration`、`denominative`、`concordance`、`rudiments`）で定義された型クラス駆動の拡張であり、`import soundness.*` で到達する。
-+     部分的な語彙は全域的な語彙に置き換えられている。`head` はレシーバが `Populated` であると証明されていない限り `Optional` を返し、名前に反してコストのかかる操作（`List` や `Chain` の `size`）は、`dysasymptotics` からの名前付きのインポートの背後に制限されている。
-
-% 0 1 0 10c4cb6b8ca60b7d1fcba4dfd903500b
-
-@ 0 10 0 09e57e5d24c7d72c105c4a047aee1398
-+     不透明なコレクションとその標準ライブラリの形との間には、どちらの方向にも、意図的に暗黙の変換がない。変換はメンバーの選択にも適用されるので、部分的な API 全体を黙って復活させてしまうからである。
-+     標準ライブラリや Java の API へ渡るときは `xs.stdlib` と書く。これはすべての継ぎ目を示す grep で探せるマーカーであり、`List` はコピーし、`Set`、`Map`、`Ledger` についてはビューとなる。戻るときはコンパニオンの `from` か `.to(List)` を使う。
-+     可変長引数のスプライス `f(xs*)` は、各コレクションの隣にある `Spreadable` の given を通して、不透明なコレクションに直接使える。
-+     コストの制限を避けるために `stdlib` を使ってはならない。`xs.stdlib.length` は、`dysasymptotics.linearSize` が承認するために存在するコストをまさに隠してしまう。コストが許容できる理由を述べるコメントを付けて制限を開くか、構造を変えること。
-
-@ 0 12 0 08f200657801e82002a9fdc092aabc20
-+     **許可された名前。** `proscenium.prelude.scala` は、Soundness
-+     のコードがインポートなしで必要とするものだけを `scala` から再エクスポートする。基本型とプリミティブ型、
-+     中置の `&`/`|`/`<:<`/`=:=`、`Option`/`Either` とタプル型、`Conversion`、`PartialFunction`、
-+     `StringContext`、数値の抽象、アノテーション、`Iterable`、そして（今のところ）`StringBuilder`
-+     である。`proscenium_core.scala` は、残す価値のある Predef
-+     のメンバー（`nn`、`summon`、`identity`、`locally`、`valueOf`、`is`、`ArrowAssoc`、
-+     プリミティブのラッパーと配列の操作、`assert`、`???`）、`ClassTag`、`Typeable`、`TreeMap`、
-+     `TreeSet`、`TrieMap`、`NonFatal`、`boundary`/`break`、`…HasAsScala`/`…HasAsJava`
-+     の変換子、`tailrec`/`targetName`/`switch`/`missingContext`、`unchecked…` のアノテーション、
-+     そして独自のもの、すなわち `classOf`（エクスポートを通しても正しいインライン版）、
-+     `absolve`（Predef の `runtimeChecked`）、`Void`、`Nat`、`Label`、`Zero`、`Mono`、
-+     `~>`、`prohibits`、`infer`、`provide`、`->`、`unexported` アノテーションを加える。
-
-@ 0 3 0 1d0dc6b72872998f098ad6ab2dd1a5db
-+     このライブラリは依存関係のない単一のソースセット `proscenium.core` であり、JVM、Scala.js、Scala Native 向けにコンパイルされる。
-+     どのプラットフォームでも、コレクションの下にあるのは同じ構造であり、`Array` はそのプラットフォームのネイティブな配列である。
-
-@ 0 60 0 034ebc3e3e72bfe60c1a10c88b532e2a
-+   entry .thaw   任意の読み取り可能な配列の排他的なコピー。`freeze` の逆
-+       `Array.thaw(array)` は新しい排他的な配列を確保してソースをコピーするので、呼び出し側は複数のスロットに書き（`copy(i) = value`）、再び `freeze` できる。
-+       常にコピーであり、決してソースそのものではない。ソースは凍結済みか共有されているかもしれないので、他の読み手には変更されないまま見え続ける。
-+       一つのスロットの編集には rudiments の `define` を、スプライスには `.concat` を使う。`ClassTag` が必要である。
-+   entry .grow   排他的なバッファーを消費し、その内容を保持するより大きな排他的な配列を返す
-+       `Array.grow(buffer, size)` は線形に蓄積するビルダーの一歩である。`buffer` を消費し、その収まる分を大きさ `size` の新しい配列にコピーし（小さい大きさなら切り詰める）、それを排他的なものとして返す。
-+       古いバッファーは消費されるので、慣用句は `consume` パラメーターを通してバッファーを受け渡す再帰である。`var` は排他的なバッファーを保持できない。
-+   entry .place   読み取り可能な配列を、排他的な配列のあるオフセットにコピーする
-+       `Array[element]^` 上の拡張である。`buffer.place(source)` は `source` を先頭に、`buffer.place(source, at)` はオフセット `at` にコピーし、`buffer.place(source, sourceStart, targetStart, count)` は窓をコピーする。
-+       凍結済みのソースも共有のソースも使える。
-+       下にあるのは `System.arraycopy` であり、すべての凍結済みのコンストラクターが結果を埋めるのに使うものである。
-+   entry .length   スロットの数。どの参照でも使える
-+   entry .readUnchecked   共有または凍結済みの配列のスロットを、境界検査なしで読む
-+       境界について部分的な、インライン化された読み取りである：任意の読み取り可能な参照上の `array.readUnchecked(index)`。
-+       共有された参照を通した読み取りは健全である。読み手が別名を持つところでは、分離によって生きている書き手が排除されるからである。
-+       これは concordance の全域的な `at` の下にあるプリミティブである。通常の呼び出し位置ではそれか限定された序数を使い、裸の呼び出しには、インデックスが範囲内であることの証明を名指すコメントを付ける。
-+   entry .raw   相互運用のための、排他的な参照の下にある JVM の配列
-+       `buffer.raw` は排他的な配列の背後にある `scala.Array[element]^` であり、それを埋める Java の API（`random.nextBytes`、`stream.read`）のためのものである。
-+       結果は配列の別名となり、排他性から逃れるのではなくそれを共有する。
-+   entry .stdlib   任意の読み取り可能な配列の、コピーなしで読み取り専用の `ArraySeq` ビュー
-+       `Seq` を求める標準ライブラリや Java の API への grep で探せる橋渡しであり、リストに対する `List.stdlib` と同じである。
-+       要素へのアクセスのためのものではない。その汎用の `apply` はボックス化し、コレクションの語彙が提供しない部分的な読み取りである。
-+   entry .map   任意の読み取り可能な配列から、関数の結果からなる凍結済みの配列を作る
-+       任意の読み取り可能な参照上の `array.map(lambda)` は新しい凍結済みの配列を返す。結果の要素の `ClassTag` が必要であり、そのため `Mappable` インスタンスではなくコンパニオンの拡張である（どの型クラスのスロットもこの義務を運べない）。
-+       ラムダの結果型は明示的な型パラメーターなので、入れ子の凍結済みの配列のキャプチャは呼び出しの位置で作り直されない。
-+   entry .scratch   排他性の規律の下の内部的な作業領域のための、裸の JVM の配列
-+       `Array.scratch[element](size)` は `new scala.Array[element](size)` である。コンパニオンを通すことで、`caps.Mutable` の状態機械のフィールドや、`Array` が届かない下層のコードが、`new` と書かずにこの語彙を共有できる。
-+       `Array` ではない。排他的な相互運用のビューについては `.raw` を参照。
-+   entry .unsafeFrozen   JVM の配列に書き手がいないと表明し、凍結済みとして返す
-+       `consume` を受け渡せない相互運用の境界のための、信頼された境界のキャストである。呼び出し側は、渡す `scala.Array` への書き手を保持していないと表明する。
-+       表明が検査されないので `unsafe…` という名前である。
-+   entry .unsafeJvm   読むだけの Java の API のための、読み取り可能な参照の背後にある JVM の配列
-+       `Array.unsafeJvm(array)` は `scala.Array[element]` を JDK のバイト配列の API（`OutputStream.write`、`MessageDigest.update`、`SecretKeySpec`）に渡す。これらは引数を読むが決して書かない。
-+       こちら側については何も表明しない。主張はすべて呼び出し先についてのものであり、Java のシグネチャはそれを表現できない。そのため、周囲の `Unsafe` ではなく、一つの Javadoc と照らし合わせて検査できる、grep で探せる一つの呼び出しになっている。
-+   entry .unapplySeq   `case Array(a, b, c)`：任意の読み取り可能な配列のためのパターンのサポート
-+       パターンは読むだけで決して書かないので、凍結済み、共有、排他的なレシーバのどれもマッチする。アリティの異なるパターンはマッチに失敗する。
-+   entry .arrayIsSpreadable   凍結済みの配列を可変長引数にスプライスできるようにする：`f(array*)`
-+       `Spreadable` の given（proscala コンパイラの `scala.Spreadable`）であり、`stdlib` を経由せずに `Array[element]^{}` に対して `f(array*)` が使えるようにする。
-
-@ 0 1 0 09382cf4fac5d5a60b180d798c26a7ed
-+ entry .List   Proscenium 独自のセルからなる、不変の連結リスト
-
-@ 0 7 0 14df35eb01c456290ebf3bdc8bd0d687
-+       `List[element]` は主力のコレクションである。先頭への追加と走査は安価で、インデックス付けと数え上げは線形である。
-+       Proscenium 独自のセルからなる連結リストであり、標準ライブラリのコレクションではない。標準ライブラリのメンバーはその上には一切見えず、標準ライブラリのパターンはこれにマッチせず、両者の間のキャストは失敗する。その API は上位のライブラリの型クラス駆動の語彙（`map`、`filter`、`bind`、`fold`、`each`、`head`、`at`、`sort` など）であり、全域的である。
-+       コンパニオンは、構築、パターンのサポート、`stdlib` の橋渡し、マクロでの持ち上げを保持する。
-
-@ 0 5 0 1a4431c35ba3b22b13fc77e82297d85d
-+       要素が一つから十二個のリテラルは `& Populated` でブランド付けされる。
-+       呼び出しのアリティ*そのもの*が空でないことの証明であり、そのため `head`、`last`、`tail`、
-+       `reduce` はその上で全域的である。要素が十三個のリテラル、`Seq` からの `List(elements*)`、
-+       そしてあらゆる変換の結果は通常の `List[element]` であり、その上では `head`
-+       は `Optional` である。rudiments の `occupied` は一度の検査で証明を回復する。
-
-@ 0 6 0 1424972b5660966d136e08c474023ddc
-+       標準ライブラリへ渡るのは、リストをコピーする `list.stdlib` か、コピーしない `list.view` である。戻るのは、任意の標準ライブラリのコレクション上の `List.from` か `.to(List)`（`.factory` を通して）である。どちらの方向にも暗黙の変換はない。
-+       可変長引数のスプライス `f(list*)` は直接使える。
-+       コンパニオンのプリミティブな操作（`.size`、`.head`、`.at`、`.map` など）は、上位の型クラスのインスタンスが呼び出すための通常のメソッドであり、通常の呼び出し位置では拡張の語彙を使う。
-
 @ 0 29 0 04db43bdfd48455304f94eedd2653509
 +   entry .apply   `List(a, b, c)`：引数からなるリスト。十二個までは `Populated` でブランド付けされる
 +       一つから十二までの各アリティに一つずつある固定アリティのオーバーロードは
@@ -143,35 +52,6 @@ jiku 2 language
 +   entry .slice   二つの `Int` のインデックスの間の要素：`excerpt` のためのプリミティブ
 +   entry .iterator   リスト上の標準ライブラリのイテレーター：`Traversable` のためのプリミティブ
 
-@ 0 5 0 118d7ea68c63cc2b0193af43615433d4
-+   entry .listIsSpreadable   リストを可変長引数にスプライスできるようにする：`f(list*)`
-+       `Spreadable` の given（proscala コンパイラの `scala.Spreadable`）であり、`stdlib`
-+       を経由せずに不透明な `List` に対して `f(list*)` が使えるようにする。
-+       リストはそれ自身のビューとして渡されるので、何もコピーしない。
-+       部分型についてパラメトリックなので、ブランド付けされた `List[a] & Populated` もスプライスできる。
-
-@ 0 21 0 11643d6c832d089e1dd141da287ac904
-+   entry .sequenceIsSpreadable   列を可変長引数にスプライスできるようにする：`f(sequence*)`
-+       部分型についてパラメトリックなので、ブランド付けされた `Sequence[a] & Populated` もスプライスできる。
-+   entry .size   定数時間の長さ：`Countable` のためのプリミティブ
-+       コンパニオンのプリミティブな操作は、上位の型クラスのインスタンスのための通常のメソッドであり、呼び出し位置のコードは拡張の語彙を使う。
-+   entry .nil   列が空かどうか：プリミティブ
-+   entry .head   最初の要素。部分的：`Populated` で制限された `head` のためのプリミティブ
-+   entry .tail   最初の要素以降のすべて。部分的：プリミティブ
-+   entry .last   最後の要素。部分的：プリミティブ
-+   entry .lead   最後の要素より前のすべて。部分的：プリミティブ
-+   entry .at   `Int` のインデックスにある要素。部分的：`Indexable` のためのプリミティブ
-+   entry .define   あるインデックスの要素を置き換えた列：プリミティブ
-+   entry .has   要素が存在するかどうか：プリミティブ
-+   entry .drop   最初の `n` 個の要素を除いた列：プリミティブ
-+   entry .append   末尾に要素を加えた列：プリミティブ
-+   entry .prepend   先頭に要素を加えた列：プリミティブ
-+   entry .concat   二つの列をつなげたもの：プリミティブ
-+   entry .invert   逆順にした列：`Reversible` のためのプリミティブ
-+   entry .map   各要素に関数を適用した列：プリミティブ
-+   entry .slice   二つの `Int` のインデックスの間の要素：プリミティブ
-+   entry .iterator   列上の標準ライブラリのイテレーター：`Traversable` のためのプリミティブ
-
 @ 0 5 0 1e31e03e68f1d3e5154ed4c05dbf1a6a
 +   entry .apply   `Set(a, b, c)`：引数からなる集合。重複は捨てられる
 +   entry .empty   型付きの空の集合：`Set.empty[Int]`
@@ -191,335 +71,77 @@ jiku 2 language
 +   entry .map   要素に対する関数の結果からなる集合：`Mappable` のためのプリミティブ
 +   entry .iterator   要素上の標準ライブラリのイテレーター：`Traversable` のためのプリミティブ
 
-@ 0 21 0 186416012685183a0e46fc1636103da2
-+   entry .apply   `Map(k1 -> v1, k2 -> v2)`：対からなるマップ。同じキーでは後の対が勝つ
-+   entry .empty   型付きの空のマップ：`Map.empty[Text, Int]`
-+   entry .from   対の任意の `IterableOnce` から作ったマップ
-+   entry .stdlib   下にある `scala.collection.immutable.Map`。コピーはない
-+   entry .factory   標準ライブラリの対のコレクション上の `.to(Map)` が `Map` を作る
-+   entry .size   定数時間のエントリー数：`Countable` のためのプリミティブ
-+       コンパニオンのプリミティブな操作は、上位の型クラスのインスタンスのための通常のメソッドであり、呼び出し位置のコードは拡張の語彙を使う。
-+       `.read` は標準ライブラリの `Option` を返す `get` に対応する。`Optional` を返す `at` は、`vacuous` を知っているライブラリで、その上に重ねられている。
-+   entry .nil   マップが空かどうか：プリミティブ
-+   entry .defines   キーが存在するかどうか：`Applicable` のためのプリミティブ
-+   entry .at   キーに対する値。部分的：プリミティブ
-+   entry .read   キーに対する値を `Option` として返す：標準ライブラリの `get` に対応するプリミティブ
-+   entry .define   キーに値を設定したマップ：`Definable` のためのプリミティブ
-+   entry .omit   キーを除いたマップ：`Omissible` のためのプリミティブ
-+   entry .keys   キーを `Set` として返す：プリミティブ
-+   entry .values   値を `List` として返す：プリミティブ
-+   entry .concat   二つのマップを合わせたもの。右のエントリーが勝つ：プリミティブ
-+   entry .map   各値に関数を適用し、キーはそのままのマップ：`Mappable` のためのプリミティブ
-+   entry .iterator   エントリーを対として返す標準ライブラリのイテレーター：`Traversable` のためのプリミティブ
+@ 0 10 0 00ace03b7ca5e8aa0068a064ff1da560
++ entry .switch   `value.switch { case … => … }`：ケースに完全ハッシュで到達する `match`
++     `match` のケースを取り、コードのコンパイル時に、それらが固定する定数の完全ハッシュを
++     見つける。これにより対象は、他のケースに対して試されることなく、当てはまりうるただ一つの
++     ケースへ進む。各ケースは自身のパターン、束縛、ガードを保つ。
++     到達したケースに当てはまらない対象は、最後のケースがすべてにマッチするなら、
++     その最後のケースへ進む。リテラル、`t"…"` のテキスト、列挙型のケースは、単独でも、
++     タプルやケースクラスの中でも定数である。ハッシュできないケースはコンパイルエラーであり、
++     ハッシュに値しないほど少ないケースは順にマッチされる。これはすべての値の上の
++     拡張なので、字句スコープにない `switch` という名前の他の拡張を
++     隠す。その名前のメンバーはこれより優先される。
 
-@ 0 19 0 153306036945896819a46549168cd84e
-+   entry .apply   `Ledger(k1 -> v1, k2 -> v2)`：対からなる台帳。順序どおり
-+   entry .empty   型付きの空の台帳：`Ledger.empty[Text, Int]`
-+   entry .from   対の任意の `IterableOnce` から、その順序で作った台帳
-+   entry .stdlib   下にある `scala.collection.immutable.VectorMap`。コピーはない
-+   entry .factory   標準ライブラリの対のコレクション上の `.to(Ledger)` が `Ledger` を作る
-+   entry .size   エントリー数：`Countable` のためのプリミティブ
-+       コンパニオンのプリミティブな操作は、上位の型クラスのインスタンスのための通常のメソッドであり、呼び出し位置のコードは拡張の語彙を使う。
-+   entry .nil   台帳が空かどうか：プリミティブ
-+   entry .defines   キーが存在するかどうか：プリミティブ
-+   entry .at   キーに対する値。部分的：プリミティブ
-+   entry .read   キーに対する値を `Option` として返す：標準ライブラリの `get` に対応するプリミティブ
-+   entry .define   キーに値を設定した台帳。既に存在すればその位置を保つ：プリミティブ
-+   entry .omit   キーを除いた台帳：プリミティブ
-+   entry .keys   キーを挿入順の `List` として返す：プリミティブ
-+   entry .values   値を挿入順の `List` として返す：プリミティブ
-+   entry .concat   二つの台帳を合わせたもの。右のエントリーは末尾に加わるか上書きする：プリミティブ
-+   entry .map   各値に関数を適用し、順序を保った台帳：プリミティブ
-+   entry .iterator   挿入順でエントリーを返す標準ライブラリのイテレーター：プリミティブ
+@ 0 1 0 0ffc86fa800959da1ccb3de34db3ddc1
++ entry .Solvable   ある型について、その given が見つからないときに何をすべきかを述べる
 
-@ 0 1 0 19efb76a467686da0a938ea7dfe327d1
-+ entry .Chain   まだ実行していないものを型が示す、遅延評価の、無限かもしれない列
+% 1 1 0 14155c96b9b96ecd04436186b90f1544
 
-@ 0 27 0 0f95de4c3cdfb9290ec6d319ee9419d8
-+       `Chain` は Proscenium のクラスであり、標準ライブラリのコレクションではない。まだ実行されていない計算か、それが生じたヘッドとそれに続くチェーンのどちらかを保持するセルである。
-+       セルは一度だけ評価され、実行が済むとその計算を手放す。
-+       作業を遅延させるすべての操作は、自分が保持するものを結果に記録するので、`chain.map(lambda)` は `Chain[element2]^{chain, lambda}` である。ケイパビリティを使う関数で作ったチェーンは、そのケイパビリティより長く生きることができない。
-+       純粋な部品からなるチェーンは、ただの `Chain[element]` である。
-+       `strict` はチェーンを完全に評価し、何も保持しないチェーンとして返す。ケイパビリティを保持するチェーンは、こうしてケイパビリティが生きている間に使い切られる。
-+
-+       ```scala
-+       import soundness.*
-+
-+       var count = 0
-+       val counted = Chain(1, 2, 3).map { number => count += 1; number }   // retains `count`
-+       val kept: Chain[Int] = counted.strict   // evaluated in full, and retains nothing
-+       ```
-+
-+       その設計は、それ以外は `List` と同じである（標準ライブラリのメンバーはなく、`stdlib` の橋渡しはコンパニオンにあり、暗黙の変換はない）が、一つ違いがある。`Chain` のリテラルは決して `Populated` でブランド付けされない。ストリーミングの形は、キャプチャ検査される呼び出し位置への transparent な展開を許してはならないからである。空でないことは `occupied` か `#::` のマッチで証明する。
-+       `Quotable` ではあるが `Spliceable` ではない。正格に読み取ると遅延の形を誤って表してしまうからである。
-+       `Chain` には意図的に `Segmentable` インスタンスがない。持っているのは `chainSegments` の遅延的な `keep`/`skip` であり、正格なインスタンスは無限のチェーンを強制してしまう。
+@ 0 3 0 187bdacf2eba5b901e707adaf57cb312
++       コンテキスト値として求められ、その作者が知っている理由でしばしばそこにない型は、
++       それについて何をすべきかを、コンパニオンにある自分自身のための `Solvable` のインスタンスで
++       述べる。
 
-@ 0 28 0 115bdb320019895d1f1cbaa0cd8d0aad
-+   entry .apply   `Chain(a, b, c)`：引数からなる有限のチェーン。ブランド付けされない
-+   entry .empty   型付きの空のチェーン：`Chain.empty[Int]`
-+   entry .from   任意の `IterableOnce` 上のチェーン。ソースが許す限り遅延的に評価される
-+   entry .continually   名前渡しの値を繰り返す無限のチェーン：`Chain.continually(7)`
-+   entry .iterate   種と一歩から作る無限のチェーン：`Chain.iterate(0)(_ + 1)`
-+       種は名前渡しであり、強制されるまで何も評価されない。
-+   entry .unfold   `Option[(element, state)]` を返す関数によって状態から生成されるチェーン
-+       `Chain.unfold(init)(state => …)` は、関数が次の要素と状態の `Some` を返す間続き、`None` で終わる。
-+   entry .range   `Chain.range(start, end)`：`start` から `end` までの整数値
-+   entry .cons   プリミティブな遅延の cons：`Chain.cons(head, tail)`。`tail` は名前渡し
-+       `#::` のメソッドの形である。
-+   entry .defer   強制されるまで評価が遅延されるチェーン
-+       `Chain.defer(chain)` は、結果が要求されるまで名前渡しの `chain` を評価せずに保つ。本体を正格に実行してはならない再帰的な定義のためのものである。
-+   entry .lazily   要求されたときに、サンクが生じるものを最初のセルとするチェーン
-+       `Chain.lazily(thunk)` は、すべての遅延的な操作の材料となるプリミティブである。その結果はサンクを保持する。
-+   entry .cell   評価済みのセル：`Chain.cell(head, tail)`。`tail` を保持する
-+   entry .unapplySeq   `case Chain(a, b)`：パターンのサポート。名指した数のセルだけを評価する
-+   entry .Elements   `Chain(a, b)` のパターンがチェーンを読むのに通すもの
-+   entry .Spliceable   `bind` と `flat` がその要素をチェーンに流し込める正格なコレクション
-+       `List`、`Sequence`、凍結済みの `Array`、標準ライブラリの `Iterable` にインスタンスが与えられている。チェーンを返すラムダは、チェーンを取る `bind` が受け取る。
-+   entry .stdlib   チェーンの要素からなる `scala.collection.immutable.LazyList`。遅延的に作られる
-+       `LazyList` は純粋と宣言されているので、チェーンが保持するものの記録はここで途切れる。
-+   entry .factory   標準ライブラリのコレクション上の `.to(Chain)` が `Chain` を作る
+% 2 1 0 181324c5047b53960fe9075f213ceff9
 
-@ 0 15 0 0ddb238f121ee54419683aa2fcc25151
-+   entry .chainIsSpreadable   チェーンを強制して可変長引数にスプライスできるようにする：`f(chain*)`
-+   entry .size   チェーン全体を強制した長さ：`unboundedSize` で制限された `size` のためのプリミティブ
-+       コンパニオンのプリミティブな操作は、上位の型クラスのインスタンスのための通常のメソッドである。`size`、`last`、`lead` はチェーン全体を強制し、無限のチェーンでは発散するので、その拡張は制限されている。
-+   entry .nil   チェーンが空かどうか。最初のノードだけを強制する：プリミティブ
-+   entry .head   最初の要素。部分的：`Populated` で制限された `head` のためのプリミティブ
-+   entry .tail   最初の要素の後のチェーン。残りの内容は強制しない：プリミティブ
-+   entry .last   最後の要素。チェーン全体を強制する：プリミティブ
-+   entry .lead   最後の要素より前のすべて。チェーン全体を強制する：プリミティブ
-+   entry .append   要素を遅延的に末尾に加えたチェーン：プリミティブ
-+   entry .prepend   要素を遅延的に先頭に加えたチェーン：プリミティブ
-+   entry .concat   二つのチェーンを遅延的につなげたもの：プリミティブ
-+   entry .map   各要素に関数を遅延的に適用したチェーン：プリミティブ
-+   entry .iterator   チェーン上の標準ライブラリのイテレーター：`Traversable` のためのプリミティブ
+% 3 1 0 1f87b4070fbec0ca0bcf038c15b1498c
 
-@ 0 11 0 19b9e6e68a0ca756090bb834517f9659
-+   entry #map   各要素を遅延的に変換したもの：結果はチェーンとラムダを保持する
-+   entry #filter   述語を満たす要素。遅延的
-+   entry #withFilter   `for` 内包表記のガードが書かれる名前での `filter`
-+   entry #bind   各要素自身のチェーンまたは正格なコレクションを、次々に、遅延的に並べたもの
-+   entry #flatMap   `for` 内包表記が書かれる名前での `bind`
-+   entry #flat   コレクションのチェーンの要素。コレクションを一つずつ順に、遅延的に
-+   entry #span   要素が述語を満たす最長の接頭部と、それに続くもの
-+   entry #strict   評価されたチェーン全体：何も保持しないチェーン
-+       無限のチェーンでは終わらない。
-+   entry #nil   チェーンが空かどうか。最初のセルを評価し、それ以上は評価しない
-+   entry #computed   最初のセルが評価済みかどうか。評価はしない
+% 0 1 0 1e0debbf453377d0033b9b14fd1d71c1
 
-@ 0 4 0 0cc4b47c8af830c10263f784ccc93302
-+       名前ベースの抽出子であり、その `isEmpty` と `_1` は最初のノードだけを強制し、`_2` は末尾であり、そのどの部分も評価されず、チェーンが保持するものだけを保持する。そのため、ヘッドを読むためにチェーンをマッチさせても、計算される要素はちょうど一つである。
-+       コンストラクター `head #:: tail` は `lazyCons` にある拡張である。
+% 0 1 0 08ce4265beb106e305b5b63bf611754e
 
-@ 0 4 0 0ab5589f27a652bf11fe759dabacb5cb
-+ entry .nan   `Double` または `Float` が NaN かどうか
-+     自身と一致しない唯一の数である。`coincides` は IEEE 754 の比較であり、
-+     その下では NaN は何とも等しくない。hypotenuse の `F64`、`F32`、`F16`
-+     には独自の `nan` があり、有理数の未定義値は、代わりに `nar` で判定する。
+% 0 1 0 11b10aa3eaa1864206661f19fe92c9ee
 
-@ 0 1 0 17f72b7e237e0307196fd7727ac47376
-+ entry .Dysasymptotic   対象の外にあるデータに応じてコストが増える演算をゲートするマーカー型
+% 0 1 0 11de8b1b832278401a0f30b41a5ec659
 
-% 1 1 0 0e3f5f6a02e20cd21202d967bd1026e0
+% 1 1 0 150e6fd779cf76f21b4efda6f88c0617
 
-@ 0 8 0 00e3e1cc072358060bba77be2f5bb168
-+       データ構造に対する演算は、対象自体は有界なまま、対象ではないデータ（それを含む構造のサイズや、
-+       アクセス地点から対象までの距離）に応じてコストが（対数的より速く）増えるとき、
-+       *漸近外*（dysasymptotic）である。`List` の
-+       `size`（対象は一つの数だが、コストはリスト全体）、`List` の
-+       `at(n)`（一つの要素だが、`n` だけ辿る）、`Chain` の `size`（一つの数だが、
-+       ストリームを末尾まで強制評価する）は漸近外である。`List` に対する `fold` はそうではない。
-+       どれほど大きくても、そのコストは対象に比例するからである。
-+       これは*表現*に対する演算の性質であり、`Sequence` では `size` は無償である。
+@ 0 16 0 176145f9dbaedd20026fcfbd279e8fe5
++       このインスタンスが、その型自体の探索の候補となることはないので、何が解決されるかは
++       何も変わらない。これを読むのは、失敗した探索を説明するものだけである。Frontier の包括的な given
++       `explainMissingContext` は、求められていたものと、その候補が満たせなかった各要件の `Solvable` を
++       探し、そのテキストでメッセージを始める。`@implicitNotFound` のメッセージと違って、
++       テキストは組み立てたものでもよい。テキストは、値を欠くコードがコンパイルされるときに given から読まれ、
++       それを計算するために何も実行されない。そのため given は `transparent inline` でなければならず、
++       そのテキストはインライン化された後にリテラルでなければならない。それは、そのまま書かれたもの、
++       リテラルと `.name` から組み立てられたもの、
++       またはマクロが計算したものである。
++   entry .apply   `Solvable[self](text)`：説明がテキストであるインスタンス
++   entry .name   `Solvable.name[subject]`：書かれるとおりの型の名前。リテラルとして
++       given の型パラメーターのように、対象の型を名指すテキストのためのものである：
++       `Solvable("there is no verse in "+Solvable.name[metre])`。
++   entry .named   `.name` の背後にあるマクロ
++   entry #Self   インスタンスがその不在を説明する型
++   entry #text   不在について何をすべきか
 
-@ 0 5 0 12330ddf64c832621990640dbea2a90b
-+       そのため、このような演算の型クラスインスタンスは、これらのマーカー型のいずれかを `using`
-+       パラメーターとして受け取り、プログラムは対応する given を `dysasymptotics`
-+       パッケージから名前でインポートすることでこれを選択する。これらは単純なマーカーであり、ケイパビリティではない。
-+       何の権限も持たず、解決以外には何も制約しないので、隠れたコストの承認はすべて grep
-+       で探せるインポートになる。インポートは、なるべくブロックのスコープに限定し、コメントを添える。
+@ 0 9 0 11aa84703be4960419ce5bd212060698
++ entry .Switchable   型のどのパターンが `switch` のハッシュできる定数であるかを述べる
++     `T is Switchable` は、`switch` マクロが展開する間に、ケースの中の型 `T` の
++     各位置について参照される。`constant` はパターンの木を読み、それが定数であれば、それが固定する
++     ワードを与える。`word` は実行時の値から同じワードを計算するコードを
++     与える。そして `cost` は、そのような定数の一回のテストが `match` にとってどれだけの
++     コストになるかを述べ、二つの整数の比較を一とする。二つのワードは、等しい値について
++     一致しなければならない。インスタンスはコンパイラによってロードされ実行されるので、
++     その型の値を `switch` にかけるコードより前にコンパイルされたオブジェクトでなければならない。コンパニオンは
++     整数型、`Char`、`Boolean`、`String`、列挙型のインスタンスを持ち、`Text` は独自のものを持つ。
 
-% 2 1 0 0b4433b324515b8302bd99bc7b80dfbf
-
-% 3 1 0 0a1ecd78eae7fb3607ac63eb283adda6
-
-% 0 1 0 0dda7cf4052c4d9b0a8306bf742a9dcb
-
-% 0 1 0 03bd7cd25f1d86291b40d00fdbf26901
-
-% 0 1 0 1b08bc52fcaa9e0119e6f4a198a6359f
-
-% 1 1 0 13f57a8309334e5c1ad380d80e6c7211
-
-% 0 1 0 1fbe98ba288444ba07917571eff28fd0
-
-@ 0 22 0 1914b9ec13d67c3a105820f983c63441
-+   entry .LinearSize   正格な連結構造の長さを計算するコスト
-+       `List` の `size` とそこから導かれるすべて（`gamut`、`limit`、`ult`、
-+       `pen`、`ant`、`extent`、`iterate`、`retrace`）、そして末尾まで辿る `List`
-+       の `last` をゲートする。`dysasymptotics.linearSize` で有効になる。
-+   entry .LinearEdit   構造の要素の一つを変えるために構造全体を再構築するコスト
-+       `Map` または `Ledger` に対する `define` と `omit`、`Set` または `List`
-+       への要素の追加、`List` の `lead`、そして凍結済み配列のコピーオンライトの編集（`define`、
-+       `omit`、`lead`、要素の末尾への追加や先頭への追加）をゲートする。
-+       対象はその一つの要素であり、他のすべての要素がコピーされる。
-+       このような変更を多数重ねて作った構造のコストは O(n²) なので、一要素ずつ満たす構造は、
-+       その場で満たしてから凍結すべきである。`dysasymptotics.linearEdit` で有効になる。
-+   entry .LinearAccess   正格な連結構造のある位置に、先頭から辿って到達するコスト
-+       `List` の位置による読み取り（序数による `at`、`apply`、`confine`）と、
-+       プレフィックスを再構築する `List` の `define` をゲートする。先頭は無償である。
-+       それを読むのは有界な辿りだからである。`dysasymptotics.linearAccess` で有効になる。
-+   entry .UnboundedSize   遅延構造を末尾まで強制評価するコスト。無限の構造では決して戻らない
-+       `Chain` の `size`、`last`、`lead` をゲートする。`dysasymptotics.unboundedSize` で有効になる。
-+       空であるかどうか（`nil`）は最初のセルしか強制評価せず、決してゲートされない。
-+   entry .LinearScan   対象のための索引を持たない構造を走査して対象を見つけるコスト
-+       たとえば、後続ノードだけを保存するグラフにおけるノードの先行ノードである。
-+       先行ノードがどれほど少なくても、グラフ全体に対して線形である。
-+       `dysasymptotics.linearScan` で有効になる。
-
-@ 0 1 0 080edf30d10065ec0591bdc2262371c1
-+ entry .dysasymptotics   隠れたコストの五つの承認。それぞれ名前でインポートする given
-
-% 1 1 0 01a8d54269e32da604b408f60803b032
-
-@ 0 7 0 03d814a8f52568c918114c1af043f4c0
-+       これらの given のいずれかをインポートすると、そのインポートのスコープ内で、対応する `Dysasymptotic`
-+       マーカーでゲートされたすべての演算が開かれる。名前でインポートしなければならない（`import dysasymptotics.linearSize`）。
-+       ワイルドカードの `import dysasymptotics.*` は given
-+       をスコープに持ち込まないからである。このパッケージはアンブレラ自身のものと統合されるので、
-+       `import soundness.*` に続けて名前でインポートすれば足りる。インポートはコストを受け入れるブロックのスコープに限定し、
-+       それが許容できる理由を述べるコメントを添える。また、`.stdlib.length`
-+       などでゲートを回避してはならない。それは同じコストを誰にも見つけられない場所に隠すだけである。
-
-% 0 1 0 14116fcaa006993f068c95fd1ec862a2
-
-% 1 1 0 08d9458eb73012351c93056f35e51984
-
-@ 0 1 0 18820354cd6bd0b217ed8692da71eb0d
-+         label ゲートなし：空かどうかはどの形でも O(1)
-
-% 1 1 0 047da9c8193b0465164bc9394aef80b4
-
-% 2 1 0 18c891f5180a72231aca9824859532e6
-
-% 3 1 0 133057d4e3e2514f1db30d95d0960665
-
-% 0 1 0 1d5b3e32dba17a731bbc5af3cb53a329
-
-% 1 1 0 0170f0ad25e89cde09d3a221a8a35ead
-
-@ 0 1 0 076dbd4fc515f9f21f2767e4ff01d526
-+         label ゲートあり：リストのサイズは走査である
-
-% 1 1 0 05dfe879bb6290711a76523b1a2974a3
-
-% 2 1 0 166375cd8f8f4fa8019439ff22e8c5e2
-
-% 3 1 0 02b69917f4d96c651386a36872bf074f
-
-% 0 1 0 078b7a0b4f5f43b40e29ca31bc676861
-
-% 1 1 0 11d2f838eef484200f5d31e738752a21
-
-@ 0 1 0 1d2f9fee97401b7f01e9a02ebbbfa0eb
-+         label コストを支払うブロックで承認する
-
-% 1 1 0 05b885091770902d0c37063bd34386fd
-
-% 2 1 0 1686a4bed667b65e066f573618be1891
-
-% 0 1 0 15c8012edc25dc9f1dd358885bb6076e
-
-% 1 1 0 15384b54c774c2ab1a9f4877c752f51a
-
-% 0 1 0 13a5a08c5a3427f61b2f8289e8dbde15
-
-% 0 1 0 05324ab952d132031fa7821cd90c1137
-
-% 1 1 0 1a277342ea9dfdc5113023e785963c91
-
-% 0 1 0 0530e79f19856dcd0f31183542e24eee
-
-@ 0 5 0 03dbd5966f9af0d217f7a3f3fc911924
-+   entry .linearSize   `List` の `size`、`last`、そしてサイズから導かれる演算を開く
-+   entry .linearEdit   一つの要素を変えるために `Map`、`Ledger`、`Set`、`List`、凍結済み配列の全体をコピーする編集を開く
-+   entry .linearAccess   `List` への位置によるアクセスを開く：`at`、序数による `apply`、`define`
-+   entry .unboundedSize   `Chain` の `size`、`last`、`lead` を開く。無限の `Chain` では決して戻らない
-+   entry .linearScan   索引のない構造を走査して対象を見つける演算を開く
-
-@ 0 75 0 0d62c33fdfc617d90149a71945fccbbf
-+ entry .Any   再エクスポートされた `scala.Any`
-+ entry .AnyKind   再エクスポートされた `scala.AnyKind`：あらゆるカインドの型を許す上限
-+ entry .AnyRef   再エクスポートされた `scala.AnyRef`
-+ entry .AnyVal   再エクスポートされた `scala.AnyVal`
-+ entry .Matchable   再エクスポートされた `scala.Matchable`
-+ entry .Nothing   再エクスポートされた `scala.Nothing`
-+     決して値を生まない式の型であり（`panic`、`abort`、戦術の
-+     `raise` がこれを返す）、そのためすべての型に適合する。
-+ entry .Null   再エクスポートされた `scala.Null`
-+     明示的な null の下での `null` の型である。Java API の null 許容の
-+     `T | Null` は、`Optional(value)` で `Optional` にするか、`nn` で表明する。
-+ entry .Singleton   再エクスポートされた `scala.Singleton`：リテラルの型パラメーターのための上限
-+ entry .&   再エクスポートされた中置の交差型 `A & B`
-+ entry .|   再エクスポートされた中置のユニオン型 `A | B`
-+ entry .<:<   再エクスポートされた部分型の証拠 `A <:< B`
-+ entry .=:=   再エクスポートされた型の等価性の証拠 `A =:= B`
-+ entry .Boolean   再エクスポートされた `scala.Boolean`
-+ entry .Byte   再エクスポートされた `scala.Byte`
-+ entry .Char   再エクスポートされた `scala.Char`
-+ entry .Double   再エクスポートされた `scala.Double`
-+ entry .Float   再エクスポートされた `scala.Float`
-+ entry .Int   再エクスポートされた `scala.Int`
-+ entry .Long   再エクスポートされた `scala.Long`
-+ entry .Short   再エクスポートされた `scala.Short`
-+ entry .Either   再エクスポートされた `scala.Either`
-+ entry .Left   再エクスポートされた `scala.Left`
-+ entry .Right   再エクスポートされた `scala.Right`
-+ entry .Option   再エクスポートされた `scala.Option`。これを使うコードとの境界のため
-+     Soundness のコードは存在しないことを `Optional` で表す。`Option` は stdlib とサードパーティーの
-+     API のために残してあり、継ぎ目で `optional` と `option` によって変換される。
-+ entry .Some   再エクスポートされた `scala.Some`
-+ entry .None   再エクスポートされた `scala.None`
-+ entry .Tuple   再エクスポートされた `scala.Tuple`
-+ entry .EmptyTuple   再エクスポートされた `scala.EmptyTuple`。`Zero` としても使える
-+ entry .NonEmptyTuple   再エクスポートされた `scala.NonEmptyTuple`
-+ entry .Tuple1   再エクスポートされた `scala.Tuple1`
-+ entry .Tuple2   再エクスポートされた `scala.Tuple2`
-+ entry .*:   再エクスポートされたタプルの cons 型と抽出子 `head *: tail`
-+ entry .Conversion   再エクスポートされた `scala.Conversion`：暗黙の変換のクラス
-+ entry .Dynamic   再エクスポートされた `scala.Dynamic`：`selectDynamic` メンバーのためのマーカー
-+ entry .Function   再エクスポートされた `scala.Function`
-+ entry .PartialFunction   再エクスポートされた `scala.PartialFunction`。中置で `~>` とも書く
-+ entry .Product   再エクスポートされた `scala.Product`
-+ entry .Selectable   再エクスポートされた `scala.Selectable`：構造的な選択
-+ entry .StringContext   再エクスポートされた `scala.StringContext`：補間子が拡張するもの
-+ entry .BigDecimal   再エクスポートされた `scala.BigDecimal`
-+ entry .BigInt   再エクスポートされた `scala.BigInt`
-+ entry .Fractional   再エクスポートされた `scala.Fractional`
-+ entry .Integral   再エクスポートされた `scala.Integral`
-+ entry .Numeric   再エクスポートされた `scala.Numeric`
-+     数値の抽象は、それを取る stdlib の継ぎ目のために残してある。`Ordering` と
-+     `Ordered` は意図的に残していない。Soundness での比較は `Comparable` だからである。
-+ entry .deprecated   再エクスポートされた `scala.deprecated`
-+ entry .unchecked   再エクスポートされた `scala.unchecked`
-+ entry .volatile   再エクスポートされた `scala.volatile`
-+ entry .transient   再エクスポートされた `scala.transient`
-+ entry .native   再エクスポートされた `scala.native`
-+ entry .main   再エクスポートされた `scala.main`：プログラムのエントリーメソッドのアノテーション
-+ entry .unsafeExceptions   再エクスポートされた `scala.unsafeExceptions`：`import unsafeExceptions.canThrowAny`
-+     その `canThrowAny` given によって、`CanThrow` なしにあらゆる例外を投げられるようになるオブジェクトであり、
-+     例外を追跡しないと決めたコードのためのものである。
-+ entry .CanThrow   再エクスポートされた `scala.CanThrow`：ある例外型を投げるケイパビリティ
-+ entry .DummyImplicit   再エクスポートされた `scala.DummyImplicit`。`Void` としても使える
-+ entry .MatchError   再エクスポートされた `scala.MatchError`
-+ entry .NamedTuple   再エクスポートされた `scala.NamedTuple`
-+ entry .Specializable   再エクスポートされた `scala.Specializable`
-+ entry .ValueOf   再エクスポートされた `scala.ValueOf`：証拠としての、シングルトン型の値
-+ entry .NoSuchElementException   再エクスポートされた `scala.NoSuchElementException`
-+ entry .Iterable   再エクスポートされた `scala.Iterable`：残してある唯一の stdlib のコレクションインターフェース
-+     この抽象インターフェースはコレクションの型クラスの内部の通貨であり（rudiments
-+     の `compact`、`entire`、`Iterable` レシーバがこれを取る）、具体的な
-+     stdlib のコレクションは再エクスポートされない。`Iterator` はここには*ない*。
-+     `import soundness.*` の下では、それは murmuration のものである。
-+ entry .StringBuilder   再エクスポートされた `scala.StringBuilder`。当面の、可変なテキストのアキュムレーターとして
-+     可変なテキストの蓄積の見直しを待つ間、プレリュードで一時的なものと記されている。
+@ 0 9 0 0d818e3e17d2a1b417f8f22527c60783
++ entry .tailrec   再エクスポートされた `scala.annotation.tailrec`
++ entry .targetName   再エクスポートされた `scala.annotation.targetName`
++ entry .StaticAnnotation   再エクスポートされた `scala.annotation.StaticAnnotation`：ユーザーのアノテーションの基底
++ entry .missingContext   名前を変えた `scala.annotation.implicitNotFound`：given がないときのメッセージ
++     型クラスまたは given の型に付けた `@missingContext("…")` は、インスタンスが見つからないときに報告されるエラーを設定する。
++ entry .uncheckedVariance   再エクスポートされた `scala.annotation.unchecked.uncheckedVariance`
++ entry .uncheckedCaptures   再エクスポートされた `scala.annotation.unchecked.uncheckedCaptures`
++ entry .uncheckedStable   再エクスポートされた `scala.annotation.unchecked.uncheckedStable`

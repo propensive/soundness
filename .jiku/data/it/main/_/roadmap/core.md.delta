@@ -7,10 +7,10 @@ jiku 2 language
 + predefiniti. Ogni altra libreria è scritta su di essa. Il tema è completo quando le librerie
 + standard sono fuori vista ovunque altrove: nelle firme, negli stack trace e nei valori stampati.
 
-@ 0 1 0 045df122d10e74481bd1ec326d652aa2
+@ 2 1 0 044b9610eb2bfe271e7cc722334f28e7
 + ## Collezioni proprie della piattaforma
 
-@ 0 6 0 03eb8a22875073670c81387e39761d42
+@ 4 6 0 1fe06a91a03e5c45016aa528ccb32873
 + Soundness non si affida ad alcuna collezione delle librerie standard di Java o di Scala, se non a
 + un confine. Un confine è un punto in cui un valore viene consegnato a codice che Soundness non
 + possiede, o ricevuto da esso: un'API del JDK o del compilatore, una libreria di terze parti, un
@@ -18,10 +18,10 @@ jiku 2 language
 + suo nome, e in nessun altro punto una libreria detiene, costruisce o restituisce una collezione
 + standard, nelle sue firme o nella sua memoria di lavoro.
 
-@ 0 1 0 09cd0aada03c929e1541c3a0ffa87810
+@ 11 1 0 093461fba4b162980dc6ea38875553dc
 + Ne seguono tre condizioni, e ciascuna è un impegno di questo tema.
 
-@ 0 16 0 19aaacf261e5bd9417ee25052b4b1a05
+@ 13 16 0 14be1be11865f5bd0977c8213916c428
 + - **Ogni uso è coperto.** Una libreria che ha bisogno di una struttura che la piattaforma non ha
 +   non ha altro da usare che una standard, quindi la piattaforma fornisce ogni tipo di cui le sue
 +   librerie hanno bisogno: liste concatenate e lazy, sequenze indicizzate, buffer espandibili,
@@ -46,7 +46,7 @@ jiku 2 language
 + permetteva al vecchio codice di continuare a compilare durante il passaggio è stato svuotato ed
 + eliminato.
 
-@ 0 7 0 1dd4d9f77239c60e16e4b46574c38297
+@ 2 7 0 16ed688b8f35b6241cc46d19e410739c
 + La lista concatenata, la lista lazy, la mappa, il set e la mappa ordinata per inserimento sono
 + strutture proprie della piattaforma, e lo sono anche la mappa, il set e la mappa ordinata
 + mutabili da cui ciascuna delle ultime tre viene congelata. Una mappa costruita in un solo passo è
@@ -55,7 +55,7 @@ jiku 2 language
 + condividere tra thread in una cella che lo presta sotto un lock. La sequenza indicizzata è
 + l'ultima delle collezioni della piattaforma che sotto è una collezione standard.
 
-@ 0 5 0 17181bfaa265042e12f180b0715d9b8a
+@ 10 5 0 141da82ce2284ff6043658ec42d47ba5
 + All'interno delle librerie le collezioni standard sono ancora comuni come memoria di lavoro. Circa
 + duecento file sorgente importano direttamente una collezione Scala, circa centocinquanta usano un
 + buffer espandibile delle librerie Scala o Java, una cinquantina nominano una collezione Java, e
@@ -71,14 +71,14 @@ jiku 2 language
 + Seguono la mappa e il set ordinati (`core-1`), e poi la coda, la coda a doppia estremità, il set
 + di bit e le tabelle indicizzate per identità o detenute in modo debole (`core-8`).
 
-@ 0 5 0 011e58c64f337a8208e9d7ba5cf83b13
+@ 2 5 0 11c52cc23faac41c06a5dcde05a223a1
 + Poi viene il codice concorrente (`core-9`). La cella che presta una mappa o un set mutabile a un
 + thread alla volta diventa un'unica cella per qualsiasi collezione esclusiva, e un canale porta i
 + valori tra i task dove oggi lo fa una coda bloccante. Con questi, le collezioni concorrenti delle
 + librerie standard non hanno più nulla da fare, e una tabella lock-free propria della piattaforma
 + si scrive solo dove un benchmark mostra che il lock è il limite.
 
-@ 0 5 0 147d4922b959d3130cca10d5c37eb678
+@ 8 5 0 0df4d9057d14d5531427f7fef15af52e
 + Ogni sostituzione viene misurata man mano che si fa (`core-10`): ogni collezione ha un benchmark
 + contro la collezione standard che sostituisce, conservato con ogni commit, e nessuna è più lenta.
 + Con le strutture al loro posto e misurate, gli usi rimanenti vengono rimossi (`core-3`), finché una

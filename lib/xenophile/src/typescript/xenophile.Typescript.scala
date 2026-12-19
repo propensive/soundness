@@ -65,6 +65,9 @@ object Typescript:
     def parse(source: Text): Map[Text, Map[Text, Prototype]] =
       safely(project(Typescript.Parser.parse(source))).or(Map())
 
+    // The length of an `Array` is a `number`.
+    override def length: Optional[Foreign.Type] = Foreign.Type.Named(t"number")
+
     private def project(declarations: List[Typescript.Declaration])
     :   Map[Text, Map[Text, Prototype]] =
 

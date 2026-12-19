@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 3 0 0e7c01e6c8125da91e5f38f08531c957
++ Ein Hashwert ist ein `Oci.Digest`, kein Text: Er hat einen `algorithm` und einen Wert `encoded` und
++ wird als `sha256:<hex>` angezeigt. Aus einem Dokument gelesen, wird er beim Dekodieren geprüft; in
++ einem Programm geschrieben, ist er ein Literal, `oci"sha256:…"`, das beim Kompilieren geprüft wird:
+
+% 2 1 0 1793f1dc9d3b8e301e7eb61fa9948b96
+
+% 0 1 0 13cf9dbda2288ec00da3c62bcc6cfb64
+
+% 1 1 0 14343b2dd186874d0729e0cf80c36155
+
+% 0 1 0 05440c3c5fa2b9751b3d19877f386a7b

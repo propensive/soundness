@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 11d6892e02710a2a1eb102ad4ab6ae77
++ column  Rozkład
++ column  Parametry
++ column  Losuje z
++ row  `Gaussian`  `mean`, domyślnie `0.0`, i `std`, domyślnie `1.0`  [rozkładu normalnego](https://en.wikipedia.org/wiki/Normal_distribution)
++ row  `Distribution.Uniform`  `start` i `end`  płaskiego przedziału
++ row  `Gamma`  `shape` i `scale`  [rozkładu gamma](https://en.wikipedia.org/wiki/Gamma_distribution)

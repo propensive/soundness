@@ -1,0 +1,43 @@
+jiku 2 language
+
+@ 0 5 0 05da7140a1c4c9a01d6e945a81788fb7
++ entry .Chain   la sequenza lazy opaca `proscenium.Chain`, con il suo oggetto compagno come valore stabile
++     `type Chain[+element] = proscenium.Chain[element]` e `val Chain = proscenium.Chain`: la
++     sequenza lazy propria di Proscenium, inoltrata come alias e `val` stabile per le stesse ragioni
++     di `List`. I suoi `keep` e `skip` lazy vivono nel suo oggetto compagno, e i `keep` e
++     `skip` propri dell'ombrello sono fatti in modo che un ricevente `Chain` li raggiunga
++     comunque.
+
+@ 0 6 0 18d85e4c9a2701d01bbadc158cc24813
++ entry .dispose   `handle.dispose()`: rilascia un handle di risorsa WIT, nel codice compilato in Wasm
++     Un'estensione inline su `xenophile.Wasm.Handle`, solo nel componente `wasm` di xenophile.
++     Si espande in `Wasm.Invoke.dispose`, che emette l'import `[resource-drop]` del Component
++     Model per la risorsa; come `invoke`, è un semplice `inline` così che l'import si
++     materializzi a valle, nel punto di chiamata collegato in Wasm. Un programma dovrebbe
++     rilasciare ogni handle che ottiene quando ha finito di usarlo, tipicamente in un
++     `finally`.
+
+@ 0 4 0 0a3ae6cc5638d11c08f5173574663657
++ entry .supervisors   il supervisore globale di parasite, come given da importare per nome
++     Un oggetto che inoltra `parasite.supervisors.globalSupervisor`, il `Supervisor.Platform`
++     come given `Supervisor`, per il codice che ha bisogno direttamente di un supervisore
++     anziché di un `Threading`.
+
+@ 0 7 0 0d5030394dd93d971bc69174dfedaa2a
++   entry .throwUnsafely   lancia ogni errore come un'eccezione ordinaria, senza richiedere alcuna capability
++       Un `Tactic.Throw[Hazard]^{}` puro che delega a `contingency.strategies.throwUnsafely`,
++       così per controvarianza soddisfa ogni `Tactic[error]` in una volta. È un given delegante
++       anziché un forwarder `export`: un forwarder è un metodo, e il nome nell'ombrello di un
++       given valore finirebbe nell'insieme di cattura di ogni istanza `^{tactic}` evocata
++       attraverso di esso, dove un metodo non è un riferimento di cattura lecito. Adatto agli
++       script e allo strato più esterno di un programma; una libreria dovrebbe invece dichiarare
++       che cosa solleva.
+
+@ 0 7 0 0e529c752dbfa2b302115fbaf9ec4254
++       Il package di scelta `httpServers` dell'ombrello: quale server risponde a
++       `tcp"8080".serve[Http]` si sceglie importandone uno per nome. Tutti e quattro sono
++       dichiarati qui come forwarder scritti a mano verso `scintillate.httpServers`, perché un
++       forwarder `export` sintetizzato perde i tipi raffinati annotati con capture dei given.
++       Ciascuno è tipizzato `scintillate.httpServers.HttpdFor[port]` per una porta 80, 443, 8080
++       o 8000, cattura la `Tactic[Httpd.Error]` e il `Monitor` che riceve, e richiede nell'ambito
++       un `Probate`, un `Httpd.Event is Loggable` e una `Httpd.ErrorPage`.

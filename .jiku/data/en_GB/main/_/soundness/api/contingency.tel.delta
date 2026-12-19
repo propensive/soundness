@@ -1,10 +1,10 @@
 jiku 2 language
 
-@ 0 1 0 0b382339f0b07391127fab9328ddd069
+@ 48 1 0 14be6968c87c1c4c0643364d66dc18ae
 +         point, and a tracked ambient tactic could satisfy neither a derivation's synthesised
 
-@ 0 1 0 037f07610e1c1f06052c844bb2ef444d
+@ 58 1 0 1989d700f8d27d9702296ec5bc94786a
 +         break out of the block with `Unset`, and the error is never materialised, so it is built
 
-@ 0 1 0 1e28ebda6bfd03801086f5474373d667
+@ 106 1 0 0828c886e0fe4bec0d6683b24372bdf3
 +   entry .Halt   a tactic for macros: an error halts the compilation with its labelled message

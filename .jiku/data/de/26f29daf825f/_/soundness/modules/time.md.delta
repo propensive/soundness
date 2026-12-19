@@ -1,0 +1,42 @@
+jiku 2 language
+
+@ 0 17 0 17bf6cd0daeafb500049806fed62313a
++ column  Feld
++ column  Typ
++ column  Vorgabe
++ column  Liefert
++ row  `start`  der Punkttyp  keine  den ersten Punkt, dessen Felder die Vorkommen standardmäßig übernehmen
++ row  `frequency`  `Rrule.Frequency`  keine  `Secondly`, `Minutely`, `Hourly`, `Daily`, `Weekly`, `Monthly` oder `Yearly`
++ row  `interval`  `Int`  `1`  wie viele Perioden der Frequenz jeder Schritt umfasst
++ row  `count`  `Optional[Int]`  `Unset`  wie viele Vorkommen es gibt
++ row  `until`  `Optional`-Punkt  `Unset`  den Punkt, an dem die Vorkommen enden
++ row  `byMonth`  `List[Month]`  `Nil`  die ausgewählten Monate
++ row  `byMonthDay`  `List[Int]`  `Nil`  die ausgewählten Tage des Monats
++ row  `byDay`  `List[WeekdayOrdinal]`  `Nil`  die ausgewählten Wochentage, optional mit Ordinalzahl
++ row  `byYearDay`  `List[Int]`  `Nil`  die ausgewählten Tage des Jahres
++ row  `byWeekNo`  `List[Int]`  `Nil`  die ausgewählten Wochen des Jahres
++ row  `byHour`, `byMinute`, `bySecond`  `List[Int]`  `Nil`  die ausgewählten Stunden, Minuten und Sekunden
++ row  `bySetPos`  `List[Int]`  `Nil`  Positionen innerhalb der Expansion jeder Periode
++ row  `weekStart`  `Weekday`  `Mon`  den ersten Tag der Woche
+
+% 0 1 0 11602445c6d9f26d13e85bfb67d5d822
+
+% 0 2 0 048f64f1a553fd011789ec5987177d2c
+
+% 0 1 0 0ac1e04f073776b60f027ce89eb43e53
+
+% 0 1 0 1c04ba4b729a15981a22f6c4a879b6f2
+
+% 0 1 0 18430c9fa82740740522d43d155554d9
+
+% 0 1 0 04b0f130cfc6ee620b0db1a4d45b5b15
+
+% 0 1 0 152e5e5dab655d310dcbca56c2423ad4
+
+% 0 1 0 0e5613b28ee3877b150dfd080de781d7
+
+% 0 1 0 165b8aae43bea5c11381a1aaf2de0aad
+
+% 0 1 0 144d251fd7e65bc702143bb8961baa9c
+
+% 0 1 0 073c06c79e0fd6710215864f99656440

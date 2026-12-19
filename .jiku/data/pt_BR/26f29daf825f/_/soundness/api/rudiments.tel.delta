@@ -1,0 +1,27 @@
+jiku 2 language
+
+@ 0 9 0 044fa9e45fa31de21cb26560869a5b32
++ entry .Populated   a prova, em um tipo, de que uma coleção não está vazia
++     `Populated` é `proscenium.Populated` — o refinamento estrutural `Any { type Occupied = true }`
++     — redeclarado aqui sob o nome que o código anterior usava, e distribuído na biblioteca
++     `concordance`. Sabe-se que um valor tipado `List[Int] & Populated` tem um elemento,
++     de modo que `head`, `last`, `lead`, `tail` e `reduce` são totais sobre ele. A prova
++     é cunhada pelos construtores de literais não vazios dos objetos companheiros das coleções
++     (`List(1, 2, 3)` a tem; `List()` e `List(xs*)` não), por `occupied` e por APIs que devolvem
++     algo sabidamente não vazio, como `Text#cut`. Por ser estrutural, ela é apagada sem
++     deixar nada: um `Text & Populated` continua sendo uma `String` em tempo de execução.
+
+@ 0 12 0 041d59261c2f78281c34399b80fa2c72
++ entry .sort   os elementos em sua própria ordem, por um `Comparable` para o tipo de elemento e pelo algoritmo no escopo
++     `xs.sort` ordena um receptor `Reshapable.Stable` — uma `List`, uma `Sequence`, uma
++     `Chain`, um array congelado; um `Map` ordena seus pares em um `Ledger` — pelo
++     `Comparable` do tipo de elemento (os números têm um; um `Text` precisa de uma collation,
++     como `collations.codepointCollation` com `collationComparable`) e pelo `SortAlgorithm`
++     given no escopo, escolhido pelo nome em `sortingAlgorithms`. Um `Set` não tem instância
++     estável, por isso não é ordenado: é uma recusa honesta, e não um descarte silencioso da
++     ordem. A segunda sobrecarga, `array.sort()`, ordena um `Array^` mutável no próprio lugar
++     e não devolve nada; um array de um primitivo em sua ordem padrão é ordenado pela ordenação
++     do JDK para esse primitivo, sem boxing, qualquer que seja o algoritmo no escopo.
++     O array temporário é dimensionado a partir da instância `Countable`
++     do receptor quando o arquivo abriu a restrição para isso (`linearSize` para uma `List`),
++     e expandido a partir de um iterador caso contrário.

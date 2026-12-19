@@ -1,0 +1,497 @@
+jiku 2 release
+
+@ 0 3 0 1a626b2637915d60071bd7dba5368561
++ `createElement`, which returns an `Element`. The result is therefore navigated onward, to
++ the members of `Element`, such as `setAttribute` and `remove`. Inheritance is flattened, so
++ an `Element` also offers everything which `Node` and `EventTarget` declare:
+
+@ 0 4 0 14a7eadee00959d31426cfb054556e14
++ ```scala fuel
++ typecheck
++ ##
++ val paragraph: Foreign of "Element" from Browser = document.createElement(t"p")
++ val marked = paragraph.setAttribute(t"lang", t"da")
++ val removed = window.document.createElement(t"p").remove()
+
+@ 0 3 0 109b4582561f0f561d5c846b51743b11
++ `Window` declares a `document` attribute, so the same page can be reached by either route.
+
+@ 0 5 0 1fc58bbea2079912124864ac508afb2e
+
+@ 3 0 0 006ef1dd7f79263c0bc2e2459cdd3ef3
++ The definitions are the browser's own. They are the WebIDL of the W3C and WHATWG
++ specifications for the DOM, HTML, Fetch, URLs and service workers, and are bundled with the
++ library.
++
++ ### Values which may be absent
++
++ `getElementById` does not always find an element, and its declaration says so: it returns
++ `Element?`, which is an `Element` or `null`. The foreign type of such a result is
++ `Optional["Element"]`, and it has no members of `Element` at all. A call on it is the
++ mistake which a browser reports as `Cannot read properties of null`, and it does not
++ compile:
++
++ ```scala fuel
++ compile
++ errors show
++ ##
++ document.getElementById(t"heading").remove()
++ ```
++
++ A value which may be absent has instead the vocabulary of an
++ [`Optional`](optional-values.md), and each operation says what is done when nothing is
++ there:
++
++ ```tabular
++ column  Operation
++ column  Gives
++ column  Renders as
++ row  `present`, `absent`  a foreign boolean  `value != null`, `value == null`
++ row  `or(other)`  the value, or another in its place  `value ?? other`
++ row  `let(function)`  what the function makes of the value, if it is there  a test for `null` around the call
++ row  `lay(other)(function)`  what the function makes of the value, or another value  the same, with the other value for `null`
++ ```
++
++ ```scala fuel
++ typecheck
++ ##
++ val heading: Foreign of Optional["Element"] from Browser = document.getElementById(t"heading")
++ val title: Foreign of "Element" from Browser = heading.or(document.createElement(t"h1"))
++ val cleared = heading.let((found: Foreign of "Element" from Browser) => found.remove())
++ ```
++
++ The parameter of the function is written with its type, which is the type of the value when
++ it is present.
++
++ `getElementById` promises an `Element`, though the element which is found is usually
++ something more particular, such as an `HTMLElement`, which can take the focus. `narrow`
++ says which. It accepts only a type which inherits from the declared one, and nothing
++ checks, when the page runs, that the element is of that type, any more than JavaScript
++ would. A value which may be absent may be absent still:
++
++ ```scala fuel
++ typecheck
++ ##
++ type Element = Foreign of "HTMLElement" from Browser
++
++ val focused = heading.narrow["HTMLElement"].let((found: Element) => found.focus())
++ ```
++
++ A sequence is indexed with an integer, to give an element of its declared type. An index
++ may be beyond the end, so the element may be absent too:
++
++ ```scala fuel
++ typecheck
++ ##
++ val first: Foreign of Optional["Node"] from Browser = document.querySelectorAll(t".btn")(0)
++ ```
++
+
+@ 0 1 0 01dd63dd599abe5d132aabc320a3b4ec
++ row  `S32`, `Int`  `long`
+
+@ 0 1 0 060bafbbcfa44864077a1a65f16a1f6b
++ row  `F64`, `Double`  `double`, `unrestricted double`
+
+@ 0 1 0 097e521a2a6095d71db3a353e88bf847
+
+@ 0 2 0 0b7737f7eb94111201697f9c2d127bdc
++ The numbers are [sized](numbers.md#numeric-types), so a parameter which is declared
++ `unsigned short` takes a `U16`. An `Int` is a `long`, and a `Double` is a `double`, so the
++ commonest numbers need no ceremony:
+
+@ 0 5 0 023ce6b8fc9f9f971249da714cb519b6
++ ```scala fuel
++ typecheck
++ ##
++ val scrolled = window.scrollTo(0, 480)
+
+@ 0 2 0 19407a27ade35cd812d99b510a541315
++ system's own terms. A method which is overloaded, or which has optional parameters, takes as
++ many arguments as one of its declarations allows.
+
+@ 2 0 0 1233c1fd0903f7870ad880496cd46602
++ A value of another type is passed where it is known how the browser makes one from it. A
++ `Constructible` instance says that a foreign value of some type is constructed from a value
++ which already crosses the boundary, as a `Cue` here is given to the browser as an `Event`
++ of its name:
++
++ ```scala fuel
++ typecheck
++ ##
++ case class Cue(name: Text)
++
++ given cue: (Cue is Constructible in Browser of "Event" by Text) = Constructible(_.name)
++
++ val exit = window.dispatchEvent(Cue(t"exit"))
++ ```
++
++ `dispatchEvent` wants an `Event`, so the cue is passed as `new Event('exit')`. The
++ construction is checked against the constructor which `Event` declares, like any other
++ call. Where a parameter wants the text itself, the cue is passed as that.
++
++ An [address](network-addresses.md) is `Constructible` already, as the browser's `URL`. The
++ browser's own methods take an address as a string, so a `Url` is passed as its text:
++
++ ```scala fuel
++ typecheck
++ ##
++ val macbeth: HttpUrl = url"https://globe.example/macbeth"
++ val play = window.fetch(macbeth)
++ ```
++
+
+@ 1 0 0 1b9d835537955ebb01b0ab6074a530b9
++ row  `Construct(name, arguments)`  a new value  `new Event('exit')`
++ row  `Record(names, values)`  a dictionary  `{'bubbles': true}`
+
+@ 5 0 0 1c00c0d3e42a1c3706c8ace1c4c7050e
++ Out.println(Javascript.serialize(marked.expr))
++ Out.println(Javascript.serialize(title.expr))
+
+@ 0 1 0 0fbcf02b250e51170fdfeefd369c4fe4
+
+@ 1 0 0 13296006bb9760a3147e8e72dd1d4ff7
++ Out.println(Javascript.serialize(exit.expr))
+
+@ 0 3 0 103138e4ea3d4f6215ad9f6d5cb01e29
++ above is an `Apply` of a `Select`, on another `Apply`, with two `Literal` arguments, and
++ [tests](testing.md) of generated scripts can assert on exactly that structure.
+
+@ 0 1 0 078de6bd1092872f1a63ab7518f04b20
++ Out.println(Button(onclick = focused).show)
+
+@ 2 0 0 09f8bb1bdb31fbfb0503218f39d86e17
++ ### Whole scripts
++
++ An expression over the page is enough for an event handler. A page's own program, or the
++ service worker which keeps it running without a network, is more than an expression, and is
++ written as a quoted block of Scala. `Javascript.script` compiles the block to JavaScript
++ with [Scala.js](https://www.scala-js.org/), and links it with everything it uses, while the
++ code around it is compiled:
++
++ ```scala fuel
++ parse
++ ##
++ val census: Javascript = Javascript.script:
++   '{
++     val name: Text = t"Horatio"
++     window.alert(t"$name has ${name.length} letters")
++   }
++ ```
++
++ The result is a `Javascript` value, whose `source` is the whole script as a constant of the
++ compiled program. Nothing is compiled or linked when the program runs, and a quote which
++ cannot be compiled or linked for the browser is a compile error where it is written.
++ `Javascript.module` is the same, for an ECMAScript module instead of a classic script.
++
++ A `Javascript` value has the media type `text/javascript`, so an
++ [HTTP server](http-server.md) can respond with one directly:
++
++ ```scala fuel
++ parse
++ ##
++ request.target match
++   case t"/census.js" => Http.Response(Http.Ok)(census)
++   case _             => Http.Response(Http.NotFound)(t"No such page")
++ ```
++
++ The quote is compiled a second time, for another platform, and that limits what it may
++ mention:
++
++ - its own definitions;
++ - the definitions of a library which is itself compiled for Scala.js, as most of Soundness
++   is;
++ - but not a value of the code around it, unless it is spliced, nor any definition of the
++   module it is written in, which is not compiled for Scala.js before it.
++
++ Code which the page and the server share therefore belongs in a module of its own, which
++ both depend on.
++
++ The compiler must also be told where the Scala.js forms of the module's dependencies are.
++ The build passes them in a manifest file, named by a compiler option:
++
++ ```
++ -Xmacro-settings:querencia.manifest=/path/to/manifest
++ ```
++
++ Each line of the manifest is a key and a value, separated by a tab: a `classpath` line for
++ each entry of the Scala.js classpath, an `option` line for each compiler option which the
++ quote's inline expansions depend upon, and one `cache` line, a directory where linked
++ scripts are kept between compilations. The Scala.js linker must be on the compiler's
++ classpath too. Soundness's own build does all of this for a module which mixes in its
++ `Scripted` trait. Without the option, `Javascript.script` is a compile error which says so.
++
++ A value of the code around the quote is spliced into it with `Javascript.embed`. It is written
++ into the script when the script is made, not when it is compiled, so one compiled script serves
++ any number of values:
++
++ ```scala fuel
++ parse
++ ##
++ def hail(name: Text): Javascript = Javascript.script:
++   '{window.alert(${Javascript.embed(name)})}
++ ```
++
++ With `import embeddings.scriptEmbedding`, the splice may be written `$name`. The values are put
++ before the script as JSON, which the browser parses itself, so the script carries no JSON
++ parser. A value can be spliced if it has both an `Encodable in Js` and a `Decodable in Js`
++ instance: `Text`, `Boolean`, `Int`, `Double` and the sized integers up to 32 bits. Anything
++ else in a splice is a compile error. An import which a quote's code needs, such as
++ `strategies.throwUnsafely`, must be written inside the quote: the quote is compiled again
++ without the imports around it. A case class cannot be defined in a quote.
++
++ ### Calling the browser from a script
++
++ In an event handler, a navigation is an expression which the page evaluates later. In a
++ script it is code, and it runs where it is written. A navigation which is a statement is
++ made for its effect. One which is bound to a name is made once, and the name stands for
++ what it yielded, to be navigated further or passed as an argument:
++
++ ```scala fuel
++ parse
++ ##
++ val entrance: Javascript = Javascript.script:
++   '{
++     val stage = document.getElementById(t"stage").or(document.createElement(t"div"))
++     val line = document.createElement(t"p")
++     line.setAttribute(t"lang", t"da")
++     stage.appendChild(line)
++     stage.narrow["HTMLElement"].title = t"Elsinore"
++   }
++ ```
++
++ The last line is an assignment to an attribute. It is checked as an argument is: `title`
++ must be an attribute of `HTMLElement`, it must not be `readonly`, and it must take a string.
++
++ `call` reads a navigation as a Scala value. The type is the one which is expected of it, or
++ is given to `call` itself, and it must be a type which can be read from what the navigation
++ yields:
++
++ ```scala fuel
++ parse
++ ##
++ val survey: Javascript = Javascript.script:
++   '{
++     val stage = document.getElementById(t"stage").or(document.createElement(t"div"))
++     val name: Text = stage.tagName.call()
++     val lit: Boolean = stage.hasAttribute(t"lang").call()
++     if lit then window.alert(t"The stage is a $name")
++   }
++ ```
++
++ A value which may be absent is read as an `Optional`, of a foreign value or of a Scala one,
++ and from there it is an ordinary `Optional`:
++
++ ```scala fuel
++ parse
++ ##
++ val haunting: Javascript = Javascript.script:
++   '{
++     val ghost: Optional[Foreign of "Element" from Browser] =
++       document.getElementById(t"ghost").call()
++
++     if ghost.absent then window.alert(t"It is not here")
++   }
++ ```
++
++ ### Functions and events
++
++ Where the browser expects a callback, such as an event listener, a Scala function is
++ passed. Its parameters are written with their foreign types, which are checked against what
++ the browser will call it with. A listener may declare a more particular kind of event than
++ `Event`, as a JavaScript listener may assume one:
++
++ ```scala fuel
++ parse
++ ##
++ val knocking: Javascript = Javascript.script:
++   '{
++     val door = document.getElementById(t"door").or(document.createElement(t"p"))
++
++     door.addEventListener
++       ( t"click",
++         (event: Foreign of "MouseEvent" from Browser) =>
++           val across: Int = event.clientX.call()
++           if across > 100 then window.alert(t"Knock, knock")
++           event.preventDefault() )
++   }
++ ```
++
++ The body of the function is part of the script, and navigations in it are made when the
++ browser calls it. A function may be assigned to an event-handler attribute, such as
++ `onclick`, in the same way. What a function yields is checked too: a function which the
++ browser expects a number from must yield one.
++
++ ### Promises
++
++ Much of the browser answers later, with a `Promise`. A promise is a foreign value like any
++ other, of the type `Promise<Response>`, say, and it has three operations of its own:
++
++ ```tabular
++ column  Operation
++ column  Gives
++ row  `map(function)`  a promise of what the function makes of the value, when it arrives
++ row  `recover(function)`  the same promise, or what the function makes of its failure
++ row  `await()`  the value itself, in a `promise` block
++ ```
++
++ `map` is JavaScript's `then`. A function which yields a promise itself gives a promise of
++ that one's value, not a promise of a promise:
++
++ ```scala fuel
++ parse
++ ##
++ val reading: Javascript = Javascript.script:
++   '{
++     window.fetch(t"/hamlet")
++     . map((response: Foreign of "Response" from Browser) => response.text())
++     . recover((error: Foreign of "any" from Browser) => t"The rest is silence")
++     . map((words: Text) => window.alert(words))
++   }
++ ```
++
++ A `promise` block is JavaScript's `async` function, called at once. Inside it, `await()`
++ waits for a promise, and gives the value it settles as. The block is itself a promise of
++ its last value:
++
++ ```scala fuel
++ parse
++ ##
++ val waiting: Javascript = Javascript.script:
++   '{
++     promise:
++       val response = window.fetch(t"/hamlet").await()
++       val words: Text = response.text().await().call()
++       window.alert(words)
++   }
++ ```
++
++ `await()` may be written only in a `promise` block, and not in a function inside one, which
++ runs at another time. A function which must wait has a `promise` block of its own.
++
++ ### New values and dictionaries
++
++ A new foreign value is made by applying `Browser` to the name of its type, as JavaScript
++ applies `new`. The arguments are checked against the constructor which the type declares:
++
++ ```scala fuel
++ parse
++ ##
++ val address: Javascript = Javascript.script:
++   '{
++     val play = Browser.URL(t"/hamlet?act=3", t"https://globe.example")
++     val host: Text = play.hostname.call()
++     window.alert(host)
++   }
++ ```
++
++ A type with no constructor, such as `Document`, cannot be made. The members which belong to
++ a type itself, and not to its values, are members of the same name. `Browser.URL.canParse`
++ is JavaScript's `URL.canParse`.
++
++ Many methods take a *dictionary* of options, which JavaScript writes as an object literal.
++ It is written as a named tuple. Each name must be a member of the dictionary, each value
++ must be of the member's type, and a member which the dictionary requires must be there:
++
++ ```scala fuel
++ parse
++ ##
++ val exeunt: Javascript = Javascript.script:
++   '{
++     val exit = Browser.Event(t"exit", (bubbles = true, cancelable = false))
++     document.dispatchEvent(exit)
++     window.fetch(t"/hamlet", (method = t"POST", keepalive = true))
++   }
++ ```
++
++ ### Service workers
++
++ A [service worker](https://en.wikipedia.org/wiki/Progressive_web_app#Service_workers) is a
++ script which the browser runs apart from any page, to answer the page's requests, with or
++ without a network. It has no `document` and no `window`. Its global is `worker`, which
++ JavaScript calls `self`, and its script is compiled with `Javascript.worker`:
++
++ ```scala fuel
++ parse
++ ##
++ val prompter: Javascript = Javascript.worker:
++   '{
++     worker.addEventListener
++       ( t"fetch",
++         (event: Foreign of "FetchEvent" from Browser) =>
++           event.respondWith:
++             promise:
++               val kept = worker.caches.`match`(event.request).await()
++               kept.or(worker.fetch(event.request).await()) )
++   }
++ ```
++
++ The worker answers each request from its cache, and asks the network only for what the
++ cache does not have. `match` gives a `Response` which may be absent, so the choice between
++ the two is an `or`.
++
++ WebIDL says where each interface is exposed, and a script is checked against the place it
++ is compiled for. A mention of `document` in a `Javascript.worker` quote, or of `worker` in a
++ `Javascript.script` quote, is a compile error. A page registers its worker with
++ `window.navigator.serviceWorker.register`, giving the address which the worker's script is
++ served from.
++
++ ### Progressive web applications
++
++ A [progressive web application](https://en.wikipedia.org/wiki/Progressive_web_app) is a
++ site which the browser can install, and which runs offline. The browser wants several
++ things of it beside its pages: a manifest which names it, icons, a service worker, and a
++ script which registers the worker. A `Pwa` value defines them all in one place:
++
++ ```scala fuel
++ typecheck
++ ##
++ def icon(size: Int): Raster in Png = Raster(size, size)((x, y) => Chroma(0x8b0000)).to[Png]
++
++ val globe: Pwa =
++   Pwa
++     ( name    = t"The Globe",
++       short   = t"Globe",
++       theme   = Chroma(0x8b0000),
++       icons   = List(icon(192), icon(512)),
++       offline = List(%.on[Www], (% / "hamlet").on[Www]),
++       version = v"3.1.0" )
++ ```
++
++ Each part has a type of its own. An icon is a [PNG image](images.md), a color is a
++ [color](colors.md), the version is a [semantic version](versioning.md), and each page to
++ keep for offline use is a [path](paths.md). Only the name is required. A browser offers to
++ install an application which has a square icon of 192 pixels and another of 512.
++
++ `serve` answers a request for any part of the application, and leaves every other request
++ to the handler it is given:
++
++ ```scala fuel
++ parse
++ ##
++ globe.serve:
++   request.target match
++     case t"/" => Http.Response(Http.Ok)(page)
++     case _    => Http.Response(Http.NotFound)(t"No such page")
++ ```
++
++ ```tabular
++ column  Path
++ column  Serves
++ row  `/manifest.webmanifest`  the manifest, as `application/manifest+json`
++ row  `/worker.js`  the service worker
++ row  `/register.js`  the script which registers the worker
++ row  `/icon-192.png`  each icon, by its width
++ ```
++
++ The worker is served from the root, because a worker controls only the pages beneath the
++ path it is loaded from. When it is installed, it stores the manifest, the icons and the
++ `offline` pages in a cache named for the application and its version, so a new version
++ starts with a new cache. Afterwards it answers each request from the cache, or from the
++ network if the cache has no answer.
++
++ A page joins the application by including `globe.head` in its own head: a link to the
++ manifest, and the registration script. The browser installs an application only from a
++ secure origin, which is HTTPS or `localhost`.
++

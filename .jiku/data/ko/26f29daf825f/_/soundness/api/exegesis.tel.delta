@@ -1,0 +1,205 @@
+jiku 2 language
+
+@ 0 8 0 062f4e0bcaa65c6208cd34d65369f575
++     프로토콜의 어휘는 `object Lsp` 안의 평범한 case 클래스와 열거형
++     (`Lsp.Position`, `Lsp.Range`, `Lsp.Diagnostic`, `Lsp.Hover`,
++     `Lsp.CompletionList`, `Lsp.ServerCapabilities` 등)으로 모델링되며, 각각 파생된
++     JSON 코덱을 가지므로, 핸들러는 타입이 있는 값을 받고 타입이 있는 값을 반환하며
++     JSON을 손으로 조립하지 않습니다. 전송 표면 자체는 `Lsp.Protocol` 안의 일곱 개
++     `@rpc` 트레이트(`Lifecycle`, `Language`, `Navigation`, `Editing`, `Advanced`,
++     `Workspace`, `Resolve`)이며, `Lsp` 트레이트에서 유니언으로 묶입니다.
++     `Lsp.Dispatch`는 그 구현을 JSON-RPC 디스패처로 바꾸고, `Lsp.Connection`은
++     각각에 대해 생성된 클라이언트 프록시를 가집니다.
+
+@ 0 6 0 04ad430f0a7014f8084a3f992afc4040
++     - `exegesis.core`: 위의 모든 것, 즉 `Lsp`, 일곱 개의 전송 트레이트, `Lsp.Sessional`,
++       `rewrite`, `upstream`입니다. JVM 전용입니다(Scala.js 빌드가 없는 `obligatory.json`에
++       의존합니다).
++     - `exegesis.demo`: `DemoLspServer`와 `DemoLspProxy`로, 상주 데몬 관용구(ethereal의
++       `cli`/`execute`)로 작성된 완전한 프로그램 두 개입니다. 하나는 최소한의 언어 서버이고,
++       다른 하나는 인자로 지정된 서버를 실행하는 프록시입니다.
+
+@ 0 5 0 03e4a360db4f13a20e0a72dfa3b93e77
++     `Lsp`, `rewrite`, `upstream`은 `soundness` 우산 패키지로 익스포트됩니다.
++     전송 트레이트와 데모는 그렇지 않으며 `import exegesis.*`로 접근합니다. 세션에 필요한
++     given인 `Lsp.Listener.quiet`, `Lsp.Observer.silent`, `Lsp.Server.sessional`은 각 주체의
++     컴패니언에 있으므로 어느 것도 이름으로 임포트하지 않습니다. 직접 만든 리스너나
++     옵서버는 지역 `given`으로 바인딩하며, 그것이 이들보다 우선합니다.
+
+% 0 1 0 1aa71e46b4d2ffac00a607e37173d51c
+
+@ 0 6 0 16610e24070048b71ea9da68ba52b6c3
++       `Lsp`는 이름을 공유하는 두 가지입니다. **트레이트**로서는 Language Server
++       Protocol의 전체 전송 표면으로, `Lsp.Protocol`의 일곱 트레이트(`Lifecycle`,
++       `Language`, `Navigation`, `Editing`, `Advanced`, `Workspace`, `Resolve`)의 합에
++       obligatory의 `JsonRpc`를 섞고 `#Origin`을 `Lsp.Client`로 고정한 것이며,
++       `Lsp.listen`의 세션이 이를 구현하고 `Lsp.Dispatch`가 이를 서비스합니다. 직접
++       구현하는 것도 가능하지만(`dispatcher`가 라우팅합니다) 서버를 만드는 의도된
++       방법은 등록 API입니다.
+
+@ 0 7 0 19161085497950a9168c58ec73603692
++         서버의 표준 출력이 곧 전송 경로이므로, 서버는 주고받는 내용의 로그를 출력할 수
++         없습니다. 대신 옵서버가 각 메시지를 그것이 실려 온 JSON 본문으로 봅니다. 들어오는
++         메시지는 파싱 전에 보므로 디코딩에 실패하는 메시지도 관찰되고, 나가는 메시지는
++         프레이밍 전에 보므로 두 방향이 똑같이 읽힙니다. `listen`, `proxy`, `Lsp.Sessional`이
++         옵서버를 받습니다. 두 메서드 모두 추상이며, 옵서버는 쓰기 작업과 읽기 작업에서 동시에
++         호출되므로 구현은 두 스레드에서 호출해도 안전해야 합니다.
+
+@ 0 7 0 175ed90b003d164707c91c3bb3a7676d
++         기본값은 `Observer.Silent`이며, `Observer.silent`가 이를 세션에 컨텍스트로
++         제공합니다.
++     entry .Silent   아무것도 하지 않는 옵서버, 순수한 값으로
++     entry .silent   `Silent`를 `Lsp.Sessional`에 제공하는 given, 암시적 스코프에 있음
++     entry #received   전송 경로에서 읽은 각 메시지를 받아 호출됨, 파싱 전에
++     entry #sent   쓰인 각 메시지를 인코딩된 본문으로 받아 호출됨, 프레이밍 전에
++   entry .Listener   서버가 요청받지 않고 보내는 메시지로 클라이언트가 하는 일
+
+% 0 1 0 1d166e8a1e505c9c040bb44f1217ba6a
+
+@ 0 12 0 1e7543d04ba595e50150d02b6105926f
++     entry .apply   하위 프로세스로 실행되는 서버: `Lsp.Server(command)`
++     entry .streams   입력 스트림과 출력 스트림 뒤에서 이미 실행 중인 서버
++         어느 스트림이 어느 것인지는 이 프로세스의 관점에서 정해집니다. `input`은 서버가 쓰는
++         것이고, `output`은 서버가 읽는 것입니다.
++     entry .sessional   `Server`와 세션을 여는 given, 암시적 스코프에 있음
++         컨텍스트로부터 만들어지는 `Lsp.Sessional`입니다. `Monitor`, `Probate`,
++         `Diagnostics`, (하위 프로세스를 실행하기 위한) `WorkingDirectory`와 `Environment`,
++         `Tactic[Lsp.Error]`, 그리고 `Listener^`와 `Observer^`가 필요합니다. 마지막 둘은
++         직접 만든 given이 스코프에 없으면 조용한 리스너와 침묵하는 옵서버입니다. 리스너나
++         옵서버는 인자로 넘기지 않고 언제나 given으로 바인딩하여 제공합니다. 세션의
++         모니터를 캡처하는 인스턴스는 사용 지점에서 이름에 바인딩될 수 없기 때문입니다.
++   entry .proxy   stdio로 편집기를 서비스하면서 모든 것을 업스트림 서버로 전달함
+
+@ 0 4 0 128877e99bde25d31713a897e99556da
++         `` `$/progress` ``, `` `$/cancelRequest` ``는 생성된 프록시가 구현하는 `@rpc`
++         표면이며, 이름이 붙은 메서드들은 이것들을 일반적인 기본값(버전 없음, `Info`와 `Log`
++         수준, 상세 추적 없음)으로 감쌉니다. 이 메시지들을 *받는* 클라이언트, 즉
++         `Lsp.Sessional`의 읽기 담당은 같은 트레이트를 `Lsp.Listener`로 디스패치합니다.
+
+@ 0 21 0 0dcf6e3da8de7e9416a4b5b70ce754dd
++     entry #Origin   연결의 반대편 끝: `Lsp`
++     entry #lifecycle   `Lsp.Protocol.Lifecycle`에 대해 생성된 클라이언트: 초기화, 종료, 문서 동기화
++     entry #language   `Lsp.Protocol.Language`에 대해 생성된 클라이언트: 완성, 호버, 정의 등
++     entry #navigation   `Lsp.Protocol.Navigation`에 대해 생성된 클라이언트: 선언, 접기, 링크, 색상
++     entry #editing   `Lsp.Protocol.Editing`에 대해 생성된 클라이언트: 범위 및 입력 시 서식 지정, 계층 구조
++     entry #advanced   `Lsp.Protocol.Advanced`에 대해 생성된 클라이언트: 시맨틱 토큰, 인레이 힌트, 진단
++     entry #workspace   `Lsp.Protocol.Workspace`에 대해 생성된 클라이언트: 심볼, 명령, 파일 연산
++     entry #resolve   `Lsp.Protocol.Resolve`에 대해 생성된 클라이언트: `*/resolve` 요청
++     entry #send   메시지를 주어진 그대로 보냄, id를 발행하지 않고 답을 기다리지 않음
++         프록시가 전달에 쓰는 원시 이음매로, 편집기 자신의 id와 이 라이브러리가 모델링하지
++         않는 메서드가 바뀌지 않고 건너갑니다.
++     entry #initialize   핸드셰이크: `initialize`를 보내고 서버의 기능을 반환함
++         `initialize(root, name, version, folders, capabilities)`이며 모두 선택적입니다.
++         달리 지정하지 않으면 클라이언트는 자신을 버전과 기능 없는 `soundness`로
++         보고하며, 서버의 답은 `InitializeResult`입니다. 그 뒤에 `#initialized`를
++         호출하십시오.
++     entry #initialized   서버에 핸드셰이크가 완료되었음을 알림
++     entry #shutdown   서버에 종료를 요청하고 그 확인을 기다림
++     entry #exit   서버에 끝내라고 알림, 올바르게 동작하는 서버를 끝내는 알림
++     entry #open   서버에 문서가 열렸음을 알림, 그 언어, 텍스트, 버전과 함께
++         `open(uri, language, text, version = 1)`입니다.
+
+@ 0 15 0 12867fe52ac0190f1f1a07ac959cf159
++         클라이언트 쪽에서는 `Connection`의 요청이 오류 응답에 대해 이 오류를 발생시키며,
++         그 사유는 `.reason`이 전송 코드로부터 복원합니다. 또한 `Lsp.Sessional`은 서버의
++         명령을 포크할 수 없을 때 `Unstarted`를 발생시킵니다. 이 오류를 생성하려면 모든
++         fulminate 오류와 마찬가지로 스코프에 `Diagnostics`가 있어야 합니다.
++     entry .Reason   연산이 실패한 이유, 각각 JSON-RPC 전송 `code`와 `number`를 가짐
++         위의 열한 가지 사유입니다. `code`는 전송 코드이고, `number`는 오류 147의 하위
++         번호입니다.
++     entry .reason   전송 코드가 가리키는 사유, 표준 집합 밖의 코드이면 `Unset`
++         `Reason#code`의 역으로, 오류 응답을 읽는 클라이언트를 위한 것입니다. 서버는 구현이
++         정의한 코드로 답할 수 있으며, `Connection`은 이를 `Internal`로 보고합니다.
++     entry .communicable   사유를 _the request failed_ 같은 메시지로 표현함
++     entry #reason   연산이 실패한 이유
++     entry #details   오류가 발생할 때 주어진 메시지, 있는 경우
++     entry #response   오류 응답으로 보내는 메시지: 상세 내용, 또는 사유의 설명
++   entry .Registry   서버의 핸들러가 기록되는 곳, `listen`에 주어진 블록에 대여됨
+
+@ 0 8 0 03fb1b40c751caa310b154eb38ff12a8
++   entry .Sessional   `Lsp.Server`와의 세션을 여는 `Sessional` 인스턴스
++     detail
++         `session`이 `Lsp.Server`에 대해 실행하는 것입니다. 서버로 가는 채널(`Server.Process`에
++         대해서는 포크한 하위 프로세스의 파이프, `Server.Streams`에 대해서는 주어진 스트림)을
++         발행하고, 연결의 나가는 메시지를 그 채널로 내보내는 작성기 작업과 돌아오는 것을
++         전달하는 판독기 작업을 시작하며, 블록에 `Lsp.Connection^`을 대여하고, 그 뒤 두
++         작업을 모두 취소합니다. 하위 프로세스는 기다리지 않고 중단합니다. `Self`는
++         `Lsp.Server`이고 `Result`는 `Lsp.Connection^`입니다.
+
+@ 0 5 0 00a05656e8733cfc196d9a509d7f23d4
++         판독기는 서버가 보내는 것을 인스턴스가 만들어질 때 받은 `Lsp.Listener`로
++         디스패치합니다. `Lsp.Client` 트레이트가 모델링하는 알림은 리스너의 해당 이름의
++         메서드에 도달하고, 그 밖의 메서드는 서버가 클라이언트에 하는 요청으로서
++         `Listener#request`가 답하며, 응답은 그것을 기다리는 요청과 짝지어집니다. 옵서버는
++         양방향의 모든 메시지를 봅니다.
+
+@ 0 3 0 133be69f765669f5011e56bbdc853bfd
++         기본 인스턴스는 given `Lsp.Server.sessional`이며, 스코프에 있는 리스너와 옵서버
++         given으로 만들어집니다. 리스너나 옵서버를 값으로 전달할 때에만 인스턴스를 명시적으로
++         생성하고, 지역 given으로 바인딩하십시오.
+
+% 2 8 0 0aa9fa6808fe813a17b5220291ae4cdf
+
+% 0 3 0 0340efecbbb05a430eee8afac70b570e
+
+% 0 5 0 106473ed4e01805d065b9a9a21e2ff7d
+
+@ 0 12 0 1a7da989abc6a7920b7a183d9fe899ab
++         `Monitor`, `Probate`, `Diagnostics`, `WorkingDirectory`, `Environment`,
++         `Tactic[Lsp.Error]`가 필요합니다. 시작할 수 없는 하위 프로세스는 전술을 통해
++         `Lsp.Error(Reason.Unstarted, details)`로 보고됩니다. 형식이 잘못된 프레임이나 잘린
++         스트림은 판독기나 작성기의 결함으로서 유산 처리에 보고됩니다.
++     refer exegesis.Lsp.Server
++     refer exegesis.Lsp.Connection
++     refer exegesis.Lsp.Listener
++     refer exegesis.Lsp.Observer
++     entry #Self   주체: `Lsp.Server`
++     entry #Result   세션이 대여하는 것: `Lsp.Connection^`
++     entry #session   서버로 가는 채널을 열고, 블록에 연결을 대여하며, 그 뒤 닫음
+
+@ 0 44 0 1cd277d2484528701b7410d99573a1ba
++   entry .Protocol   프로토콜의 전송 트레이트들, JSON-RPC 디스패처 클래스마다 하나씩
++     entry .Lifecycle   생명 주기와 문서 동기화 메서드를 위한 전송 트레이트
++         `Lsp`에서 유니언으로 묶여 전송 표면을 이루는 일곱 개의 `@rpc` 트레이트 가운데
++         하나입니다. obligatory의 `JsonRpc.serve`와 `JsonRpc.proxy`가 트레이트마다 다룰 만한
++         크기의 클래스를 생성하도록 나뉘어 있습니다. `initialize`, `initialized`, `shutdown`,
++         `exit`, `textDocument/didOpen`, `textDocument/didChange`, `textDocument/didSave`,
++         `textDocument/didClose`를 선언하며, 각각 프로토콜 자체의 매개변수 이름과 타입
++         (`textDocument: Lsp.TextDocumentIdentifier` 등)을 받습니다. `Lsp.Connection#lifecycle`이
++         이에 대해 생성된 클라이언트이고, `Lsp.listen`의 세션이 이를 구현합니다. `soundness` 우산
++         패키지로 익스포트되지 않습니다. `import exegesis.*`로 접근하며, `Lsp`로 직접 작성하는
++         서버나 전송 메서드를 직접 호출하는 클라이언트에만 필요합니다.
++     entry .Language   핵심 언어 기능을 위한 전송 트레이트
++         `textDocument/completion`, `textDocument/hover`, `textDocument/definition`,
++         `textDocument/references`, `textDocument/documentSymbol`, `textDocument/formatting`,
++         `textDocument/rename`, `textDocument/codeAction`, `textDocument/signatureHelp`입니다.
++         표면이 나뉜 이유는 `Lifecycle`을 보십시오. `Lsp.Connection#language`가 그
++         클라이언트입니다.
++     entry .Navigation   탐색, 접기, 링크, 렌즈, 색상을 위한 전송 트레이트
++         `textDocument/declaration`, `textDocument/typeDefinition`,
++         `textDocument/implementation`, `textDocument/documentHighlight`,
++         `textDocument/foldingRange`, `textDocument/selectionRange`, `textDocument/documentLink`,
++         `textDocument/codeLens`, `textDocument/documentColor`,
++         `textDocument/colorPresentation`입니다. `Lsp.Connection#navigation`이 그 클라이언트입니다.
++     entry .Editing   범위 및 입력 시 서식 지정, 이름 바꾸기 준비, 저장, 계층 구조를 위한 전송 트레이트
++         `textDocument/rangeFormatting`, `textDocument/onTypeFormatting`,
++         `textDocument/prepareRename`, `textDocument/willSave`, `textDocument/willSaveWaitUntil`,
++         `textDocument/prepareCallHierarchy`, `callHierarchy/incomingCalls`,
++         `callHierarchy/outgoingCalls`, `textDocument/prepareTypeHierarchy`,
++         `typeHierarchy/supertypes`, `typeHierarchy/subtypes`입니다. `Lsp.Connection#editing`이
++         그 클라이언트입니다.
++     entry .Advanced   시맨틱 토큰, 인레이 힌트, 인라인 값, 모니커, 풀 진단을 위한 전송 트레이트
++         `textDocument/semanticTokens/full`, `textDocument/semanticTokens/full/delta`,
++         `textDocument/semanticTokens/range`, `textDocument/inlayHint`,
++         `textDocument/inlineValue`, `textDocument/linkedEditingRange`, `textDocument/moniker`,
++         `textDocument/diagnostic`입니다. `Lsp.Connection#advanced`가 그 클라이언트입니다.
++     entry .Workspace   워크스페이스 심볼, 명령, 설정, 파일 연산을 위한 전송 트레이트
++         `workspace/symbol`, `workspace/executeCommand`, `workspace/didChangeConfiguration`,
++         `workspace/didChangeWatchedFiles`, `workspace/didChangeWorkspaceFolders`, 여섯 개의
++         `workspace/willCreateFiles`…`workspace/didDeleteFiles` 메서드, 그리고 `$/setTrace`입니다.
++         `Lsp.Connection#workspace`가 그 클라이언트입니다.
++     entry .Resolve   `*/resolve` 요청을 위한 전송 트레이트
++         `completionItem/resolve`, `codeAction/resolve`, `codeLens/resolve`,
++         `documentLink/resolve`, `inlayHint/resolve`, `workspaceSymbol/resolve`입니다. 각각 이름
++         있는 필드를 가진 객체가 아니라 항목 자체를 `params`로 받으므로, 매개변수에 `@bare`가
++         표시되어 있습니다. `Lsp.Connection#resolve`가 그 클라이언트입니다.

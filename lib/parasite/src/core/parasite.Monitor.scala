@@ -65,6 +65,12 @@ import unsafeExceptions.canThrowAny
 // (`rep/sepcheck-probes/p19-*`). Durable, because a task's body may capture only durable
 // capabilities — never a tactic, a `caps.Control` capability whose stack is not the task's own
 // (`p21-*`).
+object Monitor:
+  transparent inline given solvable: (Monitor is Solvable) =
+    Solvable
+      ( "this starts a task, or waits for one, and every task has a supervisor: call it "+
+        "inside a `supervise` block, or inside another task" )
+
 sealed trait Monitor extends Resultant, Findable, anticipation.Durable:
   self: Monitor^ =>
   val promise: Promise[Result]

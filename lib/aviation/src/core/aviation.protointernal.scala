@@ -195,25 +195,28 @@ object protointernal:
 
     infix def in (using RomanCalendar, transport is Chronometry)(timezone: Timezone): Moment =
       val unix = instant.over[Unix].long
-      val zone = jt.ZoneId.of(timezone.name.s).nn
-      val zonedTime = jt.Instant.ofEpochMilli(unix).nn.atZone(zone).nn
+      val seconds: Long = Math.floorDiv(unix, 1000L)
+      val offset: Int = timezone.zone.at(seconds).offset
 
-      // The Julian day straight from the epoch day: total, and in the proleptic Gregorian
-      // calendar java.time counts in, rather than rebuilt in whatever calendar is contextual.
-      val date = Date.julianDay((zonedTime.toLocalDate.nn.toEpochDay + 2440588L).toInt)
+      // The time on the clock, in seconds since the start of 1970, as though it showed UT.
+      val local: Long = seconds + offset
 
-      val time = (zonedTime.getHour, zonedTime.getMinute, zonedTime.getSecond).absolve match
+      // The Julian day straight from the day counted from 1970: total, and the same day
+      // whatever calendar is contextual.
+      val date = Date.julianDay((Math.floorDiv(local, 86400L) + 2440588L).toInt)
+      val second: Int = Math.floorMod(local, 86400L).toInt
+      val nanos: Int = Math.floorMod(unix, 1000L).toInt*1000000
+
+      val time = (second/3600, second/60%60, second%60).absolve match
         case (Base24(hour), Base60(minute), Base60(second)) =>
-          Clockface(hour, minute, second, zonedTime.getNano)
+          Clockface(hour, minute, second, nanos)
 
       // During a fall-back overlap the same wall-clock time occurs twice; if this instant uses the
       // post-transition (later) offset, it is the second occurrence — record that so grounding the
       // `Moment` back to an `Instant` round-trips instead of silently picking the earlier offset.
-      val transition = zone.getRules.nn.getTransition(zonedTime.toLocalDateTime.nn)
-
-      val laterOffset =
-        transition != null && transition.nn.isOverlap &&
-          zonedTime.getOffset.nn.getTotalSeconds == transition.nn.getOffsetAfter.nn.getTotalSeconds
+      val laterOffset: Boolean = timezone.zone.resolve(local) match
+        case Tzdb.Resolution.Overlap(_, after) => after == offset
+        case _                                 => false
 
       Moment(date, time, timezone, if laterOffset then Occurrence.Second else Occurrence.First)
 

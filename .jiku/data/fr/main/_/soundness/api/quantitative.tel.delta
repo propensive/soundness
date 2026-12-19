@@ -135,12 +135,12 @@ jiku 2 language
 +   entry .MetricUnit   le type opaque `MetricUnit[units] <: Quantity[units]` ; voir `quantitative.MetricUnit`
 +   entry .Temperature   le type opaque `Temperature = Double` en kelvins ; voir `quantitative.Temperature`
 
-@ 0 1 0 0f4d5e358ff580b3130494956337b2e8
+@ 1 1 0 1a6c95c3b967ff65150671586b8fa46b
 +     entry .Scale   une échelle sur laquelle une `Temperature` se lit : son suffixe et son relevé
 
-% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+% 2 1 0 1ec22ec8169319fe0aaf5220758002e0
 
-@ 0 6 0 16679d902769acd51375331c06e1f973
+@ 3 6 0 04dc33fbba6435f711227343c4ef730f
 +           Le trait qu'implémentent les quatre échelles — `Celsius`, `Fahrenheit`, `Rankine`, et l'échelle
 +           kelvin fournie dans `temperatureScales` — et le given dont `Temperature.showable` a besoin dans
 +           la portée : `suffix` s'écrit après le relevé (`°C`), `reading(temperature)` est le relevé d'une
@@ -148,9 +148,9 @@ jiku 2 language
 +           d'utiliser une échelle comme extracteur, `case Celsius(reading) =>`. Chaque objet d'échelle
 +           possède aussi un `apply` qui crée une `Temperature` à partir d'un relevé sur cette échelle.
 
-% 0 1 0 0337d21e87b352cf0229f35db90736e8
+% 9 1 0 05b12df7dc3777601c09b42bad9c1788
 
-@ 0 3 0 1ec94a132421735003be20812a5850ed
+@ 10 3 0 1be6ad2abb39e44b1d1833627d84ead1
 +       entry #suffix   le texte écrit après un relevé : `K`, `°C`, `°F`, `°R`
 +       entry #reading   le relevé d'une température sur cette échelle, sous forme de `Double`
 +       entry #unapply   extrait le relevé sur cette échelle : `case Celsius(degrees) =>`

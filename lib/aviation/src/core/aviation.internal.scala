@@ -32,8 +32,6 @@
                                                                                                   */
 package aviation
 
-import java.time as jt
-
 import scala.collection.immutable.Seq
 import scala.quoted.Quotes
 
@@ -172,11 +170,112 @@ object internal:
       case List(part) => part
       case _          => halt(m"a timezone literal cannot have substitutions")
 
-    try jt.ZoneId.of(name).nn
-    catch case _: jt.zone.ZoneRulesException =>
-      halt(m"${name.tt} is not a valid timezone identifier")
+    // A fixed offset needs nothing more than its name. A zone is looked for in the release of
+    // the database this compiler has, and the code which constructs it goes into the program,
+    // so that it needs no database where it runs, and reads nothing.
+    if Timezone.offset(name).present then '{Timezone.unsafeFrom(${Term(name)}.tt)(using Unsafe)}
+    else
+      val zone: Tzdb.Zone = release.zone(name.tt).or:
+        halt(m"${name.tt} is not a valid timezone identifier")
 
-    '{Timezone.unsafeFrom(${Term(name)}.tt)(using Unsafe)}
+      '{Timezone.unsafeEmbedded(${Term(name)}.tt)(${constructed(zone)})(using Unsafe)}
+
+  // The code which constructs a zone. Each rule set is constructed once, and bound to a name
+  // which every era that follows it refers to.
+  private def constructed(zone: Tzdb.Zone)(using Quotes): Term of Tzdb.Zone =
+    def day(day: Tzdb.Day): Term of Tzdb.Day = day match
+      case Tzdb.Day.Exact(day) =>
+        '{Tzdb.Day.Exact(${Term(day)})}
+
+      case Tzdb.Day.Last(weekday) =>
+        '{Tzdb.Day.Last(Weekday.fromOrdinal(${Term(weekday.ordinal)}))}
+
+      case Tzdb.Day.After(weekday, day) =>
+        '{Tzdb.Day.After(Weekday.fromOrdinal(${Term(weekday.ordinal)}), ${Term(day)})}
+
+      case Tzdb.Day.Before(weekday, day) =>
+        '{Tzdb.Day.Before(Weekday.fromOrdinal(${Term(weekday.ordinal)}), ${Term(day)})}
+
+    def rule(rule: Tzdb.Rule): Term of Tzdb.Rule =
+      ' {
+          Tzdb.Rule
+            ( ${Term(rule.from)},
+              ${Term(rule.to)},
+              Month.fromOrdinal(${Term(rule.month.ordinal)}),
+              ${day(rule.day)},
+              ${Term(rule.time)},
+              Tzdb.Reckoning.fromOrdinal(${Term(rule.reckoning.ordinal)}),
+              ${Term(rule.save)},
+              ${Term(rule.daylight)},
+              ${Term(rule.letters.s)}.tt )
+        }
+
+    def until(until: Optional[Tzdb.Until]): Term of Optional[Tzdb.Until] =
+      until.lay('{Unset: Optional[Tzdb.Until]}): until =>
+        ' {
+            Tzdb.Until
+              ( ${Term(until.year)},
+                Month.fromOrdinal(${Term(until.month.ordinal)}),
+                ${day(until.day)},
+                ${Term(until.time)},
+                Tzdb.Reckoning.fromOrdinal(${Term(until.reckoning.ordinal)}) )
+            : Optional[Tzdb.Until]
+          }
+
+    type Bound = (Text, Term of List[Tzdb.Rule])
+
+    def followed(key: Text, bound: List[Bound]): Term of List[Tzdb.Rule] = bound match
+      case (other, rules) :: rest => if other == key then rules else followed(key, rest)
+      case _                      => '{Nil: List[Tzdb.Rule]}
+
+    def era(era: Tzdb.Era, bound: List[Bound]): Term of Tzdb.Era =
+      ' {
+          Tzdb.Era
+            ( ${Term(era.offset)},
+              ${Term(era.format.s)}.tt,
+              ${followed(Tzdb.signature(era.rules), bound)},
+              ${Term(era.save)},
+              ${Term(era.daylight)},
+              ${until(era.until)} )
+        }
+
+    def recur(sets: List[(Text, List[Tzdb.Rule])], bound: List[Bound]): Term of Tzdb.Zone =
+      sets match
+        case (key, rules) :: rest =>
+          val made: Term of List[Tzdb.Rule] = Term.list[Tzdb.Rule](rules.map(rule(_)))
+
+          ' {
+              val set: List[Tzdb.Rule] = $made
+              ${recur(rest, (key, '{set}) :: bound)}
+            }
+
+        case _ =>
+          val eras: Term of List[Tzdb.Era] = Term.list[Tzdb.Era](zone.eras.map(era(_, bound)))
+          '{Tzdb.Zone(${Term(zone.name.s)}.tt, $eras)}
+
+    recur(Tzdb.sets(zone), Nil)
+
+  // The release of the Time Zone Database this compiler has, among the resources of aviation:
+  // what a `tz"…"` literal is checked against, and takes its zone from. It is read
+  // here, by the compiler's own class loader, and not through `Tzdb.Database.bundled`: a macro
+  // of a Scala.js program runs aviation as it was compiled for Scala.js, where `bundled` has
+  // nothing, though the compiler it runs in has the files all the same.
+  private def resource(name: Text): Optional[Text] =
+    Optional(runtimeClass(this).getResourceAsStream("/aviation/tzdb/"+name.s)).let: stream =>
+      try scala.io.Source.fromInputStream(stream)(using scala.io.Codec.UTF8).mkString.tt
+      finally stream.close()
+
+  private lazy val release: Tzdb.Database = Tzdb.Database.load(resource(_))
+
+  def tzdbEmbedded: Macro[Tzdb.Database] =
+    val version: Text = release.version.or:
+      halt(m"the Time Zone Database is not among this compiler's resources")
+
+    val pieces: List[Term of Text] =
+      Tzdb.Database.condensed(resource(_), 40000).map[Term of Text]: piece =>
+        '{${Term(piece.s)}.tt}
+
+    '{Tzdb.Database.unsafeRead(${Term(version.s)}.tt, ${Term.list[Text](pieces)})(using Unsafe)}
 
   // A timestamp literal classified by its precision. The `ts"…"` macro maps each case to a
   // distinct result type: a bare year to `Year`, a year-month to `Monthstamp`, a date to
@@ -239,10 +338,8 @@ object internal:
         val minutes = if rest.length > 2 then rest.substring(2) else "00"
         s"$sign$hours:$minutes"
 
-    try
-      jt.ZoneId.of(normalized).nn
-      Right(normalized)
-    catch case _: Exception => Left(m"$zone is not a valid timezone offset")
+    if Timezone.offset(normalized).present then Right(normalized)
+    else Left(m"$zone is not a valid timezone offset")
 
   private def isoTime
     ( jdn:    Int,

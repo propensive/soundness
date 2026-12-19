@@ -1,0 +1,64 @@
+jiku 2 language
+
+@ 0 1 0 011307cad34e59010dac1b597e05e0b5
++   entry .Sanitizer   che cosa fa un `Codepage` con un carattere che la sua codifica non sa rappresentare
+
+% 1 1 0 1e86ad52f676eb830bc5bad400df8487
+
+@ 0 5 0 02e3b3666a99c8311d47bc183d44e5bd
++         La controparte di `TextSanitizer` per la codifica. Il codepage chiama `#unmappable` con
++         ogni carattere che non sa codificare; se la chiamata ritorna, al posto del carattere
++         viene scritto il sostituto della codifica. Un'istanza il cui `#substitutes` è `true` non
++         viene mai chiamata, e la sostituzione è lasciata all'encoder del JDK, che è la via rapida
++         seguita dal default.
+
+% 0 1 0 02c1d38ba1f4f3bc10a1cce6b6ed3801
+
+@ 0 3 0 16622c8c1dc7ef9b0117131951c406cf
++     entry .substitute   il default: sostituire in silenzio
++     entry #substitutes   se i caratteri non codificabili vengono sostituiti senza che `#unmappable` sia chiamato
++     entry #unmappable   chiamato con ogni carattere che non può essere codificato, e con la codifica
+
+@ 0 6 0 1705e0c4415a78321bba27f26afcdf28
++       Un carattere che la codifica non sa rappresentare viene sostituito (con il sostituto
++       della codifica, `?` per ASCII) per impostazione predefinita. Con
++       `encodingSanitizers.strictEncodingSanitizer` solleva invece `Codepage.Error`; decide
++       l'`Encoding.Sanitizer` nell'ambito dove il codepage viene evocato. La codifica di uno
++       stream è incrementale e passa i caratteri per un buffer, così una coppia surrogata divisa
++       tra due chunk viene codificata come un unico carattere astrale, dove codificare ogni chunk
++       da solo la corromperebbe.
+
+@ 0 20 0 0d231fc6d48da00709a7539bd1678da5
++         Errore `↯/s.35.1`: _character `char` cannot be encoded with the encoding `encoding`_.
++         Il tipo di errore per un carattere fuori dal repertorio di una codifica.
++         `Codepage#encoded` lo solleva con `encodingSanitizers.strictEncodingSanitizer`; per
++         impostazione predefinita un carattere non mappabile viene sostituito, come lo
++         sostituisce `String#getBytes`.
++     entry #char   il carattere che non è stato possibile codificare
++     entry #encoding   la codifica che non è riuscita a codificarlo
++   entry #encoding   la codifica con cui questo codepage codifica, nota per saper codificare
++       Di tipo `Encoding { type CanEncode = true }`.
++   entry #sanitizer   l'`Encoding.Sanitizer` consultato a ogni carattere che non può essere codificato
++   entry #sanitized   lo stesso codepage con un altro `Encoding.Sanitizer`
++   entry #Self   ciò che questo codepage consuma: `Text`
++   entry #Form   ciò che questo codepage produce: `Data`
++   entry #encoded   i byte di un testo, o uno stream di byte da uno stream di testo
++       `encoded(text)` codifica un intero `Text` come un unico `Data`, tramite
++       `String#getBytes` con il charset risolto. `encoded(stream)` prende una `Chain[Text]` e
++       dà una `Chain[Data]`, codificando un carico di buffer alla volta: una coppia surrogata le
++       cui metà cadono in chunk diversi viene portata oltre e codificata intera, una codifica
++       con stato viene svuotata una volta alla fine, e i chunk vuoti vengono scartati
++       dall'output. L'input malformato o non mappabile viene sostituito, oppure segnalato
++       all'`Encoding.Sanitizer` del codepage, che quello rigoroso solleva come `Codepage.Error`.
+
+@ 0 1 0 1ba2a3251b47a1a2067d2b96d40a69bd
++ entry .encodingSanitizers   le politiche per i caratteri non codificabili, ciascuna un given `Encoding.Sanitizer` da importare per nome
+
+@ 0 4 0 0dedfe2103f394711b1d65ef4f0c0fcc
++       Un `Codepage` consulta l'`Encoding.Sanitizer` nell'ambito dove viene evocato per ogni
++       carattere che la sua codifica non sa rappresentare. A differenza di un `TextSanitizer`,
++       ce n'è sempre uno disponibile: quello predefinito, nell'oggetto compagno di
++       `Encoding.Sanitizer`, sostituisce in silenzio, quindi importare da qui serve solo per
++       essere rigorosi.
+
+% 0 1 0 0b9491a8a51a26591eada53a293c3d1a

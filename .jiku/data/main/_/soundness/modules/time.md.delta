@@ -1,47 +1,127 @@
 jiku 2 release
 
-@ 0 1 0 186e3b3d3a79d08e1a42fb799fbb897f
-+ row  `frequency`  `Rrule.Frequency`  none  `Secondly`, `Minutely`, `Hourly`, `Daily`, `Weekly`, `Monthly` or `Yearly`
+@ 0 2 0 1f58e6be5dd259dd1efa72a863a30a71
++ [time-zone database](https://en.wikipedia.org/wiki/Tz_database), a release of which is part of
++ the library. A misspelled zone therefore never reaches a running program:
 
-@ 0 1 0 13115428c0588fc2167c60d5dd9cbb19
-+ Out.println(dates(Rrule(2024-Jan-15, Rrule.Frequency.Monthly, count = 4).occurrences))
+@ 3 0 0 004a4c531b6bad200266a39c965a9be5
++ The literal expands to code which constructs the zone's rules. Nothing is read, and nothing is
++ parsed, when the program runs, and a program carries only the zones which it names.
++
 
-@ 0 2 0 0eee7ddcbd87eba113ed7b1c42baeae4
-+ Out.println(dates(Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byDay = List(WeekdayOrdinal(Mon, 3)), count = 2).occurrences))
-+ Out.println(dates(Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byDay = List(WeekdayOrdinal(Fri, -1)), count = 2).occurrences))
+@ 0 6 0 0284c64188d8fe6903360e8cbdf9c341
++ The rules behind all of this come from the [tz database](https://www.iana.org/time-zones), and
++ not from the platform. Its source files are read directly, in the format's own vocabulary:
++ `Rule` lines, with day specifications such as `Sun>=8`, `Zone` lines, with their offsets and
++ formats, and `Link` aliases. A zone therefore has the same rules on the JVM, in a browser and
++ in a WebAssembly component, whatever release the platform itself has.
 
-@ 0 1 0 091253814e42575a1cce73a9ea336ac1
-+ Out.println(dates(Rrule(2024-Jan-1, Rrule.Frequency.Yearly, byMonth = List(Nov),
+@ 2 0 0 13f07a1cd47883ae0ec8d628c4ea1b79
++ #### A zone as a value
++
++ A zone's specification is an ordinary value, a `Tzdb.Zone`, and every time zone has one as its
++ `zone`. It answers what holds at an instant, counted in seconds since the start of 1970:
++
++ ```scala fuel
++ run
++ ##
++ Out.println(london.zone.at(1721044800L).abbreviation)
++ Out.println(london.zone.at(1705320000L).abbreviation)
++ ```
++
++ A zone can be written in code, with no database at all. It is a list of eras, the earliest
++ first, each with its offset from UT in seconds, the format of its abbreviation, and the rules
++ by which its clocks change. Illyria keeps time an hour ahead of UT. Since 1601, its clocks have
++ gone forward at 02:00 on the last Sunday of March, and back at 03:00 on the first Sunday on or
++ after 25 October:
++
 
-@ 0 1 0 16b92328655fa4ad108c33df9d0800b1
-+ Out.println(dates(Rrule(2024-Jan-1, Rrule.Frequency.Weekly, interval = 2, count = 3).occurrences))
+@ 0 2 0 1d6e45e65924627b11e5b68cad772e57
++ val illyria =
++   import Tzdb.*
++
++   val forward = Rule(1601, Forever, Mar, Day.Last(Sun), 7200, save = 3600, daylight = true)
++   val back = Rule(1601, Forever, Oct, Day.After(Sun, 25), 10800)
++   val eras = List(Era(4520, t"LMT", until = Until(1601)), Era(3600, t"IT/IST", List(forward, back)))
++
++   Zone(t"Illyria/Orsino", eras)
 
-@ 0 1 0 1bafb80fa9f4c5191f09f62860c6ba89
-+ Out.println(dates(Rrule(2024-Jan-1, Rrule.Frequency.Weekly, byDay = List(WeekdayOrdinal(Mon),
+@ 0 2 0 1de66352106c1502073a913a67ab0ef0
++ `Timezone` makes a time zone of it, which serves wherever one from the database would:
 
-@ 0 1 0 1d08d2c3ff2564971659cb069216dbd5
-+ Out.println(dates(Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byDay = List(WeekdayOrdinal(Mon),
-
-@ 0 1 0 06e0ed91831a6acb02ff42985c41d815
-+ val shifts = Rrule(Timestamp(2024-Jan-1, Clockface(0, 0, 0)), Rrule.Frequency.Daily,
-
-@ 0 1 0 0c4711813e9a305d0406f7297ccd60e3
-+ Out.println(Rrule(2024-Jan-1, Rrule.Frequency.Monthly, interval = 2, count = 10,
-
-@ 0 1 0 1899497867a2ec0a0de1491fbd73026d
-+ val weekly = Rrule(2024-Jan-1, Rrule.Frequency.Weekly, count = 4)
+@ 2 0 0 133a107d0559ee891a66d7c1a337abb6
++ ```scala fuel
++ run
++ ##
++ Out.println(summer.in(Timezone(illyria)).time.show)
++ ```
++
++ Inspecting a zone, or a time zone, writes its definition as the database itself would:
++
++ ```scala fuel
++ run
++ ##
++ Out.println(illyria.inspect)
++ ```
++
++ The rule sets of a zone are named `A`, `B` and so on in what is written, since a zone does not
++ keep the names which the database's authors gave them.
++
++ #### Zones by name
++
++ A name which is known only at runtime is looked up in a `Tzdb.Database`. The one in scope by
++ default is the release which the library was built with, so nothing need be imported:
++
++ ```scala fuel
++ run
++ ##
++ Out.println(Timezone(t"Asia/Kolkata").zone.at(0L).abbreviation)
++ ```
++
++ A name which the database does not have raises a `Timezone.Error`.
++
++ A newer release can be read from its own files, which matters when a government changes its
++ rules at short notice. `Tzdb.Database.parse` takes the text of each file, and a database which
++ is given in scope is the one in which names are then found:
++
++ ```scala
++ val source = t"Zone Illyria/Viola 2:00 - VT\nLink Illyria/Viola Illyria/Cesario\n"
++ val database = Tzdb.Database.parse(List(source))
++ ```
++
++ ```scala fuel
++ run
++ ##
++ locally:
++   given Tzdb.Database = database
++
++   Out.println(Timezone(t"Illyria/Cesario").zone.at(0L).abbreviation)
++ ```
++
++ A line which the format does not permit raises a `Tzdb.Error` which names the fault and its
++ line. It never silently produces a zone with the wrong rules.
++
++ #### Platforms without resources
++
++ A program compiled to JavaScript has no resources to read, so its default database has no
++ zones. A `tz` literal is unaffected, since it constructs its own zone. A program which must
++ find zones by name there makes the whole release a part of itself, at a cost of about 155 kB:
++
++ ```scala fuel
++ run
++ ##
++ locally:
++   given Tzdb.Database = Tzdb.Database.embedded
++
++   Out.println(Timezone(t"Europe/Berlin").zone.at(0L).abbreviation)
++ ```
++
 
 @ 1 0 0 095eb669bfc8ca50123212d0144f482b
 +   import languages.en
 
-@ 0 1 0 0f0ae6922e39a63b13fc9c1bac1a7066
-+   Rrule(2024-Jan-1, Rrule.Frequency.Yearly, byMonth = List(Nov),
-
 @ 1 0 0 1f8b308c6cb4738311c301e80d78cb4a
 +   import languages.fr
-
-@ 0 1 0 10b3a3f91b9d14060c19927bb956beff
-+   Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byDay = List(WeekdayOrdinal(Mon, 3))).show
 
 @ 1 0 0 1110cb7626b1e1270bc6c811075867e6
 +   import languages.en

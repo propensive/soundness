@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 0030bcb5b67c195209392f5ce6a88429
++     `Breadcrumbs`, um `VersoPanel` ao lado do conteúdo, um `Colophon` no rodapé, `Archetype.Keywords` e um
++     `Archetype.Favicon` no head — e cumpre a sua única obrigação, `content`, a matéria central. Cada trait de
++     recurso contribui com a sua própria marcação, as suas próprias regras CSS e os seus próprios metadados

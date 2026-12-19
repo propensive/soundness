@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 08d664369d7e32850cd442ee02a9158b
++ Cleartext h2c with prior knowledge is the flavour used between services. A `SocketServer`
++ without TLS recognises it by the preface with which an HTTP/2 client opens its connection,
++ and serves it on the same port as HTTP/1.1. It is also spoken over an `Http2.Endpoint`, which
++ is a transport for the [HTTP client](http-client.md) too, and which carries the
++ [gRPC](rpc.md) support built on top of it.

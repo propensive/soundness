@@ -1,10 +1,7 @@
 jiku 2 release
 
-@ 0 1 0 0f722bd37fe3f03917cfab7d8979d41d
-+   highlight [field]..toString(field).tt  applied to every field, at any depth
+% 0 1 0 06413fcbbccdc79b042b501bf3d62c63
 
-@ 8 1 0 082a19e5592630610d65313b81b87cbd
-+         catalog(play)([field] => (field: field) => Universal.toString(field).tt)
+% 8 1 0 093b0a3659fd6b74167875c979ac8c72
 
-@ 8 1 0 1194c64e8a9b17b315f5e55f161f6647
-+         catalog(play)([field] => (field: field) => Universal.toString(field).tt)
+% 8 1 0 0fbfa5c76702839912c9fe63779eaca2

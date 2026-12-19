@@ -1,0 +1,12 @@
+jiku 2 release
+
+@ 0 3 0 016ca7673669bb2800fb11b75af2f047
++   entry #map   `dag.map(lambda)`: renames the nodes, answering a `Digraph`
++       A method, and no `Mappable` instance, since the new nodes are told apart by the
++       `Discernible` instance found for them where the call is written. Two nodes may map to
++       one, which unites their edges and may close a cycle, so the result is not a `Dag` until
+
+@ 0 1 0 038e0d27af859df41b26749a72331ce1
++   entry #map   `graph.map(lambda)`: renames the nodes, uniting the edges of any two which merge
+
+@ 0 1 0 1161e310da7ec68a176a055ef3a508e0

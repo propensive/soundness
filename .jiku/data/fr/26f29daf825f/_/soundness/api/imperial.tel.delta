@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 22 0 1b21cc2b91ee6cb2010d5b8acce52e56
++     entry #home   si le chemin est relatif au répertoire personnel de l'utilisateur
++     entry #path   les segments du chemin, du plus intérieur au plus extérieur
++     entry #/   le répertoire d'un enfant, d'après son nom
++     entry #render   le chemin absolu sous forme de texte, étant donné le chemin du répertoire personnel
++         Un `Dir` qui n'est pas relatif au répertoire personnel et n'a aucun segment se rend
++         sous la forme `/`.
++   entry #readOnly   si les programmes n'écrivent conventionnellement pas dans le répertoire
++       `true` pour `/boot`, `/efi`, `/sys`, `/usr` et tout ce qui se trouve en dessous, ainsi que
++       pour les répertoires de `/proc` ; `false` pour toutes les dispositions sous `Home`.
++   entry #Topic   les noms de répertoires depuis ce nœud jusqu'à sa racine, sous forme de type tuple
++   entry #absolutePath   le chemin absolu de la disposition, sous forme de texte
++       Nécessite un `Environment` et un `System`. Une disposition qui nomme une `#variable` est
++       la valeur de cette variable, s'il s'agit d'un chemin absolu. Sinon, une disposition sous
++       `Home` lit la variable d'environnement `HOME`, sans `/` final, et lève
++       `Environment.Error` si elle n'est pas définie.
++   entry #variable   la variable d'environnement qui déplace la disposition, s'il y en a une
++   entry #relocation   l'endroit où `#variable` place la disposition : sa valeur, si elle est définie à un chemin absolu
++   entry #dir   le `BaseLayout.Dir` de cette disposition, donné aux dispositions qui y sont imbriquées
++   entry #apply   le chemin absolu de la disposition, sous un type de chemin choisi par l'appelant
++       `layout[Path on Linux]()` construit une valeur de tout type qui est
++       `Instantiable across Paths from Text` à partir de `#absolutePath`. Nécessite un
++       `Environment` et un `System`, et lève `Environment.Error` (pour une disposition `Home`
++       dont `HOME` n'est pas définie) et `System.Property.Error`.

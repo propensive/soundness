@@ -1,0 +1,39 @@
+jiku 2 release
+
+@ 2 0 0 0b4b8a92e56135a407dfd49d55eb20af
++   entry .Sanitizer   what a `Codepage` does with a character its encoding cannot represent
++     detail
++         The encoding counterpart of `TextSanitizer`. The codepage calls `#unmappable` with each
++         character it cannot encode; if that returns, the encoding's substitute is written in
++         the character's place. An instance whose `#substitutes` is `true` is never called, and
++         the substitution is left to the JDK's encoder, which is the fast path the default
++         takes.
++     refer hieroglyph.encodingSanitizers
++     entry .substitute   the default: substitute silently
++     entry #substitutes   whether unencodable characters are replaced without `#unmappable` being called
++     entry #unmappable   called with each character which cannot be encoded, and the encoding
++
+
+@ 0 1 0 0828818e2271e8b10f2da381051f6e28
++       `Codepage.Error` instead; the `Encoding.Sanitizer` in scope where the codepage is
+
+@ 0 2 0 12a67cf5ab0cea7b12ea262dae6eaa62
++   entry #sanitizer   the `Encoding.Sanitizer` consulted at each character which cannot be encoded
++   entry #sanitized   the same codepage under another `Encoding.Sanitizer`
+
+@ 0 1 0 129e763acc62730411e541c3dc7017ee
++       replaced, or reported to the codepage's `Encoding.Sanitizer`, which the strict one
+
+@ 0 1 0 1bc692221253160f18d8f7ecab39c967
++ entry .encodingSanitizers   the policies for unencodable characters, each an `Encoding.Sanitizer` given to import by name
+
+@ 0 1 0 03f7965e137c6c9c16a01727dee15308
++       A `Codepage` consults the `Encoding.Sanitizer` in scope where it is summoned for each
+
+@ 0 1 0 182a876aabb1b8eb084f371b55682d6e
++       available: the default, in `Encoding.Sanitizer`'s companion, substitutes silently, so
+
+@ 0 1 0 0baccc87ced1e1611112b9893061fec9
++   refer hieroglyph.Encoding.Sanitizer
+
+@ 0 12 0 001472a7ad536e000224890807fe98eb

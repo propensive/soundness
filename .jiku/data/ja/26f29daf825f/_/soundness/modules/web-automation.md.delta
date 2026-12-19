@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 6 0 16db9ced46cde6120bc1ae594f59f5d0
++ `onclick` や `onchange` のようにページに結び付けられる振る舞いは、JavaScript の文字列ではなく、
++ 型付きの DOM の式として書かれる。`document` と `window` の値は DOM
++ の実際のインターフェースをたどり、WebIDL に照らして検査され、[HTML](html.md) の属性がスクリプトを期待する場所で
++ JavaScript に描画される。`getElementById` は[存在しないかもしれない](dom.md#values-which-may-be-absent)
++ `Element` を返すと宣言されているので、スクリプトはそれがフォーカスを受け取れる
++ `HTMLElement` であると述べ、それが存在する場合にだけフォーカスする。
+
+% 0 6 0 1198e355d77cddd0096bc6f2354250b7

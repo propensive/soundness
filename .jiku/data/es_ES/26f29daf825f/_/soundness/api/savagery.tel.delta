@@ -1,0 +1,87 @@
+jiku 2 language
+
+% 0 1 0 1dd593a934dc98bb1a942a59a3f76b7c
+
+@ 0 7 0 19348d214a9ab58b183e0739500bd495
++     Las figuras son `Svg.Rectangle`, `Svg.Ellipse` (y `Svg.Circle`, que crea una), `Svg.Outline`,
++     `Svg.Polyline`, `Svg.Lettering` y `Svg.Group`, todas ellas `Svg.Figure`; cada una puede
++     llevar un `id` (un `Svg.Id`), un `style` CSS tipado y una lista de `transforms`. La `font`
++     de un `Svg.Lettering` es una `Font in Web`, que solo existe para un tipo de letra con una
++     provisión en el ámbito, de modo que el `Svg` que lleva el texto lleva también el
++     `@font-face` que pone a disposición el tipo de letra. Las definiciones son `Svg.Def` — un
++     `Svg.LinearGradient` de `Svg.Stop` —, y un `Svg` reúne definiciones y figuras con un tamaño, una
++     `unit` y un `viewBox`.
+
+% 0 1 0 03f46493a56dc5c6025b5b7bd4b91522
+
+@ 0 2 0 129ff604f4126afd0f54ad29d9174b4c
++         `Svg.LinearGradient(id, stops*)`, donde cada `Svg.Stop` es un desplazamiento en `[0, 1]` y un
++         color de cualquier tipo `Chromatic`. Los degradados analizados tienen paradas
++         `Color in Srgb`.
+
+% 0 1 0 1efdf46a77b43ce0183233369fd6b3a5
+
+% 0 1 0 19e587a7f1c6d8910b3282c007398da0
+
+@ 0 3 0 0fd063b6c5c69a490d0631b040725757
++         El `angle` se guarda en el valor pero aún no se escribe en el elemento: una elipse se
++         representa con `cx`, `cy`, `rx` y `ry` (o `r`, como `<circle>`, cuando `#circle` es
++         verdadero). `Svg.Circle` crea una con radios iguales y ángulo cero, y un `<circle>` analizado
++         también es una `Ellipse`.
+
+% 0 1 0 1e2e637ec21b47330c1f2af10273408f
+
+% 0 1 0 11c8b22c4a41cfe50d980b184d2b512d
+
+@ 0 5 0 07c2cf2c968aa4490ff114764b6e03f4
++   entry .Circle   crea una `Ellipse` con radios iguales: un `<circle>`
++     detail
++         `Svg.Circle(center, radius, transforms = Nil, style = Unset, id = Unset)` es una
++         `Svg.Ellipse` con ambos radios iguales al radio y ángulo cero. No existe un tipo `Svg.Circle`:
++         una coincidencia de patrones sobre figuras ve una `Svg.Ellipse` cuyo `circle` es verdadero.
+
+% 2 2 0 03020d4bb7a43a910549ec750cb4e5d7
+
+@ 0 4 0 1fd02dc8bf1abde11a17e159faf6a1dc
++         Svg.Circle((10, 20), 3).in[Xml].show                                        // <circle cx="10.0" cy="20.0" r="3.0"/>
++         Svg.Circle((0, 0), 1, style = Css.Style(stroke = Srgb(0, 0, 1))).in[Xml].show
++         ```
++     entry .apply   `Svg.Circle(center, radius, transforms, style, id)`: la elipse de ese radio
+
+@ 0 1 0 041f6ee14b254fcc09baa47bc1128793
++   entry .Stop   una parada de color de un degradado: un desplazamiento en `[0, 1]` y un color de cualquier tipo `Chromatic`
+
+% 1 1 0 028a353d0849c6ce0501623f21fa9d39
+
+@ 0 4 0 0770b2438995153c10af3c584ed87204
++         `Svg.Stop(offset, color)`, donde el desplazamiento es un `0.0 ~ 1.0` de cardinality — un número
++         acotado, de modo que un desplazamiento fuera del rango no compila — y el color cualquier
++         tipo con una instancia de `Chromatic`, como un valor de `WebColors` o un `Srgb`.
++         Representado como `stop.in[Xml]`, el color son seis dígitos hexadecimales.
+
+% 2 1 0 079f2d65e028f65d1755020467ac863c
+
+% 3 1 0 105e74a827aac3ff16bb78bdff518868
+
+% 0 1 0 00e4d92fb138a71e17484b0c773c2f01
+
+% 1 1 0 17d5b2409cb8aac913d51140650f3ef1
+
+% 0 1 0 06e140bf460ac1bb139f3ae05a9657cf
+
+@ 0 6 0 1e69b519f5b7e88e0a88430b57586c02
++     entry .encodable   un elemento `<stop>` con su color como `#rrggbb`, como `stop.in[Xml]`
++         Acotado como `stop <: Stop[color]` en lugar de sobre un parámetro sin más, de modo que es
++         más específico que el codificador XML comodín de xylophone.
++     entry #offset   en qué punto del degradado está la parada, de `0.0` a `1.0`
++     entry #color   el color
++     entry #chromatic   la instancia de `Chromatic` del tipo de color, capturada al construirla
+
+% 0 1 0 031749472f72ae93052a180a7d46a2c3
+
+% 0 1 0 158513f4f1642e8501fc97d92efc7755
+
+@ 0 2 0 0fca1c8b7891541e1c5e252726916611
++   entry .Sweep   la dirección de un arco: `Clockwise` o `Counterclockwise`
++       El indicador de barrido de `Stroke.ArcTo` y `Stroke.Arc`: `Clockwise` es el indicador de
++       barrido `1` de SVG.

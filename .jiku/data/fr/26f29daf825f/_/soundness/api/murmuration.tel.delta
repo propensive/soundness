@@ -1,0 +1,65 @@
+jiku 2 language
+
+% 0 1 0 132eba1d1d0303f105891c4544b44726
+
+@ 0 6 0 05814a3e42b46eae11859b5c573cb32b
++       `reshape` prend un itérateur *capturant* (`Iterator[Operand]^`), parce que les itérateurs que
++       produisent les opérations capturent la lambda de l'appelant. Toutes les instances le vident
++       immédiatement, de sorte que rien ne s'échappe. Une `Chain` n'a pas d'instance : une chaîne
++       reconstruite paresseusement retiendrait l'itérateur, et la lambda qu'il détient, ce qu'un `Result`
++       fixe ne peut exprimer ; les opérations de transformation d'une chaîne sont donc des membres de
++       `Chain`. Une instance à vous vide l'itérateur dans un builder, comme celui que donne `List.build` :
+
+@ 0 6 0 0ea9a1a6bada690c1074a8cd7aec2d25
++     detail
++         Étendu par les instances de `List`, `Sequence`, `IndexedSeq`, tableau gelé, `Ledger` et
++         `Map` (vers un `Ledger` ou une `List`), et non par `.set` ni `.map`. Une opération qui
++         exige `self is Reshapable.Stable by e to r` est de ce fait indisponible sur un receveur
++         non ordonné, et c'est ainsi que `Set(3, 1, 2).sort` ne compile pas au lieu de renvoyer un
++         ensemble dans un ordre quelconque. Le nom porte sur une *forme* qui conserve l'ordre, et
++         non sur la stabilité d'un algorithme de tri ; voir `SortAlgorithm` pour cette dernière.
+
+@ 0 3 0 143047acf3f7ff610be576815907cc3b
++       Un `Set` et une `Chain` n'ont pas d'instance. Le `map` d'un ensemble est une extension qui lui est
++       propre, à côté de l'extension générique, puisqu'il lui faut une instance de `Discernible` pour les
++       nouveaux éléments ; celui d'une chaîne est un membre de `Chain`, dont le résultat dit ce qu'il retient.
+
+@ 0 8 0 19803c99919dc73e18ceee5bf7734b15
++ entry .to   convertit une collection dans une forme demandée : `xs.to[List]`, `text.to[Set]`, `pairs.to[Map]`
++     `xs.to[Form]` passe par une instance `Convertible` du receveur vers la forme, qui peut
++     être un type propre ou un constructeur non appliqué ; tout `Traversable` a des instances
++     pour les collections, et un `Text` se convertit en collection de `Char`. Une seconde
++     surcharge convertit un tuple en case class : `(t"Hamlet", 30).to[Person]`, au moyen de
++     `Mirror.ProductOf`. Transparent, si bien que le résultat est entièrement appliqué au
++     site d'appel ; là où aucun type attendu ne le fixe, le constructeur nu peut rester non
++     appliqué, et la forme de fabrique entre parenthèses `xs.to(List)` sert alors de repli.
+
+% 2 1 0 0145e9dbad8894040e9421801346f5e3
+
+% 3 1 0 0687585246a75b9b06cceb3888284f52
+
+% 0 1 0 1e5e7764220cbd490a2d76cf00b5f449
+
+% 0 1 0 1d7f4095206501b1089cbb72ee674199
+
+% 1 1 0 087e97e7542417aa037af40f42aa3d2c
+
+@ 0 5 0 012381f31654c4361d14758994ce92e1
++ entry .starts   `value.starts(prefix)` : si une valeur commence par un préfixe, pour tout `Affixable`
++     `t"hello".starts(t"he")` vaut `true`. Une `List`, une `Sequence` et un tableau
++     gelé d'octets ont ici des instances, chacune prenant un préfixe de sa propre
++     forme ; chaque type textuel en a une dans gossamer, qui prend un `Text` et
++     compare le texte simple, et dont `chomp` supprime le préfixe s'il est présent.
+
+@ 0 3 0 013d28c7ec71216215b6c16c4686628a
++ entry .ends   `value.ends(suffix)` : si une valeur se termine par un suffixe, pour tout `Affixable`
++     `t"hello".ends(t"lo")` vaut `true`. Sur une valeur textuelle, la comparaison se fait
++     sur le texte simple, et `chomp(suffix, Rtl)` supprime le suffixe s'il est présent.
+
+@ 0 5 0 0df41241b93a518c16e1d84e9eee1ca1
++     detail
++         Un `case object` pur, et le type de son singleton, de sorte qu'un filtrage avec un cas
++         pour lui et un cas pour le type des éléments est reconnu exhaustif et n'exige aucun
++         `@unchecked`. Une union `element | Iterator.Exhausted` est pure dès que `element`
++         l'est, et `.nn` ne la retire pas, puisqu'il n'est pas `null`. Filtré en premier —
++         `case Iterator.Exhausted =>` — dans une boucle `#next` ou un filtrage `#pull`.

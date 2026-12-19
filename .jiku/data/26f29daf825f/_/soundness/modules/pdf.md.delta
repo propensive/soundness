@@ -1,0 +1,20 @@
+jiku 2 release
+
+@ 0 3 0 0b4df636c0e35f76189e3a37db7c7d39
++ val a4 = Pdf.Rect(0*TypographicPoint, 0*TypographicPoint, 595*TypographicPoint, 842*TypographicPoint)
+
+@ 0 1 0 1f4837e147cbfbb31b23c977bf3957f5
++   doc.setRotation(doc.page(Prim), Pdf.Page.Rotation.Quarter)
+
+@ 0 1 0 0ae994c9ac0bbbcd0f566bfff7d5d313
++ dictionary, and bookmarks form a tree of `Pdf.Bookmark` values:
+
+@ 0 1 0 1fa84904b15a811d056a32442031b2cf
++ row  `bookmarks`  the outline, as a tree of `Pdf.Bookmark`s
+
+@ 0 1 0 0c105f28f2e0611e00754e625058f8c5
++ row  `annotations`, on a page  the page's annotations, as a `List[Pdf.Annotation]`
+
+@ 0 2 0 00da1b3e926da96909bdd251d8b42188
++ An annotation is a typed case, such as `Pdf.Annotation.Link` with its rectangle and URI, or
++ `Pdf.Annotation.Note` with its contents, and not a dictionary to be inspected by key.

@@ -1,0 +1,47 @@
+jiku 2 language
+
+@ 0 26 0 172c9d5f08d92ddf1e7d1561250f7724
++ ## Neler izlenir
++
++ Kalan iş bir maddeler listesidir. Her maddenin asla yeniden kullanılmayan kalıcı bir tanımlayıcısı ve
++ bir ufku vardır. *Yakın* eldeki iştir. *Orta*, yakın işin mümkün kıldığıdır. *Uzak*, izleğin son
++ durumuna yaklaşır. Ufuk bir tarih değil, bir sıradır.
++
++ Her maddenin çalıştırılabilen ya da gözlemlenebilen bir ölçütü, ölçülmüş bir başlangıç noktası ve
++ bir durumu vardır. Bunlar, zaten tamamlanmış maddelerle birlikte
++ [`status.tel`](https://github.com/propensive/soundness/blob/main/doc/roadmap/status.tel) dosyasında
++ kaydedilir. Aşağıdaki tablolar yalnızca açık olanları listeler.
++
++ Total temeller:
++
++ ```tabular
++ column  Madde
++ column  Hedef
++ column  Ufuk
++ row  `core-7`  platformun kendine ait, kopyalanmadan dondurulan değişebilir bir biçimi olan dizinli bir dizi  yakın
++ row  `core-1`  platformun kendine ait sıralı koleksiyonlar  yakın
++ row  `core-8`  kuyruklar, bit kümeleri ve kimliğe göre anahtarlanan ya da zayıf tutulan tablolar  yakın–orta
++ row  `core-9`  tek bir hücre her değişebilir koleksiyonu iş parçacıkları arasında paylaştırır ve standart kütüphanelerin hiçbir eşzamanlı koleksiyonu kullanılmaz  yakın–orta
++ row  `core-10`  hiçbir koleksiyon yerini aldığı standart koleksiyondan daha yavaş değildir  yakın–orta
++ row  `core-3`  hiçbir kütüphane, bir sınır dışında, bir Scala ya da Java koleksiyonu kullanmaz  yakın–orta
++ row  `core-4`  bir koleksiyona ait bir indeks aralık dışında olamaz  orta
++ row  `core-5`  Java'nın biçimlendirdiği hiçbir şey bir izde, bir değerde ya da bir tür adında görünmez  orta–uzak
++ row  `core-6`  bir denetim, dışa aktarılan hiçbir işlemin kısmi olmadığını kanıtlar  uzak
+
+@ 0 16 0 033d26f780f83b3d0a1775bf515d6198
++ ```tabular
++ column  Koşul
++ column  Maddeler
++ row  Hiçbir kütüphane, bir sınır dışında, Scala ya da Java standart kütüphanelerinin bir koleksiyonunu kullanmaz ve platformun kendi koleksiyonlarının hiçbiri yerini aldığından daha yavaş değildir  `core-3`, `core-10`
++ row  Hiçbir kütüphanede yakalama ya da ayrılık denetiminden kaçış kalmaz  `safety-4`
++ row  Platformlar tablosu derleme tarafından zorunlu kılınır, içindeki her dışlamanın bir gerekçesi vardır ve her sürümle bir Android uygulaması derlenip imzalanır  `plat-2`, `plat-3`
++ row  Yeniden değerlendirilecek adların envanteri boştur  `api-5`
++ row  Her hatanın bir kodu ve bir sayfası vardır  `doc-1`
++ row  Her kütüphane için API belgeleri yayımlanır  `doc-5`
++ row  Fury Soundness'ı derler ve sonuç bugünkü derlemeyle aynıdır  `tool-4`
++ row  Dil sunucusu betiklenmiş bir düzenleme oturumunu geçer  `tool-3`
++ row  Ardışık on sürümdeki her geriye uyumsuz değişiklik, bir ajanın uygulayabileceği geçiş talimatlarıyla gelmiştir  `dist-2`
++ row  Her sürüm onaylı Lira arşivleri olarak yayımlanır  `dist-7`
++ row  TOML desteklenir  `brd-2`
++ row  Yalnızca belgeleri okuyan bir ajan, yalnızca ekosistemin araçlarını kullanarak yeni bir projeyi sıfırdan JVM ve tarayıcı için test edilmiş ve konuşlandırılmış bir web uygulamasına taşır  `doc-8`
++ ```

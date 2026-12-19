@@ -1,0 +1,328 @@
+jiku 2 language
+
+@ 0 9 0 193a582d9384ded4041c70dddc0d9bfa
++     Die Darstellung geschieht in zwei Schritten, damit der zweite gegenüber verschiedenen
++     Geltungsbereichen wiederholt werden kann. Zuerst wandelt `Syntax(repr)` eine
++     Compiler-`TypeRepr` in einen `Syntax`-Baum um, der nur vom Typ abhängt: Jede benannte
++     Entität darin ist ein `Syntax.Designator`, ein Pfad aus Term- und Typselektionen wie
++     `scala.collection.immutable.List`. Danach schreibt `Syntax#text` den Baum als Text gegenüber
++     einem `Syntax.Imports`, das angibt, welche Geltungsbereiche importiert sind (sodass ihre Member
++     unqualifiziert geschrieben werden), welche Typen über ein `export` mit ihrem Blattnamen
++     erreichbar sind, welche Infix-Typaliasse verwendet werden dürfen und ob reine Funktionen
++     aktiviert sind (also mit welchem Pfeil, `->` oder `=>`, ein nicht annotierter Funktionstyp
++     geschrieben wird). Derselbe Baum, unter `Syntax.Imports.empty` geschrieben, ist voll qualifiziert;
++     `Syntax#qualified` ist die Kurzform dafür.
+
+@ 0 7 0 019cecb4831630cb014da01bd1897394
++     Die Bibliothek deckt die gesamte Typgrammatik von Scala 3 ab: Unions und Intersections mit
++     minimalen Klammern, angewandte, projizierte, verfeinerte und strukturelle Typen, benannte
++     und unbenannte Tupel, Funktions-, Kontextfunktions-, abhängige und polymorphe
++     Funktionstypen, Typ-Lambdas, Match-Typen, By-Name-Typen, Singleton- und Konstantentypen,
++     Wildcards mit Schranken, `into`-Typen, rekursive Typen (deren Binder von `Syntax.Bindings` einen
++     Namen erhält), Skoleme und Capture-Sets mit jeder Verfeinerung einer Capability (`*`,
++     `.rd`, `.only[…]`, `.except[…]`).
+
+@ 0 6 0 0ceeea5a803d84ed13457f7a65e19cc2
++     Ein `Syntax`-Baum wird innerhalb eines Makros aufgebaut, da eine `TypeRepr` nur dort
++     existiert, wo es ein `Quotes` gibt; danach kann er aus dem Makro herausgetragen, in mehreren
++     Geltungsbereichen geschrieben oder als gewöhnliches Enum untersucht werden. Bibliotheken,
++     die Fehler anhand von Typen erklären (die Diagnosen von frontier zu fehlenden Givens, der
++     `Showable`-Rückfall von spectacular, der Baumbetrachter von hyperbole), rufen
++     `stenography.internal.name` aus ihren eigenen Makros auf, und eine REPL, die Typen außerhalb
++     jedes Makros darstellt, baut ihr `Syntax.Imports` mit `Syntax.Imports.resolve`.
+
+@ 0 4 0 16a38f14c9c9c5ee1ab60f9d0ec4dc10
++     Die Bibliothek hat ein einziges Source-Set, `stenography.core`, das vom Scala-Compiler
++     selbst (`dotty.tools.dotc`) abhängt und daher nur für Makros und Tools gedacht ist, die
++     neben einem Compiler laufen. `Syntax.Bindings`, `Syntax.Designator`, `Syntax.Imports` und `Syntax` werden in das
++     Umbrella `soundness` exportiert.
+
+% 0 3 0 1a07bf317b0f9bc305255f1584b4742f
+
+@ 0 1 0 17a14e183ae68acd0d77523d7d66f313
++ entry .Syntax   ein Scala-Typ als Baum in seiner Quellform, als Text gegenüber einem `Syntax.Imports` geschrieben
+
+@ 0 6 0 05f32a2c3b20bff81b05fcc2a152cb5d
++       Ein `Syntax` ist die Quellform eines Typs, als Enum, dessen Fälle die Gestalten der
++       Typgrammatik von Scala sind. Er wird innerhalb eines Makros durch `Syntax(repr)` aus einer
++       Compiler-`TypeRepr` aufgebaut und hängt nur vom Typ ab; `#text` schreibt ihn gegenüber
++       einem `Syntax.Imports`, das entscheidet, wie weit jeder Name qualifiziert wird, welche
++       Infix-Aliasse verwendet werden und welcher Funktionspfeil geschrieben wird. Das Makro
++       `Syntax.name[T]` erledigt beide Schritte auf einmal, gegenüber den Imports an der Stelle,
++       an der es aufgerufen wird.
+
+% 0 2 0 11285cf189e8f36118513c4a46994bff
+
+% 0 1 0 05b2afea8086af4b1a9acffb53b41082
+
+% 0 2 0 019c477982d4ce931accdbc9ff9797a7
+
+% 0 3 0 156fd67c1bdd3fa41f573f52815f13bb
+
+% 3 2 0 105d73dd684d5aec01ad1a1015868f90
+
+% 0 3 0 1181552d51aea03d06714e846012f539
+
+% 0 3 0 0ca1523183b7fbe91821dbcefeabc67d
+
+@ 0 12 0 08ed389c7df040d906e3d88560fe6b23
++       Das Ergebnis ist ein literaler `Text`, berechnet, während der Code kompiliert. Innerhalb
++       eines Kompilierungslaufs werden die Bäume bereits dargestellter Typen und die
++       Zusammenfassungen der durchsuchten Geltungsbereiche zwischengespeichert, sodass die Kosten,
++       viele Typen gegenüber einem großen Geltungsbereich darzustellen, einmal anfallen.
++   entry .apply   `Syntax(repr)`: ein Compiler-Typ, innerhalb eines Makros in einen `Syntax`-Baum umgewandelt
++       Nimmt eine `quotes.reflect.TypeRepr`, mit einem `Quotes` und einem `Syntax.Bindings` im
++       Geltungsbereich (ein frisches `Syntax.Bindings()` ist die Vorgabe), und gibt ihren Baum zurück.
++       Der Baum hängt nur vom Typ ab, nicht davon, wo er geschrieben wird: Kein Name wird
++       abgekürzt, kein Infix-Alias eingesetzt und kein Pfeil gewählt, bis `#text` kommt.
++       Ergebnisse werden im `Syntax.Bindings` zwischengespeichert, nach dem Typ indiziert, sodass ein
++       zweimal mit einem `Syntax.Bindings` umgewandelter Baum einmal aufgebaut wird. Ein Typ einer
++       Gestalt, die die Methode nicht erkennt, wird erneut als Referenz seines Typsymbols
++       versucht und wird andernfalls zu `Primitive("<unknown>")`, sodass die Umwandlung nie
++       scheitert.
+
+@ 0 53 0 0cfc4d3260230b6905e3d223305f7c76
++       Ein Skolem, das `?1` des Compilers für das instabile Argument einer abhängigen Methode,
++       wird als der Typ geschrieben, für den es steht, und ein daraus selektiertes Typ-Member als
++       Alias des Members, wo dieser Typ es als Alias definiert, oder als Projektion auf den Typ,
++       wo er es nur beschränkt.
++   entry .term   der `Syntax.Designator` einer Termreferenz, innerhalb eines Makros
++       Wandelt eine `quotes.reflect.TermRef` mit `Syntax(…)` um und gibt den Designator des
++       `Value` zurück, zu dem sie wird, etwa den Designator eines in einem Import genannten
++       Pakets oder Objekts. Löst eine Panic aus, wenn sich die Referenz nicht in einen `Value`
++       umwandeln lässt.
++   entry .signature   der deklarierte Typ eines Members als `Syntax.Declaration`, zum Schreiben der Signatur eines Members
++       Nimmt den Namen eines Members und seine Info als `TypeRepr`, mit einem `Quotes` und
++       `Syntax.Bindings` im Geltungsbereich. Ein Methodentyp wird zu seiner Parameterliste und seinem
++       Ergebnis, `(x: Int): String`; ein parameterloses oder By-Name-Member nur zu seinem
++       Ergebnis, `: Int`; ein beschränktes Typ-Member zu seinen Schranken, `? <: Int`; und ein
++       Typ-Lambda zu seinen Typparametern und seinem Rumpf. Das Flag `method` des Ergebnisses
++       gibt an, ob es ein Term-Member (`def`) oder ein Typ-Member (`type`) ist.
++   entry .clause   eine Parameterklausel als Quelltext: `(x: Int, y: Text)`, `(using Play)` oder `[T <: U: Bound]`
++       Stellt eine `quotes.reflect.ParamClause` dar. Bei einer Termklausel wird jeder Parameter
++       mit Name und Typ geschrieben, mit `inline`, wo er so deklariert ist, und mit `using` vor
++       einem kontextuellen Parameter, wenn `showUsing` gesetzt ist; ein anonymer kontextueller
++       Parameter wird allein als sein Typ geschrieben, und ein einzelner unbenannter ohne
++       Klammern. Parameter namens `evidence$…`, die Entzuckerung von Context-Bounds, werden
++       weggelassen, da sie stattdessen als Schranken der Typparameter geschrieben werden. Bei
++       einer Typklausel wird jeder Parameter mit seinen Schranken geschrieben und mit der
++       Context-Bound, die für seinen Namen in `context` angegeben ist, der Map, die
++       `.contextBounds` erstellt.
++   entry .contextBounds   die Context-Bounds einer Methode, aus ihren `evidence$`-Parametern zurückgewonnen
++       Nimmt die Parameterklauseln einer Methode und gibt eine Map vom Namen jedes Typparameters
++       auf die Schranke zurück, mit der er deklariert wurde: `T is Showable` oder `Showable[T]`
++       wird zur Schranke `Showable` auf `T`, und mehrere Schranken auf einem Parameter werden zu
++       einer `{A, B}`-Sequenz. Es ist das, was `.clause` braucht, um `[T: Showable]` statt eines
++       `evidence$1`-Parameters zu schreiben.
++   entry .typeBounds   ein Typ mit seinen Schranken, `T <: U`, `T >: L` oder beiden, ohne die trivialen
++       Nimmt den `Syntax` des beschränkten Namens sowie seine untere und obere Schranke. Eine
++       untere Schranke `Nothing` und eine obere Schranke `Any` werden weggelassen, gleiche
++       Schranken werden als der Typ geschrieben, den sie festlegen, und ein Capture-Set-Parameter,
++       den der Compiler als die Schranken `>: CapSet <: CapSet^` kodiert, wird so geschrieben,
++       wie er deklariert wurde, `cap^`, nur mit seinen nichttrivialen Schranken:
++       `cap^ >: {alpha}`.
++   entry .symbolic   ein Name als `Syntax.Symbolic`, ohne das Präfix `_$` eines vom Compiler synthetisierten Namens
++       Für einen Typparameter oder einen anderen bloßen Namen, der vom Compiler gelesen wird und
++       dessen synthetisierte Form wie `_$1` den Verwender nicht so erreichen soll.
++   entry .Space   das `Syntax.Symbolic` für ein einzelnes Leerzeichen, zum Zusammensetzen von Tokenfolgen
++   entry .Colon   das `Syntax.Symbolic` für `: `, zwischen einem Namen und seinem Typ
++   entry .Comma   das `Syntax.Symbolic` für `, `, zwischen den Elementen einer Liste
++   entry .Open   das `Syntax.Symbolic` für `(`, das eine Parameterliste oder ein Tupel öffnet
++   entry .Close   das `Syntax.Symbolic` für `)`, das eine Parameterliste oder ein Tupel schließt
++   entry .OpenType   das `Syntax.Symbolic` für `[`, das eine Typparameter- oder Argumentliste öffnet
++   entry .CloseType   das `Syntax.Symbolic` für `]`, das eine Typparameter- oder Argumentliste schließt
++   entry .Plus   das `Syntax.Symbolic` für `+`, ein Kovarianzmarker
++   entry .Minus   das `Syntax.Symbolic` für `-`, ein Kontravarianzmarker
++   entry #text   der Baum als Quelltext, qualifiziert und abgekürzt, wie es ein `Syntax.Imports` vorgibt
++       Braucht ein `Syntax.Imports` im Geltungsbereich. Jeder `Syntax.Designator` wird so geschrieben, wie
++       `Syntax.Designator#text` ihn schreibt, unqualifiziert, wo er oder sein Besitzer importiert ist;
++       ein Infix-Typkonstruktor wird `A op B` geschrieben, wo sein Name unqualifiziert
++       erreichbar ist; ein Verfeinerungs-Member, das ein Infix-Alias in `Syntax.Imports#aliases`
++       verfeinert, wird mit diesem Alias geschrieben; und ein Funktionstyp ohne Capture-Set wird
++       `->` geschrieben, wo `Syntax.Imports#pureFuns` gesetzt ist, und `=>`, wo nicht, ebenso wie ein
++       reiner By-Name-Typ.
+
+% 0 2 0 04ff6752bf7fff720c30e8c708dd7f9e
+
+% 0 2 0 11aaa651f38f0cd30c6cbf4c1482c09b
+
+% 0 2 0 14cb5f27f6353f270b061f7d54dd2ea6
+
+@ 0 10 0 1ba8ba33abae485d03d4ac0f71a1d5a0
++   entry #qualified   der Baum voll qualifiziert geschrieben: `#text` gegenüber `Syntax.Imports.empty`
++       Jeder Name mit seinem vollen Pfad, keine Infix-Aliasse, und reine Funktionen
++       vorausgesetzt, sodass `->` und `=>` unterscheidbar bleiben. Die Form für ein Log, einen
++       Cache-Schlüssel oder einen Vergleich, wo die Imports des Lesers unbekannt sind.
++   entry #precedence   wie stark der Knoten bindet, von 0 (am schwächsten) bis 10; entscheidet, wo `#text` Klammern setzt
++       Benannte Typen, Anwendungen, Sequenzen und andere Atome haben 10; eine Projektion oder ein
++       Capturing-Typ 9; ein Infix-Operatortyp erhält seinen Wert nach dem ersten Zeichen seines
++       Operators, wie es die Operatoren von Scala tun (`|` 1, `^` 2, `&` 3, `=` und `!` 4,
++       `<` und `>` 5, `:` 6, `+` und `-` 7, `*`, `/` und `%` 8, ein Buchstabe 0); ein
++       Funktionstyp 4; und ein Verfeinerungs-, Präfix-, Suffix- oder benannter Knoten 0, sodass er
++       überall eingeklammert wird, wo er umschlossen ist.
+
+@ 0 7 0 1ad82d55c38f36c4027955684b718d67
++   entry .Designator   ein Pfad zu einem benannten Typ oder Term, etwa `scala.collection.immutable.List`, als Baum von Selektionen
++     detail
++         Ein `Syntax.Designator` benennt einen Typ oder einen Term durch den Pfad von Selektionen, der ihn
++         von einem Namen auf oberster Ebene aus erreicht: `Top(name)` für das erste Segment,
++         `Term(parent, name)` für einen aus seinem Elternteil selektierten Term und
++         `Type(parent, name)` für einen daraus selektierten Typ. Ein `Syntax.Simple` oder
++         `Syntax.Value` hält einen, und `#text` schreibt ihn gegenüber einem `Syntax.Imports` und lässt so
++         viel vom Pfad weg, wie die Imports überflüssig machen.
+
+% 2 2 0 0125de01150022da1fc2d7d29487049b
+
+% 0 4 0 0b1e0de83a91fc0c14980adacc46fa0a
+
+% 0 3 0 0393d56a30e63a6c01be900e1a4a42ea
+
+@ 0 4 0 1fc94a6e21cca3f502ebec5e1a7a11be
++         In der Textform, die `Syntax.Designator(text)` liest, ist ein Segment, dem `.` folgt, ein Term,
++         und eines, dem `#` folgt, ein Typ, so wie Scala eine Projektion schreibt, `List#Value`;
++         das letzte Segment ist immer ein Term, daher wird ein Typ mit `.member` aus seinem
++         Elternteil erstellt. `#text` schreibt dieselben Trennzeichen.
+
+@ 0 36 0 130ad164913e61800a8de9c5562ed5b2
++         Jeder über `.top`, `.term`, `.member`, `.apply`, `#child`, `#companionObject` und
++         `#companionType` erstellte Designator wird internalisiert, sodass auf diese Weise
++         erstellte gleiche Designatoren dieselbe Instanz sind und zuerst per Referenz verglichen
++         werden. Gleichheit bleibt strukturell, und ein mit den Fallkonstruktoren gebauter
++         Designator ist gleich dem internalisierten; der Hash wird einmal berechnet. Die
++         Intern-Tabelle hält ihre Einträge schwach, sodass sie keinen Designator am Leben hält.
++     refer stenography.Syntax
++     refer stenography.Syntax.Imports
++     entry .apply   `Syntax.Designator(text)`: ein Designator, aus seiner gepunkteten, durch `#` getrennten Textform geparst
++         Das erste Segment wird zu einem `Top`, jedes Segment, dem `.` folgt, zu einem `Term`, und
++         jedes, dem `#` folgt, zu einem `Type`; das letzte Segment ist ein `Term`.
++         `Syntax.Designator(t"scala")` ist der Designator des Pakets `scala`, so wie ein `Syntax.Imports` einen
++         importierten Geltungsbereich benennt.
++     entry .top   ein Designator auf oberster Ebene, `Top(name)`, internalisiert
++     entry .term   ein aus einem Eltern-Designator selektierter Term, `Term(parent, name)`, internalisiert
++     entry .member   ein aus einem Eltern-Designator selektierter Typ, `Type(parent, name)`, internalisiert
++         Der Weg, den Designator eines Typs wie `List` im Paket `scala.collection.immutable` zu
++         erstellen, da `Syntax.Designator(text)` sein letztes Segment zu einem Term macht.
++     entry #name   das letzte Segment des Pfads: `List` für `scala.collection.immutable.List`
++     entry #parent   der Designator, aus dem dieser selektiert ist, oder `Unset` für ein `Top`
++     entry #child   ein aus diesem selektierter Designator: ein Typ, wenn `isType`, sonst ein Term
++     entry #companionObject   der gleichnamige Term zu einem Typ-Designator, oder der Designator selbst, wenn er kein Typ ist
++     entry #companionType   der gleichnamige Typ zu einem Term-Designator, oder der Designator selbst, wenn er kein Term ist
++     entry #qualified   der volle Pfad als Text, `scala.collection.immutable.List`: `#text` gegenüber `Syntax.Imports.empty`
++     entry #text   die kürzeste Form des Pfads, die ein `Syntax.Imports` zulässt
++         Braucht ein `Syntax.Imports` im Geltungsbereich. Der Designator wird allein mit seinem Namen
++         geschrieben, wenn `Syntax.Imports#direct` ihn enthält (er über ein `export` erreichbar ist) oder
++         wenn sein Elternteil importiert ist; andernfalls wird rekursiv sein Elternteil
++         geschrieben, gefolgt von `#`, wenn das Elternteil ein Typ ist, und `.`, wenn es ein Term
++         ist, und dann der Name. Mit importiertem `scala` wird
++         `scala.collection.immutable.List` also `collection.immutable.List` geschrieben.
++     entry #symbol   das Trennzeichen zwischen dem Elternteil dieses Designators und seinem Namen
++         `typeSymbol` (Vorgabe `#`), wenn das Elternteil ein Typ ist, `termSymbol` (Vorgabe `.`),
++         wenn es ein Term oder ein `Top` ist, und leerer Text für ein `Top`, das kein Elternteil
++         hat.
++     entry #render   der volle Pfad mit `⌗` nach einem Typ, zur Anzeige, wo `#` missverstanden würde
++         Wie `#qualified`, aber mit der Selektion eines Members aus einem Typ als `⌗` statt `#`
++         geschrieben, für eine Darstellung, die nicht mit einer Scala-Projektion oder einem
++         URL-Fragment verwechselt werden darf.
+
+@ 0 4 0 10917762fefd91e8116a6ed14c3acba1
++   entry .Imports   welche Namen im Geltungsbereich sind, wo ein Typ geschrieben wird: importierte Geltungsbereiche, Exports, Infix-Aliasse, Pfeile
++     detail
++         Ein `Syntax.Imports` ist das, was `Syntax#text` und `Syntax.Designator#text` befragen, um zu
++         entscheiden, wie ein Typ an einer bestimmten Stelle im Quellcode geschrieben wird. Es ist
++         eine Case-Klasse mit vier Feldern:
+
+@ 0 11 0 1b63ed28795ba2a607851f75294f65c8
++         - `#designators`, die Geltungsbereiche, deren Member unqualifiziert erreichbar sind: die
++           Designatoren der per Wildcard importierten Pakete und Objekte und des umschließenden
++           Pakets.
++         - `#direct`, Designatoren, die mit ihrem Blattnamen erreichbar sind, obwohl ihr Besitzer
++           nicht importiert ist, wie das Ziel eines `export`-Alias: `jacinta.Json` wird unter
++           `import soundness.*` `Json` geschrieben, weil `soundness` es exportiert.
++         - `#aliases`, eine Map vom Namen eines verfeinerten Typ-Members auf den Infix-Typalias im
++           Geltungsbereich, der es verfeinert, `"Form" -> t"in"`, sodass
++           `Play { type Form = Json }` als `Play in Json` geschrieben werden kann.
++         - `#pureFuns`, ob der Code, für den geschrieben wird, reine Funktionen aktiviert hat, was
++           Capture-Checking impliziert. Es entscheidet, ob ein nicht annotierter Funktionstyp `->`
++           oder `=>` geschrieben wird.
+
+% 2 2 0 17874023f8357e2a1e1538b9c10fed25
+
+% 0 4 0 01556acd89cd29280560f46352e5066d
+
+% 0 1 0 132b9e2714204afe0ce39f30c19d22e6
+
+% 0 3 0 1ef2f19d1a272c5f15b348a9ed82c2b8
+
+@ 0 46 0 02b85ce3c420bd4b07f29411c594b94f
++         Innerhalb eines Makros bauen `Syntax.name` und `stenography.internal.name` das `Syntax.Imports`
++         der Aufrufstelle selbst. Code, der Typen außerhalb jedes Makros darstellt — eine REPL, die
++         eine Diagnose gegenüber den Imports ihrer Sitzung abkürzt, ein Dokumentationstool —, muss
++         eines von Hand bauen und sollte dazu `.resolve` statt des Konstruktors verwenden, da nur
++         dann die Exports und Infix-Aliasse jedes importierten Geltungsbereichs einbezogen werden.
++         Die Felder sind `Set` und `Map`s der Standardbibliothek, geschrieben
++         `scala.collection.immutable.Set`, da sie mit Compiler-Code geteilt werden.
++     refer stenography.Syntax
++     refer stenography.Syntax.Designator
++     entry .empty   keine Geltungsbereiche, Exports oder Aliasse, mit reinen Funktionen: alles voll qualifiziert
++         Das `Syntax.Imports`, gegenüber dem `Syntax#qualified` und `Syntax.Designator#qualified` schreiben.
++     entry .resolve   ein `Syntax.Imports` importierter Geltungsbereiche, erweitert um die Exports und Infix-Aliasse jedes Geltungsbereichs
++         `Syntax.Imports.resolve(designators, direct)` ist `Syntax.Imports(designators, direct)`, wobei `direct`
++         um `.exports` jedes der `designators` erweitert und `aliases` aus `.infixAliases` jedes
++         davon gefüllt wird, sodass ein Typ, der über einen per Wildcard importierten Vorspann wie
++         `soundness` erreicht wird, so dargestellt wird, wie der Verwender ihn schreiben würde. Es
++         braucht den `dotty.tools.dotc.core.Contexts.Context` des Compilers, und in diesem Kontext
++         muss der Quote-Cache installiert sein, wie es beim Kontext eines Makros der Fall ist und
++         wie `delicious.Reifier` ihn auf einem eigenständigen installiert. Wo zwei
++         Geltungsbereiche einen Infix-Alias für dasselbe Member anbieten, wird der dem Namen nach
++         erste gewählt, sodass das Ergebnis nicht von der Reihenfolge der Geltungsbereiche abhängt.
++     entry .exports   die Designatoren, die über die `export`-Aliasse eines Geltungsbereichs mit ihrem Blattnamen erreichbar sind
++         Nimmt den Designator eines Pakets oder Objekts, etwa `Syntax.Designator(t"soundness")`, und
++         einen Compiler-`Context` und gibt das Ziel jedes darin deklarierten exportierten
++         Typalias zurück, zusammen mit dem Begleitobjekt dieses Ziels: Unter `import soundness.*`
++         werden `Textual` und `Textual.text` beide unqualifiziert geschrieben. Nur ein Alias, der
++         sein Ziel umbenennt oder es auf genau seine eigenen Typparameter in Reihenfolge anwendet,
++         zählt; ein Alias, der seine Parameter umgestaltet (ein Tupeltyp, `Some`, `<:<`), macht
++         sein Ziel nicht per Name erreichbar. Ein Geltungsbereich, der sich nicht auflösen lässt
++         oder dessen Deklarationen nicht gelesen werden können, trägt nichts bei, da die
++         Darstellung nie werfen darf.
++     entry .infixAliases   die in einem Geltungsbereich deklarierten Infix-Typaliasse, die jeweils ein einzelnes Typ-Member verfeinern
++         Nimmt den Designator eines Geltungsbereichs und einen Compiler-`Context` und gibt eine Map
++         vom Namen des verfeinerten Members auf den Alias zurück: für `infix type in[refined, form]
++         = refined { type Form = form }` das Paar `"Form" -> t"in"`. Der Alias muss genau zwei
++         Typparameter nehmen, den ersten als Elternteil der Verfeinerung und den zweiten als Alias
++         des Members; jeder andere Infix-Alias hat keine Form mit zwei Operanden und wird
++         übersprungen. Wo zwei Aliasse im Geltungsbereich dasselbe Member verfeinern, gewinnt der
++         dem Namen nach erste. Wirft nie.
++     entry #designators   die Geltungsbereiche, deren Member unqualifiziert geschrieben werden
++     entry #direct   die Designatoren, die mit ihrem Blattnamen geschrieben werden, wie die Ziele von `export`-Aliassen
++     entry #aliases   der Infix-Typalias, der für jeden verfeinerten Member-Namen zu schreiben ist, etwa `"Form" -> t"in"`
++     entry #pureFuns   ob reine Funktionen aktiviert sind, wo der Typ geschrieben wird, sodass sich `->` von `=>` unterscheidet
++         Ist es gesetzt (die Vorgabe, und der Fall überall, wo Capture-Checking aktiv ist), wird
++         ein Funktionstyp ohne Capture-Set `A -> B` geschrieben und ein unreiner `A => B`. Ist es
++         nicht gesetzt, wird jeder Funktionspfeil `=>` geschrieben, da `A => B` dann die nicht
++         annotierte `FunctionN` bedeutet.
++     entry #has   ob ein Designator einer der importierten Geltungsbereiche in `#designators` ist
++     entry #hasDirect   ob ein Designator in `#direct` ist, also mit seinem Blattnamen erreichbar
+
+@ 0 9 0 1e2fc7c75646b9cd0a8feb6d43fa073b
++   entry .Bindings   die Namen für die Binder rekursiver Typen und der Cache der Bäume, geteilt, während Typen umgewandelt werden
++     detail
++         `Syntax(repr)` nimmt ein `Syntax.Bindings` als kontextuellen Parameter. Es hält zwei Dinge, die
++         von nichts als den umgewandelten Typen abhängen: den Namen, der dem Binder jedes
++         rekursiven Typs gegeben wird, sodass eine Selbstreferenz in einer Verfeinerung einheitlich
++         geschrieben wird, und einen Cache der bereits aufgebauten Bäume. Nichts darin hängt davon
++         ab, wo ein Baum geschrieben wird, sodass ein `Syntax.Bindings` von jeder Umwandlung in einem
++         Kompilierungslauf geteilt werden kann, wie `stenography.internal.name` eines teilt;
++         `Syntax.Bindings()` erstellt ein frisches und ist die Vorgabe, wenn keines angegeben ist.
+
+@ 0 8 0 040e3c01760dc21808c23d949cbe8d47
++         Da die Namen geteilt werden, kann der Binder eines rekursiven Typs nummeriert sein,
++         `self2`, wo ein früher mit demselben `Syntax.Bindings` umgewandelter Typ denselben Kandidatennamen
++         verwendet hat.
++     refer stenography.Syntax
++     entry #nameFor   der Name für einen Binder, der Kandidat oder eine nummerierte Variante, bei jeder Anfrage derselbe
++         Nimmt den Binder, per Referenz verglichen, und einen By-Name-Kandidaten, abgeleitet vom
++         Basistyp des rekursiven Typs mit kleingeschriebenem erstem Buchstaben. Der erste Binder,
++         der nach einem Kandidaten fragt, erhält ihn unverändert, spätere den Kandidaten gefolgt
++         von `2`, `3`, …. Eine erneute Anfrage für denselben Binder liefert den Namen, den er
++         zuerst erhalten hat.

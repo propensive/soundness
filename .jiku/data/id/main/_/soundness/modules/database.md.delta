@@ -2,7 +2,7 @@ jiku 2 language
 
 % 0 1 0 1b2d5fee3c09c858198b2733374a43bc
 
-@ 0 2 0 1706ff435794121a1013ce6dd5b2b6cb
+@ 2 2 0 1a6734e28dabd81d06e3ef176d44006a
 + `Box` men-derive [`Discernible`](collections.md#keys-told-apart-another-way), kesetaraan yang dipakai sebuah
 + `Set` untuk menjaga elemen-elemennya, karena kotak-kotak di sebuah rak akan dikumpulkan menjadi satu.
 

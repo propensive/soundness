@@ -11,9 +11,9 @@ jiku 2 language
 @ 1 0 0 08b5daf624fa93fc1eb4896340ede1cc
 + row  `linearEdit`  `define` e `omit` su una `Map`, e `:+` su un `Set` o una `List`  ciascuno copia l'intera collezione per modificare una voce
 
-@ 0 1 0 1f1eba51bd229b101528ca808b37ae9a
+@ 1 1 0 0b32ddfcea2788ba0016c418fe7b1b55
 
-@ 0 4 0 1151d1856c15035118016c69783240ad
+@ 2 4 0 1ce9adb9137c757e17b53579e2357dff
 + `linearEdit` serve per una singola modifica. Una collezione costruita con molte di esse costa il
 + quadrato della sua dimensione, quindi la si riempie invece sul posto e la si congela: `Map.build` e
 + `Set.build` prestano un builder a un blocco, e `Map.thaw` e `Set.thaw` danno una copia modificabile
@@ -39,28 +39,28 @@ jiku 2 language
 + Una chiave che non è un letterale è un altro errore. Una mappa di più di 1.024 voci è troppo
 + grande per essere scritta per esteso in questo modo, ed è meglio riempirla con `Map.build`.
 
-@ 0 1 0 0170dc6b6038acc81f581d5183daa6e7
+@ 2 1 0 0ffd258abe96a9cc0af5fd0b66723e13
 + `Set.fixed` fa lo stesso per un insieme, i cui elementi sono le chiavi di una mappa fissa senza
 + valori:
 
-% 2 1 0 1249b6a2bda5bf5d0cf0b67e1cedef6f
+% 4 1 0 1ddfaa368b5c26890b3d58451a8d0133
 
-% 3 1 0 02688ada94fa67a20b2e50b51d8fe841
+% 5 1 0 1f6a20eb873187ce11755fb2e9af8000
 
-% 4 1 0 0cfb3beef922a0e500a812bb4472b2cb
+% 6 1 0 06e020626b7ba35c0b6316a54a7040ab
 
-% 0 1 0 112d559947e8cb2613eb845207afcecc
+% 7 1 0 0f13dc7471a3d3950bed68cdfd0935af
 
-% 0 1 0 071d5b824661f3330419c9dd02e23dd6
+% 9 1 0 14f27d5b2285477b0ec7dbc4ca0e5b84
 
-% 0 1 0 08b07b1512806512056b37716ad2444c
+% 10 1 0 1b244eea1813f5c212b68e1a522678d9
 
-% 1 1 0 0199f4e5fa47e88102d624592daaf71b
+% 11 1 0 183873ab68913ad6177c2239688d8e23
 
 @ 0 1 0 04f36a19b21555a61efa46b32045ecf2
 + `set.optimize` fa lo stesso per un `Set`.
 
-@ 0 7 0 06d5a1fdc8345cee018ffb16f8f403b1
+@ 2 7 0 15bb7eeb0849d171024f33d96405b06d
 + L'hash della mappa si calcola con il `Discernible` delle sue chiavi, che deve essere quello con
 + cui la mappa è stata costruita, oppure quello di testi, numeri o caratteri. Le chiavi la cui
 + istanza dà a ciascuna un'unica parola, come quella di un'enumerazione o quella di `Scene` qui
@@ -70,7 +70,7 @@ jiku 2 language
 + chiavi, tra cui i testi e i record di più campi, hanno un hash calcolato sui loro digest, e una
 + lettura che trova una corrispondenza viene confermata dall'istanza.
 
-@ 0 7 0 18965d6ba8b81b691045918ba31ec0af
+@ 10 7 0 0ea5e1fe26ad706c00c0f2db13fdcb10
 + Se questo sia più veloce dipende dalla mappa. Si guadagna di più quando le chiavi sono spesso
 + assenti, perché un hash perfetto scarta quasi ogni chiave assente al suo primo slot, e per i record
 + di più campi, che una tabella costruita con `Map.build` deve confrontare campo per campo. Una mappa
@@ -79,3 +79,103 @@ jiku 2 language
 + decidere è la memoria che occupa, non il suo hash. Conviene misurare prima di farci affidamento.
 + Una mappa di quattro voci o meno, o una le cui chiavi non sono distinte da nessuna istanza che si
 + possa trovare, viene restituita così com'era.
+
+@ 0 1 0 1bc465548a72aa2816807d43ed610d87
++ ### Match raggiunti da un hash
+
+@ 0 5 0 0295fd17860a2a2a064b5f39688de31f
++ Lo stesso calcolo può scegliere tra i casi di un `match`. Un `match` su testi, tuple o case class
++ prova i suoi casi uno dopo l'altro, quindi un valore che corrisponde all'ultimo di quaranta casi
++ viene prima confrontato con gli altri trentanove. Uno `switch` prende gli stessi casi, trova un
++ hash perfetto delle loro costanti durante la compilazione del codice, e va dritto all'unico caso
++ a cui il suo soggetto potrebbe corrispondere:
+
+% 2 1 0 1a0da05ffe2009dc0e98655d0af61fc7
+
+% 3 1 0 192db6a78510d8731b5c0376da041dc2
+
+% 4 1 0 1b2eab092d2eb5470bd9f05119330a64
+
+% 0 1 0 149cfdbadb31ab13039b1720caa8e962
+
+% 0 1 0 1a694e0633d6a2461175b3cbe00940f3
+
+% 0 1 0 07b7ac1d6e42291907d04a79fcc4d6a5
+
+% 0 1 0 19db083d3e45311810b76a24d8bac03b
+
+% 0 1 0 10e5a48e6fcd3d13064e7d99cd163b2d
+
+% 0 1 0 00d27aa429e245d11a93280dfce98586
+
+% 0 1 0 1fe9ff4a605a7ae71453effe48b1e7d2
+
+% 0 1 0 039fd3395b6160e90931aaf908a5af57
+
+% 0 1 0 0968ea44407879ac07d07897d91e9963
+
+% 0 1 0 1c1466c88f49a2160181ca9d3996657d
+
+% 0 1 0 17f19d58abc42d680ff7235fd7a80104
+
+% 1 1 0 0d62bd20094ac3cd033063eb03659b9e
+
+@ 0 4 0 0a7a32169e26c90e0af37fb62e9d3d05
++ Ogni caso resta il pattern con cui è stato scritto. I nomi che lega, la sua guardia e le sue
++ alternative funzionano tutti come in un `match`; l'hash decide soltanto quale caso viene provato.
++ Un soggetto che raggiunge un caso e non gli corrisponde passa all'ultimo caso, quando quel caso
++ corrisponde a tutto, come fa qui `case (play, _)`. Senza un caso simile fallisce come un `match`.
+
+@ 0 4 0 1b3c1c47ac7b659d1b623f6e107f34e6
++ Le costanti di cui si calcola l'hash sono i numeri, i caratteri, i booleani e le stringhe letterali,
++ i testi `t"…"` e i casi di un'enumerazione, sia da soli sia dentro tuple e case class, annidati a
++ qualunque profondità. Una posizione che in un caso qualsiasi è `_` o un nome viene esclusa
++ dall'hash per tutti i casi, ed è verificata solo una volta che un caso è stato raggiunto.
+
+@ 0 2 0 0790d4a68673b2b417ca145c13501427
++ I casi non raggiungibili in questo modo non compilano, quindi uno `switch` non è mai un `match`
++ più lento travestito. Un caso che corrisponde a tutto, e non è l'ultimo, è uno di questi errori:
+
+% 2 1 0 1a1fae872516cc0b1fda0b426318f62a
+
+% 3 1 0 14f5f895c90d7ab90ccfcc67f58dbeb9
+
+% 4 1 0 1fd74262aa79acb315399825efd5dceb
+
+% 5 1 0 185a58b13961616f1ca24f599786aa97
+
+% 0 1 0 1f3f03e87ca196d10d25cce08e7f4bde
+
+% 0 1 0 1525b5d7a76ffcbc1be8134d68b7dbb3
+
+% 0 1 0 0e78cd7f25d8464213e1014eca719bbe
+
+% 0 1 0 1a4e573f7d97b3cf0bd60f69f9122501
+
+% 1 1 0 1fafd0dee8ec25d117871e4b8ed46eea
+
+@ 0 2 0 032fb49dd7144b9c012a382198232269
++ Gli altri sono un test di tipo come `case text: Text`, una costante in virgola mobile, e un insieme
++ di casi senza alcuna posizione che sia una costante in tutti. Ciascuno si scrive meglio come un
+
+% 0 1 0 0e494048c1c0077e01a4dc3636a029dd
+
+@ 0 7 0 12bcf20ed02f41530a67f47cdd0b438e
++ Uno `switch` non calcola un hash dove l'hash costerebbe più dei test che risparmia. Meno di sei
++ testi, o meno di trentadue numeri, vengono confrontati a turno, esattamente come li confronterebbe
++ un `match`, quindi uno `switch` di pochi casi non costa nulla. Guadagna di più tra molti testi,
++ poiché ogni pattern `t"…"` che un `match` prova viene costruito prima di essere confrontato, e tra
++ tuple e case class. Scegliere tra i 43 nomi di elemento di MathML richiede un dodicesimo del tempo,
++ e tra 128 coppie di un testo e un carattere un ottavo. Non guadagna nulla su una singola `String`,
++ che il compilatore trova già tramite il suo codice hash. Conviene misurare prima di farci affidamento.
+
+@ 0 4 0 009d973d407273801a740d89d81fed5f
++ Due cose vanno perse. Il compilatore non avverte che i casi di uno `switch` tralasciano un valore, o
++ che uno di essi non può mai essere raggiunto. E poiché `switch` è offerto su ogni valore, nasconde
++ un metodo di estensione con lo stesso nome che altrimenti verrebbe trovato tramite l'oggetto compagno
++ del suo ricevente; un metodo chiamato `switch` che è membro del suo tipo non ne risente.
+
+@ 0 3 0 0b669fe53cfcc0d711c5ae53e9581077
++ Che cosa conti come costante è deciso per ciascun tipo dalla sua istanza di `Switchable`, che il
++ compilatore consulta mentre espande lo `switch`. Un tipo proprio può averne una, purché sia definita
++ in una libreria e non accanto allo `switch` che ne ha bisogno.

@@ -1,0 +1,81 @@
+jiku 2 language
+
+@ 0 6 0 1efc41a8c3983440109dec2ff04770a4
++ column  Reconnaissance
++ column  Débloque
++ column  Parce que
++ row  `linearSize`  `size` et `last` d'une `List`  chacune parcourt la liste
++ row  `linearAccess`  lire une `List` à un ordinal au-delà des premiers  elle parcourt la liste jusqu'à la position
++ row  `unboundedSize`  `size` et `last` d'une `Chain`  chacune force toute la chaîne, peut-être infinie
+
+@ 0 1 0 1f1eba51bd229b101528ca808b37ae9a
++ row  `linearEdit`  `define` et `omit` sur une `Map`, et `:+` sur un `Set` ou une `List`  chacune copie toute la collection pour modifier une seule entrée
+
+@ 0 4 0 1151d1856c15035118016c69783240ad
++ `linearEdit` sert à une modification unique. Une collection construite par un grand nombre d'entre
++ elles coûte le carré de sa taille ; on la remplit donc plutôt sur place avant de la geler :
++ `Map.build` et `Set.build` prêtent un builder à un bloc, et `Map.thaw` et `Set.thaw` donnent une
++ copie modifiable d'une collection qui existe déjà, que `Map.freeze` et `Set.freeze` rendent de
++ nouveau immuable.
+
+% 0 1 0 14fe36589b39a1280651d091e583b095
+
+@ 0 6 0 143e457c5e73438c06d6a23058012ac8
++ Les clés doivent être des littéraux : des textes, des nombres ou des caractères, chacun donné une
++ seule fois. Les valeurs peuvent être des expressions quelconques. Une map fixe conserve ses clés
++ selon leur instance `Discernible`, comme toute autre map ; cette instance doit donc être trouvée
++ là où la map est écrite, et puisqu'elle est consultée pendant la compilation du code, ce doit
++ être une instance fournie par une bibliothèque, et non une instance définie à côté de la map. Une
++ map fixe est une `Map` ordinaire pour tout ce qui l'utilise, et `define` et `omit` y fonctionnent
++ comme sur n'importe quelle autre.
+
+@ 0 2 0 01098a4f58cc14851072382b6a90a2e5
++ Une map qui ne peut pas être fixée ne compile pas : une map créée avec `fixed` n'est donc jamais
++ une map plus lente déguisée. Donner deux fois la même clé, ou deux clés que l'instance tient pour
++ égales, est l'une de ces erreurs :
+
+@ 0 2 0 172353014eb0fabb0df9313d9b49cd4a
++ Une clé qui n'est pas un littéral en est une autre. Une map de plus de 1 024 entrées est trop
++ grande pour être écrite ainsi, et mieux vaut la remplir avec `Map.build`.
+
+@ 0 1 0 0170dc6b6038acc81f581d5183daa6e7
++ `Set.fixed` fait de même pour un ensemble, dont les éléments sont les clés d'une map fixe sans
++ valeurs :
+
+% 2 1 0 1249b6a2bda5bf5d0cf0b67e1cedef6f
+
+% 3 1 0 02688ada94fa67a20b2e50b51d8fe841
+
+% 4 1 0 0cfb3beef922a0e500a812bb4472b2cb
+
+% 0 1 0 112d559947e8cb2613eb845207afcecc
+
+% 0 1 0 071d5b824661f3330419c9dd02e23dd6
+
+% 0 1 0 08b07b1512806512056b37716ad2444c
+
+% 1 1 0 0199f4e5fa47e88102d624592daaf71b
+
+@ 0 1 0 04f36a19b21555a61efa46b32045ecf2
++ `set.optimize` fait de même pour un `Set`.
+
+@ 0 7 0 06d5a1fdc8345cee018ffb16f8f403b1
++ La map est hachée selon le `Discernible` de ses clés, qui doit être celui avec lequel la map a
++ été construite, ou celui des textes, des nombres ou des caractères. Des clés dont l'instance
++ donne à chacune un seul mot, comme celle d'une énumération ou celle de `Scene` ci-dessus, sont
++ hachées au moyen de ces mots, et une lecture compare deux nombres ; quand ces mots sont toutes
++ les valeurs d'une plage, comme c'est généralement le cas pour une énumération, il n'y a aucun
++ hachage, et l'emplacement d'une clé est l'écart entre son mot et le premier. Toutes les autres
++ clés, dont les textes et les enregistrements de plusieurs champs, sont hachées au moyen de leurs
++ empreintes, et une lecture qui trouve une correspondance est confirmée par l'instance.
+
+@ 0 7 0 18965d6ba8b81b691045918ba31ec0af
++ Que ce soit plus rapide dépend de la map. Le gain est le plus grand quand les clés sont souvent
++ absentes, car un hachage parfait rejette presque toute clé absente dès son premier emplacement,
++ et pour les enregistrements de plusieurs champs, qu'une table construite avec `Map.build` doit
++ comparer champ par champ. Une map de textes ou d'entiers généralement trouvés ne se lit pas plus
++ vite, et peut se lire plus lentement, que la table sous la forme de laquelle elle a été
++ construite ; et pour une map de cent mille entrées ou plus, c'est la mémoire qu'elle occupe qui
++ décide, et non son hachage. Mieux vaut mesurer avant de s'y fier.
++ Une map de quatre entrées ou moins, ou dont les clés ne sont conservées par aucune instance qui
++ puisse être trouvée, est rendue telle quelle.

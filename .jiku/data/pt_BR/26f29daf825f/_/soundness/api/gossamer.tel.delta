@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 1 0 071e4a82030ddc44049226ad9fe76bc3
++   entry .Builder   o `Builder` para `Writing`
+
+% 1 1 0 1c2283477ddfb841066dea9d9aeb4bbd
+
+@ 0 4 0 02a2680277501d5915a2abc08142e4bf
++         Acumula o texto de cada `Writing` acrescentado e recalcula as fronteiras de grafemas do
++         todo quando o resultado é lido, de modo que `#length` conta caracteres durante a
++         construção, e não grafemas.
++     entry #length   o número de caracteres acrescentados até agora
+
+@ 0 3 0 0464d643669cbd8d0074b9b2a2f10e33
++       Os membros do seu companheiro — `apply`, o seu `Builder`, os givens `showable`,
++       `inspectable`, `concatenable` e `textual`, e a extensão `bytes` — são declarados em
++       `internal.opaques.Ascii`, de onde o tipo é exportado, e documentados ali.
+
+@ 0 16 0 06b8dd34bf32bdd505496eee3b806840
++           O companheiro do tipo opaco `Ascii`, exportado com ele para o pacote `gossamer`.
++       entry .Builder   o `Builder` para `Ascii`, que acumula bytes
++         detail
++             Cada `Char` acrescentado é truncado para o seu byte baixo; um `Ascii` acrescentado contribui
++             com os seus bytes. A instância `Textual` de `Ascii` o usa para toda operação de construção.
++         entry #put   acrescenta um caractere como um byte
++         entry #length   o número de bytes acrescentados até agora
++       entry .apply   envolve um `Data` como `Ascii`, sem verificar os seus bytes
++       entry .showable   mostra um `Ascii` como o texto que os seus bytes codificam
++       entry .inspectable   inspeciona um `Ascii` como `ascii"…"`, com os caracteres escapados como os de um literal de texto
++       entry .concatenable   `left + right` sobre valores `Ascii`
++       entry .bytes   os bytes subjacentes, como `Data`
++       entry .textual   a instância de `Textual` para `Ascii`, com elementos `Byte`
++           `apply(text)` codifica texto na codepage do sistema, `segment` e `concat` copiam bytes,
++           e o builder é um `Ascii.Builder`.
++     entry .Grapheme   um cluster de grafemas; veja `gossamer.Grapheme`

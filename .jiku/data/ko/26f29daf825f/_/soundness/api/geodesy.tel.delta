@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 2 0 160ce135efc710af14c789cab4d5d34f
++       모든 바람은 약어(`N`, `NE`, `NNE`)로 표시되며, 어느 방위도의 방위든 어느 점에
++       떨어지든 마찬가지입니다.
+
+@ 0 2 0 180bb08d6cde775902d8133278f558ee
++   entry .showable   기본 방위를 약어로 렌더링함: `N`, `E`, `S` 또는 `W`
++       컴패니언에 있으므로 임포트가 필요 없습니다: `North.show`는 `t"N"`입니다.
+
+@ 0 2 0 03ccca9766fc034915ae418283462419
++   entry .showable   간방위를 약어로 렌더링함: `NE`, `SE`, `SW` 또는 `NW`
++       컴패니언에 있으므로 임포트가 필요 없습니다: `Northeast.show`는 `t"NE"`입니다.
+
+@ 0 6 0 1df8a98cdac43dda1ad106d0763d3228
++ entry .HalfWind   16점 방위도의 여덟 반방위: `NorthNortheast`부터 `NorthNorthwest`까지
++     각 기본 방위와 간방위 사이의 방위점으로, `Compass[16]` 방위도가 여덟 바람에 더하는
++     것입니다: `NorthNortheast`, `EastNortheast`, `EastSoutheast`, `SouthSoutheast`,
++     `SouthSouthwest`, `WestSouthwest`, `WestNorthwest`, `NorthNorthwest`. 케이스는 `geodesy`
++     패키지와 우산 패키지로 익스포트되므로 그냥 이름으로 씁니다. 반방위도 다른 바람처럼
++     약어로 표시됩니다: `NorthNortheast.show`는 `t"NNE"`입니다.
+
+@ 0 6 0 09c99d51bca4ea2d0cf3a388fcd7ed39
++         생성자와 코덱을 가진 불투명 타입 `Location = Long`입니다. `geodesy` 패키지 아래의 해당
++         페이지에 전체 설명이 있습니다.
++     entry .apply   두 각도로 나타낸 위도와 경도로 만든 위치
++         `Location(51.5.deg, Angle.degrees(-0.13))`은 위도를 먼저 받습니다. 어떤 각도든
++         받습니다. 경도는 `[−180°, 180°)`로 줄이고, 위도는 범위를 검사하지 않으므로 ±90°를
++         넘는 위도는 오류가 아니라 무의미한 위치를 줍니다.
+
+@ 0 4 0 1fe4b01ea98072fd1807b46f859b90c9
++     entry .microdegrees   백만분의 1도 단위의 위도와 경도로 만든 위치
++         좌표 표를 위한 간결한 형태입니다. `Location.microdegrees(51500000, -130000)`은
++         북위 51.5°, 서경 0.13°입니다. `apply`의 오버로드가 아니라 이름이 있는 것은
++         `Location(51, 0)`을 쓰고 북위 51°로 읽을 수 없게 하기 위해서입니다.

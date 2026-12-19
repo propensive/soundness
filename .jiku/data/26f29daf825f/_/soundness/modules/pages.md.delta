@@ -1,0 +1,21 @@
+jiku 2 release
+
+@ 0 2 0 107f8e79fee33bba020f10f21b86424a
++ nothing to the body. These features are nested in `Archetype`: `Archetype.StandardMetadata`
++ supplies what nearly every page wants, and the others each add one more element:
+
+@ 0 8 0 1301272bf6498eb905f6d113d7aa1ad6
++ row  `Archetype.StandardMetadata(description)`  a description and a responsive viewport
++ row  `Archetype.Description(text)`  `<meta name="description">`
++ row  `Archetype.Viewport`  `<meta name="viewport">`, from `viewport`
++ row  `Archetype.Author(name)`  `<meta name="author">`
++ row  `Archetype.Keywords(keywords*)`  `<meta name="keywords">`, the keywords separated by commas
++ row  `Archetype.Favicon(href)`  `<link rel="icon">`
++ row  `Archetype.Canonical(href)`  `<link rel="canonical">`
++ row  `Archetype.ThemeColor(color)`  `<meta name="theme-color">`
+
+@ 0 3 0 014b42642e3747971022116538f4fd41
++     Archetype.StandardMetadata(t"Pages composed from archetypes"),
++     Archetype.Author(t"Shakespeare"), Archetype.Keywords(t"scala", t"html"),
++     Archetype.Favicon(t"/icon.png"), Archetype.Canonical(t"https://example.com/"),
++     Archetype.ThemeColor(t"#336699"):

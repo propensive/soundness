@@ -1,18 +1,18 @@
 jiku 2 language
 
-@ 0 1 0 011307cad34e59010dac1b597e05e0b5
+@ 2 1 0 0ac8782df9dc44440048060c3a01a370
 +   entry .Sanitizer   `Codepage` 如何处理其编码无法表示的字符
 
-% 1 1 0 1e86ad52f676eb830bc5bad400df8487
+% 3 1 0 081b061830352bba1bcea8fab4f50853
 
-@ 0 5 0 02e3b3666a99c8311d47bc183d44e5bd
+@ 4 5 0 0805ce73b584cb8005c81d7dad97247c
 +         `TextSanitizer` 在编码方向上的对应物。
 +         codepage 对每个无法编码的字符调用 `#unmappable`；如果它正常返回，就在该字符的位置写入编码的替代字符。
 +         `#substitutes` 为 `true` 的实例从不被调用，替换交给 JDK 的编码器完成，这就是默认实例所走的快速路径。
 
-% 0 1 0 02c1d38ba1f4f3bc10a1cce6b6ed3801
+% 9 1 0 1697c9e2ae6ea4f9089e1a04a5af56c9
 
-@ 0 3 0 16622c8c1dc7ef9b0117131951c406cf
+@ 10 3 0 13ee075480a4923000618ae66aa1ca17
 +     entry .substitute   默认实例：静默替换
 +     entry #substitutes   是否在不调用 `#unmappable` 的情况下替换无法编码的字符
 +     entry #unmappable   以每个无法编码的字符及编码为参数调用

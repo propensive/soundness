@@ -88,14 +88,14 @@ jiku 2 language
 +   entry #sleep   menangguhkan strand pemanggil selama sejumlah nanodetik, tanpa saluran untuk membangunkan
 +   entry #interrupted   memeriksa dan menghapus status interupsi-pembatalan strand pemanggil
 
-@ 0 5 0 19a5ca837d97ca9d0545c30da7f4627e
+@ 2 5 0 118a3ddd313388261b2bf0a29b8d0197
 +   entry .Platform   menjalankan setiap tugas pada thread platform baru
 +       `Supervisor.Platform.fork` memulai satu `java.lang.Thread` per tugas, yang dinamai dari stack
 +       worker. Bernama `platform`; dipilih oleh `threads.platformThreads`, dan merupakan supervisor di
 +       balik `supervisors.globalSupervisor` dan `unsupervised.orphanMonitor`. Di Scala Native,
 +       supervisor ini juga menjadi jalur fork bagi `Supervisor.Virtual` dan `Supervisor.Adaptive`.
 
-@ 0 7 0 0f0f609b4446864c0c53e9e2b751441a
+@ 8 7 0 19757ebb2009eeea1a871656693eb859
 +   entry .Pooling   supervisor yang menyerahkan tugas ke thread pembawa yang menganggur alih-alih memulai satu per tugas
 +     detail
 +         `fork` menyerahkan tugas ke pembawa yang menganggur jika ada yang menunggu, dan memulai
@@ -105,14 +105,14 @@ jiku 2 language
 +         berbutir halus — satu tugas per elemen, spawn-dan-join di dalam loop — tidak lagi didominasi
 +         oleh pembuatan thread.
 
-@ 0 5 0 1e54ef6f06e64b93037e940aca0125bd
+@ 16 5 0 0aef7fe4818e8c3d0ccf9a8d3bf00152
 +         Pool tidak pernah kelaparan: tugas yang memblokir, melalui `park` atau cara lain (I/O JDK,
 +         `Thread.sleep`, blok `synchronized`), mempertahankan pembawanya dan `fork` berikutnya memulai
 +         pembawa lain, sehingga kasus terburuknya tepat satu thread per tugas, tanpa ukuran tetap,
 +         tanpa antrean tempat tugas menunggu, dan tanpa logika kompensasi. Pembawa menganggur di atas
 +         `idleLimit` (256 secara bawaan) pensiun, yang membatasi memori pool setelah lonjakan.
 
-@ 0 8 0 066f4a1f306e6c3d0e4f059a7c80fc44
+@ 22 8 0 133ac83457c6a5eb12d76462bf9389f2
 +         Pembatalan berupa handshake: setiap entri tugas menjalankan mesin keadaan kecil, sehingga
 +         interupsi yang ditujukan ke sebuah tugas disampaikan selagi tugas itu terpasang atau ditunda
 +         hingga tugas itu terpasang, dan tidak pernah bocor ke tugas berikutnya yang berjalan pada
@@ -123,7 +123,7 @@ jiku 2 language
 +         kelas atau sumber daya sebaiknya memulai dari classloader yang diketahui alih-alih milik
 +         thread. `Thread.currentThread` milik sebuah tugas stabil selama tugas itu berlangsung.
 
-@ 0 11 0 10f63996fd161bd40f46c789c7f6346c
+@ 31 11 0 13efd54ad77ccd9a04666b6cafad4694
 +         Subkelas menyediakan `spawn` (cara thread pembawa dimulai) dan dapat menimpa `idleLimit`;
 +         `Supervisor.Pooled` adalah instans untuk setiap platform.
 +     refer parasite.PlatformSupervisors#Pooled
@@ -136,7 +136,7 @@ jiku 2 language
 +     entry #strand   strand milik pembawa pemanggil jika pemanggilnya adalah pembawa, atau strand milik thread saat ini jika bukan
 +     entry #park   berputar sebentar lalu memarkir pembawa pemanggil, dengan menghormati izin yang ditinggalkan oleh unpark sebelumnya
 
-@ 0 9 0 0e9bf27219c7575c12668850bc28e033
+@ 43 9 0 038b938621c42f2a1c096bd16dd65b9c
 +   entry .Javascript   model eager berutas tunggal untuk event loop JavaScript
 +       Setiap tugas yang di-fork berjalan hingga selesai pada saat `fork`, pada strand pemanggil,
 +       sehingga setiap promise yang dituntaskan tugas semacam itu sudah lengkap sebelum siapa pun
@@ -151,6 +151,16 @@ jiku 2 language
 % 0 5 0 17a771a226aab7a202c2eb765d82b8a9
 
 % 0 5 0 18b0644a9a5d3c821b9ea4fb39b8bc7f
+
+@ 0 8 0 14fd26704ec6ad2c11235ba8a2f37297
++ entry .ThreadSupervisor   primitif penangguhan berbasis thread yang digunakan bersama oleh setiap supervisor JVM dan Native
++     `Supervisor` yang `strand()`-nya adalah `Thread` saat ini yang dibungkus sebagai
++     `Strand.Threaded`, yang `park`-nya adalah `LockSupport.park` dan `parkNanos`, yang
++     `interrupted()`-nya adalah `Thread.interrupted()`, dan yang `sleep`-nya memarkir berulang
++     kali sampai tenggatnya — karena `parkNanos` dapat kembali lebih awal, secara palsu atau karena
++     izin yang ditinggalkan oleh `unpark` sebelumnya — dan berhenti lebih awal hanya jika thread
++     diinterupsi. Hanya `name` dan `fork` yang diserahkan kepada subkelas. Tidak diekspor ke
++     payung `soundness`: supervisor kustom berbasis thread meng-extend `parasite.ThreadSupervisor`.
 
 @ 0 2 0 1a67f8494c30538804e12aee3ad50ee7
 + entry .PlatformSupervisors   supervisor-supervisor yang berbeda menurut platform, dicampurkan ke dalam objek pendamping `Supervisor`
