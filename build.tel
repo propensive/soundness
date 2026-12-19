@@ -1,4 +1,4 @@
-tel 1.0 ąΎûÃAǽiĒƠШęẉλṛЂЖΫQґAưṛῚЪƕӜBΔVẘӟżḢ
+tel 1.0 zӪᾱZГӪļbỲÆƒṛAƟŠjӖϕЪḋẓȈДΎåƧǓÅŀyƥFḡ
 
 # The build of Soundness, as Fury reads it: what build.mill says, without the code which says
 # it. Derived from build.mill; the project blocks are generated, one per library, in its order.
@@ -294,8 +294,7 @@ project abscission
     # Written once for each compiler stream, whose internals differ: this is the 3.10
     # stream's, which the 3.11 stream shares; `scala-3.9` is beside it
     source lib/abscission/src/scala-3.10/*.scala
-    include scala-lang.org/scala3-compiler 3.11
-      provided
+    require scala-lang.org/scala3-compiler 3.11
 
     # The options this build compiles with, as a source: what it recompiles must match
     generate compiler-options
@@ -321,8 +320,7 @@ project abscission
     include core
     include anthology/linker
     include anthology/scala
-    include scala-lang.org/scala3-compiler 3.11
-      provided
+    require scala-lang.org/scala3-compiler 3.11
 
   module test
     apply tools/test/checked
@@ -489,8 +487,7 @@ project anthology
     include proscenium/core
     include core
     include aperture/core
-    include scala-lang.org/scala3-compiler 3.11
-      provided
+    require scala-lang.org/scala3-compiler 3.11
 
   module java
     # JVM only: wraps the Java compiler tooling
@@ -506,8 +503,7 @@ project anthology
     include proscenium/core
     include core
     include diuretic/core
-    include kotlin.jetbrains.org/kotlin-compiler-embeddable 2.4.10
-      provided
+    require kotlin.jetbrains.org/kotlin-compiler-embeddable 2.4.10
 
   module linker
     # JVM only: JAR packaging and the engine-independent `Linker` machinery
@@ -890,8 +886,7 @@ project beneficence
     source lib/beneficence/src/plugin/*.scala
     source lib/beneficence/res/plugin/**
       form resource
-    include scala-lang.org/scala3-compiler 3.11
-      provided
+    require scala-lang.org/scala3-compiler 3.11
     tool scalac
       unset bare-equality
 
@@ -1047,8 +1042,7 @@ project burdock
     include boot
     include ultimatum/core
     include diuretic/core
-    include scala-lang.org/scala3-compiler 3.11
-      provided
+    require scala-lang.org/scala3-compiler 3.11
 
   module test
     apply tools/test/checked
@@ -1853,8 +1847,7 @@ project delicious
     include compiler
     include stenography/core
     include hellenism/jvm
-    include scala-lang.org/scala3-compiler 3.11
-      provided
+    require scala-lang.org/scala3-compiler 3.11
 
   module ansi
     # JVM only: depends on JVM-only `harlequin.ansi`
@@ -2582,13 +2575,12 @@ project frontier
 
   module core
     source lib/frontier/src/core/*.scala
+    require scala-lang.org/scala3-compiler 3.11
     include beneficence/core
     include proscenium/core
     include delicious/core
     include dendrology/tree
     include escapade/core
-    include scala-lang.org/scala3-compiler 3.11
-      provided
     universe sjsir
     universe nir
     tool scalac
@@ -2612,14 +2604,13 @@ project fulminate
 
   module core
     source lib/fulminate/src/core/*.scala
+    require scala-lang.org/scala3-compiler 3.11
     include beneficence/core
     include proscenium/core
     include anticipation/text
     include anticipation/log
     include gigantism/core
     include murmuration/core
-    include scala-lang.org/scala3-compiler 3.11
-      provided
     universe sjsir
     universe nir
 
@@ -2826,14 +2817,13 @@ project gigantism
 
   module core
     source lib/gigantism/src/core/*.scala
+    require scala-lang.org/scala3-compiler 3.11
     include beneficence/core
     include proscenium/core
     include prepositional/core
     include murmuration/core
     include anticipation/text
     include vacuous/optional
-    include scala-lang.org/scala3-compiler 3.11
-      provided
     universe sjsir
     universe nir
 
@@ -3125,8 +3115,7 @@ project harlequin
     include core
     include anthology/scala
     include hellenism/jvm
-    include scala-lang.org/scala3-compiler 3.11
-      provided
+    require scala-lang.org/scala3-compiler 3.11
 
   module ansi
     # JVM only: depends on JVM-only `harlequin.core`
@@ -3607,8 +3596,7 @@ project larceny
       form resource
     include beneficence/core
     include proscenium/core
-    include scala-lang.org/scala3-compiler 3.11
-      provided
+    require scala-lang.org/scala3-compiler 3.11
 
   module test
     apply tools/test/checked
@@ -3911,13 +3899,12 @@ project nomenclature
 
   module core
     source lib/nomenclature/src/core/*.scala
+    require scala-lang.org/scala3-compiler 3.11
     include beneficence/core
     include proscenium/core
     include gossamer/core
     include distillate/core
     include anticipation/focus
-    include scala-lang.org/scala3-compiler 3.11
-      provided
     universe sjsir
     universe nir
 
@@ -4622,6 +4609,7 @@ project probably
 
   module core
     source lib/probably/src/core/*.scala
+    require scala-lang.org/scala3-compiler 3.11
     include beneficence/core
     include proscenium/core
     include coverage
@@ -4630,8 +4618,6 @@ project probably
     include digression/core
     include kaleidoscope/core
     include nomenclature/core
-    include scala-lang.org/scala3-compiler 3.11
-      provided
     universe sjsir
     universe nir
 
@@ -4670,8 +4656,7 @@ project probably
 
     # JVM only: drives the compiler
     source lib/probably/src/instrument/*.scala
-    include scala-lang.org/scala3-compiler 3.11
-      provided
+    require scala-lang.org/scala3-compiler 3.11
 
     # The options this build compiles with, as a source: what it recompiles must match
     generate compiler-options
@@ -5942,8 +5927,7 @@ project umbrageous
       form resource
     include beneficence/core
     include proscenium/core
-    include scala-lang.org/scala3-compiler 3.11
-      provided
+    require scala-lang.org/scala3-compiler 3.11
 
   module test
     apply tools/test/checked
@@ -6082,8 +6066,7 @@ project vivisection
     include prophesy/core
     include stenography/core
     include hyperbole/tasty
-    include scala-lang.org/scala3-compiler 3.11
-      provided
+    require scala-lang.org/scala3-compiler 3.11
 
   module dap
     # JVM only: serves a JVM debug session
@@ -6115,12 +6098,11 @@ project wisteria
 
   module core
     source lib/wisteria/src/core/*.scala
+    require scala-lang.org/scala3-compiler 3.11
     include beneficence/core
     include proscenium/core
     include contingency/core
     include vicarious/core
-    include scala-lang.org/scala3-compiler 3.11
-      provided
     universe sjsir
     universe nir
 
@@ -6285,6 +6267,8 @@ project querencia
     source lib/querencia/src/core/*.scala
     source lib/querencia/res/core/**
       form resource
+    require scala-lang.org/scala3-compiler 3.11
+    require scala-wasm.github.io/scalajs-linker 1.22.0
     include beneficence/core
     include proscenium/core
     include xenophile/webidl
@@ -6295,10 +6279,6 @@ project querencia
     include prepositional/core
     include vacuous/core
     include hellenism/core
-    include scala-lang.org/scala3-compiler 3.11
-      provided
-    include scala-wasm.github.io/scalajs-linker 1.22.0
-      provided
     universe sjsir
 
   module pwa
@@ -6313,8 +6293,7 @@ project querencia
     include revolution/semver
 
     # Its quotes are compiled to JavaScript as the module is compiled, by the linker
-    include scala-wasm.github.io/scalajs-linker 1.22.0
-      provided
+    require scala-wasm.github.io/scalajs-linker 1.22.0
 
   module test
     apply tools/test/checked
@@ -6331,8 +6310,7 @@ project querencia
     include urticose/url
 
     # Its quotes are compiled to JavaScript as the module is compiled, by the linker
-    include scala-wasm.github.io/scalajs-linker 1.22.0
-      provided
+    require scala-wasm.github.io/scalajs-linker 1.22.0
 
 project xylophone
   apply tools/library/prelude/checked
