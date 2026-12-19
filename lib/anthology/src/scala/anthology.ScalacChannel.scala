@@ -47,10 +47,10 @@ import vacuous.*
 import murmuration.to
 
 // Anthology's end of the conversation with `anthology.driver.Driver`, which is the only code
-// linked against the Scala compiler's internals. The driver may be of a class in another
-// classloader (`Scalac.Loading.Isolated`), so it is held as the JDK function it implements, and
-// what passes is an Austronesian `Pojo`: these types are the protocol, and their derived
-// encodings are the layout the driver reads and writes by hand.
+// linked against the Scala compiler's internals. The driver is of a class in another
+// classloader, unless the choice is `Scalac.Loading.Shared`, so it is held as the JDK function
+// it implements, and what passes is an Austronesian `Pojo`: these types are the protocol, and
+// their derived encodings are the layout the driver reads and writes by hand.
 private[anthology] object ScalacChannel:
   case class Source(name: Text, content: Text)
   case class Extent(startLine: Int, startColumn: Int, endLine: Int, endColumn: Int)

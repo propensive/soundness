@@ -70,16 +70,26 @@ extension (classRef: hellenism.internal.ClassRef)
     Loaders.entry(classRef.getProtectionDomain.nn.getCodeSource.nn.getLocation.nn)
 
 extension (classloader: Classloader)
-  // A classloader which defines the classes of one package afresh, from the bytes this
+  // A classloader which defines the classes of some packages afresh, from the bytes this
   // classloader serves as resources, and takes every other class from `parent`. It is how code
   // which must be linked against what `parent` holds, rather than against what this classloader
   // holds under the same names, is moved there: a compiler's driver into the classloader of the
-  // compiler it drives, say. The package's classes are preferred to any `parent` has under the
-  // same names, and are read as they are first needed, so the classes the compiler made of the
-  // package's lambdas and anonymous classes need not be listed.
-  def transplant(packageName: Text, parent: Classloader): Classloader =
+  // compiler it drives, say; or how a part of a program is given a copy of its own, apart from
+  // the rest, when the whole program is one JAR. The packages' classes are preferred to any
+  // `parent` has under the same names, and are read as they are first needed, so the classes
+  // the compiler made of a package's lambdas and anonymous classes need not be listed. A
+  // resource in one of the packages comes with it, and so do those named in `resources`; no
+  // other resource of this classloader is visible.
+  def transplant(packages: List[Text], parent: Classloader, resources: List[Text] = Nil)
+  :   Classloader =
+
+    val prefixes: ju.ArrayList[String] = ju.ArrayList()
+    packages.each { name => prefixes.add(name.s+".") }
+    val named: ju.ArrayList[String] = ju.ArrayList()
+    resources.each { name => named.add(name.s) }
+
     new Classloader
-      ( Loaders.transplantClassloader(classloader.java, packageName.s+".", parent.java) )
+      ( Loaders.transplantClassloader(classloader.java, prefixes, named, parent.java) )
 
 extension (classpath: Classpath)
   def classloader
@@ -188,16 +198,26 @@ private[hellenism] object Loaders:
                   try findClass(name) catch case error: ClassNotFoundException =>
                     super.loadClass(name, resolve)
 
-  // Defined here for the reason `delegatingClassloader` is. `prefix` ends in a dot. A name under
-  // it is never asked of the parent; it is defined under the per-name lock, once, as the
+  // Defined here for the reason `delegatingClassloader` is. Each prefix ends in a dot. A name
+  // under one is never asked of the parent; it is defined under the per-name lock, once, as the
   // `ClassLoader` contract requires of a loader which does not delegate first.
   private[hellenism] def transplantClassloader
-    ( source: ClassLoader, prefix: String, parent: ClassLoader )
+    ( source:    ClassLoader,
+      prefixes:  ju.ArrayList[String],
+      named:     ju.ArrayList[String],
+      parent:    ClassLoader )
   :   ClassLoader =
 
     new ClassLoader(parent):
+      private def transplanted(name: String): Boolean =
+        prefixes.stream.nn.anyMatch(name.startsWith(_))
+
+      // A resource is one of the packages' if its path, read as a name, is.
+      private def served(name: String): Boolean =
+        named.contains(name) || transplanted(name.replace('/', '.').nn)
+
       override def loadClass(name: String | Null, resolve: Boolean): Class[?] | Null =
-        if !name.nn.startsWith(prefix) then super.loadClass(name, resolve)
+        if !transplanted(name.nn) then super.loadClass(name, resolve)
         else Universal.synchronized(getClassLoadingLock(name).nn):
           val loaded = findLoadedClass(name)
           val found = if loaded != null then loaded else findClass(name)
@@ -209,7 +229,7 @@ private[hellenism] object Loaders:
         import scala.unsafeExceptions.canThrowAny
 
         val stream =
-          if !name.nn.startsWith(prefix) then null
+          if !transplanted(name.nn) then null
           else source.getResourceAsStream(name.nn.replace('.', '/').nn+".class")
 
         if stream == null then throw ClassNotFoundException(name) else
@@ -217,6 +237,17 @@ private[hellenism] object Loaders:
           val buffer = ji.ByteArrayOutputStream()
           try stream.transferTo(buffer) finally stream.close()
           defineClass(name, buffer.toByteArray, 0, buffer.size)
+
+      override protected def findResource(name: String | Null): jn.URL | Null =
+        if served(name.nn) then source.getResource(name) else null
+
+      override protected def findResources(name: String | Null)
+      :   ju.Enumeration[jn.URL] | Null =
+
+        val url = findResource(name)
+
+        if url == null then ju.Collections.emptyEnumeration[jn.URL]()
+        else ju.Collections.enumeration(ju.List.of(url))
 
   // A URL which reads bytes held in memory. The protocol has no registered handler, so the URL
   // carries its own, and it can be opened only through that: by `getResourceAsStream`, by a

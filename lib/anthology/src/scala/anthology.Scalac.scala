@@ -69,7 +69,7 @@ object Scalac:
   case class Option[-version <: Versions](flags: Text*)
 
   // The compiler which every compilation that is not part of a session shares, when the
-  // compiler is the one Anthology is itself linked against (`Loading.Shared`).
+  // compiler is the one in Anthology's own classloader (`Loading.Shared`).
   def refresh(): Unit = anthology.driver.Driver.refresh()
   def compiler(): dtd.Compiler = anthology.driver.Driver.shared
 
@@ -79,55 +79,91 @@ object Scalac:
   // Which classloader the compiler runs in. The compiler finds the macros a compilation
   // expands, and the plugins it is given, through a classloader whose parent is its own, and a
   // parent is asked first: so a class which is both in the compiler's classloader and on the
-  // classpath being compiled is taken from the former. That is of no consequence until the
-  // tool which calls the compiler is made of the libraries it compiles, when the macro which
-  // runs is the tool's own copy and not the one it has just compiled (#2854).
+  // classpath being compiled is taken from the former. A tool which is made of the libraries it
+  // compiles would then run its own copy of a macro, and not the one it has just compiled
+  // (#2854). So the compiler has a classloader of its own, which holds the compiler and the
+  // Scala library and nothing else of the tool.
   //
-  // The choice is contextual. With nothing imported the compiler is the one Anthology is
-  // linked against, in Anthology's own classloader, as it always was. A tool which needs the
-  // other makes one `Isolated` for each compiler it uses, and keeps it: the compiler's classes
-  // are loaded once for each, and what the JVM has learnt of them is lost with it.
+  // The choice is contextual, and with nothing in scope it is `Own`. A tool which has the
+  // compiler's jars, and would sooner load them than the classes it holds, makes a
+  // `Loading(classloader)` for each compiler it uses, and keeps it: the compiler's classes are
+  // loaded once for each, and what the JVM has learnt of them is lost with it. A tool which
+  // must share the compiler's own values, as typechecked highlighting does a session's front
+  // end, chooses `Shared`.
   sealed trait Loading:
     def version: Text
-    private[anthology] def channel(): ScalacChannel
+    private[anthology] def channel()(using Tactic[Compiler.Error]): ScalacChannel
 
   object Loading:
-    given shared: Loading = Shared
+    given own: Loading = Own
 
+    // The compiler's own packages, with the driver's: the compiler and the two libraries it is
+    // built on, the interface sbt drives it through, and ASM. A program's classes need not be
+    // in jars which tell these apart, so they are chosen by name.
+    private val packages: List[Text] =
+      List(t"anthology.driver", t"scala", t"dotty", t"xsbti", t"org.objectweb.asm")
+
+    // Where the compiler and the library read their versions.
+    private val resources: List[Text] = List(t"compiler.properties", t"library.properties")
+
+    private def constructor(classloader: Classloader): jlr.Constructor[?] =
+      val driver: Class[?] = classloader.java.loadClass("anthology.driver.Driver").nn
+      driver.getDeclaredConstructor().nn
+
+    private def instantiate(constructor: jlr.Constructor[?]): ScalacChannel =
+      ScalacChannel(Universal.cast[ScalacChannel.Function](constructor.newInstance()), Unset)
+
+    // A classloader the driver cannot be linked in, or a class the compiler needs and its
+    // classloader does not have, is a compiler which cannot be used.
+    private inline def linked[result](inline block: result)(using Tactic[Compiler.Error])
+    :   result =
+
+      try block catch
+        case error: LinkageError                 => abort(Compiler.Error())
+        case error: ReflectiveOperationException => abort(Compiler.Error())
+
+    // `classloader` holds the compiler to drive, with the Scala library it needs, and need
+    // hold nothing else: a classpath of the compiler's own jars, over the platform's
+    // classloader, is enough. It is the compiler Anthology was itself compiled against, or
+    // one whose internals are the same, since what drives it is Anthology's own driver,
+    // defined afresh in a classloader beneath this one. A classloader the driver cannot be
+    // linked in is an error here, where it is chosen, and not at the first compilation.
+    def apply(classloader: Classloader)(using Tactic[Compiler.Error]): Loading =
+      linked:
+        val driver =
+          constructor
+            ( Classloader[anthology.driver.Driver]
+              . transplant(List(t"anthology.driver"), classloader) )
+
+        new Supplied(driver, instantiate(driver).version)
+
+    // The compiler Anthology is linked against, defined afresh, with its driver, in a
+    // classloader whose parent is the platform's: a copy of the compiler which shares nothing
+    // with the tool but the JDK. It is made when it is first needed, once.
+    object Own extends Loading:
+      private lazy val driver: jlr.Constructor[?] =
+        constructor
+          ( Classloader[anthology.driver.Driver]
+            . transplant(packages, hellenism.classloaders.platformClassloader, resources) )
+
+      def version: Text = Scalac.version
+
+      private[anthology] def channel()(using Tactic[Compiler.Error]): ScalacChannel =
+        linked(instantiate(driver))
+
+    // The compiler Anthology is linked against, as it is, in Anthology's own classloader. Its
+    // macros and plugins are found in the tool before they are found on the classpath. Only a
+    // session opened under it has a front end.
     object Shared extends Loading:
       def version: Text = Scalac.version
 
-      private[anthology] def channel(): ScalacChannel =
+      private[anthology] def channel()(using Tactic[Compiler.Error]): ScalacChannel =
         val driver = new anthology.driver.Driver()
         ScalacChannel(driver, driver)
 
-    object Isolated:
-      // `classloader` holds the compiler to drive, with the Scala library it needs, and need
-      // hold nothing else: a classpath of the compiler's own jars, over the platform's
-      // classloader, is enough. It is the compiler Anthology was itself compiled against, or
-      // one whose internals are the same, since what drives it is Anthology's own driver,
-      // defined afresh in a classloader beneath this one. A classloader the driver cannot be
-      // linked in is an error here, where it is chosen, and not at the first compilation.
-      def apply(classloader: Classloader)(using Tactic[Compiler.Error]): Isolated =
-        try
-          val driver: Class[?] =
-            Classloader[anthology.driver.Driver].transplant(t"anthology.driver", classloader)
-            . java.loadClass("anthology.driver.Driver").nn
-
-          val constructor = driver.getDeclaredConstructor().nn
-          new Isolated(classloader, constructor, instantiate(constructor).version)
-
-        catch
-          case error: LinkageError                 => abort(Compiler.Error())
-          case error: ReflectiveOperationException => abort(Compiler.Error())
-
-      private def instantiate(constructor: jlr.Constructor[?]): ScalacChannel =
-        ScalacChannel(Universal.cast[ScalacChannel.Function](constructor.newInstance()), Unset)
-
-    final class Isolated private
-      ( val classloader: Classloader, constructor: jlr.Constructor[?], val version: Text )
-    extends Loading:
-      private[anthology] def channel(): ScalacChannel = Isolated.instantiate(constructor)
+    private final class Supplied(driver: jlr.Constructor[?], val version: Text) extends Loading:
+      private[anthology] def channel()(using Tactic[Compiler.Error]): ScalacChannel =
+        linked(instantiate(driver))
 
   // Preserves the single-type-argument call form, `Scalac[3.6](options)`, which targets the
   // classfile universe.
@@ -164,7 +200,7 @@ object Scalac:
     // checking does not track: they are good only on the session's thread, and only until its
     // next crash (which replaces them), so a caller takes a `frontend` afresh for each use.
     // They are of the classes Anthology is linked against, so there is a front end only for a
-    // session whose compiler is Anthology's own (`Loading.Shared`).
+    // session whose compiler is in Anthology's own classloader (`Loading.Shared`).
     case class Frontend
       ( compiler:  dtd.Compiler,
         context:   dtdc.Contexts.Context,

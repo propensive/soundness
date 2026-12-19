@@ -48,7 +48,7 @@ import dotty.tools.io as dtio
 // the Scala library and the JDK alone, and everything which enters or leaves it is a `Pojo` in
 // Austronesian's layout (a string, a boxed primitive, a `byte[]`, or an `Object[]` of those)
 // or a JDK function over them. So its classes can be defined in whichever classloader holds
-// the compiler to be driven (`Scalac.Loading.Isolated`), where they are linked against that
+// the compiler to be driven, where they are linked against that
 // compiler and share no class with the tool which calls them; and a compiler in a classloader
 // of its own takes its macros and its plugins from the classpath it is given, not from the
 // tool (#2854).

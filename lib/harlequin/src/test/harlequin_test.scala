@@ -156,6 +156,8 @@ object Tests extends Suite("highlighting", m"Harlequin Tests"):
     // `Earlier` is on no classpath, only in the session's symbol table.
     test(m"session highlighting types a snippet against the session's compiles"):
       given (Compiler.Event is Loggable) = Loggable.silent[Compiler.Event]
+      // A front end is the compiler's own values, so the session's compiler is the suite's.
+      given Scalac.Loading = Scalac.Loading.Shared
       import strategies.throwUnsafely
 
       Scalac[3.8](Nil).on(LocalClasspath.of(Classloader[Tests.type])).session:

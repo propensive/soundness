@@ -681,8 +681,9 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
         ScalacChannel.classfiles(Pojo(scala.Array[Object](juliet)))
       . assert(_ == List(Classfile(t"/verona/Juliet.class", Data(1, 2, 3))))
 
-    // A compiler in a classloader of its own: the compiler's jars, over the platform's
-    // classloader, with nothing of this suite. The suite is run from a single JAR, which holds
+    // The compiler's classloader. With no choice made the compiler is a copy of the suite's own,
+    // defined apart from it; `supplied` is the compiler's jars, over the platform's classloader,
+    // as a tool which has them would give them. The suite is run from a single JAR, which holds
     // the compiler among everything else, so the jars are the ones the build resolved.
     test(m"The compiler's own jars are in the build's cache"):
       compilerClasspath().present
@@ -697,7 +698,7 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
 
           val classpath = LocalClasspath(entries*)
           val delegation = Classloader.Delegation.Deferential
-          val isolated: Scalac.Loading = Scalac.Loading.Isolated(compilerClasspath.classloader(delegation))
+          val supplied: Scalac.Loading = Scalac.Loading(compilerClasspath.classloader(delegation))
 
           // Compiles a macro's implementation, then an expansion of it with that on the
           // classpath, runs the result, and gives the macro's answer.
@@ -732,16 +733,20 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
             provenance()(using Scalac.Loading.Shared)
           . check(_ == t"the tool")
 
-          test(m"A compiler in its own classloader expands the classpath's macro"):
-            provenance()(using isolated)
+          test(m"The compiler expands the classpath's macro, not the tool's"):
+            provenance()
+          . check(_ == t"the classpath")
+
+          test(m"A compiler in a classloader it is given expands the classpath's macro"):
+            provenance()(using supplied)
           . check(_ == t"the classpath")
 
           test(m"A classloader without a compiler is rejected where it is chosen"):
-            safely(Scalac.Loading.Isolated(classloaders.platformClassloader)).absent
+            safely(Scalac.Loading(classloaders.platformClassloader)).absent
           . check(_ == true)
 
-          test(m"An isolated compiler reports its own version"):
-            Scalac[3.8](Nil).version(using isolated)
+          test(m"A compiler in a classloader it is given reports its own version"):
+            Scalac[3.8](Nil).version(using supplied)
           . check(_ == Scalac.version)
 
           // A type mismatch, compiled for its marked-up message (#2855), with whatever the
@@ -773,65 +778,79 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
 
           val (sharedNotices, sharedConsole) = mismatch(() => Scalac.Loading.Shared)
 
-          val (isolatedNotices, isolatedConsole) =
-            mismatch(() => Scalac.Loading.Isolated(compilerClasspath.classloader(delegation)))
+          val (ownNotices, ownConsole) = mismatch(() => Scalac.Loading.Own)
+
+          val (suppliedNotices, suppliedConsole) =
+            mismatch(() => Scalac.Loading(compilerClasspath.classloader(delegation)))
 
           test(m"A shared compiler's semantic diagnostic keeps its markup"):
             sharedNotices.map(_.markup.present)
           . check(_ == List(true))
 
-          test(m"An isolated compiler's semantic diagnostic keeps its markup"):
-            isolatedNotices.map(_.markup.present)
+          test(m"The compiler's semantic diagnostic keeps its markup"):
+            ownNotices.map(_.markup.present)
           . check(_ == List(true))
 
-          test(m"An isolated compiler's notices are the shared compiler's"):
-            isolatedNotices
+          test(m"A supplied compiler's semantic diagnostic keeps its markup"):
+            suppliedNotices.map(_.markup.present)
+          . check(_ == List(true))
+
+          test(m"The compiler's notices are the shared compiler's"):
+            ownNotices
           . check(_ == sharedNotices)
+
+          test(m"A supplied compiler's notices are the shared compiler's"):
+            suppliedNotices
+          . check(_ == sharedNotices)
+
+          test(m"The compiler prints no semantic diagnostic to the console"):
+            ownConsole
+          . check(_ == t"")
 
           test(m"A shared compiler prints no semantic diagnostic to the console"):
             sharedConsole
           . check(_ == t"")
 
-          test(m"An isolated compiler prints no semantic diagnostic to the console"):
-            isolatedConsole
+          test(m"A supplied compiler prints no semantic diagnostic to the console"):
+            suppliedConsole
           . check(_ == t"")
 
           val alpha = Map(t"alpha.scala" -> t"class Alpha:\n  def x: Int = 42\n")
           val beta = Map(t"beta.scala" -> t"class Beta:\n  def alpha: Alpha = Alpha()\n")
           val bad = Map(t"gamma.scala" -> t"class Gamma:\n  def x: Int = \"nope\"\n")
 
-          test(m"An isolated session's second compile sees the first's symbols"):
-            given Scalac.Loading = isolated
+          test(m"A supplied compiler's session sees its first compile's symbols"):
+            given Scalac.Loading = supplied
             Scalac[3.8](Nil).on(classpath).session:
               alpha.compile().complete()
               compilation.compile(beta).complete()
           . check(_ == Compiler.Result.Success)
 
-          test(m"A failed compile leaves an isolated session usable"):
-            given Scalac.Loading = isolated
+          test(m"A failed compile leaves a supplied compiler's session usable"):
+            given Scalac.Loading = supplied
             Scalac[3.8](Nil).on(classpath).session:
               val failure = bad.compile().complete()
               (failure, alpha.compile().complete())
           . check(_ == (Compiler.Result.Failure, Compiler.Result.Success))
 
-          test(m"An isolated session's semantic diagnostic keeps its markup"):
-            given Scalac.Loading = isolated
+          test(m"A supplied compiler's session keeps semantic markup"):
+            given Scalac.Loading = supplied
             Scalac[3.9](List(scalacOptions.semanticDiagnostics)).on(classpath).session:
               val process = bad.compile()
               process.complete()
               process.notices.map(_.markup.present)
           . check(_ == List(true))
 
-          test(m"An isolated session compile exposes its classfiles in memory"):
-            given Scalac.Loading = isolated
+          test(m"A supplied compiler's session exposes its classfiles in memory"):
+            given Scalac.Loading = supplied
             Scalac[3.8](Nil).on(classpath).session:
               val process = alpha.compile()
               process.complete()
               process.classfiles.defines(Classpath / "Alpha.class")
           . check(_ == true)
 
-          test(m"An isolated session compile reports progress"):
-            given Scalac.Loading = isolated
+          test(m"A supplied compiler's session reports progress"):
+            given Scalac.Loading = supplied
             Scalac[3.8](Nil).on(classpath).session:
               val process = alpha.compile()
               process.complete()
@@ -846,12 +865,17 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
           . check(_ == true)
 
           test(m"A shared session has a front end"):
+            given Scalac.Loading = Scalac.Loading.Shared
             Scalac[3.8](Nil).on(classpath).session:
               compilation.frontend.options
           . check(_ == Nil)
 
-          test(m"An isolated session has no front end"):
-            given Scalac.Loading = isolated
+          test(m"A session has no front end unless its compiler is shared"):
+            safely(Scalac[3.8](Nil).on(classpath).session(compilation.frontend.classpath)).absent
+          . check(_ == true)
+
+          test(m"A session in a classloader it is given has no front end"):
+            given Scalac.Loading = supplied
             safely(Scalac[3.8](Nil).on(classpath).session(compilation.frontend.classpath)).absent
           . check(_ == true)
 
