@@ -69,6 +69,18 @@ extension (classRef: hellenism.internal.ClassRef)
   def classpathEntry: Optional[Classpath.Entry] =
     Loaders.entry(classRef.getProtectionDomain.nn.getCodeSource.nn.getLocation.nn)
 
+extension (classloader: Classloader)
+  // A classloader which defines the classes of one package afresh, from the bytes this
+  // classloader serves as resources, and takes every other class from `parent`. It is how code
+  // which must be linked against what `parent` holds, rather than against what this classloader
+  // holds under the same names, is moved there: a compiler's driver into the classloader of the
+  // compiler it drives, say. The package's classes are preferred to any `parent` has under the
+  // same names, and are read as they are first needed, so the classes the compiler made of the
+  // package's lambdas and anonymous classes need not be listed.
+  def transplant(packageName: Text, parent: Classloader): Classloader =
+    new Classloader
+      ( Loaders.transplantClassloader(classloader.java, packageName.s+".", parent.java) )
+
 extension (classpath: Classpath)
   def classloader
     ( delegation: Classloader.Delegation,
@@ -175,6 +187,38 @@ private[hellenism] object Loaders:
                 else
                   try findClass(name) catch case error: ClassNotFoundException =>
                     super.loadClass(name, resolve)
+
+  // Defined here for the reason `delegatingClassloader` is. `prefix` ends in a dot. A name under
+  // it is never asked of the parent; it is defined under the per-name lock, once, as the
+  // `ClassLoader` contract requires of a loader which does not delegate first.
+  private[hellenism] def transplantClassloader
+    ( source: ClassLoader, prefix: String, parent: ClassLoader )
+  :   ClassLoader =
+
+    new ClassLoader(parent):
+      override def loadClass(name: String | Null, resolve: Boolean): Class[?] | Null =
+        if !name.nn.startsWith(prefix) then super.loadClass(name, resolve)
+        else Universal.synchronized(getClassLoadingLock(name).nn):
+          val loaded = findLoadedClass(name)
+          val found = if loaded != null then loaded else findClass(name)
+          if resolve then resolveClass(found)
+          found
+
+      // `ClassNotFoundException` is the contract of `findClass`, which `loadClass` relies on.
+      override protected def findClass(name: String | Null): Class[?] | Null =
+        import scala.unsafeExceptions.canThrowAny
+
+        val stream =
+          if !name.nn.startsWith(prefix) then null
+          else source.getResourceAsStream(name.nn.replace('.', '/').nn+".class")
+
+        if stream == null then throw ClassNotFoundException(name) else
+          // Frozen as it is read, so that the result of the `try` retains nothing.
+          val content: Data =
+            try Array.unsafeFrozen(stream.readAllBytes().nn) finally stream.close()
+
+          // [java-boundary] frozen bytes read, never written, by defineClass
+          defineClass(name, Array.unsafeJvm(content), 0, content.length)
 
   // A URL which reads bytes held in memory. The protocol has no registered handler, so the URL
   // carries its own, and it can be opened only through that: by `getResourceAsStream`, by a

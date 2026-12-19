@@ -145,6 +145,35 @@ object Tests extends Suite("classpath", m"Hellenism Tests"):
         loader.on(name).let(_ == classOf[TestServiceA])
       . assert(_ == true)
 
+      test(m"a transplanted package's class is defined afresh"):
+        val loader = own.transplant(t"hellenism", parent = own)
+        loader.on(name).let: cls =>
+          Universal.eq(cls.getClassLoader, loader.java) && cls != classOf[TestServiceA]
+      . assert(_ == true)
+
+      test(m"a transplanted class is defined once"):
+        val loader = own.transplant(t"hellenism", parent = own)
+        loader.on(name) == loader.on(name)
+      . assert(_ == true)
+
+      test(m"a class outside a transplanted package is its parent's"):
+        val loader = own.transplant(t"hellenism", parent = own)
+        loader.on(t"scala.Option").let(_ == classOf[scala.Option[?]])
+      . assert(_ == true)
+
+      test(m"a package is transplanted by its whole name"):
+        val loader = own.transplant(t"hellen", parent = own)
+        loader.on(name).let(_ == classOf[TestServiceA])
+      . assert(_ == true)
+
+      test(m"a transplanted class sees only what its new parent has"):
+        val loader = own.transplant(t"hellenism", parent = classloaders.platformClassloader)
+        val cls = loader.java.loadClass(name.s).nn
+        // The Scala library is on the suite's classpath, and the platform does not have it.
+        try cls.getClassLoader.nn.loadClass("scala.Option") yet false
+        catch case error: ClassNotFoundException => true
+      . assert(_ == true)
+
       test(m"a class defined from memory is defined once"):
         val classes = Map(Classpath / "hellenism" / "TestServiceA.class" -> classfile)
         val loader = classes.classloader(Classloader.Delegation.Preferential, own)

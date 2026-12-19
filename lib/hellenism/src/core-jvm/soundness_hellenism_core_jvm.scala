@@ -34,4 +34,4 @@ package soundness
 
 // The JVM half of hellenism's classpath model: classloaders built over a classpath, service
 // enumeration and the `java.net.URL` conversions, none of which Scala Native has.
-export hellenism.{classloader, services, javaUrl, classpathEntry}
+export hellenism.{classloader, services, javaUrl, classpathEntry, transplant}
