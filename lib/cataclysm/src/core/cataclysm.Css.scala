@@ -54,13 +54,10 @@ import zephyrine.*
 
 object Css:
   object Property:
-    // Every known CSS property, from the string tables compiled from the bundled dataset at build
-    // time (`CssData`); only each entry's `syntax` is kept.
-    lazy val list: List[Css.Property] = table(CssData.propertyNames, CssData.propertySyntaxes)
-
-    private def table(names: Array[String], syntaxes: Array[String]): List[Css.Property] =
-      List.tabulate(names.length): index =>
-        Css.Property(names.readUnchecked(index).tt, syntaxes.readUnchecked(index).tt)
+    // Every known CSS property, from the bundled dataset (`CssData`), of which only each
+    // entry's `syntax` is kept.
+    lazy val list: List[Css.Property] =
+      CssData.properties.map { (name, entry) => Css.Property(name, entry.syntax) }
 
     // The same properties keyed by name in a `Dictionary` for fast lookup.
     lazy val all: Dictionary[Css.Property] =
@@ -88,11 +85,14 @@ object Css:
     lazy val descriptors: Dictionary[Css.Property] = Dictionary(descriptorList*)
 
     private[cataclysm] lazy val descriptorList: List[(Text, Css.Property)] =
-      table(CssData.descriptorNames, CssData.descriptorSyntaxes).map: descriptor =>
-        val name = descriptor.name.s.substring(descriptor.name.s.indexOf('/') + 1).nn.tt
-        val syntax = if descriptor.name == t"font-face/src" then fontSource else descriptor.syntax
+      CssData.rules.bind: (rule, entry) =>
+        val owner: Text = if rule.starts(t"@") then rule.skip(1) else rule
 
-        (descriptor.name, Css.Property(name, syntax))
+        entry.descriptors.map: (name, descriptor) =>
+          val key: Text = t"$owner/$name"
+          val syntax = if key == t"font-face/src" then fontSource else descriptor.syntax
+
+          (key, Css.Property(name, syntax))
 
     // The definition of the descriptor `name` of the at-rule `rule` (its name without the
     // `@`), or `Unset` if that at-rule has no such descriptor.
