@@ -32,7 +32,6 @@
                                                                                                   */
 package enigmatic
 
-
 import scala.compiletime.*
 
 import anticipation.*

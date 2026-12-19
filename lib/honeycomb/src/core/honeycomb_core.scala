@@ -60,7 +60,7 @@ package equalities:
   // An element is its attributes in the order they are in, and a fragment of one node is not
   // that node.
   given representationalHtmlEquality: Html is Discernible =
-    Discernible.by[Html](html => Html.shape(html, false))
+    Discernible.by[Html]: html => Html.shape(html, false)
 
 package htmlDoms:
   given whatwg: Whatwg = Whatwg()

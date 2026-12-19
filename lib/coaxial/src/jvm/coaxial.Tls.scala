@@ -211,8 +211,8 @@ object Tls:
       aliases(_(identity.alias) = identity)
 
     private def registered(identity: Identity): Boolean =
-      entries(_.values).exists(Universal.eq(_, identity)) || unnamed.contains(identity)
-      || fallback.lay(false)(Universal.eq(_, identity))
+      entries(_.values).exists(Universal.eq(_, identity)) || unnamed.contains(identity) ||
+        fallback.lay(false)(Universal.eq(_, identity))
 
     // An identity which no name leads to any more stays answerable by its alias for a while.
     private def retire(identity: Optional[Identity]): Unit = identity.let: identity =>
@@ -273,6 +273,7 @@ object Tls:
     // Every identity a name leads to, in no particular order, each once.
     private def all: List[Identity] =
       var found: List[Identity] = fallback.lay(Nil)(List(_))
+
       def gather(iterator: java.util.Iterator[Identity]): Unit =
         while iterator.hasNext do
           val identity = iterator.next().nn

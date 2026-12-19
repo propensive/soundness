@@ -38,7 +38,6 @@ import anticipation.*
 import contingency.*, strategies.throwUnsafely
 import proscenium.*
 import rudiments.*
-import vacuous.*
 
 // The mirror records below are the rivals' own view of the corpus, and their derivation macros
 // (Jsoniter's `JsonCodecMaker`, borer's and circe's derivation) cannot see through the opaque

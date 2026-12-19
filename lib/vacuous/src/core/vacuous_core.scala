@@ -157,7 +157,6 @@ extension [value](optional: Optional[value])(using Optionality[optional.type])
   inline def letGiven[value2](inline block: value ?=> value2): Optional[value2] =
     if absent then Unset else block(using unsafeGet)
 
-
 // Exactly one of the two branches is evaluated, and the two may use the same capabilities, an
 // exclusive one included, which is what the shared capture parameter says: with a
 // capture-polymorphic parameter for each, each would hide what it captures from the other.

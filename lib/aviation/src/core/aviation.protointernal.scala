@@ -32,7 +32,6 @@
                                                                                                   */
 package aviation
 
-
 import anticipation.*
 import fulminate.*
 import gossamer.*
@@ -88,10 +87,11 @@ object protointernal:
     given inspectable: [instant <: Instant] => instant is Inspectable = instant =>
       t"⧗${raw(instant)}"
 
-    def Min[transport]: Instant over transport = Universal.cast[Instant over transport]
-      ( Long.MinValue )
-    def Max[transport]: Instant over transport = Universal.cast[Instant over transport]
-      ( Long.MaxValue )
+    def Min[transport]: Instant over transport =
+      Universal.cast[Instant over transport](Long.MinValue)
+
+    def Max[transport]: Instant over transport =
+      Universal.cast[Instant over transport](Long.MaxValue)
 
     // Construct in an explicit chronometry from its raw tick value (grounding code uses
     // `Instant.of[Unix]` with epoch milliseconds; `monotonic` uses `Instant.of[Monotonic]` with
@@ -168,10 +168,10 @@ object protointernal:
     @scala.annotation.internal.diagnostic
     transparent inline given unsubtracted: [left, right]
     =>  (Instant over left) is Subtractable by (Instant over right) =
-      ${
+      $ {
           aviation.diagnosis.unsubtracted
-            [left, right, (Instant over left) is Subtractable by (Instant over right)]
-       }
+            [ left, right, (Instant over left) is Subtractable by (Instant over right) ]
+        }
 
     given minusDuration: [transport, units <: Measure: Normalizable to Seconds[1]]
     =>  ( resolution: transport is Resolution )

@@ -88,9 +88,9 @@ private[facsimile] object Xref:
 
       sectionTrailer(t"Prev").let(_.long)
       . lay(Xref(mergedEntries, mergedTrailer, head, streamed(source, head))): previous =>
-          // one offset for each of a file's few cross-reference sections
-          import proscenium.dysasymptotics.linearEdit
-          recur(previous, mergedEntries, mergedTrailer, visited :+ offset)
+        // one offset for each of a file's few cross-reference sections
+        import proscenium.dysasymptotics.linearEdit
+        recur(previous, mergedEntries, mergedTrailer, visited :+ offset)
 
     recur(head, Map(), Map(), Set())
 

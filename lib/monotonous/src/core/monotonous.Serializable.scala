@@ -253,8 +253,10 @@ object Serializable:
   given binary: Alphabet[Binary] => Serializable in Binary = base(1)
   given quaternary: Alphabet[Quaternary] => Serializable in Quaternary = base(2)
   given octal: Alphabet[Octal] => Serializable in Octal = base(3)
+
   given hex: (alphabet: Alphabet[Hex], tuning: Hex.Tuning) => Serializable in Hex =
     base(4, tuning == Hex.Tuning.Simd)
+
   given base32: Alphabet[Base32] => Serializable in Base32 = base(5)
   given base64: Alphabet[Base64] => Serializable in Base64 = base(6)
 

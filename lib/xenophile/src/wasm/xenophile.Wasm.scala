@@ -131,7 +131,8 @@ object Wasm:
           if none.s == "none" =>
           inner
 
-        case Foreign.Type.Applied(constructor, proscenium.List(inner)) if constructor.s == "option" =>
+        case Foreign.Type.Applied(constructor, proscenium.List(inner))
+          if constructor.s == "option" =>
           inner
 
         case _ =>
@@ -250,7 +251,9 @@ object Wasm:
             val derived = derivedBuffer.result()
             val carriers = derived.map(_(0))
             val arity = elements.size
-            val tupleCarrier = Type.Applied(required(t"scala.scalajs.wit.Tuple$arity").tpe, carriers*)
+
+            val tupleCarrier =
+              Type.Applied(required(t"scala.scalajs.wit.Tuple$arity").tpe, carriers*)
 
             val scalaTuple = Symbol.Module.named(t"scala.Tuple$arity").or:
               halt(m"there is no tuple of $arity elements")
@@ -304,7 +307,8 @@ object Wasm:
 
                   val typed = sequence.narrow[_root_.scala.collection.immutable.Seq[Any]]
                   '{proscenium.List.from[Any]($typed)}
-                else mapped.select(t"toList")
+                else
+                  mapped.select(t"toList")
 
               cast(list, scala)
 

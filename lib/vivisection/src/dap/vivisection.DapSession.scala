@@ -342,8 +342,7 @@ private[vivisection] class DapSession(emit: Json => Unit)
 
         withDebug(request): debug =>
           val adapter = self
-          val replaced = bySource: slots =>
-            slots.pull(source, Unset)
+          val replaced = bySource: slots => slots.pull(source, Unset)
 
           replaced.let(_.each { slot => safely(slot.handle.clear()) })
 
@@ -755,8 +754,7 @@ private[vivisection] class DapSession(emit: Json => Unit)
     ( inline body: Halt ->{caps.any, this} Unit )
   :   Unit =
 
-    stops(_.at(thread)).lay(fail(request, t"the thread is not stopped")): slot =>
-      body(slot.halt)
+    stops(_.at(thread)).lay(fail(request, t"the thread is not stopped")): slot => body(slot.halt)
 
   private inline def withFrame(request: Dap.Envelope, frameId: Optional[Int])
     ( inline body: (Int, Halt) ->{caps.any, this} Unit )

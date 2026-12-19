@@ -748,9 +748,11 @@ object Json extends Json1, Dynamic:
     else if ast.isBcd then
       val digits = hypotenuse.Bcd.adopt(Universal.cast[scala.Array[Double]](ast)).text
       if canonical then decimal(new java.math.BigDecimal(digits)) else Form.Decimal(digits)
-    else if ast.isNull then Form.Null
+    else if ast.isNull then
+      Form.Null
     else if ast.isArray then
-      Form.Items(List.tabulate(ast.arrayLength) { index => form(ast.arrayElement(index), canonical) })
+      Form.Items:
+        List.tabulate(ast.arrayLength): index => form(ast.arrayElement(index), canonical)
     else if ast.isObject then
       val size = ast.objectSize
 
@@ -766,12 +768,13 @@ object Json extends Json1, Dynamic:
         Form.Entries
           ( List.tabulate(size)(ast.objectKey(_)),
             List.tabulate(size) { index => form(ast.objectValue(index), false) } )
-    else Form.Absent
+    else
+      Form.Absent
 
   // Two values are the same when they are the same JSON value, whatever they were written as:
   // see `equalities.representationalJsonEquality` for the instance which tells them apart.
   given discernible: [json <: Json] => json is Discernible =
-    Discernible.by[json](json => form(json.root, true))
+    Discernible.by[json]: json => form(json.root, true)
 
   // The lens and optics of a `Json`, in its companion, so that `json.lens(…)` finds them with no
   // import. Dynamic access to a `Json` is still a permission (`dynamicAccess.dynamicJson`), and
@@ -781,7 +784,8 @@ object Json extends Json1, Dynamic:
   =>  ( tactic: Tactic[Json.Error] )
   =>  ( (name is panopticon.Lens from Json onto Json)^{tactic} ) =
 
-    panopticon.Lens(_.selectField(valueOf[name]), (json, value) => json.modify(valueOf[name], value))
+    panopticon.Lens
+      ( _.selectField(valueOf[name]), (json, value) => json.modify(valueOf[name], value) )
 
   given ordinalOptical: [element] => Ordinal is panopticon.Optical from Json onto Json =
     ordinal =>
@@ -1923,7 +1927,8 @@ object Json extends Json1, Dynamic:
         override def accept(stream: (Stream[Data] over Credit)^): Json.Ast =
           // See `readJson`: the non-consume `accept` signature crosses to the
           // consuming parser as a neutral reference.
-          Json.Ast.parse(Universal.cast[(Stream[Data] over Credit)^](Universal.cast[AnyRef](stream)))
+          Json.Ast.parse:
+            Universal.cast[(Stream[Data] over Credit)^](Universal.cast[AnyRef](stream))
 
     // `Json.Ast` is an opaque union of primitives and arrays, so there is no reflection to derive
     // from, and its `Showable` (below) needs a `Formatting` which a debugger has no way to supply.
@@ -2172,6 +2177,7 @@ object Json extends Json1, Dynamic:
     // capture before `getClass`, which needs no capability (as `Conduit` does).
     private val bytesClass: Class[?] =
       runtimeClass(Universal.cast[AnyRef](new scala.Array[Byte](0))).nn
+
     private val charsClass: Class[?] =
       runtimeClass(Universal.cast[AnyRef](new scala.Array[Char](0))).nn
 
@@ -2746,7 +2752,8 @@ object Json extends Json1, Dynamic:
 
             i += 2
           -1
-        else tabled(arr, len, key)
+        else
+          tabled(arr, len, key)
 
       // The position of a key in an object too large to scan, through its table. Apart from
       // `objectIndexOf` so that the scan, which most objects get, stays small enough to be
@@ -2864,7 +2871,8 @@ object Json extends Json1, Dynamic:
         if isString then Universal.cast[Text](json) else expected(Json.Primitive.String) yet t""
 
       def boolean: Boolean raises Json.Error =
-        if isBoolean then Universal.cast[Boolean](json) else expected(Json.Primitive.Boolean) yet false
+        if isBoolean then Universal.cast[Boolean](json)
+        else expected(Json.Primitive.Boolean) yet false
 
       // Returns a (keys, values) view over an object node. This *materialises*
       // two new frozen arrays from the flat alternating layout, so prefer
@@ -3523,7 +3531,8 @@ object Json extends Json1, Dynamic:
       val keysArr = keys.map(_.encode.s).to[Array]
 
       Json.ast
-        ( Json.Ast.obj(Universal.cast[Array[String]^{}](keysArr), Universal.cast[Array[Any]^{}](values)) )
+        ( Json.Ast.obj
+            ( Universal.cast[Array[String]^{}](keysArr), Universal.cast[Array[Any]^{}](values) ) )
 
   given jsonEncodableInText: Json is anticipation.Encodable in Text = json =>
     given Formatting = Formatting(Unset, false)

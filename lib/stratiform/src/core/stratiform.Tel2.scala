@@ -521,7 +521,8 @@ trait Tel2 extends Tel3:
                     then
                       Universal.cast[derivation]:
                         raise(Tel.Error(Tel.Error.Reason.Absent)) yet null
-                    else abort(Tel.Error(Tel.Error.Reason.Absent))
+                    else
+                      abort(Tel.Error(Tel.Error.Reason.Absent))
 
   object EncodableDerivation extends Derivable[Tel.Encodable]:
     inline def conjunction[derivation <: Product: ProductReflection]
@@ -730,20 +731,16 @@ trait Tel2 extends Tel3:
     Tel.Encodable(() => Morphology.Str, Tel.Nature.Scalar): s => Tel.scalar(s.tt)
 
   given intEncodable: Int is Tel.Encodable =
-    Tel.Encodable(() => Morphology.Whole, Tel.Nature.Scalar): i =>
-      Tel.scalar(i.tt)
+    Tel.Encodable(() => Morphology.Whole, Tel.Nature.Scalar): i => Tel.scalar(i.tt)
 
   given longEncodable: Long is Tel.Encodable =
-    Tel.Encodable(() => Morphology.Whole, Tel.Nature.Scalar): l =>
-      Tel.scalar(l.tt)
+    Tel.Encodable(() => Morphology.Whole, Tel.Nature.Scalar): l => Tel.scalar(l.tt)
 
   given doubleEncodable: Double is Tel.Encodable =
-    Tel.Encodable(() => Morphology.Real, Tel.Nature.Scalar): d =>
-      Tel.scalar(Text(d))
+    Tel.Encodable(() => Morphology.Real, Tel.Nature.Scalar): d => Tel.scalar(Text(d))
 
   given booleanEncodable: Boolean is Tel.Encodable =
-    Tel.Encodable(() => Morphology.Bool, Tel.Nature.Scalar): b =>
-      Tel.scalar(b.tt)
+    Tel.Encodable(() => Morphology.Bool, Tel.Nature.Scalar): b => Tel.scalar(b.tt)
 
   given telEncodable: Tel is Tel.Encodable = Tel.Encodable{ () => Morphology.Any }(identity(_))
 

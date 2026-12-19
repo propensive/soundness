@@ -61,7 +61,7 @@ object Isolation extends Rig(using Classloader[Isolation.type]):
 
     // The bridge crosses through an `AnyRef` rim (the kernel-module-sep idiom): a directly
     // typed lambda mints fresh read capabilities that cannot match the stage's own.
-    val bridge: AnyRef = Universal.cast[AnyRef]((input: scala.Array[Pojo]) =>
+    val bridge: AnyRef = Universal.cast[AnyRef]: (input: scala.Array[Pojo]) =>
       val classloader: Classloader = stage.target
       val cls = Rig.generated(classloader.java)
       val instance = cls.getDeclaredConstructor().nn.newInstance().nn
@@ -76,6 +76,6 @@ object Isolation extends Rig(using Classloader[Isolation.type]):
           method2.invoke(function, Universal.cast[scala.Array[AnyRef | Null]](input))
 
       // A pure-typed copy via the Java API, so the bridge's result carries no capability.
-      Universal.cast[scala.Array[Pojo]](java.util.Arrays.copyOf(result, result.length).nn))
+      Universal.cast[scala.Array[Pojo]](java.util.Arrays.copyOf(result, result.length).nn)
 
     Universal.cast[output](Universal.cast[AnyRef => AnyRef](stage.remote)(bridge))

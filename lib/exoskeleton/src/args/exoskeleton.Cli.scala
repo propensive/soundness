@@ -144,7 +144,7 @@ extends Console, caps.ExclusiveCapability, WorkingDirectory.Provider, Environmen
         case pf :: rest =>
           if pf.isDefinedAt(signal) then pf(signal) match
             case Signal.Response.Defer => loop(rest)
-            case decided              => decided
+            case decided               => decided
           else loop(rest)
 
     loop(signalHandlers())

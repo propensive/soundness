@@ -211,7 +211,7 @@ object Coverage:
       override def childValue(parent: Tally | Null): Tally | Null =
         if parent == null || !parent.collector.live then null else parent.collector.tally()
 
-  private val orphan: ThreadLocal[Tally] = ThreadLocal.withInitial(() => orphans.tally()).nn
+  private val orphan: ThreadLocal[Tally] = ThreadLocal.withInitial { () => orphans.tally() }.nn
 
   private val finished: java.util.HashMap[String, Array[Array[Long]]] = new java.util.HashMap()
 

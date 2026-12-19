@@ -58,8 +58,7 @@ lib/bitumen/src/core/bitumen.Archive.scala	1	0	1	0	0	0	0	0	0	0	1	0	1	0	0	0	0	0
 lib/bitumen/src/core/bitumen.Pax.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0
 lib/bitumen/src/core/bitumen.Tar.scala	0	0	0	0	0	0	0	4	0	0	0	0	0	0	0	0	0	0
 lib/bitumen/src/jvm/bitumen.TarBuilder.scala	0	0	0	0	0	1	0	0	0	0	0	0	0	0	1	0	0	0
-lib/bitumen/src/jvm/bitumen.TarFilesystem.scala	0	0	0	0	0	1	0	0	0	0	0	0	0	0	1	0	0	0
-lib/bitumen/src/jvm/bitumen_jvm.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
+lib/bitumen/src/jvm/bitumen.TarFilesystem.scala	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0
 lib/bitumen/src/test/bitumen_test.scala	0	0	0	0	1	0	0	0	0	0	29	9	0	0	0	0	0	3
 lib/breviloquence/src/bench/breviloquence.Benchmarks.scala	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0
 lib/breviloquence/src/core/breviloquence.Cbor.scala	0	0	0	0	1	0	0	0	8	17	0	0	0	0	3	0	0	0
@@ -277,10 +276,10 @@ lib/gossamer/src/core/gossamer.Cuttable.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	
 lib/gossamer/src/core/gossamer.Joinable.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	4
 lib/gossamer/src/core/gossamer.Writing.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
 lib/gossamer/src/core/gossamer.internal.scala	0	0	0	0	2	1	0	0	0	0	1	0	0	0	2	0	0	6
-lib/gossamer/src/core/gossamer_core.scala	0	0	0	0	2	6	0	0	0	0	1	0	0	0	1	0	0	0
+lib/gossamer/src/core/gossamer_core.scala	0	0	0	0	2	6	0	0	0	0	1	0	0	0	0	0	0	0
 lib/gossamer/src/lexicon/gossamer.Dictionary.scala	0	0	1	0	0	0	0	0	1	2	0	0	0	0	1	0	0	2
 lib/gossamer/src/lexicon/gossamer.Lexicon.scala	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
-lib/gossamer/src/test/gossamer_test.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3	0	0	0
+lib/gossamer/src/test/gossamer_test.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2	0	0	0
 lib/guillotine/src/core-jvm/guillotine.PtyProcess.scala	0	0	0	0	1	0	0	0	1	1	0	0	0	0	0	0	0	0
 lib/guillotine/src/core-native/guillotine.PtyProcess.scala	0	0	0	0	0	0	0	0	1	1	1	0	0	0	0	0	0	0
 lib/guillotine/src/core/guillotine.Computable.scala	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
@@ -377,7 +376,7 @@ lib/mosquito/src/core/mosquito.internal.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	
 lib/mosquito/src/test/mosquito_test.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0
 lib/murmuration/src/bench/murmuration.Benchmarks.scala	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0	0
 lib/murmuration/src/core/murmuration.Convertible.scala	1	0	0	0	0	0	0	0	0	0	1	0	0	0	1	0	0	0
-lib/murmuration/src/core/murmuration.Iterator.scala	1	0	1	0	0	0	0	0	1	1	0	0	0	0	2	0	0	0
+lib/murmuration/src/core/murmuration.Iterator.scala	1	0	1	0	0	0	0	0	1	1	0	0	0	0	1	0	0	0
 lib/murmuration/src/core/murmuration.Reshapable.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	1	0	0	0
 lib/murmuration/src/core/murmuration.Traversable.scala	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/murmuration/src/test/murmuration_test.scala	1	0	0	0	0	0	0	0	0	0	3	0	2	1	0	0	0	0
@@ -416,7 +415,7 @@ lib/parasite/src/core/parasite.Task.scala	1	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	3
 lib/parasite/src/core/parasite.Timeout.scala	2	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/parasite/src/core/parasite_core.scala	5	0	0	0	0	0	0	0	2	0	1	0	0	0	0	0	0	0
 lib/parasite/src/jvm/parasite.GarbageCollection.scala	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
-lib/parasite/src/test/parasite_test.scala	2	0	0	0	0	0	0	0	1	0	0	0	0	0	1	0	0	0
+lib/parasite/src/test/parasite_test.scala	2	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0
 lib/perihelion/src/core/perihelion.Websocket.scala	0	0	0	0	0	1	0	0	4	5	0	0	0	0	0	0	0	0
 lib/perihelion/src/core/perihelion_core.scala	1	0	0	0	0	0	0	0	1	1	0	0	0	0	0	0	0	0
 lib/perihelion/src/test/perihelion.Test.scala	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0	0	0	0
@@ -465,7 +464,7 @@ lib/proscenium/src/core/proscenium.Aggregate.scala	0	0	0	0	0	0	0	0	6	0	0	0	0	0	1
 lib/proscenium/src/core/proscenium.Array.scala	3	0	0	0	0	0	0	0	0	4	1	0	0	0	0	0	0	0
 lib/proscenium/src/core/proscenium.Chain.scala	3	0	6	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
 lib/proscenium/src/core/proscenium.Discernible.scala	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0	0
-lib/proscenium/src/core/proscenium.Hashtable.scala	0	0	2	0	0	0	0	0	2	0	0	0	0	0	1	0	0	0
+lib/proscenium/src/core/proscenium.Hashtable.scala	0	0	2	0	0	0	0	0	2	0	0	0	0	0	0	0	0	0
 lib/proscenium/src/core/proscenium.Ledger.scala	3	1	0	0	0	0	0	0	1	1	0	0	0	0	1	0	0	0
 lib/proscenium/src/core/proscenium.List.scala	0	0	1	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
 lib/proscenium/src/core/proscenium.Map.scala	15	1	0	0	0	0	0	0	1	1	0	0	0	0	1	0	0	0
@@ -550,7 +549,7 @@ lib/stratiform/src/test/stratiform.ResolutionTests.scala	0	0	2	0	1	0	0	0	0	0	7	0
 lib/stratiform/src/test/stratiform.SchemaCorpusTests.scala	0	0	0	0	0	0	0	0	0	0	1	0	1	0	0	0	0	0
 lib/stratiform/src/test/stratiform.ServingTests.scala	0	0	0	0	1	1	0	0	0	0	0	0	0	0	0	0	0	0
 lib/stratiform/src/test/stratiform.SubtypingTests.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0
-lib/stratiform/src/test/stratiform_test.scala	0	0	2	0	4	1	0	0	0	0	0	0	0	0	1	0	0	0
+lib/stratiform/src/test/stratiform_test.scala	0	0	2	0	4	1	0	0	0	0	0	0	0	0	0	0	0	0
 lib/superlunary/src/core/superlunary.References.scala	0	0	0	0	0	0	0	0	0	0	1	0	1	0	0	0	0	0
 lib/superlunary/src/core/superlunary.Rig.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0
 lib/superlunary/src/core/superlunary.Stageable.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0

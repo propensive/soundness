@@ -56,7 +56,7 @@ object protointernal extends anteprotointernal:
       Universal.cast[Quanta[base] is Discernible](summon[Long is Discernible])
 
     given discernible2: [base <: AnyUnit, form <: Divisions]
-    =>  ((Quanta[base] in form) is Discernible) =
+    =>  (Quanta[base] in form) is Discernible =
 
       Universal.cast[(Quanta[base] in form) is Discernible](summon[Long is Discernible])
 

@@ -200,8 +200,8 @@ object Http2Serve:
           // Rim the context-function handler to a neutral `AnyRef => AnyRef`, as
           // the accept loop does for the per-request path.
           val handler0: AnyRef =
-            Universal.cast[AnyRef]
-              ( (ref: AnyRef) => handler(using Universal.cast[Http.Connection](ref)) )
+            Universal.cast[AnyRef]: (ref: AnyRef) =>
+              handler(using Universal.cast[Http.Connection](ref))
 
           runStreams(connection, handler0, port, secure)(using summon, probate)
 

@@ -36,6 +36,7 @@ import soundness.*
 
 import strategies.throwUnsafely
 import logging.silentLogging
+import construables.{jsonConstruable, xmlConstruable, plainTextConstruable, pngConstruable, formConstruable}
 import postables.{jsonPostable, xmlPostable}
 import classloaders.threadContextClassloader
 import internetAccess.online

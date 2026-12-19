@@ -32,6 +32,9 @@
                                                                                                   */
 package galilei
 
+import java.util.concurrent as juc
+import java.util.concurrent.atomic as juca
+
 import scala.scalanative.libc.string
 import scala.scalanative.posix.fcntl
 import scala.scalanative.posix.fcntlOps.*
@@ -39,9 +42,6 @@ import scala.scalanative.posix.sys.mman
 import scala.scalanative.posix.unistd
 import scala.scalanative.unsafe.*
 import scala.scalanative.unsigned.*
-
-import java.util.concurrent as juc
-import java.util.concurrent.atomic as juca
 
 import anticipation.*
 import vacuous.*
@@ -118,11 +118,6 @@ private[galilei] class PointerOffheap(first: Ptr[Byte], initial: Long) extends z
 
     if order != 0 then order else java.lang.Long.compare(length, other.toLong)
 
-// A whole-file, read-only mapping, from `mmap` until `munmap`.
-private[galilei] class PointerMapping(base: Ptr[Byte], extent: Long)
-extends PointerOffheap(base, extent), FilesystemBackend.Mapping:
-  def unmap(): Unit = if extent > 0L then mman.munmap(base, extent.toCSize)
-
 private[galilei] object PointerMapping:
   // Maps all `extent` bytes of the named file, or answers `Unset` if the file cannot be opened
   // or mapped. The descriptor is needed only to establish the mapping, which outlives it. An
@@ -141,10 +136,77 @@ private[galilei] object PointerMapping:
 
         if descriptor < 0 then failed else
           val length = extent.toCSize
+
           try mman.mmap(nowhere, length, mman.PROT_READ, mman.MAP_SHARED, descriptor, 0.toSize)
           finally unistd.close(descriptor)
 
       if base.toLong == failed.toLong then Unset else new PointerMapping(base, extent)
+
+// A whole-file, read-only mapping, from `mmap` until `munmap`.
+private[galilei] class PointerMapping(base: Ptr[Byte], extent: Long)
+extends PointerOffheap(base, extent), FilesystemBackend.Mapping:
+  def unmap(): Unit = if extent > 0L then mman.munmap(base, extent.toCSize)
+
+private[galilei] object PointerHolding:
+  val nowhere: Ptr[Byte] = Universal.cast[Ptr[Byte]](null)
+  val failed: Ptr[Byte] = Universal.cast[Ptr[Byte]](mman.MAP_FAILED)
+
+  // The files this process holds, by name. The lock on a file is a POSIX record lock, as the
+  // JVM's is, so that the two exclude each other; but such a lock belongs to the process, and
+  // would be granted again to a second scope within it, which is refused here instead.
+  val held: juc.ConcurrentHashMap[String, String] = juc.ConcurrentHashMap()
+
+  def fail(message: String): Nothing =
+    throw java.io.UncheckedIOException(java.io.IOException(message))
+
+  inline val Denied = -1
+  inline val Busy = -2
+
+  // Opens the named file for reading and writing, creating it if it is not there, and locks
+  // all of it; and extends it to `reserve` bytes if it is shorter, as `length` says it is.
+  // Answers the descriptor, or `Denied` if the file cannot be opened or extended, or `Busy`
+  // if it is held already, by this process or another.
+  def open(name: String, length: Long, reserve: Long): Int =
+    if held.putIfAbsent(name, name) != null then Busy else
+      val descriptor: Int = Zone.acquire: zone =>
+        given Zone = zone
+        fcntl.open(toCString(name), fcntl.O_RDWR | fcntl.O_CREAT, 0x1b6.toUInt)
+
+      val outcome: Int =
+        if descriptor < 0 then Denied else
+          val lock = stackalloc[fcntl.flock]()
+          lock.l_type = fcntl.F_WRLCK
+          lock.l_whence = 0
+          lock.l_start = 0.toSize
+          lock.l_len = 0.toSize
+          lock.l_pid = 0
+
+          if fcntl.fcntl(descriptor, fcntl.F_SETLK, lock) != 0 then Busy
+          else if length < reserve && unistd.ftruncate(descriptor, reserve.toSize) != 0 then Denied
+          else descriptor
+
+      if outcome < 0 then
+        if descriptor >= 0 then unistd.close(descriptor)
+        held.remove(name)
+
+      outcome
+
+  def map(descriptor: Int, length: Long): Ptr[Byte] =
+    if length == 0L then nowhere else
+      val access = mman.PROT_READ | mman.PROT_WRITE
+      mman.mmap(nowhere, length.toCSize, access, mman.MAP_SHARED, descriptor, 0.toSize)
+
+  // The holding of a file which `open` has opened, all `length` bytes of it mapped; or
+  // `Unset`, with the file closed, if it cannot be mapped.
+  def apply(descriptor: Int, name: String, length: Long): Optional[PointerHolding] =
+    val base = map(descriptor, length)
+
+    if base.toLong == failed.toLong then
+      unistd.close(descriptor)
+      held.remove(name)
+      Unset
+    else
+      new PointerHolding(descriptor, name, base, length)
 
 // A whole file mapped for changing in place: the Scala Native twin of the JVM's
 // `SegmentHolding`. The descriptor stays open for as long as the file is mapped, since the
@@ -234,63 +296,3 @@ extends PointerOffheap(first, initial), FilesystemBackend.Hold:
       if size > 0L then mman.munmap(origin, size.toCSize)
     finally
       try unistd.close(descriptor) finally PointerHolding.held.remove(name)
-
-private[galilei] object PointerHolding:
-  val nowhere: Ptr[Byte] = Universal.cast[Ptr[Byte]](null)
-  val failed: Ptr[Byte] = Universal.cast[Ptr[Byte]](mman.MAP_FAILED)
-
-  // The files this process holds, by name. The lock on a file is a POSIX record lock, as the
-  // JVM's is, so that the two exclude each other; but such a lock belongs to the process, and
-  // would be granted again to a second scope within it, which is refused here instead.
-  val held: juc.ConcurrentHashMap[String, String] = juc.ConcurrentHashMap()
-
-  def fail(message: String): Nothing =
-    throw java.io.UncheckedIOException(java.io.IOException(message))
-
-  inline val Denied = -1
-  inline val Busy = -2
-
-  // Opens the named file for reading and writing, creating it if it is not there, and locks
-  // all of it; and extends it to `reserve` bytes if it is shorter, as `length` says it is.
-  // Answers the descriptor, or `Denied` if the file cannot be opened or extended, or `Busy`
-  // if it is held already, by this process or another.
-  def open(name: String, length: Long, reserve: Long): Int =
-    if held.putIfAbsent(name, name) != null then Busy else
-      val descriptor: Int = Zone.acquire: zone =>
-        given Zone = zone
-        fcntl.open(toCString(name), fcntl.O_RDWR | fcntl.O_CREAT, 0x1b6.toUInt)
-
-      val outcome: Int =
-        if descriptor < 0 then Denied else
-          val lock = stackalloc[fcntl.flock]()
-          lock.l_type = fcntl.F_WRLCK
-          lock.l_whence = 0
-          lock.l_start = 0.toSize
-          lock.l_len = 0.toSize
-          lock.l_pid = 0
-
-          if fcntl.fcntl(descriptor, fcntl.F_SETLK, lock) != 0 then Busy
-          else if length < reserve && unistd.ftruncate(descriptor, reserve.toSize) != 0 then Denied
-          else descriptor
-
-      if outcome < 0 then
-        if descriptor >= 0 then unistd.close(descriptor)
-        held.remove(name)
-
-      outcome
-
-  def map(descriptor: Int, length: Long): Ptr[Byte] =
-    if length == 0L then nowhere else
-      val access = mman.PROT_READ | mman.PROT_WRITE
-      mman.mmap(nowhere, length.toCSize, access, mman.MAP_SHARED, descriptor, 0.toSize)
-
-  // The holding of a file which `open` has opened, all `length` bytes of it mapped; or
-  // `Unset`, with the file closed, if it cannot be mapped.
-  def apply(descriptor: Int, name: String, length: Long): Optional[PointerHolding] =
-    val base = map(descriptor, length)
-
-    if base.toLong == failed.toLong then
-      unistd.close(descriptor)
-      held.remove(name)
-      Unset
-    else new PointerHolding(descriptor, name, base, length)

@@ -158,13 +158,15 @@ trait Tels2:
         Tels.Schematic.identitiesOf(schematic, seen)
 
       override def layers
-        ( seen: scala.collection.immutable.Set[Tels.Schematic.Identity], naming: Tels.Schematic.Naming )
+        ( seen:   scala.collection.immutable.Set[Tels.Schematic.Identity],
+          naming: Tels.Schematic.Naming )
       :   List[Tels.Layer] =
 
         Tels.Schematic.layersOf(schematic, seen, naming)
 
       override def definitions
-        ( seen: scala.collection.immutable.Set[Tels.Schematic.Identity], naming: Tels.Schematic.Naming )
+        ( seen:   scala.collection.immutable.Set[Tels.Schematic.Identity],
+          naming: Tels.Schematic.Naming )
       :   Tels.Schematic.Definitions =
 
         Tels.Schematic.definitionsOf(schematic, seen, naming)
@@ -190,13 +192,15 @@ trait Tels2:
         Tels.Schematic.identitiesOf(schematic, seen)
 
       override def layers
-        ( seen: scala.collection.immutable.Set[Tels.Schematic.Identity], naming: Tels.Schematic.Naming )
+        ( seen:   scala.collection.immutable.Set[Tels.Schematic.Identity],
+          naming: Tels.Schematic.Naming )
       :   List[Tels.Layer] =
 
         Tels.Schematic.layersOf(schematic, seen, naming)
 
       override def definitions
-        ( seen: scala.collection.immutable.Set[Tels.Schematic.Identity], naming: Tels.Schematic.Naming )
+        ( seen:   scala.collection.immutable.Set[Tels.Schematic.Identity],
+          naming: Tels.Schematic.Naming )
       :   Tels.Schematic.Definitions =
 
         Tels.Schematic.definitionsOf(schematic, seen, naming)
@@ -219,13 +223,15 @@ trait Tels2:
         Tels.Schematic.identitiesOf(schematic, seen)
 
       override def layers
-        ( seen: scala.collection.immutable.Set[Tels.Schematic.Identity], naming: Tels.Schematic.Naming )
+        ( seen:   scala.collection.immutable.Set[Tels.Schematic.Identity],
+          naming: Tels.Schematic.Naming )
       :   List[Tels.Layer] =
 
         Tels.Schematic.layersOf(schematic, seen, naming)
 
       override def definitions
-        ( seen: scala.collection.immutable.Set[Tels.Schematic.Identity], naming: Tels.Schematic.Naming )
+        ( seen:   scala.collection.immutable.Set[Tels.Schematic.Identity],
+          naming: Tels.Schematic.Naming )
       :   Tels.Schematic.Definitions =
 
         Tels.Schematic.definitionsOf(schematic, seen, naming)
@@ -248,13 +254,15 @@ trait Tels2:
         Tels.Schematic.identitiesOf(schematic, seen)
 
       override def layers
-        ( seen: scala.collection.immutable.Set[Tels.Schematic.Identity], naming: Tels.Schematic.Naming )
+        ( seen:   scala.collection.immutable.Set[Tels.Schematic.Identity],
+          naming: Tels.Schematic.Naming )
       :   List[Tels.Layer] =
 
         Tels.Schematic.layersOf(schematic, seen, naming)
 
       override def definitions
-        ( seen: scala.collection.immutable.Set[Tels.Schematic.Identity], naming: Tels.Schematic.Naming )
+        ( seen:   scala.collection.immutable.Set[Tels.Schematic.Identity],
+          naming: Tels.Schematic.Naming )
       :   Tels.Schematic.Definitions =
 
         Tels.Schematic.definitionsOf(schematic, seen, naming)
@@ -288,7 +296,8 @@ trait Tels2:
         left.reverse.unwind(Tels.Schematic.identitiesOf(values, seen))
 
       override def definitions
-        ( seen: scala.collection.immutable.Set[Tels.Schematic.Identity], naming: Tels.Schematic.Naming )
+        ( seen:   scala.collection.immutable.Set[Tels.Schematic.Identity],
+          naming: Tels.Schematic.Naming )
       :   Tels.Schematic.Definitions =
 
         val left = Tels.Schematic.definitionsOf(keys, seen, naming)

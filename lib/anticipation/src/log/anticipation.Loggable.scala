@@ -113,5 +113,6 @@ trait Loggable extends Typeclass, Durable:
       // it implements with `Self` read as this instance's own.
       new Loggable:
         type Self = self2
+
         def log(level: Log.Level, timestamp: Long, event: => self2): Unit =
           loggable.log(level, timestamp, lambda0(event))

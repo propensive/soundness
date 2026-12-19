@@ -244,7 +244,8 @@ object Pickled:
     // The flags are a standard-library set, which has no instance; there are fewer than 64 of
     // them, so a set of them is compared as the mask of their ordinals.
     given discernible: Modifiers is Discernible =
-      Discernible.by[Modifiers](_.flags.foldLeft(0L)(_ | 1L << _.ordinal), _.privateWithin, _.annotations)
+      Discernible.by[Modifiers]
+        ( _.flags.foldLeft(0L)(_ | 1L << _.ordinal), _.privateWithin, _.annotations )
 
   case class Modifiers
     ( flags:         Set[Flag],

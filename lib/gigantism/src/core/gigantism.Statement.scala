@@ -69,7 +69,8 @@ object Definition extends scala.caps.Pure:
   given test: TypeTest[Optional[Tree], Definition] = shapeTest(_.isInstanceOf[tpd.MemberDef])
 
   extension (definition: Definition)
-    def name: Text = scala.Universal.toString(Universal.cast[tpd.MemberDef](definition.statementTree).name).tt
+    def name: Text =
+      scala.Universal.toString(Universal.cast[tpd.MemberDef](definition.statementTree).name).tt
 
   // The definition of a `val`, a `var` or a parameter.
   opaque type Val <: Definition = Definition

@@ -32,7 +32,6 @@
                                                                                                   */
 package aviation
 
-
 import anticipation.*
 import fulminate.*
 import gigantism.*

@@ -54,7 +54,6 @@ import symbolism.*
 import vacuous.*
 import zephyrine.*
 import murmuration.to
-
 import rudiments.sortingAlgorithms.timsort
 
 object internal:
@@ -359,7 +358,9 @@ object internal:
             if data.contains("\u0000") || target.contains("\u0000")
             then halt(m"only the entire data part of a processing instruction can be matched")
 
-            val checked = checkPi(array, pi, '{Universal.cast[Xml.ProcessingInstruction]($scrutinee)})
+            val checked =
+              checkPi(array, pi, '{Universal.cast[Xml.ProcessingInstruction]($scrutinee)})
+
             '{$expr && $scrutinee.isInstanceOf[Xml.ProcessingInstruction] && $checked}
 
           case Xml.Element("\u0000", _, _) =>
@@ -383,7 +384,9 @@ object internal:
             '{$expr && $scrutinee.isInstanceOf[Xml.Header] && $checked}
 
           case fragment@Xml.Fragment(nodes*) =>
-            val checked = checkFragment(array, fragment, '{Universal.cast[Xml.Fragment]($scrutinee)})
+            val checked =
+              checkFragment(array, fragment, '{Universal.cast[Xml.Fragment]($scrutinee)})
+
             '{$expr && $scrutinee.isInstanceOf[Xml.Fragment] && $checked}
 
           case Xml.Doctype(_) =>
@@ -698,7 +701,8 @@ object internal:
     if bindings.nil then '{XPath(${liftExpression(expression)})}
     else '{XPath(${liftExpression(expression)}, ${liftScope(bindings)})}
 
-  def interpolator[parts <: Tuple: Lucid, origins <: Tuple: Lucid](insertions0: Term of Variadic[Any])
+  def interpolator[parts <: Tuple: Lucid, origins <: Tuple: Lucid]
+    ( insertions0: Term of Variadic[Any] )
   :   Macro[Xml] =
 
     import Xml.Hole
@@ -729,6 +733,7 @@ object internal:
           val pe = error
           val off = pe.position.offset.or(0)
           val length = pe.position.length.or(0)
+
           halt
             ( pe,
               pe.unlocated,
@@ -1532,8 +1537,8 @@ object internal:
 
         val leftObjects = Universal.cast[scala.Array[AnyRef | Null]](left)
         val rightObjects = Universal.cast[scala.Array[AnyRef | Null]](right)
-        Universal.eq(leftObjects, rightObjects)
-        || java.util.Arrays.equals(leftObjects, rightObjects)
+        Universal.eq(leftObjects, rightObjects) ||
+          java.util.Arrays.equals(leftObjects, rightObjects)
 
       // The URI bound to the prefix (`Unset` for the default namespace), or `Unset` if it is
       // unbound or has been undeclared with an empty URI.

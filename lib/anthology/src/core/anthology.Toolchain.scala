@@ -80,7 +80,7 @@ object Toolchain:
     // Kahn's algorithm: a toolchain whose edges cannot be fully peeled from its indegree-zero
     // nodes contains a cycle.
     val nodes = all.flatMap { edge => sci.List[Key](key(edge.source), key(edge.target)) }.distinct
-    val outgoing = all.groupBy { edge => key(edge.source) }
+    val outgoing = all.groupBy: edge => key(edge.source)
     val indegree = scm.HashMap[Key, Int]().withDefaultValue(0)
 
     all.foreach: edge => indegree(key(edge.target)) = indegree(key(edge.target)) + 1
@@ -254,7 +254,7 @@ case class Toolchain private (edges: List[Toolchain.Edge]):
   def path(source: Artifact, target: Artifact): List[Toolchain.Edge] raises Link.Error =
     if source == target then Nil else
       // Deliberate stdlib opt-out, as noted above: the BFS below is stdlib queue-and-map code.
-      val adjacency = edges.stdlib.groupBy { edge => Toolchain.key(edge.source) }
+      val adjacency = edges.stdlib.groupBy: edge => Toolchain.key(edge.source)
       val origin = Toolchain.key(source)
       val goal = Toolchain.key(target)
 

@@ -39,6 +39,7 @@ import proscenium.dysasymptotics.linearSize // the suites read list sizes; the c
 
 import randomization.unseededRandomization
 
+import supervisors.globalSupervisor
 import threads.virtualThreads
 import strategies.throwUnsafely
 import probates.panicProbate
@@ -46,6 +47,7 @@ import probates.panicProbate
 // Layouts for the fixed-layout suite: big-endian ones, as network formats are, and one
 // little-endian twin, each fixed where it is derived.
 object network:
+  import byteOrders.bigEndianByteOrder
 
   case class Preamble(magic: Int, version: Short, flags: Byte) derives Discernible
 
@@ -70,6 +72,7 @@ object network:
     given structural: Sized is Structural = Structural.derived
 
 object intel:
+  import byteOrders.littleEndianByteOrder
 
   case class Preamble(magic: Int, version: Short, flags: Byte) derives Discernible
 

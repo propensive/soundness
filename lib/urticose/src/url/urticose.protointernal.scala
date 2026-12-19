@@ -89,7 +89,9 @@ object protointernal:
     case Literal(text: String)
     case Hole(index: Int)
 
-  def refined(context: Term of StringContext, insertions: Term of Variadic[Any]): Macro[Url[Label]] =
+  def refined(context: Term of StringContext, insertions: Term of Variadic[Any])
+  :   Macro[Url[Label]] =
+
     import unsafeExceptions.canThrowAny
 
     val parts: List[String] =

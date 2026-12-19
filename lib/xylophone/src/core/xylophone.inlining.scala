@@ -54,7 +54,8 @@ import vacuous.*
 // capabilities, which are no `Term`'s exact topic, so each is a term known by a bound,
 // `Term of (? <: Xml.Reader)`: in a quote it is a value of that bound, whose methods are called.
 // What looks into types and symbols, and what builds trees, is written with Gigantism too, as
-// is the whole of the printing side, which `Inlinable` has no part in. The lists of this file's own model are the
+// is the whole of the printing side, which `Inlinable` has no part in. The lists of this
+// file's own model are the
 // stdlib's, indexed by position; a list which Gigantism gives or takes is native, and is
 // converted where the two meet.
 object inlining:
@@ -1020,8 +1021,10 @@ object inlining:
     else if tpe =:= Type[Long] then Some('{anticipation.Text(Universal.cast[Long]($value)).s})
     else if tpe =:= Type[Double] then
       Some('{anticipation.Text(Universal.cast[Double]($value)).s})
-    else if tpe =:= Type[Text] then Some('{Universal.cast[Text]($value).s})
-    else if tpe =:= Type[String] then Some('{Universal.cast[String]($value)})
+    else if tpe =:= Type[Text] then
+      Some('{Universal.cast[Text]($value).s})
+    else if tpe =:= Type[String] then
+      Some('{Universal.cast[String]($value)})
     else if tpe =:= Type[Boolean] then
       Some('{if Universal.cast[Boolean]($value) then "true" else "false"})
     else

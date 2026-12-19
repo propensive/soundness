@@ -531,7 +531,7 @@ trait Iterator[+element] extends Stateful:
   consume def distinct[element2 >: element](using element2 is Discernible)
   :   Iterator[element]^ =
 
-    deduplicate[element2](element => element)
+    deduplicate[element2]: element => element
 
   // Consecutive batches of at most `size` elements; the last may be shorter.
   consume def batched(length: Int): Iterator[List[element]]^ =

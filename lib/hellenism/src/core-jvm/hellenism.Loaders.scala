@@ -84,9 +84,9 @@ extension (classloader: Classloader)
   :   Classloader =
 
     val prefixes: ju.ArrayList[String] = ju.ArrayList()
-    packages.each { name => prefixes.add(name.s+".") }
+    packages.each: name => prefixes.add(name.s+".")
     val named: ju.ArrayList[String] = ju.ArrayList()
-    resources.each { name => named.add(name.s) }
+    resources.each: name => named.add(name.s)
 
     new Classloader
       ( Loaders.transplantClassloader(classloader.java, prefixes, named, parent.java) )

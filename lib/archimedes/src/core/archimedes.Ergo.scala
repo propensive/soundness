@@ -181,8 +181,7 @@ object Ergo:
       else t"$acc$next"
 
   private def merges(left: Char, right: Char): Boolean =
-    left.letter && right.letter ||
-      left.digit && right.digit
+    left.letter && right.letter || left.digit && right.digit
 
   // Wraps a compound in the grouping bracket when it is used as an operand or
   // carries attributes (so trailing directives bind to the whole unit).

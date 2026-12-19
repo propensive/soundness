@@ -396,6 +396,7 @@ def cli[bus <: Matchable](using executive: Executive)
 
         columns.let: columns =>
           rows.let: rows => session.windowSize() = (columns, rows)
+
         session.start()
 
         given environment: Environment = LazyEnvironment(env)

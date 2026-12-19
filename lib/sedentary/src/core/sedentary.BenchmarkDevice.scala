@@ -122,12 +122,12 @@ object BenchmarkDevice:
     val collector = gc.or(t"Serial")
     val processors = cpus.lay(List[Text]()): n => List(t"-XX:ActiveProcessorCount=$n")
 
-    t"-XX:+AlwaysPreTouch"
-    :: t"-Xms$size"
-    :: t"-Xmx$size"
-    :: t"-XX:CICompilerCount=2"
-    :: t"-XX:+Use${collector}GC"
-    :: processors
+    t"-XX:+AlwaysPreTouch" ::
+      t"-Xms$size" ::
+      t"-Xmx$size" ::
+      t"-XX:CICompilerCount=2" ::
+      t"-XX:+Use${collector}GC" ::
+      processors
 
 trait BenchmarkDevice extends Findable:
   def deploy(path: Path on Local, uuid: Uuid): Unit raises Bench.Error

@@ -188,6 +188,7 @@ object NamespaceTests extends Suite("xml-namespaces", m"Xylophone namespace test
       . assert(!_.nil)
 
       test(m"Lenient namespacing lets an unbound prefix through"):
+        import namespaceOptions.lenientNamespaces
         root(x"<zz:a/>").label
       . assert(_ == t"zz:a")
 

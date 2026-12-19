@@ -32,7 +32,6 @@
                                                                                                   */
 package typonym
 
-
 import gigantism.*
 
 transparent inline def reify[phantom]: Any = ${internal.reify(Type[phantom])}

@@ -52,13 +52,13 @@ import urticose.*
 import vacuous.*
 import zeppelin.*
 
-import errorDiagnostics.emptyDiagnostics
-import parasite.probates.cancelProbate
-import parasite.threads.virtualThreads
 import denominative.*
-import proscenium.dysasymptotics.linearSize
+import errorDiagnostics.emptyDiagnostics
 import filesystemBackends.javaBaseFilesystem
 import murmuration.to
+import parasite.probates.cancelProbate
+import parasite.threads.virtualThreads
+import proscenium.dysasymptotics.linearSize
 
 // The repackager. Reads the dependency hashes embedded by the compile-time macro
 // and partitions them: a hash that resolves to a public URL is externalized (a

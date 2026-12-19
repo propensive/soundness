@@ -64,7 +64,7 @@ object Bindable:
   // This and `udpPort` are over every refinement of the port, which a port literal such as
   // `tcp"8080"` is, since `Self` is invariant.
   given tcpPort: [port <: Tcp.Port]
-  =>  (backend: Socket.Backend, options: Every[Socket.Option.Tcp])
+  =>  ( backend: Socket.Backend, options: Every[Socket.Option.Tcp] )
   =>  port is Bindable:
     type Binding = backend.ServerSocket
     type Input = Duplex
@@ -82,7 +82,7 @@ object Bindable:
     def stop(binding: Binding): Unit = backend.shutdown(binding)
 
   given udpPort: [port <: Udp.Port]
-  =>  (backend: Socket.Backend, options: Every[Socket.Option.Udp])
+  =>  ( backend: Socket.Backend, options: Every[Socket.Option.Udp] )
   =>  port is Bindable:
     type Binding = backend.DatagramSocket
     type Input = Packet

@@ -56,7 +56,7 @@ object TestEvent:
     def of(id: Test.Id): Ref =
       def names(id: Test.Id, inner: List[Text]): List[Text] =
         val all = id.label.or(id.name.text) :: inner
-        id.suite.lay(all) { suite => names(suite.id, all) }
+        id.suite.lay(all): suite => names(suite.id, all)
 
       Ref(id.id, id.name.text, id.label, names(id, Nil), id.codepoint.source, id.codepoint.line)
 

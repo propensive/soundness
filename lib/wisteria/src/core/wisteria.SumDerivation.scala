@@ -70,7 +70,7 @@ object SumDerivation:
     :   List[Text] =
 
       val labels = constValueTuple[reflection.MirroredElemLabels]
-      labels.toList.map(value => Universal.cast[String](value).tt).to(List)
+      labels.toList.map { value => Universal.cast[String](value).tt }.to(List)
 
 
     // A value-less fold over every variant of the sum — the sum analogue of `contexts` — yielding

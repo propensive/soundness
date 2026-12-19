@@ -43,12 +43,12 @@ import serpentine.*
 import symbolism.*
 import turbulence.*
 import vacuous.*
-import murmuration.to
 
 import ambience.systems.javaBaseSystem
 import dissonance.Diff.{Edit, Par}
 import filesystemOptions.deleteRecursively
 import filesystemOptions.overwritePreexisting
+import murmuration.to
 import sortingAlgorithms.timsort
 
 // Three-way merging: of trees, path by path, and of text, line by line (diff3). A merge either

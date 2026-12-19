@@ -41,7 +41,6 @@ import rudiments.*
 import serpentine.*
 import turbulence.*
 import vacuous.*
-import murmuration.to
 
 import ambience.systems.javaBaseSystem
 import filesystemOptions.createParents
@@ -49,6 +48,7 @@ import filesystemOptions.deleteRecursively
 import filesystemOptions.moveAtomically
 import filesystemOptions.overwritePreexisting
 import filesystemOptions.preserveSymlinks
+import murmuration.to
 
 // Linked worktrees, in git's layout: each has a directory under `worktrees/` in the common git
 // directory holding its own HEAD, index and `gitdir` file (naming the `.git` file in the working

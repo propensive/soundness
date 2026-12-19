@@ -101,14 +101,15 @@ object internal:
                       Universal.cast[value](${reifyUntyped(Type[value0])}) )  }
 
             val entries = Term.list(untuple(Type[map]).map(pair))
+
             val discernible: Term of (key is Discernible) =
               Term.summon[key is Discernible].absolve match
                 case term: Term => term.narrow[key is Discernible]
 
                 case _ =>
                   scala.quoted.quotes.reflect.report.errorAndAbort
-                    ( "typonym: the keys of the map have no common type with a Discernible "
-                      + "instance" )
+                    ( "typonym: the keys of the map have no common type with a Discernible " +
+                      "instance" )
 
             '{Map.from(List.iterator($entries))(using $discernible)}
 

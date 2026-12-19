@@ -125,7 +125,8 @@ extension [element](array: Array[element]^)
     // of that primitive. In any other order its elements are boxed into scratch and written
     // back — still without the decoration or the rebuild that sorting a collection would cost.
     if raw.isInstanceOf[scala.Array[AnyRef]] then
-      algorithm.sort(Universal.cast[scala.Array[AnyRef]^](raw), sortingInternal.comparator(comparable))
+      algorithm.sort
+        ( Universal.cast[scala.Array[AnyRef]^](raw), sortingInternal.comparator(comparable) )
     else if !sortingInternal.primitively(raw, comparable) then
       val size = raw.length
       val boxed = new scala.Array[AnyRef](size)
@@ -264,7 +265,9 @@ object sortingInternal:
       comparable.compare(leftKey, rightKey).sign
 
     algorithm.sort(array, keyComparator)
-    Iterator.array(array).map(value => Universal.cast[element](Universal.cast[Entry](value).element))
+
+    Iterator.array(array).map: value =>
+      Universal.cast[element](Universal.cast[Entry](value).element)
 
   // The slow drain: into a growing buffer, when the count is unknown or was wrong.
   private def gather(elements: Iterator[AnyRef]^): scala.Array[AnyRef]^ =
@@ -370,8 +373,7 @@ final class Sorting[element, key] private
   def locate(key: key): Optional[Ordinal] =
     val index: Int = bound(key, false, 0, elements.size)
 
-    if index < elements.size &&
-      comparable.compare(project(Sequence.at(elements, index)), key).same
+    if index < elements.size && comparable.compare(project(Sequence.at(elements, index)), key).same
     then index.z
     else Unset
 

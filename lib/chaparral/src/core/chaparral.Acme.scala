@@ -454,7 +454,7 @@ object Acme:
 
     // The daemon's body must be a pure context function, so the step crosses into it as an
     // `AnyRef` rim (the recipe `SocketServer` uses for its handler).
-    val step0: AnyRef = Universal.cast[AnyRef](() => step())
+    val step0: AnyRef = Universal.cast[AnyRef]: () => step()
 
     daemon[Async.Error]:
       val step1 = Universal.cast[() => Long](step0)
@@ -869,6 +869,7 @@ final class Acme private (val url: HttpUrl, val polling: Acme.Polling):
 
       // The result type is written out: inferred, it is a response whose `body` field keeps its
       // declared `^`, which the result of a `try` may not have.
+
       . protect[Http.Response](request)
     catch case error: Connect.Error => abort(unreachable(target))
 

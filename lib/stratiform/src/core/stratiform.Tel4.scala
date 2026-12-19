@@ -37,12 +37,12 @@ import contingency.*
 import denominative.*
 import fulminate.*
 import gossamer.*
+import murmuration.to
 import polyvinyl.*
+import polyvinyl.Specification.{Member, Multiplicity}
 import prepositional.*
 import rudiments.*
 import vacuous.*
-import polyvinyl.Specification.{Member, Multiplicity}
-import murmuration.to
 
 // Holds `Tel.Provider`, the type provider over a TEL schema. Its own layer in `Tel`'s companion
 // chain so that `Tel.scala` need not carry it, and so that it precedes nothing: it contributes
@@ -146,8 +146,8 @@ trait Tel4:
                   else Multiplicity.Optional
 
                 list.add:
-                  variant.keyword
-                  -> typeMember(variant.variantType, schema, base, multiplicity, within)
+                  variant.keyword ->
+                    typeMember(variant.variantType, schema, base, multiplicity, within)
 
           case _ => ()
 
@@ -305,7 +305,7 @@ trait Tel4:
         case _                                                    => ()
 
       within(composed.document.members)
-      composed.records.each { record => within(record.members) }
+      composed.records.each: record => within(record.members)
 
       composed.selects.each: select =>
         select.variants.each:

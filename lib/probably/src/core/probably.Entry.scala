@@ -37,9 +37,9 @@ import scala.collection.mutable as scm
 import anticipation.*
 import rudiments.*
 import vacuous.*
+import murmuration.to
 import proscenium.dysasymptotics.linearSize
 import rudiments.sortingAlgorithms.timsort
-import murmuration.to
 
 object Entry:
   enum Kind derives Discernible:

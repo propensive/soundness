@@ -219,8 +219,10 @@ private[punctuation] object EmphasisProcessor:
           var matched = false
 
           // Nodes are linked and changed in place, so each is told apart by which object it is.
-          while opener != null && !Universal.eq(opener, floor) && !Universal.eq(opener, stackBottom)
-                && !matched do
+          while
+            opener != null && !Universal.eq(opener, floor) && !Universal.eq(opener, stackBottom) &&
+              !matched
+          do
             val openerNode = opener
 
             openerNode.data match

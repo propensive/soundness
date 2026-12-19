@@ -45,7 +45,6 @@ import serpentine.*
 import symbolism.*
 import turbulence.*
 import vacuous.*
-import murmuration.to
 
 import ambience.systems.javaBaseSystem
 import filesystemOptions.createParents
@@ -53,6 +52,7 @@ import filesystemOptions.deleteRecursively
 import filesystemOptions.dereferenceSymlinks
 import filesystemOptions.moveAtomically
 import filesystemOptions.overwritePreexisting
+import murmuration.to
 import sortingAlgorithms.timsort
 
 // The refs of a repository: loose files under `refs/`, the `packed-refs` file, and the pseudo-refs

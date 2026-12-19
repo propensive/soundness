@@ -60,16 +60,10 @@ object Compression:
   extends fulminate.Error(149, 1, reason.number)
     ( m"the data could not be decompressed because $reason" )
 
-// How a decoder reports data it cannot read. A decoder is a state machine deep inside a tight
-// loop, and has no tactic of its own: it throws this, which carries no stack trace, and the
-// `Guarded` stage it runs within catches it at the next step and raises it as a
-// `Compression.Error` through the tactic the decompressor was made with. It never leaves
-// pneumatic.
-private[pneumatic] final class Corruption(val reason: Compression.Error.Reason)
-extends RuntimeException(null, null, false, false)
-
 private[pneumatic] object Corruption:
-  def corrupt(detail: String): Nothing = throw Corruption(Compression.Error.Reason.Corrupt(detail.tt))
+  def corrupt(detail: String): Nothing =
+    throw Corruption(Compression.Error.Reason.Corrupt(detail.tt))
+
   def truncated(): Nothing = throw Corruption(Compression.Error.Reason.Truncated)
 
   def unsupported(detail: String): Nothing =
@@ -91,13 +85,21 @@ private[pneumatic] object Corruption:
           case head #:: tail => (head, tail)
           case _             => Unset
 
-      cell.lay(Chain.empty) { (head, tail) => head #:: guarded(tail) }
+      cell.lay(Chain.empty): (head, tail) => head #:: guarded(tail)
+
+// How a decoder reports data it cannot read. A decoder is a state machine deep inside a tight
+// loop, and has no tactic of its own: it throws this, which carries no stack trace, and the
+// `Guarded` stage it runs within catches it at the next step and raises it as a
+// `Compression.Error` through the tactic the decompressor was made with. It never leaves
+// pneumatic.
+private[pneumatic] final class Corruption(val reason: Compression.Error.Reason)
+extends RuntimeException(null, null, false, false)
 
 // Mixed into a decompressing stage, so that data its engine cannot read is raised through the
 // tactic in scope where the decompressor was made, and not thrown.
 private[pneumatic] trait Guarded(using tactic: Tactic[Compression.Error]) extends Duct[Data, Data]:
   abstract override update def step(source: Region[Data]^{scala.caps.any.rd})
-    (range: Interval in source.type)
+    ( range: Interval in source.type )
     (target: Slate[Data])(space: Interval in target.type)
   :   Duct.Progress =
 
@@ -117,7 +119,7 @@ trait Compression:
     Stream(stream).viaDuct(compressor()).chain
 
   def decompress(stream: Chain[Data])(using tactic: Tactic[Compression.Error])
-    :   Chain[Data]^{tactic} =
+  :   Chain[Data]^{tactic} =
 
     Stream(stream).viaDuct(decompressor()).chain
 

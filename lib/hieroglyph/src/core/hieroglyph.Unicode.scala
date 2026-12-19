@@ -192,7 +192,8 @@ object Unicode:
             val hexInt = Integer.parseInt(hex, 16)
 
             val value: Char | Text =
-              if hexInt < 65536 then hexInt.toChar else new String(java.lang.Character.toChars(hexInt)).tt
+              if hexInt < 65536 then hexInt.toChar
+              else new String(java.lang.Character.toChars(hexInt)).tt
 
             (name.nn.tt, value)
 

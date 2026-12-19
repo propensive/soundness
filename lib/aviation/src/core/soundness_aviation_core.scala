@@ -106,8 +106,9 @@ package monthFormats:
 package timeFormats:
   export
     aviation.timeFormats
-    . { associatedPressTimeFormat, civilianTimeFormat, frenchTimeFormat, iso8601MillisecondsTimeFormat,
-        iso8601TimeFormat, ledgerTimeFormat, militaryTimeFormat, railwayTimeFormat }
+    . { associatedPressTimeFormat, civilianTimeFormat, frenchTimeFormat,
+        iso8601MillisecondsTimeFormat, iso8601TimeFormat, ledgerTimeFormat, militaryTimeFormat,
+        railwayTimeFormat }
 
 package timespanFormats:
   export

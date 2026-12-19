@@ -70,8 +70,7 @@ object StackedBars:
 
     all.foreach: column =>
       column.marks.foreach: mark =>
-        bands.index(mark.category).let: band =>
-          raise(stacks, band, mark.y)
+        bands.index(mark.category).let: band => raise(stacks, band, mark.y)
 
     Array.freeze(stacks)
 

@@ -52,10 +52,12 @@ object CanvasHandle:
 
       inline erasedValue[Channel.Storage[layout]] match
         case _: Byte =>
-          Universal.cast[scala.Array[Byte]^](canvas.raster.buffer)(index) = Pixel.value(pixel).toByte
+          Universal.cast[scala.Array[Byte]^](canvas.raster.buffer)(index) =
+            Pixel.value(pixel).toByte
 
         case _: Short =>
-          Universal.cast[scala.Array[Short]^](canvas.raster.buffer)(index) = Pixel.value(pixel).toShort
+          Universal.cast[scala.Array[Short]^](canvas.raster.buffer)(index) =
+            Pixel.value(pixel).toShort
 
         case _: Int =>
           Universal.cast[scala.Array[Int]^](canvas.raster.buffer)(index) = Pixel.value(pixel).toInt

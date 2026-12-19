@@ -309,7 +309,7 @@ private[stratiform] object RatelLayout:
       val presences: List[Int] = numbers.filter(drafts.get(_).optional)
       val bitmapBytes = (presences.size + 7)/8
       val bits = Registry[Int, Int]()
-      presences.zip(List.range(0, presences.size)).each { (number, bit) => bits(number) = bit }
+      presences.zip(List.range(0, presences.size)).each: (number, bit) => bits(number) = bit
 
       // Slots are packed by descending alignment, each pass in slot order, after the row's
       // header and its presence bitmap.

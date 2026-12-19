@@ -181,6 +181,7 @@ private[galilei] object SharedLocks:
     found.let: found =>
       found.count += 1
       Some(found.channel)
+
     . or:
       val channel = jnc.FileChannel.open(path, java.nio.file.StandardOpenOption.READ).nn
 

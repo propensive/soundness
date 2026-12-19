@@ -100,7 +100,7 @@ object Mathml:
     Shape(node.label, node.attributes, node.text, node.contents.map(shape(_)))
 
   given discernible: [mathml <: Mathml] => mathml is Discernible =
-    Discernible.by[mathml](node => shape(node))
+    Discernible.by[mathml]: node => shape(node)
 
   def atom(math: Math): Mathml = math.contents match
     case List(node) => node

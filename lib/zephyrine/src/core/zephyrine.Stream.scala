@@ -96,6 +96,7 @@ object Stream:
       private val storage: addressable0.Storage =
         Universal.cast[addressable0.Storage]:
           backing0.or(Universal.cast[AnyRef](addressable0.allocate(size.max(1))))
+
       private var start0: Int = 0
       private var limit0: Int = 0
       private var loaded: Boolean = backing0.present

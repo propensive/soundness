@@ -32,7 +32,6 @@
                                                                                                   */
 package nomenclature
 
-
 import fulminate.*
 import gigantism.*
 import vacuous.*

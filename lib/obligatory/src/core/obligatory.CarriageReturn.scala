@@ -56,7 +56,8 @@ object CarriageReturn:
           cursor.hold:
             val start = cursor.mark
 
-            if !cursor.finished && cursor.seek(Universal.cast[cursor.addressable.Operand](Cr.toByte))
+            if !cursor.finished &&
+              cursor.seek(Universal.cast[cursor.addressable.Operand](Cr.toByte))
             then cursor.grab(start, cursor.mark).also(cursor.next())
             else if cursor.mark == start then Unset else cursor.grab(start, cursor.mark)
 

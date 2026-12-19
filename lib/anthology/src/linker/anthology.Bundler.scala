@@ -53,9 +53,9 @@ import filesystemOptions.dereferenceSymlinks
 import filesystemTraversal.preOrderTraversal
 import logging.silentLogging
 import manifestAttributes.*
+import murmuration.to
 import systems.javaBaseSystem
 import workingDirectories.javaBaseWorkingDirectory
-import murmuration.to
 
 object Bundler:
   // The classpath of the running application, as introspected from the classloader that

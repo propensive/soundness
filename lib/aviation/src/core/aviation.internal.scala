@@ -110,7 +110,7 @@ object internal:
 
         endianness.match
           case Date.Endianness.LittleEndian => t"${anniversary.day}${separation.separator}$month"
-          case _                       => t"$month${separation.separator}${anniversary.day}"
+          case _                            => t"$month${separation.separator}${anniversary.day}"
 
   extension (year: Year)
     @targetName("yearValue")
@@ -272,8 +272,7 @@ object internal:
       halt(m"the Time Zone Database is not among this compiler's resources")
 
     val pieces: List[Term of Text] =
-      Tzdb.Database.condensed(resource(_), 40000).map[Term of Text]: piece =>
-        '{${Term(piece.s)}.tt}
+      Tzdb.Database.condensed(resource(_), 40000).map[Term of Text]: piece => '{${Term(piece.s)}.tt}
 
     '{Tzdb.Database.unsafeRead(${Term(version.s)}.tt, ${Term.list[Text](pieces)})(using Unsafe)}
 
@@ -543,8 +542,12 @@ object internal:
             halt(error, segment(periodOffset, period.length))
 
           case Right((y, mo, w, d, h, mi, s)) =>
-            '{Universal.cast[Timespan of Month.type](Timespan(${Term(y)}, ${Term(mo)}, ${Term(w)}, ${Term(d)}, ${Term(h)}, ${Term(mi)},
-                  Quantity(${Term(s)})))}
+            ' {
+                Universal.cast[Timespan of Month.type]
+                  ( Timespan
+                      ( ${Term(y)}, ${Term(mo)}, ${Term(w)}, ${Term(d)}, ${Term(h)}, ${Term(mi)},
+                        Quantity(${Term(s)}) ) )
+              }
 
         def build[point: Lucid](start: Term of point)
         :   Term of (Recurrence of point by (Timespan of Month.type)) =

@@ -65,7 +65,6 @@ object Optimizer:
     val settings = staging.Compiler.Settings.make(None, options)
     staging.Compiler.make(runtimeClass(this).getClassLoader.nn)(using settings)
 
-
   // The same map, read through a perfect hash of its keys; or the map as it was, if it has too
   // few entries to gain, or its keys are kept by no instance that can be found (see
   // `Map.discernible`), or no perfect hash of them was found. Keys kept by an exact instance

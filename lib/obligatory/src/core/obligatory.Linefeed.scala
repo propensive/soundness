@@ -54,7 +54,8 @@ object Linefeed:
           cursor.hold:
             val start = cursor.mark
 
-            if !cursor.finished && cursor.seek(Universal.cast[cursor.addressable.Operand](Lf.toByte))
+            if !cursor.finished &&
+              cursor.seek(Universal.cast[cursor.addressable.Operand](Lf.toByte))
             then cursor.grab(start, cursor.mark).also(cursor.next())
             else if cursor.mark == start then Unset else cursor.grab(start, cursor.mark)
 
@@ -86,7 +87,8 @@ object Linefeed:
             // As in `ContentLength`: the inline `grab` expansion re-infers a fresh `any.rd` on
             // the frozen chunk; the cast reasserts the frozen form, which `grab` already
             // guarantees.
-            if !cursor.finished && cursor.seek(Universal.cast[cursor.addressable.Operand](Lf.toByte))
+            if !cursor.finished &&
+              cursor.seek(Universal.cast[cursor.addressable.Operand](Lf.toByte))
             then Universal.cast[Data](cursor.grab(start, cursor.mark)).also(cursor.advance())
             else if cursor.mark == start then Unset
             else Universal.cast[Data](cursor.grab(start, cursor.mark))

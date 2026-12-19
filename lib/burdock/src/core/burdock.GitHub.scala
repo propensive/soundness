@@ -48,7 +48,6 @@ import telekinesis.*
 import urticose.*
 import vacuous.*
 import zephyrine.*
-import murmuration.to
 
 import Repackager.UserError
 import denominative.nil
@@ -56,6 +55,7 @@ import denominative.size
 import errorDiagnostics.emptyDiagnostics
 import httpBackends.javaNetHttp
 import internetAccess.online
+import murmuration.to
 
 // Resolves dependency content hashes against the release assets of GitHub repositories the
 // user has named as hints (`--github owner/repo`). GitHub has no global hash index, but the

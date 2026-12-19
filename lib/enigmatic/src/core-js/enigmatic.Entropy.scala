@@ -67,7 +67,9 @@ private[enigmatic] object Entropy:
       copy(array, output, offset, 0, count)
       fill(output, offset + count, size)
 
-  private def copy(array: Uint8Array, output: Array[Byte]^, offset: Int, index: Int, count: Int): Unit =
+  private def copy(array: Uint8Array, output: Array[Byte]^, offset: Int, index: Int, count: Int)
+  :   Unit =
+
     if index < count then
       output(offset + index) = array(index).toByte
       copy(array, output, offset, index + 1, count)

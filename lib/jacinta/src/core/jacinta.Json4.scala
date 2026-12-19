@@ -716,7 +716,7 @@ trait Json4:
         if parts.forall(isRecord) then
           // The first field of each name is kept, in the order they come.
           val names = Pool[Text]()
-          val kept = parts.flatMap(recordFields).filter { (name, member) => names.admit(name) }
+          val kept = parts.flatMap(recordFields).filter: (name, member) => names.admit(name)
 
           Member.Record(List.from(kept))
         else

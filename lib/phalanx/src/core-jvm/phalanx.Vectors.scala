@@ -845,7 +845,10 @@ object Vectors:
           '{${broadcast(kind, species, first)}.addIndex(1).nn}
 
         case protointernal.Extra.Neighbor(lane, shift) =>
-          fetched(lane, arrays.at(lane.z).or(protointernal.unplanned), '{${offsets.at(lane.z).or(protointernal.unplanned)} + $position + $shift})
+          fetched
+            ( lane,
+              arrays.at(lane.z).or(protointernal.unplanned),
+              '{${offsets.at(lane.z).or(protointernal.unplanned)} + $position + $shift} )
 
         case protointernal.Extra.Phase(lane, start) =>
           val (sort, _) = protointernal.laneKind(plan, lane)
@@ -870,8 +873,12 @@ object Vectors:
         // the same bytes.
         case protointernal.Extra.Packed(lane, sort, order, big) =>
           val size: Int = width(sort)/8
-          val place: Expr[Int] = '{${offsets.at(lane.z).or(protointernal.unplanned)} + $position*${Expr(size)}}
-          val loaded: Expr[Vector[Bytes]] = load[Bytes](octets, lane, arrays.at(lane.z).or(protointernal.unplanned), place)
+
+          val place: Expr[Int] =
+            '{${offsets.at(lane.z).or(protointernal.unplanned)} + $position*${Expr(size)}}
+
+          val loaded: Expr[Vector[Bytes]] =
+            load[Bytes](octets, lane, arrays.at(lane.z).or(protointernal.unplanned), place)
 
           val ordered: Expr[Vector[Bytes]] = if !big then loaded else
             val mirror: Expr[VectorShuffle[Bytes]] =
@@ -910,7 +917,9 @@ object Vectors:
           // step, so that it has the sum of twice as many as before. The total up to the
           // vector is then added to every lane, and the last lane is the total up to the next.
           case protointernal.Extra.Running(value) =>
-            val state: Accumulator = accumulators.at(protointernal.tally(plan, slot).z).or(protointernal.unplanned)
+            val state: Accumulator =
+              accumulators.at(protointernal.tally(plan, slot).z).or(protointernal.unplanned)
+
             val addend: Expr[Vector[boxed]] = vector(value, lanes, constants)
             val carried: Expr[Vector[boxed]] = broadcast(kind, species, state.held)
 
@@ -1011,7 +1020,7 @@ object Vectors:
         recur(plan.extras.to[List], 0, reads.to[Sequence], protointernal.reversed(locals, List()))
 
       staged(every): lanes =>
-        val values = plan.stores.to[List].map { store => vector(store.value, lanes, constants) }
+        val values = plan.stores.to[List].map: store => vector(store.value, lanes, constants)
 
         def guard(store: Store): Expr[VectorMask[boxed]] =
           confined(store.condition.lay('{$species.maskAll(true).nn})(mask(_, lanes, constants)))
@@ -1033,7 +1042,9 @@ object Vectors:
               val (sort, _) = protointernal.laneKind(plan, lane)
               val size: Int = protointernal.stride(plan, lane)
               val array: Term = targets.at(lane.z).or(arrays.at(lane.z).or(protointernal.unplanned))
-              val place: Expr[Int] = '{${offsets.at(lane.z).or(protointernal.unplanned)} + $position*${Expr(size)}}
+
+              val place: Expr[Int] =
+                '{${offsets.at(lane.z).or(protointernal.unplanned)} + $position*${Expr(size)}}
 
               def spread(spreads: List[Spread]): Term = spreads match
                 case head :: tail =>
@@ -1182,7 +1193,10 @@ object Vectors:
             def packed(lane: Int, mixing: Mixing): Expr[Unit] =
               val size: Int = protointernal.stride(plan, lane)
               val array: Term = targets.at(lane.z).or(arrays.at(lane.z).or(protointernal.unplanned))
-              val place: Expr[Int] = '{${offsets.at(lane.z).or(protointernal.unplanned)} + $position*${Expr(size)}}
+
+              val place: Expr[Int] =
+                '{${offsets.at(lane.z).or(protointernal.unplanned)} + $position*${Expr(size)}}
+
               val known: Bytewise = bytewise(size)
               val bytes: Expr[VectorSpecies[Bytes]] = octets
               val whole: Expr[VectorMask[Bytes]] = known.whole.narrow[VectorMask[Bytes]].expr
@@ -1374,7 +1388,8 @@ object Vectors:
                     // second store reaches up to eight elements beyond the vector, which
                     // is why such a loop stops a vector early.
                     val stored: Term = store.packed.lay(placed): slot =>
-                      val kept: Expr[Int] = accumulators.at(slot.z).or(protointernal.unplanned).count
+                      val kept: Expr[Int] =
+                        accumulators.at(slot.z).or(protointernal.unplanned).count
 
                       def pressed: Expr[Unit] =
                         concrete(kind, '{$value.compress($guard).nn})
@@ -1396,11 +1411,11 @@ object Vectors:
                         shuffled(value, pick('{$guard.toLong().toInt}), '{$offset + $kept})
 
                       def tabled: Expr[Unit] = kind match
-                        case Kind.Shorts  => single(bits => '{Packing.shorts($bits)})
-                        case Kind.Ints    => single(bits => '{Packing.ints($bits)})
-                        case Kind.Longs   => single(bits => '{Packing.longs($bits)})
-                        case Kind.Floats  => single(bits => '{Packing.floats($bits)})
-                        case Kind.Doubles => single(bits => '{Packing.doubles($bits)})
+                        case Kind.Shorts  => single: bits => '{Packing.shorts($bits)}
+                        case Kind.Ints    => single: bits => '{Packing.ints($bits)}
+                        case Kind.Longs   => single: bits => '{Packing.longs($bits)}
+                        case Kind.Floats  => single: bits => '{Packing.floats($bits)}
+                        case Kind.Doubles => single: bits => '{Packing.doubles($bits)}
 
                         case Kind.Bytes =>
                           ' {
@@ -1541,7 +1556,9 @@ object Vectors:
             // the count is taken before these are added to it.
             val placed: List[Expr[Unit]] = plan.located.lay(List()): locating =>
               locating.target.lay(List()): target =>
-                val found: Expr[Int] = accumulators.at(locating.slot.z).or(protointernal.unplanned).count
+                val found: Expr[Int] =
+                  accumulators.at(locating.slot.z).or(protointernal.unplanned).count
+
                 val bits = '{${confined(mask(locating.condition, lanes, constants))}.toLong()}
                 List('{phalanx.internal.scatter($bits, $base + $position, $target, $found)})
 
@@ -1622,7 +1639,7 @@ object Vectors:
     :   Expr[Unit] =
 
       val broadcasts: List[Expr[Vector[boxed]]] =
-        constants.to[List].map(constant => broadcast(kind, species, constant.untyped))
+        constants.to[List].map: constant => broadcast(kind, species, constant.untyped)
 
       // Each table is a vector, loaded once: its array is long enough for one of any width.
       // A table of more than sixteen entries is four, one after another, which is as many as
@@ -1698,7 +1715,7 @@ object Vectors:
         }
     else
       val kinds: List[Kind] = strangers
-      val groups: List[(Kind, Int)] = (kind :: kinds).map(sort => (sort, group(sort)))
+      val groups: List[(Kind, Int)] = (kind :: kinds).map: sort => (sort, group(sort))
 
       ' {
           val lanes: Int = ${step(groups)}

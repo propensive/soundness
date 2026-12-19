@@ -83,7 +83,7 @@ object atomicMacros:
 
   private def strip(term: Term): Term = term match
     case Term.Inlined(_, inner)                                  => strip(inner)
-    case Term.Block(statements, inner) if statements.nil => strip(inner)
+    case Term.Block(statements, inner) if statements.nil         => strip(inner)
     case Term.Typed(inner, _)                                    => strip(inner)
     case other                                                   => other
 

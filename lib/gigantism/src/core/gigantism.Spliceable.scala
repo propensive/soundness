@@ -35,25 +35,13 @@ package gigantism
 import scala.quoted.{FromExpr, Quotes}
 
 import dotty.tools.dotc.ast.tpd
-import dotty.tools.dotc.core.{Contexts, Symbols, Types}
 import dotty.tools.dotc.core.NameOps.stripModuleClassSuffix
+import dotty.tools.dotc.core.{Contexts, Symbols, Types}
 
 import anticipation.*
 import murmuration.*
 import prepositional.*
 import vacuous.*
-
-// A type is spliceable where a term of it, which a macro is given, can be read as the value it
-// would be: one which is a constant, or is built only of constants. `term.value` reads it, and
-// is unset for a term which is anything else. An instance for a collection reads the
-// collection's own literal — `List(1, 2, 3)`, as it is written or as a `Quotable` instance
-// writes it — and the value of each of its elements.
-//
-// The instances for the types of Proscenium and Anticipation are here, and not with those
-// types, which are defined beneath this library.
-trait Spliceable extends scala.caps.Pure:
-  type Self
-  def splice(term: Term of Self)(using Quotes): Optional[Self]
 
 object Spliceable:
   // An instance made from what reads a term as a value.
@@ -127,13 +115,13 @@ object Spliceable:
         val name = symbol.name.mangledString
         val owner = symbol.owner.fullName.mangledString
 
-        name == "apply" && owner == "anticipation.internal$.Text$"
-        || name == "tt" && owner.startsWith("anticipation.")
+        name == "apply" && owner == "anticipation.internal$.Text$" ||
+          name == "tt" && owner.startsWith("anticipation.")
 
       val source: tpd.Tree = bare(term.tree) match
         case tpd.Apply(function, scala.List(operand))
-        if function.symbol.exists && made(function.symbol)
-           && operand.tpe.widenTermRefExpr <:< Symbols.defn.StringType =>
+        if function.symbol.exists && made(function.symbol) &&
+          operand.tpe.widenTermRefExpr <:< Symbols.defn.StringType =>
           operand
 
         case tree =>
@@ -152,8 +140,10 @@ object Spliceable:
         given Contexts.Context = context
 
         def tuple(function: tpd.Tree): Boolean = unapplied(function) match
-          case tpd.Select(tpd.New(tpt), _) => tpt.tpe.classSymbol.fullName.mangledString == "scala.Tuple2"
-          case function                    => member(function, "scala.Tuple2$", "apply")
+          case tpd.Select(tpd.New(tpt), _) =>
+            tpt.tpe.classSymbol.fullName.mangledString == "scala.Tuple2"
+
+          case function => member(function, "scala.Tuple2$", "apply")
 
         // The receiver of the standard library's `->`, which is `ArrowAssoc(left)`.
         def arrow(function: tpd.Tree): Optional[tpd.Tree] = unapplied(function) match
@@ -199,8 +189,7 @@ object Spliceable:
     type Self = Sequence[element]
 
     def splice(term: Term of Sequence[element])(using Quotes): Optional[Sequence[element]] =
-      present(elements[element](term, "proscenium.Sequence")): list =>
-        list.to[Sequence]
+      present(elements[element](term, "proscenium.Sequence")): list => list.to[Sequence]
 
   // There is none for a `Chain`: to read one eagerly would misrepresent its lazy shape.
 
@@ -211,24 +200,22 @@ object Spliceable:
       present(elements[element](term, "proscenium.Set"))(_.to[Set])
 
   given map: [key: {Spliceable, Discernible}, value: Spliceable]
-  =>  ((key, value) is Spliceable)
+  =>  ( (key, value) is Spliceable )
   =>  Map[key, value] is Spliceable =
     new Spliceable:
       type Self = Map[key, value]
 
       def splice(term: Term of Map[key, value])(using Quotes): Optional[Map[key, value]] =
-        present(elements[(key, value)](term, "proscenium.Map")): list =>
-          list.to[Map]
+        present(elements[(key, value)](term, "proscenium.Map")): list => list.to[Map]
 
   given ledger: [key: {Spliceable, Discernible}, value: Spliceable]
-  =>  ((key, value) is Spliceable)
+  =>  ( (key, value) is Spliceable )
   =>  Ledger[key, value] is Spliceable =
     new Spliceable:
       type Self = Ledger[key, value]
 
       def splice(term: Term of Ledger[key, value])(using Quotes): Optional[Ledger[key, value]] =
-        present(elements[(key, value)](term, "proscenium.Ledger")): list =>
-          list.to[Ledger]
+        present(elements[(key, value)](term, "proscenium.Ledger")): list => list.to[Ledger]
 
   // The values of the elements of a collection's literal: of a term which applies the `apply`
   // of the collection's companion to them, whether written out one by one or as a repeated
@@ -367,8 +354,8 @@ object Spliceable:
   private def member(tree: tpd.Tree, owner: String, name: String)(using Contexts.Context): Boolean =
     val symbol = tree.symbol
 
-    symbol.exists && symbol.name.mangledString == name
-    && symbol.owner.fullName.mangledString == owner
+    symbol.exists && symbol.name.mangledString == name &&
+      symbol.owner.fullName.mangledString == owner
 
   // What a value which is present makes, and nothing for one which is absent.
   private def present[value, result](optional: Optional[value])(lambda: value => result)
@@ -377,3 +364,15 @@ object Spliceable:
     optional match
       case Unset => Unset
       case value => lambda(Universal.cast[value](value))
+
+// A type is spliceable where a term of it, which a macro is given, can be read as the value it
+// would be: one which is a constant, or is built only of constants. `term.value` reads it, and
+// is unset for a term which is anything else. An instance for a collection reads the
+// collection's own literal — `List(1, 2, 3)`, as it is written or as a `Quotable` instance
+// writes it — and the value of each of its elements.
+//
+// The instances for the types of Proscenium and Anticipation are here, and not with those
+// types, which are defined beneath this library.
+trait Spliceable extends scala.caps.Pure:
+  type Self
+  def splice(term: Term of Self)(using Quotes): Optional[Self]

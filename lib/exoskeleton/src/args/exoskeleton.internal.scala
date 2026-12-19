@@ -74,7 +74,9 @@ object internal:
 
           List(term.narrow[Status])
 
-        else if tpe <:< Type[rudiments.Termination] then Nil
+        else if tpe <:< Type[rudiments.Termination] then
+          Nil
+
         else
           halt
             ( m"""

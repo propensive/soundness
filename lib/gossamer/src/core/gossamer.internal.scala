@@ -90,7 +90,8 @@ object internal:
               halt
                 ( m"a Boolean is shown in the words of an Affirmation, and none is in scope; $advice",
                   term.position )
-            else halt(m"a value of ${widened.repr.show} is not Showable", term.position)
+            else
+              halt(m"a value of ${widened.repr.show} is not Showable", term.position)
 
           showable.absolve match
             case '{$showable: Showable} => '{$showable.text($value).s}
@@ -381,7 +382,6 @@ object internal:
 
     recur(staticParts.tail.to(List), dynamicParts, staticParts.head)
 
-
   // The term beneath every `Inlined` wrapper, whatever it binds.
   private def unwrap(term: Term): Term = term match
     case Term.Inlined(_, inner) => unwrap(inner)
@@ -491,7 +491,9 @@ object internal:
 
     val clauses: List[Term.Case] = unwrap(cases) match
       case Term.Lambda(_, Term.Match(_, clauses)) => proscenium.List.iterator(clauses).toList
-      case _ => halt(m"fuzzy requires a partial-function literal")
+
+      case _ =>
+        halt(m"fuzzy requires a partial-function literal")
 
     def wildcard(pattern: Pattern): Boolean = pattern match
       case Pattern.Wildcard()                  => true

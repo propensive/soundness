@@ -387,7 +387,7 @@ object Launcher:
 
         def flag(field: Int): Boolean = children.exists:
           case Tel.Element.Node(key, Tels.Flag, _) if key == field => true
-          case _                                       => false
+          case _                                                   => false
 
         def int(field: Int): Int = text(field).as[Int]
         def long(field: Int): Long = text(field).as[Long]

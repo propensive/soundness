@@ -174,7 +174,8 @@ extension [countable: Countable](value: countable)
     var count: Int = countable.size(value)
     val least: Int = floor.max(0)
 
-    while count > least && predicate(Universal.cast[Ordinal in value.type](Ordinal.zerary(count - 1)))
+    while count > least &&
+      predicate(Universal.cast[Ordinal in value.type](Ordinal.zerary(count - 1)))
     do count -= 1
 
     Universal.cast[Interval in value.type](Interval.zerary(0, count))
@@ -290,6 +291,7 @@ extension [form](ordinal: Ordinal in form)
 extension [form](range: Interval in form)
   inline def capped(count: Int): Interval in form =
     val interval: Interval = range
+
     Universal.cast[Interval in form]:
       Interval.sized(interval.start.n0, interval.size.min(count.max(0)))
 

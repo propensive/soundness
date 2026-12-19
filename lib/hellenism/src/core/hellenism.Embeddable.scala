@@ -46,19 +46,6 @@ import proscenium.dysasymptotics.linearSize
 import rudiments.*
 import vacuous.*
 
-// A format is embeddable where a resource in it, which is known as its reader is compiled, can
-// be written out as the code which constructs the value it describes:
-// `cp"/plays.json".embed[List[Play] in Json]` is the list itself, in whatever calls it, and
-// what is compiled has no trace of the resource, and nothing which reads its format.
-//
-// An instance does its work as a macro is expanded, so it is a value the compiler must have:
-// it is a given of an object which is already compiled, as that of a format's companion is,
-// and is evaluated there. It is given the type which is asked for, to follow and not to
-// instantiate, since the class of a value which is being compiled does not exist yet; the text
-// of the resource; and the path the resource has, to say where it is wrong.
-trait Embeddable extends Typeclass:
-  def embed(target: Type, content: Text, locus: Text)(using Quotes): Term
-
 object Embeddable:
   // What a document is, whatever its format, so far as a type can be made from it. A format
   // which has types for its scalars says which each is; one which has only text gives `Words`,
@@ -102,9 +89,9 @@ object Embeddable:
 
   // The text of a part which is a scalar, or has nothing but one.
   private def scalar(datum: Datum): Optional[Text] = datum match
-    case Words(text)                 => text
+    case Words(text)                   => text
     case Entries(List(Words(text)), _) => text
-    case _                           => Unset
+    case _                             => Unset
 
   private def integer(text: Text): Optional[Long] = safely(text.s.trim.nn.toLong)
   private def number(text: Text): Optional[Double] = safely(text.s.trim.nn.toDouble)
@@ -148,17 +135,22 @@ object Embeddable:
     if admits[Text](tpe) then
       val text: Term of String = Term(words.s)
       '{$text.tt}
-    else if tpe =:= Type[String] then Term(words.s)
-    else if tpe =:= Type[Boolean] then Term(flag)
-    else if tpe =:= Type[Int] then Term(whole.toInt)
-    else if tpe =:= Type[Long] then Term(whole)
-    else if tpe =:= Type[Double] then Term(real)
+    else if tpe =:= Type[String] then
+      Term(words.s)
+    else if tpe =:= Type[Boolean] then
+      Term(flag)
+    else if tpe =:= Type[Int] then
+      Term(whole.toInt)
+    else if tpe =:= Type[Long] then
+      Term(whole)
+    else if tpe =:= Type[Double] then
+      Term(real)
     else
       tpe.arguments match
         case element :: Nil if listOf(tpe, element) =>
           val pair: List[Type] = element.dealias.arguments match
             case key :: member :: Nil if pairOf(element.dealias, key, member) => List(member)
-            case _                                                           => Nil
+            case _                                                            => Nil
 
           (datum, pair) match
             case (Entries(_, members), member :: Nil) =>
@@ -169,13 +161,13 @@ object Embeddable:
               element.absolve match
                 case '[element] =>
                   Term.listed[element]:
-                    members.map { (name, item) => made(element, item, t"$place.$name") }
+                    members.map: (name, item) => made(element, item, t"$place.$name")
 
             case (Items(values), _) =>
               element.absolve match
                 case '[element] =>
                   Term.listed[element]:
-                    values.indexed.map { (item, index) => made(element, item, t"$place[${index.n0}]") }
+                    values.indexed.map: (item, index) => made(element, item, t"$place[${index.n0}]")
 
             case _ =>
               wrong(t"a sequence")
@@ -223,7 +215,9 @@ object Embeddable:
 
     val (atoms: List[Datum], members: List[(Text, Datum)]) = datum match
       case Entries(atoms, members) => (atoms, members)
-      case other                   => halt(m"$place is ${describe(other)}, and ${tpe.show} needs a structure")
+
+      case other =>
+        halt(m"$place is ${describe(other)}, and ${tpe.show} needs a structure")
 
     val fields: List[Symbol.Field] = owner.fields
 
@@ -237,6 +231,7 @@ object Embeddable:
       val fieldType: Type = tpe.memberType(field).dealias
       val name: Text = field.name
       val alternative: Text = kebab(name)
+
       val found: List[Datum] = members.bind: (label, item) =>
         if label == name || label == alternative then List(item) else Nil
 
@@ -257,6 +252,7 @@ object Embeddable:
         case Nil                           => absent(fieldType, t"$place.$name")
         case Absent :: Nil                 => absent(fieldType, t"$place.$name")
         case (items @ Items(_)) :: Nil     => made(fieldType, items, t"$place.$name")
+
         case (entries @ Entries(_, _)) :: Nil if paired =>
           made(fieldType, entries, t"$place.$name")
 
@@ -280,3 +276,16 @@ object Embeddable:
 
       case _ =>
         halt(m"$place is not in the document, and ${tpe.show} cannot be without it")
+
+// A format is embeddable where a resource in it, which is known as its reader is compiled, can
+// be written out as the code which constructs the value it describes:
+// `cp"/plays.json".embed[List[Play] in Json]` is the list itself, in whatever calls it, and
+// what is compiled has no trace of the resource, and nothing which reads its format.
+//
+// An instance does its work as a macro is expanded, so it is a value the compiler must have:
+// it is a given of an object which is already compiled, as that of a format's companion is,
+// and is evaluated there. It is given the type which is asked for, to follow and not to
+// instantiate, since the class of a value which is being compiled does not exist yet; the text
+// of the resource; and the path the resource has, to say where it is wrong.
+trait Embeddable extends Typeclass:
+  def embed(target: Type, content: Text, locus: Text)(using Quotes): Term

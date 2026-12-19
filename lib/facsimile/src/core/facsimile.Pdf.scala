@@ -57,8 +57,8 @@ import spectacular.*
 import symbolism.*
 import vacuous.*
 import zephyrine.*
-import proscenium.dysasymptotics.linearSize
 import murmuration.to
+import proscenium.dysasymptotics.linearSize
 
 object Pdf:
   object Page:
@@ -816,7 +816,7 @@ object Pdf:
     // A string in a union with a number is found no instance under capture checking, so each
     // element is read as what it is: a number, or the bytes of a string.
     given showTexts: Operator.ShowTexts is Discernible =
-      Discernible.by[Operator.ShowTexts](operator => texts(operator.elements))
+      Discernible.by[Operator.ShowTexts]: operator => texts(operator.elements)
 
     private def texts(elements: List[Data | Double]): List[(Boolean, Double, List[Byte])] =
       elements.map: element =>
@@ -1384,8 +1384,7 @@ extends caps.ExclusiveCapability:
 
       node match
         case Cos.Ref(reference, _) =>
-          if !visited.admit(reference)
-          then abort(Pdf.Error(Pdf.Error.Reason.CircularPageTree))
+          if !visited.admit(reference) then abort(Pdf.Error(Pdf.Error.Reason.CircularPageTree))
 
           recur(resolved(node), reference, inherited, visited)
 

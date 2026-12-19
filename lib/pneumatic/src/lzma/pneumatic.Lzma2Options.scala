@@ -80,8 +80,7 @@ private[pneumatic] object Lzma2Options:
   def propertiesByte(lc: Int, lp: Int, pb: Int): Int = (pb*5 + lp)*9 + lc
 
   def decodeProperties(byte: Int): (Int, Int, Int) =
-    if byte < 0 || byte > (4*5 + 4)*9 + 8 then
-      Corruption.corrupt("invalid properties byte")
+    if byte < 0 || byte > (4*5 + 4)*9 + 8 then Corruption.corrupt("invalid properties byte")
 
     var props = byte
     val lc = props % 9
@@ -104,8 +103,7 @@ private[pneumatic] object Lzma2Options:
     40
 
   def byteToDictSize(byte: Int): Int =
-    if byte < 0 || byte > 40 then
-      Corruption.corrupt("invalid dictionary-size byte")
+    if byte < 0 || byte > 40 then Corruption.corrupt("invalid dictionary-size byte")
 
     if byte == 40 then DictSizeMax
     else

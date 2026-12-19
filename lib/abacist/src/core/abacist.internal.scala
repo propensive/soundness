@@ -195,14 +195,12 @@ object internal:
       """
 
     def tupleType(elements: List[Type]): Type =
-      elements.foldRight[Type](Type[EmptyTuple]): (head, tail) =>
-        Type.Applied(Type[*:], head, tail)
+      elements.foldRight[Type](Type[EmptyTuple]): (head, tail) => Type.Applied(Type[*:], head, tail)
 
     val remaining = formElements.dropRight(drop)
 
     val resultType =
-      if remaining.isEmpty then parent
-      else Type.Refinement(parent, "Form".tt, tupleType(remaining))
+      if remaining.isEmpty then parent else Type.Refinement(parent, "Form".tt, tupleType(remaining))
 
     resultType.absolve match
       case '[result] => '{Quanta.fromLong[result](Universal.cast[Long]($count))}
@@ -214,7 +212,6 @@ object internal:
       case '[EmptyTuple]   => Nil
       case '[head *: tail] => Type[head] :: elements(Type[tail])
       case _               => List(tpe)
-
 
   private def decompose(tpe: Type)(using Quotes): (Type, List[Type]) =
     tpe.dealias match
@@ -228,7 +225,6 @@ object internal:
 
       case other =>
         (other, Nil)
-
 
   // Computes the `Multiplier`s from the units in smallest-to-largest (base-first) order.
   private def multipliersOf(units: List[Type])(using Quotes): List[Multiplier] =
@@ -253,7 +249,7 @@ object internal:
 
         val value2 =
           (if tail.isEmpty then Unset else tail.head)
-          . let(_.ref).let { ref => constant(ratio(ref, head.ref, head.power)) + 0.5 }
+          . let(_.ref).let: ref => constant(ratio(ref, head.ref, head.power)) + 0.5
 
         recur
           ( tail,

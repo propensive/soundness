@@ -602,8 +602,7 @@ class Erasure(universe: Universe):
       val candidates = takeUntil(superclasses, Nil)
 
       val minimums = candidates.filter: candidate =>
-        candidate != t"scala.*:" && candidates.all: x =>
-          !isSubClass(x, candidate) || x == candidate
+        candidate != t"scala.*:" && candidates.all: x => !isSubClass(x, candidate) || x == candidate
 
       // The last of the minimums is the first of them reversed.
       minimums.reverse match

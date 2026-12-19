@@ -90,7 +90,7 @@ inline def webSocket[state](initial: state = ())[message]
 
   val decode: Message -> message =
     inline if compiletime.constValue[RawMessage[message]]
-    then Universal.cast[Message -> message]((incoming: Message) => incoming)
+    then Universal.cast[Message -> message]: (incoming: Message) => incoming
     else (incoming: Message) => ingressive.deserialize(incoming.bytes)
 
   Websocket(request, Websocket.key(request), initial, decode, handle)
@@ -132,7 +132,9 @@ given overIngressive: [transport, value]
 extension [self](value: self)
   transparent inline def over[transport]: Any = compiletime.summonFrom:
     case transferable: (`self` is Transferable by `transport`) => transferable.transfer(value)
-    case _                                                     => Universal.cast[self over transport](value)
+
+    case _ =>
+      Universal.cast[self over transport](value)
 
 // Reads the handshake header block — up to and including the CRLFCRLF terminator —
 // from the connection's pull endpoint, consuming *exactly* the header bytes: anything

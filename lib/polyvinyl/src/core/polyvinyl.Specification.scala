@@ -96,7 +96,8 @@ object Specification:
       Expansion[origin, Unit, form, failure](target, false).tuple(specification.fields)
 
     tuple.absolve match
-      case '[type tuple <: NamedTuple.AnyNamedTuple; tuple] => '{Universal.cast[tuple]($make($value))}
+      case '[type tuple <: NamedTuple.AnyNamedTuple; tuple] =>
+        '{Universal.cast[tuple]($make($value))}
 
   // The expansions over an explicit field list, for a macro which has the fields of a part of a
   // document in hand — a response schema within an OpenAPI document, say — and a specification
@@ -459,7 +460,8 @@ object Specification:
             case head :: tail => tail.fold(head)(Type.Union(_, _))
             case _            => halt(m"the union for the field $name has no alternatives")
 
-          val kinds: Term of List[Text] = Term.list[Text](readings.map { reading => Term(reading(0)) })
+          val kinds: Term of List[Text] =
+            Term.list[Text](readings.map { reading => Term(reading(0)) })
 
           def dispatch
             ( value:   Term of origin,
@@ -557,10 +559,11 @@ object Specification:
                       Universal.cast[result]($reading(value, context, tactic)))
                 }
 
-            val series = Type.Applied
-              ( target.tpe.typeMember("Series".tt).or(halt(m"the specification has no Series")),
-                Type[context],
-                result )
+            val series =
+              Type.Applied
+                ( target.tpe.typeMember("Series".tt).or(halt(m"the specification has no Series")),
+                  Type[context],
+                  result )
 
             val multiplied: Reading =
               ' {

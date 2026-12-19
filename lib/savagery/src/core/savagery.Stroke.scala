@@ -89,21 +89,21 @@ object Stroke:
 
   given encodable: Stroke is Encodable in Text =
     _.absolve match
-      case Move(shift)                          => t"m $shift"
-      case MoveTo(point)                        => t"M $point"
+      case Move(shift)                                  => t"m $shift"
+      case MoveTo(point)                                => t"M $point"
       case Draw(delta) if delta.dx.coincides(0.0f)      => t"v ${delta.dy.toDouble}"
       case Draw(delta) if delta.dy.coincides(0.0f)      => t"h ${delta.dx.toDouble}"
-      case Draw(shift)                          => t"l $shift"
-      case DrawTo(point)                        => t"L $point"
-      case Close                                => t"Z"
-      case CubicTo(Unset, ctrl2, point)         => t"S $ctrl2, $point"
-      case Cubic(Unset, ctrl2, shift)           => t"s $ctrl2, $shift"
-      case CubicTo(ctrl1: Point, ctrl2, point)  => t"C $ctrl1, $ctrl2, $point"
-      case Cubic(ctrl1: Delta, ctrl2, shift)    => t"c $ctrl1, $ctrl2, $shift"
-      case QuadraticTo(Unset, point)            => t"T $point"
-      case Quadratic(Unset, shift)              => t"t $shift"
-      case QuadraticTo(ctrl1: Point, point)     => t"Q $ctrl1, $point"
-      case Quadratic(ctrl1: Delta, shift)       => t"q $ctrl1, $shift"
+      case Draw(shift)                                  => t"l $shift"
+      case DrawTo(point)                                => t"L $point"
+      case Close                                        => t"Z"
+      case CubicTo(Unset, ctrl2, point)                 => t"S $ctrl2, $point"
+      case Cubic(Unset, ctrl2, shift)                   => t"s $ctrl2, $shift"
+      case CubicTo(ctrl1: Point, ctrl2, point)          => t"C $ctrl1, $ctrl2, $point"
+      case Cubic(ctrl1: Delta, ctrl2, shift)            => t"c $ctrl1, $ctrl2, $shift"
+      case QuadraticTo(Unset, point)                    => t"T $point"
+      case Quadratic(Unset, shift)                      => t"t $shift"
+      case QuadraticTo(ctrl1: Point, point)             => t"Q $ctrl1, $point"
+      case Quadratic(ctrl1: Delta, shift)               => t"q $ctrl1, $shift"
 
       case ArcTo(rx, ry, angle, largeArc, sweep, point) =>
         val clockwise = sweep == Sweep.Clockwise

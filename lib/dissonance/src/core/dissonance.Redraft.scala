@@ -38,9 +38,9 @@ import denominative.*
 import fulminate.*
 import rudiments.*
 import vacuous.*
-import murmuration.to
 
 import Redraft.Error.Reason
+import murmuration.to
 import proscenium.dysasymptotics.linearSize
 import rudiments.sortingAlgorithms.timsort
 

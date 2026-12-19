@@ -419,8 +419,9 @@ object Http:
     private def growScratch(scratch: scala.Array[Http.Header | Null]^)
     :   scala.Array[Http.Header | Null]^ =
 
-      val grown: AnyRef = Universal.cast[AnyRef]
-        ( java.util.Arrays.copyOf(scratch, scratch.length*2).nn )
+      val grown: AnyRef =
+        Universal.cast[AnyRef](java.util.Arrays.copyOf(scratch, scratch.length*2).nn)
+
       scratchHeaders0.set(grown)
       Universal.cast[scala.Array[Http.Header | Null]^](grown)
 

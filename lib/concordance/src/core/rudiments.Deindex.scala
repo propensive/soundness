@@ -84,8 +84,8 @@ extension [self](value: self)(using applicable: Applicable { type Self = self })
   // immutable receivers on stable paths, like `within` and `at`'s confined branch. Not `inline`:
   // see the note on `prim`/`sec`/`ter` below (same capture-checking issue).
   def confine(index: applicable.Operand): Optional[applicable.Operand in value.type] =
-    if applicable.contains(value, index) then Universal.cast[applicable.Operand in value.type]
-      ( index )
+    if applicable.contains(value, index)
+    then Universal.cast[applicable.Operand in value.type](index)
     else Unset
 
   // The fused form of `confine` and `let`: the checked index reaches the lambda already confined,

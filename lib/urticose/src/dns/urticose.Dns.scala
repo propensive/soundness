@@ -53,9 +53,9 @@ import spectacular.*
 import symbolism.*
 import vacuous.*
 import zephyrine.*
-import murmuration.to
 
 import Dns.Error.Reason.*
+import murmuration.to
 
 // The DNS vocabulary of RFC 1035, typed over urticose's addresses and ports: names, the numbers
 // (types, classes, opcodes, response codes), questions, resource records with their typed data,

@@ -41,6 +41,7 @@ object Evolution:
       // an atom is present in as many iterations as there are versions, which are few
       import proscenium.dysasymptotics.linearEdit
       copy(presence = presence :+ n)
+
     def has(n: Ordinal): Boolean = presence.has(n)
 
 case class Evolution[element](sequence: List[Evolution.Atom[element]]):

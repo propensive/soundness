@@ -89,7 +89,8 @@ object Writable:
       drain
         ( outputStream,
           Universal.cast[(Stream[Data] over Credit)^]:
-            Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream)).via(encoder) )
+            Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream))
+            . via(encoder) )
 
   // Operand adapters: a byte writer accepts characters through the encoder
   // duct, and vice versa.
@@ -101,7 +102,8 @@ object Writable:
       writable0.write
         ( target,
           Universal.cast[(Stream[Text] over Credit)^]:
-            Universal.cast[(Stream[Data] over Credit)^](Universal.cast[AnyRef](stream)).via(decoder) )
+            Universal.cast[(Stream[Data] over Credit)^](Universal.cast[AnyRef](stream))
+            . via(decoder) )
 
   given encodingAdapter: [writable]
   =>  ( writable0: (writable is Writable by Data)^, encoder: Codepage, buffering: Buffering )
@@ -111,7 +113,8 @@ object Writable:
       writable0.write
         ( target,
           Universal.cast[(Stream[Data] over Credit)^]:
-            Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream)).via(encoder) )
+            Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream))
+            . via(encoder) )
 
   // A medium writer accepts a record stream of its own chunks: each record is
   // one chunk, written in order — the shape of an event log, where every

@@ -32,7 +32,6 @@
                                                                                                   */
 package stratiform
 
-
 import anticipation.*
 import rudiments.{Mutex, at, each, exists, map, head, zip}
 import murmuration.to

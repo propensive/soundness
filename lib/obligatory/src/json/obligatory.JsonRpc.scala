@@ -32,7 +32,6 @@
                                                                                                   */
 package obligatory
 
-
 import scala.annotation.*
 import scala.quoted.*
 
@@ -97,6 +96,7 @@ object JsonRpc:
 
   case class Request(jsonrpc: Text, method: Text, params: Json, id: Optional[Json])
   derives Discernible
+
   case class Response(jsonrpc: Text, result: Json, id: Optional[Json]) derives Discernible
 
   object Failure:
@@ -146,8 +146,7 @@ object JsonRpc:
       case async: Async.Error =>
         given Diagnostics = async.diagnostics
 
-        val fault = faults: faults =>
-          faults.pull(pending.id, Unset)
+        val fault = faults: faults => faults.pull(pending.id, Unset)
 
         fault.lay(JsonRpc.Error(JsonRpc.Error.Reason.Abandoned)): failure =>
           JsonRpc.Error(JsonRpc.Error.Reason.Failed, failure.code, failure.message)

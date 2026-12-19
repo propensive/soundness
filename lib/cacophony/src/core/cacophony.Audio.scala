@@ -148,14 +148,14 @@ object Audio:
   =>  ( (Audio is Aggregable by Data)^{tactic} ) = Audio(_)
 
   // AudioError → Audio.Error
-  case class Error(audible: Optional[Audible])(using Diagnostics)
-  extends
-    fulminate.Error(m"unable to read the audio in ${audible.lay(t"unspecified")(_.name)} format")
-
   object Error:
     // By the name of the format the audio could not be read in: an `Audible` is a typeclass,
     // and has no equality of its own.
     given discernible: Error is Discernible = Discernible.by[Error](_.audible.let(_.name))
+
+  case class Error(audible: Optional[Audible])(using Diagnostics)
+  extends
+    fulminate.Error(m"unable to read the audio in ${audible.lay(t"unspecified")(_.name)} format")
 
   case class Configuration
     ( channels:      Int,

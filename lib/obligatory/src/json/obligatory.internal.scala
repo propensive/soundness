@@ -90,7 +90,7 @@ object internal:
         '{$encoder.encoded(${argument.narrow[param]})}
 
   def methodNames[interface: Lucid]: Macro[List[Text]] =
-    val names: List[Term of String] = rpcMethods[interface].map { method => Term(method.name.s) }
+    val names: List[Term of String] = rpcMethods[interface].map: method => Term(method.name.s)
 
     // The names are quoted as plain strings and converted at runtime: quoting `Text` values
     // directly gives the expansion a result type whose opaque `Text` freshens against a

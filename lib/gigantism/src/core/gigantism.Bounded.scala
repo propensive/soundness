@@ -32,14 +32,14 @@
                                                                                                   */
 package gigantism
 
-// The evidence that one type is another, or a subtype of it: what `<:<` is, but a class of
-// Gigantism's own, at the top level. A macro's splice is run by the compiler's interpreter,
-// which evaluates the evidence a conversion in it takes, and it cannot evaluate `<:<.refl`.
-// It is what lets a `Term of (? <: topic)` be an `Expr[topic]`.
-final class Bounded[-subtype, +bound]
-
 object Bounded:
   private val instance: Bounded[Any, Any] = Bounded()
 
   given bounded: [subtype] => Bounded[subtype, subtype] =
     Universal.cast[Bounded[subtype, subtype]](instance)
+
+// The evidence that one type is another, or a subtype of it: what `<:<` is, but a class of
+// Gigantism's own, at the top level. A macro's splice is run by the compiler's interpreter,
+// which evaluates the evidence a conversion in it takes, and it cannot evaluate `<:<.refl`.
+// It is what lets a `Term of (? <: topic)` be an `Expr[topic]`.
+final class Bounded[-subtype, +bound]

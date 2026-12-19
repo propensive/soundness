@@ -420,11 +420,11 @@ object Tests extends Suite("show", m"Spectacular Tests"):
       . assert(_ == t"7ᵘ⁶⁴")
 
       test(m"inspect a signed 32-bit integer"):
-        S32(-7.bits).inspect
+        S32((-7).bits).inspect
       . assert(_ == t"-7ˢ³²")
 
       test(m"inspect a signed 64-bit integer"):
-        S64(-7L.bits).inspect
+        S64((-7L).bits).inspect
       . assert(_ == t"-7ˢ⁶⁴")
 
       test(m"inspect an 8-bit bitmap"):
@@ -497,8 +497,8 @@ object Tests extends Suite("show", m"Spectacular Tests"):
            U64(7L.bits).inspect,
            S8((-7).toByte.bits).inspect,
            S16((-7).toShort.bits).inspect,
-           S32(-7.bits).inspect,
-           S64(-7L.bits).inspect,
+           S32((-7).bits).inspect,
+           S64((-7L).bits).inspect,
            47.toByte.bits.inspect,
            47.toShort.bits.inspect,
            255.bits.inspect,

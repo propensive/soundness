@@ -39,7 +39,7 @@ import beneficence.*
 object Online extends Online():
   transparent inline given solvable: (Online is Solvable) =
     Solvable
-      ( "this uses the network, which must be allowed where it is called: `import "+
+      ( "this uses the network, which must be allowed where it is called: `import " +
         "internetAccess.online`" )
 
 class Online() extends Internet(true), Findable

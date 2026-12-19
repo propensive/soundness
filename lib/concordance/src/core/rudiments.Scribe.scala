@@ -251,7 +251,9 @@ object Scribe:
       val room = count.min(target.length - core.mark)
 
       if room > 0 then
-        System.arraycopy(Universal.cast[scala.Array[element]](source), from, target, core.mark, room)
+        System.arraycopy
+          ( Universal.cast[scala.Array[element]](source), from, target, core.mark, room )
+
         core.mark += room
 
     // The number of elements appended so far.

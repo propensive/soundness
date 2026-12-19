@@ -81,8 +81,8 @@ object internal:
       if name.endsWith("$") then name else name+"$"
 
     def eval(term: Term): Optional[AnyRef] = term match
-      case Term.Inlined(bindings, inner) if List.nil(bindings) => eval(inner)
-      case Term.Typed(inner, _)                                => eval(inner)
+      case Term.Inlined(bindings, inner) if List.nil(bindings)   => eval(inner)
+      case Term.Typed(inner, _)                                  => eval(inner)
       case Term.Block(statements, inner) if List.nil(statements) => eval(inner)
 
       case select @ Term.Select(qualifier, name) =>

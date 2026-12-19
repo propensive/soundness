@@ -32,7 +32,6 @@
                                                                                                   */
 package chatelaine
 
-
 import beneficence.*
 import enigmatic.*
 import telekinesis.*

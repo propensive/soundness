@@ -56,18 +56,18 @@ private[corpuscular] object Kernel:
     // for `k` below eight, plus a value masked to a byte: below the table's 2048 entries.
     while length >= 8 do
       val low =
-        c ^ ((buffer(index) & 0xff) | ((buffer(index + 1) & 0xff) << 8)
-          | ((buffer(index + 2) & 0xff) << 16) | ((buffer(index + 3) & 0xff) << 24))
+        c ^ ((buffer(index) & 0xff) | ((buffer(index + 1) & 0xff) << 8) |
+          ((buffer(index + 2) & 0xff) << 16) | ((buffer(index + 3) & 0xff) << 24))
 
       c =
-        table.readUnchecked(7*256 + (low & 0xff))
-        ^ table.readUnchecked(6*256 + ((low >>> 8) & 0xff))
-        ^ table.readUnchecked(5*256 + ((low >>> 16) & 0xff))
-        ^ table.readUnchecked(4*256 + (low >>> 24))
-        ^ table.readUnchecked(3*256 + (buffer(index + 4) & 0xff))
-        ^ table.readUnchecked(2*256 + (buffer(index + 5) & 0xff))
-        ^ table.readUnchecked(256 + (buffer(index + 6) & 0xff))
-        ^ table.readUnchecked(buffer(index + 7) & 0xff)
+        table.readUnchecked(7*256 + (low & 0xff)) ^
+          table.readUnchecked(6*256 + ((low >>> 8) & 0xff)) ^
+          table.readUnchecked(5*256 + ((low >>> 16) & 0xff)) ^
+          table.readUnchecked(4*256 + (low >>> 24)) ^
+          table.readUnchecked(3*256 + (buffer(index + 4) & 0xff)) ^
+          table.readUnchecked(2*256 + (buffer(index + 5) & 0xff)) ^
+          table.readUnchecked(256 + (buffer(index + 6) & 0xff)) ^
+          table.readUnchecked(buffer(index + 7) & 0xff)
 
       index += 8
       length -= 8

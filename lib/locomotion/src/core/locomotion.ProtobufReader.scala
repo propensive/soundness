@@ -81,8 +81,9 @@ extends caps.ExclusiveCapability, caps.Stateful:
   // without this class's per-field forwarders.
   private[locomotion] def rawParser: AnyRef = parser0
   private[locomotion] def rawTactic: AnyRef = tactic0
-  private inline def tactic: Tactic[Protobuf.Error] = Universal.cast[Tactic[Protobuf.Error]]
-    ( tactic0 )
+
+  private inline def tactic: Tactic[Protobuf.Error] =
+    Universal.cast[Tactic[Protobuf.Error]](tactic0)
 
   // ── The message steps: the next field's tag while the window has
   // content, then per-field reads. `enterField` narrows the window to one

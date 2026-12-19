@@ -52,4 +52,3 @@ private[hyperbole] object TastyFiles:
         val definitions = unpickler.unpickle(stacksInternal.DefinitionSection(positions)).or(Nil)
         val path: Optional[Text] = unpickler.unpickle(stacksInternal.AttributeSection())
         Tasty.File(path, definitions)
-

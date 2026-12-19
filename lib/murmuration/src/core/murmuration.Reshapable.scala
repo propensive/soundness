@@ -110,7 +110,8 @@ object Reshapable extends Reshapable.Fallback:
     filled[key, value, key2, value2]
       ( discernible, scala.compiletime.summonInline[Map.Shape[key2, value2]] )
 
-  def filled[key, value, key2, value2](discernible: key2 is Discernible, shape: Map.Shape[key2, value2])
+  def filled[key, value, key2, value2]
+    ( discernible: key2 is Discernible, shape: Map.Shape[key2, value2] )
   :   Map[key, value] is Reshapable by (key2, value2) to Map[key2, value2] =
 
     elements =>

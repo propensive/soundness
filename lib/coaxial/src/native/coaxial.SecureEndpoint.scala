@@ -111,6 +111,7 @@ object SecureEndpoint:
 
               val target =
                 toCString(endpoint.host.s+":"+endpoint.port.tt.s)(using zone)
+
               libcrypto.BIO_ctrl(bio, BIO_C_SET_CONNECT, 0L, Universal.cast[Ptr[Byte]](target))
 
             // Resolve, connect and handshake in one step; with `SSL_VERIFY_PEER` set, an

@@ -89,7 +89,7 @@ object embedding:
 
   private def read(element: Shape.Tagged): Datum =
     val attributes: List[(Text, Datum)] =
-      element.attributes.to[List].map { (name, value) => (name, Datum.Words(value)) }
+      element.attributes.to[List].map: (name, value) => (name, Datum.Words(value))
 
     val children: List[(Text, Datum)] = element.children.bind:
       case child: Shape.Tagged => List((child.label, read(child)))

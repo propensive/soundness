@@ -58,12 +58,13 @@ object internal:
     val allValues =
       symbol.companion.let: companion =>
         companion.method("values".tt).let(companion.ref.select(_))
+
       . or(halt(m"enum $shown is not a simple choice"))
 
     // The cases' names are the texts a value is found by. A format which wants other names
     // transforms them through `Identifiable`, before the value is looked up.
     val cases: List[(Int, String)] =
-      symbol.children.indexed.map((child, ordinal) => (ordinal.n0, child.name.s))
+      symbol.children.indexed.map: (child, ordinal) => (ordinal.n0, child.name.s)
 
     ' {
         new Enumerable:

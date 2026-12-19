@@ -81,8 +81,8 @@ object internal:
     private inline def graphemeTarget: scala.Array[Grapheme]^ =
       Universal.cast[scala.Array[Grapheme]^](graphemeBuffer)
 
-    private inline def linkTarget: scala.Array[Text]^ = Universal.cast[scala.Array[Text]^]
-      ( linkBuffer )
+    private inline def linkTarget: scala.Array[Text]^ =
+      Universal.cast[scala.Array[Text]^](linkBuffer)
 
     def capacity: Int = graphemeBuffer.length
     def height: Int = capacity/width

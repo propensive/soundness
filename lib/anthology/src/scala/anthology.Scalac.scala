@@ -89,10 +89,6 @@ object Scalac:
   // loaded once for each, and what the JVM has learnt of them is lost with it. A tool which
   // must share the compiler's own values, as typechecked highlighting does a session's front
   // end, chooses `Shared`.
-  sealed trait Loading:
-    def version: Text
-    private[anthology] def channel()(using Tactic[Compiler.Error]): ScalacChannel
-
   object Loading:
     given own: Loading = Own
 
@@ -163,6 +159,10 @@ object Scalac:
     private final class Supplied(driver: jlr.Constructor[?], val version: Text) extends Loading:
       private[anthology] def channel()(using Tactic[Compiler.Error]): ScalacChannel =
         linked(instantiate(driver))
+
+  sealed trait Loading:
+    def version: Text
+    private[anthology] def channel()(using Tactic[Compiler.Error]): ScalacChannel
 
   // Preserves the single-type-argument call form, `Scalac[3.6](options)`, which targets the
   // classfile universe.
@@ -345,13 +345,13 @@ case class Scalac[release <: Scalac.Versions, universe <: Universe] private
       // through it from the task's thread.
       (ScalacChannel.listener(scalacProcess): juf.Function[Object, Object]^)
       . transfer(n"scalac"): (listener, _, _) ?=>
-          try
-            val failed = channel.run(sources, listener())
+        try
+          val failed = channel.run(sources, listener())
 
-            scalacProcess.put
-              ( if failed then Compiler.Result.Failure else Compiler.Result.Success )
+          scalacProcess.put
+            ( if failed then Compiler.Result.Failure else Compiler.Result.Success )
 
-          catch case suc.NonFatal(error) =>
-            scalacProcess.put(Compiler.Result.Crash(error.stackTrace))
+        catch case suc.NonFatal(error) =>
+          scalacProcess.put(Compiler.Result.Crash(error.stackTrace))
 
     scalacProcess

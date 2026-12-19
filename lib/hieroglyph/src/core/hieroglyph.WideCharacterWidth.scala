@@ -40,9 +40,9 @@ object WideCharacterWidth:
       val category = java.lang.Character.getType(codePoint)
 
       if
-        ( category == java.lang.Character.NON_SPACING_MARK
-          || category == java.lang.Character.ENCLOSING_MARK
-          || category == java.lang.Character.FORMAT )
+        ( category == java.lang.Character.NON_SPACING_MARK ||
+          category == java.lang.Character.ENCLOSING_MARK ||
+          category == java.lang.Character.FORMAT )
       then 0
       else Unicode.eastAsianWidth(codePoint).match
         case Unicode.EaWidth.Wide | Unicode.EaWidth.FullWidth => 2

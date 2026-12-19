@@ -43,7 +43,6 @@ import serpentine.*
 import symbolism.*
 import turbulence.*
 import vacuous.*
-import murmuration.to
 
 import ambience.systems.javaBaseSystem
 import dissonance.Diff.{Del, Edit, Ins, Par}
@@ -52,6 +51,7 @@ import filesystemOptions.deleteRecursively
 import filesystemOptions.moveAtomically
 import filesystemOptions.overwritePreexisting
 import filesystemOptions.preserveSymlinks
+import murmuration.to
 import sortingAlgorithms.timsort
 
 // The working tree and the index together: what differs between HEAD, the index and the files,

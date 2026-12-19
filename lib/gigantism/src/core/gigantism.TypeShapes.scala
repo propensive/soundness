@@ -66,7 +66,7 @@ trait TypeShapes:
   object Contextual:
     given test: Quotes => TypeTest[Type, Contextual] =
       val ctx = context
-      typeShapeTest(tpe => Symbols.defn(using ctx).isContextFunctionType(tpe)(using ctx))
+      typeShapeTest: tpe => Symbols.defn(using ctx).isContextFunctionType(tpe)(using ctx)
 
     def unapply(tpe: Contextual)(using Quotes): (List[Type], Type) = (tpe.parameters, tpe.result)
 
@@ -89,7 +89,7 @@ trait TypeShapes:
 
     def apply(parameters: List[(Text, Type)], result: Type)(using Quotes): Method =
       given Contexts.Context = context
-      val names = lowered(parameters) { (name, _) => Names.termName(name.s) }
+      val names = lowered(parameters): (name, _) => Names.termName(name.s)
       val types = lowered(parameters)(_(1).rawType)
       Universal.cast[Method](wrapType(Types.MethodType(names)(_ => types, _ => result.rawType)))
 
@@ -100,7 +100,9 @@ trait TypeShapes:
         List.from(Universal.cast[Types.MethodType](tpe.rawType).paramInfos.map(wrapType(_)))
 
       def names: List[Text] =
-        List.from(Universal.cast[Types.MethodType](tpe.rawType).paramNames.map(scala.Universal.toString(_).tt))
+        List.from:
+          Universal.cast[Types.MethodType](tpe.rawType).paramNames
+          . map(scala.Universal.toString(_).tt)
 
       def result: Type = wrapType(Universal.cast[Types.MethodType](tpe.rawType).resType)
 
@@ -134,7 +136,9 @@ trait TypeShapes:
       def result: Type = wrapType(Universal.cast[Types.PolyType](tpe.rawType).resType)
 
       def names: List[Text] =
-        List.from(Universal.cast[Types.PolyType](tpe.rawType).paramNames.map(scala.Universal.toString(_).tt))
+        List.from:
+          Universal.cast[Types.PolyType](tpe.rawType).paramNames
+          . map(scala.Universal.toString(_).tt)
 
       // The types which stand for the type parameters in the rest of the method's type.
       def parameters: List[Type] =

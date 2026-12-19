@@ -36,8 +36,8 @@ import java.io.{File, FileInputStream}
 import java.util.Properties
 import java.util.jar.JarFile
 
-import scala.collection.mutable as scm
 import scala.Universal
+import scala.collection.mutable as scm
 import scala.language.adhocExtensions
 import scala.util.control.NonFatal
 

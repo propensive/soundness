@@ -1300,7 +1300,7 @@ object Degustation:
 
       if atoms(_.defines(key)) then throw Unencodable(t"duplicate key $key")
 
-      val listed = references.map { reference => ScalaReference.Own(reference.tt) }
+      val listed = references.map: reference => ScalaReference.Own(reference.tt)
       val atom = ScalaAtom(key.tt, replaceable, data, listed)
       atoms(_(key) = atom)
 

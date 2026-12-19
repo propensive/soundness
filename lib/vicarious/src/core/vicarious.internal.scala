@@ -157,7 +157,7 @@ object internal:
       val pair: Term of (String, Any) = '{(${Term(all(index))}, $instance)}
       pair
 
-    val keys: proscenium.List[Term of String] = indexed.map { (index, _) => Term(all(index)) }
+    val keys: proscenium.List[Term of String] = indexed.map: (index, _) => Term(all(index))
 
     ' {
         new Specific:

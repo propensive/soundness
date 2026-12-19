@@ -36,6 +36,7 @@ import scala.quoted.Quotes
 
 import soundness.*
 
+import prescience.inlinables.{int, string, boolean}
 
 case class Point(x: Int, y: Int) derives Discernible
 case class Order(id: Int, name: String, active: Boolean) derives Discernible

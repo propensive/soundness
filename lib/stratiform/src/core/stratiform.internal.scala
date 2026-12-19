@@ -76,7 +76,7 @@ object internal:
   // name statically, and only an object is one stable definition of the layer.
   private def layerName(annotation: Term)(using Quotes): String =
     def unwrap(term: Term): Term = term match
-      case Term.Inlined(bindings, inner) if bindings.nil => unwrap(inner)
+      case Term.Inlined(bindings, inner) if bindings.nil                  => unwrap(inner)
       case Term.Typed(inner, _)                                           => unwrap(inner)
       case other                                                          => other
 
@@ -113,7 +113,7 @@ object internal:
         halt(m"a layer annotation takes exactly one layer", annotation.position)
 
   private def annotated(symbols: List[Symbol], annotation: Type)(using Quotes): List[Term] =
-    symbols.flatMap(symbol => listed(symbol.annotations)).filter(_.tpe <:< annotation)
+    symbols.flatMap { symbol => listed(symbol.annotations) }.filter(_.tpe <:< annotation)
 
   // The class a product is derived for. A product may be derived at an intersection or
   // refinement of its class (a sum's variant is derived as `variant & sum`), which is not the
@@ -182,8 +182,7 @@ object internal:
         (parameter.name.s, layer)
 
     paired[Text]:
-      pairs.map[Term of (Text, Text)]: (field, layer) =>
-        '{(${Term(field)}.tt, ${Term(layer)}.tt)}
+      pairs.map[Term of (Text, Text)]: (field, layer) => '{(${Term(field)}.tt, ${Term(layer)}.tt)}
 
   // The layout annotations of each field of `product` which carries any -- `@key`, `@index`,
   // `@encoding`, `@width` and `@intern` -- as (field, storage) pairs. Their arguments are read
@@ -267,7 +266,7 @@ object internal:
 
         if keys.isEmpty && indexes.isEmpty && scalars.isEmpty then Nil else
           val paths = indexes.map[Term of proscenium.List[Text]]: index =>
-            val texts = index.map[Term of Text](path => '{${Term(path)}.tt})
+            val texts = index.map[Term of Text]: path => '{${Term(path)}.tt}
             '{proscenium.List(${Term.variadic[Text](texts.to(proscenium.List))}*)}
 
           val encoding: Term of (? <: Optional[Text]) = encodings.headOption match
@@ -286,7 +285,7 @@ object internal:
                 Tels.Schematic.Storage
                   ( $key,
                     proscenium.List
-                      ( ${Term.variadic[proscenium.List[Text]](paths.to(proscenium.List))}* ),
+                      (${Term.variadic[proscenium.List[Text]](paths.to(proscenium.List))}*),
                     $encoding,
                     $width,
                     $intern )
@@ -333,8 +332,7 @@ object internal:
             last.position )
 
     paired[Text]:
-      pairs.map[Term of (Text, Text)]: (label, layer) =>
-        '{(${Term(label)}.tt, ${Term(layer)}.tt)}
+      pairs.map[Term of (Text, Text)]: (label, layer) => '{(${Term(label)}.tt, ${Term(layer)}.tt)}
 
   // The marker character interleaved between the static parts. Chosen so
   // it never appears in legitimate TEL source (U+0001 SOH is not a valid
@@ -1113,6 +1111,7 @@ object internal:
                       Tel.Parsable.focusing($foci, $reader, $keyText):
                         Universal.cast[fieldType is Tel.Field]:
                           $instances.readUnchecked(${Term(index)})
+
                         . parse($reader, $indent)
                     }
 
@@ -1384,7 +1383,7 @@ object internal:
 
     val summonedFoci = summonOrAbort[Foci[Tel.Focus]]("Foci[Tel.Focus]")
     val summonedTactic = summonOrAbort[Tactic[Tel.Error]]("Tactic[Tel.Error]")
-    val names: List[Term of String] = fields.map[Term of String](field => Term(field.name))
+    val names: List[Term of String] = fields.map[Term of String]: field => Term(field.name)
     val fieldInstances: List[Term of (? <: Tel.Field | Null)] = fields.map(summonField)
     val defaults: List[Term of Any] = fields.map(declaredDefault)
 
@@ -1413,7 +1412,7 @@ object internal:
 
           lazy val instances: Array[Tel.Field | Null]^{} =
             Array[Tel.Field | Null]
-              ( ${Term.variadic[Tel.Field | Null](fieldInstances.to(proscenium.List))}* )
+              (${Term.variadic[Tel.Field | Null](fieldInstances.to(proscenium.List))}*)
 
           lazy val repeatables: Array[Boolean]^{} =
             instances.remap: instance => instance != null && Tel.Parsable.repeats(instance)

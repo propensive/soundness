@@ -107,6 +107,7 @@ object internal:
 
                       function.narrow[(functor[value], value => value2) => functor[value2]]
                     }
+
                 . apply(value, lambda)
           }
 
@@ -149,6 +150,7 @@ object internal:
 
                       function.narrow[(monad[value], value => monad[value2]) => monad[value2]]
                     }
+
                 . apply(value, lambda)
           }
 

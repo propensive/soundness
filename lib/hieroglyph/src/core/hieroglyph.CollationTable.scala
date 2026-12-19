@@ -104,8 +104,7 @@ object CollationTable:
     // §10.1.3).
     val firstStarts = Registry[Int, Int]()
 
-    directives.foreach: (start, _, base) =>
-      firstStarts.establish(base)(start)
+    directives.foreach: (start, _, base) => firstStarts.establish(base)(start)
 
     val implicitStarts = Array.allocate[Int](directives.length)
     val implicitEnds = Array.allocate[Int](directives.length)

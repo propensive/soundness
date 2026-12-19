@@ -61,31 +61,26 @@ object Decodable extends Decodable2:
   // instance's given-resolution lifetime: honest capabilities (every given that includes a
   // tactic is a capability; Jon, 2026-07-12). See rep/DECISIONS.md.
   given int: (number: Tactic[Number.Error]^) => ((Int is Decodable in Text)^{number, caps.any}) =
-    text =>
-      Numerals.int(text)(abort(Number.Error(text, Int, reason(text))))
+    text => Numerals.int(text)(abort(Number.Error(text, Int, reason(text))))
 
   given byte: (tactic: Tactic[Number.Error]^)
   =>  ( (Byte is Decodable in Text)^{tactic, caps.any} ) =
-    text =>
-      Numerals.byte(text)(abort(Number.Error(text, Byte, reason(text))))
+    text => Numerals.byte(text)(abort(Number.Error(text, Byte, reason(text))))
 
   given short: (tactic: Tactic[Number.Error]^)
   =>  ( (Short is Decodable in Text)^{tactic, caps.any} ) =
-    text =>
-      Numerals.short(text)(abort(Number.Error(text, Short, reason(text))))
+    text => Numerals.short(text)(abort(Number.Error(text, Short, reason(text))))
 
   given long: (tactic: Tactic[Number.Error]^)
   =>  ( (Long is Decodable in Text)^{tactic, caps.any} ) =
-    text =>
-      Numerals.long(text)(abort(Number.Error(text, Long, reason(text))))
+    text => Numerals.long(text)(abort(Number.Error(text, Long, reason(text))))
 
   // A number of bytes, written as a plain decimal number, as an HTTP `Content-Length` is. Here
   // rather than in `Memory`'s companion, which is in rudiments, below distillate. The error
   // names `Long`, the representation which the text failed to parse as.
   given memory: (tactic: Tactic[Number.Error]^)
   =>  ( (Memory is Decodable in Text)^{tactic, caps.any} ) =
-    text =>
-      Memory(Numerals.long(text)(abort(Number.Error(text, Long, reason(text)))))
+    text => Memory(Numerals.long(text)(abort(Number.Error(text, Long, reason(text)))))
 
   given double: (tactic: Tactic[Number.Error]^)
   =>  ( (Double is Decodable in Text)^{tactic, caps.any} ) =
@@ -94,14 +89,12 @@ object Decodable extends Decodable2:
 
   given float: (tactic: Tactic[Number.Error]^)
   =>  ( (Float is Decodable in Text)^{tactic, caps.any} ) =
-    text =>
-      Numerals.float(text)(abort(Number.Error(text, Float, Number.Error.Reason.Unparseable)))
+    text => Numerals.float(text)(abort(Number.Error(text, Float, Number.Error.Reason.Unparseable)))
 
   // Exactly one character: empty text, or more than one character, is not a `Char`
   given char: (tactic: Tactic[Character.Error]^)
   =>  ( (Char is Decodable in Text)^{tactic, caps.any} ) =
-    text =>
-      if text.s.length == 1 then text.s.charAt(0) else abort(Character.Error(text))
+    text => if text.s.length == 1 then text.s.charAt(0) else abort(Character.Error(text))
 
   // Every `Truth` in scope is consulted, lowercased and trimmed, so `true`/`false` is always
   // read and the spellings in `truths` join it by import.

@@ -33,6 +33,7 @@
 package xenophile
 
 import prepositional.*
+
 // Says that a value of the Scala type `Self` is passed to the ecosystem `Form` as a new value
 // of the foreign type `Topic`, which that type's constructor makes of an `Operand`: a Scala
 // value which has a foreign type itself. A URL is passed to the browser as a `URL`, made of

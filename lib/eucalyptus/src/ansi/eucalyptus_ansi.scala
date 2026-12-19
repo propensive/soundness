@@ -58,8 +58,7 @@ package logFormats:
 
   given ansiTimestampedLogFormat: (palette: LogPalette) => Message is Inscribable in Teletype =
     (event, level, timestamp) =>
-      insulate(timestamped(event, level, timestamp)): error =>
-        e"${error.stackTrace.show}"
+      insulate(timestamped(event, level, timestamp)): error => e"${error.stackTrace.show}"
 
   private def timestamped(event: Message, level: Log.Level, timestamp: Long)(using LogPalette)
   :   Teletype =

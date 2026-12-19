@@ -238,6 +238,7 @@ object Producer:
   // capture before `getClass`, which needs no capability (as `Conduit` does).
   private val bytesClass: Class[?] =
     runtimeClass(Universal.cast[AnyRef](new scala.Array[Byte](0))).nn
+
   private val charsClass: Class[?] =
     runtimeClass(Universal.cast[AnyRef](new scala.Array[Char](0))).nn
 

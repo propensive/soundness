@@ -1403,8 +1403,7 @@ private[pneumatic] final class Inflater(nowrap: Boolean) extends InflateEngine:
     val result = run(ZNoFlush, target)
     val produced = space - availOut
 
-    if result == ZDataError || result == ZStreamError
-    then Corruption.corrupt(""+msg)
+    if result == ZDataError || result == ZStreamError then Corruption.corrupt(""+msg)
 
     produced
 

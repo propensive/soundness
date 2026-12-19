@@ -61,13 +61,15 @@ object SpliceableDerivation extends Derivable[Spliceable]:
             Universal.cast[derivation]:
               summon[ProductReflection[derivation]].fromProduct(EmptyTuple)
           else
-            val made: Option[derivation] = construct[Option, derivation]
-              ( [input, output] => option => next => option.flatMap(next),
-                [monadic] => value => Some(value),
-                [field] => context =>
-                  arguments.at(index.z).let: argument =>
-                    context.splice(Universal.cast[Term of field](argument))
-                  . option )
+            val made: Option[derivation] =
+              construct[Option, derivation]
+                ( [input, output] => option => next => option.flatMap(next),
+                  [monadic] => value => Some(value),
+                  [field] => context =>
+                    arguments.at(index.z).let: argument =>
+                      context.splice(Universal.cast[Term of field](argument))
+
+                    . option )
 
             made.optional
 

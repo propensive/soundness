@@ -100,8 +100,7 @@ object LocalClasspath:
             // A `file:` URI names an absolute path, so its generic text is the path as it stands.
             import anticipation.pathInterfaces.javaNioPath
 
-            if url.getProtocol.nn == "file" then List(jnf.Path.of(url.toURI.nn).nn.generic)
-            else Nil
+            if url.getProtocol.nn == "file" then List(jnf.Path.of(url.toURI.nn).nn.generic) else Nil
 
         case _ =>
           Nil

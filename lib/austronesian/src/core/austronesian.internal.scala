@@ -116,8 +116,9 @@ object internal:
     given list: [collection <: Iterable, element: Encodable in Pojo]
     =>  collection[element] is Encodable in Pojo =
 
-      iterable => Universal.cast[Pojo]
-        ( scala.Array.from(iterable.map(value => Universal.cast[Object](value.encode))) )
+      iterable =>
+        Universal.cast[Pojo]
+          ( scala.Array.from(iterable.map { value => Universal.cast[Object](value.encode) }) )
 
     // Alias counterparts of `list`/`collection`: the opaque prelude collections
     // do not conform to `Iterable`, so each gets its own instance built at the

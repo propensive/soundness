@@ -54,13 +54,12 @@ import symbolism.*
 import turbulence.*
 import vacuous.*
 import zeppelin.*
-import murmuration.to
-
 import filesystemBackends.javaBaseFilesystem
 import filesystemOptions.createParents
 import filesystemOptions.deleteRecursively
 import filesystemOptions.dereferenceSymlinks
 import filesystemOptions.overwritePreexisting
+import murmuration.to
 import rudiments.sortingAlgorithms.timsort
 
 object Installer:
@@ -118,7 +117,7 @@ object Installer:
 
     mitigate:
       case Path.Error(_, _)                 => Install.Error(Install.Error.Reason.Environment)
-      case System.Property.Error(_)                => Install.Error(Install.Error.Reason.Environment)
+      case System.Property.Error(_)         => Install.Error(Install.Error.Reason.Environment)
       case Number.Error(_, _, _)            => Install.Error(Install.Error.Reason.Environment)
       case Io.Error(_, _, _, _)             => Install.Error(Install.Error.Reason.Io)
       case guillotine.Exec.Error(_, _, _)   => Install.Error(Install.Error.Reason.Io)

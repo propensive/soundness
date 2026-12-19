@@ -284,8 +284,7 @@ private[pneumatic] final class XzDecompressorEngine extends XzEngine:
           pending.append(decompressor.output, 0, produced)
           decompressor.resetOutput()
 
-        if !decompressor.ended then
-          Corruption.corrupt("block did not terminate")
+        if !decompressor.ended then Corruption.corrupt("block did not terminate")
 
         cursor = blockDataStart + decompressor.consumed + ((-decompressor.consumed) & 3)
         phase = XzPhase.BlockCheck
@@ -400,7 +399,7 @@ object Xz:
     drive(encoderEngine(preset), stream)
 
   def decompress(stream: Chain[Data])(using tactic: Tactic[Compression.Error])
-    :   Chain[Data]^{tactic} =
+  :   Chain[Data]^{tactic} =
 
     Corruption.guarded(drive(decoderEngine(), stream))
 

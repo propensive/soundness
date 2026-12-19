@@ -137,7 +137,7 @@ object inlining:
 
   // Whether two types refer to the same definition.
   private def alike(left: Type, right: Type)(using Quotes): Boolean =
-    left.symbol.lay(false)(symbol => right.symbol.lay(false)(_ == symbol))
+    left.symbol.lay(false): symbol => right.symbol.lay(false)(_ == symbol)
 
   // Whether an implicit-search result is the `import codecs.direct` blanket given, which a
   // nominal lookup must not take: it would expand this very generator again for the field.
@@ -501,6 +501,7 @@ object inlining:
     val numbers = List.range(0, fields.length).map: index =>
       annotationNumber
         ( annotations(fields(index)) ++ params.lift(index).map(annotations(_)).getOrElse(Nil) )
+
       . map(_.getOrElse(index + 1))
 
     if numbers.exists(_.isEmpty) then None else
@@ -774,8 +775,7 @@ object inlining:
                         if $code == 2 && ${Term(naturalCode(kind))} != 2 then
                           val saved = $parser.directEnterField(2)(using $tactic)
 
-                          while !$parser.directAtLimit do
-                            ${append(packedRead(kind))}
+                          while !$parser.directAtLimit do ${append(packedRead(kind))}
 
                           $parser.directLeaveField(saved)(using $tactic)
                         else
@@ -1095,6 +1095,7 @@ object inlining:
       Term.Block
         ( statements.to(proscenium.List),
           Term.construct(tpe, arguments.to(proscenium.List)*) )
+
       . narrow[product]
 
     // The parser is not bound to a local: a `val` holding the exclusive parser is an alias of

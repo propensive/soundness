@@ -35,7 +35,6 @@ package gigantism
 import scala.collection.immutable.List
 import scala.quoted.Quotes
 
-
 object Every:
   transparent inline given default: [value] => Every[value] = ${summonAll[value]}
 

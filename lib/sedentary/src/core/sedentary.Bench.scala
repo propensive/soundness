@@ -621,6 +621,7 @@ private[sedentary] def stageOn(device: BenchmarkDevice, out: Path on Local)
   mitigate:
     case error: Link.Error  => Rig.Error(Rig.Error.Reason.Staging)(using error.diagnostics)
     case error: Async.Error => Rig.Error(Rig.Error.Reason.Staging)(using error.diagnostics)
+
     case error: Bench.Error =>
       Rig.Error(Rig.Error.Reason.Staging, error.message)(using error.diagnostics)
 

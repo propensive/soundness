@@ -60,7 +60,9 @@ object sizedMacros:
 
     val length: Int = Type[length].dealias match
       case Type.Constant(length: Int) => length
-      case other => halt(m"the array's proven length ${other.show} is not a literal")
+
+      case other =>
+        halt(m"the array's proven length ${other.show} is not a literal")
     // The seven ordinal literals are `final val`s (patterns need a stable identifier), so they
     // are known here by symbol rather than by value.
     val ordinalLiterals: Map[Text, Int] =
@@ -109,8 +111,7 @@ object sizedMacros:
           literal(argument, bindings)
 
         case ident: Term.Ident =>
-          ident.symbol.let: symbol =>
-            bindings.at(symbol).lay(named(symbol))(literal(_, bindings))
+          ident.symbol.let: symbol => bindings.at(symbol).lay(named(symbol))(literal(_, bindings))
 
         case select: Term.Select =>
           select.symbol.let(named(_))

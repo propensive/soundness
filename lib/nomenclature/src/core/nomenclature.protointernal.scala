@@ -142,11 +142,9 @@ object protointernal:
     val planes: List[Type] =
       everyNominative.flatMap: term =>
         member(term, "Self".tt).lay(Nil): self =>
-          limit(term).lay(Nil): limit =>
-            if planeAccepts(name, limit) then List(self) else Nil
+          limit(term).lay(Nil): limit => if planeAccepts(name, limit) then List(self) else Nil
 
-      . foldLeft(List[Type]()): (acc, self) =>
-          if acc.exists(_ =:= self) then acc else self :: acc
+      . foldLeft(List[Type]()): (acc, self) => if acc.exists(_ =:= self) then acc else self :: acc
 
     // A name which no plane in scope accepts is reported with the rule it breaks in each, in
     // the words the same name gets when it is checked as the code runs.
@@ -193,7 +191,6 @@ object protointernal:
 
     '{$checks; Universal.cast[Name[system]]($name)}
 
-
   // Whether a text satisfies every rule of the plane's names, with no error to raise: the
   // conjunction of the same checks `makeName` makes one by one.
   def admits[system: Lucid](name: Term of Text): Macro[Boolean] =
@@ -206,7 +203,6 @@ object protointernal:
                 case Type.Constant(string: String) =>
                   '{$rule.check($name, ${Term(string)}.tt) && $term}
 
-
   // As `parse`, for a type which is not known to be a string's until the macro runs: the
   // element of a path's type, which an inline method has only as an unbounded parameter.
   def parseLiteral[plane: Lucid, name: Lucid]: Macro[Unit] =
@@ -215,12 +211,10 @@ object protointernal:
         parse[plane, literal]
         '{()}
 
-
   def parse2[plane: Lucid, name <: String: Lucid](scrutinee: Term of Name[plane]): Macro[Boolean] =
     parse[plane, name]
     val literal: Term of String = Term(constant[name])
     '{$literal.tt == $scrutinee}
-
 
   def constant[text <: String: Lucid](using Quotes): text =
     // Capture checking can wrap a singleton string type in an `@caps.internal.inferred`

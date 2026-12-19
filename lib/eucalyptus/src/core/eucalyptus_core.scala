@@ -49,8 +49,7 @@ package logFormats:
     case Log.Level.Fail => t"FAIL"
 
   given timestampedLogFormat: [event: Communicable] => event is Inscribable in Text =
-    (event, level, timestamp) =>
-      t"${timestampText(timestamp)} [$level] ${event.communicate}\n"
+    (event, level, timestamp) => t"${timestampText(timestamp)} [$level] ${event.communicate}\n"
 
   given untimestampedLogFormat: [event: Communicable] => event is Inscribable in Text =
     (event, level, timestamp) => t"[$level] ${event.communicate}\n"

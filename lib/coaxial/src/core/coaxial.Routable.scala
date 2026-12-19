@@ -45,7 +45,7 @@ object Routable:
   // This and `udpPort` are over every refinement of a UDP port, which a port literal such as
   // `udp"domain"` is, since `Self` is invariant.
   given udpEndpoint: [endpoint <: Endpoint[Udp.Port]]
-  =>  (backend: Socket.Backend, options: Every[Socket.Option.Udp])
+  =>  ( backend: Socket.Backend, options: Every[Socket.Option.Udp] )
   =>  endpoint is Routable:
     type Connection = backend.Courier
 
@@ -58,7 +58,7 @@ object Routable:
       backend.dispatch(connection, input)
 
   given udpPort: [port <: Udp.Port]
-  =>  (backend: Socket.Backend, options: Every[Socket.Option.Udp])
+  =>  ( backend: Socket.Backend, options: Every[Socket.Option.Udp] )
   =>  port is Routable:
     type Connection = backend.Courier
 

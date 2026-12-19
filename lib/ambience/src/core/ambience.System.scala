@@ -46,7 +46,7 @@ import vacuous.*
 object System:
   transparent inline given solvable: (System is Solvable) =
     Solvable
-      ( "this reads the system's properties, from a source which must be chosen: `import "+
+      ( "this reads the system's properties, from a source which must be chosen: `import " +
         "systems.javaBaseSystem` for the JVM's own, or `systems.emptySystem` for none" )
 
   object Property:
@@ -133,6 +133,7 @@ object System:
     given pathSeparator: ("path.separator" is Property of Char) =
       Property: text =>
         safely(text.as[Char]).or(panic(m"the system property path.separator was $text"))
+
     given lineSeparator: ("line.separator" is Property of Text) = Property(identity)
     given userName: ("user.name" is Property of Text) = Property(identity)
 

@@ -2429,7 +2429,7 @@ object Tels extends Tels2:
         else
           // Each member of the subtype, with its keywords and its position.
           val keyed: List[(Member, List[Text])] =
-            left.members.to[List].map { member => (member, keywords(member, sub)) }
+            left.members.to[List].map: member => (member, keywords(member, sub))
 
           val members: List[((Member, List[Text]), Ordinal)] = keyed.indexed
 

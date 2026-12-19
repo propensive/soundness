@@ -347,6 +347,7 @@ object Subcompiler:
       val (focus, start, offset) =
         try located(diagnostic) catch case NonFatal(_) =>
           val position = diagnostic.pos
+
           if position.exists then ("", position.start, position.point - position.start)
           else ("", 0, 0)
 
@@ -383,6 +384,7 @@ object Subcompiler:
       while cur.exists do
         if scala.Universal.equal(cur.source, cuSource) then outermostInCu = cur
         val outer = cur.outer
+
         cur =
           if scala.Universal.equal(outer, null) || scala.Universal.equal(outer, NoSourcePosition)
           then NoSourcePosition
@@ -404,9 +406,10 @@ object Subcompiler:
             then found = c
 
             val outer = c.outer
+
             c =
-              if scala.Universal.equal(outer, null)
-                 || scala.Universal.equal(outer, NoSourcePosition)
+              if scala.Universal.equal(outer, null) ||
+                scala.Universal.equal(outer, NoSourcePosition)
               then NoSourcePosition
               else outer
 
@@ -416,8 +419,7 @@ object Subcompiler:
           var outer = position.outer
 
           while
-            !scala.Universal.equal(outer, null)
-            && !scala.Universal.equal(outer, NoSourcePosition)
+            !scala.Universal.equal(outer, null) && !scala.Universal.equal(outer, NoSourcePosition)
           do
             position = outer
             outer = position.outer

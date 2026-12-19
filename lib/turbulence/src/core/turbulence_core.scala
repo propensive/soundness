@@ -329,8 +329,9 @@ extension (stream: Chain[Data])
       else
         // hoisted: a fresh array built inside `#::`'s by-name operand (which would
         // capture the enclosing context) could not escape it.
-        val head: Data = Universal.cast[Data]
-          ( next.segment((count.long.toInt).z till (next.length).z) )
+        val head: Data =
+          Universal.cast[Data](next.segment((count.long.toInt).z till (next.length).z))
+
         head #:: more
 
     recur(stream, bytes)

@@ -40,9 +40,9 @@ import scala.math
 
 import anticipation.*
 import denominative.*
-import proscenium.dysasymptotics.linearSize
 import fulminate.{m, panic}
 import prepositional.*
+import proscenium.dysasymptotics.linearSize
 import rudiments.*
 import symbolism.*
 import vacuous.*

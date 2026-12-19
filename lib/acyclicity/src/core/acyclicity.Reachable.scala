@@ -48,7 +48,6 @@ object Reachable:
   def generic[self, node](nodal: self is Nodal by node)(using node is Discernible)
   :   self is Reachable by node =
 
-
     (graph, start) => Search.reachable(start, Search.relation(graph)(using nodal))
 
 trait Reachable extends Typeclass.Pure, Operable:

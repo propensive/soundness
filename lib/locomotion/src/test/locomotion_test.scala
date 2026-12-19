@@ -269,14 +269,14 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests"):
       . assert(_ == Unnumbered(7, 9))
 
     suite(m"Typed integer encodings"):
-      val typed = Typed(7.bits.u32, 8L.bits.u64, -3.bits.s32, -4L.bits.s64, 5.bits, 6L.bits)
+      val typed = Typed(7.bits.u32, 8L.bits.u64, (-3).bits.s32, (-4L).bits.s64, 5.bits, 6L.bits)
 
       test(m"all typed integers round-trip"):
         proscenium.Chain(typed.in[Protobuf].encode).read[Typed in Protobuf]
       . assert(_ == typed)
 
       test(m"sint32 uses zig-zag (field 3, -1 ⇒ tag 0x18, 0x01)"):
-        wire(Signed(-1.bits.s32))
+        wire(Signed((-1).bits.s32))
       . assert(_ == List(0x18, 0x01))
 
       test(m"fixed32 is little-endian 4 bytes (field 5, value 5)"):
@@ -358,9 +358,9 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests"):
       . assert(_ == Point(Int.MaxValue, 300))
 
       test(m"fixed-width values split mid-value read whole"):
-        val typed = Typed(7.bits.u32, 8L.bits.u64, -3.bits.s32, -4L.bits.s64, 5.bits, 6L.bits)
+        val typed = Typed(7.bits.u32, 8L.bits.u64, (-3).bits.s32, (-4L).bits.s64, 5.bits, 6L.bits)
         chunked(encoded(typed), 3).read[Typed in Protobuf]
-      . assert(_ == Typed(7.bits.u32, 8L.bits.u64, -3.bits.s32, -4L.bits.s64, 5.bits, 6L.bits))
+      . assert(_ == Typed(7.bits.u32, 8L.bits.u64, (-3).bits.s32, (-4L).bits.s64, 5.bits, 6L.bits))
 
       test(m"a long string split across chunks reads whole"):
         val name = "x".repeat(300).nn.tt
@@ -557,9 +557,9 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests"):
       . assert(_ == Shape.Rectangle(3, 4))
 
       test(m"typed integers bridge through their Decodables"):
-        val typed = Typed(7.bits.u32, 8L.bits.u64, -3.bits.s32, -4L.bits.s64, 5.bits, 6L.bits)
+        val typed = Typed(7.bits.u32, 8L.bits.u64, (-3).bits.s32, (-4L).bits.s64, 5.bits, 6L.bits)
         encoded(typed).read[Typed in Protobuf]
-      . assert(_ == Typed(7.bits.u32, 8L.bits.u64, -3.bits.s32, -4L.bits.s64, 5.bits, 6L.bits))
+      . assert(_ == Typed(7.bits.u32, 8L.bits.u64, (-3).bits.s32, (-4L).bits.s64, 5.bits, 6L.bits))
 
       test(m"a map field bridges through the entry-message Decodable"):
         encoded(Counts(Map(t"a" -> 1, t"b" -> 2))).read[Counts in Protobuf]

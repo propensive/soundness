@@ -40,42 +40,6 @@ import fulminate.*
 import rudiments.*
 import vacuous.*
 
-// A `Tactic` is an `Emit` that can additionally `abort`: a value-replacing abnormal exit. `raises
-// error` (`Tactic[error] ?=>`) is therefore the stronger obligation than `emits error`; code with a
-// `Tactic` can satisfy either, but a fire-and-forget context offering only an `Emit` cannot supply
-// the `abort` half. See [[Emit]].
-trait Tactic[-error <: Hazard] extends Emit[error]:
-  private inline def tactic: this.type = this
-  def abort(error: Diagnostics ?=> error): Nothing
-
-  // The flush point of an aggregation scope: if `tainted`, `certify` does not return — it
-  // surrenders the scope to its accumulated errors; otherwise it is a no-op. On a fail-fast
-  // tactic it is always a no-op, since a recorded error would already have escaped.
-  def certify(): Unit
-
-  // Whether any error has been recorded in this tactic's aggregation scope. Truthfully `false`
-  // on every fail-fast tactic (`record` never returns there), and forwarded through `contramap`
-  // so that taint is visible across `mitigate`d library boundaries.
-  def tainted: Boolean = false
-
-  // Runs `block` and discards whatever it raises: its result, or `Unset` once an error has been
-  // recorded or the block aborts. The lever for a codec that tolerates a fault in an optional
-  // slot. The default catches the escape every fail-fast tactic makes (a thrown error or a
-  // boundary break); an accruing tactic overrides it to roll its accrual back as well.
-  def tolerate[result](block: => result): Optional[result] =
-    try block catch case _: Exception => Unset
-
-  override def contramap[error2 <: Hazard](lambda: error2 -> error)
-  :   Tactic[error2]^{this} =
-
-    new Tactic[error2]:
-      def diagnostics: Diagnostics = tactic.diagnostics
-      def record(error: Diagnostics ?=> error2): Unit = tactic.record(lambda(error))
-      def abort(error: Diagnostics ?=> error2): Nothing = tactic.abort(lambda(error))
-      def certify(): Unit = tactic.certify()
-      override def tainted: Boolean = tactic.tainted
-      override def tolerate[result](block: => result): Optional[result] = tactic.tolerate(block)
-
 object Tactic:
   class Either[error <: Hazard, success](label: boundary.Label[scala.util.Either[error, success]])
     ( using Diagnostics )
@@ -105,6 +69,7 @@ object Tactic:
     type Return = contingency.Attempt[success, error]
 
     def diagnostics: Diagnostics = summon[Diagnostics]
+
     def record(error: Diagnostics ?=> error): Unit =
       boundary.break(contingency.Attempt.Failure(error))
 
@@ -274,3 +239,38 @@ object Tactic:
     def abort(error: Diagnostics ?=> exception): Nothing = fatal.status(error).terminate()
     def certify(): Unit = ()
 
+// A `Tactic` is an `Emit` that can additionally `abort`: a value-replacing abnormal exit. `raises
+// error` (`Tactic[error] ?=>`) is therefore the stronger obligation than `emits error`; code with a
+// `Tactic` can satisfy either, but a fire-and-forget context offering only an `Emit` cannot supply
+// the `abort` half. See [[Emit]].
+trait Tactic[-error <: Hazard] extends Emit[error]:
+  private inline def tactic: this.type = this
+  def abort(error: Diagnostics ?=> error): Nothing
+
+  // The flush point of an aggregation scope: if `tainted`, `certify` does not return — it
+  // surrenders the scope to its accumulated errors; otherwise it is a no-op. On a fail-fast
+  // tactic it is always a no-op, since a recorded error would already have escaped.
+  def certify(): Unit
+
+  // Whether any error has been recorded in this tactic's aggregation scope. Truthfully `false`
+  // on every fail-fast tactic (`record` never returns there), and forwarded through `contramap`
+  // so that taint is visible across `mitigate`d library boundaries.
+  def tainted: Boolean = false
+
+  // Runs `block` and discards whatever it raises: its result, or `Unset` once an error has been
+  // recorded or the block aborts. The lever for a codec that tolerates a fault in an optional
+  // slot. The default catches the escape every fail-fast tactic makes (a thrown error or a
+  // boundary break); an accruing tactic overrides it to roll its accrual back as well.
+  def tolerate[result](block: => result): Optional[result] =
+    try block catch case _: Exception => Unset
+
+  override def contramap[error2 <: Hazard](lambda: error2 -> error)
+  :   Tactic[error2]^{this} =
+
+    new Tactic[error2]:
+      def diagnostics: Diagnostics = tactic.diagnostics
+      def record(error: Diagnostics ?=> error2): Unit = tactic.record(lambda(error))
+      def abort(error: Diagnostics ?=> error2): Nothing = tactic.abort(lambda(error))
+      def certify(): Unit = tactic.certify()
+      override def tainted: Boolean = tactic.tainted
+      override def tolerate[result](block: => result): Optional[result] = tactic.tolerate(block)

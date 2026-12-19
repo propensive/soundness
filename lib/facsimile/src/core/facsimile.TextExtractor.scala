@@ -90,8 +90,7 @@ private[facsimile] object TextExtractor:
         lastY.let: previous =>
           if (y - previous).abs > effective*0.3 then text.append('\n')
           else lastX.let: end =>
-            if x - end > effective*0.15 && !text.nil && text.last != ' '
-            then text.append(' ')
+            if x - end > effective*0.15 && !text.nil && text.last != ' ' then text.append(' ')
 
         text.append(decoded)
         lastX = x + width
@@ -159,6 +158,7 @@ private[facsimile] object TextExtractor:
       case operator if operator.isInstanceOf[Pdf.Operator.ShowTexts] =>
         Universal.cast[List[Matchable]]:
           Universal.cast[Pdf.Operator.ShowTexts](operator).elements  // pure view; same erasure
+
         . stdlib.foreach: element =>
           (Universal.cast[Matchable](element): @unchecked) match
             case adjustment: Double => kern(adjustment)

@@ -55,7 +55,7 @@ object Stratiform:
 
   // Whether two types refer to the same definition.
   private def alike(left: Type, right: Type)(using Quotes): Boolean =
-    left.symbol.lay(false)(symbol => right.symbol.lay(false)(_ == symbol))
+    left.symbol.lay(false): symbol => right.symbol.lay(false)(_ == symbol)
 
   private def refinements(tpe: Type)(using Quotes): scala.collection.immutable.Map[Text, Type] =
     tpe.dealias match

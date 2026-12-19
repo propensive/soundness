@@ -127,7 +127,7 @@ object inlining:
 
   // Whether two types refer to the same definition.
   private def alike(left: Type, right: Type)(using Quotes): Boolean =
-    left.symbol.lay(false)(symbol => right.symbol.lay(false)(_ == symbol))
+    left.symbol.lay(false): symbol => right.symbol.lay(false)(_ == symbol)
 
   // Whether an implicit-search result is the `import codecs.direct` fallback given, which a
   // nominal lookup must not take: it would expand this very generator again for the field.
@@ -474,8 +474,7 @@ object inlining:
     val name = Type[product].dealias.show.s
     cache.active += name
 
-    try productBody0[product](reader, cache)
-    finally cache.active -= name
+    try productBody0[product](reader, cache) finally cache.active -= name
 
   private def productBody0[product: Lucid]
     ( reader: Term of (? <: Cbor.Reader), cache: Cache )
@@ -608,6 +607,7 @@ object inlining:
             ( List[Statement]
                 ( Term.Assign(slots(index).ref, Term.Apply(readDefs(index).ref)),
                   Term.Assign(seens(index).ref, Term(true)) )
+
               . to(proscenium.List),
               unit )
 
@@ -694,6 +694,7 @@ object inlining:
                   Term.Block
                     ( List[Statement](found).to(proscenium.List), Term.Match(found.ref, cases) ),
                   Term.Assign(remaining.ref, '{$remainingRef - 1}) )
+
               . to(proscenium.List),
               Term.If('{$remainingRef == 0}, Term.Assign(run.ref, Term(false)), unit) )
 

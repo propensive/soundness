@@ -826,7 +826,7 @@ object Universe:
       typeParams.each(visit)
       params.each(visit)
       parents.each(visit)
-      self.let { self => visit(self(1)) }
+      self.let: self => visit(self(1))
       body.each(visit)
 
     case Tree.Import(qualifier, _)                 => visit(qualifier)

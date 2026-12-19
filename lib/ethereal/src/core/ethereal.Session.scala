@@ -376,9 +376,9 @@ class Session
     openCredit(stream)
     // [field-purity] allowance callback over session stored in stream's field
     val allowance0: Int -> Int = caps.unsafe.unsafeAssumePure: want => allowance(stream, want)
+
     val emit: Data -> Unit =
-      chunk =>
-        enqueue(encode(Message.Data(stream, chunk)), priority = false)
+      chunk => enqueue(encode(Message.Data(stream, chunk)), priority = false)
 
     val stream0 = SessionOutput(stream, allowance0, emit)
     outputs(_(stream) = stream0)

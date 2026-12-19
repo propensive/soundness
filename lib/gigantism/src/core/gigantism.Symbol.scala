@@ -126,7 +126,7 @@ object Symbol extends scala.caps.Pure:
   private def valueNamed(scope: Symbols.Symbol, name: Text)(using Contexts.Context)
   :   Optional[Field] =
 
-    alternatives(scope, name).find(member => member.isTerm && !member.is(Flags.Method)) match
+    alternatives(scope, name).find { member => member.isTerm && !member.is(Flags.Method) } match
       case Some(member) => Universal.cast[Optional[Field]](optional(member))
       case None         => Unset
 
@@ -224,6 +224,7 @@ object Symbol extends scala.caps.Pure:
       def values(using Quotes): List[Field] =
         given Contexts.Context = context
         val self = symbol.raw.typeRef.appliedTo(symbol.raw.typeParams.map(_.typeRef))
+
         val all = self.allMembers.iterator.map(_.symbol).filter: member =>
           member.isTerm && !member.is(Flags.Method)
 
@@ -391,8 +392,8 @@ object Symbol extends scala.caps.Pure:
 
       def parameters(using Quotes): List[List[Field]] =
         given Contexts.Context = context
-        val clauses = symbol.raw.paramSymss.filter(clause => clause.isEmpty || clause.head.isTerm)
-        List.from(clauses).map(clause => List.from(clause).map(Universal.cast[Field](_)))
+        val clauses = symbol.raw.paramSymss.filter: clause => clause.isEmpty || clause.head.isTerm
+        List.from(clauses).map: clause => List.from(clause).map(Universal.cast[Field](_))
 
       // The type of the method's application to every clause of its arguments.
       def result(using Quotes): Type =
@@ -669,5 +670,6 @@ private[gigantism] def optional(symbol: Symbols.Symbol)(using Contexts.Context)
 
 // The bridge between a symbol and the compiler's, for other files, where `Symbol` is opaque.
 private[gigantism] def wrapSymbol(symbol: Symbols.Symbol): Symbol = Universal.cast[Symbol](symbol)
+
 extension (symbol: Symbol) private[gigantism] def raw: Symbols.Symbol =
   Universal.cast[Symbols.Symbol](symbol)

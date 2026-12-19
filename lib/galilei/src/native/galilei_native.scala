@@ -196,7 +196,7 @@ package filesystemBackends:
 
             try
 
-              stream.iterator().nn.asScala.map(entry => pathText(entry.getFileName.nn)).toList
+              stream.iterator().nn.asScala.map { entry => pathText(entry.getFileName.nn) }.toList
               . to(Chain)
             finally stream.close()
 

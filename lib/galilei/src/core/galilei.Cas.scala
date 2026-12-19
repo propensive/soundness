@@ -50,9 +50,9 @@ import serpentine.*
 import spectacular.*
 import turbulence.*
 import vacuous.*
-import murmuration.to
 
 import alphabets.hexLowerCase
+import murmuration.to
 import proscenium.dysasymptotics.linearSize
 
 // A content-addressed store: one blob per digest of its bytes, kept under one root, so a blob
@@ -82,7 +82,8 @@ object Cas:
         // Written to a sibling with a unique name, then moved into place atomically, as
         // `create[File]` does; a failure leaves nothing behind.
         def replace(root: Path on plane, name: Text, data: Data): Unit raises Io.Error =
-          val temporary: Path on plane = child(root, t".$name.${Uuid()(using capricious.Random.secure).show}.part")
+          val temporary: Path on plane =
+            child(root, t".$name.${Uuid()(using capricious.Random.secure).show}.part")
 
           rescind(safely(backend.deleteIfExists(temporary))):
             temporary.write(data)

@@ -102,7 +102,7 @@ object Html extends Tag.Container
 
     case Element(label, attributes, children, foreign) =>
       val nodes =
-        List.tabulate(children.length) { index => shape(children.readUnchecked(index), canonical) }
+        List.tabulate(children.length): index => shape(children.readUnchecked(index), canonical)
 
       val pairs = honeycomb.internal.Attributes.storage(attributes)
 
@@ -119,7 +119,8 @@ object Html extends Tag.Container
             index += 2
 
         Shape.Tagged(label, foreign, unordered, nodes)
-      else Shape.Written(label, foreign, List.tabulate(pairs.length)(part(_)), nodes)
+      else
+        Shape.Written(label, foreign, List.tabulate(pairs.length)(part(_)), nodes)
 
     // The nodes are read from the fragment and not bound by the pattern, which would gather
     // them into a list: they are read by position here.
@@ -133,7 +134,7 @@ object Html extends Tag.Container
   // one node is that node: see `equalities.representationalHtmlEquality` for the instance
   // which tells them apart.
   given discernible: [html <: Html] => html is Discernible =
-    Discernible.by[html](html => shape(html, true))
+    Discernible.by[html]: html => shape(html, true)
 
   // Controls how an `Html` document is serialized by `emit`. `indented` lays whitespace-mode
   // elements out one per indented line (the default); `compactHtmlFormatting` keeps it on one line.
@@ -1084,7 +1085,8 @@ object Html extends Tag.Container
       if 4*(n + 1) > attrTable.length then
         attrTable = new scala.Array[Int](attrTable.length*4)
         attrTabled = 0
-      else if attrTabled == 0 then java.util.Arrays.fill(attrTable, 0)
+      else if attrTabled == 0 then
+        java.util.Arrays.fill(attrTable, 0)
 
       val mask = attrTable.length - 1
       val shift = 64 - java.lang.Integer.numberOfTrailingZeros(attrTable.length)
@@ -2358,7 +2360,7 @@ object Html extends Tag.Container
           Element
             ( label, attributes,
               Universal.cast[Array[Node]^{}]:
-                (Universal.cast[Array[Node]^{}](Array.from(fragment.nodes)) + children) ,
+                (Universal.cast[Array[Node]^{}](Array.from(fragment.nodes)) + children),
               foreign )
 
         case node: Node =>
@@ -2453,8 +2455,9 @@ sealed into trait Html extends Topical, Documentary, Formal:
   type Chunks = Text
   type Form <: Dom
 
-  private[honeycomb] def of[topic <: Label]: this.type of topic = Universal.cast[this.type of topic]
-    ( this )
+  private[honeycomb] def of[topic <: Label]: this.type of topic =
+    Universal.cast[this.type of topic](this)
+
   private[honeycomb] def in[form]: this.type in form = Universal.cast[this.type in form](this)
 
   private[honeycomb] def over[transport <: Label]: this.type over transport =

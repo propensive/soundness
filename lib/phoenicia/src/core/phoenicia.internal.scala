@@ -152,7 +152,6 @@ object internal:
       tactic:    Term of (? <: Tactic[Font.Error]) )
   :   Macro[Font in medium] =
 
-
     check(face, provision)
     '{Font.paired[family, medium]($face)(using $provision, $tactic)}
 
@@ -162,10 +161,12 @@ object internal:
       case Type.Refinement(parent, name, member) => refinements(parent).updated(name, member)
       case Type.Intersection(left, right)        => refinements(left) ++ refinements(right)
       case _                                     => scala.collection.immutable.Map()
+
   // Capture checking can wrap types in `AnnotatedType`s; strip them, and dealias.
   private def strip(tpe: Type)(using Quotes): Type = tpe.dealias match
     case Type.Annotated(parent)    => strip(parent)
     case other                     => other
+
   private def check(face: Term, provision: Term)(using Quotes): Unit =
     val members = refinements(provision.tpe) ++ refinements(provision.tpe.widen)
 

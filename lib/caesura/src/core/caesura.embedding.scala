@@ -90,7 +90,7 @@ object embedding:
     val owner: Symbol.Class = element.classSymbol.or:
       halt(m"a row cannot be embedded as ${element.show}, which is not a case class")
 
-    val fields: List[Type] = owner.fields.map { field => element.memberType(field).dealias }
+    val fields: List[Type] = owner.fields.map: field => element.memberType(field).dealias
 
     abortive:
       given Dsv.Format = format.copy(header = false)
@@ -171,4 +171,5 @@ object embedding:
       Term(safely(text.s.toLong).or(wrong(t"an integer")))
     else if tpe =:= Type[Double] then
       Term(safely(text.s.toDouble).or(wrong(t"a number")))
-    else halt(m"a cell cannot be embedded as ${tpe.show}")
+    else
+      halt(m"a cell cannot be embedded as ${tpe.show}")

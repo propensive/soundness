@@ -69,7 +69,9 @@ object Xenophile:
     val className =
       dialectType.symbol.lay("")(_.fullName.s).replaceAll("\\$\\.", "\\$").nn
 
-    harmlessly(Universal.cast[Dialect](Class.forName(className).nn.getField("MODULE$").nn.get(null).nn))
+    harmlessly
+      ( Universal.cast[Dialect](Class.forName(className).nn.getField("MODULE$").nn.get(null).nn) )
+
     . or(halt(m"could not load the grammar for the foreign source language"))
 
   // Resolves the emission backend for a source language by reading the `Emission` member of its
@@ -406,8 +408,7 @@ object Xenophile:
 
       // `reduce` is total only on a `Populated` receiver; a parsed union always has members,
       // so the empty branch is unreachable.
-      types.occupied.lay(Type.untyped[Nothing]): nonEmpty =>
-        nonEmpty.reduce(Type.Union(_, _))
+      types.occupied.lay(Type.untyped[Nothing]): nonEmpty => nonEmpty.reduce(Type.Union(_, _))
 
     case Foreign.Type.Applied(constructor, arguments) =>
       // A single argument is left bare; multiple arguments are wrapped in a tuple.

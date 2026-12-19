@@ -74,8 +74,7 @@ object Suite:
       else if builder.length > 0 && builder.last != '-'
       then builder.append('-')
 
-    if builder.length > 0 && builder.last == '-'
-    then builder.truncate(builder.length - 1)
+    if builder.length > 0 && builder.last == '-' then builder.truncate(builder.length - 1)
 
     if builder.length == 0 then t"suite" else builder()
 

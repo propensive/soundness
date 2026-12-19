@@ -223,8 +223,9 @@ private[hallucination] final class JpegDecoder(bytes: scala.Array[Byte]) extends
 
   private update def loadQuantizationTables()(using Tactic[Raster.Error]): Unit =
     // A pure view of the parser's freshly-built result, for the `Optional` reads below.
-    val tables = Universal.cast[scala.Array[Optional[scala.Array[Int]]]]
-      ( JpegParser.parseDqt(reader) )
+    val tables =
+      Universal.cast[scala.Array[Optional[scala.Array[Int]]]](JpegParser.parseDqt(reader))
+
     var index = 0
 
     while index < 4 do

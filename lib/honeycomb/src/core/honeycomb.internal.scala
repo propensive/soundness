@@ -51,8 +51,8 @@ import spectacular.*
 import symbolism.*
 import vacuous.*
 import zephyrine.*
-import murmuration.to
 
+import murmuration.to
 import rudiments.sortingAlgorithms.timsort
 
 object internal:
@@ -343,7 +343,9 @@ object internal:
             '{$expr && $scrutinee.isInstanceOf[Html.Element] && $checked}
 
           case fragment@Html.Fragment(nodes*) =>
-            val checked = checkFragment(array, fragment, '{Universal.cast[Html.Fragment]($scrutinee)})
+            val checked =
+              checkFragment(array, fragment, '{Universal.cast[Html.Fragment]($scrutinee)})
+
             '{$expr && $scrutinee.isInstanceOf[Html.Fragment] && $checked}
 
       // The quote is given the type it is to have, which decides the type of the splice at
@@ -374,7 +376,8 @@ object internal:
             case '[type result <: Tuple; result] =>
               '{Universal.cast[Option[result]]($result)}
 
-  def interpolator[parts <: Tuple: Lucid, origins <: Tuple: Lucid](insertions0: Term of Variadic[Any])
+  def interpolator[parts <: Tuple: Lucid, origins <: Tuple: Lucid]
+    ( insertions0: Term of Variadic[Any] )
   :   Macro[Html] =
 
     import htmlDoms.whatwg

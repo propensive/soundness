@@ -75,8 +75,7 @@ private[pneumatic] object XzContainer:
 
       i += 1
 
-    if buffer(pos + 6) != 0 then
-      Corruption.corrupt("reserved flag set")
+    if buffer(pos + 6) != 0 then Corruption.corrupt("reserved flag set")
 
     buffer(pos + 7) & 0xff
 
@@ -90,8 +89,7 @@ private[pneumatic] object XzContainer:
     val compressedSizePresent = (flags & 0x40) != 0
     val uncompressedSizePresent = (flags & 0x80) != 0
 
-    if (flags & 0x3c) != 0 then
-      Corruption.corrupt("reserved block flags set")
+    if (flags & 0x3c) != 0 then Corruption.corrupt("reserved block flags set")
 
     var cursor = pos + 2
     if compressedSizePresent then cursor = readVli(buffer, cursor)(1)
@@ -104,18 +102,15 @@ private[pneumatic] object XzContainer:
       val (filterId, afterId) = readVli(buffer, cursor)
       val (propsSize, afterProps) = readVli(buffer, afterId)
 
-      if filterId != Lzma2FilterId then
-        Corruption.unsupported("a filter other than LZMA2")
+      if filterId != Lzma2FilterId then Corruption.unsupported("a filter other than LZMA2")
 
-      if propsSize != 1L then
-        Corruption.corrupt("bad LZMA2 properties size")
+      if propsSize != 1L then Corruption.corrupt("bad LZMA2 properties size")
 
       dictSizeByte = buffer(afterProps) & 0xff
       cursor = afterProps + 1
       filter += 1
 
-    if dictSizeByte < 0 then
-      Corruption.corrupt("missing LZMA2 filter")
+    if dictSizeByte < 0 then Corruption.corrupt("missing LZMA2 filter")
 
     Lzma2Options.byteToDictSize(dictSizeByte)
 

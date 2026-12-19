@@ -36,11 +36,11 @@ import java.net as jn
 
 import anticipation.*
 import gossamer.*
+import murmuration.to
 import rudiments.*
+import rudiments.sortingAlgorithms.timsort
 import symbolism.*
 import vacuous.*
-import rudiments.sortingAlgorithms.timsort
-import murmuration.to
 
 // Resolves a JVM internal class name to its declaration surface, over content held in memory
 // plus a classpath of textual entries. Membership keying (LIRA §11.2 requirement 4) has to walk

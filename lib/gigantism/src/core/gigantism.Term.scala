@@ -73,7 +73,6 @@ into opaque type Term <: Statement { type Topic } = Statement { type Topic }
 object Term extends scala.caps.Pure, TermShapes:
   given test: TypeTest[Optional[Tree], Term] = shapeTest(_.isTerm)
 
-
   // A term is an `Expr` of its static type, or, where that is known only by a bound — a
   // `Term of (? <: topic)` — of the bound: a term of a narrower type may stand wherever one of
   // a wider type is wanted, and needs no conversion to be passed, collected or returned as
@@ -81,9 +80,10 @@ object Term extends scala.caps.Pure, TermShapes:
   // parameter, so that it is the term's own type, or its bound, and never a type member of
   // the term, which no quote could name.
   given termIsExpr: [topic, term <: Term]
-  =>  (Quotes, Bounded[term, Term { type Topic <: topic }])
+  =>  ( Quotes, Bounded[term, Term { type Topic <: topic }] )
   =>  Conversion[term, Expr[topic]] =
     term => Universal.cast[Term of topic](term).expr
+
   given exprIsTerm: [topic] => Conversion[Expr[topic], Term of topic] = _.term
 
   // The term for a value which is known when the macro runs. Its static type may be any
@@ -113,7 +113,7 @@ object Term extends scala.caps.Pure, TermShapes:
     import dotty.tools.dotc.typer.Implicits.AmbiguousImplicits
 
     def underlying(tree: stock.Term): stock.Symbol = tree match
-      case stock.Inlined(_, _, body)   => underlying(body)
+      case stock.Inlined(_, _, body)    => underlying(body)
       case stock.Apply(function, _)     => underlying(function)
       case stock.TypeApply(function, _) => underlying(function)
       case stock.Block(_, result)       => underlying(result)
@@ -149,7 +149,7 @@ object Term extends scala.caps.Pure, TermShapes:
   // which passes over the given definitions it is told to ignore.
   def summon(tpe: Type, ignoring: Symbol*)(using quotes: Quotes): Optional[Term] =
     import quotes.reflect as stock
-    val ignored = lowered(ignoring)(value => Universal.cast[stock.Symbol](value.raw))
+    val ignored = lowered(ignoring): value => Universal.cast[stock.Symbol](value.raw)
 
     stock.Implicits.searchIgnoring(Universal.cast[stock.TypeRepr](tpe.rawType))(ignored*) match
       case success: stock.ImplicitSearchSuccess => wrapTerm(Universal.cast[tpd.Tree](success.tree))
@@ -159,7 +159,7 @@ object Term extends scala.caps.Pure, TermShapes:
   // `Term.Failure`, which is as much of one as the compiler had put together when it gave up.
   def search(tpe: Type, ignoring: Symbol*)(using quotes: Quotes): Term =
     import quotes.reflect as stock
-    val ignored = lowered(ignoring)(value => Universal.cast[stock.Symbol](value.raw))
+    val ignored = lowered(ignoring): value => Universal.cast[stock.Symbol](value.raw)
 
     stock.Implicits.searchIgnoring(Universal.cast[stock.TypeRepr](tpe.rawType))(ignored*) match
       case success: stock.ImplicitSearchSuccess => wrapTerm(Universal.cast[tpd.Tree](success.tree))
@@ -170,7 +170,7 @@ object Term extends scala.caps.Pure, TermShapes:
   // the words it would use to report it; and nothing, where the search finds one.
   def unavailable(tpe: Type, ignoring: Symbol*)(using quotes: Quotes): Optional[Text] =
     import quotes.reflect as stock
-    val ignored = lowered(ignoring)(value => Universal.cast[stock.Symbol](value.raw))
+    val ignored = lowered(ignoring): value => Universal.cast[stock.Symbol](value.raw)
 
     stock.Implicits.searchIgnoring(Universal.cast[stock.TypeRepr](tpe.rawType))(ignored*) match
       case failure: stock.ImplicitSearchFailure => failure.explanation.tt
@@ -200,7 +200,7 @@ object Term extends scala.caps.Pure, TermShapes:
   // The term for a tuple of terms, in order, whatever the type of each.
   def tuple(terms: List[Term])(using Quotes): Term of Tuple =
     val scope = SpliceScope.getCurrent(using context)
-    Expr.ofTupleFromSeq(lowered(terms)(term => ExprImpl(term.tree, scope))).term
+    Expr.ofTupleFromSeq(lowered(terms) { term => ExprImpl(term.tree, scope) }).term
 
   // The term for a function of one parameter, or of two, each given as its name and its type,
   // whose body is made from the terms which refer to them; `Term.Lambda` makes one of any
@@ -271,7 +271,7 @@ object Term extends scala.caps.Pure, TermShapes:
   :   Term of gigantism.Variadic[element] =
 
     // The compiler's `Varargs` takes a stdlib `Seq`: the hop is confined here.
-    val elements = lowered(terms)(value => Universal.cast[Term of element](value).expr)
+    val elements = lowered(terms): value => Universal.cast[Term of element](value).expr
     Universal.cast[Term of gigantism.Variadic[element]](scala.quoted.Varargs(elements).term)
 
   // A list of terms as a repeated argument whose element type is held as a value: that of a
@@ -390,10 +390,12 @@ object Term extends scala.caps.Pure, TermShapes:
     // compiler would resolve it for a call which was written, from the arguments' types.
     def call(name: Text, types: Type*)(arguments: Term*)(using quotes: Quotes): Term =
       import quotes.reflect as stock
-      val targets = lowered(types)(value => Universal.cast[stock.TypeRepr](value.rawType))
-      val operands = lowered(arguments)(value => Universal.cast[stock.Term](value.tree))
+      val targets = lowered(types): value => Universal.cast[stock.TypeRepr](value.rawType)
+      val operands = lowered(arguments): value => Universal.cast[stock.Term](value.tree)
       val receiver = Universal.cast[stock.Term](term.tree)
-      wrapTerm(Universal.cast[tpd.Tree](stock.Select.overloaded(receiver, name.s, targets, operands)))
+
+      wrapTerm:
+        Universal.cast[tpd.Tree](stock.Select.overloaded(receiver, name.s, targets, operands))
 
   // The same term, with a function literal which is applied where it is written replaced by
   // its body, and its parameters by their arguments.
@@ -442,11 +444,12 @@ object Term extends scala.caps.Pure, TermShapes:
         case tpd.Inlined(_, _, body)                                      => recur(body, found)
         case tpd.Typed(body, _)                                           => recur(body, found)
         case tpd.Block(_, body)                                           => recur(body, found)
+
         case tpd.Apply(function, arguments) =>
-          arguments.foldLeft(recur(function, found))((found, next) => recur(next, found))
+          arguments.foldLeft(recur(function, found)): (found, next) => recur(next, found)
 
         case tpd.SeqLiteral(elements, _) =>
-          elements.foldLeft(found)((found, next) => recur(next, found))
+          elements.foldLeft(found): (found, next) => recur(next, found)
 
         case _ =>
           found
@@ -491,12 +494,12 @@ object Term extends scala.caps.Pure, TermShapes:
 
     def apply(function: Term, arguments: Type*)(using Quotes): TypeApply =
       given Contexts.Context = context
-      val raw = lowered(arguments)(argument => typeTree(argument.rawType))
+      val raw = lowered(arguments): argument => typeTree(argument.rawType)
       positioned(tpd.TypeApply(function.tree, raw))
 
     def unapplySeq(term: TypeApply)(using Quotes): (Term, List[Type]) =
       val applied = Universal.cast[tpd.TypeApply](term.tree)
-      (wrapTerm(applied.fun), List.from(applied.args.map(argument => wrapType(argument.tpe))))
+      (wrapTerm(applied.fun), List.from(applied.args.map { argument => wrapType(argument.tpe) }))
 
   // The shape of a term which selects a member of a qualifier.
   opaque type Select <: Term = Term
@@ -518,7 +521,8 @@ object Term extends scala.caps.Pure, TermShapes:
 
     def unapply(term: Ident): Some[Text] = Some(term.name)
 
-    extension (term: Ident) def name: Text = scala.Universal.toString(Universal.cast[tpd.Ident](term.tree).name).tt
+    extension (term: Ident)
+      def name: Text = scala.Universal.toString(Universal.cast[tpd.Ident](term.tree).name).tt
 
   // The shape of a term which is a literal constant.
   opaque type Literal <: Term = Term
@@ -556,7 +560,8 @@ object Term extends scala.caps.Pure, TermShapes:
         val inlined = Universal.cast[tpd.Inlined](term.tree)
 
         Universal.cast[Inlined]:
-          wrapTerm(tpd.cpy.Inlined(inlined)(inlined.call, inlined.bindings, body.tree)(using context))
+          wrapTerm:
+            tpd.cpy.Inlined(inlined)(inlined.call, inlined.bindings, body.tree)(using context)
 
   // The shape of a term which is ascribed a type.
   opaque type Typed <: Term = Term

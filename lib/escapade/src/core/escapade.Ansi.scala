@@ -162,8 +162,7 @@ object Ansi extends Ansi2:
 
       if triggerLink then linkArmed = false
 
-      if !text.hyperlinks.nil then text.hyperlinks.each: (k, v) =>
-        hyperlinks(_(n + k) = v)
+      if !text.hyperlinks.nil then text.hyperlinks.each: (k, v) => hyperlinks(_(n + k) = v)
 
       if text.insertions.nonEmpty then text.insertions.each: (k, v) => insertions(n + k) = v
 

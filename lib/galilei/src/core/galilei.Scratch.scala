@@ -122,7 +122,8 @@ object Scratch:
       if backend.stat(value, true).entry != Directory
       then abort(Io.Error(value, Operation.Open, Reason.IsNotDirectory))
 
-      val child: Path on filesystem = value.unsafeChild(Uuid()(using capricious.Random.secure).show)(using Unsafe)
+      val child: Path on filesystem =
+        value.unsafeChild(Uuid()(using capricious.Random.secure).show)(using Unsafe)
 
       val modeFlags: List[OpenFlag] =
         (if mode.atoms.has(Read) then List(OpenFlag.Read) else Nil) +

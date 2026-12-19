@@ -36,10 +36,10 @@ import anticipation.*
 import denominative.size
 import gossamer.*
 import hieroglyph.*
+import murmuration.to
 import polysyllabic.*
 import prepositional.*
 import rudiments.{indexed, map}
-import murmuration.to
 
 object Reflowable:
   given textual: [textual: Textual { type Result = Char }]

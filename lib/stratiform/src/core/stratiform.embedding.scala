@@ -69,12 +69,11 @@ object embedding:
 
   private def members(blocks: Array[Tel.Block]^{}): List[(Text, Datum)] =
     blocks.to[List].bind: block =>
-      block.compounds.to[List].map: compound =>
-        (compound.keyword, read(compound))
+      block.compounds.to[List].map: compound => (compound.keyword, read(compound))
 
   private def read(compound: Tel.Compound): Datum =
     val atoms: List[Datum] =
-      compound.atoms.to[List].map { atom => Datum.Words(Positional.text(atom)) }
+      compound.atoms.to[List].map: atom => Datum.Words(Positional.text(atom))
 
     val children: List[(Text, Datum)] = members(compound.children)
 

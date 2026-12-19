@@ -90,7 +90,9 @@ private[xylophone] def replaceNamedChild(xml: Xml, name: String, value: Xml)(usi
   case other =>
     other
 
-private[xylophone] def updateChildElements(xml: Xml, select: Int => Boolean, lambda: Xml => Xml): Xml =
+private[xylophone] def updateChildElements(xml: Xml, select: Int => Boolean, lambda: Xml => Xml)
+:   Xml =
+
   xml match
     case Xml.Element(label, attributes, children) =>
       var index = 0
@@ -127,7 +129,7 @@ package equalities:
   // An element is its attributes in the order they are in, and the namespaces in scope where
   // it was read; and a fragment of one node is not that node.
   given representationalXmlEquality: Xml is Discernible =
-    Discernible.by[Xml](xml => Xml.shape(xml, false))
+    Discernible.by[Xml]: xml => Xml.shape(xml, false)
 
 package namespaceOptions:
   inline given strictNamespaces: Xml.Namespacing = Xml.Namespacing.Strict

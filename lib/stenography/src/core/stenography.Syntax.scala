@@ -467,8 +467,8 @@ object Syntax:
 
     captureVarBounds(sub, lower, upper).or:
       if Universal.equal(lower, upper) then apply(lower)
-      else if Universal.eq(lower.typeSymbol, defn.NothingClass)
-              && Universal.eq(upper.typeSymbol, defn.AnyClass)
+      else if Universal.eq(lower.typeSymbol, defn.NothingClass) &&
+        Universal.eq(upper.typeSymbol, defn.AnyClass)
       then sub
       else if Universal.eq(lower.typeSymbol, defn.NothingClass) then Infix(sub, "<:", apply(upper))
       else if Universal.eq(upper.typeSymbol, defn.AnyClass) then Infix(sub, ">:", apply(lower))

@@ -56,7 +56,7 @@ object internal:
       . reverse
 
     // An annotation is an instance of any class, which compares itself.
-    '{
+    ' {
         Set(${Term.variadic[operand](found)}*)
           ( using scala.Universal.cast[operand is Discernible](proscenium.Equatable.Universal) )
       }
@@ -71,8 +71,8 @@ object internal:
       // Whether a field carries one of the annotations sought, `@experimental` aside.
       def carries(parameter: Symbol.Field): Boolean =
         parameter.annotations.exists: annotation =>
-          annotation.tpe <:< Type[operand]
-          && !annotation.tpe.<:<(Type[scala.annotation.experimental])
+          annotation.tpe <:< Type[operand] &&
+            !annotation.tpe.<:<(Type[scala.annotation.experimental])
 
       // A field named by the plane must exist: the structure is known here, so a name which is
       // not a field is a mistake to report, not an empty answer (#2448). The named field is
@@ -156,9 +156,9 @@ object internal:
   // rebuild the annotation and read it back at runtime. Anything else is `Unset`, and the
   // caller falls back to rebuilding.
   private def literalText(term: Term)(using Quotes): Optional[String] = term match
-    case Term.Inlined(bindings, body) if bindings.nil => literalText(body)
+    case Term.Inlined(bindings, body) if bindings.nil             => literalText(body)
     case Term.Typed(body, _)                                      => literalText(body)
-    case Term.Block(statements, body) if statements.nil => literalText(body)
+    case Term.Block(statements, body) if statements.nil           => literalText(body)
     case Term.Literal(string: String)                             => string
 
     case Term.Apply(function, argument) =>
@@ -245,6 +245,7 @@ object internal:
     // class file has no position to sort by.
     val readable: List[Symbol.Field] =
       val fields = symbol.values.filter(_.info <:< Type[value])
+
       def among(names: List[Symbol.Field]): List[Symbol.Field] = names.bind: named =>
         fields.seek(_.name == named.name).lay(List[Symbol.Field]())(List(_))
 
@@ -308,7 +309,7 @@ object internal:
           :   scala.collection.immutable.Map[Text, Lens from entity onto value] =
 
             scala.collection.immutable.Map
-              ( ${Term.variadic[(Text, Lens from entity onto value)](writers)}* )
+              (${Term.variadic[(Text, Lens from entity onto value)](writers)}*)
 
           def names(entity: Self): List[Text] = List(${Term.variadic[Text](readable.map(label))}*)
           def select(entity: entity, name: Text): Result = lambdas(name)(entity)

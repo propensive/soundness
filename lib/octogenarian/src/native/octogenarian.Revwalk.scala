@@ -224,8 +224,7 @@ private[octogenarian] object Revwalk:
 
     def recur(pending: List[Git.Hash]): Unit = pending match
       case hash :: rest =>
-        if seen(_.admit(hash)) then recur(commit(objects, hash).parents + rest)
-        else recur(rest)
+        if seen(_.admit(hash)) then recur(commit(objects, hash).parents + rest) else recur(rest)
 
       case _ => ()
 

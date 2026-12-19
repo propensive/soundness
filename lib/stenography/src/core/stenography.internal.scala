@@ -197,6 +197,7 @@ object internal:
     // Top-level definitions in a package are stored inside synthetic
     // `<filename>$package` classes; export forwarders for types live there.
     val directDecls = rootSym.info.decls.toList
+
     val packageClasses = directDecls.filter: decl =>
       Universal.toString(decl.name).endsWith("$package")
 

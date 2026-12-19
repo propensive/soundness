@@ -105,7 +105,7 @@ object internal:
 
   // Whether two types refer to the same definition.
   private def alike(left: Type, right: Type)(using Quotes): Boolean =
-    left.symbol.lay(false)(symbol => right.symbol.lay(false)(_ == symbol))
+    left.symbol.lay(false): symbol => right.symbol.lay(false)(_ == symbol)
 
   // Every `type X = …` member of a (possibly nested) refinement, by name.
   private def refinements(tpe: Type)(using Quotes): scala.collection.immutable.Map[Text, Type] =
@@ -489,9 +489,9 @@ object internal:
                 scala.Right(serialize(other))
 
         val spread = pieces.collectFirst { case scala.Left(values) => values }
+
         val values: List[Term of Json.Ast] =
           pieces.collect { case scala.Right(value) => value }.to(List)
-
 
         // Without a spread, the number of elements is known, and the array is made as it is.
         spread match
@@ -537,7 +537,7 @@ object internal:
         // Without a rest hole, the keys are known as the code compiles, and the two arrays are
         // made as they are. With one, the members are gathered in the order they are written.
         if List.size(members) == pieces.length then
-          val keys: List[Term of String] = members.map { (key, _) => Term(key) }
+          val keys: List[Term of String] = members.map: (key, _) => Term(key)
           val values: List[Term of Json.Ast] = members.map(_(1))
 
           ' {
@@ -556,7 +556,7 @@ object internal:
           ' {
               val all =
                 scala.collection.immutable.List
-                  ( ${Term.variadic[Iterable[(String, Json.Ast)]](groups)}* )
+                  (${Term.variadic[Iterable[(String, Json.Ast)]](groups)}*)
 
                 . foldLeft(scala.collection.immutable.List.empty[(String, Json.Ast)])(_ ++ _)
 
@@ -839,8 +839,7 @@ object internal:
                 case key: String => key == MarkerString
                 case _           => false
 
-              if marked then c += 1
-              else c += countHolesIn(arr.readUnchecked(k*2 + 1))
+              if marked then c += 1 else c += countHolesIn(arr.readUnchecked(k*2 + 1))
 
               k += 1
 
@@ -875,7 +874,8 @@ object internal:
         val literalCount: Int = literalKeys.count { _ => true }
 
         val hasRest: Boolean =
-          (0 until pairs).exists: i => Universal.cast[String](node.readUnchecked(i*2)) == MarkerString
+          (0 until pairs).exists: i =>
+            Universal.cast[String](node.readUnchecked(i*2)) == MarkerString
 
         // Initial: object-shape and key cardinality.
         val cardinality: Term of Boolean =
@@ -1323,7 +1323,7 @@ object internal:
 
     val summonedFoci = summonOrAbort[Foci[Json.Focus]]("Foci[Json.Focus]")
     val summonedTactic = summonOrAbort[Tactic[Json.Error]]("Tactic[Json.Error]")
-    val names: List[Term of String] = fields.map[Term of String](field => Term(field.name))
+    val names: List[Term of String] = fields.map[Term of String]: field => Term(field.name)
     val fieldInstances: List[Term of (? <: Json.Field | Null)] = fields.map(summonField)
     val defaults: List[Term of Any] = fields.map(declaredDefault)
 
@@ -1341,6 +1341,7 @@ object internal:
             Json.Parsable.wireKeys(Array[String](${Term.variadic[String](names)}*), $renames)
 
           val table: Json.KeyTable = Json.KeyTable(keys)
+
           lazy val instances: Array[Json.Field | Null]^{} =
             Array[Json.Field | Null](${Term.variadic[Json.Field | Null](fieldInstances)}*)
 
@@ -1421,7 +1422,7 @@ object internal:
           """
 
     val names: List[Term of String] =
-      alternatives.map[Term of String](alternative => Term(alternative.name))
+      alternatives.map[Term of String]: alternative => Term(alternative.name)
 
     val variantInstances: List[Term of (? <: Json.Field)] = alternatives.map(summonVariant)
 

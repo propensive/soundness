@@ -83,8 +83,10 @@ object LengthPrefix:
                 // Each byte is masked before it is shifted: `Data`'s operand is a SIGNED `Byte`,
                 // so a length byte of 128 or more would sign-extend on widening and corrupt the
                 // length — every record longer than 127 bytes among them.
-                (Universal.cast[Byte](byte0) & 0xff) << 24 | (Universal.cast[Byte](byte1) & 0xff) << 16 |
-                  (Universal.cast[Byte](byte2) & 0xff) << 8 | (Universal.cast[Byte](byte3) & 0xff)
+                (Universal.cast[Byte](byte0) & 0xff) << 24 |
+                  (Universal.cast[Byte](byte1) & 0xff) << 16 |
+                  (Universal.cast[Byte](byte2) & 0xff) << 8 |
+                  (Universal.cast[Byte](byte3) & 0xff)
 
       val framed =
         Framable.frames[Data]:

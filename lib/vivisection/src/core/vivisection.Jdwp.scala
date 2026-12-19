@@ -76,7 +76,8 @@ object Jdwp:
   opaque type Ref[+kind <: Ref.Kind] = Long
 
   object Ref:
-    given discernible: [kind <: Ref.Kind] => (Ref[kind] is Discernible) = summon[Long is Discernible]
+    given discernible: [kind <: Ref.Kind] => (Ref[kind] is Discernible) =
+      summon[Long is Discernible]
 
     sealed trait Kind
     sealed trait Object extends Kind
@@ -985,8 +986,7 @@ object Jdwp:
     // payload); a Composite command (command set 64, command 100) is enqueued for the dispatcher.
     private[vivisection] def dispatch(packet: Packet): Unit =
       if packet.reply then
-        val settled = pending: promises =>
-          promises.pull(packet.id, Unset)
+        val settled = pending: promises => promises.pull(packet.id, Unset)
 
         settled.let: promise =>
           promise.offer:
@@ -1000,6 +1000,7 @@ object Jdwp:
     // settled before (or without) meeting the sentinel.
     private[vivisection] def disconnect(): Unit =
       closed0() = true
+
       val unsettled = pending: promises =>
         val all = promises.values
         promises.clear()

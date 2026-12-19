@@ -139,7 +139,6 @@ def warn(message: Message, position: gigantism.Position)(using quotes: Quotes): 
   val text = if detectColor then message.colorText.s else message.text.s
   report.warning(text, Universal.cast[Position](position))
 
-
 def warn(module: Int, number: Int, message: Message)(using quotes: Quotes): Unit =
   import quotes.reflect.*
   val body = if detectColor then message.colorText.s else message.text.s

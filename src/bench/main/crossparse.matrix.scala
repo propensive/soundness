@@ -45,7 +45,6 @@ import prepositional.*
 import probably.*
 import proscenium.*
 import quantitative.*
-import rudiments.*
 import sedentary.*
 import spectacular.*
 import stratiform.*
@@ -56,7 +55,6 @@ import turbulence.*
 import vacuous.*
 import xylophone.*
 import ypsiloid.*
-import murmuration.to
 
 import jacinta.formatting.compactJsonFormatting
 import ypsiloid.formatting.blockYamlFormatting

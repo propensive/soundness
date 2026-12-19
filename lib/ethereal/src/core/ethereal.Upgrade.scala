@@ -82,10 +82,10 @@ object Upgrade:
   :   Unit raises Upgrade.Error =
 
     mitigate:
-      case Path.Error(_, _)     => Upgrade.Error(Upgrade.Error.Reason.CannotResolveName)
-      case System.Property.Error(_)    => Upgrade.Error(Upgrade.Error.Reason.CannotResolveName)
-      case Io.Error(_, _, _, _) => Upgrade.Error(Upgrade.Error.Reason.CannotWritePending)
-      case Truncation.Error(_)  => Upgrade.Error(Upgrade.Error.Reason.CannotReadSource)
+      case Path.Error(_, _)             => Upgrade.Error(Upgrade.Error.Reason.CannotResolveName)
+      case System.Property.Error(_)     => Upgrade.Error(Upgrade.Error.Reason.CannotResolveName)
+      case Io.Error(_, _, _, _)         => Upgrade.Error(Upgrade.Error.Reason.CannotWritePending)
+      case Truncation.Error(_)          => Upgrade.Error(Upgrade.Error.Reason.CannotReadSource)
 
     . protect:
         val target: Path on Local = directory()

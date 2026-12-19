@@ -73,5 +73,7 @@ object embedding:
     else if ast.isObject then
       val (names, members) = ast.obj
 
-      Datum.Entries(Nil, names.to[List].zip(members.to[List]).map { (name, item) => (name.tt, read(item)) })
-    else Datum.Absent
+      Datum.Entries
+        ( Nil, names.to[List].zip(members.to[List]).map { (name, item) => (name.tt, read(item)) } )
+    else
+      Datum.Absent

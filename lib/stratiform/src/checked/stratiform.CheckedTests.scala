@@ -27,13 +27,14 @@
 ┃    License is distributed on an "AS IS" BASIS,  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,    ┃
 ┃    either express or implied. See the License for the specific language governing permissions    ┃
 ┃    and limitations under the License.                                                            ┃
+┃                                                                                                  ┃
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
                                                                                                   */
 package stratiform
 
 import soundness.*
-import strategies.throwUnsafely
 import codepages.utf8Codepage
+import strategies.throwUnsafely
 
 // The derived TEL codecs exercised from a capture-checked module (#2197): every shape of
 // field that reached a pure slot or a re-freshened array in the derivation — scalars, a nested
