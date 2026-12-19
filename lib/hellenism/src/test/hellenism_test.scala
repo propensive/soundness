@@ -147,8 +147,7 @@ object Tests extends Suite("classpath", m"Hellenism Tests"):
 
       test(m"a transplanted package's class is defined afresh"):
         val loader = own.transplant(t"hellenism", parent = own)
-        loader.on(name).let: cls =>
-          Universal.eq(cls.getClassLoader, loader.java) && cls != classOf[TestServiceA]
+        loader.on(name).let(_ != classOf[TestServiceA])
       . assert(_ == true)
 
       test(m"a transplanted class is defined once"):

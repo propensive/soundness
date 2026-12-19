@@ -29,8 +29,8 @@ lib/anthology/src/kotlin/anthology.Kotlinc.scala	0	0	0	0	0	0	0	0	0	0	1	0	1	0	0	0
 lib/anthology/src/link/anthology_link.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0
 lib/anthology/src/nir/anthology_nir.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0
 lib/anthology/src/oci/anthology_oci.scala	0	0	0	0	1	1	0	0	0	0	0	0	0	0	0	0	0	0
-lib/anthology/src/scala/anthology.Scalac.scala	1	0	3	0	1	1	0	0	0	0	2	0	0	0	0	0	0	0
-lib/anthology/src/scala/anthology_scala.scala	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+lib/anthology/src/scala/anthology.Scalac.scala	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0
+lib/anthology/src/scala/anthology.ScalacChannel.scala	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/anthology/src/test/anthology_test.scala	0	0	1	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0
 lib/anticipation/src/color/anticipation.internal2.scala	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/anticipation/src/http/anticipation.HttpStreams.scala	0	0	2	0	0	0	0	0	0	0	1	0	1	0	0	0	0	0
@@ -45,7 +45,7 @@ lib/archimedes/src/core/archimedes.Ergo.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3	0	0	
 lib/archimedes/src/core/archimedes.Mathml.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	1	0	0	0
 lib/archimedes/src/core/archimedes.internal.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	1	0	0	0
 lib/archimedes/src/test/archimedes_test.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0
-lib/austronesian/src/core/austronesian.internal.scala	1	0	0	0	0	0	0	0	0	0	1	0	0	0	1	0	0	0
+lib/austronesian/src/core/austronesian.internal.scala	3	0	0	0	1	1	0	0	0	0	1	0	0	0	1	0	0	0
 lib/aviation/src/core/aviation.Holidays.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	1	0	0	0
 lib/aviation/src/core/aviation.Tzdb.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	6
 lib/aviation/src/core/aviation.internal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	1

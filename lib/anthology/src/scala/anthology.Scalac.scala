@@ -237,11 +237,8 @@ object Scalac:
       val process = Scalac.Session.Process(loading.version, channel)
 
       try
-        // [java-boundary] the driver calls the listener only until `run` returns
-        val listener = caps.unsafe.unsafeAssumePure(ScalacChannel.listener(process))
-
         process.put
-          ( if channel.run(sources, listener) then Compiler.Result.Failure
+          ( if channel.run(sources, ScalacChannel.listener(process)) then Compiler.Result.Failure
             else Compiler.Result.Success )
 
       catch case suc.NonFatal(error) =>
@@ -314,10 +311,7 @@ case class Scalac[release <: Scalac.Versions, universe <: Universe] private
       (ScalacChannel.listener(scalacProcess): juf.Function[Object, Object]^)
       . transfer(n"scalac"): (listener, _, _) ?=>
           try
-            // The driver takes a pure function; this one is the task's own, so the assertion
-            // is about the driver's signature, not about aliasing.
-            // [transfer] task-owned listener passed to the driver's pure-function API
-            val failed = channel.run(sources, scala.caps.unsafe.unsafeAssumePure(listener()))
+            val failed = channel.run(sources, listener())
 
             scalacProcess.put
               ( if failed then Compiler.Result.Failure else Compiler.Result.Success )

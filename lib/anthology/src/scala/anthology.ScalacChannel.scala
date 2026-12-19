@@ -192,8 +192,11 @@ private[anthology] class ScalacChannel
 
   import ScalacChannel.*
 
-  private def send(request: Request, signal: juf.Function[Object, Object]): Object | Null =
-    function.apply(request.pojo, signal)
+  // The driver takes a pure function, and calls it only until `apply` returns: whatever the
+  // listener retains is in use for no longer than this call.
+  private def send(request: Request, signal: juf.Function[Object, Object]^): Object | Null =
+    // [java-boundary] listener passed to the driver's pure-function API for one call
+    function.apply(request.pojo, scala.caps.unsafe.unsafeAssumePure(signal))
 
   // The version of the compiler the driver is linked against, as it reports itself.
   def version: Text = text(send(Request.Version, silent))
@@ -205,7 +208,7 @@ private[anthology] class ScalacChannel
 
   // Compiles, reporting to `signal`: `true` if an error was reported. A crash of the compiler
   // is thrown.
-  def run(sources: Map[Text, Text], signal: juf.Function[Object, Object]): Boolean =
+  def run(sources: Map[Text, Text], signal: juf.Function[Object, Object]^): Boolean =
     affirmed(send(Request.Run(sources.to[List].map(Source(_, _))), signal))
 
   def emitted: List[Classfile] = classfiles(send(Request.Emitted, silent))

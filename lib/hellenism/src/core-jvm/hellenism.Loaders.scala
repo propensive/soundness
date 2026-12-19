@@ -213,12 +213,10 @@ private[hellenism] object Loaders:
           else source.getResourceAsStream(name.nn.replace('.', '/').nn+".class")
 
         if stream == null then throw ClassNotFoundException(name) else
-          // Frozen as it is read, so that the result of the `try` retains nothing.
-          val content: Data =
-            try Array.unsafeFrozen(stream.readAllBytes().nn) finally stream.close()
-
-          // [java-boundary] frozen bytes read, never written, by defineClass
-          defineClass(name, Array.unsafeJvm(content), 0, content.length)
+          // Copied through a buffer, so that the `try` yields a count and no array.
+          val buffer = ji.ByteArrayOutputStream()
+          try stream.transferTo(buffer) finally stream.close()
+          defineClass(name, buffer.toByteArray, 0, buffer.size)
 
   // A URL which reads bytes held in memory. The protocol has no registered handler, so the URL
   // carries its own, and it can be opened only through that: by `getResourceAsStream`, by a
