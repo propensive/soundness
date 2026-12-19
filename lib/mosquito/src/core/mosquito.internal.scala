@@ -40,7 +40,6 @@ import anticipation.*
 import gossamer.*
 import hieroglyph.*
 import prepositional.*
-import rudiments.*
 import spectacular.*
 import symbolism.*
 import vacuous.*

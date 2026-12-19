@@ -35,7 +35,7 @@ package hypotenuse
 import java.lang.{Integer as JInt, Long as JLong}
 
 import scala.language.experimental.genericNumberLiterals
-import scala.quoted.{Expr, Quotes}
+import scala.quoted.Quotes
 
 import anticipation.*
 import fulminate.*

@@ -32,16 +32,13 @@
                                                                                                   */
 package stratiform
 
-import adversaria.*
 import anticipation.*
 import contingency.*
 import denominative.*
 import distillate.*
 import gossamer.*
-import hieroglyph.*
 import prepositional.*
 import rudiments.*
-import symbolism.*
 import vacuous.*
 import wisteria.*
 import Tels.Polarity

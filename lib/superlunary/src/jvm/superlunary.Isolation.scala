@@ -33,15 +33,12 @@
 package superlunary
 
 import anthology.*
-import anticipation.*
 import austronesian.*
 import contingency.*
 import galilei.*
-import gossamer.*
 import hellenism.*
 import prepositional.*
 import serpentine.*
-import vacuous.*
 
 // The rig's own classloader rather than the system classloader: they coincide in a plain
 // `java -cp` process, but under a test-running host such as fume the rig (with the code it

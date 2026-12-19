@@ -35,7 +35,6 @@ package probably
 import anticipation.*
 import contingency.*
 import denominative.*
-import proscenium.dysasymptotics.linearSize
 import distillate.*
 import gossamer.*
 import hieroglyph.*

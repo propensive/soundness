@@ -57,7 +57,7 @@ object Css:
     // Every known CSS property, from the bundled dataset (`CssData`), of which only each
     // entry's `syntax` is kept.
     lazy val list: List[Css.Property] =
-      CssData.properties.map { (name, entry) => Css.Property(name, entry.syntax) }
+      CssData.properties.map: (name, entry) => Css.Property(name, entry.syntax)
 
     // The same properties keyed by name in a `Dictionary` for fast lookup.
     lazy val all: Dictionary[Css.Property] =

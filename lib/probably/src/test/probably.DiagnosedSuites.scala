@@ -36,7 +36,6 @@ import scala.language.experimental.captureChecking
 
 import soundness.*
 
-import apparitions.spectral
 
 case class Courtier(name: Text, age: Int) derives Discernible
 case class Tragedy(title: Text, hero: Courtier, cast: List[Courtier]) derives Discernible

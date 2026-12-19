@@ -124,7 +124,7 @@ object Shrinker:
 
         try
           walk.iterator.nn.asScala.toList.filter(jnf.Files.isRegularFile(_)).map: file =>
-            scala.Universal.toString(root.relativize(file).nn).replace('\\', '/').nn
+            scala.Universal.toString(root.relativize(file)).replace('\\', '/').nn
         finally walk.close()
 
     def read(name: String): Array[Byte] =
@@ -408,11 +408,11 @@ object Shrinker:
   // has no need to ask — and the JVM's own otherwise; each as an absolute path.
   def classpath(loader: ClassLoader): List[String] = loader match
     case loader: java.net.URLClassLoader =>
-      loader.getURLs.nn.toList.map { url => scala.Universal.toString(jnf.Path.of(url.nn.toURI).nn) }
+      loader.getURLs.nn.toList.map { url => scala.Universal.toString(jnf.Path.of(url.nn.toURI)) }
 
     case _ =>
       System.getProperty("java.class.path").nn.split(java.io.File.pathSeparator).nn.toList
-      . map { entry => scala.Universal.toString(jnf.Path.of(entry.nn).nn.toAbsolutePath.nn) }
+      . map { entry => scala.Universal.toString(jnf.Path.of(entry.nn).nn.toAbsolutePath) }
 
   // Shrinks a classpath. `progress` is told what is being done, as it is begun: a large
   // classpath takes minutes, most of them in the compiler.
@@ -611,7 +611,7 @@ object Shrinker:
           . filter(scala.Universal.toString(_).endsWith(classSuffix))
           . map: file =>
               val name: String =
-                scala.Universal.toString(staging.relativize(file).nn).replace('\\', '/').nn
+                scala.Universal.toString(staging.relativize(file)).replace('\\', '/').nn
 
               name.dropRight(classSuffix.length) -> file
           . toMap

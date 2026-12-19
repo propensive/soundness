@@ -65,7 +65,7 @@ object Kotlin:
   // calls into. This v1 materializes calls to top-level (static) functions; instance receivers
   // and properties follow.
   object Invoke extends Materializer:
-    import scala.collection.immutable.{List, Nil, ::}
+    import scala.collection.immutable.{List, Nil}
 
     def materialize[result: Lucid](self: Term of Foreign): Macro[result] =
       val (owner, function, _, argumentTerms) = Xenophile.navigation(self)

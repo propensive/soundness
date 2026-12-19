@@ -35,7 +35,6 @@ package probably
 import scala.math
 
 import anticipation.*
-import rudiments.*
 import symbolism.*
 import vacuous.*
 import murmuration.to

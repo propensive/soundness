@@ -33,7 +33,6 @@
 package punctuation
 
 import anticipation.*
-import gossamer.*
 import rudiments.at
 
 // Accumulates link reference definitions discovered during the block-parse

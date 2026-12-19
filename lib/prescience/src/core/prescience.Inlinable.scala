@@ -32,7 +32,6 @@
                                                                                                   */
 package prescience
 
-import scala.quoted.Quotes
 
 import gigantism.*
 

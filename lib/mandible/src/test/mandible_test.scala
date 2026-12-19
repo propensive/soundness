@@ -32,21 +32,14 @@
                                                                                                   */
 package mandible
 
-import java.nio.file.{Files, Paths}
 
-import scala.jdk.CollectionConverters.IteratorHasAsScala
 
 import soundness.*
-import galilei.Local.pathOnLocal
 
-import alphabets.hexLowerCase
 import classloaders.threadContextClassloader
 import logging.silentLogging
-import probates.cancelProbate
 import strategies.throwUnsafely
 import systems.javaBaseSystem
-import temporaryDirectories.systemTemporaryDirectory
-import threads.platformThreads
 import proscenium.dysasymptotics.linearSize
 
 object Tests extends Suite("bytecode", m"Mandible tests"):

@@ -72,7 +72,7 @@ object DepsDev:
       . or(abort(Unresolved()))
 
     // `name` is `group:artifact`; the Maven Central path uses `/` for the group.
-    val (group, artifact): (Text, Text) = key.name.cut(t":") match
+    val (group: Text, artifact: Text) = key.name.cut(t":") match
       case List(name)            => (name.cut(t".").join(t"/"), name)
       case List(group, artifact) => (group.cut(t".").join(t"/"), artifact)
       case _                     => abort(Unresolved())

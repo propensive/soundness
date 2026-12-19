@@ -44,11 +44,9 @@ import probably.Baseline.Compare.Min
 import proscenium.*
 import quantitative.*
 import sedentary.*
-import superlunary.embeddings.automaticEmbedding
 import symbolism.*
 import temporaryDirectories.systemTemporaryDirectory
 import vacuous.*
-import xylophone.*
 
 // What reaching a MathML element's decoder by a hash of its name saves against comparing the
 // name with each of the forty-three in turn: the names of `Mathml.Parser.decodeNode`, in its

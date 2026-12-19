@@ -39,10 +39,8 @@ import java.io as ji
 
 import soundness.*
 
-import codepages.utf8Codepage, charsets.utf8Charset, textSanitizers.strictSanitizer
-import threads.platformThreads
+import codepages.utf8Codepage
 import strategies.throwUnsafely
-import probates.panicProbate
 import errorDiagnostics.emptyDiagnostics
 
 

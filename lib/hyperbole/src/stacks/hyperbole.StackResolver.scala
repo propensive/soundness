@@ -35,7 +35,6 @@ package hyperbole
 import ambience.*
 import anticipation.*
 import contingency.*
-import proscenium.dysasymptotics.linearSize
 import denominative.z
 import digression.*
 import distillate.*

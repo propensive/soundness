@@ -42,7 +42,6 @@ import jdk.incubator.vector.{ByteVector, DoubleVector, FloatVector, IntVector, L
 
 import anticipation.*
 import denominative.{protointernal as _, *}
-import fulminate.*
 import gigantism.*
 import prepositional.*
 import rudiments.*

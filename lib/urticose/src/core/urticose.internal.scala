@@ -35,7 +35,7 @@ package urticose
 import java.io as ji
 
 import scala.compiletime.asMatchable
-import scala.quoted.{Expr, Quotes}
+import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*

@@ -36,7 +36,7 @@ import java.nio.charset.StandardCharsets
 
 import scala.collection.immutable.Seq
 import scala.collection.immutable.{List, Nil, ::}
-import scala.quoted.{Expr, Quotes, quotes}
+import scala.quoted.{Expr, Quotes}
 
 import anticipation.*
 import denominative.*

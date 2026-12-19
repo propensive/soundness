@@ -48,7 +48,7 @@ import gossamer.*
 import hellenism.*
 import inimitable.*
 import prepositional.*
-import rudiments.{at, defines}
+import rudiments.at
 import serpentine.*
 import spectacular.*
 import vacuous.*
@@ -184,7 +184,7 @@ trait Rig(using classloader0: Classloader) extends Targetable, Formal, Transport
 
     val key: (Codepoint, Text) = (codepoint, fingerprint)
 
-    val (target, function): (Target, juf.Function[Form, Form]) =
+    val (target: Target, function: juf.Function[Form, Form]) =
       if cache(_.defines(key)) then
         given staging.Compiler = compiler2
 

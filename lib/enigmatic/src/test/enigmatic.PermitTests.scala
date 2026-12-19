@@ -34,11 +34,7 @@ package enigmatic
 
 import soundness.*
 
-import blockCipherModes.cbc, blockCipherPaddings.pkcs7
-import providers.javaBaseProvider
 import cryptoPermits.permitUnauthenticatedCrypto   // AES-CBC is unauthenticated, and no weaker
-import cloaks.heapCloak
-import enigmatic.BlockCipher.{Cbc, Pkcs7}
 
 // A key for a weak cipher, or of a weak size, needs the permit that using it needs (#2683):
 // otherwise a program could create, store and send a key which nothing may use. This file

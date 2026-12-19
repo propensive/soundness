@@ -34,7 +34,7 @@ package telekinesis
 
 import scala.caps
 import scala.collection.immutable.Seq
-import scala.quoted.{Expr, Quotes}
+import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*

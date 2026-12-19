@@ -34,7 +34,6 @@ package parasite
 
 import java.lang as jl
 import java.util.concurrent.atomic as juca
-import java.util.concurrent.locks as jucl
 
 import scala.annotation.*
 import scala.caps

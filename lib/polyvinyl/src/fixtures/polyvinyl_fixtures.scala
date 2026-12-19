@@ -32,7 +32,6 @@
                                                                                                   */
 package polyvinyl
 
-import scala.quoted.*
 
 import anticipation.*
 import gossamer.*

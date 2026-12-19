@@ -37,7 +37,6 @@ import proscenium.dysasymptotics.linearSize // the suites read list sizes; the c
 
 import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
-import supervisors.globalSupervisor
 import threads.virtualThreads
 import probates.panicProbate
 
@@ -847,7 +846,6 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests"):
 
       // The derivation's encodings, each the reference for the generated printer's.
       val (wrapperData, treeData, pingData, shapedData, batchData) =
-        import codecs.derived
 
         ( wrapper.in[Protobuf].encode,
           tree.in[Protobuf].encode,
@@ -897,7 +895,6 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests"):
       . assert(_ == List(0x0a, 0x05, 0x08, 0x01, 0x12, 0x01, 0x61, 0x0a, 0x05, 0x08, 0x02, 0x12, 0x01, 0x62))
 
       test(m"`codecs.direct` leaves a generic message on the derived path"):
-        import codecs.direct
         Boxed(7).in[Protobuf].encode.read[Boxed[Int] in Protobuf]
       . assert(_ == Boxed(7))
 
@@ -947,7 +944,6 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests"):
       . assert(_ == Declared(5, t"five"))
 
       test(m"`derives Protobuf.Direct` takes precedence over `codecs.direct`"):
-        import codecs.direct
         Universal.eq(summon[Declared is Protobuf.Parsable], summon[Protobuf.Direct[Declared]].parsable)
       . assert(_ == true)
 

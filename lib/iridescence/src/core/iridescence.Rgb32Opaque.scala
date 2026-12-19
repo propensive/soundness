@@ -33,7 +33,6 @@
 package iridescence
 
 import anticipation.*
-import prepositional.*
 import rudiments.*
 import spectacular.*
 

@@ -34,7 +34,6 @@ package octogenarian
 
 import soundness.*
 
-import octogenarian.{content, namespace, target}
 
 import systems.javaBaseSystem
 import temporaryDirectories.systemTemporaryDirectory

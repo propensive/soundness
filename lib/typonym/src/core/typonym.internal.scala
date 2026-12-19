@@ -38,7 +38,6 @@ import gigantism.*
 import murmuration.*
 import prepositional.*
 import symbolism.*
-import vacuous.*
 
 object internal:
   private def untuple(tuple: Type)(using Quotes): List[Type] = tuple match

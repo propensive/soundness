@@ -88,7 +88,6 @@ object Foreign extends prophesy.Completable:
     ( receiver: quotes.reflect.TypeRepr, prefix: Text )
   :   List[prophesy.Completion] =
 
-    import quotes.reflect.*
 
     // A completion engine gives the receiver as the stock API has it.
     val members = Xenophile.refinements(gigantism.Type(receiver)).to(Map)

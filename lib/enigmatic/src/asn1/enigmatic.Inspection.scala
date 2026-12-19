@@ -33,7 +33,6 @@
 package enigmatic
 
 import anticipation.*
-import gossamer.*
 
 // Shared rendering internals, kept in the lowest component so every other one can reach them.
 private[enigmatic] object Inspection:

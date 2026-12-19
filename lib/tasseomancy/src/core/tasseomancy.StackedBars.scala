@@ -41,7 +41,6 @@ import rudiments.*
 import symbolism.*
 import vacuous.*
 import savagery.Svg.{Figure, Group}
-import murmuration.to
 
 object StackedBars:
   case class Fit(bands: Bands, ordinate: Scale)

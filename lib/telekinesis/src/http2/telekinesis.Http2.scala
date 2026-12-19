@@ -1945,7 +1945,7 @@ object Http2:
     // that tears the connection down on failure, so a write, parse or HPACK error is
     // isolated to this connection — it neither escalates nor leaves a request awaiter
     // hanging — rather than being swallowed or escaping the daemon.
-    private val (writer, reader): (Daemon, Daemon) =
+    private val (writer, reader) =
       contain:
         case _ => tearDown(); Remedy.Accept
 

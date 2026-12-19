@@ -41,7 +41,6 @@ import prepositional.*
 import rudiments.*
 import turbulence.*
 import zephyrine.*
-import murmuration.to
 
 object Stderr:
   given computable: Stderr is Computable = Computable: (process, _) => Stderr(process.errorText())

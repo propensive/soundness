@@ -32,11 +32,9 @@
                                                                                                   */
 package stratiform
 
-import scala.quoted.*
 
 import anticipation.*
 import gossamer.*
-import polyvinyl.*
 import vacuous.*
 
 import Tels.{Field, Polarity, Reference, Scalar, Struct}

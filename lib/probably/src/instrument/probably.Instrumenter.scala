@@ -262,7 +262,7 @@ object Instrumenter:
 
           try
             walk.forEach: file =>
-              val relative: String = scala.Universal.toString(root.relativize(file).nn)
+              val relative: String = scala.Universal.toString(root.relativize(file))
               val name: String = relative.replace('\\', '/').nn
               if name.endsWith(suffix) then found += name.dropRight(suffix.length)
           finally walk.close()
@@ -436,7 +436,7 @@ object Instrumenter:
   def classpath(loader: ClassLoader): List[String] = loader match
     case loader: java.net.URLClassLoader =>
       loader.getURLs.nn.toList.map: url =>
-        scala.Universal.toString(java.nio.file.Path.of(url.nn.toURI).nn)
+        scala.Universal.toString(java.nio.file.Path.of(url.nn.toURI))
 
     case _ =>
       System.getProperty("java.class.path").nn.split(java.io.File.pathSeparator).nn.toList

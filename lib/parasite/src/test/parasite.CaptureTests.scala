@@ -38,7 +38,7 @@ import scala.language.experimental.captureChecking
 
 import soundness.*
 
-import threads.virtualThreads, probates.cancelProbate, strategies.throwUnsafely
+import strategies.throwUnsafely
 
 // `supervise` lends a `Monitor` to its block, and a task captures the monitor it was started
 // under, so capture checking keeps every task within its supervisor.

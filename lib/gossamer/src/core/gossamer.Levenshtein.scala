@@ -32,7 +32,6 @@
                                                                                                   */
 package gossamer
 
-import anticipation.*
 
 // The edit distance between two texts: the fewest insertions, deletions and substitutions of a
 // character which make one from the other.

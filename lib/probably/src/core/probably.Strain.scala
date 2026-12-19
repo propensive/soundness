@@ -33,7 +33,6 @@
 package probably
 
 import anticipation.*
-import proscenium.dysasymptotics.linearSize
 import gossamer.*
 import rudiments.*
 import symbolism.*

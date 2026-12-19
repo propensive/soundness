@@ -34,8 +34,6 @@ package sibylline
 
 import soundness.*
 
-import errorDiagnostics.stackTracesDiagnostics
-import internetAccess.online
 import logging.silentLogging
 import strategies.throwUnsafely
 

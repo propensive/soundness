@@ -32,7 +32,6 @@
                                                                                                   */
 package caesura
 
-import java.util as ju
 
 import scala.caps
 import scala.collection.mutable as scm

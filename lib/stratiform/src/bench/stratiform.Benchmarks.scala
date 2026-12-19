@@ -50,12 +50,10 @@ import probably.*
 import proscenium.*
 import quantitative.*
 import quantitative.Byte
-import rudiments.*
 import sedentary.*
 import spectacular.*
 import symbolism.*
 import temporaryDirectories.systemTemporaryDirectory
-import turbulence.*
 import vacuous.*
 import zephyrine.*
 

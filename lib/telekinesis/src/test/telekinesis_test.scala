@@ -54,7 +54,6 @@ object Tests extends Suite("http", m"Telekinesis tests"):
     // The given is the one `soundness` exports, as a program has it (#2765): reached through a
     // forwarder which had lost its capture set, no session on a URL could be opened.
     suite(m"URL sessions under capture checking"):
-      import socketBackends.javaBaseSockets
       val request = Http.Request(Http.Get, 1.1, t"example.com".as[Host], t"/", Nil,
           Stream.Source[Data, {}](Http.emptyBody()))
 
@@ -74,7 +73,6 @@ object Tests extends Suite("http", m"Telekinesis tests"):
       . assert(!_.nil)
 
     suite(m"Session short forms"):
-      import socketBackends.javaBaseSockets
 
       // A session which keeps what the last request it was asked to send said, and answers
       // `200`. The request itself is not kept: it may capture its body.

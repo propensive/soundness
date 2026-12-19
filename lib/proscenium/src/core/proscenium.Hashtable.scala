@@ -32,7 +32,6 @@
                                                                                                   */
 package proscenium
 
-import scala.collection.immutable as sci
 
 // The flat hash table behind a `Map` made by `Map.build`: one open-addressing array, slot i
 // holding its key at 2i and its value at 2i + 1, with the slot's hash beside it in a parallel

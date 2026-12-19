@@ -36,7 +36,6 @@ import anticipation.*
 import contingency.*
 
 private[urticose] object dnsMacros:
-  import scala.quoted.Quotes
 
   import fulminate.*
   import gigantism.*

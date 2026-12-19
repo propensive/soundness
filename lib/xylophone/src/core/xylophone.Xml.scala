@@ -33,7 +33,6 @@
 package xylophone
 
 import java.lang as jl
-import java.util as ju
 
 import scala.caps
 import scala.collection.Factory

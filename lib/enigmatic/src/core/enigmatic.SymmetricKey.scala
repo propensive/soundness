@@ -36,7 +36,6 @@ import scala.annotation.targetName
 
 import anticipation.*
 import gastronomy.Permit
-import gastronomy.Permit
 import gastronomy.Signing
 import prepositional.*
 

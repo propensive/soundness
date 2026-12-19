@@ -38,7 +38,6 @@ import anticipation.*
 import fulminate.*
 import gigantism.*
 import murmuration.*
-import prepositional.*
 import vacuous.*
 
 object internal:

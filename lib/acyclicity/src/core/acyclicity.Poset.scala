@@ -32,7 +32,6 @@
                                                                                                   */
 package acyclicity
 
-import rudiments.*
 import murmuration.to
 
 object Poset:

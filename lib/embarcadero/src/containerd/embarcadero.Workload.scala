@@ -39,10 +39,8 @@ import aperture.*
 import contingency.*
 import gossamer.*
 import locomotion.*
-import obligatory.*
 import parasite.*
 import rudiments.*
-import telekinesis.*
 import vacuous.*
 
 import Containerd.{Container, Mount, ProcessStatus, Timestamp, WaitResponse}

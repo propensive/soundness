@@ -37,7 +37,6 @@ import scala.quoted.*
 import ambience.*, environments.javaBaseEnvironment, systems.javaBaseSystem
 import anticipation.*
 import contingency.*, strategies.throwUnsafely
-import htmlDoms.whatwg
 import fulminate.*
 import gossamer.*
 import hellenism.*, classloaders.threadContextClassloader
@@ -76,7 +75,6 @@ object Benchmarks extends Suite("html-bench", m"Honeycomb benchmarks"):
       bench(m"Parse file with Honeycomb")
         ( target = 1*Second, operationSize = size1 ):
         '{
-            import htmlDoms.whatwg
             unsafely(honeycomb.Benchmarks.html1.load[Html])
         }
 
@@ -87,7 +85,6 @@ object Benchmarks extends Suite("html-bench", m"Honeycomb benchmarks"):
       bench(m"Parse file with Honeycomb")
         ( target = 1*Second, operationSize = size2 ):
         '{
-            import htmlDoms.whatwg
             unsafely(honeycomb.Benchmarks.html2.load[Html])
         }
 
@@ -98,7 +95,6 @@ object Benchmarks extends Suite("html-bench", m"Honeycomb benchmarks"):
       bench(m"Parse file with Honeycomb")
         ( target = 1*Second, operationSize = size3 ):
         '{
-            import htmlDoms.whatwg
             unsafely(honeycomb.Benchmarks.html3.load[Html])
         }
 
@@ -109,7 +105,6 @@ object Benchmarks extends Suite("html-bench", m"Honeycomb benchmarks"):
       bench(m"Parse file with Honeycomb")
         ( target = 1*Second, operationSize = size4 ):
         '{
-            import htmlDoms.whatwg
             unsafely(honeycomb.Benchmarks.html4.load[Html])
         }
 
@@ -120,7 +115,6 @@ object Benchmarks extends Suite("html-bench", m"Honeycomb benchmarks"):
       bench(m"Parse file with Honeycomb")
         ( target = 1*Second, operationSize = size5 ):
         '{
-            import htmlDoms.whatwg
             unsafely(honeycomb.Benchmarks.html5.load[Html])
         }
 
@@ -132,7 +126,6 @@ object Benchmarks extends Suite("html-bench", m"Honeycomb benchmarks"):
     suite(m"Parse example 6 (100 rows of a form)"):
       bench(m"Parse file with Honeycomb")(target = 1*Second, operationSize = size6):
         '{
-            import htmlDoms.whatwg
             unsafely(honeycomb.Benchmarks.html6.load[Html])
         }
 

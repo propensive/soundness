@@ -104,7 +104,7 @@ private[octogenarian] object Annotations:
       val body = if text.ends(t"\n") then text else t"$text\n"
       Store.write(objects, Git.Object.Kind.Blob, Objects.bytes(body))
 
-    val (updated, summary): (List[(Git.Hash, Git.Hash)], Text) = edit match
+    val (updated: List[(Git.Hash, Git.Hash)], summary: Text) = edit match
       case Git.Backend.NoteEdit.Add(target, body, force) =>
         if noteOf(target).present && !force then abort(Git.Error(Reason.NoteExists(target)))
         val kept = existing.filter(_(0) != target)

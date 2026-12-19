@@ -35,7 +35,6 @@ package murmuration
 import scala.annotation.unchecked.uncheckedVariance
 import scala.caps, caps.{Stateful, unsafe}
 import scala.collection.immutable as sci
-import scala.collection.mutable as scm
 import scala.compiletime.uninitialized
 import scala.language.experimental.pureFunctions
 

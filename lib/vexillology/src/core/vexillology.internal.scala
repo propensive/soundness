@@ -36,7 +36,6 @@ import java.lang as jl
 
 import distillate.*
 import hypotenuse.*
-import rudiments.`:+`
 
 object internal:
   opaque type Flags[enumeration] = Long

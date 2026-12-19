@@ -32,7 +32,6 @@
                                                                                                   */
 package proscenium
 
-import scala.annotation.unchecked.uncheckedVariance
 import scala.collection.immutable as sci
 
 // The workhorse collection: an immutable singly-linked list of Proscenium's own cells, behind

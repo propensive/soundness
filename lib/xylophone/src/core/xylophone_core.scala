@@ -40,7 +40,6 @@ import anticipation.*
 import contextual.*
 import denominative.*
 import gossamer.*
-import panopticon.*
 import prepositional.*
 import rudiments.*
 import vacuous.{Unset, or}

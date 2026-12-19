@@ -34,7 +34,6 @@ package galilei
 
 import contingency.*
 import prepositional.*
-import rudiments.*
 import serpentine.*
 import vacuous.*
 

@@ -73,12 +73,12 @@ object Position:
 
     // The whole text of the source file, if the compiler has it.
     def content: Optional[Text] =
-      if raw.source.exists then String(raw.source.content()).tt else Unset
+      if raw.source.exists then raw.source.textContent.tt else Unset
 
     // The text the position covers, if the compiler has it.
     def source: Optional[Text] =
       if raw.source.exists && raw.span.exists
-      then String(raw.source.content(), raw.start, raw.end - raw.start).tt
+      then raw.source.textContent.substring(raw.start, raw.end).nn.tt
       else Unset
 
     // Another range of the same source file, by its offsets.

@@ -313,7 +313,7 @@ object Multipart:
     import prepositional.*
     import turbulence.*
     import vacuous.*
-    import zephyrine.{Credit, Stream}
+    import zephyrine.Credit
 
     given streamable: (tactic: Tactic[Truncation.Error])
     =>  ( (Part is Streamable by Data over Credit)^{tactic} ) =

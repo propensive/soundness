@@ -37,7 +37,6 @@ import scala.quoted.Quotes
 import anticipation.*
 import contingency.*
 import fulminate.*
-import gigantism.*
 import gossamer.*
 import hellenism.*
 import denominative.*

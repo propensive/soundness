@@ -36,7 +36,6 @@ import java.util as ju
 
 import scala.collection.immutable as sci
 
-import anticipation.*
 import denominative.*
 import proscenium.*
 import rudiments.*
@@ -303,7 +302,7 @@ object MapBench:
     && lookupBuiltOnce(kind, size, true) == hits && lookupBuiltOnce(kind, size, false) == 0
     && lookupJavaHashMap(kind, size, true) == hits && lookupJavaHashMap(kind, size, false) == 0
     && data.built == data.tree && data.tree == data.built && data.grown == data.tree
-    && data.built.hashCode == data.tree.hashCode
+    && data.built.## == data.tree.##
     && buildDefineLoop(kind, size) == data.tree
     && buildStdlibBuilder(kind, size) == data.tree.stdlib
     && buildMapBuild(kind, size) == data.tree && buildJavaHashMap(kind, size).size == size

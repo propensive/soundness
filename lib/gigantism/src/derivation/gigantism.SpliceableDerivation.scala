@@ -34,7 +34,6 @@ package gigantism
 
 import scala.quoted.Quotes
 
-import anticipation.*
 import contingency.*
 import denominative.*
 import rudiments.at

@@ -35,7 +35,6 @@ package stratiform
 import anticipation.*
 import contingency.*
 import praxinoscope.*
-import rudiments.*
 import vacuous.*
 
 // Compiled RE2 pattern constraints (§21.8), memoised by pattern text.

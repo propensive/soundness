@@ -39,7 +39,6 @@ import gossamer.*
 import prepositional.*
 import rudiments.*
 import serpentine.*
-import symbolism.*
 import turbulence.*
 import vacuous.*
 import murmuration.to

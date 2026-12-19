@@ -3432,7 +3432,6 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
   // Concatenate the chunks of a `Chain[Data]` source into a single byte array.
   private[stratiform] def concatenate(source: Chain[Data]): Data =
-    import denominative.nil
 
     // A single in-memory block — the common case — is returned as-is
     // rather than copied into a fresh array (jacinta's single-chunk fast

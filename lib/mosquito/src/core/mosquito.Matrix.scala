@@ -37,7 +37,6 @@ import scala.compiletime.ops.int.-
 import scala.math
 
 import anticipation.*
-import denominative.*
 import gossamer.*
 import hieroglyph.*
 import mosquito.internal.Vector

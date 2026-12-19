@@ -32,7 +32,6 @@
                                                                                                   */
 package murmuration
 
-import java.util as ju
 
 import scala.collection.mutable as scm
 import scala.quoted.*
@@ -838,7 +837,6 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
       . over(Axis(t"size")(sizes*)): size =>
           '{
               import sortingAlgorithms.timsort
-              import proscenium.dysasymptotics.linearSize
               murmuration.Benchmarks.data(0, $size).sort
           }
 

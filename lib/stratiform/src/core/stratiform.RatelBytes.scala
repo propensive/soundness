@@ -41,8 +41,6 @@ import denominative.*
 import proscenium.dysasymptotics.linearSize
 import gastronomy.*
 import rudiments.*
-import symbolism.*
-import vacuous.*
 import zephyrine.*
 
 // The byte-level vocabulary RaTEL's reader and writer share: its structural integers, its

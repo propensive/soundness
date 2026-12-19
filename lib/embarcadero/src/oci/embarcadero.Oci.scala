@@ -32,7 +32,6 @@
                                                                                                   */
 package embarcadero
 
-
 import anticipation.*
 import contingency.*
 import distillate.*
@@ -169,7 +168,7 @@ object Oci:
     import fulminate.*
     import gesticulate.*
     import gossamer.*
-    import hieroglyph.*, codepages.utf8Codepage
+    import hieroglyph.*
     import jacinta.*
     import murmuration.has
     import pneumatic.*
@@ -476,14 +475,12 @@ object Oci:
       indexBytes:         Data ):
     import anticipation.*
     import bitumen.*
-    import distillate.*
     import gossamer.*
     import hieroglyph.*, codepages.utf8Codepage
     import hypotenuse.*
     import prepositional.*
     import rudiments.map
     import serpentine.*
-    import spectacular.*
     import symbolism.*
     import vacuous.*
 

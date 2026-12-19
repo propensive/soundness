@@ -37,7 +37,6 @@ import java.net.{URLEncoder, URLDecoder}
 import java.nio.charset.StandardCharsets
 import java.util.regex as jur
 
-import scala.collection.mutable as scm
 import scala.compiletime
 import scala.language.experimental.pureFunctions
 import scala.reflect

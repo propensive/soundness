@@ -38,8 +38,7 @@ import scala.language.experimental.captureChecking
 
 import soundness.*
 
-import socketBackends.javaBaseSockets, strategies.throwUnsafely
-import codepages.utf8Codepage, internetAccess.online
+import strategies.throwUnsafely
 
 // A session lends its connection to a block, and capture checking confines the connection, and
 // any stream which reads from it, to that block.

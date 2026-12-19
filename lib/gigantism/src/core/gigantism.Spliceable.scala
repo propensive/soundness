@@ -32,7 +32,7 @@
                                                                                                   */
 package gigantism
 
-import scala.quoted.{Expr, FromExpr, Quotes}
+import scala.quoted.{FromExpr, Quotes}
 
 import dotty.tools.dotc.ast.tpd
 import dotty.tools.dotc.core.{Contexts, Symbols, Types}

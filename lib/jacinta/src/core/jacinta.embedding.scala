@@ -36,17 +36,11 @@ import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*
-import denominative.*
-import proscenium.dysasymptotics.linearSize
-import fulminate.*
-import gigantism.*
-import gossamer.*
 import hellenism.*
 import hieroglyph.*
 import murmuration.to
 import prepositional.*
 import rudiments.*
-import vacuous.*
 
 // A JSON document which is known as its reader is compiled, as the code which constructs the
 // value it describes: `cp"/cataclysm/properties.json".embed[Map[Text, Property] in Json]` is the

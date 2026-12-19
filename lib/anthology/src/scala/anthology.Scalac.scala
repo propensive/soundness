@@ -57,7 +57,6 @@ import parasite.*, Async.nominative
 import prepositional.*
 import rudiments.*
 import serpentine.*
-import spectacular.*
 import symbolism.*
 import vacuous.*
 import anthology.Toolchain.Universe

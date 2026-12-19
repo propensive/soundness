@@ -35,7 +35,6 @@ package gigantism
 import scala.collection.immutable.List
 import scala.quoted.Quotes
 
-import prepositional.*
 
 object Every:
   transparent inline given default: [value] => Every[value] = ${summonAll[value]}

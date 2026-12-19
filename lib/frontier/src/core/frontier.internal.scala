@@ -34,7 +34,6 @@ package frontier
 
 import scala.collection.immutable.{List, Nil}
 import scala.io.{Codec, Source}
-import scala.jdk.CollectionConverters.*
 import scala.quoted.{Quotes, quotes}
 
 import dotty.tools.dotc.{config, core}

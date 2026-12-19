@@ -43,7 +43,7 @@ import fulminate.Hazard
 import mercator.*
 import nomenclature.*
 import prepositional.*
-import rudiments.{each, map}
+import rudiments.map
 import vacuous.*
 
 object Task:

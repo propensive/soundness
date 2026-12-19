@@ -32,7 +32,6 @@
                                                                                                   */
 package aviation
 
-import java.time as jt
 
 import anticipation.*
 import fulminate.*

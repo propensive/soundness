@@ -1047,7 +1047,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
       bench(m"FS2  Channel.bounded")(target = 1*Second, operationSize = size):
         '{
             import cats.effect.unsafe.implicits.global
-            import cats.effect.IO, cats.syntax.all.*
+            import cats.effect.IO
             val program = fs2.concurrent.Channel.bounded[IO, fs2.Chunk[Byte]](8).flatMap: channel =>
               val produce =
                 turbulence.Benchmarks.inputChunkList.foldLeft(IO.unit): (io, chunk) =>
@@ -1162,7 +1162,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
       bench(m"FS2  broadcastThrough")(target = 1*Second, operationSize = size):
         '{
             import cats.effect.unsafe.implicits.global
-            import cats.effect.IO, cats.syntax.all.*
+            import cats.effect.IO
             val counter: fs2.Pipe[IO, Byte, Long] = _.chunks.foldMap(chunk => chunk.size.toLong)
             fs2.Stream.chunk(fs2.Chunk.array(turbulence.Benchmarks.inputArray)).covary[IO]
             . broadcastThrough(counter, counter, counter).compile.foldMonoid.unsafeRunSync()
@@ -1364,7 +1364,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
       bench(m"FS2  Channel.unbounded")(target = 1*Second, operationSize = size):
         '{
             import cats.effect.unsafe.implicits.global
-            import cats.effect.IO, cats.syntax.all.*
+            import cats.effect.IO
             val program = fs2.concurrent.Channel.unbounded[IO, fs2.Chunk[Byte]].flatMap: channel =>
               val produce =
                 turbulence.Benchmarks.inputChunkList.foldLeft(IO.unit): (io, chunk) =>
@@ -1421,7 +1421,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
       bench(m"FS2  broadcastThrough")(target = 1*Second, operationSize = size):
         '{
             import cats.effect.unsafe.implicits.global
-            import cats.effect.IO, cats.syntax.all.*
+            import cats.effect.IO
             val counter: fs2.Pipe[IO, Byte, Long] = _.chunks.foldMap(chunk => chunk.size.toLong)
             val slow: fs2.Pipe[IO, Byte, Long] = _.chunks.foldMap: chunk =>
               chunk.size.toLong + (turbulence.Benchmarks.burn(chunk.size) & 1L)
@@ -1723,7 +1723,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
       constrained(m"FS2  Channel.unbounded")(target = 1*Second, sweep = 64, refine = true):
         '{
             import cats.effect.unsafe.implicits.global
-            import cats.effect.IO, cats.syntax.all.*
+            import cats.effect.IO
             val program = fs2.concurrent.Channel.unbounded[IO, fs2.Chunk[Byte]].flatMap: channel =>
               val produce =
                 turbulence.Benchmarks.inputChunkList.foldLeft(IO.unit): (io, chunk) =>

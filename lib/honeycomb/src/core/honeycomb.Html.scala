@@ -45,7 +45,6 @@ import anticipation.*
 import contextual.*
 import contingency.*
 import denominative.*
-import proscenium.dysasymptotics.linearSize
 import fulminate.*
 import gesticulate.*
 import gossamer.*

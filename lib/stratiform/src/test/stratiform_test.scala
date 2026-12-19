@@ -32,7 +32,6 @@
                                                                                                   */
 package stratiform
 
-import scala.collection.immutable.Seq
 
 import scala.language.unsafeNulls
 
@@ -46,7 +45,6 @@ import denominative.*
 import proscenium.dysasymptotics.linearSize // the suite reads list sizes; the cost is irrelevant here
 import fulminate.*
 import larceny.*
-import gastronomy.*
 import gossamer.*
 import hieroglyph.*
 import panopticon.*

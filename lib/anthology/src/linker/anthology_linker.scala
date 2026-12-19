@@ -43,7 +43,6 @@ import digression.*
 import galilei.*
 import gossamer.*
 import hellenism.*
-import nomenclature.*
 import parasite.*
 import prepositional.*
 import serpentine.*

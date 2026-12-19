@@ -609,7 +609,6 @@ object Tests extends Suite("regex", m"Kaleidoscope tests"):
       . assert(_ == List("d"))
 
     suite(m"Re2 backend"):
-      import regexBackends.re2
 
       test(m"Boolean match"):
         t"hello world" match

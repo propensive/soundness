@@ -32,7 +32,6 @@
                                                                                                   */
 package parasite
 
-import prepositional.*
 
 // How the type of a task's body decides the type of its handle. A `Relenting[result]` body
 // gives a `Task[result] & Cancellable`; any other body gives a `Task` of its own type, with no

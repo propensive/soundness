@@ -42,7 +42,6 @@ import gigantism.*
 import gossamer.*
 import prepositional.*
 import rudiments.*
-import spectacular.*
 import vacuous.*
 
 object internal:

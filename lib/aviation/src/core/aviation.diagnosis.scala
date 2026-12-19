@@ -32,7 +32,6 @@
                                                                                                   */
 package aviation
 
-import scala.quoted.Quotes
 
 import anticipation.*
 import fulminate.*

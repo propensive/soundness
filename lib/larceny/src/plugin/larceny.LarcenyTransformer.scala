@@ -43,7 +43,7 @@ import scala.util.control.NonFatal
 
 import dotty.tools.*, dotc.*, util.*, ast.Trees.*, core.*
 
-import proscenium.{==, !=}
+import proscenium.==
 
 import Constants.Constant, Contexts.*, Decorators.*, StdNames.*
 import plugins.*

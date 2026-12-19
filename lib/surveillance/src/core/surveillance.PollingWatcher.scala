@@ -40,10 +40,9 @@ import anticipation.*
 import contingency.*
 import denominative.*
 import nomenclature.n
-import parasite.*, threads.platformThreads, Async.nominative
+import parasite.*, Async.nominative
 import prepositional.*
 import rudiments.*
-import spectacular.*
 import turbulence.*
 import vacuous.*
 import murmuration.to

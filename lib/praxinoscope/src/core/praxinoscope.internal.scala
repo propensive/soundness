@@ -33,7 +33,7 @@
 package praxinoscope
 
 import scala.collection.mutable.{ArrayBuffer, HashMap}
-import scala.quoted.{Expr, Quotes}
+import scala.quoted.Quotes
 
 import anticipation.*
 import gigantism.*

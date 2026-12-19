@@ -34,11 +34,8 @@ package serpentine
 
 import anticipation.*
 import contingency.*
-import fulminate.*
 import nomenclature.*
 import prepositional.*
-import rudiments.*
-import vacuous.*
 
 object Admissible:
   def unchecked[child, filesystem]: child is Admissible on filesystem = new Admissible:

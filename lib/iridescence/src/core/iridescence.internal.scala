@@ -68,7 +68,6 @@ object internal:
     else
       halt(m"there is no conversion from a ${named(source)} to a ${named(target)}")
 
-
   // Why no blend mode applies to a `color`. It always aborts.
   def unmixed[color <: Color: Lucid]: Macro[color is Mixing] =
     val space = named(Type[color])

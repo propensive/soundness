@@ -44,7 +44,6 @@ import jacinta.*
 import parasite.*
 import prepositional.*
 import rudiments.*
-import spectacular.*
 import urticose.*
 import vacuous.*
 import denominative.*

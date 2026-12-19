@@ -37,7 +37,7 @@ import soundness.*
 import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
 import proscenium.dysasymptotics.linearSize
-import cacophony.Audio.{Feed, Outlet}
+import cacophony.Audio.Feed
 
 object Tests extends Suite("audio", m"Cacophony Tests"):
 

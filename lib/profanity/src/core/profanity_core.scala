@@ -38,7 +38,6 @@ import contingency.*
 import gigantism.*
 import gossamer.*
 import parasite.*
-import rudiments.*
 import turbulence.*
 
 // The canonical way a `Terminal` supplies the standard streams; a single instance, not a

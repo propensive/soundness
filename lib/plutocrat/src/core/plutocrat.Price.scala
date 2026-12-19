@@ -33,7 +33,6 @@
 package plutocrat
 
 import anticipation.*
-import gossamer.*
 import prepositional.*
 import spectacular.*
 import symbolism.*

@@ -39,8 +39,6 @@ import scala.language.unsafeNulls
 import anticipation.*
 import contingency.*
 import denominative.*
-import proscenium.dysasymptotics.linearSize
-import fulminate.*
 import gastronomy.*
 import gossamer.*
 import rudiments.*

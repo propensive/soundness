@@ -46,7 +46,6 @@ import spectacular.*
 import symbolism.*
 import turbulence.*
 import vacuous.*
-import zephyrine.*
 import yossarian.internal.Style
 
 object Pty:

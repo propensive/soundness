@@ -32,7 +32,6 @@
                                                                                                   */
 package stratiform
 
-import java.util as ju
 
 import anticipation.*
 import rudiments.{Mutex, at, each, exists, map, head, zip}

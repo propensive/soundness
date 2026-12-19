@@ -33,7 +33,6 @@
 package gigantism
 
 import scala.quoted.{Expr, Quotes, ToExpr}
-import scala.reflect.ClassTag
 
 import dotty.tools.dotc.ast.tpd
 import dotty.tools.dotc.core.{Contexts, Types}

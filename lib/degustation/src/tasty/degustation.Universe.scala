@@ -40,7 +40,7 @@ import gossamer.*
 import murmuration.*
 import proscenium.dysasymptotics.linearSize
 import denominative.{nil, size}
-import rudiments.{all, at, each, head, keep, reap, seek, skip, yet}
+import rudiments.{at, each, head, keep, reap, seek, skip, yet}
 import symbolism.*
 import vacuous.*
 

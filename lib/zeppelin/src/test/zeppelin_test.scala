@@ -38,8 +38,6 @@ import proscenium.dysasymptotics.linearAccess // the suite indexes small fixture
 import charsets.utf8Charset
 import codepages.utf8Codepage
 import filesystemOptions.createParents
-import filesystemOptions.deleteRecursively
-import filesystemOptions.dereferenceSymlinks
 import filesystemOptions.overwritePreexisting
 import logging.silentLogging
 import strategies.throwUnsafely

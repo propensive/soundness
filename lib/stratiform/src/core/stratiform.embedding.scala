@@ -36,15 +36,11 @@ import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*
-import fulminate.*
-import gigantism.*
 import hellenism.*
 import denominative.*
 import murmuration.{bind, to}
 import rudiments.*
 import prepositional.*
-import turbulence.*
-import vacuous.*
 
 // A TEL document which is known as its reader is compiled, as the code which constructs the
 // value it describes: `cp"/plays.tel".embed[List[Play] in Tel]` is the list itself, written

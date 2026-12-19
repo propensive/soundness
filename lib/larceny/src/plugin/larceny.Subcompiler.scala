@@ -39,7 +39,7 @@ import scala.util.control.NonFatal
 
 import dotty.tools.*, dotc.*, util.*, reporting.*, core.*, config.Settings, Contexts.*
 
-import proscenium.{==, !=}
+import proscenium.==
 
 object Subcompiler:
   // One diagnostic the compiler reported: what `demilitarize` returns. It records a diagnostic,

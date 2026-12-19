@@ -34,7 +34,6 @@ package polysyllabic
 
 import anticipation.*
 import distillate.*
-import gossamer.*
 import hieroglyph.*
 import vacuous.*
 

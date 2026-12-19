@@ -34,10 +34,7 @@ package gigantism
 
 import scala.quoted.Quotes
 
-import anticipation.*
 import prepositional.*
-import rudiments.*
-import vacuous.*
 import wisteria.*
 import murmuration.to
 

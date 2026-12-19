@@ -206,7 +206,6 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
 
       bench(m"Parse file with Xylophone (tracked)")(target = 1*Second, operationSize = size1):
         '{
-            import zephyrine.parsing.trackPositions
             given XmlSchema = XmlSchema.Freeform
             unsafely(xylophone.Benchmarks.xml1.load[Xml])
         }
@@ -253,7 +252,6 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
 
       bench(m"Parse file with Xylophone (tracked)")(target = 1*Second, operationSize = size2):
         '{
-            import zephyrine.parsing.trackPositions
             given XmlSchema = XmlSchema.Freeform
             unsafely(xylophone.Benchmarks.xml2.load[Xml])
         }
@@ -300,7 +298,6 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
 
       bench(m"Parse file with Xylophone (tracked)")(target = 1*Second, operationSize = size3):
         '{
-            import zephyrine.parsing.trackPositions
             given XmlSchema = XmlSchema.Freeform
             unsafely(xylophone.Benchmarks.xml3.load[Xml])
         }
@@ -347,7 +344,6 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
 
       bench(m"Parse file with Xylophone (tracked)")(target = 1*Second, operationSize = size4):
         '{
-            import zephyrine.parsing.trackPositions
             given XmlSchema = XmlSchema.Freeform
             unsafely(xylophone.Benchmarks.xml4.load[Xml])
         }
@@ -395,7 +391,6 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
 
       bench(m"Parse file with Xylophone (tracked)")(target = 1*Second, operationSize = size6):
         '{
-            import zephyrine.parsing.trackPositions
             given XmlSchema = XmlSchema.Freeform
             unsafely(xylophone.Benchmarks.xml6.load[Xml])
         }
@@ -442,7 +437,6 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
 
       bench(m"Parse file with Xylophone (tracked)")(target = 1*Second, operationSize = size5):
         '{
-            import zephyrine.parsing.trackPositions
             given XmlSchema = XmlSchema.Freeform
             unsafely(xylophone.Benchmarks.xml5.load[Xml])
         }

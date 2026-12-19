@@ -36,7 +36,6 @@ import scala.collection.mutable.ArrayBuffer
 
 import anticipation.*
 import fulminate.*
-import gossamer.*
 import hieroglyph.*
 import vacuous.*
 

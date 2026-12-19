@@ -37,7 +37,6 @@ import denominative.*
 import gossamer.*
 import nomenclature.*
 import prepositional.*
-import rudiments.*
 import spectacular.*
 import vacuous.*
 import murmuration.to
