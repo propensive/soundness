@@ -40,3 +40,10 @@ package classloaders:
 
 extension (inline context: StringContext)
   transparent inline def cp(): Resource = ${internal.classpath('context)}
+
+// The resource, which is on the classpath of the compilation, as the code which constructs the
+// value it describes: `cp"/plays.json".embed[List[Play] in Json]`. The resource is never
+// evaluated, and is transparent so that it is expanded before the TASTy of its caller is
+// written, which then has the value too.
+extension (inline resource: Resource)
+  transparent inline def embed[target]: Any = ${internal.embed[target]('resource)}

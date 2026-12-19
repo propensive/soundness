@@ -49,7 +49,7 @@ import rudiments.*
 import vacuous.*
 
 // A JSON document which is known as its reader is compiled, as the code which constructs the
-// value it describes: `Json.embed[Map[Text, Property]](cp"/cataclysm/properties.json")` is the
+// value it describes: `cp"/cataclysm/properties.json".embed[Map[Text, Property] in Json]` is the
 // map itself, written out, in whatever calls it.
 //
 // The document is a resource on the classpath of the compilation, and need be nowhere else:
@@ -67,14 +67,13 @@ import vacuous.*
 //
 // A list of any length is constructed a run of elements at a time (`Term.listed`).
 object embedding:
-  def embedded[result: Lucid](resource: Term of Resource): Macro[result] =
-    val path: Text = hellenism.internal.locus(resource)
-    val source: Text = hellenism.internal.content(resource)
+  val embeddable: Json is Embeddable = new Embeddable:
+    type Self = Json
 
-    abortive:
-      import hieroglyph.codepages.utf8Codepage
-      val ast: Json.Ast = Json.Ast.parse(source.in[Data], false)
-      made(Type[result].dealias, ast, path).narrow[result]
+    def embed(target: Type, content: Text, locus: Text)(using Quotes): Term =
+      abortive:
+        import hieroglyph.codepages.utf8Codepage
+        made(target.dealias, Json.Ast.parse(content.in[Data], false), locus)
 
   private def admits[topic: Lucid](tpe: Type)(using Quotes): Boolean = Type[topic] <:< tpe
 

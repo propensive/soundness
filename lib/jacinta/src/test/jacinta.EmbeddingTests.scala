@@ -50,8 +50,8 @@ object EmbeddingTests extends Suite("json-embedding", m"Jacinta embedding tests"
 
   case class Sonnet(number: Long, first: String) derives Discernible
 
-  val plays: Map[Text, Play] = Json.embed[Map[Text, Play]](cp"/jacinta/plays.json")
-  val sonnets: List[Sonnet] = Json.embed[List[Sonnet]](cp"/jacinta/sonnets.json")
+  val plays: Map[Text, Play] = cp"/jacinta/plays.json".embed[Map[Text, Play] in Json]
+  val sonnets: List[Sonnet] = cp"/jacinta/sonnets.json".embed[List[Sonnet] in Json]
 
   def run(): Unit =
     test(m"an object is a map of its members"):
