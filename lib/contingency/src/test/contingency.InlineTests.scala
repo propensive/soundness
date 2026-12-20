@@ -34,8 +34,6 @@ package contingency
 
 import soundness.*
 
-import errorDiagnostics.stackTracesDiagnostics
-
 // No ambient strategy is imported here: with `strategies.throwUnsafely` in scope, as in the main
 // suite, every `Tactic[…]` is satisfied and a raise the `defer…` forms should reject cannot be
 // shown to be rejected. The errors and raisers are this file's own, since `demilitarize`

@@ -32,8 +32,6 @@
                                                                                                   */
 package profanity
 
-import java.lang as jl
-
 import soundness.*
 
 // The suite's own classloader for the `Enclave` rig: under fume the suite lives in an

@@ -33,7 +33,6 @@
 package probably
 
 import java.nio.file as jnf
-import java.util.concurrent as juc
 
 import soundness.*
 

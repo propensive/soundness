@@ -36,13 +36,8 @@ import soundness.*
 
 import strategies.throwUnsafely
 import logging.silentLogging
-import classloaders.threadContextClassloader
 import internetAccess.online
 import codepages.utf8Codepage
-import charsets.utf8Charset
-import textSanitizers.skipSanitizer
-import formatting.compactJsonFormatting
-import errorDiagnostics.stackTracesDiagnostics
 
 // What `call` says when the response cannot be read as the type which is wanted. No
 // `Construable` is imported for the whole file, as `ApiTests` does, so that each test chooses

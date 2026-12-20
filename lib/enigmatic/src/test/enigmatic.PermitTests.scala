@@ -34,9 +34,7 @@ package enigmatic
 
 import soundness.*
 
-import blockCipherModes.cbc, blockCipherPaddings.pkcs7
 import providers.javaBaseProvider
-import cryptoPermits.permitUnauthenticatedCrypto   // AES-CBC is unauthenticated, and no weaker
 import cloaks.heapCloak
 import enigmatic.BlockCipher.{Cbc, Pkcs7}
 

@@ -62,7 +62,6 @@ import backstops.silentBackstop
 // capture-annotated types.
 object Readers:
   def read(path: Text)(using resident: Resident): Optional[Text] =
-    import filesystemBackends.javaBaseFilesystem
     import charsets.utf8Charset
     import textSanitizers.skipSanitizer
     safely(path.as[Path on Local].read[Text])

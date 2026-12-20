@@ -643,8 +643,7 @@ object Tests extends Suite("shell", m"Guillotine tests"):
 
     suite(m"Detached processes"):
       import filesystemBackends.javaBaseFilesystem
-      import filesystemOptions.dereferenceSymlinks
-      import codepages.utf8Codepage, charsets.utf8Charset, textSanitizers.skipSanitizer
+      import charsets.utf8Charset, textSanitizers.skipSanitizer
       import systems.javaBaseSystem
       import temporaryDirectories.systemTemporaryDirectory
 

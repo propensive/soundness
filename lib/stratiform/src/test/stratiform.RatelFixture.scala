@@ -35,7 +35,6 @@ package stratiform
 import soundness.*
 
 import strategies.throwUnsafely
-import errorDiagnostics.stackTracesDiagnostics
 import codepages.utf8Codepage
 
 // The schema and the document of the RaTEL tests, apart from the suite so that a provider may

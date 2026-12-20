@@ -39,7 +39,6 @@ import proscenium.dysasymptotics.linearSize // the suites read list sizes; the c
 
 import randomization.unseededRandomization
 
-import supervisors.globalSupervisor
 import threads.virtualThreads
 import strategies.throwUnsafely
 import probates.panicProbate

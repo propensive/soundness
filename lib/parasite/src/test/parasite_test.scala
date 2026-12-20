@@ -32,8 +32,6 @@
                                                                                                   */
 package parasite
 
-import scala.collection.immutable.Seq
-
 import java.lang as jl
 import java.util.concurrent as juc
 import juc.atomic as juca

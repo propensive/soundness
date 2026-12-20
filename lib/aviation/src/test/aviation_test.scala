@@ -39,7 +39,6 @@ import soundness.sortingAlgorithms.timsort
 import languages.{de, en, es, fr}
 import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
-import abstractables.epochMillisecondsAbstractable
 import chronometries.unixChronometry
 import proscenium.dysasymptotics.linearSize
 import Rrule.Frequency
@@ -1036,7 +1035,6 @@ object Tests extends Suite("time", m"Aviation Tests"):
       . assert(_ == 2024 - Jan)
 
     suite(m"Ordinal dates"):
-      import calendars.gregorianCalendar
       import calendars.ordinalCalendar
 
       test(m"Day 1 is the 1st of January"):
@@ -1758,7 +1756,7 @@ object Tests extends Suite("time", m"Aviation Tests"):
       import calendars.copticCalendar
 
       test(m"2000-01-01 Gregorian is 22 Koiak 1716 in the Coptic calendar"):
-        val date = { import calendars.gregorianCalendar; 2000-Jan-1 }
+        val date = 2000-Jan-1
         (copticCalendar.annual(date)(), copticCalendar.mensual(date), copticCalendar.diurnal(date)())
       . assert(_ == (1716, CopticMonth.Koiak, 22))
 
@@ -1793,7 +1791,7 @@ object Tests extends Suite("time", m"Aviation Tests"):
       import calendars.islamicCalendar
 
       test(m"2000-01-01 Gregorian is 24 Ramadan 1420 in the Islamic calendar"):
-        val date = { import calendars.gregorianCalendar; 2000-Jan-1 }
+        val date = 2000-Jan-1
         ( islamicCalendar.annual(date)(),
           islamicCalendar.mensual(date),
           islamicCalendar.diurnal(date)() )
@@ -1832,7 +1830,7 @@ object Tests extends Suite("time", m"Aviation Tests"):
       import calendars.ethiopianCalendar
 
       test(m"2000-01-01 Gregorian is 22 Tahsas 1992 in the Ethiopian calendar"):
-        val date = { import calendars.gregorianCalendar; 2000-Jan-1 }
+        val date = 2000-Jan-1
         ( ethiopianCalendar.annual(date)(),
           ethiopianCalendar.mensual(date),
           ethiopianCalendar.diurnal(date)() )
@@ -1848,7 +1846,7 @@ object Tests extends Suite("time", m"Aviation Tests"):
       import calendars.persianCalendar
 
       test(m"2000-01-01 Gregorian is 11 Dey 1378 in the Persian calendar"):
-        val date = { import calendars.gregorianCalendar; 2000-Jan-1 }
+        val date = 2000-Jan-1
         ( persianCalendar.annual(date)(),
           persianCalendar.mensual(date),
           persianCalendar.diurnal(date)() )
@@ -1889,7 +1887,7 @@ object Tests extends Suite("time", m"Aviation Tests"):
       import calendars.hebrewCalendar
 
       test(m"2000-01-01 Gregorian is 23 Tevet 5760 in the Hebrew calendar"):
-        val date = { import calendars.gregorianCalendar; 2000-Jan-1 }
+        val date = 2000-Jan-1
         ( hebrewCalendar.annual(date)(),
           hebrewCalendar.mensual(date),
           hebrewCalendar.diurnal(date)() )
@@ -2018,13 +2016,13 @@ object Tests extends Suite("time", m"Aviation Tests"):
     suite(m"Year-offset calendars"):
       test(m"2000 Gregorian is 2543 in the Buddhist calendar"):
         import calendars.buddhistCalendar
-        val date = { import calendars.gregorianCalendar; 2000-Jun-1 }
+        val date = 2000-Jun-1
         buddhistCalendar.annual(date)()
       . assert(_ == 2543)
 
       test(m"2000 Gregorian is year 89 in the Minguo calendar"):
         import calendars.minguoCalendar
-        val date = { import calendars.gregorianCalendar; 2000-Jun-1 }
+        val date = 2000-Jun-1
         minguoCalendar.annual(date)()
       . assert(_ == 89)
 
@@ -2154,7 +2152,6 @@ object Tests extends Suite("time", m"Aviation Tests"):
       . assert(_ == false)
 
     suite(m"Period segments"):
-      import calendars.gregorianCalendar
 
       test(m"An evenly-divisible period splits into equal segments"):
         (Instant(0L) ~ Instant(3_600_000L)).segments(15*Minute).size
@@ -2187,7 +2184,6 @@ object Tests extends Suite("time", m"Aviation Tests"):
       . assert(_ == 4)
 
     suite(m"Point ranges"):
-      import calendars.gregorianCalendar
 
       test(m"by iterates a period's points at a step"):
         (Instant(0L) ~ Instant(3_600_000L)).by(15*Minute).map(_.long).to[List]

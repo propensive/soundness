@@ -40,7 +40,7 @@ import scala.math.Ordering
 
 import soundness.*
 
-import scala.util.{Try, Success}
+import scala.util.Try
 
 object Tests extends Suite("monads", m"Mercator tests"):
   def run(): Unit =

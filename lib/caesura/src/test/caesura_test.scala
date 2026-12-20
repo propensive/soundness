@@ -550,7 +550,6 @@ object Tests extends Suite("dsv", m"Caesura tests"):
       . assert(_ == Dsv.Error.Reason.Absent)
 
       test(m"a row of no cells decodes as one empty cell"):
-        import dsvFormats.csvFormat
         Dsv(Array[Text]()).as[Motto].text
       . assert(_ == t"")
 
