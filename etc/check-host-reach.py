@@ -11,7 +11,7 @@ which decides whether the module could be hosted there.
   etc/check-host-reach.py --requires      each module's Java modules, as build.tel has them
   etc/check-host-reach.py --missing M     what module M uses which a platform lacks
   etc/check-host-reach.py --surfaces      write etc/hosts/<platform>.tsv, the class lists
-  etc/check-host-reach.py --candidates    modules with no `universe` for a platform they fit
+  etc/check-host-reach.py --candidates    modules which name universes, and not one they fit
   etc/check-host-reach.py --releases      the earliest JDK release each module could run on
   etc/check-host-reach.py --since M       what module M uses which came after JDK 17
 
@@ -242,19 +242,37 @@ def references(path):
   return found
 
 def modules():
-  """Each module of build.tel: (project, module) with the universes it declares."""
-  result, project, module = collections.OrderedDict(), None, None
+  """Each module of build.tel: (project, module) with the universes it is for, and the modules
+  of the build it includes or requires in each."""
+  result, project, module, universe = collections.OrderedDict(), None, None, None
+  def local(reference):
+    parts = reference.split('/')
+    if any('.' in part for part in parts): return None
+    return (project, parts[0]) if len(parts) == 1 else tuple(parts)
   for line in open(os.path.join(ROOT, 'build.tel')):
     if match := re.match(r'project (\S+)', line): project, module = match.group(1), None
     elif match := re.match(r'  module (\S+)', line):
-      module = match.group(1)
-      result[(project, module)] = {'universes': {'jvm'}, 'includes': []}
-    elif module and (match := re.match(r'    universe (\S+)', line)): result[(project, module)]['universes'].add(match.group(1))
+      module, universe = match.group(1), None
+      result[(project, module)] = {'named': [], 'body': [], 'added': collections.defaultdict(list), 'removed': collections.defaultdict(list)}
+    elif module and (match := re.match(r'    universe (\S+)', line)):
+      universe = match.group(1)
+      result[(project, module)]['named'].append(universe)
     elif module and (match := re.match(r'    (?:include|require) (\S+)', line)):
-      reference = match.group(1).split('/')
-      if not any('.' in part for part in reference):
-        result[(project, module)]['includes'].append((project, reference[0]) if len(reference) == 1 else tuple(reference))
+      universe = None
+      if need := local(match.group(1)): result[(project, module)]['body'].append(need)
+    elif module and universe and (match := re.match(r'      (include|require|exclude|obviate) (\S+)', line)):
+      kind = 'added' if match.group(1) in ('include', 'require') else 'removed'
+      if need := local(match.group(2)): result[(project, module)][kind][universe].append(need)
+    elif module and re.match(r'    \S', line) and not line.startswith('    #'): universe = None
+  for details in result.values():
+    # A module which names no universe is for whichever is asked for: the JVM, by default
+    details['universes'] = set(details['named']) or {'jvm'}
+    details['any'] = not details['named']
   return result
+
+def needs(details, universe):
+  removed = details['removed'][universe]
+  return [need for need in details['body'] if need not in removed] + details['added'][universe]
 
 def camel(name): return re.sub(r'-(.)', lambda m: m.group(1).upper(), name)
 
@@ -357,14 +375,15 @@ def main():
     row = table[key]
     if row[platform] is None: return None
     if row[platform]: return False
-    results = [fits(need, platform, seen + (key,)) for need in declared[key]['includes']]
+    results = [fits(need, platform, seen + (key,)) for need in needs(declared[key], platform)]
     if False in results: return False
     return None if None in results else True
 
   if arguments[:1] == ['--candidates']:
     for platform in PLATFORMS:
       for key, details in declared.items():
-        if platform not in details['universes'] and fits(key, platform): print(f'{platform}\t{key[0]}/{key[1]}')
+        if platform not in details['universes'] and not details['any'] and fits(key, platform):
+          print(f'{platform}\t{key[0]}/{key[1]}')
     return
 
   print('module\tjava modules\tsjsir declared\tsjsir missing\tnir declared\tnir missing')
