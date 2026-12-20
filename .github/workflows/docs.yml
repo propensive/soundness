@@ -69,12 +69,6 @@ jobs:
             etc/tools
           sparse-checkout-cone-mode: false
 
-      - name: Take the documentation from another commit
-        if: inputs.docs-ref != ''
-        run: |
-          git fetch --quiet origin "${{ inputs.docs-ref }}"
-          git checkout FETCH_HEAD -- .jiku doc .pyrocosm/fuel etc/fixtures
-
       - name: Choose the Fuel
         id: pins
         run: |
@@ -113,6 +107,7 @@ jobs:
       - name: Compile the documentation and add it to the release
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          RELEASE_DOCS_REF: ${{ inputs.docs-ref }}
           RELEASE_DOCS_REPLACE: ${{ inputs.replace && '1' || '0' }}
           RELEASE_DRY_RUN: ${{ inputs.dry-run && '1' || '0' }}
         run: bash .docs-workflow/etc/release-docs.sh "${{ inputs.version }}"

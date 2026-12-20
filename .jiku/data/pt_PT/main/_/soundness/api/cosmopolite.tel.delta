@@ -32,13 +32,7 @@ jiku 2 language
 +       idioma em âmbito, de modo que uma tradução que ordena ou formata texto o faz no seu próprio
 +       idioma.
 
-@ 0 4 0 17de155d735d5bbe1f434630e466a8f6
-+   entry #|   combina as traduções de dois polyglots
-+       `a | b` funde dois polyglots num cujo tipo de idioma é a interseção dos dois.
-+       O resultado é sempre um `Polyglot`, qualquer que seja o `Locale` em âmbito: um valor só é
-+       lido ao aplicá-lo. Onde ambos contêm um idioma, vence a tradução da direita.
-
-@ 0 17 0 14493e89633072451c7d979fc7c93d28
+@ 0 18 0 0aa536f8cc3918460a438c08d4976bbe
 +       A forma de construtor, para que não seja confundida com o código simples que `.encodable`
 +       escreve.
 +   entry .decodable   lê uma localidade de qualquer conjunto de idiomas a partir de um código de idioma
@@ -52,8 +46,9 @@ jiku 2 language
 +       O que `.decodable` cria, a partir dos idiomas que encontra no tipo. Um código que não é nenhum
 +       deles é lançado como um `Locale.Error`, e então é lido como o primeiro.
 +   entry .Error   o texto nomeia um idioma que não é nenhum dos suportados
-+       Lançado quando um `Locale` é descodificado a partir de um código de idioma que não é nenhum dos
-+       idiomas do seu tipo. Sua mensagem nomeia o código e os códigos que são suportados.
++     detail
++         Lançado quando um `Locale` é descodificado a partir de um código de idioma que não é nenhum dos
++         idiomas do seu tipo. Sua mensagem nomeia o código e os códigos que são suportados.
 +     entry #code   o código de idioma que foi lido
 +     entry #supported   os códigos dos idiomas que a localidade pode ter
 

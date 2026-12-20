@@ -62,7 +62,7 @@ val path = temporaryDirectory[Path on Local] / "tutorial.pdf"
 ```scala fuel
 run
 ##
-path.create[Pdf^{}](CreateFlag.Replace): doc ?=>
+path.create[Pdf](CreateFlag.Replace): doc ?=>
   doc.appendPage(a4)
 ```
 

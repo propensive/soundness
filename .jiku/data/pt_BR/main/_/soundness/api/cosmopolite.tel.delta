@@ -58,21 +58,11 @@ jiku 2 language
 
 % 4 1 0 130ddeb72c3221bc0c176785d1989d8a
 
-@ 0 8 0 1c69c359487849b0188aa714f15fd5a7
-+   entry #values   as traduções, indexadas por `Language`
-+   entry #|   combina as traduções de dois polyglots
-+       `a | b` funde dois polyglots em um cujo tipo de idioma é a interseção dos dois.
-+       O resultado é sempre um `Polyglot`, qualquer que seja o `Locale` em escopo: um valor só é
-+       lido ao aplicá-lo. Onde ambos contêm um idioma, vence a tradução da direita.
-+   entry #apply   o valor no idioma do `Locale` em escopo
-+       Precisa de um `Locale[L]` para o tipo de idioma `L` do polyglot; como essa localidade
-+       nomeia um dos idiomas que o valor contém, a leitura não pode falhar.
-
 % 4 1 0 01d6111f70db3f271c9ad03488ee442b
 
 % 0 1 0 16d5a7f9c2a93bf01f241476e93c03c4
 
-@ 0 18 0 006181bf6ccade731e48a8514e41acfa
+@ 0 19 0 0d5386018827ee18066aad691e44dd85
 +   entry .encodable   escreve uma localidade como o código de seu idioma, como `t"fr"`
 +   entry .inspectable   uma renderização de depuração de uma localidade, como `Locale(fr)`
 +       A forma de construtor, para que não seja confundida com o código simples que `.encodable`
@@ -88,8 +78,9 @@ jiku 2 language
 +       O que `.decodable` cria, a partir dos idiomas que encontra no tipo. Um código que não é nenhum
 +       deles é lançado como um `Locale.Error`, e então é lido como o primeiro.
 +   entry .Error   o texto nomeia um idioma que não é nenhum dos suportados
-+       Lançado quando um `Locale` é decodificado a partir de um código de idioma que não é nenhum dos
-+       idiomas de seu tipo. Sua mensagem nomeia o código e os códigos que são suportados.
++     detail
++         Lançado quando um `Locale` é decodificado a partir de um código de idioma que não é nenhum dos
++         idiomas de seu tipo. Sua mensagem nomeia o código e os códigos que são suportados.
 +     entry #code   o código de idioma que foi lido
 +     entry #supported   os códigos dos idiomas que a localidade pode ter
 +   entry #language   o idioma que essa localidade fala
