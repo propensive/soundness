@@ -381,17 +381,44 @@ object Series extends scala.caps.Pure:
   // unboxed, and any other, or one known only as a type parameter, as a reference.
   inline def at[element](series: Series[element], index: Int): element =
     inline scala.compiletime.erasedValue[element] match
-      case _: Int     => Universal.cast[element](int(series, index))
-      case _: Long    => Universal.cast[element](long(series, index))
-      case _: Double  => Universal.cast[element](double(series, index))
-      case _: Float   => Universal.cast[element](float(series, index))
-      case _: Short   => Universal.cast[element](short(series, index))
-      case _: Char    => Universal.cast[element](char(series, index))
-      case _: Byte    => Universal.cast[element](byte(series, index))
-      case _: Boolean => Universal.cast[element](boolean(series, index))
-      case _          =>
-        if referential(series) then Universal.cast[element](refer(series, index))
-        else Universal.cast[element](stray(series, index))
+      case _: Int =>
+        Universal.cast[element]:
+          if strict(series) then int(series, index) else looseInt(series, index)
+
+      case _: Long =>
+        Universal.cast[element]:
+          if strict(series) then long(series, index) else looseLong(series, index)
+
+      case _: Double =>
+        Universal.cast[element]:
+          if strict(series) then double(series, index) else looseDouble(series, index)
+
+      case _: Float =>
+        Universal.cast[element]:
+          if strict(series) then float(series, index) else looseFloat(series, index)
+
+      case _: Short =>
+        Universal.cast[element]:
+          if strict(series) then short(series, index) else looseShort(series, index)
+
+      case _: Char =>
+        Universal.cast[element]:
+          if strict(series) then char(series, index) else looseChar(series, index)
+
+      case _: Byte =>
+        Universal.cast[element]:
+          if strict(series) then byte(series, index) else looseByte(series, index)
+
+      case _: Boolean =>
+        Universal.cast[element]:
+          if strict(series) then boolean(series, index) else looseBoolean(series, index)
+
+      case _ =>
+        Universal.cast[element]:
+          if strict(series)
+          then (if referential(series) then refer(series, index) else stray(series, index))
+          else if referential(series) then looseRefer(series, index)
+          else looseStray(series, index)
 
   // The same read where the series is known only as a type parameter's bound, which an
   // inline method of an opaque type's companion cannot be given.
@@ -402,6 +429,11 @@ object Series extends scala.caps.Pure:
   def refer[element](series: Series[element], index: Int): Any = series.refer(index)
   def stray[element](series: Series[element], index: Int): Any = series.stray(index)
 
+  // Whether a series is read as a strict tree is, and the reads of one which is not.
+  def strict[element](series: Series[element]): Boolean = series.strict
+  def looseRefer[element](series: Series[element], index: Int): Any = series.looseRefer(index)
+  def looseStray[element](series: Series[element], index: Int): Any = series.looseStray(index)
+
   def int[element](series: Series[element], index: Int): Int = series.int(index)
   def long[element](series: Series[element], index: Int): Long = series.long(index)
   def double[element](series: Series[element], index: Int): Double = series.double(index)
@@ -410,6 +442,30 @@ object Series extends scala.caps.Pure:
   def char[element](series: Series[element], index: Int): Char = series.char(index)
   def byte[element](series: Series[element], index: Int): Byte = series.byte(index)
   def boolean[element](series: Series[element], index: Int): Boolean = series.boolean(index)
+
+  def looseInt[element](series: Series[element], index: Int): Int =
+    series.looseInt(index)
+
+  def looseLong[element](series: Series[element], index: Int): Long =
+    series.looseLong(index)
+
+  def looseDouble[element](series: Series[element], index: Int): Double =
+    series.looseDouble(index)
+
+  def looseFloat[element](series: Series[element], index: Int): Float =
+    series.looseFloat(index)
+
+  def looseShort[element](series: Series[element], index: Int): Short =
+    series.looseShort(index)
+
+  def looseChar[element](series: Series[element], index: Int): Char =
+    series.looseChar(index)
+
+  def looseByte[element](series: Series[element], index: Int): Byte =
+    series.looseByte(index)
+
+  def looseBoolean[element](series: Series[element], index: Int): Boolean =
+    series.looseBoolean(index)
 
   def define[element](series: Series[element], index: Int, value: element): Series[element] =
     series.revised(index, value)
@@ -497,7 +553,8 @@ extends sci.AbstractSeq[element], sci.IndexedSeq[element]:
   override protected def className: String = "Series"
 
 private[proscenium] object SeriesTree:
-  // The bit of a series's `form` which says that its tree is relaxed; the height is below it.
+  // The bit of a series's packed word which says that its tree is relaxed; the height is
+  // below it.
   inline val Loose = 256
 
   // How far an array which is the last leaf of some series, or the first, has been taken up
@@ -635,67 +692,88 @@ private[proscenium] object SeriesTree:
 // are those from the position `offset` of the tree, and it has nothing before them. A tree
 // which is `relaxed` may have branches which say how many elements their children hold, and
 // begins at its beginning.
+//
+// One is made by every change to a series, so it is kept small: forty-eight bytes. What a
+// read needs is held as it is needed, which is where the tail begins and how far a position
+// in the series is from its position in the tree; and the small numbers are in one word.
 private[proscenium] final class SeriesTree[+element] private[proscenium]
-  ( private[proscenium] val count:      Int,
-    private[proscenium] val kind:       Int,
-    private[proscenium] val head:       AnyRef | Null,
-    private[proscenium] val headStart:  Int,
-    private[proscenium] val headLength: Int,
-    private[proscenium] val root:       AnyRef | Null,
-    height:                             Int,
-    private[proscenium] val offset:     Int,
-    private[proscenium] val treeSize:   Int,
-    loose:                              Boolean,
-    private[proscenium] val tail:       AnyRef | Null,
-    private[proscenium] val tailLength: Int,
-    private[proscenium] val back:       SeriesTree.Claim | Null = null,
-    private[proscenium] val front:      SeriesTree.Claim | Null = null )
+  ( private[proscenium] val count: Int,
+    leaves:                        Int,
+    private[proscenium] val head:  AnyRef | Null,
+    headFrom:                      Int,
+    headCount:                     Int,
+    private[proscenium] val root:  AnyRef | Null,
+    height:                        Int,
+    origin:                        Int,
+    treeCount:                     Int,
+    loose:                         Boolean,
+    private[proscenium] val tail:  AnyRef | Null,
+    tailCount:                     Int,
+    private[proscenium] val back:  SeriesTree.Claim | Null = null,
+    private[proscenium] val front: SeriesTree.Claim | Null = null )
 extends Universalized, scala.caps.Pure:
 
-  // The height and whether the tree is relaxed, in one word: with the two claims, the series
-  // is then sixty-four bytes and not seventy-two, and one is made by every change.
-  private val form: Int = if loose then height | SeriesTree.Loose else height
-  private[proscenium] def shift: Int = form & (SeriesTree.Loose - 1)
-  private[proscenium] def relaxed: Boolean = form >= SeriesTree.Loose
+  // From the lowest bit: the height, in eight; whether the tree is relaxed, in one; the kind,
+  // in four from the twelfth; where the head begins in its leaf, in six from the sixteenth;
+  // and the length of the head, in what is left, so that it is read with a shift alone.
+  private val meta: Int =
+    height | (if loose then SeriesTree.Loose else 0) | (leaves << 12) | (headFrom << 16)
+    | (headCount << 22)
 
-  // The leaf which holds `index`, and the place in it, given to `read`. It is expanded once
-  // for a read of any kind and once for each primitive type, so that code which knows its
-  // elements to be primitive reads them from their array with nothing boxed.
+  // The position in the series of the first element of the tail.
+  private val tailStart: Int = headCount + treeCount
+
+  // What is added to a position in the series to give the position in the tree.
+  private val bias: Int = origin - headCount
+
+  private[proscenium] def shift: Int = meta & 255
+  private[proscenium] def relaxed: Boolean = (meta & SeriesTree.Loose) != 0
+  private[proscenium] def strict: Boolean = (meta & SeriesTree.Loose) == 0
+  private[proscenium] def kind: Int = (meta >>> 12) & 15
+  private[proscenium] def headStart: Int = (meta >>> 16) & 63
+  private[proscenium] def headLength: Int = meta >>> 22
+  private[proscenium] def offset: Int = bias + headLength
+  private[proscenium] def treeSize: Int = tailStart - headLength
+  private[proscenium] def tailLength: Int = count - tailStart
+
+  // The leaf which holds `index`, and the place in it, given to `read`. It is expanded for
+  // a read of any kind and for each primitive type, so that code which knows its elements to
+  // be primitive reads them from their array with nothing boxed; and each of those twice,
+  // for a tree which is strict and for one which is `loose`.
   //
-  // Two things decide its shape, since a read is compiled into the loop which calls it.
-  // It must be small, or it is not compiled in at all. And no path in it may call a method,
+  // Three things decide its shape, since a read is compiled into the loop which calls it.
+  // It must be small, or it is not compiled in at all. No path in it may call a method,
   // however seldom the path is taken: a method called where it is seldom reached is left as
-  // a call there, and a loop with a call in it runs slower on the paths beside the call. So
-  // the trees of one and two levels, which hold up to 32,768 elements, are read by a path
-  // written out for each, and a deeper tree or a relaxed one by a single loop, which looks
-  // for a table of sizes at each branch.
-  private inline def reach[result](index: Int)(inline read: (AnyRef, Int) => result): result =
+  // a call there, and a loop with a call in it runs slower on the paths beside the call. And
+  // a strict tree must not be read by code which could read a relaxed one: that looks for a
+  // table of sizes at each branch, which is not beside the branch's children in memory, and
+  // goes down the tree by a loop, which a loop that reads many elements is compiled around
+  // less well. So a caller chooses between the two where the call is inlined, as `Series.at`
+  // does, and a strict tree of up to three levels, which holds a million elements, is read
+  // by a path written out for its height.
+  private inline def reach[result](index: Int, inline loose: Boolean)
+    ( inline read: (AnyRef, Int) => result )
+  :   result =
+
     if index < 0 || index >= count then throw new java.lang.IndexOutOfBoundsException(index)
     // The tail is looked for first: a series of no more than a leaf is nothing else.
-    var at = index - headLength - treeSize
+    var at = index - tailStart
     var leaf: AnyRef | Null = null
 
     if at >= 0 then leaf = tail else
-      at += treeSize
+      val word = meta
 
-      if at < 0 then
+      if index < (word >>> 22) then
         leaf = head
-        at = index + headStart
+        at = index + ((word >>> 16) & 63)
       else
         var node = Universal.cast[AnyRef](root)
-        // A relaxed tree begins at its beginning, so this is nothing for one.
-        at += offset
+        var level = word & 255
+        at = index + bias
 
-        var level = form
-
-        if level == 5 then leaf = SeriesNode.below(node, at >>> 5)
-        else if level == 10 then
-          leaf = SeriesNode.below(SeriesNode.below(node, at >>> 10), (at >>> 5) & 31)
-        else
-          level = level & 255
-
-          // Terminated by the level of the leaves. A strict branch has no table of sizes, and
-          // its child is found by the position alone.
+        inline if loose then
+          // Terminated by the level of the leaves. A branch with no table of sizes is full
+          // before its last child, and its child is found by the position alone.
           while level > 0 do
             val table = SeriesNode.table(node)
             var slot = at >>> level
@@ -710,8 +788,24 @@ extends Universalized, scala.caps.Pure:
             level -= 5
 
           leaf = node
+        else
+          if level == 5 then leaf = SeriesNode.below(node, at >>> 5)
+          else if level == 10 then
+            leaf = SeriesNode.below(SeriesNode.below(node, at >>> 10), (at >>> 5) & 31)
+          else if level == 15 then
+            leaf =
+              SeriesNode.below
+                ( SeriesNode.below(SeriesNode.below(node, at >>> 15), (at >>> 10) & 31),
+                  (at >>> 5) & 31 )
+          else
+            // Terminated by the level of the leaves.
+            while level > 0 do
+              node = SeriesNode.below(node, (at >>> level) & 31)
+              level -= 5
 
-        at = at & 31
+            leaf = node
+
+          at = at & 31
 
     read(Universal.cast[AnyRef](leaf), at)
 
@@ -721,48 +815,69 @@ extends Universalized, scala.caps.Pure:
   // goes on to meet. So the series of references, which is most of them, has a read with no
   // box in it, and a caller which chooses between the two where it is inlined, as `Series.at`
   // does, is compiled with only the one it has ever needed.
-  def refer(index: Int): Any = reach(index)(Universal.cast[Leaf.Slots](_)(_))
-  def stray(index: Int): Any = reach(index)(Leaf.read(_, kind, _))
+  def refer(index: Int): Any = reach(index, false)(Universal.cast[Leaf.Slots](_)(_))
+  def stray(index: Int): Any = reach(index, false)(Leaf.read(_, kind, _))
+  def looseRefer(index: Int): Any = reach(index, true)(Universal.cast[Leaf.Slots](_)(_))
+  def looseStray(index: Int): Any = reach(index, true)(Leaf.read(_, kind, _))
 
   private[proscenium] def fetch(index: Int): Any =
-    if kind == Leaf.References then refer(index) else stray(index)
+    if strict then (if kind == Leaf.References then refer(index) else stray(index))
+    else if kind == Leaf.References then looseRefer(index)
+    else looseStray(index)
 
-  // The element at `index` of a series whose elements are statically of a primitive type.
-  // One made where its elements were known keeps them in arrays of that type, and is read
+  // The element at a place of a leaf whose elements are statically of a primitive type. A
+  // series made where its elements were known keeps them in arrays of that type, and is read
   // from them. One made where they were not holds them boxed, and one put together from
   // both has leaves of each sort: so the leaf is read by its class. The value is taken out
   // of a box, if it is in one, and never put into one, so no path here allocates or calls.
-  def int(index: Int): Int = reach(index): (leaf, at) =>
+  private inline def ints(leaf: AnyRef, at: Int): Int =
     if leaf.isInstanceOf[scala.Array[Int]] then Universal.cast[scala.Array[Int]](leaf)(at)
     else Universal.cast[java.lang.Integer](Universal.cast[Leaf.Slots](leaf)(at)).intValue
 
-  def long(index: Int): Long = reach(index): (leaf, at) =>
+  private inline def longs(leaf: AnyRef, at: Int): Long =
     if leaf.isInstanceOf[scala.Array[Long]] then Universal.cast[scala.Array[Long]](leaf)(at)
     else Universal.cast[java.lang.Long](Universal.cast[Leaf.Slots](leaf)(at)).longValue
 
-  def double(index: Int): Double = reach(index): (leaf, at) =>
+  private inline def doubles(leaf: AnyRef, at: Int): Double =
     if leaf.isInstanceOf[scala.Array[Double]] then Universal.cast[scala.Array[Double]](leaf)(at)
     else Universal.cast[java.lang.Double](Universal.cast[Leaf.Slots](leaf)(at)).doubleValue
 
-  def float(index: Int): Float = reach(index): (leaf, at) =>
+  private inline def floats(leaf: AnyRef, at: Int): Float =
     if leaf.isInstanceOf[scala.Array[Float]] then Universal.cast[scala.Array[Float]](leaf)(at)
     else Universal.cast[java.lang.Float](Universal.cast[Leaf.Slots](leaf)(at)).floatValue
 
-  def short(index: Int): Short = reach(index): (leaf, at) =>
+  private inline def shorts(leaf: AnyRef, at: Int): Short =
     if leaf.isInstanceOf[scala.Array[Short]] then Universal.cast[scala.Array[Short]](leaf)(at)
     else Universal.cast[java.lang.Short](Universal.cast[Leaf.Slots](leaf)(at)).shortValue
 
-  def char(index: Int): Char = reach(index): (leaf, at) =>
+  private inline def chars(leaf: AnyRef, at: Int): Char =
     if leaf.isInstanceOf[scala.Array[Char]] then Universal.cast[scala.Array[Char]](leaf)(at)
     else Universal.cast[java.lang.Character](Universal.cast[Leaf.Slots](leaf)(at)).charValue
 
-  def byte(index: Int): Byte = reach(index): (leaf, at) =>
+  private inline def bytes(leaf: AnyRef, at: Int): Byte =
     if leaf.isInstanceOf[scala.Array[Byte]] then Universal.cast[scala.Array[Byte]](leaf)(at)
     else Universal.cast[java.lang.Byte](Universal.cast[Leaf.Slots](leaf)(at)).byteValue
 
-  def boolean(index: Int): Boolean = reach(index): (leaf, at) =>
+  private inline def booleans(leaf: AnyRef, at: Int): Boolean =
     if leaf.isInstanceOf[scala.Array[Boolean]] then Universal.cast[scala.Array[Boolean]](leaf)(at)
     else Universal.cast[java.lang.Boolean](Universal.cast[Leaf.Slots](leaf)(at)).booleanValue
+
+  def int(index: Int): Int = reach(index, false)(ints(_, _))
+  def looseInt(index: Int): Int = reach(index, true)(ints(_, _))
+  def long(index: Int): Long = reach(index, false)(longs(_, _))
+  def looseLong(index: Int): Long = reach(index, true)(longs(_, _))
+  def double(index: Int): Double = reach(index, false)(doubles(_, _))
+  def looseDouble(index: Int): Double = reach(index, true)(doubles(_, _))
+  def float(index: Int): Float = reach(index, false)(floats(_, _))
+  def looseFloat(index: Int): Float = reach(index, true)(floats(_, _))
+  def short(index: Int): Short = reach(index, false)(shorts(_, _))
+  def looseShort(index: Int): Short = reach(index, true)(shorts(_, _))
+  def char(index: Int): Char = reach(index, false)(chars(_, _))
+  def looseChar(index: Int): Char = reach(index, true)(chars(_, _))
+  def byte(index: Int): Byte = reach(index, false)(bytes(_, _))
+  def looseByte(index: Int): Byte = reach(index, true)(bytes(_, _))
+  def boolean(index: Int): Boolean = reach(index, false)(booleans(_, _))
+  def looseBoolean(index: Int): Boolean = reach(index, true)(booleans(_, _))
 
   // The kind of a series of this kind which has been given `value`.
   private def widened(value: Any): Int =
