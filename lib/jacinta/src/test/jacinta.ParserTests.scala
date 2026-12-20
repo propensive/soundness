@@ -51,8 +51,11 @@ import errorDiagnostics.stackTracesDiagnostics
 
 import scala.compiletime.*
 
+import filesystemOptions.dereferenceSymlinks
+import filesystemOptions.createParents
 
 import filesystemBackends.javaBaseFilesystem
+import proscenium.dysasymptotics.linearSize
 
 // A record with one string, read directly, and never through the AST.
 case class Verse(line: Text)

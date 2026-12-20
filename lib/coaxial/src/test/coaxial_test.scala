@@ -70,6 +70,7 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
         val payload = Data.fill(60000) { index => (index%97).toByte }
 
         test(m"data flows through native socket stream endpoints"):
+          import supervisors.globalSupervisor
 
           val server = jnc.ServerSocketChannel.open().nn
           server.bind(jn.InetSocketAddress("127.0.0.1", 0))
@@ -258,7 +259,7 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
 
       suite(m"Unix domain socket server and client"):
         test(m"A server receives the bytes a client transmits"):
-          import filesystemBackends.javaBaseFilesystem
+          import galilei.Local.pathOnLocal, filesystemBackends.javaBaseFilesystem
           import systems.javaBaseSystem
 
           // The socket is made in a scratch directory beneath `/tmp`, deleted when the test ends:
@@ -283,7 +284,7 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
 
       suite(m"Duplex connections"):
         test(m"A Duplex sends and receives over a domain socket"):
-          import filesystemBackends.javaBaseFilesystem
+          import galilei.Local.pathOnLocal, filesystemBackends.javaBaseFilesystem
           import systems.javaBaseSystem
 
           // The socket is made in a scratch directory beneath `/tmp`, deleted when the test ends:

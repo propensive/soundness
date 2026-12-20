@@ -452,10 +452,12 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
 
     suite(m"Searches for given instances"):
       test(m"A given instance of a type held as a value is found"):
+        import Shapes.square
         available[Shape]
       . assert(_ == t"found once")
 
       test(m"Ignoring the instance which is found finds the next"):
+        import Shapes.square
 
         def nested: Text =
           given triangle: Shape = Shape(t"triangle")

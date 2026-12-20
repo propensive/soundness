@@ -40,6 +40,7 @@ import strategies.throwUnsafely
 // it — are capabilities scoped to one dispatch; capture checking prevents any of them (or the
 // registry lent to the registration block) being retained beyond its scope.
 object CaptureTests extends Suite("lsp-capture", m"Handle confinement tests"):
+  import Lsp.*
 
   def run(): Unit =
     test(m"the document cannot be stashed in an outer variable"):

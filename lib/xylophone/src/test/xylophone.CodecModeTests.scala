@@ -35,6 +35,8 @@ package xylophone
 import soundness.*
 
 import strategies.throwUnsafely
+import errorDiagnostics.stackTracesDiagnostics
+import proscenium.dysasymptotics.linearSize
 
 // The codec modes over XML, and the generated printer: a suite of its own, since the direct
 // parsing suite's object is at the class-file size limit.
@@ -80,6 +82,7 @@ object CodecModeTests extends Suite("xml-codecs", m"Xylophone codec mode tests")
             t"</PTroupe>"
 
       test(m"`codecs.direct` leaves a generic record on the derived path"):
+        import codecs.direct
         PBoxed(7).in[Text over Xml]
       . assert(_ == PBoxed(7).in[Xml].show)
 

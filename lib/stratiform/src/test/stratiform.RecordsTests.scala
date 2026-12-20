@@ -49,6 +49,7 @@ import vacuous.*
 
 import errorDiagnostics.stackTracesDiagnostics
 import strategies.throwUnsafely
+import proscenium.dysasymptotics.linearSize
 import codepages.utf8Codepage
 import proscenium.dysasymptotics.linearSize
 import proscenium.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with

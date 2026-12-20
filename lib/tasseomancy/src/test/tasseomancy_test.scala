@@ -508,6 +508,7 @@ object Tests extends Suite("charts", m"Tasseomancy tests"):
       . assert(_ < 6)
 
       test(m"an arranger is chosen by importing it"):
+        import arrangers.annealingArranger
         val text = rendered(together.chart(Scatter()))
         (text.contains(t">Paris<"), text.contains(t">Rome<"))
       . assert(_ == (true, true))

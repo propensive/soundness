@@ -579,6 +579,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
       import workingDirectories.javaBaseWorkingDirectory
       import environments.javaBaseEnvironment
       import logging.silentLogging
+      import filesystemOptions.dereferenceSymlinks
       import filesystemOptions.overwritePreexisting
       import filesystemOptions.createParents
       import filesystemOptions.deleteRecursively
@@ -842,6 +843,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
       import systems.javaBaseSystem
       import temporaryDirectories.systemTemporaryDirectory
       import filesystemOptions.overwritePreexisting
+      import filesystemOptions.deleteRecursively
 
       val tar = Tarfile(List(helloFile, emptyDir))
 
@@ -874,6 +876,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
       import systems.javaBaseSystem
       import temporaryDirectories.systemTemporaryDirectory
       import filesystemOptions.overwritePreexisting
+      import filesystemOptions.deleteRecursively
 
       // `check`, not `assert`: an `assert` may be deferred to run after the loan has wiped the
       // scratch directory, and `check` always runs inline, within it.
@@ -1225,6 +1228,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
       import systems.javaBaseSystem
       import temporaryDirectories.systemTemporaryDirectory
       import filesystemOptions.overwritePreexisting
+      import filesystemOptions.deleteRecursively
 
       val deb = Arfile(List(arEntry(t"debian-binary", t"2.0\n"), arEntry(t"control.tar", t"cc")))
 

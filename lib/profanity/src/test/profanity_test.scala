@@ -32,6 +32,7 @@
                                                                                                   */
 package profanity
 
+import java.lang as jl
 
 import soundness.*
 

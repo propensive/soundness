@@ -35,6 +35,7 @@ package breviloquenceConsumer
 import soundness.*
 
 import strategies.throwUnsafely
+import errorDiagnostics.stackTracesDiagnostics
 
 // The `Cbor.Ast` accessors, reached from outside `breviloquence` with only the umbrella import,
 // as a consumer would reach them (#1946).

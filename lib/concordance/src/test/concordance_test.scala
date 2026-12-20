@@ -38,7 +38,7 @@ package concordance
 
 import soundness.*
 
-import proscenium.{List, Sequence}
+import proscenium.{List, Set, Map, Sequence}
 
 // The grouping combinators are top-level in `package rudiments` and so are not re-exported
 // through the umbrella; they need a by-name import.

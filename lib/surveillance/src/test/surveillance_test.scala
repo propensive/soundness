@@ -36,6 +36,7 @@ import soundness.*
 
 import errorDiagnostics.emptyDiagnostics
 import filesystemOptions.createParents
+import filesystemOptions.failOnPreexisting
 import strategies.throwUnsafely
 import systems.javaBaseSystem
 import temporaryDirectories.systemTemporaryDirectory

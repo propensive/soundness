@@ -35,6 +35,7 @@ package breviloquence
 import soundness.*
 
 import strategies.throwUnsafely
+import errorDiagnostics.stackTracesDiagnostics
 
 // A unit of its own, referring to nothing defined in a sibling: `demilitarize` recompiles the
 // whole file on its own against the classpath, and a name it cannot see there is an error

@@ -493,6 +493,7 @@ object Tests extends Suite("json", m"Jacinta Tests"):
       . assert(_ == 7)
 
       test(m"Policies apply per format: a strict JSON absence leaves a lenient default elsewhere"):
+        import optionalityOptions.strictJsonAbsence
         summon[Decodable.Absence in Text].strict
       . assert(_ == false)
 
@@ -597,13 +598,13 @@ object Tests extends Suite("json", m"Jacinta Tests"):
       . assert(_.exists(_.contains("no `Json.Encodable` instance for `Object`")))
 
       test(m"Lens update with optic on JSON"):
-        import dynamicAccess.dynamicJson
+        import dynamicAccess.dynamicJson, conversions.encodableToJson
         val play2 = play.lens(_.opening.scenes(Prim) = Scene(1, "-"))
         play2.as[Play]
       . assert(_ == Play("Macbeth", Act(1, List(Scene(1, "-")))))
 
       test(m"Deeper lens update with optic on JSON"):
-        import dynamicAccess.dynamicJson
+        import dynamicAccess.dynamicJson, conversions.encodableToJson
         val play2 = play.lens(_.opening.scenes(Prim).place = "-")
         play2.as[Play]
       . assert(_ == Play("Macbeth", Act(1, List(Scene(1, "-")))))
@@ -622,17 +623,17 @@ object Tests extends Suite("json", m"Jacinta Tests"):
       . assert(_ == Play("Macbeth!", Act(1, List(Scene(1, "A heath")))))
 
       test(m"Each optic updates every array element"):
-        import dynamicAccess.dynamicJson
+        import dynamicAccess.dynamicJson, conversions.encodableToJson
         sketch.lens(_.opening.scenes(Each).place = "x").as[Play]
       . assert(_ == Play("Q", Act(1, List(Scene(1, "x"), Scene(2, "x"), Scene(3, "x")))))
 
       test(m"Filter optic updates only matching elements"):
-        import dynamicAccess.dynamicJson
+        import dynamicAccess.dynamicJson, conversions.encodableToJson
         sketch.lens(_.opening.scenes(Filter[Json](_.place.as[String] == "b")).place = "x").as[Play]
       . assert(_ == Play("Q", Act(1, List(Scene(1, "a"), Scene(2, "x"), Scene(3, "c")))))
 
       test(m"Setting an absent field inserts it"):
-        import dynamicAccess.dynamicJson
+        import dynamicAccess.dynamicJson, conversions.encodableToJson
         play.lens(_.extra = 9).selectDynamic("extra").as[Int]
       . assert(_ == 9)
 
@@ -1108,6 +1109,7 @@ object DirectTests extends Suite("json-direct", m"Jacinta direct parsing and for
       . assert(_ == cabal)
 
       test(m"`codecs.direct` leaves a generic record on the derived path"):
+        import codecs.direct
         Boxed(7).in[Text over Json]
       . assert(_ == Boxed(7).in[Json].show)
 
@@ -1864,6 +1866,7 @@ object DirectTests extends Suite("json-direct", m"Jacinta direct parsing and for
       import decodables.durationJsonDecodable
       import aviation.*
       import chronometries.unixChronometry
+      import abstractables.epochMillisecondsAbstractable
 
       test(m"Encode an Instant as a Long"):
         Instant(1700000000000L).in[Json].show

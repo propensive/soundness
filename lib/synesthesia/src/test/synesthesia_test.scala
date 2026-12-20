@@ -61,10 +61,13 @@ object Tests extends Suite("mcp", m"Synesthesia Tests"):
 
     suite(m"Session termination"):
       import internetAccess.online
+      import supervisors.globalSupervisor
       import probates.cancelProbate
       import strategies.throwUnsafely
       import threads.platformThreads
+      import codepages.utf8Codepage
       import logging.silentLogging
+      import classloaders.threadContextClassloader
 
       def respond(method: Http.Method, session: Optional[Text]): Http.Status =
         val headers: proscenium.List[Http.Header] =
@@ -109,7 +112,11 @@ object Tests extends Suite("mcp", m"Synesthesia Tests"):
     // The specification is derived here, in a module compiled with capture checking, which
     // pins the derivation to being capture-clean.
     suite(m"Derived specification"):
+      import internetAccess.online
+      import supervisors.globalSupervisor
+      import probates.cancelProbate
       import strategies.throwUnsafely
+      import threads.platformThreads
       import logging.silentLogging
       import codepages.utf8Codepage
 

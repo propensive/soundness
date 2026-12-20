@@ -275,7 +275,7 @@ object Tests extends Suite("ssh", m"Susurration tests"):
       suite(m"Transport against sshd"):
         import internetAccess.online
 
-        import filesystemBackends.javaBaseFilesystem
+        import galilei.Local.pathOnLocal, filesystemBackends.javaBaseFilesystem
         import systems.javaBaseSystem
 
         // The keys and configuration are written to a scratch directory beneath `/tmp`, which

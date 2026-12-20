@@ -238,6 +238,7 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
     suite(m"Opening directories"):
       import filesystemOptions.createParents
       import filesystemOptions.overwritePreexisting
+      import filesystemOptions.deleteRecursively
 
       scratchDirectory: scratch =>
         val root: Path on Linux = unsafely(scratch / "root")
@@ -513,6 +514,7 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
         . check(_ == Unset)
 
     suite(m"Scratch files"):
+      import filesystemOptions.deleteRecursively
 
       scratchDirectory: scratch =>
         val base: Path on Linux = unsafely(scratch / "base")
@@ -541,6 +543,7 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
     suite(m"Scratch directories"):
       import filesystemOptions.createParents
       import filesystemOptions.overwritePreexisting
+      import filesystemOptions.deleteRecursively
 
       scratchDirectory: scratch =>
         val base: Path on Linux = unsafely(scratch / "base")
@@ -1024,6 +1027,7 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
     suite(m"The access register"):
       import filesystemOptions.createParents
       import filesystemOptions.overwritePreexisting
+      import filesystemOptions.deleteRecursively
 
       scratchDirectory: scratch =>
         val outer: Path on Linux = unsafely(scratch / "outer")
@@ -1166,6 +1170,7 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
       import errorDiagnostics.stackTracesDiagnostics
       import filesystemOptions.createParents
       import filesystemOptions.overwritePreexisting
+      import filesystemOptions.deleteRecursively
 
       scratchDirectory: scratch =>
         val lockDir: Path on Linux = unsafely(scratch / "locks")
@@ -1210,6 +1215,7 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
         . check(_ == true)
 
     suite(m"Positional reading"):
+      import filesystemOptions.createParents
       import filesystemOptions.overwritePreexisting
 
       scratchDirectory: scratch =>
@@ -1355,6 +1361,7 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
 
     suite(m"Shared locking"):
       import errorDiagnostics.stackTracesDiagnostics
+      import filesystemOptions.createParents
       import filesystemOptions.overwritePreexisting
 
       scratchDirectory: scratch =>
@@ -1384,7 +1391,9 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
         . check(_ == Io.Error.Reason.Busy)
 
     suite(m"Awaited locking"):
+      import filesystemOptions.createParents
       import filesystemOptions.overwritePreexisting
+      import threads.platformThreads
 
       scratchDirectory: scratch =>
         val awaited: Path on Linux = unsafely(scratch / "awaited")
@@ -1414,6 +1423,7 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
 
     suite(m"Slice locking"):
       import errorDiagnostics.stackTracesDiagnostics
+      import filesystemOptions.createParents
       import filesystemOptions.overwritePreexisting
 
       scratchDirectory: scratch =>
@@ -1449,6 +1459,7 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
         . check(_ == Io.Error.Reason.Busy)
 
     suite(m"Extended attributes"):
+      import filesystemOptions.createParents
       import filesystemOptions.overwritePreexisting
 
       scratchDirectory: scratch =>
@@ -1476,6 +1487,7 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
         . check(_ == true)
 
     suite(m"Slice windows write"):
+      import filesystemOptions.createParents
       import filesystemOptions.overwritePreexisting
       import charsets.utf8Charset
       import textSanitizers.skipSanitizer

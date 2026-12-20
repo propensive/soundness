@@ -39,6 +39,7 @@ import errorDiagnostics.stackTracesDiagnostics
 import codepages.utf8Codepage
 import proscenium.dysasymptotics.linearSize // the suite reads list sizes; the cost is irrelevant here
 import filesystemBackends.javaBaseFilesystem
+import providers.javaBaseProvider
 
 // RaTEL (spec/ratel.md): the layout of rows, the canonical writer's bytes for the worked
 // example of §13, reading in place, the indexes, losslessness (P5) over the conformance

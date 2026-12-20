@@ -35,6 +35,7 @@ package delicious
 import java.nio.file.{Files, Paths}
 
 import scala.collection.immutable as sci
+import scala.jdk.CollectionConverters.IteratorHasAsScala
 
 import soundness.*
 import proscenium.dysasymptotics.linearSize // the suites read list sizes; the cost is irrelevant here
@@ -48,6 +49,7 @@ import systems.javaBaseSystem
 import temporaryDirectories.systemTemporaryDirectory
 import filesystemBackends.javaBaseFilesystem
 import threads.platformThreads
+import workingDirectories.javaBaseWorkingDirectory
 
 object Tests extends Suite("diagnostics", m"Delicious Tests"):
   given palette: ScalaSyntaxPalette = new Palette:

@@ -40,6 +40,7 @@ import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
 import proscenium.dysasymptotics.linearSize
 import proscenium.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
+import supervisors.globalSupervisor
 import threads.virtualThreads
 import probates.panicProbate
 
@@ -912,6 +913,7 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
       . assert(_ == play)
 
       test(m"`codecs.direct` leaves a generic record on the derived path"):
+        import codecs.direct
         Boxed(7).in[Data over Cbor].read[Boxed[Int] in Cbor]
       . assert(_ == Boxed(7))
 

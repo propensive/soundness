@@ -34,13 +34,16 @@ package orthodoxy
 
 import soundness.*
 
+import charsets.utf8Charset
 import codepages.utf8Codepage
 import errorDiagnostics.stackTracesDiagnostics
 import internetAccess.online
 import logging.silentLogging
 import strategies.throwUnsafely
+import textSanitizers.skipSanitizer
 import providers.javaBaseProvider
 import cloaks.heapCloak
+import formatting.compactJsonFormatting
 
 // A backend which records the token request and answers with a canned response
 class TokenServer(canned: () => Http.Response) extends Http.Backend:

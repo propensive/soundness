@@ -56,6 +56,7 @@ import _root_.java.security as js
 import _root_.java.util.zip as juz
 import _root_.javax.crypto as jc
 import _root_.javax.crypto.spec as jcs
+import pneumatic.*
 import proscenium.dysasymptotics.linearSize
 
 // These fixtures assemble PDF and font byte streams from many small pieces. A `Concatenable`

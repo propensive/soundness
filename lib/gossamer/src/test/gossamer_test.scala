@@ -32,6 +32,7 @@
                                                                                                   */
 package gossamer
 
+import scala.collection.immutable.Seq
 import scala.collection.immutable.IndexedSeq
 import scala.collection.immutable.Vector
 

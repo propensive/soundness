@@ -37,6 +37,7 @@ import soundness.*
 
 import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
+import proscenium.dysasymptotics.linearSize
 
 // The serializer, emitter and codec-mode suites, split from `Tests` so that neither object
 // exceeds the JVM's constant-pool limit.
@@ -303,6 +304,7 @@ object SerializerTests extends Suite("yaml-serializer", m"Ypsiloid serializer te
       . assert(_ == t"value: 7\n")
 
       test(m"`codecs.direct` leaves an enumeration on the tree path"):
+        import codecs.direct
         import discriminables.yamlByTypeDiscriminable
         (shape.in[Text over Yaml], shape.in[Text over Yaml].read[Shape in Yaml])
       . assert: (text, back) =>
@@ -367,6 +369,7 @@ object SerializerTests extends Suite("yaml-serializer", m"Ypsiloid serializer te
       . assert(_ == YDeclared(5, t"five"))
 
       test(m"`derives Yaml.Direct` takes precedence over `codecs.direct`"):
+        import codecs.direct
         Universal.eq(summon[YDeclared is Yaml.Parsable], summon[Yaml.Direct[YDeclared]].parsable)
       . assert(_ == true)
 
