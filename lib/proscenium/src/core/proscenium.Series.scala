@@ -532,6 +532,32 @@ private[proscenium] object SeriesTree:
   def small[element](kind: Int, leaf: AnyRef, length: Int): SeriesTree[element] =
     new SeriesTree[element](length, kind, null, 0, 0, null, 0, 0, 0, false, leaf, length)
 
+  // The leaf of `tree` which holds the element at `position`, put in `found` with the place
+  // of that element in the leaf as its start, and the place after the leaf's last as its
+  // length.
+  def place(tree: SeriesTree[Any], position: Int, found: SeriesNode.Found^): Unit =
+    val inner = position - tree.headLength
+
+    if inner < 0 then
+      found.leaf = Universal.cast[AnyRef](tree.head)
+      found.start = tree.headStart + position
+      found.length = tree.headStart + tree.headLength
+    else if inner < tree.treeSize then
+      val trunk = Universal.cast[AnyRef](tree.root)
+
+      if !tree.relaxed then
+        found.leaf = SeriesNode.leaf(trunk, tree.shift, inner + tree.offset)
+        found.start = inner & 31
+        found.length = Leaf.Width
+      else
+        SeriesNode.locate(trunk, tree.shift, tree.treeSize, inner, found)
+        val start = inner - found.start
+        found.start = start
+    else
+      found.leaf = Universal.cast[AnyRef](tree.tail)
+      found.start = inner - tree.treeSize
+      found.length = tree.tailLength
+
   // The elements of a series in order, a leaf at a time: an iterator, and, for what reads a
   // run of elements at once, the leaf it has reached (`leaf`), where in it the next element
   // is (`at`), and how many of its elements are still to come (`run`).
@@ -539,7 +565,10 @@ private[proscenium] object SeriesTree:
   // A series of one leaf, which most are, is ready to be read as soon as the iterator is
   // made. `next` chooses between a leaf of references and any other by a value which never
   // changes, so the loop which calls it is compiled as two, each with one kind of read.
-  def walk[element](tree: SeriesTree[element]): Walk[element] = new Walk[element](tree)
+  //
+  // It is made where it is asked for, with no method between: the loop which reads it can
+  // keep it off the heap only if making it is compiled into that loop.
+  inline def walk[element](tree: SeriesTree[element]): Walk[element] = new Walk[element](tree)
 
   final class Walk[+element](tree: SeriesTree[element])
   extends scala.collection.AbstractIterator[element]:
@@ -554,7 +583,8 @@ private[proscenium] object SeriesTree:
     @scala.caps.unsafe.untrackedCaptures private var limit: Int = if flat then tree.tailLength else 0
     // [stdlib-boundary] and how many elements lie beyond the leaf.
     @scala.caps.unsafe.untrackedCaptures private var beyond: Int = if flat then 0 else tree.count
-    @scala.caps.unsafe.untrackedCaptures private var found: SeriesNode.Found | Null = null
+    // [construction-fresh] made here, and written only for this iterator
+    private val found: AnyRef = caps.unsafe.unsafeAssumePure(new SeriesNode.Found())
 
     def hasNext: Boolean = index < limit || beyond > 0
 
@@ -573,39 +603,18 @@ private[proscenium] object SeriesTree:
     // Passes over `count` elements of the leaf which has been reached.
     def advance(count: Int): Unit = index += count
 
-    // Finds the leaf which holds the next element.
-    private def load(): Unit =
+    // Finds the leaf which holds the next element. It is written into each method which
+    // needs it, and the search is a call which is not given the iterator: an iterator which
+    // is passed to nothing can be kept in registers by the loop which reads it.
+    private inline def load(): Unit =
       if beyond <= 0 then throw new java.util.NoSuchElementException("next")
-      val position = tree.count - beyond
-      val inner = position - tree.headLength
 
-      if inner < 0 then
-        held = tree.head
-        index = tree.headStart + position
-        limit = tree.headStart + tree.headLength
-      else if inner < tree.treeSize then
-        val root = Universal.cast[AnyRef](tree.root)
-
-        if !tree.relaxed then
-          held = SeriesNode.leaf(root, tree.shift, inner + tree.offset)
-          index = inner & 31
-          limit = Leaf.Width
-        else
-          if found == null then
-            // [construction-fresh] made here, and written only by this iterator
-            found = caps.unsafe.unsafeAssumePure(new SeriesNode.Found())
-
-          // [ownership] the iterator is the only holder of what it found
-          val place = Universal.cast[SeriesNode.Found^](found)
-          SeriesNode.locate(root, tree.shift, tree.treeSize, inner, place)
-          held = place.leaf
-          index = inner - place.start
-          limit = place.length
-      else
-        held = tree.tail
-        index = inner - tree.treeSize
-        limit = tree.tailLength
-
+      // [ownership] the iterator is the only holder of what it found
+      val place = Universal.cast[SeriesNode.Found^](found)
+      SeriesTree.place(tree, tree.count - beyond, place)
+      held = place.leaf
+      index = place.start
+      limit = place.length
       beyond -= limit - index
 
     def next(): element =
@@ -1211,17 +1220,8 @@ extends Universalized, scala.caps.Pure:
 
   // A series of one leaf, in the opposite order, as one leaf.
   private def turned: SeriesTree[element] =
-    if count < 2 then this else
-      val source = Universal.cast[AnyRef](tail)
-      val leaf = Leaf.allocate(kind, count)
-      var index = 0
-
-      // Terminated by the length of the leaf.
-      while index < count do
-        Leaf.write(leaf, kind, index, Leaf.read(source, kind, count - 1 - index))
-        index += 1
-
-      SeriesTree.small[element](kind, leaf, count)
+    if count < 2 then this
+    else SeriesTree.small[element](kind, Leaf.turned(Universal.cast[AnyRef](tail), kind, count), count)
 
   private def reverse(sequence: Sequence[element]^): Unit =
     var index = tailLength - 1

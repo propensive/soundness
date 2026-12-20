@@ -214,6 +214,37 @@ private[proscenium] object Leaf:
       move(leaf, start, result, before, length)
       result
 
+  // The first `length` elements of a leaf, which is not `Mixed`, in the opposite order.
+  def turned(leaf: AnyRef, kind: Int, length: Int): AnyRef =
+    val result = allocate(kind, length)
+    var index = 0
+
+    if kind == References then
+      val source = Universal.cast[Slots](leaf)
+      // [ownership] the leaf is new, and written only here
+      val target = Universal.cast[Slots^](result)
+
+      // Terminated by the length.
+      while index < length do
+        target(index) = source(length - 1 - index)
+        index += 1
+    else if kind == Ints then
+      val source = Universal.cast[scala.Array[Int]](leaf)
+      // [ownership] the leaf is new, and written only here
+      val target = Universal.cast[scala.Array[Int]^](result)
+
+      // Terminated by the length.
+      while index < length do
+        target(index) = source(length - 1 - index)
+        index += 1
+    else
+      // Terminated by the length.
+      while index < length do
+        put(result, kind, index, other(leaf, kind, length - 1 - index))
+        index += 1
+
+    result
+
   // The elements from `from` until `until`, as a leaf of exactly that length and the same
   // kind.
   def range(leaf: AnyRef, kind: Int, from: Int, until: Int): AnyRef =
