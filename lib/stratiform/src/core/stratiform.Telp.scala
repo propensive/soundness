@@ -44,7 +44,7 @@ import murmuration.{exists, filter}
 import prepositional.*
 import proscenium.dysasymptotics.{linearAccess, linearSize}
 import rudiments.each
-import rudiments.{`:+`, at, head, seek}
+import rudiments.{at, head, seek}
 import vacuous.*
 
 // TELP, the TEL Path companion specification: a schema-aware textual path

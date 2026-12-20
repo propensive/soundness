@@ -57,8 +57,14 @@ object Prependable:
 trait Prependable extends Typeclass.Pure, Operable:
   def prepend(self: Self, element: Operand): Self
 
-// A right-associative extension binds its receiver to the *left* operand (`element +:
-// collection`), so the receiver here is the element — the same shape the compat shim had.
-extension [operand](element: operand)
-  infix def +: [self](value: self)(using prependable: self is Prependable by operand): self =
-    prependable.prepend(value, element)
+// The deconstructor of a `Series` at its start: `case first +: rest =>`, which matches a
+// series with an element, as its first and all but its first. The operator of the same name
+// is an extension method of the prelude, as `:+` explains.
+object `+:`:
+  final class View[element](series: Series[element]):
+    def isEmpty: Boolean = Series.nil(series)
+    def get: this.type = this
+    def _1: element = Series.head(series)
+    def _2: Series[element] = Series.tail(series)
+
+  def unapply[element](series: Series[element]): View[element] = View(series)

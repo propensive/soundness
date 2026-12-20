@@ -71,5 +71,17 @@ object Appendable:
 trait Appendable extends Typeclass.Pure, Operable:
   def append(self: Self, element: Operand): Self
 
-extension [self, operand](value: self)(using appendable: self is Appendable by operand)
-  infix def :+ (element: operand): self = appendable.append(value, element)
+// The deconstructor of a `Series` at its end: `case most :+ last =>`, which matches a series
+// with an element, as all but its last and its last. It is a name-based extractor, as `::` is.
+// The operator of the same name is an extension method of the prelude, in
+// `proscenium.affixes.scala`: an object and a method cannot share a name in one package, and
+// one which is bound above the other leaves the operator to be found, which this is wherever
+// it is imported.
+object `:+`:
+  final class View[element](series: Series[element]):
+    def isEmpty: Boolean = Series.nil(series)
+    def get: this.type = this
+    def _1: Series[element] = Series.lead(series)
+    def _2: element = Series.last(series)
+
+  def unapply[element](series: Series[element]): View[element] = View(series)

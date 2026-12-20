@@ -100,10 +100,10 @@ lib/coaxial/src/jvm/coaxial_jvm.scala	0	0	0	0	2	4	0	0	3	0	0	0	0	0	0	0	0	0
 lib/coaxial/src/native/coaxial_native.scala	3	0	0	0	3	7	0	0	3	0	0	0	0	0	0	0	0	0
 lib/coaxial/src/test/coaxial_test.scala	0	0	0	0	3	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/coaxial/src/wasi/coaxial_wasi.scala	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0
-lib/concordance/src/core/rudiments.Appendable.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	4
+lib/concordance/src/core/rudiments.Appendable.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	7
 lib/concordance/src/core/rudiments.Bijection.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	3	0	0	0
 lib/concordance/src/core/rudiments.deindex.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	9
-lib/concordance/src/core/rudiments.Prependable.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3
+lib/concordance/src/core/rudiments.Prependable.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	6
 lib/concordance/src/core/rudiments.Scribe.scala	0	0	2	0	0	0	0	0	3	12	0	0	0	0	0	0	0	0
 lib/concordance/src/core/rudiments.Scroll.scala	0	0	2	0	0	0	0	0	2	7	0	0	0	0	0	0	0	0
 lib/concordance/src/core/rudiments.Segmentable.scala	0	0	0	0	0	1	0	0	0	0	0	0	0	0	1	0	0	2

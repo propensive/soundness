@@ -137,6 +137,51 @@ object Tests extends Suite("concat", m"Concordance tests"):
         sequence.at(Ter)
       . assert(_ == Unset)
 
+    suite(m"Adding to a series, and taking it apart, at either end"):
+      test(m"an element is added to the end of a series"):
+        Series(t"Lear", t"Kent") :+ t"Edgar"
+      . assert(_ == Series(t"Lear", t"Kent", t"Edgar"))
+
+      test(m"an element is added to the start of a series"):
+        t"Lear" +: Series(t"Kent", t"Edgar")
+      . assert(_ == Series(t"Lear", t"Kent", t"Edgar"))
+
+      test(m"a series is taken apart as its first element and the rest"):
+        Series(t"Lear", t"Kent", t"Edgar") match
+          case first +: rest => (first, rest)
+          case _             => (t"", Series())
+      . assert(_ == (t"Lear", Series(t"Kent", t"Edgar")))
+
+      test(m"a series is taken apart as its last element and the rest"):
+        Series(t"Lear", t"Kent", t"Edgar") match
+          case most :+ last => (most, last)
+          case _            => (Series(), t"")
+      . assert(_ == (Series(t"Lear", t"Kent"), t"Edgar"))
+
+      test(m"an empty series matches neither pattern"):
+        val start = Series[Text]() match
+          case first +: rest => true
+          case _             => false
+
+        val end = Series[Text]() match
+          case most :+ last => true
+          case _            => false
+
+        (start, end)
+      . assert(_ == (false, false))
+
+      test(m"a series of one element is its element and an empty series"):
+        Series(t"Lear") match
+          case first +: rest => (first, rest)
+          case _             => (t"", Series(t"nobody"))
+      . assert(_ == (t"Lear", Series[Text]()))
+
+      test(m"the patterns nest from either end"):
+        Series(1, 2, 3, 4) match
+          case first +: (middle :+ last) => (first, middle, last)
+          case _                         => (0, Series(), 0)
+      . assert(_ == (1, Series(2, 3), 4))
+
     suite(m"Grouping"):
       test(m"pairs visits whole disjoint pairs"):
         val visited = scala.collection.mutable.ListBuffer[(Int, Int)]()

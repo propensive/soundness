@@ -44,7 +44,7 @@ import galilei.*
 import gossamer.*
 import parasite.*
 import prepositional.*
-import rudiments.{`:+`, ends, filter, map}
+import rudiments.{ends, filter, map}
 import serpentine.*
 import turbulence.*
 import zeppelin.*
