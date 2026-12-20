@@ -511,7 +511,7 @@ final class SeriesData(val size: Int):
 
     // Bounded by the size.
     while index < size do
-      total += sequence.at(sought(index))
+      total += sequence.read(sought(index))
       index += 1
 
     total

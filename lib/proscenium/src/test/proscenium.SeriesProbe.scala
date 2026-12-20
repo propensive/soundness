@@ -184,7 +184,7 @@ object SeriesProbe:
           good = good && same(taken, prior)
 
       good = good && sequence.size == model.length
-        && (model.length == 0 || Universal.equal(sequence.at(place % model.length), model(place % model.length)))
+        && (model.length == 0 || Universal.equal(sequence.read(place % model.length), model(place % model.length)))
 
       count -= 1
 

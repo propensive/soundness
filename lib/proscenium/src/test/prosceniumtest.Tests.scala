@@ -2047,7 +2047,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
         sequence(1) = t"Cordelia"
         sequence.insert(2, t"Regan")
         val size = sequence.size
-        val third = sequence.at(2)
+        val third = sequence.read(2)
         val frozen = Series.freeze(sequence)
         (size, third, frozen == Series(t"Lear", t"Cordelia", t"Regan", t"Edgar"))
       . assert(_ == (4, t"Regan", true))

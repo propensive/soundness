@@ -212,3 +212,6 @@ extension [key, value](registry: Registry[key, value]^)
 
 extension [key, value](register: Register[key, value]^)
   inline def at(key: key): Optional[value] = register.probe(key, Unset)
+
+extension [element](sequence: Sequence[element]^)
+  inline def at(ordinal: Ordinal): Optional[element] = sequence.probe(ordinal.n0, Unset)

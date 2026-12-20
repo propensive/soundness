@@ -495,6 +495,7 @@ private[proscenium] object SeriesTree:
     // [stdlib-boundary] where a standard-library iterator has reached
     @scala.caps.unsafe.untrackedCaptures private var remaining: Int = tree.count
     @scala.caps.unsafe.untrackedCaptures private var held: AnyRef | Null = null
+    // [stdlib-boundary] and where in its leaf
     @scala.caps.unsafe.untrackedCaptures private var index: Int = 0
     @scala.caps.unsafe.untrackedCaptures private var limit: Int = 0
     @scala.caps.unsafe.untrackedCaptures private var found: SeriesNode.Found | Null = null
@@ -1157,8 +1158,13 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
 
   def size: Int = count
 
+  // The element at `index`, or `absent` if the sequence has none there: the total read, which
+  // the `at` extension in rudiments calls with `Unset`.
+  def probe[absent](index: Int, absent: absent): element | absent =
+    if index < 0 || index >= count then absent else read(index)
+
   // The element at `index`, which is one the sequence has.
-  def at(index: Int): element =
+  def read(index: Int): element =
     var at = index - headLength
     var leaf: AnyRef | Null = null
 
@@ -1390,7 +1396,7 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
   // Takes the last element away, and gives it back: the sequence has one.
   update def pull(): element =
     if count == 0 then throw new java.util.NoSuchElementException("pull from an empty sequence")
-    val last = at(count - 1)
+    val last = read(count - 1)
 
     if tailLength > 0 then
       tailLength -= 1
@@ -1411,7 +1417,7 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
   // Takes away the element at `index`, and gives it back: every later one is one place back.
   update def remove(index: Int): element =
     if index < 0 || index >= count then throw new java.lang.IndexOutOfBoundsException(index)
-    val removed = at(index)
+    val removed = read(index)
     val whole = current()
 
     if index == whole.count - 1 then adopt(whole.slice(0, index))

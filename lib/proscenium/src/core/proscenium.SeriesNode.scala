@@ -94,17 +94,20 @@ private[proscenium] object Leaf:
     case _        => true
 
   // A new leaf of `kind`, which is not `Mixed`, with room for `length` elements.
-  def allocate(kind: Int, length: Int): AnyRef = (kind: @scala.annotation.switch) match
-    // [construction-fresh] each array is made here and written only before it is shared
-    case Ints     => caps.unsafe.unsafeAssumePure(new scala.Array[Int](length))
-    case Longs    => caps.unsafe.unsafeAssumePure(new scala.Array[Long](length))
-    case Doubles  => caps.unsafe.unsafeAssumePure(new scala.Array[Double](length))
-    case Floats   => caps.unsafe.unsafeAssumePure(new scala.Array[Float](length))
-    case Shorts   => caps.unsafe.unsafeAssumePure(new scala.Array[Short](length))
-    case Chars    => caps.unsafe.unsafeAssumePure(new scala.Array[Char](length))
-    case Bytes    => caps.unsafe.unsafeAssumePure(new scala.Array[Byte](length))
-    case Booleans => caps.unsafe.unsafeAssumePure(new scala.Array[Boolean](length))
-    case _        => caps.unsafe.unsafeAssumePure(new scala.Array[AnyRef | Null](length))
+  def allocate(kind: Int, length: Int): AnyRef =
+    val leaf: AnyRef^ = (kind: @scala.annotation.switch) match
+      case Ints     => new scala.Array[Int](length)
+      case Longs    => new scala.Array[Long](length)
+      case Doubles  => new scala.Array[Double](length)
+      case Floats   => new scala.Array[Float](length)
+      case Shorts   => new scala.Array[Short](length)
+      case Chars    => new scala.Array[Char](length)
+      case Bytes    => new scala.Array[Byte](length)
+      case Booleans => new scala.Array[Boolean](length)
+      case _        => new scala.Array[AnyRef | Null](length)
+
+    // [construction-fresh] the array is made here and written only before it is shared
+    caps.unsafe.unsafeAssumePure(leaf)
 
   // The length of the array.
   def length(leaf: AnyRef, kind: Int): Int = (actual(leaf, kind): @scala.annotation.switch) match
@@ -619,7 +622,7 @@ private[proscenium] object SeriesNode:
 
   // Whose a branch is, and which of its leaves are that owner's too.
   final class Mark(val token: AnyRef):
-    // [ownership] written only by the one exclusive sequence whose token this is
+    // [aliased-graph] written only by the one exclusive sequence whose token this is
     @caps.unsafe.untrackedCaptures var leaves: Int = 0
 
   // [transfer] freeze: the branch was made, or is owned, by the operation which has finished
