@@ -945,7 +945,8 @@ object internal:
 
           while i < a.length do
             val v = a(i + 1)
-            b += ((Universal.cast[Text](a(i)), if v == null then Unset else Universal.cast[Text](v)))
+            val value = if v == null then Unset else Universal.cast[Text](v)
+            b += ((Universal.cast[Text](a(i)), value))
             i += 2
 
           Map.from(b.result())

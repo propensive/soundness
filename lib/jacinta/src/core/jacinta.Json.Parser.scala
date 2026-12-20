@@ -1976,7 +1976,8 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
       val table = new scala.Array[Byte](capacity)
 
       while position < count do
-        var slot = (Discernible.string.digest(Universal.cast[String](out(2*position))).toInt*Json.Ast.KeyScramble) >>> shift
+        val digest = Discernible.string.digest(Universal.cast[String](out(2*position))).toInt
+        var slot = (digest*Json.Ast.KeyScramble) >>> shift
         while table(slot) != 0 do slot = (slot + 1) & (capacity - 1)
         position += 1
         table(slot) = position.toByte
@@ -1986,7 +1987,8 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
       val table = new scala.Array[Int](capacity)
 
       while position < count do
-        var slot = (Discernible.string.digest(Universal.cast[String](out(2*position))).toInt*Json.Ast.KeyScramble) >>> shift
+        val digest = Discernible.string.digest(Universal.cast[String](out(2*position))).toInt
+        var slot = (digest*Json.Ast.KeyScramble) >>> shift
         while table(slot) != 0 do slot = (slot + 1) & (capacity - 1)
         position += 1
         table(slot) = position

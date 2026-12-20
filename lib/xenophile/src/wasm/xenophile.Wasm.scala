@@ -642,7 +642,9 @@ object Wasm:
                         case Unset => java.util.Optional.empty[Any]().nn
 
                         case value =>
-                          java.util.Optional.of($encodable.encoded(Universal.cast[inner](value)).value)
+                          java.util.Optional.of
+                            ($encodable.encoded(Universal.cast[inner](value)).value)
+
                           . nn  }
 
                 (Type.Applied(optionClass.tpe, carrierType(encodable)), encoded, true)

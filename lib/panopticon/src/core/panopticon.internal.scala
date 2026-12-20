@@ -158,8 +158,10 @@ object internal:
     refuse(Type[value], reached(Type[target]))
 
   private def refuse(source: Type, target: Type)(using Quotes): Nothing =
-    halt:
-      m"a value of type ${named(source)} was assigned where a value of type ${named(target)} is wanted"
+    val found = named(source)
+    val wanted = named(target)
+
+    halt(m"a value of type $found was assigned where a value of type $wanted is wanted")
 
   // The lambdas are functions, whose types capture, so they are a term known by a bound.
   def fuse[value: Lucid]

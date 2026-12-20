@@ -87,9 +87,10 @@ object internal:
               val advice =
                 m"import one from affirmations, such as affirmations.trueFalseAffirmation"
 
-              halt
-                ( m"a Boolean is shown in the words of an Affirmation, and none is in scope; $advice",
-                  term.position )
+              val message =
+                m"a Boolean is shown in the words of an Affirmation, and none is in scope; $advice"
+
+              halt(message, term.position)
             else
               halt(m"a value of ${widened.repr.show} is not Showable", term.position)
 
@@ -123,7 +124,6 @@ object internal:
         }
     else
       '{anticipation.Text($concatenation)}
-
 
   def t(context: Term of StringContext, insertions: Term of Variadic[Any]): Macro[Text] =
     textInterpolator(context, insertions, normalize = false)

@@ -1963,7 +1963,8 @@ object internal:
                       Universal.cast[Buffer]($bufferRef).addOne
                         ( Xml.Parsable.focusing($foci, $keyText):
                             Xml.Parsable.parseElement
-                              ( Universal.cast[Xml.Parsing]($instances.readUnchecked(${Term(index)})),
+                              ( Universal.cast[Xml.Parsing]
+                                  ( $instances.readUnchecked(${Term(index)}) ),
                                 $reader ) )
                     }
 
@@ -2071,7 +2072,8 @@ object internal:
                       ' {
                           Xml.Parsable.focusing($foci, $keyText):
                             Xml.Parsable.gathered[fieldType]
-                              ( Universal.cast[Xml.Parsing]($instances.readUnchecked(${Term(index)})),
+                              ( Universal.cast[Xml.Parsing]
+                                  ( $instances.readUnchecked(${Term(index)}) ),
                                 $bufferRef match
                                   case null   => Nil
                                   case buffer => buffer.toList.to(List) )

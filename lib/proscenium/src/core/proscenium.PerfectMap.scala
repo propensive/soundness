@@ -341,7 +341,10 @@ object PerfectMap extends caps.Pure:
                     found,
                     ' {
                         Layout
-                          ( slots(${Expr(capacity)}, scala.Array[Int](${Varargs(positions)}*), $entries),
+                          ( slots
+                              ( ${Expr(capacity)},
+                                scala.Array[Int](${Varargs(positions)}*),
+                                $entries ),
                             worded(${Varargs(laid)}*),
                             ${Expr(count)},
                             tabled(${Varargs(table)}*) )

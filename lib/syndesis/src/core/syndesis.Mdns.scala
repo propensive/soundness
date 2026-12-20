@@ -846,7 +846,8 @@ object Mdns:
       val requery = async(relent(requerying.run()))
 
       val browse =
-        Browse(service, browsing, Universal.cast[AnyRef](requerying), Universal.cast[AnyRef](requery))
+        Browse
+          ( service, browsing, Universal.cast[AnyRef](requerying), Universal.cast[AnyRef](requery) )
 
       mutex { browses = browse :: browses }
       instances().each: instance => relay.put(Discovery.Event.Found(instance))

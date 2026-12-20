@@ -1101,7 +1101,8 @@ object internal:
                       Universal.cast[scala.collection.mutable.ListBuffer[Any]]($bufferExpr).addOne
                         ( Tel.Parsable.focusing($foci, $reader, $keyText):
                             Tel.Parsable.parseElement
-                              ( Universal.cast[Tel.Parsing]($instances.readUnchecked(${Term(index)})),
+                              ( Universal.cast[Tel.Parsing]
+                                  ( $instances.readUnchecked(${Term(index)}) ),
                                 $reader,
                                 $indent ) )
                     }
@@ -1206,10 +1207,12 @@ object internal:
                         var occurrence = 0
 
                         while occurrence < $count do
-                          Universal.cast[scala.collection.mutable.ListBuffer[Any]]($bufferExpr).addOne
+                          Universal.cast[scala.collection.mutable.ListBuffer[Any]]($bufferExpr)
+                          . addOne
                             ( Tel.Parsable.focusing($foci, $reader, $keyText):
                                 Tel.Parsable.parseAtomElement
-                                  ( Universal.cast[Tel.Parsing]($instances.readUnchecked(${Term(index)})),
+                                  ( Universal.cast[Tel.Parsing]
+                                      ( $instances.readUnchecked(${Term(index)}) ),
                                     Tel.Parsable.positionalText
                                       ( $assignmentExpr, ${Term(index)}, occurrence ) )
                                   ( using $tactic ) )
@@ -1353,7 +1356,8 @@ object internal:
                       ' {
                           Tel.Parsable.focusingUnlocated($foci, $keyText):
                             Tel.Parsable.gathered[fieldType]
-                              ( Universal.cast[Tel.Parsing]($instances.readUnchecked(${Term(index)})),
+                              ( Universal.cast[Tel.Parsing]
+                                  ( $instances.readUnchecked(${Term(index)}) ),
                                 ( $bufferExpr match
                                     case null   => Nil
                                     case buffer => buffer.toList )

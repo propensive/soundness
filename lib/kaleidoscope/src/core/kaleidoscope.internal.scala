@@ -195,8 +195,8 @@ object internal:
         else tupleType.absolve match
           case '[resultType] =>
             ' {
-                new RExtractor[Option[resultType], form](${Term(parts: List[String])}, $staged)(using
-                    $engine)
+                new RExtractor[Option[resultType], form](${Term(parts: List[String])}, $staged)
+                  ( using $engine )
               }
 
   class NoExtraction[form]

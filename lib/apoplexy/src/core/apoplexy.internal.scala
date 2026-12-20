@@ -1430,7 +1430,11 @@ object Apoplexy:
       case '[type tuple <: NamedTuple.AnyNamedTuple; tuple] =>
         if many then
           val tactic = providerTactic(m"reading a response with tuple()")
-          '{Universal.cast[List[tuple]](Api.Records.repeated(t"", $json)(using $tactic).map($make(_)))}
+
+          ' {
+              Universal.cast[List[tuple]]
+                ( Api.Records.repeated(t"", $json)(using $tactic).map($make(_)) )
+            }
         else
           '{Universal.cast[tuple]($make($json))}
 

@@ -1204,7 +1204,8 @@ object Http:
               stream0 =
                 Universal.cast[AnyRef]:
                   fixed.lay(Request.chunkedBody(Universal.cast[Cursor[Data, {}]^](cursorRef))):
-                    length => Request.fixedBody(Universal.cast[Cursor[Data, {}]^](cursorRef), length)
+                    length =>
+                      Request.fixedBody(Universal.cast[Cursor[Data, {}]^](cursorRef), length)
 
             Universal.cast[(Stream[Data] over Credit)^](stream0)
 
@@ -1439,7 +1440,11 @@ object Http:
                     loop(nextUrl, nextMethod, nextBody, remaining - 1)
 
           logResponse:
-            loop(url, httpRequest.method, Universal.cast[AnyRef](httpRequest.body), redirection.value)
+            loop
+              ( url,
+                httpRequest.method,
+                Universal.cast[AnyRef](httpRequest.body),
+                redirection.value )
 
   // An `Http.Client` is a capability: its instances are constructed from other capabilities (a
   // `Tactic`, an `Online` token, a backend) which they retain — a given that takes capabilities

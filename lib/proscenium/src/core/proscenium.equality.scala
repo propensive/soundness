@@ -117,10 +117,14 @@ extension (inline left: String)
 
 extension (inline left: Double)
   inline def == (inline right: Double): Boolean =
-    compiletime.error("a Double has no ==: use `coincides` for IEEE 754 equality, under which a NaN is not itself, or `identical` to compare the bits")
+    compiletime.error
+      ( "a Double has no ==: use `coincides` for IEEE 754 equality, under which a NaN is not " +
+        "itself, or `identical` to compare the bits" )
 
   inline def != (inline right: Double): Boolean =
-    compiletime.error("a Double has no !=: negate `coincides` for IEEE 754 equality, under which a NaN is not itself, or `identical` to compare the bits")
+    compiletime.error
+      ( "a Double has no !=: negate `coincides` for IEEE 754 equality, under which a NaN is not " +
+        "itself, or `identical` to compare the bits" )
 
   inline def identical(inline right: Double): Boolean =
     scala.Universal.equal(Discernible.word(left), Discernible.word(right))
@@ -132,10 +136,14 @@ extension (inline left: Double)
 
 extension (inline left: Float)
   inline def == (inline right: Float): Boolean =
-    compiletime.error("a Float has no ==: use `coincides` for IEEE 754 equality, under which a NaN is not itself, or `identical` to compare the bits")
+    compiletime.error
+      ( "a Float has no ==: use `coincides` for IEEE 754 equality, under which a NaN is not " +
+        "itself, or `identical` to compare the bits" )
 
   inline def != (inline right: Float): Boolean =
-    compiletime.error("a Float has no !=: negate `coincides` for IEEE 754 equality, under which a NaN is not itself, or `identical` to compare the bits")
+    compiletime.error
+      ( "a Float has no !=: negate `coincides` for IEEE 754 equality, under which a NaN is not " +
+        "itself, or `identical` to compare the bits" )
 
   inline def identical(inline right: Float): Boolean =
     scala.Universal.equal(Discernible.word(left), Discernible.word(right))

@@ -311,7 +311,9 @@ object Term extends scala.caps.Pure, TermShapes:
     runs(terms, 0, Nil, Nil) match
       case Nil         => '{List[element]()}
       case sole :: Nil => one(sole)
-      case several     => '{List[List[element]](${variadic(several.map(one(_)))}*).bind { run => run }}
+
+      case several =>
+        '{List[List[element]](${variadic(several.map(one(_)))}*).bind { run => run }}
 
   extension [element](term: Term of (? <: scala.Seq[element]))
     // A term which is a sequence, read as the repeated argument it was written as; its elements

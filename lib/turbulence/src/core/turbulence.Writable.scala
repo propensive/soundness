@@ -128,7 +128,9 @@ object Writable:
       writable0.write
         ( target,
           Stream
-            ( Universal.cast[(Stream[Array[medium]^{}] over Credit)^](Universal.cast[AnyRef](stream))
+            ( Universal.cast[(Stream[Array[medium]^{}] over Credit)^]
+                ( Universal.cast[AnyRef](stream) )
+
               . records ) )
 
   given channel: (streamCut: Emit[Truncation.Error], buffering: Buffering)

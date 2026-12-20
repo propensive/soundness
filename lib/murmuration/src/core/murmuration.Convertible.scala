@@ -120,7 +120,8 @@ object Convertible:
   :   self is Convertible in Map to Map[key, value] =
 
     self =>
-      Map.build[key, value] { map => traversable.traverse(self).each { pair => map(pair(0)) = pair(1) } }
+      Map.build[key, value]
+        { map => traversable.traverse(self).each { pair => map(pair(0)) = pair(1) } }
         ( using discernible, shape )
 
   given ledger: [self, key, value]

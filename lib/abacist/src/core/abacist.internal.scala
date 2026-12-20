@@ -136,7 +136,8 @@ object internal:
                   import proscenium.dysasymptotics.linearEdit
 
                   ( $term.define
-                      ( ${unitPower.ref.designation}+Universal.cast[Text](${Term(power)}), $value ) )
+                      ( ${unitPower.ref.designation}+Universal.cast[Text](${Term(power)}),
+                        $value ) )
                 } )
 
     recur(multipliers[quanta], '{Ledger()})
@@ -181,7 +182,10 @@ object internal:
     val multiplier: Multiplier = multipliers[quanta].seek(_.unitPower == lookupUnit).or:
       halt(54, 1, m"the Quanta does not include this unit")
 
-    '{((Universal.cast[Long]($value)/${Term(multiplier.subdivision)})%${Term(multiplier.max)}).toInt}
+    val subdivision = Term(multiplier.subdivision)
+    val max = Term(multiplier.max)
+
+    '{((Universal.cast[Long]($value)/$subdivision)%$max).toInt}
 
 
   def collapse[quanta: Lucid](count: Term of quanta, length: Term of Int): Macro[Any] =

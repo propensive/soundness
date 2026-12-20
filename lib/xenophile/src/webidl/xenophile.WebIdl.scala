@@ -172,7 +172,10 @@ object WebIdl:
 
                 val getter: List[(Text, Prototype)] =
                   if !indexed then Nil
-                  else List(xenophile.Dialect.Index -> Prototype(member.arguments.map(_.typed), member.typed))
+                  else
+                    List
+                      ( xenophile.Dialect.Index ->
+                        Prototype(member.arguments.map(_.typed), member.typed) )
 
                 // A special operation which has a name (`getter DOMString? getItem(DOMString key)`)
                 // is an ordinary operation as well, to be called by that name; only one

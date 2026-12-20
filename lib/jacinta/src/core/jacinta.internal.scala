@@ -543,7 +543,8 @@ object internal:
           ' {
               Json.Ast.obj
                 ( Array[String](${Term.variadic[String](keys)}*),
-                  Universal.cast[Array[Any]^{}](Array[Json.Ast](${Term.variadic[Json.Ast](values)}*)) )
+                  Universal.cast[Array[Any]^{}]
+                    ( Array[Json.Ast](${Term.variadic[Json.Ast](values)}*) ) )
             }
         else
           val groups: List[Rest] =

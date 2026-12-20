@@ -6663,7 +6663,7 @@ object Yaml extends Yaml1, Dynamic:
         override def absent(value: value): Boolean = value.absent
 
         def write(value: value, out: Yaml.Out^): Unit =
-          value.let { inner => writable.write(Universal.cast[inner](inner), out) }.or(out.nullValue())
+          value.lay(out.nullValue()): inner => writable.write(Universal.cast[inner](inner), out)
 
     given option: [value] => (writable: (value is Yaml.Writable)^)
     =>  ( (Option[value] is Yaml.Writable)^{writable} ) =

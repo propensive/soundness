@@ -361,7 +361,10 @@ private[hallucination] object Vp8Decoder:
             var t = 0
 
             while t < 11 do
-              if bool.bool(Universal.cast[scala.Array[Int]](coeffUpdateProbs)(coeffIndex(i, j, k, t)))
+              val probability =
+                Universal.cast[scala.Array[Int]](coeffUpdateProbs)(coeffIndex(i, j, k, t))
+
+              if bool.bool(probability)
               then writable(tokenProbs)(coeffIndex(i, j, k, t)) = bool.literal(8)
 
               t += 1

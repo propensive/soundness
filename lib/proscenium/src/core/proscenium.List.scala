@@ -320,48 +320,63 @@ object List extends scala.caps.Pure:
   def apply[element](e1: element, e2: element, e3: element, e4: element, e5: element, e6: element)
   :   List[element] & Populated =
 
-    populated(ListLink(e1, ListLink(e2, ListLink(e3, ListLink(e4, ListLink(e5, ListLink(e6, ListEnd)))))))
+    populated
+      ( ListLink(e1, ListLink(e2, ListLink(e3, ListLink(e4, ListLink(e5, ListLink(e6,
+          ListEnd)))))) )
 
   def apply[element]
     ( e1: element, e2: element, e3: element, e4: element, e5: element, e6: element, e7: element )
   :   List[element] & Populated =
 
-    populated(ListLink(e1, ListLink(e2, ListLink(e3, ListLink(e4, ListLink(e5, ListLink(e6, ListLink(e7, ListEnd))))))))
+    populated
+      ( ListLink(e1, ListLink(e2, ListLink(e3, ListLink(e4, ListLink(e5, ListLink(e6,
+          ListLink(e7, ListEnd))))))) )
 
   def apply[element]
     ( e1: element, e2: element, e3: element, e4: element, e5: element, e6: element, e7: element,
       e8: element )
   :   List[element] & Populated =
 
-    populated(ListLink(e1, ListLink(e2, ListLink(e3, ListLink(e4, ListLink(e5, ListLink(e6, ListLink(e7, ListLink(e8, ListEnd)))))))))
+    populated
+      ( ListLink(e1, ListLink(e2, ListLink(e3, ListLink(e4, ListLink(e5, ListLink(e6,
+          ListLink(e7, ListLink(e8, ListEnd)))))))) )
 
   def apply[element]
     ( e1: element, e2: element, e3: element, e4: element, e5: element, e6: element, e7: element,
       e8: element, e9: element )
   :   List[element] & Populated =
 
-    populated(ListLink(e1, ListLink(e2, ListLink(e3, ListLink(e4, ListLink(e5, ListLink(e6, ListLink(e7, ListLink(e8, ListLink(e9, ListEnd))))))))))
+    populated
+      ( ListLink(e1, ListLink(e2, ListLink(e3, ListLink(e4, ListLink(e5, ListLink(e6,
+          ListLink(e7, ListLink(e8, ListLink(e9, ListEnd))))))))) )
 
   def apply[element]
     ( e1: element, e2: element, e3: element, e4: element, e5: element, e6: element, e7: element,
       e8: element, e9: element, e10: element )
   :   List[element] & Populated =
 
-    populated(ListLink(e1, ListLink(e2, ListLink(e3, ListLink(e4, ListLink(e5, ListLink(e6, ListLink(e7, ListLink(e8, ListLink(e9, ListLink(e10, ListEnd)))))))))))
+    populated
+      ( ListLink(e1, ListLink(e2, ListLink(e3, ListLink(e4, ListLink(e5, ListLink(e6,
+          ListLink(e7, ListLink(e8, ListLink(e9, ListLink(e10, ListEnd)))))))))) )
 
   def apply[element]
     ( e1: element, e2: element, e3: element, e4: element, e5: element, e6: element, e7: element,
       e8: element, e9: element, e10: element, e11: element )
   :   List[element] & Populated =
 
-    populated(ListLink(e1, ListLink(e2, ListLink(e3, ListLink(e4, ListLink(e5, ListLink(e6, ListLink(e7, ListLink(e8, ListLink(e9, ListLink(e10, ListLink(e11, ListEnd))))))))))))
+    populated
+      ( ListLink(e1, ListLink(e2, ListLink(e3, ListLink(e4, ListLink(e5, ListLink(e6,
+          ListLink(e7, ListLink(e8, ListLink(e9, ListLink(e10, ListLink(e11, ListEnd))))))))))) )
 
   def apply[element]
     ( e1: element, e2: element, e3: element, e4: element, e5: element, e6: element, e7: element,
       e8: element, e9: element, e10: element, e11: element, e12: element )
   :   List[element] & Populated =
 
-    populated(ListLink(e1, ListLink(e2, ListLink(e3, ListLink(e4, ListLink(e5, ListLink(e6, ListLink(e7, ListLink(e8, ListLink(e9, ListLink(e10, ListLink(e11, ListLink(e12, ListEnd)))))))))))))
+    populated
+      ( ListLink(e1, ListLink(e2, ListLink(e3, ListLink(e4, ListLink(e5, ListLink(e6,
+          ListLink(e7, ListLink(e8, ListLink(e9, ListLink(e10, ListLink(e11,
+          ListLink(e12, ListEnd)))))))))))) )
 
   // The branded cast behind the fixed-arity constructors and `append`/`prepend`: a plain
   // method (not an inlined cast), since inline expansion of a cast inside capturing lambdas

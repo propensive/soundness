@@ -98,8 +98,8 @@ object Aggregate:
       Discernible.finish(Discernible.step(state, count))
 
     def equal(left: self, right: self): Boolean =
-      scala.Universal.eq(scala.Universal.cast[AnyRef](left), scala.Universal.cast[AnyRef](right))
-      || locally:
+      scala.Universal.eq(scala.Universal.cast[AnyRef](left), scala.Universal.cast[AnyRef](right)) ||
+        locally:
         val lefts = elements(left)
         val rights = elements(right)
         var same = true

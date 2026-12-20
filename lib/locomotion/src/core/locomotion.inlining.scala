@@ -1528,7 +1528,8 @@ object inlining:
                     ' {
                         if ${typed.narrow[Optional[inner]]}.absent then 0
                         else
-                          ${Term(tag)} + ${scalarSize(kind, '{Universal.cast[inner]($typed)}, sizes)}
+                          ${Term(tag)} +
+                            ${scalarSize(kind, '{Universal.cast[inner]($typed)}, sizes)}
                       }
 
               case Plan.Nested(instance) if instance.prints =>
@@ -1695,7 +1696,8 @@ object inlining:
             def seam: Term of Unit =
               ' {
                   ProtobufPrinter.of($printer).field
-                    ( ${Term(number)}, Universal.cast[Protobuf](ProtobufSizes.of($sizes).unstash()) )
+                    ( ${Term(number)},
+                      Universal.cast[Protobuf](ProtobufSizes.of($sizes).unstash()) )
                 }
 
             def tagged(kind: Int, item: Term): Term of Unit =
@@ -1797,7 +1799,10 @@ object inlining:
                               val body: Term of Unit =
                                 ' {
                                     Protobuf.Printable.writeField[element]
-                                      ( Universal.cast[AnyRef]($printable), $item, $printer, $sizes )
+                                      ( Universal.cast[AnyRef]($printable),
+                                        $item,
+                                        $printer,
+                                        $sizes )
                                   }
 
                               framedWrite(number, body, printer, sizes)
