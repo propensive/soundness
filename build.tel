@@ -275,6 +275,7 @@ repository proscala
   scope   scala-lang.org
 
 project abacist
+  description  Mixed-radix quantities: whole numbers of each unit in a cascade, like hours, minutes and seconds
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -294,6 +295,7 @@ project abacist
     require java.base
 
 project abscission
+  description  Shrinking a classpath to the closed world its entry points reach, by recompiling it from its TASTy
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -341,6 +343,7 @@ project abscission
     require java.base
 
 project acyclicity
+  description  Directed graphs as values: acyclic by construction, ordered, searched, edited and drawn
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -371,6 +374,7 @@ project acyclicity
     require java.base
 
 project adversaria
+  description  Static annotations read back as typeclass instances, and fields reached by name, all resolved at compile time
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -396,6 +400,7 @@ project adversaria
     require java.base
 
 project ambience
+  description  A program's surroundings — environment variables, system properties, directories, the platform — as typed contextual values
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -425,6 +430,7 @@ project ambience
     require java.base
 
 project anamnesis
+  description  An in-memory store of interned values and typed relations, whose schema is the database's type
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -444,6 +450,7 @@ project anamnesis
     require java.base
 
 project anthology
+  description  Compilers and linkers as values: Scala, Java and Kotlin in-process, with JVM, JavaScript, Wasm, native and Android outputs
   use library prelude
   host openjdk.org jdk-17
 
@@ -557,6 +564,7 @@ project anthology
     host openjdk.org jdk-22
 
 project anticipation
+  description  The interface typeclasses libraries agree on, so that each can accept the others' types without depending on them
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -665,6 +673,7 @@ project anticipation
     require java.base
 
 project aperture
+  description  Scoped access to resources: `open`, `create`, `archive` and `session`, with modes carried as grants in the handle's type
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -683,6 +692,7 @@ project aperture
     require java.base
 
 project apoplexy
+  description  Typed HTTP clients derived from an OpenAPI specification as the code compiles
   use library prelude
   host openjdk.org jdk-17
 
@@ -711,6 +721,7 @@ project apoplexy
     host openjdk.org jdk-21
 
 project austronesian
+  description  Any Scala value as a classloader-neutral `Pojo` of JDK boxes, strings and object arrays, and back
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -730,6 +741,7 @@ project austronesian
     require java.base
 
 project aviation
+  description  Dates, times of day, instants, timespans, timezones, calendars and recurrences, checked as the code compiles
   use library prelude
   host openjdk.org jdk-17
 
@@ -770,6 +782,7 @@ project aviation
     require java.base
 
 project baroque
+  description  Complex numbers over any numeric component type, including quantities, with unboxed doubles
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -792,6 +805,7 @@ project baroque
     require java.base
 
 project beneficence
+  description  A compiler plugin which indexes givens, test suites and tests as they compile, for tools to find later
   use bare
   host openjdk.org jdk-17
 
@@ -824,6 +838,7 @@ project beneficence
     require java.base
 
 project bitumen
+  description  Tar and ar archives as streams of typed entries: read lazily, built as values, archived from a directory
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -861,6 +876,7 @@ project bitumen
     host openjdk.org jdk-22
 
 project breviloquence
+  description  CBOR (RFC 8949) as a typed tree, derived and generated codecs, a streaming parser and HTTP bodies
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -915,6 +931,7 @@ project breviloquence
       set language experimental.captureChecking
 
 project burdock
+  description  Slim application JARs: dependencies named by content hash, fetched, verified and cached at launch
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -956,6 +973,7 @@ project burdock
     host openjdk.org jdk-22
 
 project cacophony
+  description  Audio as typed, immutable PCM values: read and write WAV, AIFF, AIFC, AU and SND; record from and play to devices
   use library prelude checked
   host openjdk.org jdk-21
 
@@ -978,6 +996,7 @@ project cacophony
     require java.base
 
 project caduceus
+  description  Email composed from typed parts and sent through a courier chosen by what is in scope
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -998,6 +1017,7 @@ project caduceus
     require java.base
 
 project caesura
+  description  CSV, TSV and other delimited text: rows parsed under a chosen format, and decoded to and from case classes
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -1044,6 +1064,7 @@ project caesura
     require java.base
 
 project camouflage
+  description  Caches: a bounded least-recently-used map, and a single value memoized with a lifetime
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -1063,6 +1084,7 @@ project camouflage
     require java.base
 
 project capricious
+  description  Random values of any type, from an explicitly chosen source and an explicitly chosen distribution
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -1096,6 +1118,7 @@ project capricious
     require java.base
 
 project cardinality
+  description  Bounded numbers: a `Double` whose permitted range is in its type, written `min ~ max`
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -1114,6 +1137,7 @@ project cardinality
     require java.base
 
 project clavichord
+  description  A keypress as a value: a character, a named key, or either held with modifiers
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -1133,6 +1157,7 @@ project clavichord
     require java.base
 
 project cartouche
+  description  Label placement: finds a position for every piece of text on a picture, clear of the rest
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -1152,6 +1177,7 @@ project cartouche
     require java.base
 
 project cataclysm
+  description  CSS as typed values: stylesheets, selectors and properties checked against their real grammars
   use library prelude
   host openjdk.org jdk-17
 
@@ -1205,6 +1231,7 @@ project cataclysm
     require java.base
 
 project chaparral
+  description  ACME: certificates obtained from a certificate authority, and kept current
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -1243,6 +1270,7 @@ project chaparral
     host openjdk.org jdk-22
 
 project charisma
+  description  The periodic table, molecules, formulas and chemical equations as typed values
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -1262,6 +1290,7 @@ project charisma
     require java.base
 
 project chatelaine
+  description  WebAuthn for relying parties: registration and authentication ceremonies for passkeys and security keys
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -1292,6 +1321,7 @@ project chatelaine
     require java.base
 
 project chiaroscuro
+  description  Structural comparison of two values: decomposition into fields and elements, and a juxtaposition of the differences
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -1321,6 +1351,7 @@ project chiaroscuro
     require java.base
 
 project coaxial
+  description  TCP, UDP, Unix-domain and TLS sockets, and a DNS resolver, behind one transport-generic API
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -1375,6 +1406,7 @@ project coaxial
       set cc-new
 
 project prophesy
+  description  The vocabulary of code completion: candidates, keyword contexts and elaborated call sites
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -1394,6 +1426,7 @@ project prophesy
     require java.base
 
 project concordance
+  description  The typeclasses of joining collections: appending, prepending, concatenating and grouping
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -1412,6 +1445,7 @@ project concordance
     require java.base
 
 project contextual
+  description  The machinery of checked string interpolators: literals parsed as the code compiles, holes typed by typeclass
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -1430,6 +1464,7 @@ project contextual
     require java.base
 
 project contingency
+  description  Error handling as a choice at the call site: `raises` in the type, a `Tactic` in scope
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -1448,6 +1483,7 @@ project contingency
     require java.base
 
 project corpuscular
+  description  The CRC-32, CRC-64 and Adler-32 checksums, and the incremental `Digestion` every hash is fed through
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -1478,6 +1514,7 @@ project corpuscular
     require java.base
 
 project cosmopolite
+  description  Multilingual values whose types record their languages, locales, and each language's sort order
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -1497,6 +1534,7 @@ project cosmopolite
     require java.base
 
 project dendrology
+  description  Trees and directed acyclic graphs drawn as text: tiles computed by a diagram, characters chosen by a style
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -1525,6 +1563,7 @@ project dendrology
     require java.base
 
 project degustation
+  description  A reader of compiled Scala: TASTy files as plain data, resolved against a classpath, and erased
   use library prelude
   host openjdk.org jdk-17
 
@@ -1563,6 +1602,7 @@ project degustation
     # Its suites read files of the checkout it was built from
 
 project delicious
+  description  The compiler's semantic diagnostics as trees, with their types reified and rendered as the user would write them
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -1610,6 +1650,7 @@ project delicious
     require java.base
 
 project denominative
+  description  Ordinals, intervals and confined indexes: counting and indexing by proof rather than by integer
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -1628,6 +1669,7 @@ project denominative
     require java.base
 
 project digression
+  description  Stack traces as immutable, demangled values; call-site positions; validated class names
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -1655,6 +1697,7 @@ project digression
     require java.base
 
 project dissonance
+  description  Minimal edit scripts between sequences, as values to apply, invert, align, serialize and redraft
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -1673,6 +1716,7 @@ project dissonance
     require java.base
 
 project distillate
+  description  Typed conversions out of text and other forms: `as[T]`, the `As` extractor and their typeclasses
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -1692,6 +1736,7 @@ project distillate
     require java.base
 
 project diuretic
+  description  Java's standard types for paths, URLs, instants and durations, as representations of Soundness's concepts
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -1713,6 +1758,7 @@ project diuretic
     require java.base
 
 project embarcadero
+  description  OCI container images and Wasm artifacts as values, and a typed gRPC client for containerd
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -1751,6 +1797,7 @@ project embarcadero
       set max-inlines 64
 
 project enigmatic
+  description  Encryption, signing, key agreement and message authentication, with every choice a type
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -1827,6 +1874,7 @@ project enigmatic
       set cc-new
 
 project escapade
+  description  Styled terminal text as a value: the `e"…"` interpolator, `Teletype`, and ANSI rendering by capability
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -1880,6 +1928,7 @@ project escapade
     require java.base
 
 project escritoire
+  description  Tables for the terminal: columns which wrap, truncate or collapse to fit a width, drawn in a chosen style
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -1900,6 +1949,7 @@ project escritoire
     require java.base
 
 project polysyllabic
+  description  Hyphenation by Liang's algorithm over TeX pattern files: break points, soft hyphens and syllables
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -1932,6 +1982,7 @@ project polysyllabic
     require java.base
 
 project tessellate
+  description  Text layout in fixed-width cells: wrapping, fitting, alignment, track sizing and box-drawing characters
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -1951,6 +2002,7 @@ project tessellate
     require java.base
 
 project espionage
+  description  A client for the Agent Client Protocol, version 1: drive a coding agent through sessions, prompts and tool calls
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -1976,6 +2028,7 @@ project espionage
       set max-inlines 48
 
 project ethereal
+  description  Daemonized command-line applications: one warm JVM serving every invocation through a native launcher
   use library prelude checked
   host openjdk.org jdk-21
 
@@ -2006,6 +2059,7 @@ project ethereal
     presume command xek 1.10.0
 
 project eucalyptus
+  description  Loggers, log formats and log destinations for the typed events that `Log` emits
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -2050,6 +2104,7 @@ project eucalyptus
     require java.base
 
 project exegesis
+  description  The Language Server Protocol as typed values: servers from handlers, clients as sessions, proxies between them
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -2074,6 +2129,7 @@ project exegesis
       set max-inlines 48
 
 project exoskeleton
+  description  Command-line applications: arguments, flags, subcommands, tab completions, help and manpages from one body of code
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -2138,6 +2194,7 @@ project exoskeleton
     presume command xek 1.10.0
 
 project facsimile
+  description  PDF documents read as typed values and edited in place, implemented directly against the format
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -2179,6 +2236,7 @@ project facsimile
     require java.base
 
 project frontier
+  description  Explains a missing given as a tree of the candidates tried and the classpath givens that would match
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -2206,6 +2264,7 @@ project frontier
     host openjdk.org jdk-21
 
 project fulminate
+  description  Errors as values with structured messages: `Error`, `Message` and `m"…"`, `Panic`, `Diagnostics`
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -2233,6 +2292,7 @@ project fulminate
     require java.base
 
 project galilei
+  description  Files, directories and links on disk, operated on through typed paths with explicit policies
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -2276,6 +2336,7 @@ project galilei
     host openjdk.org jdk-22
 
 project gastronomy
+  description  Hashing: digests of any value or stream, with the algorithm as a type and weak choices behind permits
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -2317,6 +2378,7 @@ project gastronomy
     require java.base
 
 project geodesy
+  description  Angles, positions on the Earth, compass bearings, geohashes and `geo:` URIs as typed values
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -2343,6 +2405,7 @@ project geodesy
     require java.base
 
 project gesticulate
+  description  Media types as structured values, checked against the IANA registry as the code compiles, and multipart bodies
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -2382,6 +2445,7 @@ project gesticulate
       unset no-flexible-types
 
 project gigantism
+  description  A vocabulary for writing macros: one `Term`, one `Type`, `Symbol`, and every given instance in scope
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -2408,6 +2472,7 @@ project gigantism
     require java.base
 
 project gnossienne
+  description  Typed references to entities, holding only their keys and resolved back through a store
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -2428,6 +2493,7 @@ project gnossienne
     require java.base
 
 project gossamer
+  description  Text as a typed value: `Text`, the `t"…"` interpolator, and a vocabulary of operations over any textual type
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -2470,6 +2536,7 @@ project gossamer
     require java.base
 
 project graffiti
+  description  Web pages composed from archetype traits: each adds a feature, its CSS and its metadata
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -2490,6 +2557,7 @@ project graffiti
     require java.base
 
 project guillotine
+  description  External processes as typed values: commands checked at compile time, run, piped and read as types
   use library prelude checked
   host openjdk.org jdk-22
 
@@ -2515,6 +2583,7 @@ project guillotine
     require java.base
 
 project hallucination
+  description  Raster images as immutable, typed values: read, inspect, transform and write in five formats
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -2607,6 +2676,7 @@ project hallucination
     require java.base
 
 project harlequin
+  description  Scala and Java source highlighted by the Scala compiler itself, with types, diagnostics and completions
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -2661,6 +2731,7 @@ project harlequin
     require java.base
 
 project hellenism
+  description  The JVM classpath, its classloaders and its resources as typed values
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -2696,6 +2767,7 @@ project hellenism
     require java.base
 
 project honeycomb
+  description  HTML as typed, immutable values: built from tags, parsed from text, matched, and rendered
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -2740,6 +2812,7 @@ project honeycomb
     require java.base
 
 project hieroglyph
+  description  Character encodings, sanitizers, display widths, Unicode properties, grapheme breaks and collation
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -2766,6 +2839,7 @@ project hieroglyph
     require java.base
 
 project hyperbole
+  description  TASTy as data: introspecting trees and symbols, and resolving stack frames to the source definitions they came from
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -2808,6 +2882,7 @@ project hyperbole
     # Its suites read files of the checkout it was built from
 
 project hypotenuse
+  description  Fixed-width integers, bit patterns, floats, rationals and decimals, with opt-in checked arithmetic
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -2848,6 +2923,7 @@ project hypotenuse
     require java.base
 
 project imperial
+  description  The standard directories of a Unix system and a user's home, as typed, nested names
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -2868,6 +2944,7 @@ project imperial
     require java.base
 
 project inimitable
+  description  UUIDs as well-formed values: generated, written as checked literals, parsed with typed errors
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -2889,6 +2966,7 @@ project inimitable
     require java.base
 
 project iridescence
+  description  Colors in every model — sRGB, HSL, HSV, CIELAB, XYZ, CMY, CMYK — converted, mixed, adjusted and packed
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -2908,6 +2986,7 @@ project iridescence
     require java.base
 
 project jacinta
+  description  JSON as a typed, immutable value: parsed, built, navigated, converted to Scala types and back, and streamed out
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -2993,6 +3072,7 @@ project jacinta
     require java.base
 
 project kaleidoscope
+  description  Regular expressions and globs as pattern extractors, checked and typed as the code compiles
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -3022,6 +3102,7 @@ project kaleidoscope
     require java.base
 
 project larceny
+  description  A compiler plugin which captures the compile errors and warnings of a block as values, for testing
   use library
   host openjdk.org jdk-17
 
@@ -3043,6 +3124,7 @@ project larceny
     require java.base
 
 project legerdemain
+  description  HTML forms derived from data types, and the form-encoded `Query` their submissions decode from
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -3072,6 +3154,7 @@ project legerdemain
     host openjdk.org jdk-21
 
 project mandible
+  description  JVM class files as values: methods, bytecode with simulated stacks, declaration surfaces and supertype closures
   use library prelude checked
   host openjdk.org jdk-24
 
@@ -3098,6 +3181,7 @@ project mandible
     require java.base
 
 project locomotion
+  description  Protocol Buffers from Scala types: numbered case-class fields as proto3 messages, with derived, direct and streaming codecs
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -3147,6 +3231,7 @@ project locomotion
     require java.base
 
 project mercator
+  description  `Identity`, `Functor` and `Monad` typeclasses derived for any type with `apply`, `map` and `flatMap`
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -3165,6 +3250,7 @@ project mercator
     require java.base
 
 project metamorphose
+  description  Permutations as reversible rearrangements, stored compactly as factorial-base inversion tables
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -3184,6 +3270,7 @@ project metamorphose
     require java.base
 
 project monotonous
+  description  Base encodings of bytes as text: Base64, Base32, hexadecimal, octal, quaternary and binary
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -3206,6 +3293,7 @@ project monotonous
     require java.base
 
 project mosquito
+  description  Vectors and matrices with their dimensions in their types, generic over any element with arithmetic
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -3227,6 +3315,7 @@ project mosquito
     require java.base
 
 project urticose
+  description  The identifiers of a network — hostnames, IP addresses, URLs, email addresses, ports, MAC addresses and DNS names — as typed values
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -3272,6 +3361,7 @@ project urticose
     require java.base
 
 project nomenclature
+  description  Names whose validity rules are part of their type, checked as the code compiles and as text arrives
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -3302,6 +3392,7 @@ project nomenclature
     require java.base
 
 project octogenarian
+  description  Git as typed operations on a repository opened for a scope, with a backend that runs `git` or one that needs no `git` at all
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -3381,6 +3472,7 @@ project octogenarian
     require java.base
 
 project orthodoxy
+  description  OAuth 2 for clients and web applications: grants, PKCE, scoped tokens and typed credentials
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -3419,6 +3511,7 @@ project orthodoxy
     require java.base
 
 project obligatory
+  description  Typed remote procedure calls: JSON-RPC, gRPC, server-sent events and message framing
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -3458,6 +3551,7 @@ project obligatory
     require java.base
 
 project panopticon
+  description  Lenses and optics: deep updates to immutable values, written as a path and an assignment
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -3485,6 +3579,7 @@ project panopticon
     require java.base
 
 project parasite
+  description  Structured concurrency: supervised tasks, promises, cancellation, retries and VM events
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -3537,6 +3632,7 @@ project parasite
       unset no-flexible-types
 
 project perihelion
+  description  WebSockets: an upgraded HTTP connection as a typed message loop, as server handler and as client
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -3573,6 +3669,7 @@ project perihelion
     require jdk.incubator.vector
 
 project phalanx
+  description  SIMD loops over collections, written as lambdas and compiled to vector instructions
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -3609,6 +3706,7 @@ project phalanx
     host openjdk.org jdk-22
 
 project phoenicia
+  description  TrueType and OpenType fonts as values, and typed typefaces, faces and provisions for setting text
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -3639,6 +3737,7 @@ project phoenicia
     require java.base
 
 project plutocrat
+  description  Amounts of money with the currency in the type, prices with tax, and checked ISINs
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -3658,6 +3757,7 @@ project plutocrat
     require java.base
 
 project pneumatic
+  description  Compression formats as types: DEFLATE, gzip, zlib, Brotli, XZ, LZMA2 and LZW, over values and streams
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -3728,6 +3828,7 @@ project pneumatic
     require java.base
 
 project polyvinyl
+  description  Records and named tuples whose fields are typed from a schema read as the code compiles
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -3754,6 +3855,7 @@ project polyvinyl
     require java.base
 
 project prescience
+  description  A proof of concept: typeclass instances that generate code at macro expansion, evaluated live by the deriving macro
   use library prelude
   host openjdk.org jdk-17
 
@@ -3781,6 +3883,7 @@ project prescience
     require java.base
 
 project praxinoscope
+  description  An RE2 regular-expression engine: linear-time matching, and decidable containment of patterns
   use library prelude
   host openjdk.org jdk-17
 
@@ -3799,6 +3902,7 @@ project praxinoscope
     require java.base
 
 project prepositional
+  description  The prepositions which refine a typeclass's type members, so that a type reads as a phrase
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -3817,6 +3921,7 @@ project prepositional
     require java.base
 
 project proscenium
+  description  The prelude every Soundness module compiles against: its collections, markers and blessed names
   use library
   host openjdk.org jdk-17
 
@@ -3863,6 +3968,7 @@ project proscenium
     require java.base
 
 project probably
+  description  The test framework: suites of tests as values, assertions with structural contrasts, and a typed event stream for a host
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -3935,6 +4041,7 @@ project probably
     require java.base
 
 project profanity
+  description  Raw-mode terminal sessions: keypresses and terminal reports as typed events, line editing and menus
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -3962,6 +4069,7 @@ project profanity
     presume command xek 1.10.0
 
 project punctuation
+  description  CommonMark Markdown as a typed syntax tree, with HTML, terminal and Markdown-source renderings
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -4004,6 +4112,7 @@ project punctuation
     require java.base
 
 project quantitative
+  description  Physical quantities whose units live in their types, with dimensional analysis as the code compiles
   use library prelude
   host openjdk.org jdk-17
 
@@ -4034,6 +4143,7 @@ project quantitative
     host openjdk.org jdk-24
 
 project revolution
+  description  Semantic versions checked as the code compiles, and JAR manifests as typed attributes
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -4062,6 +4172,7 @@ project revolution
     require java.base
 
 project murmuration
+  description  The collection typeclasses, the operations built on them, and the one-shot `Iterator`
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -4100,6 +4211,7 @@ project murmuration
     require java.base
 
 project rudiments
+  description  The foundation every Soundness library stands on: combinators, collection operations, proofs, builders and atomics
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -4122,6 +4234,7 @@ project rudiments
     host openjdk.org jdk-24
 
 project archimedes
+  description  Mathematical markup as typed values: MathML trees, the Ergo shorthand, and rendering to XML, HTML and text
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -4145,6 +4258,7 @@ project archimedes
     require java.base
 
 project savagery
+  description  SVG drawings as typed values: shapes, paths, transforms, gradients and text, rendered to and parsed from XML
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -4167,6 +4281,7 @@ project savagery
     require java.base
 
 project scintillate
+  description  HTTP servers: a handler served on a port, over raw sockets, the JDK server or a servlet container
   use library prelude checked
   host openjdk.org jdk-21
 
@@ -4231,6 +4346,7 @@ project scintillate
       unset no-flexible-types
 
 project sedentary
+  description  Benchmarks, stress tests and profiles: quoted code staged into its own JVM, measured, and reported beside a suite's tests
   use library prelude
   host openjdk.org jdk-17
 
@@ -4252,6 +4368,7 @@ project sedentary
     require java.base
 
 project serpentine
+  description  Paths as typed values: absolute and relative, bound to a platform, composed with `/` and checked as the code compiles
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -4281,6 +4398,7 @@ project serpentine
     require java.base
 
 project sibylline
+  description  Typed conversations with language models: sessions, streaming, tools as Scala methods, structured answers and batches
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -4301,6 +4419,7 @@ project sibylline
     require java.base
 
 project sigillate
+  description  JOSE: signed and encrypted tokens, keys as JSON, and bearer authentication
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -4340,6 +4459,7 @@ project sigillate
     require java.base
 
 project spectacular
+  description  Two renderings of a value as text: `show` for the people using a program, `inspect` for its programmers
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -4361,6 +4481,7 @@ project spectacular
     require java.base
 
 project stenography
+  description  Scala types rendered as the source text a user would write, abbreviated against the imports in scope
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -4380,6 +4501,7 @@ project stenography
     require java.base
 
 project stratiform
+  description  TEL, the Typed Elastic Lists data language: presentation-preserving documents, derived codecs, schemas and BinTEL
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -4496,6 +4618,7 @@ project stratiform
     require java.base
 
 project superlunary
+  description  Quoted Scala compiled at runtime and run elsewhere: in a fresh JVM, or an isolated classloader
   use library prelude
   host openjdk.org jdk-17
 
@@ -4530,6 +4653,7 @@ project superlunary
     require java.base
 
 project surveillance
+  description  Watching directories and files for changes, as a scoped stream of typed events
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -4555,6 +4679,7 @@ project surveillance
     host openjdk.org jdk-22
 
 project susurration
+  description  A native SSH-2 client: host keys, client configuration, the transport, authentication and remote commands
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -4582,6 +4707,7 @@ project susurration
     host openjdk.org jdk-22
 
 project symbolism
+  description  Arithmetic operators as typeclasses, each naming its operand and result types, and total comparison
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -4600,6 +4726,7 @@ project symbolism
     require java.base
 
 project syndesis
+  description  DNS-based service discovery over multicast DNS: advertise a service, browse for others, resolve an instance
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -4624,6 +4751,7 @@ project syndesis
     require java.base
 
 project synesthesia
+  description  Model Context Protocol servers whose tools, resources and prompts are annotated Scala methods
   use library prelude
   host openjdk.org jdk-17
 
@@ -4655,6 +4783,7 @@ project synesthesia
     require java.base
 
 project tarantula
+  description  Browser automation over the W3C WebDriver protocol: sessions, elements, actions and screenshots
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -4691,6 +4820,7 @@ project tarantula
     host openjdk.org jdk-21
 
 project tasseomancy
+  description  SVG charts from typed data: bars, lines, scatter, pie, histogram, box plots and annuli
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -4713,6 +4843,7 @@ project tasseomancy
     require java.base
 
 project telekinesis
+  description  HTTP as typed values: requests, responses, headers, bodies, cookies, and a client whose transport is chosen by import
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -4787,6 +4918,7 @@ project telekinesis
     host openjdk.org jdk-22
 
 project turbulence
+  description  Byte and text streams: one `read`, `writeTo` and `source` over every source and sink, with lines, stdio and async pumps
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -4855,6 +4987,7 @@ project turbulence
       unset no-flexible-types
 
 project typonym
+  description  Type-level lists, sets and maps of literal types, reified to runtime values at compile time
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -4874,6 +5007,7 @@ project typonym
     require java.base
 
 project ultimatum
+  description  Terminal user interfaces: a solved pane layout, interactive forms, live tables and gauges
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -4903,6 +5037,7 @@ project ultimatum
     require java.base
 
 project ulysses
+  description  Bloom filters sized from intent, and palimpsests: compact sequences of hashes from a shared library
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -4933,6 +5068,7 @@ project ulysses
     require java.base
 
 project umbrageous
+  description  A compiler plugin which shades packages, moving their declarations beneath a new prefix as they compile
   use library
   host openjdk.org jdk-17
 
@@ -4955,6 +5091,7 @@ project umbrageous
     require java.base
 
 project vacuous
+  description  Absent values without a wrapper: `Optional`, `Unset`, and the combinators that consume them
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -4979,6 +5116,7 @@ project vacuous
     require java.base
 
 project vexillology
+  description  Sets of an enumeration's cases packed into the bits of one `Long`, tested and set by case
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -4998,6 +5136,7 @@ project vexillology
     require java.base
 
 project vicarious
+  description  Values indexed by the field paths of a type, addressed through a compile-time-checked proxy
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -5016,6 +5155,7 @@ project vicarious
     require java.base
 
 project virility
+  description  Unix manual pages as a typed document tree, serialized to roff with correct escaping
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -5035,6 +5175,7 @@ project virility
     require java.base
 
 project vivisection
+  description  A JVM debugger over the wire: launch or attach, break, step, inspect and evaluate, with the protocol as typed values
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -5075,6 +5216,7 @@ project vivisection
     require java.base
 
 project wisteria
+  description  Generic derivation of typeclass instances for products and sums, from two rules written once
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -5095,6 +5237,7 @@ project wisteria
     require java.base
 
 project xenophile
+  description  Foreign type systems read as the code compiles: typed navigation of C, WIT, TypeScript, WebIDL and Kotlin, and the calls it emits
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -5202,6 +5345,7 @@ project xenophile
     host openjdk.org jdk-22
 
 project querencia
+  description  The browser DOM as a typed foreign interface, navigated in Scala and rendered to JavaScript
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -5247,6 +5391,7 @@ project querencia
     host openjdk.org jdk-22
 
 project xylophone
+  description  XML as immutable typed values: parsing, literals, derived codecs, namespaces, XPath and schema-driven records
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -5307,6 +5452,7 @@ project xylophone
     require java.base
 
 project yossarian
+  description  A headless terminal emulator: ANSI and xterm output in, an inspectable screen of styled cells out
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -5329,6 +5475,7 @@ project yossarian
     require java.base
 
 project ypsiloid
+  description  YAML parsed into typed values and rendered back: documents, paths, codecs and `y"…"` literals
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -5375,6 +5522,7 @@ project ypsiloid
     require java.base
 
 project zephyrine
+  description  The streaming kernel: cursors for parsers, pull and push endpoints, ducts, producers and the buffering policy
   use library prelude checked
   host openjdk.org jdk-17
 
@@ -5414,6 +5562,7 @@ project zephyrine
     require java.base
 
 project zeppelin
+  description  ZIP archives and JARs as immutable values: typed entry paths, streamed content, scoped reading
   use library prelude
   host openjdk.org jdk-17
 
@@ -6000,6 +6149,7 @@ project soundness
 # The benchmark corpus which crosses modules: one set of types, decoded through every
 # Soundness format and by its rivals
 project bench
+  description  The benchmark corpus which crosses modules: one set of types, decoded through every format and by its rivals
   use base
   host openjdk.org jdk-17
 
@@ -6039,6 +6189,7 @@ project bench
 # A small program which links a slice of what compiles for Scala.js, so that the linker
 # reports any reference to a class Scala.js does not have
 project jslink
+  description  A small program linked for Scala.js, so that the linker reports any class Scala.js does not have
   use harness prelude
 
   module app
@@ -6057,6 +6208,7 @@ project jslink
 # The programs whose linked size is tracked, each using one slice of Soundness: `fast` is
 # linked with the optimizer and every name as it was mangled, `full` as a user would ship it
 project sizes
+  description  The programs whose linked size is tracked, each using one slice of Soundness
   use harness prelude
 
   module bare
@@ -6112,6 +6264,7 @@ project sizes
 # The same for Scala Native: two programs, and four libraries' suites, each linked to an
 # executable for the machine which builds it
 project nativelink
+  description  Programs and suites linked by Scala Native to executables for the machine which builds them
   use harness prelude
 
   module app
@@ -6199,6 +6352,7 @@ project nativelink
 # Two guests, one for each world of tests/wasm/wit, each compiled against every WASI backend
 # and linked as a WebAssembly component; and each component as a Wasm OCI artifact
 project wasm
+  description  Two guests of the WASI backends, each linked as a WebAssembly component and packaged as an OCI artifact
   use guest
 
   module app
@@ -6249,6 +6403,7 @@ project wasm
 # build.mill compiles these through a driver of its own (tests/android/builder), and does
 # not say with which options: the toolchain here is the harnesses' common one
 project android
+  description  Two Android applications, each dexed, packaged and signed as an APK with no Android SDK build tool
   use harness
 
   module dice
