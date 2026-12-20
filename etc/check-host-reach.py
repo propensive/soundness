@@ -12,6 +12,8 @@ which decides whether the module could be hosted there.
   etc/check-host-reach.py --missing M     what module M uses which a platform lacks
   etc/check-host-reach.py --surfaces      write etc/hosts/<platform>.tsv, the class lists
   etc/check-host-reach.py --candidates    modules with no `universe` for a platform they fit
+  etc/check-host-reach.py --releases      the earliest JDK release each module could run on
+  etc/check-host-reach.py --since M       what module M uses which came after JDK 17
 
 The class files are mill's (`out/<project>/<module>/compile.dest`, and `js/` and `native/`
 beneath it), or else those of the last `fury build`, so the answer is as fresh as the last
@@ -115,6 +117,93 @@ class Surface:
       # A static field of a Java class is a member of a Scala object, read through a method
       if kind == 'F' and (name in self.fields[owner] or (name, '()') in self.methods[owner]): return True
     return False
+
+class Releases:
+  """What each release of the JDK had, from the record javac keeps for `--release` (ct.sym).
+  What a release had only as a preview of a later one, it is taken not to have had."""
+  FIRST, LAST = 17, 25
+
+  def __init__(self):
+    home = subprocess.run(['java', '-XshowSettings:properties', '-version'], capture_output=True, text=True).stderr
+    home = re.search(r'java\.home = (.*)', home).group(1).strip()
+    self.archive = zipfile.ZipFile(os.path.join(home, 'lib', 'ct.sym'))
+    self.entries = {release: {} for release in range(self.FIRST, self.LAST + 1)}
+    for name in self.archive.namelist():
+      parts = name.split('/', 2)
+      if len(parts) == 3 and name.endswith('.sig'):
+        for release in self.entries:
+          if '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'[release] in parts[0]: self.entries[release][parts[2][:-4]] = name
+    self.parsed = {}
+
+  def parse(self, entry):
+    if entry not in self.parsed:
+      data = self.archive.read(entry)
+      count = struct.unpack_from('>H', data, 8)[0]
+      pool, offset, index = [None] * count, 10, 1
+      while index < count:
+        tag = data[offset]
+        if tag == 1:
+          length = struct.unpack_from('>H', data, offset + 1)[0]
+          pool[index] = data[offset + 3:offset + 3 + length].decode('utf-8', 'replace'); offset += 3 + length
+        elif tag in (7, 8, 16, 19, 20): pool[index] = struct.unpack_from('>H', data, offset + 1)[0]; offset += 3
+        elif tag in (9, 10, 11, 12, 17, 18, 3, 4): offset += 5
+        elif tag in (5, 6): offset += 9; index += 1
+        elif tag == 15: offset += 4
+        index += 1
+      # Whether some attributes mark what has them as a preview of a later release: an
+      # annotation `PreviewFeature`, which is looked for as any index of it among their bytes
+      def preview(offset, attributes):
+        marked = False
+        for _ in range(attributes):
+          length = struct.unpack_from('>I', data, offset + 2)[0]
+          if pool[struct.unpack_from('>H', data, offset)[0]] == 'RuntimeInvisibleAnnotations':
+            body = data[offset + 6:offset + 6 + length]
+            for i in range(0, len(body) - 1):
+              index = struct.unpack_from('>H', body, i)[0]
+              if index < count and isinstance(pool[index], str) and 'PreviewFeature' in pool[index]: marked = True
+          offset += 6 + length
+        return marked, offset
+
+      _, _, parent, interfaces = struct.unpack_from('>HHHH', data, offset)
+      offset += 8
+      parents = [pool[pool[parent]]] if parent else []
+      for i in range(interfaces): parents.append(pool[pool[struct.unpack_from('>H', data, offset + 2 * i)[0]]])
+      offset += 2 * interfaces
+      members = set()
+      for kind in ('F', 'M'):
+        number = struct.unpack_from('>H', data, offset)[0]; offset += 2
+        for _ in range(number):
+          _, name, descriptor, attributes = struct.unpack_from('>HHHH', data, offset); offset += 8
+          text = pool[descriptor]
+          marked, offset = preview(offset, attributes)
+          if not marked: members.add((kind, pool[name], text[:text.index(')') + 1] if kind == 'M' else ''))
+      whole, _ = preview(offset + 2, struct.unpack_from('>H', data, offset)[0])
+      self.parsed[entry] = (parents, members, whole)
+    return self.parsed[entry]
+
+  def has(self, release, reference):
+    kind, cls, name, descriptor = reference
+    if cls.startswith('['): cls = 'java/lang/Object'
+    entries = self.entries[release]
+    if cls not in entries or self.parse(entries[cls])[2]: return False
+    if kind == 'C': return True
+    wanted = (kind, name, descriptor[:descriptor.index(')') + 1] if kind == 'M' else '')
+    seen, queue = set(), [cls]
+    while queue:
+      current = queue.pop()
+      if current in seen or current not in entries: continue
+      seen.add(current)
+      parents, members, _ = self.parse(entries[current])
+      if wanted in members: return True
+      queue.extend(parents)
+    return False
+
+  def earliest(self, used):
+    """The first release which has all of what is used, and what the one before it lacks."""
+    for release in range(self.FIRST, self.LAST + 1):
+      lacking = [r for r in used if not self.has(release, r)]
+      if not lacking: return release
+    return None
 
 def references(path):
   """What one class file refers to: ('C', class), ('M'|'F', class, name, descriptor)."""
@@ -234,6 +323,19 @@ def main():
 
   def requires(row):
     return sorted({platform_classes[r[1]] for r in (row['jvm'] or []) if r[1] in platform_classes})
+
+  if arguments[:1] in (['--releases'], ['--since']):
+    releases = Releases()
+    if arguments[0] == '--since':
+      project, module = arguments[1].split('/')
+      for reference in sorted(table[(project, module)]['jvm'] or []):
+        if not releases.has(Releases.FIRST, reference):
+          first = next((r for r in range(Releases.FIRST, Releases.LAST + 1) if releases.has(r, reference)), None)
+          print(f'{first}\t{show(reference)}')
+      return
+    for (project, module), row in table.items():
+      if row['jvm'] is not None: print(f"{project}/{module}\t{releases.earliest(row['jvm'])}")
+    return
 
   if arguments[:1] == ['--requires']:
     for (project, module), row in table.items():

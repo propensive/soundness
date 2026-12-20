@@ -18,6 +18,12 @@ tel 1.0 ćlΫhb7àᾸέąĜάwCŀӟΎϕӪӝΪỷŠǓḍȈļgĿӫÅgÅ
 # lacks (`etc/hosts`), which is what decides whether a `universe sjsir` or `universe nir`
 # can be hosted. A module whose classes were not compiled is given `java.base` alone.
 #
+# The release a `host` line names is the earliest which has all that the classes use
+# (`etc/check-host-reach.py --releases`), and no earlier than JDK 17, which the class files
+# are written for. What a release had only as a preview does not count. A project names the
+# earliest its modules need, and a module which needs a later one says so itself; a module
+# whose classes were not compiled is given the latest that the modules it includes need.
+#
 # A Maven artifact is named by its group, reversed into a domain, and its artifact name
 # without a Scala suffix: `org.scala-lang:scala3-compiler_3` is `scala-lang.org/scala3-compiler`.
 # A selector has no qualifier, so `33.4.8-jre` is written `33.4.8`.
@@ -260,7 +266,7 @@ repository proscala
 
 project abacist
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/abacist/src/core/*.scala
@@ -280,7 +286,7 @@ project abacist
 
 project abscission
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module engine
     use bare
@@ -327,7 +333,7 @@ project abscission
 
 project acyclicity
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/acyclicity/src/core/*.scala
@@ -358,7 +364,7 @@ project acyclicity
 
 project adversaria
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/adversaria/src/core/*.scala
@@ -384,7 +390,7 @@ project adversaria
 
 project ambience
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/ambience/src/core/*.scala
@@ -415,7 +421,7 @@ project ambience
 
 project anamnesis
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/anamnesis/src/core/*.scala
@@ -435,7 +441,7 @@ project anamnesis
 
 project anthology
   use library prelude
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     use library prelude checked
@@ -499,6 +505,7 @@ project anthology
     include guillotine/core
     include scala-wasm.github.io/scalajs-linker 1.22.0
     require java.base
+    host openjdk.org jdk-22
 
   module nir
     # JVM only: drives the Scala Native linker (a JVM library) via its API
@@ -506,6 +513,7 @@ project anthology
     include link
     include scala-native.org/tools 0.5.13
     require java.base
+    host openjdk.org jdk-22
 
   module dex
     # JVM only: drives R8's D8 dexer (a JVM library) via its API
@@ -527,6 +535,7 @@ project anthology
     include embarcadero/oci
     include xenophile/wit
     require java.base
+    host openjdk.org jdk-22
 
   module test
     use test checked
@@ -541,10 +550,11 @@ project anthology
     include apk
     include oci
     require java.base
+    host openjdk.org jdk-22
 
 project anticipation
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module generic
     source lib/anticipation/src/generic/*.scala
@@ -667,7 +677,7 @@ project anticipation
 
 project aperture
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/aperture/src/core/*.scala
@@ -686,7 +696,7 @@ project aperture
 
 project apoplexy
   use library prelude
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     # JVM only: transitively JVM-only (networking/crypto/fs/process)
@@ -710,10 +720,11 @@ project apoplexy
     include hallucination/png
     include ethereal/core
     require java.base
+    host openjdk.org jdk-21
 
 project austronesian
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/austronesian/src/core/*.scala
@@ -733,7 +744,7 @@ project austronesian
 
 project aviation
   use library prelude
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/aviation/src/core/*.scala
@@ -774,7 +785,7 @@ project aviation
 
 project baroque
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/baroque/src/core/*.scala
@@ -797,7 +808,7 @@ project baroque
 
 project beneficence
   use bare
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/beneficence/src/core/*.scala
@@ -830,7 +841,7 @@ project beneficence
 
 project bitumen
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/bitumen/src/core/*.scala
@@ -865,10 +876,11 @@ project bitumen
     include guillotine/core
     include eucalyptus/core
     require java.base
+    host openjdk.org jdk-22
 
 project breviloquence
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/breviloquence/src/core/*.scala
@@ -924,7 +936,7 @@ project breviloquence
 
 project burdock
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module boot
     # JVM only: bootstrap loader (`java.nio.file`/`security`/`jar`)
@@ -949,6 +961,7 @@ project burdock
     include ultimatum/core
     require scala-lang.org/scala3-compiler 3.11
     require java.base
+    host openjdk.org jdk-22
 
   module test
     use test checked
@@ -960,10 +973,11 @@ project burdock
     include core
     include guillotine/core
     require java.base
+    host openjdk.org jdk-22
 
 project cacophony
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-21
 
   module core
     # JVM only: audio (`javax.sound.sampled`)
@@ -985,7 +999,7 @@ project cacophony
 
 project caduceus
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/caduceus/src/core/*.scala
@@ -1006,7 +1020,7 @@ project caduceus
 
 project caesura
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/caesura/src/core/*.scala
@@ -1054,7 +1068,7 @@ project caesura
 
 project camouflage
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/camouflage/src/core/*.scala
@@ -1074,7 +1088,7 @@ project camouflage
 
 project capricious
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/capricious/src/core/*.scala
@@ -1109,7 +1123,7 @@ project capricious
 
 project cardinality
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/cardinality/src/core/*.scala
@@ -1128,7 +1142,7 @@ project cardinality
 
 project clavichord
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/clavichord/src/core/*.scala
@@ -1148,7 +1162,7 @@ project clavichord
 
 project cartouche
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/cartouche/src/core/*.scala
@@ -1168,7 +1182,7 @@ project cartouche
 
 project cataclysm
   use library prelude
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module datasets
     source lib/cataclysm/req/core/**
@@ -1224,7 +1238,7 @@ project cataclysm
 
 project chaparral
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     # JVM only: transitively JS-incapable, through `sigillate`
@@ -1258,10 +1272,11 @@ project chaparral
     include eucalyptus/core
     include galilei/jvm
     require java.base
+    host openjdk.org jdk-22
 
 project charisma
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/charisma/src/core/*.scala
@@ -1281,7 +1296,7 @@ project charisma
 
 project chatelaine
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     # JVM only: transitively JS-incapable, through `enigmatic` (no JS crypto provider)
@@ -1311,7 +1326,7 @@ project chatelaine
 
 project chiaroscuro
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/chiaroscuro/src/core/*.scala
@@ -1342,7 +1357,7 @@ project chiaroscuro
 
 project coaxial
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/coaxial/src/core/*.scala
@@ -1392,12 +1407,13 @@ project coaxial
     include enigmatic/tls
     include urticose/url
     require java.base
+    host openjdk.org jdk-22
     tool scalac
       set cc-new
 
 project prophesy
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/prophesy/src/core/*.scala
@@ -1417,7 +1433,7 @@ project prophesy
 
 project concordance
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/concordance/src/core/*.scala
@@ -1436,7 +1452,7 @@ project concordance
 
 project contextual
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/contextual/src/core/*.scala
@@ -1455,7 +1471,7 @@ project contextual
 
 project contingency
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/contingency/src/core/*.scala
@@ -1474,7 +1490,7 @@ project contingency
 
 project corpuscular
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/corpuscular/src/core/*.scala
@@ -1506,7 +1522,7 @@ project corpuscular
 
 project cosmopolite
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/cosmopolite/src/core/*.scala
@@ -1526,7 +1542,7 @@ project cosmopolite
 
 project dendrology
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module tree
     source lib/dendrology/src/tree/*.scala
@@ -1556,7 +1572,7 @@ project dendrology
 
 project degustation
   use library prelude
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module tasty
     source lib/degustation/src/tasty/*.scala
@@ -1595,7 +1611,7 @@ project degustation
 
 project delicious
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/delicious/src/core/*.scala
@@ -1643,7 +1659,7 @@ project delicious
 
 project denominative
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/denominative/src/core/*.scala
@@ -1662,7 +1678,7 @@ project denominative
 
 project digression
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/digression/src/core/*.scala
@@ -1691,7 +1707,7 @@ project digression
 
 project dissonance
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/dissonance/src/core/*.scala
@@ -1710,7 +1726,7 @@ project dissonance
 
 project distillate
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/distillate/src/core/*.scala
@@ -1730,7 +1746,7 @@ project distillate
 
 project diuretic
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     # JVM only: `java.*` type interop (io.File, nio.Path, net.URL, time, util.Date)
@@ -1751,7 +1767,7 @@ project diuretic
 
 project embarcadero
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module oci
     source lib/embarcadero/src/oci/*.scala
@@ -1793,7 +1809,7 @@ project embarcadero
 
 project enigmatic
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module asn1
     source lib/enigmatic/src/asn1/*.scala
@@ -1811,6 +1827,7 @@ project enigmatic
     include gastronomy/core
     include asn1
     require java.base
+    host openjdk.org jdk-22
     universe sjsir
       omit lib/enigmatic/src/core-jvm/*.scala
       source lib/enigmatic/src/core-js/*.scala
@@ -1849,6 +1866,7 @@ project enigmatic
     include core
     include xenophile/native
     require java.base
+    host openjdk.org jdk-22
     universe nir
       exclude xenophile/native
       include xenophile/scalanative
@@ -1865,12 +1883,13 @@ project enigmatic
     include gossamer/codec
     include galilei/jvm
     require java.base
+    host openjdk.org jdk-22
     tool scalac
       set cc-new
 
 project escapade
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module csi
     source lib/escapade/src/csi/*.scala
@@ -1927,7 +1946,7 @@ project escapade
 
 project escritoire
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/escritoire/src/core/*.scala
@@ -1948,7 +1967,7 @@ project escritoire
 
 project polysyllabic
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/polysyllabic/src/core/*.scala
@@ -1981,7 +2000,7 @@ project polysyllabic
 
 project tessellate
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/tessellate/src/core/*.scala
@@ -2001,7 +2020,7 @@ project tessellate
 
 project espionage
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     # JVM only: transitively JVM-only through `obligatory.json`
@@ -2026,7 +2045,7 @@ project espionage
 
 project ethereal
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-21
 
   module core
     # JVM only: transitively JVM-only (networking/crypto/fs/process)
@@ -2056,7 +2075,7 @@ project ethereal
 
 project eucalyptus
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/eucalyptus/src/core/*.scala
@@ -2103,7 +2122,7 @@ project eucalyptus
 
 project exegesis
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     # JVM only: transitively JVM-only through `obligatory.json`
@@ -2127,7 +2146,7 @@ project exegesis
 
 project exoskeleton
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module args
     source lib/exoskeleton/src/args/*.scala
@@ -2175,6 +2194,7 @@ project exoskeleton
     include scala-lang.org/scala3-compiler 3.11
     include scala-lang.org/scala3-staging 3.11
     require java.base
+    host openjdk.org jdk-21
 
   module test
     use test checked
@@ -2184,13 +2204,14 @@ project exoskeleton
     include probably/diagnosis
     include rig
     require java.base
+    host openjdk.org jdk-21
 
     # Its suites read files of the checkout it was built from
     presume command xek 1.10.0
 
 project facsimile
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     # JVM only: JCE (`enigmatic`), for the `Guard` encryption layer
@@ -2231,7 +2252,7 @@ project facsimile
 
 project frontier
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/frontier/src/core/*.scala
@@ -2255,10 +2276,11 @@ project frontier
     include scintillate/servlet
     include jacinta/schema
     require java.base
+    host openjdk.org jdk-21
 
 project fulminate
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/fulminate/src/core/*.scala
@@ -2287,7 +2309,7 @@ project fulminate
 
 project galilei
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/galilei/src/core/*.scala
@@ -2306,6 +2328,7 @@ project galilei
     include core
     include diuretic/core
     require java.base
+    host openjdk.org jdk-22
 
   module wasi
     source lib/galilei/src/wasi/*.scala
@@ -2326,10 +2349,11 @@ project galilei
     include probably/diagnosis
     include jvm
     require java.base
+    host openjdk.org jdk-22
 
 project gastronomy
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/gastronomy/src/core/*.scala
@@ -2370,7 +2394,7 @@ project gastronomy
 
 project geodesy
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module angle
     source lib/geodesy/src/angle/*.scala
@@ -2398,7 +2422,7 @@ project geodesy
 
 project gesticulate
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/gesticulate/src/core/*.scala
@@ -2438,7 +2462,7 @@ project gesticulate
 
 project gigantism
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/gigantism/src/core/*.scala
@@ -2466,7 +2490,7 @@ project gigantism
 
 project gnossienne
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/gnossienne/src/core/*.scala
@@ -2487,7 +2511,7 @@ project gnossienne
 
 project gossamer
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/gossamer/src/core/*.scala
@@ -2532,7 +2556,7 @@ project gossamer
 
 project graffiti
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/graffiti/src/core/*.scala
@@ -2553,7 +2577,7 @@ project graffiti
 
 project guillotine
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-22
 
   module core
     source lib/guillotine/src/core/*.scala
@@ -2578,7 +2602,7 @@ project guillotine
 
 project hallucination
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/hallucination/src/core/*.scala
@@ -2672,7 +2696,7 @@ project hallucination
 
 project harlequin
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module compiler
     # JVM only: wraps the Scala compiler (dotty)
@@ -2726,7 +2750,7 @@ project harlequin
 
 project hellenism
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/hellenism/src/core/*.scala
@@ -2761,7 +2785,7 @@ project hellenism
 
 project honeycomb
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module entities
     source lib/honeycomb/req/core/**
@@ -2806,7 +2830,7 @@ project honeycomb
 
 project hieroglyph
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/hieroglyph/src/core/*.scala
@@ -2832,7 +2856,7 @@ project hieroglyph
 
 project hyperbole
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module tasty
     source lib/hyperbole/src/tasty/*.scala
@@ -2875,7 +2899,7 @@ project hyperbole
 
 project hypotenuse
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/hypotenuse/src/core/*.scala
@@ -2883,6 +2907,7 @@ project hypotenuse
     include anticipation/opaque
     include distillate/core
     require java.base
+    host openjdk.org jdk-20
     universe sjsir
       omit lib/hypotenuse/src/core-jvm/*.scala
       source lib/hypotenuse/src/core-portable/*.scala
@@ -2914,7 +2939,7 @@ project hypotenuse
 
 project imperial
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     # no Scala.js: transitively JVM-only, through `guillotine` (process spawning)
@@ -2934,7 +2959,7 @@ project imperial
 
 project inimitable
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/inimitable/src/core/*.scala
@@ -2956,7 +2981,7 @@ project inimitable
 
 project iridescence
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/iridescence/src/core/*.scala
@@ -2976,7 +3001,7 @@ project iridescence
 
 project jacinta
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/jacinta/src/core/*.scala
@@ -3063,7 +3088,7 @@ project jacinta
 
 project kaleidoscope
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/kaleidoscope/src/core/*.scala
@@ -3093,7 +3118,7 @@ project kaleidoscope
 
 project larceny
   use library
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module plugin
     # JVM only: compiler plugin: uses the JVM-only dotty compiler API
@@ -3114,7 +3139,7 @@ project larceny
 
 project legerdemain
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module query
     source lib/legerdemain/src/query/*.scala
@@ -3141,10 +3166,11 @@ project legerdemain
     include core
     include scintillate/server
     require java.base
+    host openjdk.org jdk-21
 
 project mandible
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-24
 
   module core
     # JVM only: depends on JVM-only `anthology`/`hellenism`
@@ -3170,7 +3196,7 @@ project mandible
 
 project locomotion
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/locomotion/src/core/*.scala
@@ -3221,7 +3247,7 @@ project locomotion
 
 project mercator
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/mercator/src/core/*.scala
@@ -3240,7 +3266,7 @@ project mercator
 
 project metamorphose
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/metamorphose/src/core/*.scala
@@ -3260,7 +3286,7 @@ project metamorphose
 
 project monotonous
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/monotonous/src/core/*.scala
@@ -3282,7 +3308,7 @@ project monotonous
 
 project mosquito
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/mosquito/src/core/*.scala
@@ -3304,7 +3330,7 @@ project mosquito
 
 project urticose
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/urticose/src/core/*.scala
@@ -3353,7 +3379,7 @@ project urticose
 
 project nomenclature
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/nomenclature/src/core/*.scala
@@ -3385,7 +3411,7 @@ project nomenclature
 
 project octogenarian
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     # no Scala.js: filesystem access; no Scala.js filesystem backend
@@ -3466,7 +3492,7 @@ project octogenarian
 
 project orthodoxy
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     # JVM only: SecureRandom
@@ -3504,7 +3530,7 @@ project orthodoxy
 
 project obligatory
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/obligatory/src/core/*.scala
@@ -3544,7 +3570,7 @@ project obligatory
 
 project panopticon
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/panopticon/src/core/*.scala
@@ -3572,7 +3598,7 @@ project panopticon
 
 project parasite
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/parasite/src/core/*.scala
@@ -3583,6 +3609,7 @@ project parasite
     include ambience/core
     include turbulence/stdio
     require java.base
+    host openjdk.org jdk-21
     universe sjsir
     universe nir
       omit lib/parasite/src/core-jvm/*.scala
@@ -3622,7 +3649,7 @@ project parasite
 
 project perihelion
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     # JVM only: transitively JVM-only (networking/crypto/fs/process)
@@ -3644,6 +3671,7 @@ project perihelion
     include galilei/jvm
     include enigmatic/tls
     require java.base
+    host openjdk.org jdk-22
 
   module bench
     use bench checked
@@ -3657,7 +3685,7 @@ project perihelion
 
 project phalanx
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/phalanx/src/core/*.scala
@@ -3666,6 +3694,7 @@ project phalanx
     include hypotenuse/core
     require java.base
     require jdk.incubator.vector
+    host openjdk.org jdk-19
     universe sjsir
       omit lib/phalanx/src/core-jvm/*.scala
       source lib/phalanx/src/core-portable/*.scala
@@ -3690,10 +3719,11 @@ project phalanx
     include sedentary/core
     require java.base
     require jdk.incubator.vector
+    host openjdk.org jdk-22
 
 project phoenicia
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/phoenicia/src/core/*.scala
@@ -3725,7 +3755,7 @@ project phoenicia
 
 project plutocrat
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/plutocrat/src/core/*.scala
@@ -3745,7 +3775,7 @@ project plutocrat
 
 project pneumatic
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/pneumatic/src/core/*.scala
@@ -3820,7 +3850,7 @@ project pneumatic
 
 project polyvinyl
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/polyvinyl/src/core/*.scala
@@ -3847,7 +3877,7 @@ project polyvinyl
 
 project prescience
   use library prelude
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     # JVM only: compile-time instance evaluation via the macro classloader
@@ -3874,7 +3904,7 @@ project prescience
 
 project praxinoscope
   use library prelude
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/praxinoscope/src/core/*.scala
@@ -3893,7 +3923,7 @@ project praxinoscope
 
 project prepositional
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/prepositional/src/core/*.scala
@@ -3912,7 +3942,7 @@ project prepositional
 
 project proscenium
   use library
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module universal
     use bare
@@ -3961,7 +3991,7 @@ project proscenium
 
 project probably
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module coverage
     use bare
@@ -3976,6 +4006,7 @@ project probably
     source lib/probably/src/core/*.scala
     require scala-lang.org/scala3-compiler 3.11
     require java.base
+    host openjdk.org jdk-21
     include coverage
     include hypotenuse/check
     include chiaroscuro/core
@@ -4035,7 +4066,7 @@ project probably
 
 project profanity
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/profanity/src/core/*.scala
@@ -4056,13 +4087,14 @@ project profanity
     include probably/diagnosis
     include exoskeleton/rig
     require java.base
+    host openjdk.org jdk-21
 
     # Its suites read files of the checkout it was built from
     presume command xek 1.10.0
 
 project punctuation
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/punctuation/src/core/*.scala
@@ -4105,7 +4137,7 @@ project punctuation
 
 project quantitative
   use library prelude
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/quantitative/src/core/*.scala
@@ -4133,10 +4165,11 @@ project quantitative
     include units
     include mandible/core
     require java.base
+    host openjdk.org jdk-24
 
 project revolution
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module semver
     source lib/revolution/src/semver/*.scala
@@ -4165,7 +4198,7 @@ project revolution
 
 project murmuration
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/murmuration/src/core/*.scala
@@ -4204,7 +4237,7 @@ project murmuration
 
 project rudiments
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/rudiments/src/core/*.scala
@@ -4223,10 +4256,11 @@ project rudiments
     include abacist/core
     include mandible/core
     require java.base
+    host openjdk.org jdk-24
 
 project archimedes
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/archimedes/src/core/*.scala
@@ -4250,7 +4284,7 @@ project archimedes
 
 project savagery
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/savagery/src/core/*.scala
@@ -4273,7 +4307,7 @@ project savagery
 
 project scintillate
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-21
 
   module server
     # JVM only: HTTP server via `telekinesis`/`coaxial` sockets
@@ -4303,6 +4337,7 @@ project scintillate
     include galilei/jvm
     include enigmatic/tls
     require java.base
+    host openjdk.org jdk-22
 
   module bench
     use bench
@@ -4336,7 +4371,7 @@ project scintillate
 
 project sedentary
   use library prelude
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     # JVM only: benchmarking via JVM-only `superlunary`/`anthology`
@@ -4357,7 +4392,7 @@ project sedentary
 
 project serpentine
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/serpentine/src/core/*.scala
@@ -4387,7 +4422,7 @@ project serpentine
 
 project sibylline
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     # JVM only: transitively JVM-only (obligatory.json/telekinesis.jvm)
@@ -4407,7 +4442,7 @@ project sibylline
 
 project sigillate
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     # JVM only: transitively JS-incapable, through `enigmatic` (no JS crypto provider)
@@ -4446,7 +4481,7 @@ project sigillate
 
 project spectacular
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/spectacular/src/core/*.scala
@@ -4468,7 +4503,7 @@ project spectacular
 
 project stenography
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/stenography/src/core/*.scala
@@ -4488,7 +4523,7 @@ project stenography
 
 project stratiform
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module base256
     source lib/stratiform/src/base256/*.scala
@@ -4609,7 +4644,7 @@ project stratiform
 
 project superlunary
   use library prelude
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     # JVM only: runtime multi-stage compilation via `anthology.scala`
@@ -4643,7 +4678,7 @@ project superlunary
 
 project surveillance
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     # JVM only: file watching (`java.nio.file` WatchService)
@@ -4664,10 +4699,11 @@ project surveillance
     include imperial/core
     include quantitative/units
     require java.base
+    host openjdk.org jdk-22
 
 project susurration
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     # no Scala.js: transitively JS-incapable, through `enigmatic` (no JS crypto provider)
@@ -4690,10 +4726,11 @@ project susurration
     include galilei/jvm
     include urticose/url
     require java.base
+    host openjdk.org jdk-22
 
 project symbolism
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/symbolism/src/core/*.scala
@@ -4712,7 +4749,7 @@ project symbolism
 
 project syndesis
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     # no Scala.js: multicast sockets and a background responder thread
@@ -4736,7 +4773,7 @@ project syndesis
 
 project synesthesia
   use library prelude
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module content
     source lib/synesthesia/src/content/*.scala
@@ -4768,7 +4805,7 @@ project synesthesia
 
 project tarantula
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     # JVM only: browser automation; depends on JVM-only `guillotine`/`telekinesis.jvm`
@@ -4800,10 +4837,11 @@ project tarantula
     include scintillate/server
     include xylophone/core
     require java.base
+    host openjdk.org jdk-21
 
 project tasseomancy
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/tasseomancy/src/core/*.scala
@@ -4826,7 +4864,7 @@ project tasseomancy
 
 project telekinesis
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/telekinesis/src/core/*.scala
@@ -4900,10 +4938,11 @@ project telekinesis
     include galilei/jvm
     include enigmatic/tls
     require java.base
+    host openjdk.org jdk-22
 
 project turbulence
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module stdio
     source lib/turbulence/src/stdio/*.scala
@@ -4968,13 +5007,14 @@ project turbulence
     include getkyo.io/kyo-core 1.0.0
     include brotli.org/dec 0.1.2
     require java.base
+    host openjdk.org jdk-22
     tool scalac
       unset explicit-nulls
       unset no-flexible-types
 
 project typonym
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/typonym/src/core/*.scala
@@ -4994,7 +5034,7 @@ project typonym
 
 project ultimatum
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/ultimatum/src/core/*.scala
@@ -5025,7 +5065,7 @@ project ultimatum
 
 project ulysses
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/ulysses/src/core/*.scala
@@ -5056,7 +5096,7 @@ project ulysses
 
 project umbrageous
   use library
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module plugin
     # JVM only: compiler plugin: uses the JVM-only dotty compiler API
@@ -5078,7 +5118,7 @@ project umbrageous
 
 project vacuous
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module optional
     source lib/vacuous/src/optional/*.scala
@@ -5104,7 +5144,7 @@ project vacuous
 
 project vexillology
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/vexillology/src/core/*.scala
@@ -5124,7 +5164,7 @@ project vexillology
 
 project vicarious
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/vicarious/src/core/*.scala
@@ -5143,7 +5183,7 @@ project vicarious
 
 project virility
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/virility/src/core/*.scala
@@ -5163,7 +5203,7 @@ project virility
 
 project vivisection
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     # JVM only: debugs JVMs over TCP; depends on JVM-only `guillotine`
@@ -5203,7 +5243,7 @@ project vivisection
 
 project wisteria
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/wisteria/src/core/*.scala
@@ -5224,7 +5264,7 @@ project wisteria
 
 project xenophile
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/xenophile/src/core/*.scala
@@ -5258,6 +5298,7 @@ project xenophile
     source lib/xenophile/src/native/*.scala
     include cffi
     require java.base
+    host openjdk.org jdk-22
 
   module scalanative
     # no Scala.js: a Scala Native materializer; no JS relevance
@@ -5330,10 +5371,11 @@ project xenophile
     include harlequin/typed
     include kotlin.jetbrains.org/kotlin-stdlib 2.4.10
     require java.base
+    host openjdk.org jdk-22
 
 project querencia
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/querencia/src/core/*.scala
@@ -5374,10 +5416,11 @@ project querencia
     # Its quotes are compiled to JavaScript as the module is compiled, by the linker
     require scala-wasm.github.io/scalajs-linker 1.22.0
     require java.base
+    host openjdk.org jdk-22
 
 project xylophone
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/xylophone/src/core/*.scala
@@ -5439,7 +5482,7 @@ project xylophone
 
 project yossarian
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/yossarian/src/core/*.scala
@@ -5462,7 +5505,7 @@ project yossarian
 
 project ypsiloid
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/ypsiloid/src/core/*.scala
@@ -5510,7 +5553,7 @@ project ypsiloid
 
 project zephyrine
   use library prelude checked
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/zephyrine/src/core/*.scala
@@ -5552,7 +5595,7 @@ project zephyrine
 
 project zeppelin
   use library prelude
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   module core
     source lib/zeppelin/src/core/*.scala
@@ -5582,6 +5625,7 @@ project zeppelin
     include imperial/core
     include eucalyptus/core
     require java.base
+    host openjdk.org jdk-22
 
   module bench
     use bench checked
@@ -5596,7 +5640,7 @@ project soundness
   name         Soundness
   description  Every library, brought together as bundles
   use base
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   # A bundle
   module base
@@ -5652,6 +5696,7 @@ project soundness
     include exoskeleton/core
     include exoskeleton/manpage
     include virility/core
+    host openjdk.org jdk-22
     universe sjsir
       exclude burdock/boot
       exclude burdock/core
@@ -5742,6 +5787,7 @@ project soundness
     include probably/diagnosis
     include probably/instrument
     include mandible/core
+    host openjdk.org jdk-24
     universe sjsir
       exclude sedentary/core
       exclude tarantula/core
@@ -5787,6 +5833,7 @@ project soundness
     include hyperbole/stacks
     include vivisection/dap
     include abscission/linker
+    host openjdk.org jdk-22
     universe sjsir
       exclude anthology/core
       exclude degustation/core
@@ -5901,6 +5948,7 @@ project soundness
     include xenophile/scalanative
     include xenophile/kotlin
     include graffiti/core
+    host openjdk.org jdk-21
     universe sjsir
       exclude cacophony/core
       exclude coaxial/jvm
@@ -6004,6 +6052,7 @@ project soundness
     include tool
     include web
     include wasi
+    host openjdk.org jdk-24
 
   # Everything which is published, on every platform: the bundles and the three compiler
   # plugins, which stand alone because a plugin's JAR may hold one plugin and nothing else
@@ -6021,6 +6070,7 @@ project soundness
     include beneficence/plugin
     include larceny/plugin
     include umbrageous/plugin
+    host openjdk.org jdk-24
     universe sjsir
       exclude staged
       exclude android
@@ -6186,6 +6236,7 @@ project soundness
     include ypsiloid/test
     include zephyrine/test
     include zeppelin/test
+    host openjdk.org jdk-24
     artifact suites jvm-app
 
   # Every benchmark, so that a change which stops one compiling is noticed
@@ -6222,12 +6273,13 @@ project soundness
     include ypsiloid/bench
     include zephyrine/bench
     include zeppelin/bench
+    host openjdk.org jdk-22
 
 # The benchmark corpus which crosses modules: one set of types, decoded through every
 # Soundness format and by its rivals
 project bench
   use base
-  host openjdk.org jdk-25
+  host openjdk.org jdk-17
 
   # Compiled a phase ahead, so that each format's derivation can load the types
   module model
