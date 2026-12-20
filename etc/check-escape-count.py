@@ -89,7 +89,7 @@ STDLIB = ['stdlib', 'stdlibGate', 'stdlibRound', 'stdlibIterator', 'collectionIm
 COMPANION = re.compile(r'(?<![\w.])(?:proscenium\.)?(?:List|Set|Map|Series|Ledger|Chain)\.([a-z]\w*)\s*[\[(]')
 CONSTRUCTORS = {'apply', 'empty', 'from', 'build', 'of', 'fill', 'tabulate', 'range', 'fixed',
                 'optimize', 'unapplySeq', 'newBuilder', 'builder', 'single', 'derived',
-                'vacant', 'freeze', 'thaw', 'defer', 'iterate', 'continually', 'cons'}
+                'vacant', 'freeze', 'thaw', 'defer', 'iterate', 'continually', 'cons', 'gathering'}
 COMPANION_EXEMPT = ('lib/proscenium/', 'lib/murmuration/')
 
 # The ambient error strategies — `strategies.throwUnsafely` and its siblings — are the single

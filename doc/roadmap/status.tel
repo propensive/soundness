@@ -77,7 +77,7 @@ item
   track core
   horizon near
   status open
-  baseline  Series (named Sequence until 0.85.0) is an opaque alias of scala.collection.immutable.Vector; 153 files outside proscenium use ArrayBuffer, ListBuffer, ArrayList or VectorBuilder, and 34 name Vector (2026-12-15)
+  baseline  Series is a relaxed-radix vector of proscenium's own, and Sequence its exclusive mutable form, frozen and thawed in constant time; 153 files outside proscenium use ArrayBuffer, ListBuffer, ArrayList or VectorBuilder (2026-12-20; Series, named Sequence until 0.85.0, was an opaque alias of scala.collection.immutable.Vector on 2026-12-15, with the same 153 files)
   criterion  Series is a relaxed-radix vector of proscenium's own, with an exclusive mutable form frozen in constant time; git grep -lE 'ArrayBuffer|ListBuffer|ArrayList|VectorBuilder' -- lib | grep -v '^lib/proscenium/' | wc -l counts only boundary files
 
 item
@@ -102,7 +102,7 @@ item
   track core
   horizon near-mid
   status open
-  baseline  proscenium's benchmarks cover Map and Set against the stdlib's; List, Chain, Series, Ledger and the mutable collections have none (2026-12-15)
+  baseline  proscenium's benchmarks cover Map and Set against the stdlib's, and Series and Sequence against Vector and ArrayBuffer; List, Chain, Ledger and the other mutable collections have none (2026-12-20; Series and Sequence had none on 2026-12-15)
   criterion  every proscenium collection has a benchmark of each operation its users rely on against the stdlib or Java collection it replaces, recorded with each commit, and none is slower beyond the noise of the run
 
 item

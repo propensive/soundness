@@ -143,6 +143,10 @@ extension [key, value](registry: proscenium.Registry[key, value]^)
 extension [key, value](register: proscenium.Register[key, value]^)
   inline def at(key: key): vacuous.Optional[value] = rudiments.at(register)(key)
 
+extension [element](sequence: proscenium.Sequence[element]^)
+  inline def at(ordinal: denominative.Ordinal): vacuous.Optional[element] =
+    rudiments.at(sequence)(ordinal)
+
 // The `Sized` read, re-declared like the group above: `inline` so the literal ordinal reaches
 // the macro behind `rudiments.apply` as a literal tree, which is what it checks.
 extension [element, length <: Int]

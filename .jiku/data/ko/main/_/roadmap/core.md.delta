@@ -40,7 +40,14 @@ jiku 2 language
 + 경계는 존재하며, 모든 라이브러리가 그것을 바탕으로 컴파일됩니다. 이전하는 동안 옛 코드가
 + 계속 컴파일되게 해 주던 포워딩 메서드 계층은 비워지고 삭제되었습니다.
 
-@ 2 7 0 16ed688b8f35b6241cc46d19e410739c
+! The linked list, the lazy list, the map, the set and the map ordered by insertion are the
+! platform's own structures, and so are the mutable map, set and ordered map that each of the
+! last three is frozen from. A map made in one step is a flat table, with unboxed forms for
+! primitive keys and values, and a map whose keys are known in advance is read through a perfect
+! hash. A mutable map or set can be shared between threads in a cell which lends it under a lock.
+! The indexed sequence is the last of the platform's collections that is a standard one
+! underneath.
+@ 0 9 0 0af7cdaa166f9e7e17c726dfe5d7758f
 + 연결 리스트, 지연 리스트, 맵, 집합, 삽입 순서를 지키는 맵은 플랫폼 자신의 구조이며, 뒤의 세
 + 가지가 각각 동결되어 나오는 가변 맵, 가변 집합, 가변 순서 맵도 그렇습니다. 한 번에 만든 맵은
 + 평평한 테이블이며 기본 타입 키와 값을 위한 박싱 없는 형태를 갖추고, 키를 미리 아는 맵은 완전
@@ -48,13 +55,20 @@ jiku 2 language
 + 사이에 공유할 수 있습니다. 인덱스 시퀀스는 플랫폼의 컬렉션 가운데 아직 그 밑바탕이 표준
 + 컬렉션인 마지막 것입니다.
 
-@ 10 5 0 141da82ce2284ff6043658ec42d47ba5
+@ 0 5 0 17181bfaa265042e12f180b0715d9b8a
 + 라이브러리 내부에서는 표준 컬렉션이 작업용 저장소로 여전히 흔합니다. 약 200개의 소스 파일이
 + Scala 컬렉션을 직접 임포트하고, 약 150개가 Scala나 Java 라이브러리의 늘어나는 버퍼를 쓰며,
 + 50개 정도가 Java 컬렉션을, 40개 가까이가 동시성 컬렉션을 언급합니다. 정수 인덱스를 세는
 + 루프는 속도가 가장 중요한 가장 낮은 계층에서 여전히 흔합니다.
 
-@ 0 7 0 10a20a620f833e270f097001b60d0f2f
+! The structures that are missing come first, because each new library that needs one adds to the
+! debt. The indexed sequence becomes a relaxed-radix vector of the platform's own (`core-7`). It
+! has a mutable form, held exclusively, which appends and updates in place and is frozen into the
+! immutable sequence in constant time; that form is the growable buffer, and it replaces the
+! standard buffers, which are the most numerous of the remaining uses. The sorted map and set
+! follow (`core-1`), and then the queue, the double-ended queue, the set of bits and the tables
+! keyed by identity or held weakly (`core-8`).
+@ 0 5 0 1787d177713e7df40ab48bdc105c114a
 + 빠진 구조가 먼저입니다. 그것이 필요한 새 라이브러리마다 부채가 늘어나기 때문입니다. 인덱스
 + 시퀀스는 플랫폼 자신의 완화된 기수(relaxed-radix) 벡터가 됩니다(`core-7`). 이 벡터에는
 + 배타적으로 보유되는 가변 형태가 있어, 제자리에서 덧붙이고 갱신하며 상수 시간에 불변 시퀀스로

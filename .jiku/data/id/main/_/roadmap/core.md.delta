@@ -46,7 +46,14 @@ jiku 2 language
 + Batas itu sudah ada, dan setiap pustaka dikompilasi berdasarkannya. Lapisan metode penerus yang
 + memungkinkan kode lama tetap dapat dikompilasi selama perpindahan telah dikosongkan dan dihapus.
 
-@ 2 7 0 16ed688b8f35b6241cc46d19e410739c
+! The linked list, the lazy list, the map, the set and the map ordered by insertion are the
+! platform's own structures, and so are the mutable map, set and ordered map that each of the
+! last three is frozen from. A map made in one step is a flat table, with unboxed forms for
+! primitive keys and values, and a map whose keys are known in advance is read through a perfect
+! hash. A mutable map or set can be shared between threads in a cell which lends it under a lock.
+! The indexed sequence is the last of the platform's collections that is a standard one
+! underneath.
+@ 0 9 0 0af7cdaa166f9e7e17c726dfe5d7758f
 + Linked list, lazy list, map, set, dan map yang diurutkan menurut penyisipan adalah struktur milik
 + platform sendiri, demikian pula map, set, dan map berurutan mutabel yang menjadi asal pembekuan
 + masing-masing dari tiga yang terakhir. Map yang dibuat dalam satu langkah adalah tabel datar,
@@ -55,14 +62,21 @@ jiku 2 language
 + di dalam sebuah sel yang meminjamkannya di bawah kunci. Sekuens berindeks adalah koleksi terakhir
 + platform ini yang di baliknya masih berupa koleksi standar.
 
-@ 10 5 0 141da82ce2284ff6043658ec42d47ba5
+@ 0 5 0 17181bfaa265042e12f180b0715d9b8a
 + Di dalam pustaka-pustaka, koleksi standar masih umum sebagai storage kerja. Sekitar dua ratus
 + berkas sumber mengimpor koleksi Scala secara langsung, sekitar seratus lima puluh memakai buffer
 + yang dapat tumbuh dari pustaka Scala atau Java, sekitar lima puluh menyebut koleksi Java, dan
 + hampir empat puluh menyebut koleksi konkuren. Loop yang menghitung indeks integer masih umum di
 + lapisan-lapisan terbawah, tempat kecepatan paling penting.
 
-@ 0 7 0 10a20a620f833e270f097001b60d0f2f
+! The structures that are missing come first, because each new library that needs one adds to the
+! debt. The indexed sequence becomes a relaxed-radix vector of the platform's own (`core-7`). It
+! has a mutable form, held exclusively, which appends and updates in place and is frozen into the
+! immutable sequence in constant time; that form is the growable buffer, and it replaces the
+! standard buffers, which are the most numerous of the remaining uses. The sorted map and set
+! follow (`core-1`), and then the queue, the double-ended queue, the set of bits and the tables
+! keyed by identity or held weakly (`core-8`).
+@ 0 5 0 1787d177713e7df40ab48bdc105c114a
 + Struktur yang belum ada didahulukan, karena setiap pustaka baru yang membutuhkannya menambah utang.
 + Sekuens berindeks menjadi vektor relaxed-radix milik platform sendiri (`core-7`). Ia memiliki
 + bentuk mutabel, yang dipegang secara eksklusif, yang menambahkan dan memperbarui di tempat dan

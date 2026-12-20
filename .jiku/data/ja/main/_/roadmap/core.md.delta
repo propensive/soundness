@@ -31,18 +31,32 @@ jiku 2 language
 + 境界は存在し、すべてのライブラリはそれに対してコンパイルされる。
 + 移行の間も古いコードがコンパイルし続けられるようにしていたフォワーディングメソッドの層は、空にされ、削除された。
 
-@ 2 7 0 16ed688b8f35b6241cc46d19e410739c
+! The linked list, the lazy list, the map, the set and the map ordered by insertion are the
+! platform's own structures, and so are the mutable map, set and ordered map that each of the
+! last three is frozen from. A map made in one step is a flat table, with unboxed forms for
+! primitive keys and values, and a map whose keys are known in advance is read through a perfect
+! hash. A mutable map or set can be shared between threads in a cell which lends it under a lock.
+! The indexed sequence is the last of the platform's collections that is a standard one
+! underneath.
+@ 0 9 0 0af7cdaa166f9e7e17c726dfe5d7758f
 + 連結リスト、遅延リスト、マップ、集合、挿入順のマップはプラットフォーム独自の構造であり、後の三つがそれぞれそこから凍結される可変のマップ、集合、順序付きマップもそうである。
 + 一度に作られるマップは平坦なテーブルであり、プリミティブのキーと値に対してはボックス化しない形を持つ。キーがあらかじめわかっているマップは完全ハッシュを通して読まれる。
 + 可変のマップや集合は、ロックのもとでそれを貸し出すセルに入れて、スレッド間で共有できる。
 + インデックス付きシーケンスは、プラットフォームのコレクションのうち、下にあるのが標準のものである最後のものである。
 
-@ 10 5 0 141da82ce2284ff6043658ec42d47ba5
+@ 0 5 0 17181bfaa265042e12f180b0715d9b8a
 + ライブラリの内部では、標準のコレクションが作業用の記憶領域として今も一般的である。
 + 約二百のソースファイルが Scala のコレクションを直接インポートし、約百五十が Scala や Java のライブラリの伸長可能なバッファーを使い、五十ほどが Java のコレクションを名指し、四十近くが並行コレクションを名指している。
 + 整数のインデックスを数えるループは、速度が最も重要な最下層では今も一般的である。
 
-@ 0 7 0 10a20a620f833e270f097001b60d0f2f
+! The structures that are missing come first, because each new library that needs one adds to the
+! debt. The indexed sequence becomes a relaxed-radix vector of the platform's own (`core-7`). It
+! has a mutable form, held exclusively, which appends and updates in place and is frozen into the
+! immutable sequence in constant time; that form is the growable buffer, and it replaces the
+! standard buffers, which are the most numerous of the remaining uses. The sorted map and set
+! follow (`core-1`), and then the queue, the double-ended queue, the set of bits and the tables
+! keyed by identity or held weakly (`core-8`).
+@ 0 5 0 1787d177713e7df40ab48bdc105c114a
 + 欠けている構造が最初である。それを必要とする新しいライブラリが一つ増えるごとに負債が増えるからである。
 + インデックス付きシーケンスは、プラットフォーム独自の relaxed-radix ベクトルになる（`core-7`）。
 + それは排他的に保持される可変の形を持ち、その場で追加と更新を行い、定数時間で不変のシーケンスへと凍結される。この形が伸長可能なバッファーであり、残っている用途の中で最も数の多い標準のバッファーを置き換える。

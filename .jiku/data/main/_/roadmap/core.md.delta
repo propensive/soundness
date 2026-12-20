@@ -33,13 +33,15 @@ jiku 2 release
 @ 0 28 0 1d497a1a044f5da80c0033a832806a08
 
 @ 2 0 0 00669297ca0b30a90e3348ea06bfbe68
-+ The linked list, the lazy list, the map, the set and the map ordered by insertion are the
-+ platform's own structures, and so are the mutable map, set and ordered map that each of the
-+ last three is frozen from. A map made in one step is a flat table, with unboxed forms for
++ The linked list, the lazy list, the indexed sequence, the map, the set and the map ordered by
++ insertion are the platform's own structures, and so are the mutable map, set and ordered map
++ that each of the last three is frozen from. A map made in one step is a flat table, with unboxed forms for
 + primitive keys and values, and a map whose keys are known in advance is read through a perfect
 + hash. A mutable map or set can be shared between threads in a cell which lends it under a lock.
-+ The indexed sequence is the last of the platform's collections that is a standard one
-+ underneath.
++ The indexed sequence is a relaxed-radix vector, which keeps primitive elements unboxed. Its
++ mutable form, held exclusively, writes in place at either end and at any position, and is
++ frozen into the immutable one, or thawed from it, in constant time. None of the platform's
++ collections is a standard one underneath.
 +
 + Inside the libraries the standard collections are still common as working storage. About two
 + hundred source files import a Scala collection directly, about a hundred and fifty use a
@@ -49,6 +51,10 @@ jiku 2 release
 +
 
 @ 0 14 0 0b17eef5b4fde1700178bcc88db0a314
+
+@ 0 4 0 06320c051a22ac7815ddcdd999ec8636
++ debt. The mutable form of the indexed sequence is the growable buffer, and it replaces the
++ standard buffers, which are the most numerous of the remaining uses (`core-7`). The sorted map and set
 
 @ 2 0 0 19cba32161fa671e0cd4721e902b3f6a
 + Concurrent code is next (`core-9`). The cell which lends a mutable map or set to one thread at a

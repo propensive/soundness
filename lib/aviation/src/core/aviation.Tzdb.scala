@@ -458,21 +458,21 @@ object Tzdb:
         if low >= high then low else
           val middle: Int = (low + high)/2
 
-          if Series.at(transitions, middle).instant <= instant then recur(middle + 1, high)
+          if Series.read(transitions, middle).instant <= instant then recur(middle + 1, high)
           else recur(low, middle)
 
       recur(0, count)
 
     // What holds after so many transitions.
     def state(passed: Int): State =
-      if passed == 0 then initial else Series.at(transitions, passed - 1).state
+      if passed == 0 then initial else Series.read(transitions, passed - 1).state
 
     // The instant the state after so many transitions begins at, and the one it ends at.
     def begins(passed: Int): Long =
-      if passed == 0 then Long.MinValue else Series.at(transitions, passed - 1).instant
+      if passed == 0 then Long.MinValue else Series.read(transitions, passed - 1).instant
 
     def ends(passed: Int): Long =
-      if passed >= count then Long.MaxValue else Series.at(transitions, passed).instant
+      if passed >= count then Long.MaxValue else Series.read(transitions, passed).instant
 
   private def table(eras: List[Era], last: Int): Table =
     val (found, unordered) = expand(eras, last)
@@ -666,7 +666,7 @@ object Tzdb:
 
       def recur(index: Int, done: List[Transition]): List[Transition] =
         if index <= low then done
-        else recur(index - 1, Series.at(table.transitions, index - 1) :: done)
+        else recur(index - 1, Series.read(table.transitions, index - 1) :: done)
 
       (table.state(low), recur(high, Nil))
 

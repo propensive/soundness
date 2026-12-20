@@ -277,8 +277,9 @@ object inlining:
         // A `Set` is a table of its own, with a `Factory` of its own: it stands for itself.
         else if alike(constructor, Type[proscenium.Set[Any]])
         then Some(Type.Applied(constructor, element))
+        // A `Series` is a tree of its own, with a `Factory` of its own, as the other two are.
         else if alike(constructor, Type[proscenium.Series[Any]])
-        then Some(Type.Applied(Type[scala.collection.immutable.Vector], element))
+        then Some(Type.Applied(constructor, element))
         else None
 
       case Type.Applied(constructor, key, value)

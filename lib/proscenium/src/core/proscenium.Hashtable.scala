@@ -366,6 +366,28 @@ private[proscenium] object Multiset:
 
     counts
 
+  // As `select`, but each element chosen is handed to `sink`, which may be writing a
+  // collection of proscenium's own.
+  def sift[element]
+    ( left:   scala.collection.Iterator[element]^,
+      right:  scala.collection.Iterator[element]^,
+      common: Boolean )
+    ( sink: element => Unit )
+    ( using discernible: element is Discernible )
+  :   Unit =
+
+    val counts = tally(right, if discernible.native then null else Hashtable.policy(discernible))
+
+    // Terminated by the source's own state.
+    while left.hasNext do
+      val next = left.next()
+      val count = counts.lookup(next, 0)
+
+      if count > 0 then
+        counts.put(next, count - 1)
+        if common then sink(next)
+      else if !common then sink(next)
+
   // The elements of `left` which `right` accounts for, if `common`, or those it does not.
   def select[element, result]
     ( left:    scala.collection.Iterator[element]^,

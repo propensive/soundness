@@ -237,7 +237,7 @@ trait Json2 extends Json3:
   =>  ( field: => (element is Json.Field)^ )
   =>  sequence[element] is Json.Field =
     Universal.cast[sequence[element] is Json.Field]:
-      Json.Field(Json.Parsable.iterable[Vector, element](field))
+      Json.Field(Json.Parsable.iterable[Series, element](field))
 
   given fieldMap: [key: {distillate.Decodable in Text, Discernible}, element]
   =>  Tactic[Json.Error]
@@ -3305,7 +3305,7 @@ object Json extends Json1, Dynamic:
   =>  ( parsable: => (element is Json.Parsable)^ )
   =>  sequence[element] is Json.Parsable =
     Universal.cast[sequence[element] is Json.Parsable]:
-      Json.Parsable.iterable[Vector, element](parsable)
+      Json.Parsable.iterable[Series, element](parsable)
 
   given mapParsable: [key: {distillate.Decodable in Text, Discernible}, element]
   =>  Tactic[Json.Error]
@@ -3487,7 +3487,7 @@ object Json extends Json1, Dynamic:
   =>  ( decodable: => (element is Json.Decodable)^ )
   =>  sequence[element] is Json.Decodable =
     Universal.cast[sequence[element] is Json.Decodable]:
-      array[Vector, element]
+      arrayOf[Series, element]
 
   given map: [key: {distillate.Decodable in Text, Discernible}, element]
   =>  ( decodable: => (element is Json.Decodable)^ )

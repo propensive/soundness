@@ -45,7 +45,14 @@ jiku 2 language
 + Sınır mevcuttur ve her kütüphane ona karşı derlenir. Geçiş sırasında eski kodun derlenmeye devam
 + etmesini sağlayan yönlendirici metotlar katmanı boşaltılmış ve silinmiştir.
 
-@ 2 7 0 16ed688b8f35b6241cc46d19e410739c
+! The linked list, the lazy list, the map, the set and the map ordered by insertion are the
+! platform's own structures, and so are the mutable map, set and ordered map that each of the
+! last three is frozen from. A map made in one step is a flat table, with unboxed forms for
+! primitive keys and values, and a map whose keys are known in advance is read through a perfect
+! hash. A mutable map or set can be shared between threads in a cell which lends it under a lock.
+! The indexed sequence is the last of the platform's collections that is a standard one
+! underneath.
+@ 0 9 0 0af7cdaa166f9e7e17c726dfe5d7758f
 + Bağlı liste, tembel liste, map, küme ve ekleme sırasına göre düzenli map platformun kendi
 + yapılarıdır; son üçünün her birinin dondurularak elde edildiği değişebilir map, küme ve düzenli
 + map de öyledir. Tek adımda oluşturulan bir map düz bir tablodur; ilkel anahtarlar ve değerler için
@@ -54,14 +61,21 @@ jiku 2 language
 + içinde iş parçacıkları arasında paylaşılabilir. Dizinli dizi, platformun koleksiyonları arasında
 + altında hâlâ standart bir koleksiyon bulunan sonuncusudur.
 
-@ 10 5 0 141da82ce2284ff6043658ec42d47ba5
+@ 0 5 0 17181bfaa265042e12f180b0715d9b8a
 + Kütüphanelerin içinde standart koleksiyonlar çalışma belleği olarak hâlâ yaygındır. Yaklaşık iki
 + yüz kaynak dosyası bir Scala koleksiyonunu doğrudan içe aktarır, yaklaşık yüz elli tanesi Scala
 + ya da Java kütüphanelerinin büyütülebilir bir arabelleğini kullanır, elli kadarı bir Java
 + koleksiyonunu adlandırır ve kırka yakını eşzamanlı bir koleksiyonu. Bir tamsayı indeksini sayan
 + döngüler, hızın en çok önemli olduğu en alt katmanlarda hâlâ yaygındır.
 
-@ 0 7 0 10a20a620f833e270f097001b60d0f2f
+! The structures that are missing come first, because each new library that needs one adds to the
+! debt. The indexed sequence becomes a relaxed-radix vector of the platform's own (`core-7`). It
+! has a mutable form, held exclusively, which appends and updates in place and is frozen into the
+! immutable sequence in constant time; that form is the growable buffer, and it replaces the
+! standard buffers, which are the most numerous of the remaining uses. The sorted map and set
+! follow (`core-1`), and then the queue, the double-ended queue, the set of bits and the tables
+! keyed by identity or held weakly (`core-8`).
+@ 0 5 0 1787d177713e7df40ab48bdc105c114a
 + Eksik yapılar önce gelir, çünkü birine ihtiyaç duyan her yeni kütüphane borca eklenir. Dizinli
 + dizi, platformun kendi gevşek tabanlı (relaxed-radix) vektörü olur (`core-7`). Bunun özel olarak
 + tutulan, yerinde ekleme ve güncelleme yapan ve sabit zamanda değişmez diziye dondurulan

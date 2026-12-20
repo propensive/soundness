@@ -123,6 +123,20 @@ object Tests extends Suite("concat", m"Concordance tests"):
         List(t"a", t"b").at(Ter)
       . assert(_ == Unset)
 
+    suite(m"Reading a sequence at an ordinal"):
+      test(m"a sequence is read at an ordinal it has"):
+        val sequence = Sequence[Text]()
+        sequence.add(t"Lear")
+        sequence.add(t"Kent")
+        sequence.at(Sec)
+      . assert(_ == t"Kent")
+
+      test(m"a sequence gives Unset at an ordinal beyond its end"):
+        val sequence = Sequence[Text]()
+        sequence.add(t"Lear")
+        sequence.at(Ter)
+      . assert(_ == Unset)
+
     suite(m"Grouping"):
       test(m"pairs visits whole disjoint pairs"):
         val visited = scala.collection.mutable.ListBuffer[(Int, Int)]()

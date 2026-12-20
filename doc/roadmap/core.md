@@ -46,13 +46,15 @@ Three conditions follow, and each is a commitment of this theme.
 The boundary exists, and every library compiles against it. The layer of forwarding methods
 that let old code keep compiling during the move has been emptied and deleted.
 
-The linked list, the lazy list, the map, the set and the map ordered by insertion are the
-platform's own structures, and so are the mutable map, set and ordered map that each of the
-last three is frozen from. A map made in one step is a flat table, with unboxed forms for
+The linked list, the lazy list, the indexed sequence, the map, the set and the map ordered by
+insertion are the platform's own structures, and so are the mutable map, set and ordered map
+that each of the last three is frozen from. A map made in one step is a flat table, with unboxed forms for
 primitive keys and values, and a map whose keys are known in advance is read through a perfect
 hash. A mutable map or set can be shared between threads in a cell which lends it under a lock.
-The indexed sequence is the last of the platform's collections that is a standard one
-underneath.
+The indexed sequence is a relaxed-radix vector, which keeps primitive elements unboxed. Its
+mutable form, held exclusively, writes in place at either end and at any position, and is
+frozen into the immutable one, or thawed from it, in constant time. None of the platform's
+collections is a standard one underneath.
 
 Inside the libraries the standard collections are still common as working storage. About two
 hundred source files import a Scala collection directly, about a hundred and fifty use a
@@ -63,10 +65,8 @@ layers, where speed matters most.
 ## What comes next
 
 The structures that are missing come first, because each new library that needs one adds to the
-debt. The indexed sequence becomes a relaxed-radix vector of the platform's own (`core-7`). It
-has a mutable form, held exclusively, which appends and updates in place and is frozen into the
-immutable sequence in constant time; that form is the growable buffer, and it replaces the
-standard buffers, which are the most numerous of the remaining uses. The sorted map and set
+debt. The mutable form of the indexed sequence is the growable buffer, and it replaces the
+standard buffers, which are the most numerous of the remaining uses (`core-7`). The sorted map and set
 follow (`core-1`), and then the queue, the double-ended queue, the set of bits and the tables
 keyed by identity or held weakly (`core-8`).
 
