@@ -39,6 +39,16 @@ import prepositional.*
 // concatenation is symbolism's `Concatenable` (`+`). Instances whose append rebuilds the whole
 // collection are gated on the acknowledgement of that linear cost, like `Countable`.
 object Appendable:
+  // What `:+` is in a pattern. It is a name-based extractor, as `::` is.
+  object Extractor:
+    final class View[element](series: Series[element]):
+      def isEmpty: Boolean = Series.nil(series)
+      def get: this.type = this
+      def _1: Series[element] = Series.lead(series)
+      def _2: element = Series.last(series)
+
+    def unapply[element](series: Series[element]): View[element] = View(series)
+
   // Appending to a `List` copies all of it: O(n), so the instance demands the marker.
   given list: [element, list <: List[element]] => (complexity: Dysasymptotic.LinearEdit)
   =>  list is Appendable by element =
@@ -71,17 +81,11 @@ object Appendable:
 trait Appendable extends Typeclass.Pure, Operable:
   def append(self: Self, element: Operand): Self
 
-// The deconstructor of a `Series` at its end: `case most :+ last =>`, which matches a series
-// with an element, as all but its last and its last. It is a name-based extractor, as `::` is.
-// The operator of the same name is an extension method of the prelude, in
-// `proscenium.affixes.scala`: an object and a method cannot share a name in one package, and
-// one which is bound above the other leaves the operator to be found, which this is wherever
-// it is imported.
-object `:+`:
-  final class View[element](series: Series[element]):
-    def isEmpty: Boolean = Series.nil(series)
-    def get: this.type = this
-    def _1: Series[element] = Series.lead(series)
-    def _2: element = Series.last(series)
+extension [self, operand](value: self)(using appendable: self is Appendable by operand)
+  infix def :+ (element: operand): self = appendable.append(value, element)
 
-  def unapply[element](series: Series[element]): View[element] = View(series)
+// `:+` in a pattern: `case most :+ last =>` matches a `Series` with an element, as all
+// but its last and its last. It is a method beside the operator, since two methods may share
+// a name where an object and a method may not, and a pattern asks only that what it names
+// has an `unapply`.
+def :+ : Appendable.Extractor.type = Appendable.Extractor

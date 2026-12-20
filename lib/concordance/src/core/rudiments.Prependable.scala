@@ -37,6 +37,16 @@ import prepositional.*
 // The prepending counterpart of `Appendable`: `element +: collection`. Prepending is O(1) for
 // `List` and `Chain`, so only the frozen array's full rebuild is complexity-gated.
 object Prependable:
+  // What `+:` is in a pattern. It is a name-based extractor, as `::` is.
+  object Extractor:
+    final class View[element](series: Series[element]):
+      def isEmpty: Boolean = Series.nil(series)
+      def get: this.type = this
+      def _1: element = Series.head(series)
+      def _2: Series[element] = Series.tail(series)
+
+    def unapply[element](series: Series[element]): View[element] = View(series)
+
   given list: [element, list <: List[element]] => list is Prependable by element =
     (list, element) => Universal.cast[list](List.prepend(list, element))
 
@@ -57,14 +67,14 @@ object Prependable:
 trait Prependable extends Typeclass.Pure, Operable:
   def prepend(self: Self, element: Operand): Self
 
-// The deconstructor of a `Series` at its start: `case first +: rest =>`, which matches a
-// series with an element, as its first and all but its first. The operator of the same name
-// is an extension method of the prelude, as `:+` explains.
-object `+:`:
-  final class View[element](series: Series[element]):
-    def isEmpty: Boolean = Series.nil(series)
-    def get: this.type = this
-    def _1: element = Series.head(series)
-    def _2: Series[element] = Series.tail(series)
+// A right-associative extension binds its receiver to the *left* operand (`element +:
+// collection`), so the receiver here is the element — the same shape the compat shim had.
+extension [operand](element: operand)
+  infix def +: [self](value: self)(using prependable: self is Prependable by operand): self =
+    prependable.prepend(value, element)
 
-  def unapply[element](series: Series[element]): View[element] = View(series)
+// `+:` in a pattern: `case first +: rest =>` matches a `Series` with an element, as its
+// first and all but its first. It is a method beside the operator, since two methods may
+// share a name where an object and a method may not, and a pattern asks only that what it
+// names has an `unapply`.
+def +: : Prependable.Extractor.type = Prependable.Extractor

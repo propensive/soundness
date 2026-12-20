@@ -40,6 +40,7 @@ import gossamer.*
 import hieroglyph.*
 import murmuration.*
 import murmuration.to
+import rudiments.`:+`
 import rudiments.each
 import rudiments.{after, all, at, before, define, head, keep, omit, segment, skip, upto}
 import vacuous.*

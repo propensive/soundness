@@ -40,6 +40,7 @@ import denominative.*
 import fulminate.*
 import gesticulate.*
 import prepositional.*
+import rudiments.:+
 import turbulence.*
 import urticose.*
 import vacuous.*
