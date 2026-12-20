@@ -100,7 +100,16 @@ jiku 2 language
 +   entry #Closure   bentuk term yang membuat nilai fungsi dari sebuah metode
 +   entry #Lambda   bentuk sebuah literal fungsi: `Term.Lambda(parameters, body)`
 
-@ 2 9 0 19dfc9e3fb5e40ca0b9ada9869c8a1db
+! entry .Quotable   a type whose values a macro can write out as terms: `value is Quotable`
+!   detail
+!       `Term(value)` asks for it. There are instances for the primitive types, `String` and
+!       `Text`, `StringContext`, `BigInt`, `BigDecimal`, a `Class`, an `Option`, a pair, and the
+!       collections `List`, `Sequence`, `Chain`, `Set`, `Map` and `Ledger` and a frozen `Array`,
+!       each of whose elements must be `Quotable`. A collection is written out as its own literal,
+!       `List(1, 2, 3)`; a `Set`, a `Map` or a `Ledger` also needs a `Discernible` instance for its
+!       elements or keys in scope where the macro is expanded. The standard library's `List` and
+!       `Seq` have instances too, for a macro whose generated code still works in them.
+@ 0 9 0 02fc971cbb5bcb851cbfd0a1be23d030
 + entry .Quotable   tipe yang nilai-nilainya dapat dituliskan sebuah makro sebagai term: `value is Quotable`
 +   detail
 +       `Term(value)` memintanya. Ada instans untuk tipe-tipe primitif, `String` dan `Text`,
@@ -111,7 +120,7 @@ jiku 2 language
 +       untuk elemen atau kuncinya dalam cakupan di tempat makro diekspansi. `List` dan `Seq` milik
 +       pustaka standar juga memiliki instans, untuk makro yang kode hasilnya masih bekerja dengannya.
 
-@ 12 6 0 0f64d37a6fdd8f581296446b2718989f
+@ 0 6 0 14df4aca2ea067a00ea0689c7df71094
 +       Sebuah case class, enumerasi, atau tipe sealed dideklarasikan `derives Quotable`, di tempat
 +       `gigantism.derived` diimpor, dan dituliskan sebagai konstruktornya yang diaplikasikan pada term
 +       setiap field, atau sebagai referensi ke sebuah objek. Tipe setiap field harus memiliki
@@ -119,7 +128,16 @@ jiku 2 language
 +       `given [content: {Lucid, Quotable}] => Brace[content] is Quotable = Quotable.derived`.
 +   entry #quote   term yang merupakan sebuah nilai, di tempat makro diekspansi
 
-@ 19 9 0 19d8ab2f4a14e06d131f1d4a95355c2a
+! entry .Spliceable   a type whose terms a macro can read as values: `value is Spliceable`
+!   detail
+!       `term.value` asks for it, and is `Unset` for a term which is not a constant or built only
+!       of constants. There are instances for the primitive types, `String` and `Text`,
+!       `StringContext`, an `Option`, a pair, and the collections `List`, `Sequence`, `Set`, `Map`
+!       and `Ledger`; not a `Chain`, which is lazy. A collection is read from its own literal, whether its elements
+!       were written one by one, `List(1, 2, 3)`, or as a repeated argument, and from its `empty`;
+!       a `Set`, a `Map` or a `Ledger` needs a `Discernible` instance for its elements or keys
+!       where the macro is compiled.
+@ 0 9 0 1ea37427f983f0330c8c063ec683e0ed
 + entry .Spliceable   tipe yang term-termnya dapat dibaca sebuah makro sebagai nilai: `value is Spliceable`
 +   detail
 +       `term.value` memintanya, dan bernilai `Unset` untuk term yang bukan konstanta atau tidak
@@ -130,7 +148,7 @@ jiku 2 language
 +       sebagai argumen berulang, dan dari `empty`-nya; sebuah `Set`, `Map`, atau `Ledger`
 +       membutuhkan instans `Discernible` untuk elemen atau kuncinya di tempat makro dikompilasi.
 
-@ 29 5 0 0013ac3cdff3eb841e355e21e25026f0
+@ 0 5 0 1c77c1e69aed07c31c00afbf35e3d3ae
 +       Sebuah case class, enumerasi, atau tipe sealed dideklarasikan `derives Spliceable`, di tempat
 +       `gigantism.derived` diimpor: term yang mengaplikasikan konstruktornya, atau `apply` milik objek
 +       pendampingnya, pada term-term yang masing-masing berupa nilai dibaca sebagai nilai yang mereka

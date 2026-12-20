@@ -42,14 +42,14 @@ import prepositional.*
 // maps. Total by construction: an out-of-range ordinal returns the container unchanged, and an
 // absent key defines a new entry.
 object Definable:
-  given sequence: [element] => Sequence[element] is Definable:
-    type Self = Sequence[element]
+  given series: [element] => Series[element] is Definable:
+    type Self = Series[element]
     type Operand = Ordinal
     type Result = element
 
     def define(sequence: Self, index: Ordinal, value: element): Self =
-      if index.n0 >= 0 && index.n0 < Sequence.size(sequence)
-      then Sequence.define(sequence, index.n0, value)
+      if index.n0 >= 0 && index.n0 < Series.size(sequence)
+      then Series.define(sequence, index.n0, value)
       else sequence
 
   // The rebuilt array is fresh, so freezing it is discharged by construction; the `ClassTag`
@@ -123,7 +123,7 @@ trait Definable extends Typeclass.Pure, Operable, Resultant:
 
 // The inverse of `define`, and a separate typeclass rather than a method on `Definable`
 // because the linked and sequential containers cannot implement it honestly: deleting at an
-// `Ordinal` shifts every later index, so `List` and `Sequence` have no instance at all, and
+// `Ordinal` shifts every later index, so `List` and `Series` have no instance at all, and
 // `omit` is simply unavailable on them. The frozen array is the exception: it is copied whole
 // by every edit anyway, so omitting one slot is the same linear copy as `define`, and the
 // shift is exactly what a copy-on-write edit of a fixed layout wants.

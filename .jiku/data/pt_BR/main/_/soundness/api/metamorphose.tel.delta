@@ -1,0 +1,5 @@
+jiku 2 language
+
+!       val shuffle = Permutation(Sequence(3, 1, 4, 2, 0, 5))
+@ 2 1 0 061b90cb50e5775214c83d7ffb6f4e21
++       val shuffle = Permutation(Sequence(3, 1, 4, 2, 0, 5))

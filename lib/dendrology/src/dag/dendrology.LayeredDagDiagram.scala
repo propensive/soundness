@@ -94,18 +94,18 @@ object LayeredDagDiagram:
     val layering = dag.layered
 
     // Each layer beside the links which join it to the layer above; the first has none.
-    val layers: List[(Sequence[Vertex[node]], List[(Int, Int)])] =
+    val layers: List[(Series[Vertex[node]], List[(Int, Int)])] =
       layering.layers.to[List].zip(Nil :: layering.links.to[List])
 
     // The columns of a layer, from those of the layer `above` and the links between the two.
-    def assign(layer: Sequence[Vertex[node]], above: Sequence[Int], links: List[(Int, Int)])
-    :   Sequence[Int] =
+    def assign(layer: Series[Vertex[node]], above: Series[Int], links: List[(Int, Int)])
+    :   Series[Int] =
 
       def desired(position: Int): Int =
-        val upper: Sequence[Int] =
+        val upper: Series[Int] =
           links.filter(_(1) == position).map { link => above.at(link(0).z) }.compact
           . order(identity(_))
-          . to[Sequence]
+          . to[Series]
 
         upper.at((upper.limit.n0/2).z).or(-1)
 
@@ -113,10 +113,10 @@ object LayeredDagDiagram:
         val column = desired(entry(1).n0).max(state(1))
         (column :: state(0), column + 1)
 
-      assigned(0).reverse.to[Sequence]
+      assigned(0).reverse.to[Series]
 
-    val columns: List[Sequence[Int]] =
-      val assigned = layers.fold((List[Sequence[Int]](), Sequence[Int]())): (state, next) =>
+    val columns: List[Series[Int]] =
+      val assigned = layers.fold((List[Series[Int]](), Series[Int]())): (state, next) =>
         val columns = assign(next(0), state(1), next(1))
         (columns :: state(0), columns)
 
@@ -126,10 +126,10 @@ object LayeredDagDiagram:
       layer.fold(width): (width, column) => width.max(column + 1)
 
     // Every vertex of a layer beside its column.
-    val placed: List[Sequence[(Vertex[node], Int)]] =
+    val placed: List[Series[(Vertex[node], Int)]] =
       layers.zip(columns).map: (layer, columns) => layer(0).zip(columns)
 
-    val rows = layers.zip(placed).zip(Sequence[(Vertex[node], Int)]() :: placed).bind: entry =>
+    val rows = layers.zip(placed).zip(Series[(Vertex[node], Int)]() :: placed).bind: entry =>
       val ((layer, vertices), above) = entry
 
       val nodesAt: Map[Int, node] =

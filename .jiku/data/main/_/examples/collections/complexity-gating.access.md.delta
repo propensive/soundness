@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 03d9b305dc02c681151f18376848c730
++   highlight Series  indexed, so there is no walk
+
+@ 0 1 0 0b61b03049bd23321c5867eb9f81c73d
++       val acts = Series(t"I", t"II", t"III", t"IV", t"V")

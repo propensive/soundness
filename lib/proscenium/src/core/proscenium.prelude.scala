@@ -37,7 +37,7 @@ package proscenium
 // proscenium's own definitions — is visible without an import. In particular, the bare
 // `scala.collection` aliases the `scala` package used to provide (`Seq`, `Vector`,
 // `IndexedSeq`, `Range`, …) are deliberately NOT re-exported: the opaque prelude collections
-// (`List`, `Set`, `Map`, `Sequence`) are the defaults, and stdlib collections at interop seams
+// (`List`, `Set`, `Map`, `Series`) are the defaults, and stdlib collections at interop seams
 // must announce themselves with an explicit `import scala.collection...`.
 //
 // `scala.caps`, `scala.math`, `scala.annotation`, `scala.util`, `scala.sys` and

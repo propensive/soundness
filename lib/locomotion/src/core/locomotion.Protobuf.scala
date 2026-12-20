@@ -115,13 +115,13 @@ trait Protobuf2:
     Universal.cast[(set[element] is Decodable in Protobuf)^]:
       listDecodableOf[Set, element]
 
-  given aliasSeriesEncodable: [sequence <: Sequence, element]
+  given aliasSeriesEncodable: [sequence <: Series, element]
   =>  ( encodable: => (element is Encodable in Protobuf)^ )
   =>  ( (sequence[element] is Encodable in Protobuf)^ ) =
     Universal.cast[(sequence[element] is Encodable in Protobuf)^]:
       listEncodable[Vector, element]
 
-  given aliasSeriesDecodable: [sequence <: Sequence, element]
+  given aliasSeriesDecodable: [sequence <: Series, element]
   =>  ( decodable: => (element is Decodable in Protobuf)^ )
   =>  ( (sequence[element] is Decodable in Protobuf)^ ) =
     Universal.cast[(sequence[element] is Decodable in Protobuf)^]:
@@ -892,13 +892,13 @@ object Protobuf extends Protobuf1:
     Universal.cast[(set[element] is Decodable in Protobuf)^{tactic}]:
       packedDecodableOf[Set, element]
 
-  given packedSeriesEncodable: [sequence <: Sequence, element]
+  given packedSeriesEncodable: [sequence <: Series, element]
   =>  ( encodable: => (element is Encodable in Protobuf)^, packable: element is Packable )
   =>  ( (sequence[element] is Encodable in Protobuf)^ ) =
     Universal.cast[(sequence[element] is Encodable in Protobuf)^]:
       packedEncodable[Vector, element]
 
-  given packedSeriesDecodable: [sequence <: Sequence, element]
+  given packedSeriesDecodable: [sequence <: Series, element]
   =>  ( decodable: => (element is Decodable in Protobuf)^, packable: element is Packable )
   =>  ( tactic: Tactic[Protobuf.Error] )
   =>  ( (sequence[element] is Decodable in Protobuf)^{tactic} ) =

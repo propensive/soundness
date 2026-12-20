@@ -40,8 +40,8 @@ object Prependable:
   given list: [element, list <: List[element]] => list is Prependable by element =
     (list, element) => Universal.cast[list](List.prepend(list, element))
 
-  given sequence: [element, sequence <: Sequence[element]] => sequence is Prependable by element =
-    (sequence, element) => Universal.cast[sequence](Sequence.prepend(sequence, element))
+  given series: [element, sequence <: Series[element]] => sequence is Prependable by element =
+    (sequence, element) => Universal.cast[sequence](Series.prepend(sequence, element))
 
   given chain: [element] => Chain[element] is Prependable by element =
     (chain, element) => Chain.prepend(chain, element)

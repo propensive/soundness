@@ -18,7 +18,10 @@ jiku 2 language
 
 % 1 1 0 0440b3ab67aa509a0b4dec8462abaa1c
 
-@ 0 3 0 178013ba010eb3610757c27f4760310d
+! An array has no other members, and selecting one is a compile error. In a program which is
+! compiled to JavaScript, a whole array is read as a `List`, or as a `Sequence`, of whatever
+! its elements are read as: `tongues.call[List[Text]]()`.
+@ 0 3 0 06851f32b51020c91647f3b83356cc14
 + 배열에는 그 밖의 멤버가 없으며, 멤버를 선택하면 컴파일 오류입니다. JavaScript로
 + 컴파일되는 프로그램에서는 배열 전체를, 그 요소가 읽히는 타입의 `List`나 `Sequence`로
 + 읽습니다: `tongues.call[List[Text]]()`.

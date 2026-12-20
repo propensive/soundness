@@ -69,17 +69,17 @@ object Intersectable:
       def intersect(left: Self, right: Operand): Result = List.intersect(left, right)
       def except(left: Self, right: Operand): Result = List.except(left, right)
 
-  given sequence: [element, sequence <: Sequence[element], operand <: Sequence[element]]
+  given series: [element, sequence <: Series[element], operand <: Series[element]]
   =>  ( element is Discernible )
-  =>  sequence is Intersectable by operand to Sequence[element] =
+  =>  sequence is Intersectable by operand to Series[element] =
 
     new Intersectable:
       type Self = sequence
       type Operand = operand
-      type Result = Sequence[element]
+      type Result = Series[element]
 
-      def intersect(left: Self, right: Operand): Result = Sequence.intersect(left, right)
-      def except(left: Self, right: Operand): Result = Sequence.except(left, right)
+      def intersect(left: Self, right: Operand): Result = Series.intersect(left, right)
+      def except(left: Self, right: Operand): Result = Series.except(left, right)
 
   // The operand of a `Chain` is read in full, so it must be finite.
   given chain: [element] => (element is Discernible)

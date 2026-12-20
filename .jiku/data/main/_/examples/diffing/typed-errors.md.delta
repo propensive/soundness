@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 2 1 0 1fad4d928a7bd3761c6e4a6b062ec621
++       val scene = Series(t"Enter Lear", t"Enter Kent", t"Exeunt")
+
+@ 2 1 0 164fe41f3c0cab621cad05c2a54ed277
++       val scene = Series(t"Enter Lear", t"Enter Kent", t"Exeunt")
+
+@ 2 1 0 01f91e8e492b0d570815b50a6bce032f
++       val scene = Series(t"Enter Lear", t"Enter Kent", t"Exeunt")

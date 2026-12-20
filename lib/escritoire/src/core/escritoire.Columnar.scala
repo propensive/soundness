@@ -74,4 +74,4 @@ trait Columnar:
   def fit[text: Textual { type Result = Char }]
     ( lines: Array[text]^{}, width: Int, textAlign: TextAlignment )
     ( using Text is Measurable, Hyphenation )
-  :   Sequence[text]
+  :   Series[text]

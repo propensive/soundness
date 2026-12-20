@@ -1,5 +1,26 @@
 jiku 2 release
 
+@ 0 1 0 0d4271c85ee6a09f02336e600310a603
++       `Text`, `Unit` (a JSON `null`), `Optional`, `Option`, `List`, `Set`, `Series`, `Map` and
+
+@ 0 1 0 175bee2ad94f6c1403a1c895bb912e28
++         `Unit`, `Ordinal`, `Optional`, `Option`, `List`, `Set`, `Series`, `Map` and `Json`,
+
+@ 0 1 0 17c4791ffd15c71c0d0d706a1d8be3a2
++         `Set`, `Series`, `Map` and `Json`, and derives one for any case class, enumeration or
+
+@ 0 1 0 1110b6b0a351f05c0e41297524d19803
++   entry .seriesEncodable   encodes a `Series[T]` as a JSON array of its elements
+
+@ 0 1 0 1ae1f8a1c08c1e8804a764d2c91cd883
++   entry .seriesDecodable   decodes a JSON array into a `Series[T]`
+
+@ 0 1 0 06af822c6031e73401c9ec7e5cb52f14
++         whose element has opted in, `Optional`, `Option`, `List`, `Set`, `Series`, `Map` and
+
+@ 0 1 0 00b4d42d62b886511c79ac8f1b7881b2
++   entry .seriesParsable   a `Series[T]` parses directly when `T` has opted in
+
 @ 3 0 0 1ff656d79465024c0cbfd958370b260b
 +   entry .NumberMode   what becomes of a JSON number too long for the parser's fast path
 +     detail
@@ -38,3 +59,9 @@ jiku 2 release
 +
 
 @ 0 35 0 19df99bed65f4a050f63d32cbd01563b
+
+@ 0 1 0 1507d471bdc477281376e0095721c21f
++   entry #fieldSeries   reads a `Series[T]` field directly
+
+@ 0 1 0 19c3a0b6b3536f92000f5df0eaec0d17
++       a case class (`.derived`) or an applied collection type — `List`, `Set`, `Series`,

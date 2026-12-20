@@ -38,7 +38,7 @@ package concordance
 
 import soundness.*
 
-import proscenium.{List, Sequence}
+import proscenium.{List, Series}
 
 // The grouping combinators are top-level in `package rudiments` and so are not re-exported
 // through the umbrella; they need a by-name import.
@@ -46,7 +46,7 @@ import rudiments.{pairs, triples, quads, adjacent}
 
 // Two separate cost gates, both needed to group a `List`: `linearSize` admits the O(n) size,
 // and `linearAccess` the O(n) indexed read that the combinators do once per element. An indexed
-// receiver such as `Sequence` needs neither.
+// receiver such as `Series` needs neither.
 import proscenium.dysasymptotics.{linearSize, linearAccess}
 
 object Tests extends Suite("concat", m"Concordance tests"):
@@ -188,27 +188,27 @@ object Tests extends Suite("concat", m"Concordance tests"):
           summon[(List[Int] & Populated) is Applicable by Ordinal]
       . assert(_ == Nil)
 
-      // `Sequence` is the natural receiver for these combinators — indexing is O(1), so neither
+      // `Series` is the natural receiver for these combinators — indexing is O(1), so neither
       // cost gate is needed — and its literal constructors brand their result too.
       test(m"a branded sequence is countable"):
         demilitarize:
-          summon[(Sequence[Int] & Populated) is Countable]
+          summon[(Series[Int] & Populated) is Countable]
       . assert(_ == Nil)
 
       test(m"a branded sequence is applicable by ordinal"):
         demilitarize:
-          summon[(Sequence[Int] & Populated) is Applicable by Ordinal]
+          summon[(Series[Int] & Populated) is Applicable by Ordinal]
       . assert(_ == Nil)
 
       test(m"pairs visits an indexed sequence without a cost gate"):
         val visited = scala.collection.mutable.ListBuffer[(Int, Int)]()
-        Sequence(1, 2, 3, 4).pairs { (a, b) => visited += ((a, b)) }
+        Series(1, 2, 3, 4).pairs { (a, b) => visited += ((a, b)) }
         visited.toList
       . assert(_ == scala.collection.immutable.List((1, 2), (3, 4)))
 
       test(m"adjacent visits an indexed sequence"):
         val visited = scala.collection.mutable.ListBuffer[(Int, Int)]()
-        Sequence(1, 2, 3).adjacent { (a, b) => visited += ((a, b)) }
+        Series(1, 2, 3).adjacent { (a, b) => visited += ((a, b)) }
         visited.toList
       . assert(_ == scala.collection.immutable.List((1, 2), (2, 3)))
 

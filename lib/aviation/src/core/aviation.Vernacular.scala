@@ -210,10 +210,10 @@ object Vernacular:
       case TimeUnit.Minutes => (t"minuto", t"minutos")
       case TimeUnit.Seconds => (t"segundo", t"segundos")
 
-    // A `Sequence`, not a `List`: the only use is positional, and `Sequence` indexes in O(1)
+    // A `Series`, not a `List`: the only use is positional, and `Series` indexes in O(1)
     // with no dysasymptotic acknowledgement.
-    private val ordinalWords: Sequence[Text] =
-      Sequence(t"primer", t"segundo", t"tercer", t"cuarto", t"quinto", t"sexto", t"séptimo",
+    private val ordinalWords: Series[Text] =
+      Series(t"primer", t"segundo", t"tercer", t"cuarto", t"quinto", t"sexto", t"séptimo",
           t"octavo", t"noveno", t"décimo")
 
     private def ordinal(n: Int): Text = ordinalWords.at((n - 1).z).or(t"$n.º")

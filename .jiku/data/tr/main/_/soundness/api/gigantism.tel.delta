@@ -98,7 +98,16 @@ jiku 2 language
 +   entry #Closure   bir metottan bir fonksiyon değeri yapan bir terimin biçimi
 +   entry #Lambda   bir fonksiyon sabitinin biçimi: `Term.Lambda(parameters, body)`
 
-@ 2 9 0 19dfc9e3fb5e40ca0b9ada9869c8a1db
+! entry .Quotable   a type whose values a macro can write out as terms: `value is Quotable`
+!   detail
+!       `Term(value)` asks for it. There are instances for the primitive types, `String` and
+!       `Text`, `StringContext`, `BigInt`, `BigDecimal`, a `Class`, an `Option`, a pair, and the
+!       collections `List`, `Sequence`, `Chain`, `Set`, `Map` and `Ledger` and a frozen `Array`,
+!       each of whose elements must be `Quotable`. A collection is written out as its own literal,
+!       `List(1, 2, 3)`; a `Set`, a `Map` or a `Ledger` also needs a `Discernible` instance for its
+!       elements or keys in scope where the macro is expanded. The standard library's `List` and
+!       `Seq` have instances too, for a macro whose generated code still works in them.
+@ 0 9 0 02fc971cbb5bcb851cbfd0a1be23d030
 + entry .Quotable   bir makronun değerlerini terim olarak yazabildiği bir tür: `value is Quotable`
 +   detail
 +       `Term(value)` bunu ister. İlkel türler, `String` ve `Text`, `StringContext`, `BigInt`,
@@ -109,7 +118,7 @@ jiku 2 language
 +       öğeleri ya da anahtarları için bir `Discernible` örneğine de ihtiyaç duyar. Standart kütüphanenin `List` ve
 +       `Seq` türlerinin de örnekleri vardır; ürettiği kod hâlâ onlarla çalışan bir makro için.
 
-@ 12 6 0 0f64d37a6fdd8f581296446b2718989f
+@ 0 6 0 14df4aca2ea067a00ea0689c7df71094
 +       Bir case class, bir numaralandırma ya da mühürlü bir tür, `gigantism.derived` içe aktarılmışken
 +       `derives Quotable` olarak bildirilir ve her alanın terimine uygulanmış yapıcısı ya da bir nesneye
 +       başvuru olarak yazılır. Her alanın türünün kendine ait bir örneği olmalıdır. Bir tür alan bir
@@ -117,7 +126,16 @@ jiku 2 language
 +       [content: {Lucid, Quotable}] => Brace[content] is Quotable = Quotable.derived`.
 +   entry #quote   makronun genişletildiği yerde bir değer olan terim
 
-@ 19 9 0 19d8ab2f4a14e06d131f1d4a95355c2a
+! entry .Spliceable   a type whose terms a macro can read as values: `value is Spliceable`
+!   detail
+!       `term.value` asks for it, and is `Unset` for a term which is not a constant or built only
+!       of constants. There are instances for the primitive types, `String` and `Text`,
+!       `StringContext`, an `Option`, a pair, and the collections `List`, `Sequence`, `Set`, `Map`
+!       and `Ledger`; not a `Chain`, which is lazy. A collection is read from its own literal, whether its elements
+!       were written one by one, `List(1, 2, 3)`, or as a repeated argument, and from its `empty`;
+!       a `Set`, a `Map` or a `Ledger` needs a `Discernible` instance for its elements or keys
+!       where the macro is compiled.
+@ 0 9 0 1ea37427f983f0330c8c063ec683e0ed
 + entry .Spliceable   bir makronun terimlerini değer olarak okuyabildiği bir tür: `value is Spliceable`
 +   detail
 +       `term.value` bunu ister ve sabit olmayan ya da yalnızca sabitlerden kurulmamış bir terim için `Unset`'tir.
@@ -128,7 +146,7 @@ jiku 2 language
 +       bir `Set`, bir `Map` ya da bir `Ledger`, makronun derlendiği yerde öğeleri ya da anahtarları için
 +       bir `Discernible` örneğine ihtiyaç duyar.
 
-@ 29 5 0 0013ac3cdff3eb841e355e21e25026f0
+@ 0 5 0 1c77c1e69aed07c31c00afbf35e3d3ae
 +       Bir case class, bir numaralandırma ya da mühürlü bir tür, `gigantism.derived` içe aktarılmışken
 +       `derives Spliceable` olarak bildirilir: yapıcısını ya da companion nesnesinin `apply`'ını her biri
 +       bir değer olan terimlere uygulayan bir terim, onların oluşturduğu değer olarak okunur. Hiçbir

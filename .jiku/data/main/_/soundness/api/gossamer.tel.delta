@@ -1,5 +1,14 @@
 jiku 2 release
 
+@ 0 1 0 00757c5e7553b50d0504c80e6cca76b8
++     An extension on any `Traversable` collection — `List`, `Set`, `Chain`, `Series`, a
+
+@ 0 1 0 1b96427b00143e8c1eef4701c2cede7f
++       shapes `List`, `Chain`, `Series` (by concatenation) and `Set` (by union). The
+
+@ 0 1 0 16f82b84f308b89a0a49deb0b30d3d2a
++   entry .series   `Series[element]`s join into one `Series`
+
 @ 2 0 0 09f820369b147e53195ddb3cc65b742c
 +   entry .Builder   the `Builder` for `Writing`
 +     detail

@@ -290,7 +290,7 @@ object inlining:
     else if tpe =:= Type[Cbor] then Some(Inlinable.cbor)
     else None
 
-  // The opaque prelude `List`/`Set`/`Sequence` map to their underlying stdlib
+  // The opaque prelude `List`/`Set`/`Series` map to their underlying stdlib
   // collection (used to summon a `Factory`, since the opaque companion exposes
   // only a `Conversion`, not a direct instance).
   private def aliasCollectionUnderlying(tpe: Type)(using Quotes): Option[Type] =
@@ -302,7 +302,7 @@ object inlining:
         // A `Set` is a table of its own, with a `Factory` of its own: it stands for itself.
         else if alike(constructor, Type[proscenium.Set[Any]])
         then Some(Type.Applied(constructor, element))
-        else if alike(constructor, Type[proscenium.Sequence[Any]])
+        else if alike(constructor, Type[proscenium.Series[Any]])
         then Some(Type.Applied(Type[Vector], element))
         else None
 
@@ -316,7 +316,7 @@ object inlining:
     // not an array — it stays on the seam (the AST `mapDecodable`).
     val isMap = tpe <:< Type[scala.collection.Map[?, ?]]
 
-    // The opaque prelude `List`/`Set`/`Sequence` don't conform to `Iterable`, so
+    // The opaque prelude `List`/`Set`/`Series` don't conform to `Iterable`, so
     // recognize their type constructors by symbol; each stages as an array
     // exactly like a stdlib collection (the element becomes the recursion
     // point, so `List[Tree]` inside `Tree` degrades `Tree`, not the whole list).
@@ -324,7 +324,7 @@ object inlining:
       case Type.Applied(constructor, _*) =>
         alike(constructor, Type[proscenium.List[Any]]) ||
           alike(constructor, Type[proscenium.Set[Any]]) ||
-          alike(constructor, Type[proscenium.Sequence[Any]])
+          alike(constructor, Type[proscenium.Series[Any]])
 
       case _ =>
         false

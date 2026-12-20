@@ -10,7 +10,27 @@ jiku 2 language
 +     レイアウトは _リアクティブ_ である。`Tui.Fixture` は解くたびに現在の内容が必要とする大きさを報告するので、二行目に折り返したエディターは兄弟を押し下げ、データの変わった表は列の配分を交渉し直し、フォームの実行中に追加された `Tui.Panes` コンテナーはレイアウトを敷き直す。
 +     バックグラウンドのタスクから代入された `Tui.Reading` のセルは、それを表示するゲージを再描画する。
 
-@ 0 20 0 1842c20067f323860ad272742e2d53e7
+!     - `ultimatum.core` — the layout model (`Tui.Pane`, `Tui.Panes`, `Tui.Sizing`, `Tui.Arrangement`,
+!       `Tui.Frame`, `Tui.Placement`, `Tui.Region`), the DSL (`panel`, `editor`, `menu`, `scrolling`,
+!       `stack`, `strip`, `grid`, `border`), the drivers (`conduct`, `layout`, `paint`,
+!       `Tui.Form`), the surfaces (`Tui.Extent`, `Tui.FlowExtent`, `Tui.Block`, `Tui.Screen`), the
+!       fixtures (`Tui.Fixture`, `Tui.Focus`, `Tui.EditorField`, `Tui.MenuField`, `Tui.ScrollFixture`), the
+!       animation clock `Tui.Tick`, and the inline-rendering policies `Tui.Block.Anchoring`,
+!       `Tui.Block.Growth` and `Tui.Block.Shrink` with their choice packages.
+!     - and, also in `ultimatum.core`, the gauges — spinners, progress bars, meters, sparklines, counters, timers
+!       and step indicators, chosen by the _type_ of the status they display (`Tui.Fraction`,
+!       `Tui.Reckoning`, `Tui.Standing`, `Duration`, `Tui.Countdown`, `Tui.Transfer`, `Tui.Meter`,
+!       `Sequence[Double]`, `Sequence[Tui.Step]`, any of them `Tui.Captioned` or `Optional`), held in
+!       a `Tui.Reading` cell and shown with `gauge` in a layout, `whilst` at the cursor for the
+!       duration of a block, or `gaugeLine`/`gaugeRows` as one frame of text. The design is
+!       selected by the `Gaugeable` given in scope, the colors by a `Gaugeable.Palette` and the
+!       character repertoire by `Gauging`, each an independent import; it depends on
+!       `aviation` and `quantitative` for durations and byte quantities, which is why it is
+!       a separate component.
+!     - `ultimatum.tables` — `TableFixture` and `tabular`, an escritoire `Tabulation` as a
+!       live pane which lays its columns out afresh at every width; separate so that
+!       `escritoire` is not imposed on every user of the core.
+@ 0 20 0 13788f0beb59cbf10237d05b2d44268a
 +     - `ultimatum.core` — レイアウトモデル（`Tui.Pane`、`Tui.Panes`、`Tui.Sizing`、`Tui.Arrangement`、`Tui.Frame`、`Tui.Placement`、`Tui.Region`）、DSL（`panel`、`editor`、`menu`、`scrolling`、`stack`、`strip`、`grid`、`border`）、ドライバー（`conduct`、`layout`、`paint`、`Tui.Form`）、描画面（`Tui.Extent`、`Tui.FlowExtent`、`Tui.Block`、`Tui.Screen`）、フィクスチャ（`Tui.Fixture`、`Tui.Focus`、`Tui.EditorField`、`Tui.MenuField`、`Tui.ScrollFixture`）、アニメーションの時計 `Tui.Tick`、そしてインライン描画のポリシー `Tui.Block.Anchoring`、`Tui.Block.Growth`、`Tui.Block.Shrink` とそれらの選択パッケージ。
 +     - そして、同じく `ultimatum.core` にあるゲージ。スピナー、プログレスバー、メーター、スパークライン、カウンター、タイマー、ステップ表示であり、表示する状態の _型_（`Tui.Fraction`、`Tui.Reckoning`、`Tui.Standing`、`Duration`、`Tui.Countdown`、`Tui.Transfer`、`Tui.Meter`、`Sequence[Double]`、`Sequence[Tui.Step]`、およびそのいずれかの `Tui.Captioned` または `Optional`）によって選ばれる。状態は `Tui.Reading` のセルに保持され、レイアウト内では `gauge` で、ブロックの実行中はカーソル位置に `whilst` で、あるいはテキストの一フレームとして `gaugeLine`/`gaugeRows` で表示される。デザインはスコープ内の `Gaugeable` given で、色は `Gaugeable.Palette` で、文字のレパートリーは `Gauging` で選ばれ、それぞれ独立にインポートする。期間とバイト量のために `aviation` と `quantitative` に依存しているので、別のコンポーネントになっている。
 +     - `ultimatum.tables` — `TableFixture` と `tabular`。escritoire の `Tabulation` を、幅が変わるたびに列を新たに配置する更新されるペインとして表示する。コアのすべての利用者に `escritoire` を課さないよう、分けられている。
@@ -167,7 +187,29 @@ jiku 2 language
 +         それ自体が状態であるとき、`Standing` は `Standing.Marks` のデザインを通して一つのグリフとして描かれる。コンパニオンのデフォルトは `standings.tickStanding`（`✓ ✗ ! ‑ ⠋ ·`）であり、`standings` パッケージには、より太い形、四角い形、ASCII の形、単語の形があり、名前でインポートする。
 +         どのデザインも結果を色だけでなく*グリフ*にも込めるので、モノクロの端末、リダイレクトされたストリーム、赤と緑を見分けられない読み手にも伝わる。
 
-@ 0 22 0 02c8559d366048610b7f30ed95f6fe4f
+!       entry #succeeded   the glyph for `Standing.Succeeded`
+!       entry #failed   the glyph for `Standing.Failed`
+!       entry #warned   the glyph for `Standing.Warned`
+!       entry #skipped   the glyph for `Standing.Skipped`
+!       entry #running   the glyph for `Standing.Running`
+!       entry #pending   the glyph for `Standing.Pending`
+!       entry #columns   the width of every glyph in this set
+!       entry #repertoire   the least adventurous `Gaugeable.Glyphs` which can draw these marks
+!       entry #narrower   the marks to fall back to when these will not fit or are not permitted
+!       entry #apply   the glyph for a standing
+!       entry #fit   the first marks in the fallback chain which fit a width and are permitted, if any
+!       entry #leastColumns   the narrowest width in the chain
+!       entry #draw   one standing as a tinted glyph, padded to a width
+!           The color is `Gaugeable.Palette#colorOf` for the standing; a width no marks in the chain
+!           fit gives a blank row.
+!       entry #gaugeable   these marks as a `Standing is Gaugeable`, inelastic and one row
+!     entry .gaugeable   the default design, `standings.tickStanding`: the near-universal tick and cross
+!   entry .Step   one named stage of a multi-stage process, with its standing and an optional note
+!       `Step(name, standing, detail = Unset)`. A run of steps is a plain `Sequence[Step]`, which
+!       the `processions` givens draw as a checklist, a breadcrumb, a chain of beads, a numbered
+!       position or a ribbon. The `detail` (an error, an artifact, a duration) is carried for a
+!       design with room to show it beside the step.
+@ 0 22 0 082ac533cdb179ad18b6e439af433f24
 +       entry #succeeded   `Standing.Succeeded` のグリフ
 +       entry #failed   `Standing.Failed` のグリフ
 +       entry #warned   `Standing.Warned` のグリフ

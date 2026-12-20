@@ -188,7 +188,7 @@ entry .Decomposable   how a value is taken apart into a `Decomposition` for disp
       named `Optional` of the value or an `Unset` leaf shown as `∅`; and every remaining
       leaf through `Inspectable`, whose own derivation always succeeds, so a `Char` renders
       `'a'`, a `Double` is not rounded by a `Decimalizer` in scope, and a type with neither
-      falls to `Inspectable`'s marked `toString`. The companion's `.list`, `.sequence` and
+      falls to `Inspectable`'s marked `toString`. The companion's `.list`, `.series` and
       `.frozenArray` decompose collections element by element. The companion inherits
       `derived`, `primitive`, `any` and `Derivation` from `Decomposable2`, and `fallback` from
       `Decomposable3`.
@@ -221,7 +221,7 @@ entry .Decomposable   how a value is taken apart into a `Decomposition` for disp
     entry .decomposition   a `Decomposition` as itself
     entry #decomposition   the decomposition of a value
   entry .list   any `List` of a decomposable element, as a `Sequence` named `List`
-  entry .sequence   any `Sequence` of a decomposable element, as a `Sequence` named `Sequence`
+  entry .series   any `Series` of a decomposable element, as a `Sequence` named `Series`
   entry .frozenArray   a frozen `Array[element]^{}` of a decomposable element, as a `Sequence` named `Array`
   entry #decomposition   the decomposition of a value
 

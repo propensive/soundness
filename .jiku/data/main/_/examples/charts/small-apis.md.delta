@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 2 1 0 0a200a81497713cf1fb7bff6ef929171
++       val deaths = Dataset(t"deaths")((t"Hamlet", 8.0), (t"Macbeth", 7.0), (t"Lear", 10.0))
+
+@ 2 1 0 061a03efe5b78c6c1d1d333c0014a302
++       val deaths = Dataset(t"deaths")((t"Hamlet", 8.0), (t"Macbeth", 7.0), (t"Lear", 10.0))

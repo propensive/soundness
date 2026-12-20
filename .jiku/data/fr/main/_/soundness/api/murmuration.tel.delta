@@ -10,7 +10,13 @@ jiku 2 language
 +       fixe ne peut exprimer ; les opérations de transformation d'une chaîne sont donc des membres de
 +       `Chain`. Une instance à vous vide l'itérateur dans un builder, comme celui que donne `List.build` :
 
-@ 0 6 0 0ea9a1a6bada690c1074a8cd7aec2d25
+!       Extended by the `List`, `Sequence`, `IndexedSeq`, frozen-array, `Ledger` and
+!       (to a `Ledger` or a `List`) `Map` instances, and not by `.set` or `.map`. An operation
+!       which demands `self is Reshapable.Stable by e to r` is thereby unavailable on an
+!       unordered receiver, which is how `Set(3, 1, 2).sort` fails to compile rather than
+!       returning a set in no particular order. The name is about a *shape* keeping order, not
+!       about a sorting algorithm being stable; see `SortAlgorithm` for the latter.
+@ 0 6 0 1cbbdf1122b4a9f800b21c59b3bd2ead
 +     detail
 +         Étendu par les instances de `List`, `Sequence`, `IndexedSeq`, tableau gelé, `Ledger` et
 +         `Map` (vers un `Ledger` ou une `List`), et non par `.set` ni `.map`. Une opération qui
@@ -23,6 +29,12 @@ jiku 2 language
 +       Un `Set` et une `Chain` n'ont pas d'instance. Le `map` d'un ensemble est une extension qui lui est
 +       propre, à côté de l'extension générique, puisqu'il lui faut une instance de `Discernible` pour les
 +       nouveaux éléments ; celui d'une chaîne est un membre de `Chain`, dont le résultat dit ce qu'il retient.
+
+!   entry .sequence   a `Sequence` maps to a `Sequence`
+@ 0 1 0 015165c4787d3a9705f4c156dd5f6533
++   entry .sequence
++     info
++         une `Sequence` se transforme en `Sequence`
 
 @ 2 8 0 0e03d91d85002a1a157a505f3b99f97f
 + entry .to   convertit une collection dans une forme demandée : `xs.to[List]`, `text.to[Set]`, `pairs.to[Map]`
@@ -44,14 +56,19 @@ jiku 2 language
 
 % 16 1 0 177dc35adc9ea8441dbc13242d3f7f6a
 
-@ 2 5 0 181f6dce7c7502a813b2673a8e50064b
+! entry .starts   `value.starts(prefix)`: whether a value begins with a prefix, for any `Affixable`
+!     `t"hello".starts(t"he")` is `true`. A `List`, a `Sequence` and a frozen array of bytes have
+!     instances here, each taking a prefix of its own shape; every textual type has one in
+!     gossamer, which takes a `Text` and compares the plain text, and whose `chomp` removes the
+!     prefix if present.
+@ 0 5 0 1676366eb3e7f3cf1bfbc00aaf0921c7
 + entry .starts   `value.starts(prefix)` : si une valeur commence par un préfixe, pour tout `Affixable`
 +     `t"hello".starts(t"he")` vaut `true`. Une `List`, une `Sequence` et un tableau
 +     gelé d'octets ont ici des instances, chacune prenant un préfixe de sa propre
 +     forme ; chaque type textuel en a une dans gossamer, qui prend un `Text` et
 +     compare le texte simple, et dont `chomp` supprime le préfixe s'il est présent.
 
-@ 8 3 0 0b9fa0250bc5159d1e9cc67280d5f026
+@ 0 3 0 013d28c7ec71216215b6c16c4686628a
 + entry .ends   `value.ends(suffix)` : si une valeur se termine par un suffixe, pour tout `Affixable`
 +     `t"hello".ends(t"lo")` vaut `true`. Sur une valeur textuelle, la comparaison se fait
 +     sur le texte simple, et `chomp(suffix, Rtl)` supprime le suffixe s'il est présent.

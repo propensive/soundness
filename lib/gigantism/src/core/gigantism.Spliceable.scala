@@ -185,11 +185,11 @@ object Spliceable:
     def splice(term: Term of List[element])(using Quotes): Optional[List[element]] =
       elements[element](term, "proscenium.List")
 
-  given sequence: [element: Spliceable] => Sequence[element] is Spliceable = new Spliceable:
-    type Self = Sequence[element]
+  given series: [element: Spliceable] => Series[element] is Spliceable = new Spliceable:
+    type Self = Series[element]
 
-    def splice(term: Term of Sequence[element])(using Quotes): Optional[Sequence[element]] =
-      present(elements[element](term, "proscenium.Sequence")): list => list.to[Sequence]
+    def splice(term: Term of Series[element])(using Quotes): Optional[Series[element]] =
+      present(elements[element](term, "proscenium.Series")): list => list.to[Series]
 
   // There is none for a `Chain`: to read one eagerly would misrepresent its lazy shape.
 
@@ -293,7 +293,7 @@ object Spliceable:
   // The class is known by its full name — `a.b.Outer.Inner` — which is what a derivation has
   // of it without the type as a value, and which tells it from a class of the same name
   // declared somewhere else.
-  def arguments(term: Term, name: Text, sole: Boolean)(using Quotes): Optional[Sequence[Term]] =
+  def arguments(term: Term, name: Text, sole: Boolean)(using Quotes): Optional[Series[Term]] =
     given Contexts.Context = context
 
     def named(symbol: Symbols.Symbol): Boolean =
@@ -308,8 +308,8 @@ object Spliceable:
 
         symbol.exists && symbol.name.mangledString == "apply" && named(symbol.owner)
 
-    def wrapped(trees: scala.List[tpd.Tree]): Sequence[Term] =
-      Sequence.from(trees.iterator.map(wrapTerm(_)))
+    def wrapped(trees: scala.List[tpd.Tree]): Series[Term] =
+      Series.from(trees.iterator.map(wrapTerm(_)))
 
     bare(term.tree) match
       case tpd.Apply(function, operands) if !sole && maker(function) => wrapped(operands)

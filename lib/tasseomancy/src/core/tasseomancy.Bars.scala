@@ -57,13 +57,13 @@ object Bars:
       List(Rectangle(corner, width.toFloat, height.toFloat, style = filled(color)))
 
   given series: [x: Categorical, y: {Continuous, Calibration}]
-  =>  Series[x, y] is Plottable in Bars to Bars.Fit by Bars.Style =
-    plottable[Series[x, y], y]: series => List(columnOf(series))
+  =>  Dataset[x, y] is Plottable in Bars to Bars.Fit by Bars.Style =
+    plottable[Dataset[x, y], y]: series => List(columnOf(series))
 
   // The traversal evidence comes first: it is what determines `x` and `y`, which the evidence
   // after it is then resolved for.
   given traversable: [collection, x, y]
-  =>  ( traversable: collection is Traversable by Series[x, y] )
+  =>  ( traversable: collection is Traversable by Dataset[x, y] )
   =>  ( categorical: x is Categorical, continuous: y is Continuous, calibration: y is Calibration )
   =>  collection is Plottable in Bars to Bars.Fit by Bars.Style =
     plottable[collection, y]: collection =>

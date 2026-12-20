@@ -599,7 +599,7 @@ object Xml extends Tag.Container
     Universal.cast[set[element] is Decodable in Xml]:
       collectionDecodableOf[Set, element]
 
-  given seriesDecodable: [sequence <: Sequence, element]
+  given seriesDecodable: [sequence <: Series, element]
   =>  ( element0: => (element is Decodable in Xml)^ )
   =>  sequence[element] is Decodable in Xml =
     Universal.cast[sequence[element] is Decodable in Xml]:
@@ -664,7 +664,7 @@ object Xml extends Tag.Container
 
     Universal.cast[set[element] is Encodable in Xml](outer)
 
-  given seriesEncodable: [sequence <: Sequence, element]
+  given seriesEncodable: [sequence <: Series, element]
   =>  ( encodable: => (element is Encodable in Xml)^ )
   =>  sequence[element] is Encodable in Xml =
     Universal.cast[sequence[element] is Encodable in Xml]:
@@ -2156,7 +2156,7 @@ object Xml extends Tag.Container
     Universal.cast[set[element] is Xml.Field]:
       Xml.Field(Xml.Parsable.iterable[Set, element](field))
 
-  given fieldSeries: [sequence <: Sequence, element]
+  given fieldSeries: [sequence <: Series, element]
   =>  ( field: => (element is Xml.Field)^ )
   =>  sequence[element] is Xml.Field =
     Universal.cast[sequence[element] is Xml.Field]:

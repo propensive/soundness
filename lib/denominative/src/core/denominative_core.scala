@@ -90,11 +90,11 @@ extension [countable: Countable](value: countable)
   // sequence from a value's own confined indexes stays inside the proof machinery rather than
   // falling back to `zipWithIndex` (a raw `Int`) or a mutable accumulator.
   inline def tabulate[element](inline lambda: (Ordinal in value.type) => element)
-  :   Sequence[element] =
+  :   Series[element] =
 
     val builder = scala.collection.immutable.Vector.newBuilder[element]
     iterate: ordinal => builder += lambda(ordinal)
-    Sequence.from(builder.result())
+    Series.from(builder.result())
 
   // The first index satisfying the predicate, confined to this value, or `Unset`: the safe
   // form of a guarded forward scan whose caller consumes the stopping index.
@@ -254,16 +254,16 @@ extension [form](range: Interval in form)
 // branded one yields a confined ordinal per element, so `range.tabulate { i => xs(i) }` reads
 // bare elements over any sub-interval (`capped`, `beyond`, `thru`) of a branded extent.
 extension (interval: Interval)
-  inline def tabulate[element](inline lambda: Ordinal => element): Sequence[element] =
+  inline def tabulate[element](inline lambda: Ordinal => element): Series[element] =
     val builder = scala.collection.immutable.Vector.newBuilder[element]
     interval.each: ordinal => builder += lambda(ordinal)
-    Sequence.from(builder.result())
+    Series.from(builder.result())
 
 extension [form](range: Interval in form)
-  inline def tabulate[element](inline lambda: (Ordinal in form) => element): Sequence[element] =
+  inline def tabulate[element](inline lambda: (Ordinal in form) => element): Series[element] =
     val builder = scala.collection.immutable.Vector.newBuilder[element]
     range.each: ordinal => builder += lambda(ordinal)
-    Sequence.from(builder.result())
+    Series.from(builder.result())
 
 // `thru` and `till` bound an interval from two ordinals. Both overloads live here, at package
 // level, for the same reason `each` does: the unbranded alternative would otherwise be reached

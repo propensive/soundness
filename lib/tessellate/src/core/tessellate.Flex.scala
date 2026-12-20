@@ -53,7 +53,7 @@ object Flex:
   // (`pool*weight(i)/totalWeight`) violates its min or max bound (removing it from the pool
   // and redistributing) until a fixed point, then hand the still-free tracks their weighted
   // shares with largest-remainder (Hamilton) rounding so the sizes sum to exactly the pool.
-  def solve(tracks: Sequence[Flex], available: Int, gap: Int = 0): Sequence[Optional[Int]] =
+  def solve(tracks: Series[Flex], available: Int, gap: Int = 0): Series[Optional[Int]] =
     val n = tracks.size
 
     // The working state, hoisted once into index-aligned local arrays so every read in the
@@ -182,7 +182,7 @@ object Flex:
         remainders(best) = -1.0
         remainder -= 1
 
-    Sequence.from(sizes.iterator)
+    Series.from(sizes.iterator)
 
 // One track (a column, row or pane extent) competing for space along an axis: its content's
 // intrinsic `metrics`, the `weight` with which it claims spare space, an optional hard upper

@@ -784,7 +784,7 @@ private[octogenarian] object Workspace:
   // and closes three after the last change of a run; runs within six lines of each other share it.
   def hunks(before: Data, after: Data): List[Git.Hunk] =
     if binary(before) || binary(after) then Nil else
-      val edits = diff(Sequence(lines(before)*), Sequence(lines(after)*)).edits.to(List)
+      val edits = diff(Series(lines(before)*), Series(lines(after)*)).edits.to(List)
 
       def isChange(edit: Edit[Text]): Boolean = !edit.isInstanceOf[Par[?]]
       def consumesOld(edit: Edit[Text]): Boolean = !edit.isInstanceOf[Ins[?]]

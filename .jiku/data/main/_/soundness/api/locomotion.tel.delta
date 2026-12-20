@@ -1,0 +1,21 @@
+jiku 2 release
+
+@ 0 1 0 1eef1bae88fa689a140fb824e930d3d4
++     `fixed64`. `Optional` is explicit presence, a `List`, `Set` or `Series` is a repeated
+
+@ 0 1 0 06ce802f9ce9aacb17fd5707b56af0b5
++       The opaque prelude collections are not `Iterable`, so `List`, `Set` and `Series` each
+
+@ 0 2 0 096af488e1a529741205af3c148cc842
++   entry .packedSeriesEncodable   the packed encoder for the prelude `Series` of `Packable` elements
++   entry .packedSeriesDecodable   the packed decoder for the prelude `Series`
+
+@ 0 1 0 19ebdbe3d6cf965005587ae34ad3bc8a
++         `Series` or frozen array field occurrence by occurrence (packed or unpacked), reads
+
+@ 0 1 0 13bd81dbda6824cc0c6000b211cdc8da
++       `Series` each have an alias pair built at the underlying stdlib type.
+
+@ 0 2 0 08938570846d373e15c6a49f1e363ebd
++   entry #aliasSeriesEncodable   the unpacked encoder for the prelude `Series`
++   entry #aliasSeriesDecodable   the unpacked decoder for the prelude `Series`

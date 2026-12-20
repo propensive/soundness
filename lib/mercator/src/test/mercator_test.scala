@@ -126,19 +126,19 @@ object Tests extends Suite("monads", m"Mercator tests"):
       monad.bind(scala.util.Success(1)) { v => scala.util.Try(v + 1) }
     . assert(_.toOption == scala.Some(2))
 
-    test(m"Sequence on List/Try"):
+    test(m"Series on List/Try"):
       proscenium.List(Try(1), Try(2), Try(3)).sequence
     . assert(_.toOption == scala.Some(proscenium.List(1, 2, 3)))
 
-    test(m"Sequence on Sequence/Try"):
-      proscenium.Sequence(Try(1), Try(2), Try(3)).sequence
-    . assert(_.toOption == scala.Some(proscenium.Sequence(1, 2, 3)))
+    test(m"Series on Series/Try"):
+      proscenium.Series(Try(1), Try(2), Try(3)).sequence
+    . assert(_.toOption == scala.Some(proscenium.Series(1, 2, 3)))
 
-    test(m"Sequence on List/Try with a failure"):
+    test(m"Series on List/Try with a failure"):
       proscenium.List(Try(1), scala.util.Failure[Int](Exception("two")), Try(3)).sequence.isFailure
     . assert(_ == true)
 
-    test(m"Sequence on List/Set"):
+    test(m"Series on List/Set"):
       proscenium.List
         ( scala.collection.immutable.Set(1),
           scala.collection.immutable.Set(2),

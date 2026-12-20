@@ -1,0 +1,18 @@
+jiku 2 release
+
+@ 0 1 0 132c740166d5d84b0212709284f30ab7
++         `Flow.wrap(content, width)` returns a `Series` of lines. A hard break (`\n` or `\r\n`)
+
+@ 0 1 0 01c637cfa68edd571ea46eeabaaf2007
++       val tracks = Series(Flex(Metrics(5)), Flex(Metrics(5), collapsible = true))
+
+@ 0 1 0 0765f327bccf246611b68bac79371708
++       Flex.solve(Series(Flex.content(Metrics(3, 9)), Flex.content(Metrics(2, 4))), 20)   // 9, 4
+
+@ 0 1 0 06062be3c2f177dd1edf4e84d34d07bf
++         Flex.solve(Series(Flex(Metrics(0)), Flex(Metrics(0)), Flex(Metrics(0))), 10)
+
+@ 0 3 0 041b449c54c73f8319fd35534023ab97
++         Flex.solve(Series(Flex(Metrics(6, 10)), Flex(Metrics(0, 10))), 8)   // 6, 2
++         Flex.solve(Series(Flex(Metrics(0), max = 2), Flex(Metrics(0))), 10)  // 2, 8
++         Flex.solve(Series(Flex(Metrics(0)), Flex(Metrics(0))), 10, gap = 2)  // 4, 4

@@ -39,9 +39,9 @@ import murmuration.to
 
 object Samples:
   def apply[name: Showable, y](name: name)(values: y*): Samples[y] =
-    Samples(name.show, values.to[Sequence])
+    Samples(name.show, values.to[Series])
 
 // Raw measurements under one name, before any summary: what a histogram bins and a box plot
 // summarizes.
-case class Samples[y](name: Text, values: Sequence[y]):
+case class Samples[y](name: Text, values: Series[y]):
   def add(value: y): Samples[y] = Samples(name, values :+ value)

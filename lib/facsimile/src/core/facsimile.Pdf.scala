@@ -1376,11 +1376,11 @@ extends caps.ExclusiveCapability:
   // back to a page by reference.
   private[facsimile] def pageEntries
   (using Tactic[Pdf.Error])
-  :   Sequence[(Optional[Int], Map[Text, Cos], Pdf.Page.Inherited)] =
+  :   Series[(Optional[Int], Map[Text, Cos], Pdf.Page.Inherited)] =
 
     def recur
       ( node: Cos, number: Optional[Int], inherited: Pdf.Page.Inherited, visited: Pool[Int]^ )
-    :   Sequence[(Optional[Int], Map[Text, Cos], Pdf.Page.Inherited)] =
+    :   Series[(Optional[Int], Map[Text, Cos], Pdf.Page.Inherited)] =
 
       node match
         case Cos.Ref(reference, _) =>
@@ -1392,14 +1392,14 @@ extends caps.ExclusiveCapability:
           case t"Pages" =>
             val updated = inherited.update(entries)
 
-            resolved(entries(t"Kids").or(Cos.Nil)).elements.lay(Sequence()): kids =>
-              kids.to[Sequence].flatMap(recur(_, Unset, updated, visited))
+            resolved(entries(t"Kids").or(Cos.Nil)).elements.lay(Series()): kids =>
+              kids.to[Series].flatMap(recur(_, Unset, updated, visited))
 
           case _ =>
-            Sequence((number, entries, inherited))
+            Series((number, entries, inherited))
 
         case _ =>
-          Sequence()
+          Series()
 
     recur(catalog(t"Pages").or(Cos.Nil), Unset, Pdf.Page.Inherited(), Pool[Int]())
 
@@ -1419,7 +1419,7 @@ extends caps.ExclusiveCapability:
   // destinations that refer to pages by reference.
   private[facsimile] def pageNumbers(using Tactic[Pdf.Error]): Map[Int, Ordinal] =
     pageEntries.indexed.flatMap: (entry, index) =>
-      entry(0).lay(Sequence()): number => Sequence(number -> index)
+      entry(0).lay(Series()): number => Series(number -> index)
 
     . to[Map]
 

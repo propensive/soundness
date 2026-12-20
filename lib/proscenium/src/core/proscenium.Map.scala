@@ -36,7 +36,7 @@ import scala.collection.immutable as sci
 
 // The third opaque collection alias: an immutable map, which is a table of proscenium's own
 // (`MapTable`) and no standard-library collection. Same design as
-// `Sequence` and `Set`: members invisible, API via typeclasses (`Applicable` provides
+// `Series` and `Set`: members invisible, API via typeclasses (`Applicable` provides
 // `at`/`defines`/`confine`; `Traversable by (key, value)` the transforming surface), construction
 // and the greppable `stdlib` bridge in the companion, casts at the boundary, and deliberately NO
 // `Conversion` to a stdlib supertype.

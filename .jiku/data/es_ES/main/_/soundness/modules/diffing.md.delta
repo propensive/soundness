@@ -1,6 +1,10 @@
 jiku 2 language
 
-% 0 2 0 1026ec542a8b950f08c659b20247f762
+! val original = Sequence(t"Macbeth", t"Duncan", t"Banquo")
+! val revised = Sequence(t"Macbeth", t"Malcolm", t"Macduff", t"Banquo")
+@ 0 2 0 1dbc0fb57a084b5c0ae8f217d42e4177
++ val original = Sequence(t"Macbeth", t"Duncan", t"Banquo")
++ val revised = Sequence(t"Macbeth", t"Malcolm", t"Macduff", t"Banquo")
 
 % 0 1 0 16f0ed7df2eeb61d198359675a494d7a
 

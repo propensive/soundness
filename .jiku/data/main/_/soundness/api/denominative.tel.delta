@@ -1,19 +1,70 @@
 jiku 2 release
 
-% 0 2 0 133d7fd93738a725066d985e001da2a8
+@ 0 1 0 0a66c73e6ddc5e8d15561b874d57e50c
++     `Array[e]^{}` and `Data`, `Series`, `Text`, `Set`, `Map`, `Ledger`, the stdlib
 
-% 0 1 0 132eba1d1d0303f105891c4544b44726
+@ 0 1 0 156380dd323f4d6804e6eb14f38a6646
++     with data outside its subject: `size` is free on a `Series` but a traversal on a `List`,
 
-% 0 4 0 0ce1675cf7007df6108e1f10013b9a84
+@ 0 1 0 0e18addc5d25d85202522db286bc8156
++     O(1) on `Series`, `Set`, `Map`, `Ledger`, `Text`, the frozen array and the stdlib
 
-% 0 1 0 18ca98a1ec7f4bd419a2a52b676f7017
+@ 0 2 0 0db032d93b544e561be83c54e4270825
++ entry .tabulate   `xs.tabulate { i => … }` or `range.tabulate { i => … }`: one element per ordinal, as a `Series`
++     The collecting counterpart of `iterate` and `each`: builds a `Series` with one element
 
-% 0 2 0 00b7f4e237d1d8e0025ad7ffbc1aad1e
+@ 0 2 0 1c2639c003b3577b150c573bf1ea7515
++     i.n0 }` on `Array(10, 20, 30)` is `Series(10, 21, 32)`; `Interval.initial(3).tabulate
++     (_.n1)` is `Series(1, 2, 3)`. Replaces `zipWithIndex` (a raw `Int`) and a mutable
 
-% 0 1 0 186a1cb14d16578e1c3120b10e383175
+@ 0 1 0 10f377474aa4a9de1d161ae16570e097
++       Series(1, 2).limit       // Ter
 
-% 0 3 0 1e0d6eb08ed54f8a0fe6fe9729ff5e87
+@ 0 1 0 0018d08f0991e2b61264f156028e5f28
++       Instances exist, ungated, for the frozen array (and its `Sized` form), `Series`, `Set`,
 
-% 0 1 0 1575c6e24642cc5f14d06bb9b7834952
+@ 0 1 0 006764025b7e7c7814a22a3b91afca7e
++   entry .series   a `Series` counts its elements, in O(1)
 
-% 0 2 0 11b5776334dc4b7409fab6ea70f50302
+@ 0 1 0 1051055c947de84100c8ac71ad59d4ff
++       val numbers = Series(10, 20, 30)
+
+@ 0 1 0 156a3079edba097709735747bd3e9a5e
++       Instances: the frozen array and its `Sized` form, `Series`, the stdlib `IndexedSeq`
+
+@ 0 1 0 13f217cc83bc661e1aeed3a196c4cb11
++   entry .series   a `Series` read at an ordinal, in effectively constant time
+
+@ 0 2 0 08f312ef20a5e456188ea44023e31acb
++       Series(1, 2, 3).define(Sec, 20)        // Series(1, 20, 3)
++       Series(1, 2, 3).define(Sept, 20)       // Series(1, 2, 3)
+
+@ 0 4 0 0ce1675cf7007df6108e1f10013b9a84
++       Instances exist for `Series` and the stdlib `IndexedSeq`, ungated; for `List` behind
++       `dysasymptotics.linearAccess`, since it rebuilds the prefix; and for the frozen array,
++       `Map` and `Ledger` behind `dysasymptotics.linearEdit`, since every edit copies the whole
++       collection.
+
+@ 0 1 0 05fe287d04c507260565408c425466a9
++   entry .series   a `Series` with one position replaced; unchanged if the ordinal is out of range
+
+@ 0 1 0 16fa3a33f66df1471398c573aa493526
++       shifts every later index, so `List` and `Series` have no instance, and `omit` does not
+
+@ 0 1 0 022d64aa09c2d11b1697422e0549bd52
++       Series(1, 2, 3).last   // 3
+
+@ 0 1 0 1691c800fa9f26311236e27094976d16
++       Instances: `Series`, the frozen array and its `Sized` form, `Text` (by `Char`) and the
+
+@ 0 1 0 12c0b7730042ff2413f72534705aeae5
++   entry .series   a `Series`'s last element, in O(1)
+
+@ 0 1 0 11834529ba72d02e13e9e21ca51ef1bc
++       Series(1, 2, 3).lead   // Series(1, 2)
+
+@ 0 1 0 1ef906628beae3be1c318217703a4782
++       Instances: `Series` (amortized O(1)), `Text` and the stdlib `IndexedSeq`, ungated;
+
+@ 0 1 0 055076eae7fc81b813a0800d0cf522fd
++   entry .series   a `Series` without its last element, in amortized O(1)

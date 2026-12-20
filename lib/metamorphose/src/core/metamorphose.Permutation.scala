@@ -54,7 +54,7 @@ object Permutation:
   def bySize(n: Int): Chain[Permutation] = Chain.range[BigInt](0, Factorial(n)).map: i =>
     Permutation(Factoradic(i))
 
-  def apply(sequence: Sequence[Int]): Permutation raises Permutation.Error =
+  def apply(sequence: Series[Int]): Permutation raises Permutation.Error =
     val length = sequence.size
     val seen: BitSet = BitSet()
     var index = 0
@@ -78,7 +78,7 @@ object Permutation:
   // which stays in place after every moved one has none, so adds nothing. The number is
   // therefore the same however many fixed indices follow, which is what lets a permutation
   // act on the front of any longer sequence.
-  private def unchecked(sequence: Sequence[Int]): Permutation =
+  private def unchecked(sequence: Series[Int]): Permutation =
     val seen: BitSet = BitSet()
     var index = 0
     var digits: List[Int] = Nil
@@ -119,7 +119,7 @@ object Permutation:
 
 // A permutation of the natural numbers which moves only finitely many of them: it rearranges
 // the first `extent` positions, and fixes every position from `extent` on. So it is not tied to
-// one length: `Permutation(Sequence(0, 2, 1))` and `Permutation(Sequence(0, 2, 1, 3, 4))` are the
+// one length: `Permutation(Series(0, 2, 1))` and `Permutation(Series(0, 2, 1, 3, 4))` are the
 // same permutation, which acts on any sequence of three elements or more.
 case class Permutation(factoradic: Factoradic) derives Discernible:
   // The inversion table, most significant digit first: the entry for position `extent - 1`,
@@ -191,4 +191,4 @@ case class Permutation(factoradic: Factoradic) derives Discernible:
       case Nil          => false
     do ()
 
-    Permutation.unchecked(Sequence.from(array.iterator))
+    Permutation.unchecked(Series.from(array.iterator))

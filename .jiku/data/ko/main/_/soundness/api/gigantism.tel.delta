@@ -96,7 +96,16 @@ jiku 2 language
 +   entry #Closure   메서드로부터 함수 값을 만드는 항의 형태
 +   entry #Lambda   함수 리터럴의 형태: `Term.Lambda(parameters, body)`
 
-@ 2 9 0 19dfc9e3fb5e40ca0b9ada9869c8a1db
+! entry .Quotable   a type whose values a macro can write out as terms: `value is Quotable`
+!   detail
+!       `Term(value)` asks for it. There are instances for the primitive types, `String` and
+!       `Text`, `StringContext`, `BigInt`, `BigDecimal`, a `Class`, an `Option`, a pair, and the
+!       collections `List`, `Sequence`, `Chain`, `Set`, `Map` and `Ledger` and a frozen `Array`,
+!       each of whose elements must be `Quotable`. A collection is written out as its own literal,
+!       `List(1, 2, 3)`; a `Set`, a `Map` or a `Ledger` also needs a `Discernible` instance for its
+!       elements or keys in scope where the macro is expanded. The standard library's `List` and
+!       `Seq` have instances too, for a macro whose generated code still works in them.
+@ 0 9 0 02fc971cbb5bcb851cbfd0a1be23d030
 + entry .Quotable   매크로가 항으로 써낼 수 있는 값을 가진 타입: `value is Quotable`
 +   detail
 +       `Term(value)`가 이를 요구합니다. 기본 타입, `String`과 `Text`, `StringContext`,
@@ -107,7 +116,7 @@ jiku 2 language
 +       `Discernible` 인스턴스도 필요합니다. 표준 라이브러리의 `List`와 `Seq`에도 인스턴스가
 +       있는데, 생성된 코드가 여전히 그것들로 동작하는 매크로를 위한 것입니다.
 
-@ 12 6 0 0f64d37a6fdd8f581296446b2718989f
+@ 0 6 0 14df4aca2ea067a00ea0689c7df71094
 +       case 클래스, 열거형, 봉인된 타입은 `gigantism.derived`를 임포트한 곳에서
 +       `derives Quotable`로 선언하며, 각 필드의 항에 생성자를 적용한 것으로, 또는 객체에 대한
 +       참조로 써냅니다. 각 필드의 타입에는 그 자신의 인스턴스가 있어야 합니다. 타입을 받는
@@ -115,7 +124,16 @@ jiku 2 language
 +       [content: {Lucid, Quotable}] => Brace[content] is Quotable = Quotable.derived`.
 +   entry #quote   매크로가 전개되는 곳에서 값이 되는 항
 
-@ 19 9 0 19d8ab2f4a14e06d131f1d4a95355c2a
+! entry .Spliceable   a type whose terms a macro can read as values: `value is Spliceable`
+!   detail
+!       `term.value` asks for it, and is `Unset` for a term which is not a constant or built only
+!       of constants. There are instances for the primitive types, `String` and `Text`,
+!       `StringContext`, an `Option`, a pair, and the collections `List`, `Sequence`, `Set`, `Map`
+!       and `Ledger`; not a `Chain`, which is lazy. A collection is read from its own literal, whether its elements
+!       were written one by one, `List(1, 2, 3)`, or as a repeated argument, and from its `empty`;
+!       a `Set`, a `Map` or a `Ledger` needs a `Discernible` instance for its elements or keys
+!       where the macro is compiled.
+@ 0 9 0 1ea37427f983f0330c8c063ec683e0ed
 + entry .Spliceable   매크로가 값으로 읽을 수 있는 항을 가진 타입: `value is Spliceable`
 +   detail
 +       `term.value`가 이를 요구하며, 상수가 아니거나 상수만으로 이루어지지 않은 항에 대해서는
@@ -126,7 +144,7 @@ jiku 2 language
 +       `Set`, `Map`, `Ledger`는 매크로가 컴파일되는 곳에 요소나 키에 대한
 +       `Discernible` 인스턴스가 필요합니다.
 
-@ 29 5 0 0013ac3cdff3eb841e355e21e25026f0
+@ 0 5 0 1c77c1e69aed07c31c00afbf35e3d3ae
 +       case 클래스, 열거형, 봉인된 타입은 `gigantism.derived`를 임포트한 곳에서
 +       `derives Spliceable`로 선언합니다. 생성자나 컴패니언의 `apply`를 각각 값인 항들에
 +       적용하는 항은 그것들이 만드는 값으로 읽힙니다. 어떤 인스턴스도 타입이 `Lucid`일 필요가

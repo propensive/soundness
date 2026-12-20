@@ -20,7 +20,27 @@ jiku 2 language
 +     des volets pendant l'exécution du formulaire est réagencé. Une cellule `Tui.Reading` affectée
 +     depuis une tâche d'arrière-plan redessine la jauge qui l'affiche.
 
-@ 0 20 0 1842c20067f323860ad272742e2d53e7
+!     - `ultimatum.core` — the layout model (`Tui.Pane`, `Tui.Panes`, `Tui.Sizing`, `Tui.Arrangement`,
+!       `Tui.Frame`, `Tui.Placement`, `Tui.Region`), the DSL (`panel`, `editor`, `menu`, `scrolling`,
+!       `stack`, `strip`, `grid`, `border`), the drivers (`conduct`, `layout`, `paint`,
+!       `Tui.Form`), the surfaces (`Tui.Extent`, `Tui.FlowExtent`, `Tui.Block`, `Tui.Screen`), the
+!       fixtures (`Tui.Fixture`, `Tui.Focus`, `Tui.EditorField`, `Tui.MenuField`, `Tui.ScrollFixture`), the
+!       animation clock `Tui.Tick`, and the inline-rendering policies `Tui.Block.Anchoring`,
+!       `Tui.Block.Growth` and `Tui.Block.Shrink` with their choice packages.
+!     - and, also in `ultimatum.core`, the gauges — spinners, progress bars, meters, sparklines, counters, timers
+!       and step indicators, chosen by the _type_ of the status they display (`Tui.Fraction`,
+!       `Tui.Reckoning`, `Tui.Standing`, `Duration`, `Tui.Countdown`, `Tui.Transfer`, `Tui.Meter`,
+!       `Sequence[Double]`, `Sequence[Tui.Step]`, any of them `Tui.Captioned` or `Optional`), held in
+!       a `Tui.Reading` cell and shown with `gauge` in a layout, `whilst` at the cursor for the
+!       duration of a block, or `gaugeLine`/`gaugeRows` as one frame of text. The design is
+!       selected by the `Gaugeable` given in scope, the colors by a `Gaugeable.Palette` and the
+!       character repertoire by `Gauging`, each an independent import; it depends on
+!       `aviation` and `quantitative` for durations and byte quantities, which is why it is
+!       a separate component.
+!     - `ultimatum.tables` — `TableFixture` and `tabular`, an escritoire `Tabulation` as a
+!       live pane which lays its columns out afresh at every width; separate so that
+!       `escritoire` is not imposed on every user of the core.
+@ 0 20 0 13788f0beb59cbf10237d05b2d44268a
 +     - `ultimatum.core` — le modèle de disposition (`Tui.Pane`, `Tui.Panes`, `Tui.Sizing`,
 +       `Tui.Arrangement`, `Tui.Frame`, `Tui.Placement`, `Tui.Region`), le DSL (`panel`, `editor`,
 +       `menu`, `scrolling`, `stack`, `strip`, `grid`, `border`), les pilotes (`conduct`, `layout`,

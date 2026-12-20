@@ -50,7 +50,7 @@ import murmuration.to
 import savagery.Svg.{Figure, Group, Outline}
 
 object Pie:
-  case class Fit(labels: Sequence[Text], total: Double)
+  case class Fit(labels: Series[Text], total: Double)
 
   // The components of a pie: its wedges, given as the path operations of their outlines, and the
   // percentage set on any wedge at least `labelThreshold` of the whole. `hole` hollows the
@@ -68,15 +68,15 @@ object Pie:
       List(lettering(at.point, text, at.anchor, at.baseline, color))
 
   given series: [x: Categorical, y: Continuous as continuous]
-  =>  Series[x, y] is Plottable in Pie to Pie.Fit by Pie.Style =
+  =>  Dataset[x, y] is Plottable in Pie to Pie.Fit by Pie.Style =
 
     new Plottable:
-      type Self = Series[x, y]
+      type Self = Dataset[x, y]
       type Form = Pie
       type Result = Pie.Fit
       type Operand = Pie.Style
 
-      def fit(form: Pie, data: Series[x, y]): Pie.Fit =
+      def fit(form: Pie, data: Dataset[x, y]): Pie.Fit =
         val marks = columnOf(data).marks
         val total = marks.fold(0.0): (acc, mark) => acc + mark.y.max(0.0)
         Pie.Fit(marks.map(_.category), total)
@@ -84,7 +84,7 @@ object Pie:
       // A pie has no axes to hold still: any change in a value moves every wedge, so a fit only
       // survives while the labels are the same, and then it is the one `wedges` part that
       // changes.
-      def accommodates(form: Pie, fit: Pie.Fit, data: Series[x, y]): Boolean =
+      def accommodates(form: Pie, fit: Pie.Fit, data: Dataset[x, y]): Boolean =
         val labels = columnOf(data).marks.map(_.category)
 
         val (same, _) = labels.fold((labels.size == fit.labels.size, 0)): (acc, label) =>
@@ -92,7 +92,7 @@ object Pie:
 
         same
 
-      def draw(form: Pie, data: Series[x, y], fit: Pie.Fit)
+      def draw(form: Pie, data: Dataset[x, y], fit: Pie.Fit)
         ( using style: Pie.Style, palette: ChartPalette, metric: FontMetric, arranger: Arranger )
       :   Chart.Drawing =
 

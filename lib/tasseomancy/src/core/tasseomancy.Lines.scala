@@ -67,11 +67,11 @@ object Lines:
       if markers then marker(at, color, series) else Nil
 
   given series: [x: {Continuous, Calibration}, y: {Continuous, Calibration}]
-  =>  Series[x, y] is Plottable in Lines to Lines.Fit by Lines.Style =
-    plottable[Series[x, y], x, y]: series => List(traceOf(series))
+  =>  Dataset[x, y] is Plottable in Lines to Lines.Fit by Lines.Style =
+    plottable[Dataset[x, y], x, y]: series => List(traceOf(series))
 
   given traversable: [collection, x, y]
-  =>  ( traversable: collection is Traversable by Series[x, y] )
+  =>  ( traversable: collection is Traversable by Dataset[x, y] )
   =>  ( continuousX: x is Continuous, calibrationX: x is Calibration )
   =>  ( continuousY: y is Continuous, calibrationY: y is Calibration )
   =>  collection is Plottable in Lines to Lines.Fit by Lines.Style =
@@ -139,7 +139,7 @@ object Lines:
           var index = 0
 
           val seriesParts = all.map: trace =>
-            val sorted: Sequence[Datum] = trace.data.order(_.x)
+            val sorted: Series[Datum] = trace.data.order(_.x)
             val color = palette.color(index)
 
             val points: List[Point] =

@@ -17,7 +17,27 @@ jiku 2 language
 +     컨테이너는 다시 타일링됩니다. 백그라운드 작업에서 값을 할당한 `Tui.Reading` 셀은 그것을
 +     보여 주는 게이지를 다시 그립니다.
 
-@ 0 20 0 1842c20067f323860ad272742e2d53e7
+!     - `ultimatum.core` — the layout model (`Tui.Pane`, `Tui.Panes`, `Tui.Sizing`, `Tui.Arrangement`,
+!       `Tui.Frame`, `Tui.Placement`, `Tui.Region`), the DSL (`panel`, `editor`, `menu`, `scrolling`,
+!       `stack`, `strip`, `grid`, `border`), the drivers (`conduct`, `layout`, `paint`,
+!       `Tui.Form`), the surfaces (`Tui.Extent`, `Tui.FlowExtent`, `Tui.Block`, `Tui.Screen`), the
+!       fixtures (`Tui.Fixture`, `Tui.Focus`, `Tui.EditorField`, `Tui.MenuField`, `Tui.ScrollFixture`), the
+!       animation clock `Tui.Tick`, and the inline-rendering policies `Tui.Block.Anchoring`,
+!       `Tui.Block.Growth` and `Tui.Block.Shrink` with their choice packages.
+!     - and, also in `ultimatum.core`, the gauges — spinners, progress bars, meters, sparklines, counters, timers
+!       and step indicators, chosen by the _type_ of the status they display (`Tui.Fraction`,
+!       `Tui.Reckoning`, `Tui.Standing`, `Duration`, `Tui.Countdown`, `Tui.Transfer`, `Tui.Meter`,
+!       `Sequence[Double]`, `Sequence[Tui.Step]`, any of them `Tui.Captioned` or `Optional`), held in
+!       a `Tui.Reading` cell and shown with `gauge` in a layout, `whilst` at the cursor for the
+!       duration of a block, or `gaugeLine`/`gaugeRows` as one frame of text. The design is
+!       selected by the `Gaugeable` given in scope, the colors by a `Gaugeable.Palette` and the
+!       character repertoire by `Gauging`, each an independent import; it depends on
+!       `aviation` and `quantitative` for durations and byte quantities, which is why it is
+!       a separate component.
+!     - `ultimatum.tables` — `TableFixture` and `tabular`, an escritoire `Tabulation` as a
+!       live pane which lays its columns out afresh at every width; separate so that
+!       `escritoire` is not imposed on every user of the core.
+@ 0 20 0 13788f0beb59cbf10237d05b2d44268a
 +     - `ultimatum.core`: 레이아웃 모델(`Tui.Pane`, `Tui.Panes`, `Tui.Sizing`, `Tui.Arrangement`,
 +       `Tui.Frame`, `Tui.Placement`, `Tui.Region`), DSL(`panel`, `editor`, `menu`, `scrolling`,
 +       `stack`, `strip`, `grid`, `border`), 드라이버(`conduct`, `layout`, `paint`, `Tui.Form`),
@@ -269,7 +289,29 @@ jiku 2 language
 +         색깔만이 아니라 *글리프*로도 나타내므로, 흑백 터미널에서도, 리디렉션된 스트림에서도,
 +         빨강과 초록을 구별하지 못하는 독자에게도 그대로 전달됩니다.
 
-@ 0 22 0 02c8559d366048610b7f30ed95f6fe4f
+!       entry #succeeded   the glyph for `Standing.Succeeded`
+!       entry #failed   the glyph for `Standing.Failed`
+!       entry #warned   the glyph for `Standing.Warned`
+!       entry #skipped   the glyph for `Standing.Skipped`
+!       entry #running   the glyph for `Standing.Running`
+!       entry #pending   the glyph for `Standing.Pending`
+!       entry #columns   the width of every glyph in this set
+!       entry #repertoire   the least adventurous `Gaugeable.Glyphs` which can draw these marks
+!       entry #narrower   the marks to fall back to when these will not fit or are not permitted
+!       entry #apply   the glyph for a standing
+!       entry #fit   the first marks in the fallback chain which fit a width and are permitted, if any
+!       entry #leastColumns   the narrowest width in the chain
+!       entry #draw   one standing as a tinted glyph, padded to a width
+!           The color is `Gaugeable.Palette#colorOf` for the standing; a width no marks in the chain
+!           fit gives a blank row.
+!       entry #gaugeable   these marks as a `Standing is Gaugeable`, inelastic and one row
+!     entry .gaugeable   the default design, `standings.tickStanding`: the near-universal tick and cross
+!   entry .Step   one named stage of a multi-stage process, with its standing and an optional note
+!       `Step(name, standing, detail = Unset)`. A run of steps is a plain `Sequence[Step]`, which
+!       the `processions` givens draw as a checklist, a breadcrumb, a chain of beads, a numbered
+!       position or a ribbon. The `detail` (an error, an artifact, a duration) is carried for a
+!       design with room to show it beside the step.
+@ 0 22 0 082ac533cdb179ad18b6e439af433f24
 +       entry #succeeded   `Standing.Succeeded`의 글리프
 +       entry #failed   `Standing.Failed`의 글리프
 +       entry #warned   `Standing.Warned`의 글리프

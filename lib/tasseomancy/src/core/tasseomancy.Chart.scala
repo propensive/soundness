@@ -275,7 +275,7 @@ object Chart:
 
     def apply[label: Showable](label: label): Category = new Category(label.show)
 
-  // A category with no type of its own: what `Series.categorical` produces from a numeric axis, or
+  // A category with no type of its own: what `Dataset.categorical` produces from a numeric axis, or
   // any showable value wrapped by hand.
   case class Category(label: Text)
 

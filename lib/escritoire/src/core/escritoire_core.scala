@@ -102,13 +102,13 @@ package columnar:
     def fit[textual: Textual { type Result = Char }]
       ( lines: Array[textual]^{}, width: Int, textAlign: TextAlignment )
       ( using Text is Measurable, Hyphenation )
-    :   Sequence[textual] =
+    :   Series[textual] =
 
-      // `Sequence.from:` as a block, never `. pipe(Sequence.from(_))`: eta-expanding a
+      // `Series.from:` as a block, never `. pipe(Series.from(_))`: eta-expanding a
       // polymorphic factory under this method's live type variables trips dotc's `wildApprox`
       // assertion (scala/scala3#24824), which surfaces as a positionless crash compiling this
       // whole module.
-      Sequence.from:
+      Series.from:
         lines.stdlib.to(IndexedSeq).bind(Flow.wrap(_, width)).toVector
 
   object ParagraphOrBreak extends Columnar:
@@ -126,12 +126,12 @@ package columnar:
     def fit[textual: Textual { type Result = Char }]
       ( lines: Array[textual]^{}, width: Int, textAlign: TextAlignment )
       ( using Text is Measurable, Hyphenation )
-    :   Sequence[textual] =
+    :   Series[textual] =
 
       if Columnar.metrics(lines).min < width then Paragraph.fit(lines, width, textAlign)
       else
         // As above: the block form, not an eta-expanded `pipe`.
-        Sequence.from:
+        Series.from:
           lines.stdlib.to(IndexedSeq).bind(Flow.chop(_, width)).toVector
 
   case class Fixed(fixedWidth: Int, ellipsis: Text = t"…") extends Columnar:
@@ -143,9 +143,9 @@ package columnar:
     def fit[text: Textual { type Result = Char }]
       ( lines: Array[text]^{}, width: Int, textAlign: TextAlignment )
       ( using Text is Measurable, Hyphenation )
-    :   Sequence[text] =
+    :   Series[text] =
 
-      lines.to[Sequence].map(Flow.shorten(_, width, ellipsis))
+      lines.to[Series].map(Flow.shorten(_, width, ellipsis))
 
   case class Shortened(fixedWidth: Int, ellipsis: Text = t"…") extends Columnar:
     // Elastic between one cell and its natural width, truncating whatever exceeds the
@@ -159,9 +159,9 @@ package columnar:
     def fit[text: Textual { type Result = Char }]
       ( lines: Array[text]^{}, width: Int, textAlign: TextAlignment )
       ( using Text is Measurable, Hyphenation )
-    :   Sequence[text] =
+    :   Series[text] =
 
-      lines.to[Sequence].map(Flow.shorten(_, width, ellipsis))
+      lines.to[Series].map(Flow.shorten(_, width, ellipsis))
 
   case class Collapsible(threshold: Double) extends Columnar:
     // Rigid at its natural width, but drops from the table entirely when space runs out;
@@ -173,6 +173,6 @@ package columnar:
     def fit[text: Textual { type Result = Char }]
       ( lines: Array[text]^{}, width: Int, textAlign: TextAlignment )
       ( using Text is Measurable, Hyphenation )
-    :   Sequence[text] =
+    :   Series[text] =
 
-      lines.to[Sequence]
+      lines.to[Series]

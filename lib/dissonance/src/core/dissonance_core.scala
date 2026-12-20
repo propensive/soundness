@@ -56,7 +56,7 @@ def evolve[element: {ClassTag, Discernible}]
 
       case left :: right :: more =>
         val changes: List[Diff.Change[element]] =
-          val diff0 = diff(left.to[Sequence], right.to[Sequence])
+          val diff0 = diff(left.to[Series], right.to[Series])
           similar.lay(diff0.edits)(diff0.rdiff(_).changes).to(List)
 
 
@@ -73,7 +73,7 @@ def evolve[element: {ClassTag, Discernible}]
             val right = inserts.to[Array]
 
             val updates: List[Atom[element]] =
-              diff(left.to[Sequence], right.to[Sequence], _.value == _.value)
+              diff(left.to[Series], right.to[Series], _.value == _.value)
               . edits.to(List).map:
                   case Diff.Ins(_, value)    => value
                   case Diff.Del(index, _)    => left.readUnchecked(index)
@@ -130,14 +130,14 @@ def evolve[element: {ClassTag, Discernible}]
 
 // The elements compared by their type's equality.
 def diff[element: Discernible as discernible]
-  ( leftSeries: Sequence[element], rightSeries: Sequence[element] )
+  ( leftSeries: Series[element], rightSeries: Series[element] )
 :   Diff[element] & Retained =
 
   diff(leftSeries, rightSeries, discernible.equal(_, _))
 
 def diff[element]
-  ( leftSeries:  Sequence[element],
-    rightSeries: Sequence[element],
+  ( leftSeries:  Series[element],
+    rightSeries: Series[element],
     compare:     (element, element) => Boolean )
 :   Diff[element] & Retained =
 

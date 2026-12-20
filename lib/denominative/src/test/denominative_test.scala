@@ -472,25 +472,25 @@ object Tests extends Suite("ordinal", m"Denominative Tests"):
       test(m"tabulate over a countable reads bare elements in order"):
         val array = Array(10, 20, 30)
         array.tabulate { ordinal => array(ordinal) + ordinal.n0 }
-      . assert(_ == Sequence(10, 21, 32))
+      . assert(_ == Series(10, 21, 32))
 
       test(m"tabulate over a branded capped extent keeps the brand"):
         val array = Array(10, 20, 30, 40)
         array.extent.capped(2).tabulate { ordinal => array(ordinal) }
-      . assert(_ == Sequence(10, 20))
+      . assert(_ == Series(10, 20))
 
       test(m"tabulate over an unbranded interval yields plain ordinals"):
         Interval.initial(3).tabulate(_.n1)
-      . assert(_ == Sequence(1, 2, 3))
+      . assert(_ == Series(1, 2, 3))
 
       test(m"tabulate over an empty extent yields an empty sequence"):
         val array = Array[Int]()
         array.tabulate(_.n0)
-      . assert(_ == Sequence())
+      . assert(_ == Series())
 
       test(m"tabulate can collect the confined ordinals themselves"):
         val array = Array(5, 6, 7)
-        val ordinals: Sequence[Ordinal in array.type] = array.tabulate(identity)
+        val ordinals: Series[Ordinal in array.type] = array.tabulate(identity)
         var total = 0
         ordinals.each { ordinal => total += array(ordinal) }
         total

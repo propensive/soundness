@@ -48,7 +48,7 @@ object ChartPalette:
   // A palette from a theme: its colours, in order, for the series; its foreground for the axes
   // and text, and a blend of the two for the grid.
   def of(theme: Theme { type Form = Srgb }): ChartPalette = new ChartPalette:
-    val series: Sequence[Color in Srgb] = theme.colors.to[Sequence]
+    val series: Series[Color in Srgb] = theme.colors.to[Series]
     def background: Color in Srgb = theme.background
     def foreground: Color in Srgb = theme.foreground
     def axis: Color in Srgb = mix(foreground, background, 0.3)
@@ -61,7 +61,7 @@ object ChartPalette:
 // `Gaugeable.Palette` is, so that member selection is a virtual call rather than reflection.
 trait ChartPalette extends Palette:
   type Form = Srgb
-  def series: Sequence[Color in Srgb]
+  def series: Series[Color in Srgb]
   def axis: Color in Srgb
   def grid: Color in Srgb
   def text: Color in Srgb

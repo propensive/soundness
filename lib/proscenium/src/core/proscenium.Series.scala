@@ -42,103 +42,103 @@ import scala.collection.immutable as sci
 // typeclasses. The boundary functions cast (`asInstanceOf`): under capture checking an identity
 // ascription fails box adaptation when the element type captures.
 // The companion is `Pure`: the umbrella forwards it as a `val`, and under capture checking a
-// value of a non-pure object type is a tracked capability, so `xs.to(Sequence)` — which passes the
+// value of a non-pure object type is a tracked capability, so `xs.to(Series)` — which passes the
 // companion as a factory — would otherwise capture the forwarder and freshen its result.
-object Sequence extends scala.caps.Pure:
+object Series extends scala.caps.Pure:
   // Element by element, in order, by the instance of the elements or of a supertype of them.
   given discernible: [element] => (element: Aggregate.Part[element])
-  =>  ( Sequence[element] is Discernible ) =
+  =>  ( Series[element] is Discernible ) =
 
-    new Aggregate.Sequential[Sequence[element]](element)
+    new Aggregate.Sequential[Series[element]](element)
 
   // `of` is a plain method, not `inline`: inline expansion of the cast inside capturing
   // lambdas crashes the capture checker's boxer (boxDeeply assertion).
-  private[proscenium] def of[element](vector: sci.Vector[element]): Sequence[element] =
-    Universal.cast[Sequence[element]](vector)
+  private[proscenium] def of[element](vector: sci.Vector[element]): Series[element] =
+    Universal.cast[Series[element]](vector)
 
-  def apply[element](elements: element*): Sequence[element] = of(sci.Vector(elements*))
+  def apply[element](elements: element*): Series[element] = of(sci.Vector(elements*))
 
   // The branded literal constructors; see `List.apply`.
-  def apply[element](e1: element): Sequence[element] & Populated =
+  def apply[element](e1: element): Series[element] & Populated =
     populated(sci.Vector(e1))
 
-  def apply[element](e1: element, e2: element): Sequence[element] & Populated =
+  def apply[element](e1: element, e2: element): Series[element] & Populated =
     populated(sci.Vector(e1, e2))
 
-  def apply[element](e1: element, e2: element, e3: element): Sequence[element] & Populated =
+  def apply[element](e1: element, e2: element, e3: element): Series[element] & Populated =
     populated(sci.Vector(e1, e2, e3))
 
   def apply[element](e1: element, e2: element, e3: element, e4: element)
-  :   Sequence[element] & Populated =
+  :   Series[element] & Populated =
 
     populated(sci.Vector(e1, e2, e3, e4))
 
   def apply[element](e1: element, e2: element, e3: element, e4: element, e5: element)
-  :   Sequence[element] & Populated =
+  :   Series[element] & Populated =
 
     populated(sci.Vector(e1, e2, e3, e4, e5))
 
   def apply[element](e1: element, e2: element, e3: element, e4: element, e5: element, e6: element)
-  :   Sequence[element] & Populated =
+  :   Series[element] & Populated =
 
     populated(sci.Vector(e1, e2, e3, e4, e5, e6))
 
   def apply[element]
     ( e1: element, e2: element, e3: element, e4: element, e5: element, e6: element, e7: element )
-  :   Sequence[element] & Populated =
+  :   Series[element] & Populated =
 
     populated(sci.Vector(e1, e2, e3, e4, e5, e6, e7))
 
   def apply[element]
     ( e1: element, e2: element, e3: element, e4: element, e5: element, e6: element, e7: element,
       e8: element )
-  :   Sequence[element] & Populated =
+  :   Series[element] & Populated =
 
     populated(sci.Vector(e1, e2, e3, e4, e5, e6, e7, e8))
 
   def apply[element]
     ( e1: element, e2: element, e3: element, e4: element, e5: element, e6: element, e7: element,
       e8: element, e9: element )
-  :   Sequence[element] & Populated =
+  :   Series[element] & Populated =
 
     populated(sci.Vector(e1, e2, e3, e4, e5, e6, e7, e8, e9))
 
   def apply[element]
     ( e1: element, e2: element, e3: element, e4: element, e5: element, e6: element, e7: element,
       e8: element, e9: element, e10: element )
-  :   Sequence[element] & Populated =
+  :   Series[element] & Populated =
 
     populated(sci.Vector(e1, e2, e3, e4, e5, e6, e7, e8, e9, e10))
 
   def apply[element]
     ( e1: element, e2: element, e3: element, e4: element, e5: element, e6: element, e7: element,
       e8: element, e9: element, e10: element, e11: element )
-  :   Sequence[element] & Populated =
+  :   Series[element] & Populated =
 
     populated(sci.Vector(e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11))
 
   def apply[element]
     ( e1: element, e2: element, e3: element, e4: element, e5: element, e6: element, e7: element,
       e8: element, e9: element, e10: element, e11: element, e12: element )
-  :   Sequence[element] & Populated =
+  :   Series[element] & Populated =
 
     populated(sci.Vector(e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12))
 
   // See `List.populated`.
-  private def populated[element](vector: sci.Vector[element]): Sequence[element] & Populated =
-    Universal.cast[Sequence[element] & Populated](vector)
+  private def populated[element](vector: sci.Vector[element]): Series[element] & Populated =
+    Universal.cast[Series[element] & Populated](vector)
 
-  def empty[element]: Sequence[element] = of(sci.Vector.empty[element])
+  def empty[element]: Series[element] = of(sci.Vector.empty[element])
 
-  def from[element](elements: IterableOnce[element]^): Sequence[element] =
+  def from[element](elements: IterableOnce[element]^): Series[element] =
     of(sci.Vector.from(elements))
 
   // Allocate → mutate → freeze, for a sequence, as `List.build` is for a list: the block is
   // lent an exclusive `Builder` to append to, and what it has appended comes back as an
-  // ordinary immutable `Sequence`, in the order it arrived —
-  //     Sequence.build[Int]: sequence =>
+  // ordinary immutable `Series`, in the order it arrived —
+  //     Series.build[Int]: sequence =>
   //       sequence.add(8)
-  def build[element](lambda: Builder[element]^ => Unit): Sequence[element] =
+  def build[element](lambda: Builder[element]^ => Unit): Series[element] =
     val builder: Builder[element]^ = new Builder[element]()
     lambda(builder)
     of(builder.result())
@@ -159,86 +159,86 @@ object Sequence extends scala.caps.Pure:
 
     private[proscenium] update def result(): sci.Vector[element] = buffer.result()
 
-  def unapplySeq[element](sequence: Sequence[element]): Some[Sequence[element]] = Some(sequence)
+  def unapplySeq[element](sequence: Series[element]): Some[Series[element]] = Some(sequence)
 
-  // Deliberately NO `Conversion[Sequence[e], Seq[e]]`: with `implicitConversions` enabled
+  // Deliberately NO `Conversion[Series[e], Seq[e]]`: with `implicitConversions` enabled
   // globally, such a conversion applies at *member selection* too, silently re-exposing the
   // entire partial `Seq` surface (`sequence.head` would compile again). Vararg splices work
   // directly (`f(sequence*)`) via proscala's `spliceopaque` feature (3.9.0-RC1-p5+), which
   // pierces an opaque alias over a Seq/Array at splice positions only; other `Seq`-boundary
   // crossings use the explicit, greppable bridge (`sequence.stdlib`).
 
-  extension [element](sequence: Sequence[element])
+  extension [element](sequence: Series[element])
     inline def stdlib: sci.Vector[element] = Universal.cast[sci.Vector[element]](sequence)
 
   // The primitive operations, for the typeclass instances defined in the libraries above;
   // see `List` for the rationale. Within this file the opaque alias is transparent.
-  def size[element](sequence: Sequence[element]): Int = sequence.length
-  def nil[element](sequence: Sequence[element]): Boolean = sequence.isEmpty
-  def head[element](sequence: Sequence[element]): element = sequence.head
-  def tail[element](sequence: Sequence[element]): Sequence[element] = sequence.tail
-  def last[element](sequence: Sequence[element]): element = sequence.last
-  def lead[element](sequence: Sequence[element]): Sequence[element] = sequence.init
-  def at[element](sequence: Sequence[element], index: Int): element = sequence(index)
+  def size[element](sequence: Series[element]): Int = sequence.length
+  def nil[element](sequence: Series[element]): Boolean = sequence.isEmpty
+  def head[element](sequence: Series[element]): element = sequence.head
+  def tail[element](sequence: Series[element]): Series[element] = sequence.tail
+  def last[element](sequence: Series[element]): element = sequence.last
+  def lead[element](sequence: Series[element]): Series[element] = sequence.init
+  def at[element](sequence: Series[element], index: Int): element = sequence(index)
 
-  def define[element](sequence: Sequence[element], index: Int, value: element)
-  :   Sequence[element] =
+  def define[element](sequence: Series[element], index: Int, value: element)
+  :   Series[element] =
 
     sequence.updated(index, value)
 
-  def has[element](sequence: Sequence[element], value: element)
+  def has[element](sequence: Series[element], value: element)
     ( using discernible: element is Discernible )
   :   Boolean =
 
     sequence.exists(discernible.equal(_, value))
 
-  def drop[element](sequence: Sequence[element], count: Int): Sequence[element] =
+  def drop[element](sequence: Series[element], count: Int): Series[element] =
     sequence.drop(count)
 
-  def append[element](sequence: Sequence[element], value: element): Sequence[element] =
+  def append[element](sequence: Series[element], value: element): Series[element] =
     sequence.appended(value)
 
-  def prepend[element](sequence: Sequence[element], value: element): Sequence[element] =
+  def prepend[element](sequence: Series[element], value: element): Series[element] =
     sequence.prepended(value)
 
-  def concat[element](left: Sequence[element], right: Sequence[element]): Sequence[element] =
+  def concat[element](left: Series[element], right: Series[element]): Series[element] =
     left ++ right
 
   // Multiset intersection and difference, in the left operand's order: an element of `right`
   // accounts for at most one equal element of `left`.
-  def intersect[element](left: Sequence[element], right: Sequence[element])
+  def intersect[element](left: Series[element], right: Series[element])
     ( using element is Discernible )
-  :   Sequence[element] =
+  :   Series[element] =
 
     Multiset.select(left.iterator, right.iterator, true, sci.Vector.newBuilder[element])
 
-  def except[element](left: Sequence[element], right: Sequence[element])
+  def except[element](left: Series[element], right: Series[element])
     ( using element is Discernible )
-  :   Sequence[element] =
+  :   Series[element] =
 
     Multiset.select(left.iterator, right.iterator, false, sci.Vector.newBuilder[element])
 
-  def invert[element](sequence: Sequence[element]): Sequence[element] = sequence.reverse
+  def invert[element](sequence: Series[element]): Series[element] = sequence.reverse
 
-  def map[element, element2](sequence: Sequence[element], lambda: element => element2)
-  :   Sequence[element2] =
+  def map[element, element2](sequence: Series[element], lambda: element => element2)
+  :   Series[element2] =
 
     sequence.map(lambda)
 
-  def slice[element](sequence: Sequence[element], from: Int, until: Int): Sequence[element] =
+  def slice[element](sequence: Series[element], from: Int, until: Int): Series[element] =
     sequence.slice(from, until)
 
-  def iterator[element](sequence: Sequence[element]): Iterator[element] = sequence.iterator
+  def iterator[element](sequence: Series[element]): Iterator[element] = sequence.iterator
 
   // Every element in turn, by the sequence's own walk, with no iterator made.
-  def visit[element](sequence: Sequence[element])(lambda: element => Unit): Unit =
+  def visit[element](sequence: Series[element])(lambda: element => Unit): Unit =
     sequence.foreach(lambda)
 
   // Subtype-parametric so branded sequences splat too.
-  given sequenceIsSpreadable: [element, sequence <: Sequence[element]]
+  given seriesIsSpreadable: [element, sequence <: Series[element]]
   =>  ( Spreadable[sequence] { type Out = sci.Vector[element] } ) =
     new Spreadable[sequence]:
       type Out = sci.Vector[element]
       def spread(value: sequence): sci.Vector[element] = value
 
-opaque type Sequence[+element] = sci.Vector[element]
+opaque type Series[+element] = sci.Vector[element]

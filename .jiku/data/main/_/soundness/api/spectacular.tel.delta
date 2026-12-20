@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 17a9549833b0efaf13c6240807819e50
++     row  a `Series`  `⟨ a b ⟩`
+
+@ 0 1 0 1a05805209a021b300337356eeb69699
++   entry .series   shows a `Series` as `[ a b ]`, each element shown
+
+@ 0 1 0 1d7665ee7f927331062581ab135bb7bd
++   entry .series   renders a `Series` as `⟨ 1 2 3 ⟩`

@@ -1,6 +1,16 @@
 jiku 2 language
 
-@ 0 10 0 0001dca0cdd11c6f1b7b0b01d61d9b39
+!     That acknowledgment is the third idea. An operation is *dysasymptotic* when its cost grows
+!     with data outside its subject: `size` is free on a `Sequence` but a traversal on a `List`,
+!     `last` on a `List` walks to its end, `at` on a `List` walks from its head, and `size` on a
+!     `Chain` forces the whole stream and may never return. Such instances take a plain marker
+!     type in a `using` position — `Dysasymptotic.LinearSize`, `LinearEdit`, `LinearAccess`,
+!     `UnboundedSize`, `LinearScan` — and a file opts in by importing the matching given from the
+!     `dysasymptotics` package *by name* (`import dysasymptotics.linearSize`; a wildcard import
+!     does not bring givens into scope), ideally in the block that accepts the cost, with a
+!     comment saying why it is acceptable. Every acknowledgment is greppable, and `nil` is
+!     never gated. A `.stdlib.length` which dodges the gate hides the cost; open the gate instead.
+@ 0 10 0 0e7c29faede74c1f0860b722134663bc
 +     这种确认就是第三个思想。当一个操作的代价随其主体之外的数据增长时，
 +     它就是 *dysasymptotic* 的：`size` 在 `Sequence` 上不花代价，
 +     在 `List` 上却是一次遍历；`List` 上的 `last` 要走到末尾，`List`
@@ -31,13 +41,25 @@ jiku 2 language
 +         因此在起始行之前的结束行会被视为起始行。
 +   entry .Coextent   不透明的同大小令牌，以共同的大小表示
 
-@ 0 4 0 0ce1675cf7007df6108e1f10013b9a84
+!       Instances exist for `Sequence` and the stdlib `IndexedSeq`, ungated; for `List` behind
+!       `dysasymptotics.linearAccess`, since it rebuilds the prefix; and for the frozen array,
+!       `Map` and `Ledger` behind `dysasymptotics.linearEdit`, since every edit copies the whole
+!       collection.
+@ 0 4 0 1a06668400a85d9d09fb6f094fb82846
 +       不受门控的实例存在于 `Sequence` 和标准库的 `IndexedSeq`；`List`
 +       的实例位于 `dysasymptotics.linearAccess` 之后，
 +       因为它会重建前缀；冻结数组、`Map` 和 `Ledger` 的实例位于
 +       `dysasymptotics.linearEdit` 之后，因为每次编辑都会复制整个集合。
 
-@ 0 8 0 10295d0542f8762d15f06f247eaefc78
+!   entry #define   the value with `result` at `index`
+!   entry .sequence   a `Sequence` with one position replaced; unchanged if the ordinal is out of range
+!   entry .frozenArray   a fresh frozen array with one position replaced; needs `dysasymptotics.linearEdit`
+!       Needs a `ClassTag` for the element. The copy is fresh, so freezing it needs no proof.
+!   entry .list   a `List` with one position replaced, rebuilding its prefix; needs `dysasymptotics.linearAccess`
+!   entry .indexedSeq   a stdlib `IndexedSeq` with one position replaced
+!   entry .map   a `Map` with a key set to a value, added if absent; needs `dysasymptotics.linearEdit`
+!   entry .ledger   a `Ledger` with a key set to a value, a new key last; needs `dysasymptotics.linearEdit`
+@ 0 8 0 040c1c0428ffbecb04630e7ce949cb09
 +   entry #define   在 `index` 处为 `result` 的值
 +   entry .sequence   替换了一个位置的 `Sequence`；序数超出范围时保持不变
 +   entry .frozenArray   替换了一个位置的新冻结数组；需要 `dysasymptotics.linearEdit`
@@ -47,7 +69,14 @@ jiku 2 language
 +   entry .map   把一个键设为某个值的 `Map`，键不存在时添加；需要 `dysasymptotics.linearEdit`
 +   entry .ledger   把一个键设为某个值的 `Ledger`，新键放在最后；需要 `dysasymptotics.linearEdit`
 
-@ 0 7 0 16f3393d4360e6d0006cac41bebf6e6b
+!       The inverse of `define`, behind rudiments' `xs.omit(index)`. It is a typeclass of its
+!       own because linked and sequential shapes cannot offer it honestly: removing a position
+!       shifts every later index, so `List` and `Sequence` have no instance, and `omit` does not
+!       compile on them. The frozen array is the exception, since every edit of it copies the
+!       whole array anyway, so removing a slot costs what `define` does; it is gated on the same
+!       `dysasymptotics.linearEdit`, as the `Map` and `Ledger` instances are. An out-of-range ordinal, or an absent key, returns the value
+!       unchanged.
+@ 0 7 0 08c652f87bdee54f11a0246f49c1d8b5
 +       `define` 的逆操作，位于 rudiments 的 `xs.omit(index)` 背后。
 +       它是一个独立的类型类，因为链式和顺序形状无法诚实地提供它：
 +       删除一个位置会使之后的每个索引移位，因此 `List` 和 `Sequence`
@@ -62,12 +91,23 @@ jiku 2 language
 +   entry .map   去掉一个键的 `Map`；需要 `dysasymptotics.linearEdit`
 +   entry .ledger   去掉一个键的 `Ledger`，其余顺序保持不变；需要 `dysasymptotics.linearEdit`
 
-@ 0 3 0 0b6c107c7afb450210658f5f1e098024
+!       Instances: `Sequence` (amortized O(1)), `Text` and the stdlib `IndexedSeq`, ungated;
+!       `List` and the frozen array behind `dysasymptotics.linearEdit`, since each copies its
+!       whole structure; and `Chain` behind `dysasymptotics.unboundedSize`.
+@ 0 3 0 1618cc3e47bf563406a19d0d95aad26f
 +       实例：`Sequence`（均摊 O(1)）、`Text` 和标准库的 `IndexedSeq`，
 +       不受门控；`List` 和冻结数组位于 `dysasymptotics.linearEdit` 之后，
 +       因为它们各自都要复制整个结构；`Chain` 位于 `dysasymptotics.unboundedSize` 之后。
 
-@ 0 8 0 10a735976da352f310efc5645b660277
+!   entry #lead   the value without its last element
+!   entry .sequence   a `Sequence` without its last element, in amortized O(1)
+!   entry .text   a `Text` without its last `Char`
+!   entry .indexedSeq   a stdlib `IndexedSeq` without its last element
+!   entry .list   a `List` without its last element, copying its spine; needs `dysasymptotics.linearEdit`
+!   entry .frozenArray   a fresh frozen array one slot shorter; needs `dysasymptotics.linearEdit` and a `ClassTag`
+!       An empty array truncates to an empty array.
+!   entry .chain   a `Chain` without its last element; needs `dysasymptotics.unboundedSize`
+@ 0 8 0 003cbd037c6929ce0b6b7f8654dbbf92
 +   entry #lead   去掉最后一个元素后的值
 +   entry .sequence   去掉最后一个元素的 `Sequence`，均摊 O(1)
 +   entry .text   去掉最后一个 `Char` 的 `Text`

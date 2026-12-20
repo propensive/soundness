@@ -44,8 +44,8 @@ object Appendable:
   =>  list is Appendable by element =
     (list, element) => Universal.cast[list](List.append(list, element))
 
-  given sequence: [element, sequence <: Sequence[element]] => sequence is Appendable by element =
-    (sequence, element) => Universal.cast[sequence](Sequence.append(sequence, element))
+  given series: [element, sequence <: Series[element]] => sequence is Appendable by element =
+    (sequence, element) => Universal.cast[sequence](Series.append(sequence, element))
 
   // Lazily: nothing is forced by the append itself.
   given chain: [element] => Chain[element] is Appendable by element =

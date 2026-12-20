@@ -667,7 +667,7 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
 
       test(m"A sequence is written out as its own literal"):
         acts
-      . assert(_ == Sequence(1, 2, 3, 4, 5))
+      . assert(_ == Series(1, 2, 3, 4, 5))
 
       test(m"A set of texts is written out with its instance"):
         fools

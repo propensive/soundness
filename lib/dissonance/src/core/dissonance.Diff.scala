@@ -243,7 +243,7 @@ case class Diff[element](edits: Diff.Edit[element]*) derives Discernible:
 
 
   def patch
-    ( sequence: Sequence[element],
+    ( sequence: Series[element],
       update:   (element, element) -> element = (left, right) => left )
   :   Chain[element] =
 
@@ -285,8 +285,8 @@ case class Diff[element](edits: Diff.Edit[element]*) derives Discernible:
           val delsRun = dels.stdlib
           val inssRun = inss.stdlib
 
-          val delsSeq = Sequence.from(delsRun.map(_.value))
-          val inssSeq = Sequence.from(inssRun.map { ins => ins.value: Optional[element] })
+          val delsSeq = Series.from(delsRun.map(_.value))
+          val inssSeq = Series.from(inssRun.map { ins => ins.value: Optional[element] })
 
           val similar2: (Optional[element], Optional[element]) ->{similar} Boolean =
             (left, right) => left.lay(false): l => right.lay(false)(similar(l, _))

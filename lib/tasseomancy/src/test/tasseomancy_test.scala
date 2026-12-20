@@ -121,12 +121,12 @@ object Tests extends Suite("charts", m"Tasseomancy tests"):
         index += needle.length
     count
 
-  val sales: List[Series[Text, Double]] =
+  val sales: List[Dataset[Text, Double]] =
     List
-      ( Series(t"north")((t"jan", 3.0), (t"feb", 5.0), (t"mar", 4.0)),
-        Series(t"south")((t"jan", 2.0), (t"feb", 1.0), (t"mar", 6.0)) )
+      ( Dataset(t"north")((t"jan", 3.0), (t"feb", 5.0), (t"mar", 4.0)),
+        Dataset(t"south")((t"jan", 2.0), (t"feb", 1.0), (t"mar", 6.0)) )
 
-  val growth: Series[Double, Double] = Series(t"growth")((0.0, 0.0), (10.0, 10.0))
+  val growth: Dataset[Double, Double] = Dataset(t"growth")((0.0, 0.0), (10.0, 10.0))
 
   def run(): Unit =
     suite(m"Number formatting"):
@@ -238,13 +238,13 @@ object Tests extends Suite("charts", m"Tasseomancy tests"):
       . assert(_ == Scale.Transform.Linear)
 
       test(m"an explicit calibration overrides one axis"):
-        val chart = Series(t"a")((1.0, 10.0), (2.0, 1000.0)).chart(Lines(ordinate = calibrations.logarithmicCalibration))
+        val chart = Dataset(t"a")((1.0, 10.0), (2.0, 1000.0)).chart(Lines(ordinate = calibrations.logarithmicCalibration))
         (chart.fit.abscissa.transform, chart.fit.ordinate.transform)
       . assert(_ == (Scale.Transform.Linear, Scale.Transform.Logarithmic))
 
       test(m"a scoped given overrides every axis of its type"):
         given Double is Calibration = calibrations.logarithmicCalibration
-        Series(t"a")((1.0, 10.0), (2.0, 1000.0)).chart(Lines()).fit.abscissa.transform
+        Dataset(t"a")((1.0, 10.0), (2.0, 1000.0)).chart(Lines()).fit.abscissa.transform
       . assert(_ == Scale.Transform.Logarithmic)
 
       test(m"an imported calibration overrides every axis"):
@@ -255,9 +255,9 @@ object Tests extends Suite("charts", m"Tasseomancy tests"):
 
     suite(m"Fitting"):
       test(m"bands are the union of categories in first-appearance order"):
-        val data = List(Series(t"a")((t"x", 1.0), (t"y", 2.0)), Series(t"b")((t"y", 3.0), (t"z", 4.0)))
+        val data = List(Dataset(t"a")((t"x", 1.0), (t"y", 2.0)), Dataset(t"b")((t"y", 3.0), (t"z", 4.0)))
         data.chart(Bars()).fit.bands.categories
-      . assert(_ == Sequence(t"x", t"y", t"z"))
+      . assert(_ == Series(t"x", t"y", t"z"))
 
       test(m"a bar chart's ordinate is anchored at zero"):
         sales.chart(Bars()).fit.ordinate.lower
@@ -272,15 +272,15 @@ object Tests extends Suite("charts", m"Tasseomancy tests"):
       . assert(_ == 5)
 
       test(m"the box summary of five values is the values"):
-        Boxes.Summary.of(Sequence(5.0, 1.0, 4.0, 2.0, 3.0))
+        Boxes.Summary.of(Series(5.0, 1.0, 4.0, 2.0, 3.0))
       . assert(_ == Boxes.Summary(1.0, 2.0, 3.0, 4.0, 5.0))
 
       test(m"quartiles interpolate between order statistics"):
-        Boxes.Summary.of(Sequence(1.0, 2.0, 3.0, 4.0)).lowerQuartile
+        Boxes.Summary.of(Series(1.0, 2.0, 3.0, 4.0)).lowerQuartile
       . assert(_.coincides(1.75))
 
       test(m"a pie's total is the sum of its values"):
-        Series(t"share")((t"a", 25.0), (t"b", 75.0)).chart(Pie()).fit.total
+        Dataset(t"share")((t"a", 25.0), (t"b", 75.0)).chart(Pie()).fit.total
       . assert(_.coincides(100.0))
 
     suite(m"Smoothing"):
@@ -309,7 +309,7 @@ object Tests extends Suite("charts", m"Tasseomancy tests"):
 
       test(m"a smoothed line chart draws its markers at the measured points"):
         given Chart.Standard = Chart.Standard(markers = true, smoothing = 4.0)
-        val series = Series(t"noisy")((0.0, 10.0), (1.0, 10.0), (2.0, 20.0), (3.0, 10.0), (4.0, 10.0))
+        val series = Dataset(t"noisy")((0.0, 10.0), (1.0, 10.0), (2.0, 20.0), (3.0, 10.0), (4.0, 10.0))
         val text = rendered(List(series).chart(Lines()))
         occurrences(text, t"<circle")
       . assert(_ == 5)
@@ -331,7 +331,7 @@ object Tests extends Suite("charts", m"Tasseomancy tests"):
       . assert(_ == 1 + 6)
 
       test(m"a line chart draws one polyline per series"):
-        val text = rendered(List(growth, Series(t"decay")((0.0, 10.0), (10.0, 0.0))).chart(Lines()))
+        val text = rendered(List(growth, Dataset(t"decay")((0.0, 10.0), (10.0, 0.0))).chart(Lines()))
         occurrences(text, t"<polyline points=\"")
       . assert(_ >= 2)
 
@@ -341,7 +341,7 @@ object Tests extends Suite("charts", m"Tasseomancy tests"):
       . assert(_ == 2)
 
       test(m"a pie draws a wedge and a percentage per category"):
-        val text = rendered(Series(t"share")((t"a", 25.0), (t"b", 75.0)).chart(Pie()))
+        val text = rendered(Dataset(t"share")((t"a", 25.0), (t"b", 75.0)).chart(Pie()))
         (occurrences(text, t"<path"), text.contains(t"25%"), text.contains(t"75%"))
       . assert(_ == (2, true, true))
 
@@ -351,7 +351,7 @@ object Tests extends Suite("charts", m"Tasseomancy tests"):
       . assert(_ == 9)
 
       test(m"a sequence of series plots the same as a list"):
-        occurrences(rendered(sales.to[Sequence].chart(Bars())), t"<rect")
+        occurrences(rendered(sales.to[Series].chart(Bars())), t"<rect")
       . assert(_ == 9)
 
       test(m"a box plot draws a box and whiskers per sample set"):
@@ -361,7 +361,7 @@ object Tests extends Suite("charts", m"Tasseomancy tests"):
 
       test(m"an error bar is drawn for an estimate"):
         given Chart.Standard = Chart.Standard(grid = false, legend = Chart.Legend.Hidden)
-        val data = Series(t"a")((t"x", Estimate(5.0, 4.0, 6.0)))
+        val data = Dataset(t"a")((t"x", Estimate(5.0, 4.0, 6.0)))
         val text = rendered(data.chart(Bars())).s
         val start = text.indexOf("id=\"series-0\"")
         val end = text.indexOf("</g>", start)
@@ -369,23 +369,23 @@ object Tests extends Suite("charts", m"Tasseomancy tests"):
       . assert(_ == 3)
 
       test(m"a quantity's axis is titled with its dimension and unit"):
-        val heights = Series(t"tide")((0.0, 1.2*Metre), (6.0, 4.6*Metre), (12.0, 1.1*Metre))
+        val heights = Dataset(t"tide")((0.0, 1.2*Metre), (6.0, 4.6*Metre), (12.0, 1.1*Metre))
         rendered(heights.chart(Lines())).contains(t">distance / m<")
       . assert(_ == true)
 
       test(m"a style's title takes the unit from the quantity"):
         given Chart.Standard = Chart.Standard(ordinateTitle = t"tide height")
-        val heights = Series(t"tide")((0.0, 1.2*Metre), (6.0, 4.6*Metre), (12.0, 1.1*Metre))
+        val heights = Dataset(t"tide")((0.0, 1.2*Metre), (6.0, 4.6*Metre), (12.0, 1.1*Metre))
         rendered(heights.chart(Lines())).contains(t">tide height / m<")
       . assert(_ == true)
 
       test(m"a compound unit is rendered with its powers"):
-        val speeds = Series(t"gust")((0.0, 3.0*Metre/Second), (1.0, 7.5*Metre/Second))
+        val speeds = Dataset(t"gust")((0.0, 3.0*Metre/Second), (1.0, 7.5*Metre/Second))
         rendered(speeds.chart(Lines())).contains(t">velocity / m·s¯¹<")
       . assert(_ == true)
 
       test(m"a duration axis is titled time, with units in its labels"):
-        val latency = Series(t"p99")((0.0*Second, 0.012*Second), (30.0*Second, 0.019*Second))
+        val latency = Dataset(t"p99")((0.0*Second, 0.012*Second), (30.0*Second, 0.019*Second))
         val text = rendered(latency.chart(Lines()))
         (text.contains(t">time<"), text.contains(t">12ms<"))
       . assert(_ == (true, true))
@@ -468,18 +468,18 @@ object Tests extends Suite("charts", m"Tasseomancy tests"):
 
       test(m"a style shared by every kind still resolves for each"):
         given Chart.Standard = Chart.Standard(width = 320.0, height = 200.0)
-        rendered(Series(t"share")((t"a", 1.0), (t"b", 3.0)).chart(Pie())).contains(t"viewBox=\"0.0 0.0 320.0 200.0\"")
+        rendered(Dataset(t"share")((t"a", 1.0), (t"b", 3.0)).chart(Pie())).contains(t"viewBox=\"0.0 0.0 320.0 200.0\"")
       . assert(_ == true)
 
       test(m"an annotated point is labelled beside its marker"):
-        val named = Series(t"cities")((1.0, Noted(3.0, t"Paris")), (2.0, Noted(5.0, t"Rome")))
+        val named = Dataset(t"cities")((1.0, Noted(3.0, t"Paris")), (2.0, Noted(5.0, t"Rome")))
         val text = rendered(named.chart(Scatter()))
         (text.contains(t">Paris<"), text.contains(t">Rome<"))
       . assert(_ == (true, true))
 
     suite(m"Label placement"):
-      val apart = Series(t"cities")((1.0, Noted(3.0, t"Paris")), (9.0, Noted(9.0, t"Rome")))
-      val together = Series(t"cities")((5.0, Noted(5.0, t"Paris")), (5.0, Noted(5.0, t"Rome")))
+      val apart = Dataset(t"cities")((1.0, Noted(3.0, t"Paris")), (9.0, Noted(9.0, t"Rome")))
+      val together = Dataset(t"cities")((5.0, Noted(5.0, t"Paris")), (5.0, Noted(5.0, t"Rome")))
 
       test(m"notes at the same point are set on different sides"):
         val ends = t"text-anchor=\"end\""
@@ -496,14 +496,14 @@ object Tests extends Suite("charts", m"Tasseomancy tests"):
       test(m"a crowded pie moves a label outward with a leader"):
         given Chart.Standard = Chart.Standard(width = 200.0, height = 200.0, legend = Chart.Legend.Hidden)
         val slices = List.range(0, 24).map { n => (t"slice $n", 1.0) }
-        val text = rendered(Series(t"share")(slices*).chart(Pie()))
+        val text = rendered(Dataset(t"share")(slices*).chart(Pie()))
         (text.contains(t"<polyline"), occurrences(text, t"%<"))
       . assert(_ == (true, 24))
 
       test(m"a tick label that would overlap its neighbour is left out"):
         given Chart.Standard = Chart.Standard(width = 200.0, height = 160.0, legend = Chart.Legend.Hidden)
         val names = List(t"one", t"two", t"three", t"four", t"five", t"six")
-        val narrow = Series(t"wide")(names.map { name => (t"category $name", 1.0) }*)
+        val narrow = Dataset(t"wide")(names.map { name => (t"category $name", 1.0) }*)
         occurrences(rendered(narrow.chart(Bars())), t">category ")
       . assert(_ < 6)
 
@@ -514,7 +514,7 @@ object Tests extends Suite("charts", m"Tasseomancy tests"):
 
     suite(m"Names"):
       test(m"a series may be named by any showable value"):
-        Series(2024)((t"jan", 1.0)).name
+        Dataset(2024)((t"jan", 1.0)).name
       . assert(_ == t"2024")
 
       test(m"samples may be named by an enum case"):
@@ -589,7 +589,7 @@ object Tests extends Suite("charts", m"Tasseomancy tests"):
     suite(m"Compatibility"):
       test(m"a categorical series cannot be a line chart"):
         demilitarize:
-          Series(t"a")((t"x", 1.0)).chart(Lines())
+          Dataset(t"a")((t"x", 1.0)).chart(Lines())
         . exists(_.error)
       . assert(_ == true)
 

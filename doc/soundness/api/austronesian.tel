@@ -87,7 +87,7 @@ entry .Pojo   a value as a tree of JDK types alone: strings, boxed primitives an
 
     - `Text` and `String` are the `String`, and `Int`, `Long`, `Float`, `Double`, `Char`,
       `Boolean` and `Byte` their boxed forms.
-    - A collection (any `Iterable`, or a `List`, `Set` or `Sequence`) is an `Array[Object]`
+    - A collection (any `Iterable`, or a `List`, `Set` or `Series`) is an `Array[Object]`
       of its elements' encodings.
     - A product (a case class) is an `Array[Object]` of its fields' encodings, in
       declaration order.
@@ -145,7 +145,7 @@ entry .internal   the opaque type `Pojo`, its companion of codecs, and its error
         library's `Iterable` and whose elements are `Encodable in Pojo`.
     entry .listEncodable     encodes a Soundness `List` of encodable elements as an object array
     entry .setEncodable      encodes a Soundness `Set` of encodable elements as an object array
-    entry .seriesEncodable   encodes a Soundness `Sequence` of encodable elements as an object array
+    entry .seriesEncodable   encodes a Soundness `Series` of encodable elements as an object array
         Soundness's own collections are opaque and do not conform to `Iterable`, so each has
         its own instance, sharing `.list`'s implementation.
     entry .text2      decodes `Text` from a `Pojo` holding a `String`
@@ -166,7 +166,7 @@ entry .internal   the opaque type `Pojo`, its companion of codecs, and its error
         `case class Tree(value: Text, children: List[Tree])`, derives.
     entry .listDecodable     decodes a Soundness `List` from an object array, raising `Pojo.Error` otherwise
     entry .setDecodable      decodes a Soundness `Set` from an object array, raising `Pojo.Error` otherwise
-    entry .seriesDecodable   decodes a Soundness `Sequence` from an object array, raising `Pojo.Error` otherwise
+    entry .seriesDecodable   decodes a Soundness `Series` from an object array, raising `Pojo.Error` otherwise
         Needs a `Tactic[Pojo.Error]` in scope when it is resolved, and takes the element's
         decoder by name, as `.collection` does, so a recursive type derives.
     entry .dataDecodable       decodes `Data` from a `byte[]`, raising `Pojo.Error` otherwise

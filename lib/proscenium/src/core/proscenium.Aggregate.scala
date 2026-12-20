@@ -52,7 +52,7 @@ object Aggregate:
   private inline def erased(instance: Discernible): Discernible.Derived[Any] =
     scala.Universal.cast[Discernible.Derived[Any]](instance)
 
-  // A `List`, a `Sequence` or a `Ledger`: each is one of the standard library's collections
+  // A `List`, a `Series` or a `Ledger`: each is one of the standard library's collections
   // beneath, read here in the order it yields its elements. `agrees` says whether that is
   // also how the collection's own `equals` compares it, which a ledger's is not: the map
   // beneath it is equal to one with the same entries in another order.

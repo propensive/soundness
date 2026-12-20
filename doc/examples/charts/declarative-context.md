@@ -9,7 +9,7 @@ compile
 frame
   label The default fit is linear
   code
-      val words = Series(t"words")((10, 1.5), (100, 14.0), (1000, 160.0), (10000, 1900.0))
+      val words = Dataset(t"words")((10, 1.5), (100, 14.0), (1000, 160.0), (10000, 1900.0))
 
       val chart = words.chart(Lines())
       val transform = chart.fit.abscissa.transform
@@ -17,7 +17,7 @@ frame
   label A calibration in scope
   highlight calibrations.logarithmicCalibration  for every axis of `Int` in this scope
   code
-      val words = Series(t"words")((10, 1.5), (100, 14.0), (1000, 160.0), (10000, 1900.0))
+      val words = Dataset(t"words")((10, 1.5), (100, 14.0), (1000, 160.0), (10000, 1900.0))
 
       given Int is Calibration = calibrations.logarithmicCalibration
       val chart = words.chart(Lines())

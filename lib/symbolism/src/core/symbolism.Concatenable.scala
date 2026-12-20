@@ -49,9 +49,9 @@ object Concatenable:
   =>  list is Concatenable by operand to List[element] =
     (left, right) => List.concat(left, right)
 
-  given sequence: [element, sequence <: Sequence[element], operand <: Sequence[element]]
-  =>  sequence is Concatenable by operand to Sequence[element] =
-    (left, right) => Sequence.concat(left, right)
+  given series: [element, sequence <: Series[element], operand <: Series[element]]
+  =>  sequence is Concatenable by operand to Series[element] =
+    (left, right) => Series.concat(left, right)
 
   // Lazily: neither side is forced by the concatenation itself.
   given chain: [element] => Chain[element] is Concatenable by Chain[element] to Chain[element] =

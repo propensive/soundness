@@ -56,7 +56,7 @@ detail
     - and, also in `ultimatum.core`, the gauges — spinners, progress bars, meters, sparklines, counters, timers
       and step indicators, chosen by the _type_ of the status they display (`Tui.Fraction`,
       `Tui.Reckoning`, `Tui.Standing`, `Duration`, `Tui.Countdown`, `Tui.Transfer`, `Tui.Meter`,
-      `Sequence[Double]`, `Sequence[Tui.Step]`, any of them `Tui.Captioned` or `Optional`), held in
+      `Series[Double]`, `Series[Tui.Step]`, any of them `Tui.Captioned` or `Optional`), held in
       a `Tui.Reading` cell and shown with `gauge` in a layout, `whilst` at the cursor for the
       duration of a block, or `gaugeLine`/`gaugeRows` as one frame of text. The design is
       selected by the `Gaugeable` given in scope, the colors by a `Gaugeable.Palette` and the
@@ -373,8 +373,8 @@ entry .dirtyCells   which leaves must be repainted: those which moved, resized o
     ```scala
     import soundness.*
 
-    val before = Sequence(Tui.Region(0, 0, 10, 1), Tui.Region(0, 1, 10, 1))
-    val after  = Sequence(Tui.Region(0, 0, 10, 2), Tui.Region(0, 2, 10, 1))
+    val before = Series(Tui.Region(0, 0, 10, 1), Tui.Region(0, 1, 10, 1))
+    val after  = Series(Tui.Region(0, 0, 10, 2), Tui.Region(0, 2, 10, 1))
     dirtyCells(before, after, Set())    // Set(0, 1)
     dirtyCells(before, before, Set(1))  // Set(1)
     ```
@@ -472,7 +472,7 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
     refer ultimatum.Tui.Pane
     refer ultimatum.stack
     refer ultimatum.strip
-    entry #contents   the current children, in order, as a `Sequence`
+    entry #contents   the current children, in order, as a `Series`
     entry #size   the number of children
     entry #apply   the child at a zero-based index
     entry #append   adds a pane at the end
@@ -931,14 +931,14 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
     entry #caption   the label
   entry .Checklist   how a run of steps is drawn: `Rows`, `Breadcrumb`, `Beads`, `Numbered` or `Ribbon`
     detail
-        The engine behind the `processions` givens, keyed on `Sequence[Step]`. `Rows` is one
+        The engine behind the `processions` givens, keyed on `Series[Step]`. `Rows` is one
         row per step, each marked by its standing with the running step's marker animated
         (`✓ resolve` / `⠋ compile` / `· publish`); the rest fit on one row: `Breadcrumb` joins
         the step names with `›`, `Beads` is a chain of one bead per step joined by a rule
         (`●━◐━○`, fixed at `2n - 1` cells), `Numbered` is the running step's name with a
         `[2/3]` position, and `Ribbon` is a powerline of colored segments, which needs a
         patched font and so is never a default. Because the designs differ in height,
-        `Sequence[Step]` has no default design: the choice decides how much of the layout the
+        `Series[Step]` has no default design: the choice decides how much of the layout the
         gauge takes.
 
         Every rendering has an ASCII form (`+`, `x`, `!`, `-`, `.` and `-\|/` for the marker)
@@ -947,7 +947,7 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
     refer ultimatum.processions
     refer ultimatum.Tui.Step
     refer ultimatum.Tui.Standing
-    entry #gaugeable   this design as a `Sequence[Step] is Gaugeable`, under the `Gauging` in scope
+    entry #gaugeable   this design as a `Series[Step] is Gaugeable`, under the `Gauging` in scope
         `Rows` and `Beads` declare an 80 ms period, since they animate the running step; the
         others have none. The minimum width is three cells; `Rows` is as tall as the sequence
         (at least one row), the rest one row.
@@ -1198,11 +1198,11 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
     entry #remaining   `total - done`, never negative, or `Unset` while the total is unknown
   entry .Sparkline   how a run of samples is drawn: `Blocks`, `Tall`, `Dots` or `Ascii`
     detail
-        The engine behind the `sparklines` givens, keyed on `Sequence[Double]`. `Blocks` gives
+        The engine behind the `sparklines` givens, keyed on `Series[Double]`. `Blocks` gives
         eight levels in one row (`▁▂▃▄▅▆▇█`), `Tall` stacks two rows for sixteen, and `Dots`
         (`⣀⠤⠒⠉`) and `Ascii` (`_.-^`) trade resolution for a narrower repertoire. Because the
         choice sets the vertical resolution, and so what the reader can see in the data,
-        `Sequence[Double]` has no default design.
+        `Series[Double]` has no default design.
 
         Samples are scaled to their own range unless `#scaled` fixes the floor and ceiling,
         and a sparkline narrower than its series is *decimated* by `.decimate` — each cell
@@ -1216,10 +1216,10 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
         import palettes.emberGaugePalette
         import sparklines.blockSparkline
 
-        gaugeLine(Sequence(0.0, 0.5, 1.0), 3).plain                          // t"▁▅█"
-        gaugeLine(Sequence(10.0, 20.0), 2).plain                             // t"▁█", auto-scaled
-        gaugeLine(Sequence(0.0, 1.0, 0.0, 0.0), 2).plain                     // t"█▁", decimated
-        gaugeLine(Sequence(0.0, 5.0), 2)(using Tui.Sparkline.Blocks.scaled(0.0, 10.0)).plain   // t"▁▅"
+        gaugeLine(Series(0.0, 0.5, 1.0), 3).plain                          // t"▁▅█"
+        gaugeLine(Series(10.0, 20.0), 2).plain                             // t"▁█", auto-scaled
+        gaugeLine(Series(0.0, 1.0, 0.0, 0.0), 2).plain                     // t"█▁", decimated
+        gaugeLine(Series(0.0, 5.0), 2)(using Tui.Sparkline.Blocks.scaled(0.0, 10.0)).plain   // t"▁▅"
         ```
     refer ultimatum.sparklines
     entry .decimate   reduces a series to exactly a width by taking the maximum of each group
@@ -1227,10 +1227,10 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
         fit; otherwise each of the `width` cells covers a contiguous group and keeps its peak,
         so the shape's spikes survive where truncation would lose them.
     entry #rowCount   two rows for `Tall`, otherwise one
-    entry #gaugeable   this design as a `Sequence[Double] is Gaugeable`, scaled to the samples it is given
+    entry #gaugeable   this design as a `Series[Double] is Gaugeable`, scaled to the samples it is given
         One cell per sample is the preferred width; elastic, so it may be given more.
     entry #scaled   the same design with the scale fixed to a floor and a ceiling
-        `Sparkline.Blocks.scaled(0.0, 100.0)` is a `Sequence[Double] is Gaugeable` whose
+        `Sparkline.Blocks.scaled(0.0, 100.0)` is a `Series[Double] is Gaugeable` whose
         lowest glyph is the floor and highest the ceiling, with either `Unset` to keep that
         end adaptive. A fixed scale is a presentation decision, not part of the data: a
         sparkline which rescales itself every frame makes a steady signal look erratic.
@@ -1267,7 +1267,7 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
         `Spinner.each(t"⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏", interval = 80, repertoire = Unicode, narrower = Unset)`.
         Splitting by code point rather than by `Char` keeps an astral frame (an emoji clock
         face) as one frame. Frames which are themselves multi-codepoint clusters, or wider
-        than one cell, are given explicitly as a `Sequence[Text]` to the constructor.
+        than one cell, are given explicitly as a `Series[Text]` to the constructor.
     entry #frames   the frames, in cycle order
     entry #interval   the milliseconds between frames, which the design reports as its `period`
     entry #columns   the width of every frame
@@ -1340,7 +1340,7 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
       entry #gaugeable   these marks as a `Standing is Gaugeable`, inelastic and one row
     entry .gaugeable   the default design, `standings.tickStanding`: the near-universal tick and cross
   entry .Step   one named stage of a multi-stage process, with its standing and an optional note
-      `Step(name, standing, detail = Unset)`. A run of steps is a plain `Sequence[Step]`, which
+      `Step(name, standing, detail = Unset)`. A run of steps is a plain `Series[Step]`, which
       the `processions` givens draw as a checklist, a breadcrumb, a chain of beads, a numbered
       position or a ribbon. The `detail` (an error, an artifact, a duration) is carried for a
       design with room to show it beside the step.
@@ -1351,8 +1351,8 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
       import palettes.emberGaugePalette
       import processions.beadProcession
 
-      val steps: Sequence[Tui.Step] =
-        Sequence
+      val steps: Series[Tui.Step] =
+        Series
           ( Tui.Step(t"resolve", Tui.Standing.Succeeded),
             Tui.Step(t"compile", Tui.Standing.Running),
             Tui.Step(t"publish", Tui.Standing.Pending) )
@@ -1969,7 +1969,7 @@ entry .Gaugeable   a design for drawing a status type as a terminal gauge: a bar
 
       The status *type* is the key. `Tui.Fraction`, `Tui.Reckoning`, `Tui.Standing`, `Duration`,
       `Tui.Countdown` and `Tui.Captioned` have default designs in their companions; `Tui.Transfer`,
-      `Tui.Meter`, `Sequence[Double]` and `Sequence[Tui.Step]` deliberately have none, because their
+      `Tui.Meter`, `Series[Double]` and `Series[Tui.Step]` deliberately have none, because their
       candidate designs differ in height or in what the numbers mean. Any other design is
       chosen by importing one given by name from a choice package — `bars`, `spinners`,
       `meters`, `sparklines`, `counters`, `standings`, `processions` or `timers` — and the
@@ -2205,8 +2205,8 @@ entry .gauge   a pane hosting a live gauge, drawn by the design in scope for the
       import palettes.emberGaugePalette
       import processions.checklistProcession
 
-      val steps: Sequence[Tui.Step] =
-        Sequence
+      val steps: Series[Tui.Step] =
+        Series
           ( Tui.Step(t"resolve", Tui.Standing.Succeeded),
             Tui.Step(t"compile", Tui.Standing.Running),
             Tui.Step(t"publish", Tui.Standing.Pending) )
@@ -2233,8 +2233,8 @@ entry .gaugeRows   one frame of a status as styled rows, at a width and tick
     import palettes.emberGaugePalette
     import processions.checklistProcession
 
-    val steps: Sequence[Tui.Step] =
-      Sequence(Tui.Step(t"resolve", Tui.Standing.Succeeded), Tui.Step(t"publish", Tui.Standing.Pending))
+    val steps: Series[Tui.Step] =
+      Series(Tui.Step(t"resolve", Tui.Standing.Succeeded), Tui.Step(t"publish", Tui.Standing.Pending))
 
     gaugeRows(steps, 9).map(_.plain)   // List(t"✓ resolve", t"· publish")
     ```
@@ -2570,7 +2570,7 @@ entry .meters   six designs for a `Meter`, each a given to import by name; there
       One cell wide and inelastic: `Tui.Meter(0.5)` is `▅`.
   entry .asciiMeter   `[####----]`, seven-bit, with the fill colored by severity
 
-entry .sparklines   four designs for a `Sequence[Double]`, each a given to import by name; there is no default
+entry .sparklines   four designs for a `Series[Double]`, each a given to import by name; there is no default
   detail
       A run of samples drawn as a miniature chart, one cell per sample, scaled to the range
       of the samples it is given (or to fixed bounds, through `Tui.Sparkline#scaled`). A
@@ -2585,7 +2585,7 @@ entry .sparklines   four designs for a `Sequence[Double]`, each a given to impor
       import palettes.emberGaugePalette
       import sparklines.blockSparkline
 
-      gaugeLine(Sequence(1.0, 3.0, 2.0, 5.0, 4.0), 5).plain   // t"▁▅▃█▇"
+      gaugeLine(Series(1.0, 3.0, 2.0, 5.0, 4.0), 5).plain   // t"▁▅▃█▇"
       ```
   refer ultimatum.Tui.Sparkline
   entry .blockSparkline   eight levels in one row, `▁▂▃▄▅▆▇█`
@@ -2660,7 +2660,7 @@ entry .standings   five one-cell (or one-word) markers for a `Standing`, each a 
   entry .wordStanding   `  ok`, `FAIL`, `warn`, `skip`, ` run`, `   …`: four cells each, so a column aligns
       Words rather than glyphs, for a transcript which will be read rather than watched.
 
-entry .processions   five designs for a run of steps, a `Sequence[Step]`, each a given to import by name
+entry .processions   five designs for a run of steps, a `Series[Step]`, each a given to import by name
   detail
       A run of steps has no default design, because these differ in height — a checklist
       is one row per step where the rest are a single row — and choosing one decides how
@@ -2676,8 +2676,8 @@ entry .processions   five designs for a run of steps, a `Sequence[Step]`, each a
             import textMetrics.uniformMetric
             import palettes.emberGaugePalette
 
-            val steps: Sequence[Tui.Step] =
-              Sequence
+            val steps: Series[Tui.Step] =
+              Series
                 ( Tui.Step(t"resolve", Tui.Standing.Succeeded),
                   Tui.Step(t"compile", Tui.Standing.Running),
                   Tui.Step(t"publish", Tui.Standing.Pending) )

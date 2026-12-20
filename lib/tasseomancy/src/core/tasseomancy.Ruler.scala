@@ -35,4 +35,4 @@ package tasseomancy
 // The mapping of an axis: either a `Scale` over a numeric range or the `Bands` of a categorical
 // one. A ruler says where its gradations fall, given how many the axis has room for.
 trait Ruler:
-  def gradations(budget: Int): Sequence[Gradation]
+  def gradations(budget: Int): Series[Gradation]

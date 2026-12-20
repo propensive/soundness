@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 108a3043c71c984318031be0ed805235
++       falls to `Inspectable`'s marked `toString`. The companion's `.list`, `.series` and
+
+@ 0 1 0 0521eebc0a0cc4581edc20d99a8ae5d7
++   entry .series   any `Series` of a decomposable element, as a `Sequence` named `Series`

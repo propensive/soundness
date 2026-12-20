@@ -1,11 +1,13 @@
 jiku 2 release
 
-% 2 2 0 0323785e798fa2b902a7ebb5d244ff9a
+@ 2 2 0 0323785e798fa2b902a7ebb5d244ff9a
++       val before = Series(t"Macbeth", t"Duncan", t"Banquo")
++       val after = Series(t"Macbeth", t"Malcolm", t"Banquo")
 
-% 2 2 0 155f235ef713fc040e39aecb3f143954
+@ 2 2 0 155f235ef713fc040e39aecb3f143954
++       val before = Series(t"Macbeth", t"Duncan", t"Banquo")
++       val after = Series(t"Macbeth", t"Malcolm", t"Banquo")
 
-% 5 1 0 08464cc89989a1d90df8d5fb3b41079a
-
-% 2 2 0 18d7e88e5764a6901f57afdc1e37f3b5
-
-% 5 1 0 0b89e31e3d9a3c6a11b9644721e21afb
+@ 2 2 0 18d7e88e5764a6901f57afdc1e37f3b5
++       val before = Series(t"Macbeth", t"Duncan", t"Banquo")
++       val after = Series(t"Macbeth", t"Malcolm", t"Banquo")

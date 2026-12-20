@@ -1,5 +1,14 @@
 jiku 2 release
 
+@ 0 1 0 00f85a13f2bf41e71878cc0130787f17
++ Soundness has its own collection types: `List`, `Series`, `Set`, `Map` and the lazy `Chain`.
+
+@ 0 1 0 11aef5234abbfbd213582947ea33bced
++ row  `Series`  an indexed sequence  reading at any position  nothing
+
+@ 0 1 0 18b2433bf9d26ef21dae2ef77052fb09
++ val letters = Series(t"a", t"b", t"c")
+
 @ 1 0 0 08b5daf624fa93fc1eb4896340ede1cc
 + row  `linearEdit`  `define` and `omit` on a `Map`, and `:+` on a `Set` or a `List`  each copies the whole collection to change one entry
 
@@ -13,6 +22,12 @@ jiku 2 release
 +
 
 @ 0 5 0 134ea504262c51fd13a967f1c38d356f
+
+@ 0 1 0 1dcbedc34c9d03d6113388f873503d95
++ A `Series` has neither cost, and needs no import. The imports are cheap to write, and they
+
+@ 0 1 0 0da131ea58c06ddc190d80e0abf84acf
++ `intersect` and `except` are also defined for a `List`, a `Series` and a `Chain`, which they
 
 @ 2 0 0 03a63348cacfe533178fae72842bc02b
 + `Set.fixed` does the same for a set, whose elements are the keys of a fixed map with no values:

@@ -1,17 +1,7 @@
 jiku 2 release
 
-% 0 1 0 08fb5e7b9b5d14031fcc079fcf4accc2
+@ 0 1 0 1b1a7c84aae8e1e518a53ba7f51e3372
++       `Set`, `Series`, frozen arrays, `Map` and `Chain`, and derives one for every product and
 
-% 0 1 0 13fe401505ba33c412bf99276f917a70
-
-% 0 1 0 018590edee33b75406df6b5390ad9fc1
-
-% 0 8 0 16b4ca942ad8d3270e29d230f402e46e
-
-% 0 6 0 13e6f9fc1b19077b1b855a0a6b44e0d0
-
-% 0 1 0 06a5560f013e9bf8139a3b8c91fa803a
-
-% 0 1 0 005951b2e2344fdf0033825154f7310d
-
-% 0 1 0 12644c4aa40b396a0ac852d692e67d1b
+@ 0 1 0 103be2c42f07b7251fcad94752b5c3ae
++   entry .series   any `Series[value]`: every element in order

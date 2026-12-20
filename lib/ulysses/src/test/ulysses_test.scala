@@ -225,7 +225,7 @@ object Tests extends Suite("bloom", m"Ulysses tests"):
 
     test(m"Encode a Palimpsest under the default Cadence"):
       given bibliography: Bibliography = Bibliography(numbers)
-      Palimpsest(numbers.skip(1).keep(3).to[Sequence]).resolve
+      Palimpsest(numbers.skip(1).keep(3).to[Series]).resolve
 
     . assert(_ == numbers.skip(1).keep(3))
 
@@ -266,6 +266,6 @@ object Tests extends Suite("bloom", m"Ulysses tests"):
     test(m"Round-trip a Palimpsest under an overridden Cadence"):
       given cadence: Cadence = Cadence(initial = 4, regular = 2, hashSize = 32)
       given bibliography: Bibliography = Bibliography(letters)
-      Palimpsest(letters.to[Sequence]).resolve
+      Palimpsest(letters.to[Series]).resolve
 
     . assert(_ == letters)

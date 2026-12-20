@@ -1,11 +1,23 @@
 jiku 2 language
 
-% 2 2 0 0323785e798fa2b902a7ebb5d244ff9a
+!       val before = Sequence(t"Macbeth", t"Duncan", t"Banquo")
+!       val after = Sequence(t"Macbeth", t"Malcolm", t"Banquo")
+@ 2 2 0 0b2ef0ebe4ec127e063d803edf6d9869
++       val before = Sequence(t"Macbeth", t"Duncan", t"Banquo")
++       val after = Sequence(t"Macbeth", t"Malcolm", t"Banquo")
 
-% 2 2 0 155f235ef713fc040e39aecb3f143954
+!       val before = Sequence(t"Macbeth", t"Duncan", t"Banquo")
+!       val after = Sequence(t"Macbeth", t"Malcolm", t"Banquo")
+@ 2 2 0 1d6a9bec62706bc911cf43544c3cd223
++       val before = Sequence(t"Macbeth", t"Duncan", t"Banquo")
++       val after = Sequence(t"Macbeth", t"Malcolm", t"Banquo")
 
-% 5 1 0 08464cc89989a1d90df8d5fb3b41079a
+% 5 1 0 17f64d997a99eb8f0b902f6351b39efc
 
-% 2 2 0 18d7e88e5764a6901f57afdc1e37f3b5
+!       val before = Sequence(t"Macbeth", t"Duncan", t"Banquo")
+!       val after = Sequence(t"Macbeth", t"Malcolm", t"Banquo")
+@ 2 2 0 00e3611bc2c1165602ed44652b608c85
++       val before = Sequence(t"Macbeth", t"Duncan", t"Banquo")
++       val after = Sequence(t"Macbeth", t"Malcolm", t"Banquo")
 
-% 5 1 0 0b89e31e3d9a3c6a11b9644721e21afb
+% 5 1 0 1b39e3ef1eaa86200f50bdaf3854b25d

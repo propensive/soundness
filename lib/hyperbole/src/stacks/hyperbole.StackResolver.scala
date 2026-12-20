@@ -96,7 +96,7 @@ object StackResolver:
 class StackResolver(using classloader: Classloader, working: WorkingDirectory)
 extends StackTrace.Resolver:
   private val tastyFiles: Registry.Shared[Text, Optional[Tasty.File]] = Registry.Shared()
-  private val sourceFiles: Registry.Shared[Text, Optional[Sequence[Text]]] = Registry.Shared()
+  private val sourceFiles: Registry.Shared[Text, Optional[Series[Text]]] = Registry.Shared()
   private val smaps: Registry.Shared[Text, Optional[Smap]] = Registry.Shared()
   private val tastyFilesMutex: Mutex = Mutex()
   private val sourceFilesMutex: Mutex = Mutex()
@@ -207,17 +207,17 @@ extends StackTrace.Resolver:
         case index  => load(name.substring(0, index).nn)
 
   private def sourceLine(path: Text, line: Int): Optional[Text] =
-    val content: Optional[Sequence[Text]] = lines(path)
+    val content: Optional[Series[Text]] = lines(path)
     content.let(_.at((line - 1).z).let(_.trim))
 
   // The path TASTy records is the path the file was compiled from, which need not exist where the
   // code now runs; when it does not, the frame simply keeps everything but its line of source.
-  // A `Sequence`, not a `List`: the only thing a cached source file is ever asked for is one
+  // A `Series`, not a `List`: the only thing a cached source file is ever asked for is one
   // line by number, which is O(1) here and would be a linear walk on a list.
-  private def lines(path: Text): Optional[Sequence[Text]] =
+  private def lines(path: Text): Optional[Series[Text]] =
     sourceFilesMutex:
       if sourceFiles(_.defines(path)) then sourceFiles(_.fetch(path, Unset)) else
-        val read = file(path).let: file => safely(file.read[Text].cut(t"\n").to[Sequence])
+        val read = file(path).let: file => safely(file.read[Text].cut(t"\n").to[Series])
 
         sourceFiles(_(path) = read)
         read

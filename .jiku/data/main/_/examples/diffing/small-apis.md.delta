@@ -1,3 +1,13 @@
 jiku 2 release
 
-% 0 1 0 109feca8f72b6dcc02e4bed113ee1931
+@ 0 2 0 1f0572f68788cfd3126ed394f8d23457
++         ( Series('h', 'o', 'n', 'o', 'r'),
++           Series('h', 'o', 'n', 'o', 'u', 'r') )
+
+@ 0 2 0 0e258a5fee7e3ac805fe9cdfa33aa0cf
++         ( Series(t"To be, or not to be,", t"that is the question"),
++           Series(t"To be, or not to be,", t"ay, there's the point") )
+
+@ 0 2 0 19b55c430dd34039012bfdb9317e9748
++         ( Series(Role(t"Hamlet", 1506), Role(t"Yorick", 0)),
++           Series(Role(t"Hamlet", 1506)) )

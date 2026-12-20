@@ -1,0 +1,5 @@
+jiku 2 language
+
+!       Instances: `Sequence` (amortized O(1)), `Text` and the stdlib `IndexedSeq`, ungated;
+@ 0 1 0 140eeb27c121634c040048050813c52d
++       Instances: `Sequence` (amortised O(1)), `Text` and the stdlib `IndexedSeq`, ungated;

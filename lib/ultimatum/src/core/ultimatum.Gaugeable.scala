@@ -99,8 +99,8 @@ object Gaugeable:
     def severity: Gradient = Gradient(success, success, warning, danger)
 
     // One background per step, for a ribbon of stages.
-    def steps(count: Int): Sequence[Color in Srgb] =
-      Sequence.from:
+    def steps(count: Int): Series[Color in Srgb] =
+      Series.from:
         (0 until count).map: index =>
           lengthwise(if count <= 1 then 0.0 else index.toDouble/(count - 1))
 

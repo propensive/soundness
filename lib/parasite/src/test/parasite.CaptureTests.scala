@@ -112,7 +112,7 @@ object CaptureTests extends Suite("concurrency-capture", m"Task confinement test
     test(m"tracked tasks in a sequence can be raced"):
       demilitarize:
         import threads.virtualThreads, probates.cancelProbate
-        val winner: Int = supervise(Sequence(async(6), async(7)).race())
+        val winner: Int = supervise(Series(async(6), async(7)).race())
       . map(_.message)
     . assert(_ == Nil)
 

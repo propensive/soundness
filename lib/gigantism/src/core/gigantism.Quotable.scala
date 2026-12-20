@@ -125,15 +125,15 @@ object Quotable:
         given Lucid[element] = lucid
         Term.arrayOf[element](terms(array))
 
-  given sequence: [element: Quotable as quotable] => (lucid: Quotes ?-> Lucid[element])
-  =>  Sequence[element] is Quotable =
+  given series: [element: Quotable as quotable] => (lucid: Quotes ?-> Lucid[element])
+  =>  Series[element] is Quotable =
     new Quotable:
-      type Self = Sequence[element]
+      type Self = Series[element]
 
-      def quote(sequence: Sequence[element])(using Quotes): Term of Sequence[element] =
+      def quote(sequence: Series[element])(using Quotes): Term of Series[element] =
         given Lucid[element] = lucid
         val elements = Term.variadic[element](terms(sequence))
-        '{Sequence[element](${elements.expr}*)}.term
+        '{Series[element](${elements.expr}*)}.term
 
   // Writing a chain out forces the whole of it, since a term which is constant cannot be
   // lazy: this is for a finite chain which a macro has already made.

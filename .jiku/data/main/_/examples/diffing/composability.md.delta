@@ -1,0 +1,9 @@
+jiku 2 release
+
+@ 2 2 0 093d9a64bc8accbf1e544eafee4e8518
++       val quarto = Series(t"to", t"be", t"or", t"not", t"to", t"be")
++       val folio = Series(t"to", t"bee", t"or", t"not", t"to", t"bee")
+
+@ 2 2 0 16cd291d613dacba0d55075898e9f88c
++       val quarto = Series(t"to", t"be", t"or", t"not", t"to", t"be")
++       val folio = Series(t"to", t"bee", t"or", t"not", t"to", t"bee")

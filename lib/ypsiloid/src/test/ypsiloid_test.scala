@@ -334,10 +334,10 @@ object Tests extends Suite("yaml", m"Ypsiloid Tests"):
       . assert(_ == List(t"a,b", t"c,d"))
 
       // Decoded via `List` and rebuilt: the `Factory`-based collection decoders do not yet have
-      // instances for the opaque `Sequence` (a pending work item across the serialization modules).
-      test(m"Parse a flow sequence into a Sequence"):
-        t"[10, 20, 30]".read[Yaml].as[List[Int]].to[Sequence]
-      . assert(_ == Sequence(10, 20, 30))
+      // instances for the opaque `Series` (a pending work item across the serialization modules).
+      test(m"Parse a flow sequence into a Series"):
+        t"[10, 20, 30]".read[Yaml].as[List[Int]].to[Series]
+      . assert(_ == Series(10, 20, 30))
 
       test(m"Parse a flow sequence into a Set"):
         t"[1, 2, 3]".read[Yaml].as[List[Int]].to[Set]

@@ -1,5 +1,10 @@
 jiku 2 release
 
-% 0 4 0 1e94022dce8234b206aea8f06e9304dd
+@ 0 1 0 0e8418477f3046e606f57b11dd47f424
++       The layers and links are `Series`s, read by `Ordinal`, and `rank` and `position` are
 
-% 0 1 0 0b31945b9cefd28912777dc77b377995
+@ 0 1 0 144893d9f24098bd1bf32c825784afe2
++   entry #layers   the layers, top down, each a `Series` of `Layering.Vertex` in drawn order
+
+@ 0 1 0 117712787c0df9d500433380b06bef3d
++       A `Series` with one `List` of links for each layer but the last. Every link joins

@@ -1,11 +1,13 @@
 jiku 2 release
 
-% 0 1 0 09d67fdc073fca051e580cf5acd3a7f1
+@ 0 1 0 1210e56d86ae3ce8036b5941e53f55c6
++       `Series` each have a given of their own.
 
-% 0 1 0 044dbe28c97fbff7086a449133d4c5aa
+@ 0 1 0 1d47052a154d8b3710d8adeff1310470
++   entry .seriesDecodable   reads a `Series[T]`, as `.collectionDecodable` does
 
-% 0 1 0 1cc5eadfe152001f1bc3463137995ec1
+@ 0 1 0 00334c68baa022be0d3366568f983bf4
++   entry .seriesEncodable   writes a `Series[T]`, as `.collectionEncodable` does
 
-% 0 1 0 1b67353132c5ec2e1ddcf30f1fe22e6f
-
-% 0 4 0 0400eac90bba528517f0210667e4bb3e
+@ 0 1 0 0747e8b82626c6490dae0619fec483d4
++   entry .fieldSeries   the `Xml.Field` for a `Series[T]`, as `.fieldCollection`

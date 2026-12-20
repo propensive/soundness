@@ -65,8 +65,8 @@ object Tests extends Suite("core", m"Rudiments Tests"):
         List(1, 2, 3).has(4)
       . assert(_ == false)
 
-      test(m"Sequence[Int] has is membership, not index validity"):
-        Sequence(10, 20, 30).has(2)
+      test(m"Series[Int] has is membership, not index validity"):
+        Series(10, 20, 30).has(2)
       . assert(_ == false)
 
       test(m"Range has is membership, not index validity"):
@@ -337,14 +337,14 @@ object Tests extends Suite("core", m"Rudiments Tests"):
 
     suite(m"last and lead tests"):
       test(m"last of a sequence"):
-        val xs: Sequence[Int] = Sequence(1, 2, 3)
+        val xs: Series[Int] = Series(1, 2, 3)
         xs.last
       . assert(_ == 3)
 
       test(m"lead is everything but the last"):
-        val xs: Sequence[Int] = Sequence(1, 2, 3)
-        xs.occupied.lay(Sequence[Int]())(_.lead)
-      . assert(_ == Sequence(1, 2))
+        val xs: Series[Int] = Series(1, 2, 3)
+        xs.occupied.lay(Series[Int]())(_.lead)
+      . assert(_ == Series(1, 2))
 
       test(m"last of a list demands the linear acknowledgement"):
         val xs: List[Int] = List(1, 2, 3)
@@ -362,18 +362,18 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       . assert(_ == List(1, 2, 3))
 
       test(m"last adapts: an unproven receiver yields an Optional"):
-        val xs: Sequence[Int] = Sequence(1, 2, 3)
+        val xs: Series[Int] = Series(1, 2, 3)
         val result: Optional[Int] = xs.last
         result
       . assert(_ == 3)
 
       test(m"last of an empty unproven receiver is Unset"):
-        val xs: Sequence[Int] = Sequence()
+        val xs: Series[Int] = Series()
         xs.last
       . assert(_ == Unset)
 
       test(m"last adapts: a Populated receiver yields the element itself"):
-        val xs: Sequence[Int] = Sequence(1, 2, 3)
+        val xs: Series[Int] = Series(1, 2, 3)
         // Typed as `Int`, not `Optional[Int]`: the ascription is the assertion.
         xs.occupied.lay(0): xs =>
           val total: Int = xs.last
@@ -386,7 +386,7 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       . assert(_ == 3)
 
       test(m"the ordinal-prefix operation is now `prefix`"):
-        val xs: Sequence[Int] = Sequence(10, 20, 30)
+        val xs: Series[Int] = Series(10, 20, 30)
         val interval: Interval = xs.prefix(_ => true)
         interval.limit.n0
       . assert(_ == 3)
@@ -460,17 +460,17 @@ object Tests extends Suite("core", m"Rudiments Tests"):
         left.intersect(right)
       . assert(_ == List(2, 2))
 
-      test(m"except on a Sequence is a multiset difference"):
-        val left: Sequence[Int] = Sequence(1, 1, 2)
-        val right: Sequence[Int] = Sequence(1)
+      test(m"except on a Series is a multiset difference"):
+        val left: Series[Int] = Series(1, 1, 2)
+        val right: Series[Int] = Series(1)
         left.except(right)
-      . assert(_ == Sequence(1, 2))
+      . assert(_ == Series(1, 2))
 
-      test(m"intersect on a Sequence is a multiset intersection"):
-        val left: Sequence[Int] = Sequence(1, 1, 2)
-        val right: Sequence[Int] = Sequence(1, 1, 1)
+      test(m"intersect on a Series is a multiset intersection"):
+        val left: Series[Int] = Series(1, 1, 2)
+        val right: Series[Int] = Series(1, 1, 1)
         left.intersect(right)
-      . assert(_ == Sequence(1, 1))
+      . assert(_ == Series(1, 1))
 
       test(m"except on a Chain is a multiset difference"):
         val left: Chain[Int] = Chain(1, 1, 2)
@@ -716,8 +716,8 @@ object Tests extends Suite("core", m"Rudiments Tests"):
         sole
       . assert(_ == 42)
 
-      test(m"a non-empty Sequence literal proves itself"):
-        val first: Int = proscenium.Sequence(5, 6).head
+      test(m"a non-empty Series literal proves itself"):
+        val first: Int = proscenium.Series(5, 6).head
         first
       . assert(_ == 5)
 
@@ -772,7 +772,7 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       . assert(_ == 30)
 
       test(m"the block form scopes the attestation"):
-        val xs: Sequence[Int] = Sequence(1, 2, 4)
+        val xs: Series[Int] = Series(1, 2, 4)
 
         unsafely:
           // In bounds by construction: the literal above has three elements.
@@ -791,7 +791,7 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       . assert(_ == 2)
 
       test(m"an unsafeAttested interval drives iterate"):
-        val xs: Sequence[Int] = Sequence(1, 2, 3, 4)
+        val xs: Series[Int] = Series(1, 2, 3, 4)
         var total = 0
 
         unsafely:
@@ -804,14 +804,14 @@ object Tests extends Suite("core", m"Rudiments Tests"):
 
     suite(m"Definable tests"):
       test(m"define replaces a sequence element positionally"):
-        val xs: Sequence[Int] = Sequence(1, 2, 3)
+        val xs: Series[Int] = Series(1, 2, 3)
         xs.define(Sec, 20)
-      . assert(_ == Sequence(1, 20, 3))
+      . assert(_ == Series(1, 20, 3))
 
       test(m"define outside the sequence returns it unchanged"):
-        val xs: Sequence[Int] = Sequence(1, 2, 3)
+        val xs: Series[Int] = Series(1, 2, 3)
         xs.define(Quat, 40)
-      . assert(_ == Sequence(1, 2, 3))
+      . assert(_ == Series(1, 2, 3))
 
       test(m"define replaces a map value by key"):
         val m: Map[Text, Int] = Map(t"a" -> 1, t"b" -> 2)
@@ -1648,9 +1648,9 @@ object Tests extends Suite("core", m"Rudiments Tests"):
         "aba".tt.to[Set]
       . assert(_ == Set('a', 'b'))
 
-      test(m"Text to Sequence of chars"):
-        "abc".tt.to[Sequence]
-      . assert(_ == Sequence('a', 'b', 'c'))
+      test(m"Text to Series of chars"):
+        "abc".tt.to[Series]
+      . assert(_ == Series('a', 'b', 'c'))
 
       test(m"Text to Text is the identity"):
         "abc".tt.to[Text]
@@ -1693,12 +1693,12 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       . assert(_ == Unset)
 
       test(m"pick reads a sequence bare at a checked ordinal"):
-        val sequence = Sequence(10, 20, 30)
+        val sequence = Series(10, 20, 30)
         sequence.pick(2.z) { ordinal => sequence(ordinal) + ordinal.n0 }
       . assert(_ == 32)
 
       test(m"pick is absent beyond a sequence's extent"):
-        val sequence = Sequence(10, 20, 30)
+        val sequence = Series(10, 20, 30)
         sequence.pick(3.z)(sequence(_))
       . assert(_ == Unset)
 
