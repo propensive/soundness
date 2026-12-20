@@ -1,0 +1,278 @@
+#!/usr/bin/env python3
+"""Which hosts each module of build.tel could run on, from what its compiled classes refer to.
+
+A module's class files name every class and member of the Java platform they use. Those are
+sorted by the Java module which has them (`java.base`, `java.net.http`, ...), which is what
+the module requires of a JDK; and they are looked for in what Scala.js and Scala Native
+define of the Java library themselves (etc/hosts/Surface.scala reads that from their jars),
+which decides whether the module could be hosted there.
+
+  etc/check-host-reach.py                 the table, one line per module
+  etc/check-host-reach.py --requires      each module's Java modules, as build.tel has them
+  etc/check-host-reach.py --missing M     what module M uses which a platform lacks
+  etc/check-host-reach.py --surfaces      write etc/hosts/<platform>.tsv, the class lists
+  etc/check-host-reach.py --candidates    modules with no `universe` for a platform they fit
+
+The class files are mill's (`out/<project>/<module>/compile.dest`, and `js/` and `native/`
+beneath it), or else those of the last `fury build`, so the answer is as fresh as the last
+build of each. A module with a `universe` for a platform is judged by what was compiled for
+that platform, and any other by what was compiled for the JVM. References through
+`java.lang.invoke` are passed over: the JVM backend makes them for every lambda and string
+concatenation, and the other backends do not. So is every class which names `scala.quoted`:
+a macro runs in the compiler, on a JVM, whatever it is compiled for. A class which has both
+a macro and code which runs is passed over whole, so the answer errs towards fitting.
+"""
+import collections, os, re, struct, subprocess, sys, zipfile, glob
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, 'out', 'hosts')
+CACHE = os.path.expanduser('~/Library/Caches/Coursier/v1/https/repo1.maven.org/maven2')
+if not os.path.isdir(CACHE): CACHE = os.path.expanduser('~/.cache/coursier/v1/https/repo1.maven.org/maven2')
+
+PLATFORMS = {
+  'sjsir': ('scalajs-javalib', 'sjsir', ['io/github/scala-wasm/scalajs-javalib/*/scalajs-javalib-*.jar']),
+  # `java.lang.Object`, `String`, `Class` and a few more are in Scala Native's runtime library
+  'nir':   ('scala-native-javalib', 'nir', ['org/scala-native/javalib_native0.5_3/*/javalib_native0.5_3-*.jar',
+                                            'org/scala-native/nativelib_native0.5_3/*/nativelib_native0.5_3-*.jar']),
+}
+SUBDIR = {'jvm': '', 'sjsir': 'js', 'nir': 'native'}
+IGNORED = ('java/lang/invoke/',)
+
+def newest(pattern):
+  found = sorted(glob.glob(os.path.join(CACHE, pattern)))
+  found = [f for f in found if not f.endswith('-sources.jar')]
+  if not found: sys.exit(f'no jar matches {pattern} in the Coursier cache')
+  return found[-1]
+
+def jdk():
+  """Each class of the running JDK, with the Java module which has it."""
+  home = subprocess.run(['java', '-XshowSettings:properties', '-version'], capture_output=True, text=True).stderr
+  home = re.search(r'java\.home = (.*)', home).group(1).strip()
+  listing = subprocess.run([os.path.join(home, 'bin', 'jimage'), 'list', os.path.join(home, 'lib', 'modules')],
+                           capture_output=True, text=True).stdout
+  classes, module = {}, None
+  for line in listing.split('\n'):
+    if line.startswith('Module: '): module = line.split()[1]
+    elif line.strip().endswith('.class') and module: classes[line.strip()[:-6]] = module
+  return classes
+
+def tool():
+  """The compiled reader of platform libraries, and its classpath."""
+  classes = os.path.join(OUT, 'classes')
+  fetch = lambda *deps: subprocess.run(['cs', 'fetch', '--classpath', *deps], capture_output=True, text=True, check=True).stdout.strip()
+  ir = newest('io/github/scala-wasm/scalajs-ir_2.13/*/scalajs-ir_2.13-*.jar')
+  nir = newest('org/scala-native/nir_3/*/nir_3-*.jar')
+  util = newest('org/scala-native/util_3/*/util_3-*.jar')
+  libraries = ':'.join([ir, nir, util, fetch('org.scala-lang:scala3-library_3:3.3.6')])
+  source = os.path.join(ROOT, 'etc', 'hosts', 'Surface.scala')
+  stamp = os.path.join(classes, 'Surface.class')
+  if not os.path.exists(stamp) or os.path.getmtime(stamp) < os.path.getmtime(source):
+    os.makedirs(classes, exist_ok=True)
+    compiler = fetch('org.scala-lang:scala3-compiler_3:3.3.6')
+    subprocess.run(['java', '-cp', compiler, 'dotty.tools.dotc.Main', '-d', classes, '-cp', libraries, source],
+                   check=True, stderr=subprocess.DEVNULL)
+  return classes + ':' + libraries
+
+class Surface:
+  def __init__(self, platform):
+    name, kind, patterns = PLATFORMS[platform]
+    jars = [newest(pattern) for pattern in patterns]
+    cached = os.path.join(OUT, name + '.members.tsv')
+    if not os.path.exists(cached) or any(os.path.getmtime(cached) < os.path.getmtime(jar) for jar in jars):
+      os.makedirs(OUT, exist_ok=True)
+      with open(cached, 'w') as file:
+        for jar in jars:
+          subprocess.run(['java', '-cp', tool(), 'Surface', kind, jar], check=True, stdout=file, stderr=subprocess.DEVNULL)
+    self.name, self.jar, self.platform = name, jars[0], platform
+    self.parents, self.methods, self.fields = {}, collections.defaultdict(set), collections.defaultdict(set)
+    for line in open(cached):
+      row = line.rstrip('\n').split('\t')
+      if row[0] == 'C': self.parents[row[1]] = [p for p in [row[2]] + row[3].split(',') if p and p != '-']
+      elif row[0] == 'M': self.methods[row[1]].add((row[2], row[3]))
+      elif row[0] == 'F': self.fields[row[1]].add(row[2])
+
+  def ancestry(self, cls):
+    seen, queue = [], [cls]
+    while queue:
+      current = queue.pop()
+      if current in seen: continue
+      seen.append(current)
+      queue.extend(self.parents.get(current, []))
+    if 'java/lang/Object' not in seen: seen.append('java/lang/Object')
+    return seen
+
+  def has(self, reference):
+    kind, cls, name, descriptor = reference
+    if cls.startswith('['): cls = 'java/lang/Object'
+    if cls not in self.parents: return False
+    if kind == 'C': return True
+    parameters = descriptor[:descriptor.index(')') + 1] if kind == 'M' else '()'
+    # Scala.js has no constructor of `String`: `new String(...)` is `String$.new(...)`
+    if self.platform == 'sjsir' and (cls, name) == ('java/lang/String', '<init>'):
+      return ('new', parameters) in self.methods['java/lang/String$']
+    for owner in self.ancestry(cls):
+      if kind == 'M' and (name, parameters) in self.methods[owner]: return True
+      # A static field of a Java class is a member of a Scala object, read through a method
+      if kind == 'F' and (name in self.fields[owner] or (name, '()') in self.methods[owner]): return True
+    return False
+
+def references(path):
+  """What one class file refers to: ('C', class), ('M'|'F', class, name, descriptor)."""
+  data = open(path, 'rb').read()
+  count = struct.unpack_from('>H', data, 8)[0]
+  pool, offset, index = [None] * count, 10, 1
+  while index < count:
+    tag = data[offset]
+    if tag == 1:
+      length = struct.unpack_from('>H', data, offset + 1)[0]
+      pool[index] = (1, data[offset + 3:offset + 3 + length].decode('utf-8', 'replace'))
+      offset += 3 + length
+    elif tag in (7, 8, 16, 19, 20): pool[index] = (tag, struct.unpack_from('>H', data, offset + 1)[0]); offset += 3
+    elif tag in (9, 10, 11, 12, 17, 18): pool[index] = (tag,) + struct.unpack_from('>HH', data, offset + 1); offset += 5
+    elif tag in (3, 4): offset += 5
+    elif tag in (5, 6): offset += 9; index += 1
+    elif tag == 15: offset += 4
+    else: raise ValueError(f'{path}: constant pool tag {tag}')
+    index += 1
+  text = lambda i: pool[i][1]
+  # A class which names `scala.quoted` is a macro's: it runs in the compiler, which is on a
+  # JVM whatever the code it compiles is for
+  if any(entry and entry[0] == 1 and 'scala/quoted/' in entry[1] for entry in pool): return set()
+  found = set()
+  for entry in pool:
+    if entry is None: continue
+    if entry[0] == 7:
+      name = text(entry[1])
+      while name.startswith('['): name = name[1:]
+      if name.startswith('L') and name.endswith(';'): name = name[1:-1]
+      if len(name) > 1: found.add(('C', name, '', ''))
+    elif entry[0] in (9, 10, 11):
+      owner = text(pool[entry[1]][1])
+      member, descriptor = text(pool[entry[2]][1]), text(pool[entry[2]][2])
+      found.add(('F' if entry[0] == 9 else 'M', owner, member, descriptor))
+  return found
+
+def modules():
+  """Each module of build.tel: (project, module) with the universes it declares."""
+  result, project, module = collections.OrderedDict(), None, None
+  for line in open(os.path.join(ROOT, 'build.tel')):
+    if match := re.match(r'project (\S+)', line): project, module = match.group(1), None
+    elif match := re.match(r'  module (\S+)', line):
+      module = match.group(1)
+      result[(project, module)] = {'universes': {'jvm'}, 'includes': []}
+    elif module and (match := re.match(r'    universe (\S+)', line)): result[(project, module)]['universes'].add(match.group(1))
+    elif module and (match := re.match(r'    (?:include|require) (\S+)', line)):
+      reference = match.group(1).split('/')
+      if not any('.' in part for part in reference):
+        result[(project, module)]['includes'].append((project, reference[0]) if len(reference) == 1 else tuple(reference))
+  return result
+
+def camel(name): return re.sub(r'-(.)', lambda m: m.group(1).upper(), name)
+
+def classes(project, module, universe):
+  for name in (module, camel(module)):
+    directory = os.path.join(ROOT, 'out', project, name, SUBDIR[universe], 'compile.dest', 'classes')
+    if os.path.isdir(directory):
+      return [os.path.join(base, file) for base, _, files in os.walk(directory) for file in files if file.endswith('.class')]
+  # What `fury build` compiled, where mill has compiled nothing: the newest of its builds
+  if universe == 'jvm':
+    built = glob.glob(os.path.expanduser(f'~/.cache/fury/build/*/{project}/{module}/classes'))
+    if built:
+      directory = max(built, key=os.path.getmtime)
+      return [os.path.join(base, file) for base, _, files in os.walk(directory) for file in files if file.endswith('.class')]
+  return None
+
+def reach(project, module, universe, platform_classes):
+  files = classes(project, module, universe)
+  if files is None: return None
+  found = set()
+  for file in files:
+    for reference in references(file):
+      if reference[1].startswith(IGNORED): continue
+      if reference[1] in platform_classes or reference[1].startswith('['): found.add(reference)
+  return found
+
+def show(reference):
+  kind, cls, name, descriptor = reference
+  return cls.replace('/', '.') if kind == 'C' else f"{cls.replace('/', '.')}.{name}{descriptor if kind == 'M' else ''}"
+
+def main():
+  arguments = sys.argv[1:]
+  platform_classes = jdk()
+  surfaces = {platform: Surface(platform) for platform in PLATFORMS}
+
+  if arguments[:1] == ['--surfaces']:
+    for platform, surface in surfaces.items():
+      by_module = collections.defaultdict(list)
+      for cls in sorted(surface.parents):
+        if '$' not in cls and cls in platform_classes: by_module[platform_classes[cls]].append(cls)
+      totals = collections.Counter(module for cls, module in platform_classes.items()
+                                   if '$' not in cls and cls.startswith(('java/', 'javax/')))
+      path = os.path.join(ROOT, 'etc', 'hosts', surface.name + '.tsv')
+      with open(path, 'w') as file:
+        file.write(f'# The classes of the Java platform which {os.path.basename(surface.jar)} defines, by the\n')
+        file.write('# Java module which has each. Written by etc/check-host-reach.py --surfaces; the members\n')
+        file.write(f'# of each are in out/hosts/{surface.name}.members.tsv.\n')
+        for module in sorted(by_module):
+          file.write(f'#\n# {module}: {len(by_module[module])} of {totals[module]} classes\n')
+          for cls in by_module[module]: file.write(f"{module}\t{cls.replace('/', '.')}\t{len(surface.methods[cls])}\n")
+      print(f'wrote {os.path.relpath(path, ROOT)}')
+    return
+
+  declared = modules()
+  table = {}
+  for (project, module), details in declared.items():
+    row = {}
+    jvm = reach(project, module, 'jvm', platform_classes)
+    row['jvm'] = jvm
+    for platform, surface in surfaces.items():
+      own = reach(project, module, platform, platform_classes) if platform in details['universes'] else None
+      used = own if own is not None else jvm
+      row[platform] = None if used is None else sorted(r for r in used if not surface.has(r))
+      row[platform + '-own'] = own is not None
+    table[(project, module)] = row
+
+  def requires(row):
+    return sorted({platform_classes[r[1]] for r in (row['jvm'] or []) if r[1] in platform_classes})
+
+  if arguments[:1] == ['--requires']:
+    for (project, module), row in table.items():
+      if row['jvm'] is not None: print(f"{project}/{module}\t{' '.join(requires(row))}")
+    return
+
+  if arguments[:1] == ['--missing']:
+    project, module = arguments[1].split('/')
+    for platform in PLATFORMS:
+      missing = table[(project, module)][platform]
+      print(f"{platform}: {'not compiled' if missing is None else len(missing)}")
+      for reference in missing or []: print('  ' + show(reference))
+    return
+
+  # A module fits a platform if nothing it uses is missing there, and each module of the
+  # build it includes or requires fits too.
+  def fits(key, platform, seen=()):
+    if key in seen or key not in table: return True
+    row = table[key]
+    if row[platform] is None: return None
+    if row[platform]: return False
+    results = [fits(need, platform, seen + (key,)) for need in declared[key]['includes']]
+    if False in results: return False
+    return None if None in results else True
+
+  if arguments[:1] == ['--candidates']:
+    for platform in PLATFORMS:
+      for key, details in declared.items():
+        if platform not in details['universes'] and fits(key, platform): print(f'{platform}\t{key[0]}/{key[1]}')
+    return
+
+  print('module\tjava modules\tsjsir declared\tsjsir missing\tnir declared\tnir missing')
+  for (project, module), row in table.items():
+    if row['jvm'] is None:
+      print(f'{project}/{module}\tnot compiled'); continue
+    cells = [f'{project}/{module}', ' '.join(requires(row))]
+    for platform in PLATFORMS:
+      cells.append('yes' if platform in declared[(project, module)]['universes'] else 'no')
+      cells.append('?' if row[platform] is None else str(len(row[platform])))
+    print('\t'.join(cells))
+
+if __name__ == '__main__': main()
