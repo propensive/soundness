@@ -653,30 +653,42 @@ extends Universalized, scala.caps.Pure:
   private[proscenium] def shift: Int = form & (SeriesTree.Loose - 1)
   private[proscenium] def relaxed: Boolean = form >= SeriesTree.Loose
 
-  // The leaf is found first, wherever it is, and read in one place, so that a primitive which
-  // is boxed there can be seen to be unboxed by whatever asked for it.
   // The leaf which holds `index`, and the place in it, given to `read`. It is expanded once
   // for a read of any kind and once for each primitive type, so that code which knows its
   // elements to be primitive reads them from their array with nothing boxed.
+  //
+  // Two things decide its shape, since a read is compiled into the loop which calls it.
+  // It must be small, or it is not compiled in at all. And no path in it may call a method,
+  // however seldom the path is taken: a method called where it is seldom reached is left as
+  // a call there, and a loop with a call in it runs slower on the paths beside the call. So
+  // the trees of one and two levels, which hold up to 32,768 elements, are read by a path
+  // written out for each, and a deeper tree or a relaxed one by a single loop, which looks
+  // for a table of sizes at each branch.
   private inline def reach[result](index: Int)(inline read: (AnyRef, Int) => result): result =
+    if index < 0 || index >= count then throw new java.lang.IndexOutOfBoundsException(index)
     var at = index - headLength
     var leaf: AnyRef | Null = null
 
     if at < 0 then
-      if index < 0 then throw new java.lang.IndexOutOfBoundsException(index)
       leaf = head
       at = index + headStart
     else if at < treeSize then
-      if !relaxed then
-        leaf = SeriesNode.leaf(Universal.cast[AnyRef](root), shift, at + offset)
-        at = at & 31
-      else
-        var node = Universal.cast[AnyRef](root)
-        var level = shift
+      var node = Universal.cast[AnyRef](root)
+      // A relaxed tree begins at its beginning, so this is nothing for one.
+      at += offset
 
-        // Terminated by the level of the leaves.
+      var level = form
+
+      if level == 5 then leaf = SeriesNode.below(node, at >>> 5)
+      else if level == 10 then
+        leaf = SeriesNode.below(SeriesNode.below(node, at >>> 10), (at >>> 5) & 31)
+      else
+        level = level & 255
+
+        // Terminated by the level of the leaves. A strict branch has no table of sizes, and
+        // its child is found by the position alone.
         while level > 0 do
-          val table = SeriesNode.sizes(node)
+          val table = SeriesNode.table(node)
           var slot = at >>> level
 
           if table == null then at -= slot << level else
@@ -685,13 +697,14 @@ extends Universalized, scala.caps.Pure:
             while table(slot) <= at do slot += 1
             if slot > 0 then at -= table(slot - 1)
 
-          node = SeriesNode.child(node, slot)
+          node = SeriesNode.below(node, slot)
           level -= 5
 
         leaf = node
+
+      at = at & 31
     else
       at -= treeSize
-      if at >= tailLength then throw new java.lang.IndexOutOfBoundsException(index)
       leaf = tail
 
     read(Universal.cast[AnyRef](leaf), at)
@@ -711,79 +724,39 @@ extends Universalized, scala.caps.Pure:
   // The element at `index` of a series whose elements are statically of a primitive type.
   // One made where its elements were known keeps them in arrays of that type, and is read
   // from them. One made where they were not holds them boxed, and one put together from
-  // both has leaves of each sort: those are read by the class of the leaf, and since the
-  // value is taken out of its box and not put into one, no path here allocates.
-  def int(index: Int): Int =
-    if kind == Leaf.Ints then reach(index)(Universal.cast[scala.Array[Int]](_)(_))
-    else intLoose(index)
+  // both has leaves of each sort: so the leaf is read by its class. The value is taken out
+  // of a box, if it is in one, and never put into one, so no path here allocates or calls.
+  def int(index: Int): Int = reach(index): (leaf, at) =>
+    if leaf.isInstanceOf[scala.Array[Int]] then Universal.cast[scala.Array[Int]](leaf)(at)
+    else Universal.cast[java.lang.Integer](Universal.cast[Leaf.Slots](leaf)(at)).intValue
 
-  private def intLoose(index: Int): Int = reach(index): (leaf, at) =>
-    Universal.cast[Matchable](leaf) match
-      case leaf: scala.Array[Int] => leaf(at)
-      case leaf                   => Universal.cast[Int](Universal.cast[Leaf.Slots](leaf)(at))
+  def long(index: Int): Long = reach(index): (leaf, at) =>
+    if leaf.isInstanceOf[scala.Array[Long]] then Universal.cast[scala.Array[Long]](leaf)(at)
+    else Universal.cast[java.lang.Long](Universal.cast[Leaf.Slots](leaf)(at)).longValue
 
-  def long(index: Int): Long =
-    if kind == Leaf.Longs then reach(index)(Universal.cast[scala.Array[Long]](_)(_))
-    else longLoose(index)
+  def double(index: Int): Double = reach(index): (leaf, at) =>
+    if leaf.isInstanceOf[scala.Array[Double]] then Universal.cast[scala.Array[Double]](leaf)(at)
+    else Universal.cast[java.lang.Double](Universal.cast[Leaf.Slots](leaf)(at)).doubleValue
 
-  private def longLoose(index: Int): Long = reach(index): (leaf, at) =>
-    Universal.cast[Matchable](leaf) match
-      case leaf: scala.Array[Long] => leaf(at)
-      case leaf                   => Universal.cast[Long](Universal.cast[Leaf.Slots](leaf)(at))
+  def float(index: Int): Float = reach(index): (leaf, at) =>
+    if leaf.isInstanceOf[scala.Array[Float]] then Universal.cast[scala.Array[Float]](leaf)(at)
+    else Universal.cast[java.lang.Float](Universal.cast[Leaf.Slots](leaf)(at)).floatValue
 
-  def double(index: Int): Double =
-    if kind == Leaf.Doubles then reach(index)(Universal.cast[scala.Array[Double]](_)(_))
-    else doubleLoose(index)
+  def short(index: Int): Short = reach(index): (leaf, at) =>
+    if leaf.isInstanceOf[scala.Array[Short]] then Universal.cast[scala.Array[Short]](leaf)(at)
+    else Universal.cast[java.lang.Short](Universal.cast[Leaf.Slots](leaf)(at)).shortValue
 
-  private def doubleLoose(index: Int): Double = reach(index): (leaf, at) =>
-    Universal.cast[Matchable](leaf) match
-      case leaf: scala.Array[Double] => leaf(at)
-      case leaf                   => Universal.cast[Double](Universal.cast[Leaf.Slots](leaf)(at))
+  def char(index: Int): Char = reach(index): (leaf, at) =>
+    if leaf.isInstanceOf[scala.Array[Char]] then Universal.cast[scala.Array[Char]](leaf)(at)
+    else Universal.cast[java.lang.Character](Universal.cast[Leaf.Slots](leaf)(at)).charValue
 
-  def float(index: Int): Float =
-    if kind == Leaf.Floats then reach(index)(Universal.cast[scala.Array[Float]](_)(_))
-    else floatLoose(index)
+  def byte(index: Int): Byte = reach(index): (leaf, at) =>
+    if leaf.isInstanceOf[scala.Array[Byte]] then Universal.cast[scala.Array[Byte]](leaf)(at)
+    else Universal.cast[java.lang.Byte](Universal.cast[Leaf.Slots](leaf)(at)).byteValue
 
-  private def floatLoose(index: Int): Float = reach(index): (leaf, at) =>
-    Universal.cast[Matchable](leaf) match
-      case leaf: scala.Array[Float] => leaf(at)
-      case leaf                   => Universal.cast[Float](Universal.cast[Leaf.Slots](leaf)(at))
-
-  def short(index: Int): Short =
-    if kind == Leaf.Shorts then reach(index)(Universal.cast[scala.Array[Short]](_)(_))
-    else shortLoose(index)
-
-  private def shortLoose(index: Int): Short = reach(index): (leaf, at) =>
-    Universal.cast[Matchable](leaf) match
-      case leaf: scala.Array[Short] => leaf(at)
-      case leaf                   => Universal.cast[Short](Universal.cast[Leaf.Slots](leaf)(at))
-
-  def char(index: Int): Char =
-    if kind == Leaf.Chars then reach(index)(Universal.cast[scala.Array[Char]](_)(_))
-    else charLoose(index)
-
-  private def charLoose(index: Int): Char = reach(index): (leaf, at) =>
-    Universal.cast[Matchable](leaf) match
-      case leaf: scala.Array[Char] => leaf(at)
-      case leaf                   => Universal.cast[Char](Universal.cast[Leaf.Slots](leaf)(at))
-
-  def byte(index: Int): Byte =
-    if kind == Leaf.Bytes then reach(index)(Universal.cast[scala.Array[Byte]](_)(_))
-    else byteLoose(index)
-
-  private def byteLoose(index: Int): Byte = reach(index): (leaf, at) =>
-    Universal.cast[Matchable](leaf) match
-      case leaf: scala.Array[Byte] => leaf(at)
-      case leaf                   => Universal.cast[Byte](Universal.cast[Leaf.Slots](leaf)(at))
-
-  def boolean(index: Int): Boolean =
-    if kind == Leaf.Booleans then reach(index)(Universal.cast[scala.Array[Boolean]](_)(_))
-    else booleanLoose(index)
-
-  private def booleanLoose(index: Int): Boolean = reach(index): (leaf, at) =>
-    Universal.cast[Matchable](leaf) match
-      case leaf: scala.Array[Boolean] => leaf(at)
-      case leaf                   => Universal.cast[Boolean](Universal.cast[Leaf.Slots](leaf)(at))
+  def boolean(index: Int): Boolean = reach(index): (leaf, at) =>
+    if leaf.isInstanceOf[scala.Array[Boolean]] then Universal.cast[scala.Array[Boolean]](leaf)(at)
+    else Universal.cast[java.lang.Boolean](Universal.cast[Leaf.Slots](leaf)(at)).booleanValue
 
   // The kind of a series of this kind which has been given `value`.
   private def widened(value: Any): Int =
@@ -1126,6 +1099,21 @@ extends Universalized, scala.caps.Pure:
   private[proscenium] def joined(that: SeriesTree[Any]): SeriesTree[Any] =
     if that.count == 0 then this
     else if count == 0 then that
+    else if root == null && that.root == null && headLength == 0 && that.headLength == 0
+      && kind == that.kind && kind != Leaf.Mixed
+      && (count + that.count <= Leaf.Width || tailLength == Leaf.Width)
+    then
+      // Two leaves of one kind and no more. If they fit one leaf, that is the series; and
+      // if the first is full, it is the one leaf of a tree, and the second is the tail as
+      // it stands.
+      if count + that.count <= Leaf.Width then
+        val leaf = Leaf.spaced(Universal.cast[AnyRef](tail), kind, 0, tailLength, 0, that.count, false)
+        Leaf.move(Universal.cast[AnyRef](that.tail), 0, leaf, tailLength, that.count)
+        SeriesTree.small[Any](kind, leaf, count + that.count)
+      else
+        new SeriesTree[Any]
+          ( count + that.count, kind, null, 0, 0, SeriesNode.path(5, tailLeaf, null), 5, 0,
+            Leaf.Width, false, that.tail, that.tailLength )
     else if that.root == null then
       // A few elements: each is added in place to a sequence which begins as this series.
       val sequence: Sequence[Any]^ = new Sequence[Any](kind)
@@ -1359,34 +1347,51 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
     if index < 0 || index >= count then absent else read(index)
 
   // The leaf which holds `index`, and the place in it, given to `read`: expanded once for a
-  // read of any kind and once for each primitive type, as the same thing is in `SeriesTree`.
+  // read of any kind and once for each primitive type, and of the shape it has in
+  // `SeriesTree`, for the reasons given there.
   private inline def reach[result](index: Int)(inline read: (AnyRef, Int) => result): result =
+    if index < 0 || index >= count then throw new java.lang.IndexOutOfBoundsException(index)
     var at = index - headLength
     var leaf: AnyRef | Null = null
 
     if at < 0 then
-      if index < 0 then throw new java.lang.IndexOutOfBoundsException(index)
       leaf = head
       at = index + headStart
     else if at < treeSize then
-      if !relaxed then
-        leaf = SeriesNode.leaf(Universal.cast[AnyRef](root), shift, at + offset)
-        at = at & 31
-      else
-        var node = Universal.cast[AnyRef](root)
-        var level = shift
+      var node = Universal.cast[AnyRef](root)
+      // A relaxed tree begins at its beginning, so this is nothing for one.
+      at += offset
 
-        // Terminated by the level of the leaves.
+      var level = shift
+      // No height is as great as this, so a relaxed tree is read by the loop.
+      if relaxed then level += 256
+
+      if level == 5 then leaf = SeriesNode.below(node, at >>> 5)
+      else if level == 10 then
+        leaf = SeriesNode.below(SeriesNode.below(node, at >>> 10), (at >>> 5) & 31)
+      else
+        level = level & 255
+
+        // Terminated by the level of the leaves. A strict branch has no table of sizes, and
+        // its child is found by the position alone.
         while level > 0 do
-          val slot = SeriesNode.seat(node, level, at)
-          at -= SeriesNode.before(node, level, Int.MaxValue, slot)
-          node = SeriesNode.child(node, slot)
+          val table = SeriesNode.table(node)
+          var slot = at >>> level
+
+          if table == null then at -= slot << level else
+            // Terminated by the child which holds the position: a child holds no more than a
+            // full one does, so it is this one or a later one.
+            while table(slot) <= at do slot += 1
+            if slot > 0 then at -= table(slot - 1)
+
+          node = SeriesNode.below(node, slot)
           level -= 5
 
         leaf = node
+
+      at = at & 31
     else
       at -= treeSize
-      if at >= tailLength then throw new java.lang.IndexOutOfBoundsException(index)
       leaf = tail
 
     read(Universal.cast[AnyRef](leaf), at)
@@ -1409,37 +1414,37 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
     val own = kind
     Universal.cast[element](reach(index)(Leaf.read(_, own, _)))
 
-  private[proscenium] def readInt(index: Int): Int =
-    if kind == Leaf.Ints then reach(index)(Universal.cast[scala.Array[Int]](_)(_))
-    else Universal.cast[Int](fetch(index))
+  private[proscenium] def readInt(index: Int): Int = reach(index): (leaf, at) =>
+    if leaf.isInstanceOf[scala.Array[Int]] then Universal.cast[scala.Array[Int]](leaf)(at)
+    else Universal.cast[java.lang.Integer](Universal.cast[Leaf.Slots](leaf)(at)).intValue
 
-  private[proscenium] def readLong(index: Int): Long =
-    if kind == Leaf.Longs then reach(index)(Universal.cast[scala.Array[Long]](_)(_))
-    else Universal.cast[Long](fetch(index))
+  private[proscenium] def readLong(index: Int): Long = reach(index): (leaf, at) =>
+    if leaf.isInstanceOf[scala.Array[Long]] then Universal.cast[scala.Array[Long]](leaf)(at)
+    else Universal.cast[java.lang.Long](Universal.cast[Leaf.Slots](leaf)(at)).longValue
 
-  private[proscenium] def readDouble(index: Int): Double =
-    if kind == Leaf.Doubles then reach(index)(Universal.cast[scala.Array[Double]](_)(_))
-    else Universal.cast[Double](fetch(index))
+  private[proscenium] def readDouble(index: Int): Double = reach(index): (leaf, at) =>
+    if leaf.isInstanceOf[scala.Array[Double]] then Universal.cast[scala.Array[Double]](leaf)(at)
+    else Universal.cast[java.lang.Double](Universal.cast[Leaf.Slots](leaf)(at)).doubleValue
 
-  private[proscenium] def readFloat(index: Int): Float =
-    if kind == Leaf.Floats then reach(index)(Universal.cast[scala.Array[Float]](_)(_))
-    else Universal.cast[Float](fetch(index))
+  private[proscenium] def readFloat(index: Int): Float = reach(index): (leaf, at) =>
+    if leaf.isInstanceOf[scala.Array[Float]] then Universal.cast[scala.Array[Float]](leaf)(at)
+    else Universal.cast[java.lang.Float](Universal.cast[Leaf.Slots](leaf)(at)).floatValue
 
-  private[proscenium] def readShort(index: Int): Short =
-    if kind == Leaf.Shorts then reach(index)(Universal.cast[scala.Array[Short]](_)(_))
-    else Universal.cast[Short](fetch(index))
+  private[proscenium] def readShort(index: Int): Short = reach(index): (leaf, at) =>
+    if leaf.isInstanceOf[scala.Array[Short]] then Universal.cast[scala.Array[Short]](leaf)(at)
+    else Universal.cast[java.lang.Short](Universal.cast[Leaf.Slots](leaf)(at)).shortValue
 
-  private[proscenium] def readChar(index: Int): Char =
-    if kind == Leaf.Chars then reach(index)(Universal.cast[scala.Array[Char]](_)(_))
-    else Universal.cast[Char](fetch(index))
+  private[proscenium] def readChar(index: Int): Char = reach(index): (leaf, at) =>
+    if leaf.isInstanceOf[scala.Array[Char]] then Universal.cast[scala.Array[Char]](leaf)(at)
+    else Universal.cast[java.lang.Character](Universal.cast[Leaf.Slots](leaf)(at)).charValue
 
-  private[proscenium] def readByte(index: Int): Byte =
-    if kind == Leaf.Bytes then reach(index)(Universal.cast[scala.Array[Byte]](_)(_))
-    else Universal.cast[Byte](fetch(index))
+  private[proscenium] def readByte(index: Int): Byte = reach(index): (leaf, at) =>
+    if leaf.isInstanceOf[scala.Array[Byte]] then Universal.cast[scala.Array[Byte]](leaf)(at)
+    else Universal.cast[java.lang.Byte](Universal.cast[Leaf.Slots](leaf)(at)).byteValue
 
-  private[proscenium] def readBoolean(index: Int): Boolean =
-    if kind == Leaf.Booleans then reach(index)(Universal.cast[scala.Array[Boolean]](_)(_))
-    else Universal.cast[Boolean](fetch(index))
+  private[proscenium] def readBoolean(index: Int): Boolean = reach(index): (leaf, at) =>
+    if leaf.isInstanceOf[scala.Array[Boolean]] then Universal.cast[scala.Array[Boolean]](leaf)(at)
+    else Universal.cast[java.lang.Boolean](Universal.cast[Leaf.Slots](leaf)(at)).booleanValue
 
   // Says that the sequence has been given a value its leaves cannot keep unboxed.
   private update def widen(): Unit = kind = if count == 0 then Leaf.References else Leaf.Mixed

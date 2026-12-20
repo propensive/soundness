@@ -78,14 +78,17 @@ final class SeriesData(val size: Int):
         index += 1
     } (using Series.Shape.ints)
 
+  // A series of references is built of them, as the standard library's builder is given
+  // its numbers in their boxes.
   def buildBoxed(): Series[Int] =
-    Series.build[Int]: sequence =>
-      var index = 0
+    Universal.cast[Series[Int]]:
+      Series.build[java.lang.Integer]: sequence =>
+        var index = 0
 
-      // Bounded by the size.
-      while index < size do
-        sequence.add(values(index))
-        index += 1
+        // Bounded by the size.
+        while index < size do
+          sequence.add(java.lang.Integer.valueOf(values(index)).nn)
+          index += 1
 
   def buildStdlib(): sci.Vector[Int] =
     val builder = sci.Vector.newBuilder[Int]

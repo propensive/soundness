@@ -638,6 +638,27 @@ private[proscenium] object SeriesNode:
   def child(node: AnyRef, slot: Int): AnyRef = Universal.cast[AnyRef](branch(node)(slot))
   def sizes(node: AnyRef): Table | Null = Universal.cast[Table | Null](branch(node)(Sizes))
 
+  // The same two, written where they are used: the reads of a series are compiled into the
+  // loops which call them, and a method called on a path which is seldom taken is left as a
+  // call there, which costs the path beside it more than it costs its own.
+  inline def below(inline node: AnyRef, inline slot: Int): AnyRef =
+    Universal.cast[AnyRef](Universal.cast[Branch](node)(slot))
+
+  inline def table(inline node: AnyRef): Table | Null =
+    Universal.cast[Table | Null](Universal.cast[Branch](node)(Sizes))
+
+  // The branch at the fourth level of a strict tree higher than that which holds `position`.
+  def ancestor(root: AnyRef, shift: Int, position: Int): AnyRef =
+    var node = root
+    var level = shift
+
+    // Terminated by the fourth level.
+    while level > 15 do
+      node = child(node, (position >>> level) & 31)
+      level -= 5
+
+    node
+
   def owned(node: AnyRef, token: AnyRef | Null): Boolean =
     token != null && locally:
       val mark = branch(node)(Owner)
