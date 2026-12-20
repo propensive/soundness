@@ -34,7 +34,7 @@ package gastronomy
 
 import soundness.*
 
-import providers.soundnessProvider
+import providers.javaBaseProvider, providers.soundnessProvider
 import cryptoPermits.permitDisallowedCrypto   // the suite exercises MD5 and SHA-1
 
 import alphabets.hexUpperCase
@@ -379,12 +379,14 @@ object Tests extends Suite("hashing", m"Gastronomy tests"):
       import cryptoPermits.permitNonCryptographicHashes
 
       test(m"CRC-32 of the standard check vector, via the JDK provider"):
+        import providers.javaBaseProvider
         t"123456789".digest[Crc32].serialize[Hex].lower
       . assert(_ == t"cbf43926")
 
       test(m"CRC-32 agrees between the JDK and Soundness providers"):
         val jdk =
           locally:
+            import providers.javaBaseProvider
             t"123456789".digest[Crc32].serialize[Hex]
 
         val pure =
@@ -398,6 +400,7 @@ object Tests extends Suite("hashing", m"Gastronomy tests"):
       test(m"Adler-32 agrees between the JDK and Soundness providers"):
         val jdk =
           locally:
+            import providers.javaBaseProvider
             t"123456789".digest[Adler32].serialize[Hex]
 
         val pure =
@@ -478,6 +481,7 @@ object Tests extends Suite("hashing", m"Gastronomy tests"):
     // vectors (multiformats/multihash `tests/values/test_cases.csv`): the input bytes are hashed,
     // enveloped, and the result compared to the multihash the vector gives.
     suite(m"Multihash"):
+      import providers.javaBaseProvider
       import strategies.throwUnsafely
       import errorDiagnostics.stackTracesDiagnostics
 
