@@ -1391,7 +1391,7 @@ object Cbor extends Cbor1, Dynamic:
   =>  ( decodable: => (element is Decodable in Cbor)^ )
   =>  ( (sequence[element] is Decodable in Cbor)^{tactic, decodable} ) =
     Universal.cast[(sequence[element] is Decodable in Cbor)^{tactic, decodable}]:
-      collectionDecodable[Vector, element]
+      collectionDecodableOf[Series, element]
 
   given mapDecodable: [key: {Decodable in Text, Discernible}, element]
   =>  ( decodable: => (element is Decodable in Cbor)^ )

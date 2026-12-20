@@ -603,7 +603,7 @@ object Xml extends Tag.Container
   =>  ( element0: => (element is Decodable in Xml)^ )
   =>  sequence[element] is Decodable in Xml =
     Universal.cast[sequence[element] is Decodable in Xml]:
-      collectionDecodable[Vector, element]
+      collectionDecodableOf[Series, element]
 
   // The mirror of `collectionDecodable`: a collection encodes to a `Fragment`
   // holding one node per element, which the product derivation (recognising
@@ -667,8 +667,16 @@ object Xml extends Tag.Container
   given seriesEncodable: [sequence <: Series, element]
   =>  ( encodable: => (element is Encodable in Xml)^ )
   =>  sequence[element] is Encodable in Xml =
-    Universal.cast[sequence[element] is Encodable in Xml]:
-      collectionEncodable[Vector, element]
+    // A `Series` is no standard-library collection, so it is encoded through its view.
+    val inner = collectionEncodable[scala.collection.immutable.IndexedSeq, element]
+
+    val outer: Series[element] is Encodable in Xml =
+      new anticipation.Encodable with Repeatable:
+        type Self = Series[element]
+        type Form = Xml
+        def encoded(values: Series[element]): Xml = inner.encoded(values.stdlib)
+
+    Universal.cast[sequence[element] is Encodable in Xml](outer)
 
   // An `Optional[value]` field: the `Absent` sentinel — a missing child
   // element or attribute — decodes to `Unset` (or raises `Missing` under
@@ -2160,7 +2168,7 @@ object Xml extends Tag.Container
   =>  ( field: => (element is Xml.Field)^ )
   =>  sequence[element] is Xml.Field =
     Universal.cast[sequence[element] is Xml.Field]:
-      Xml.Field(Xml.Parsable.iterable[Vector, element](field))
+      Xml.Field(Xml.Parsable.iterable[Series, element](field))
 
   // The direct read of a field type carried by a plain text codec — the
   // direct counterpart of the `decodable` blanket's `Decodable in Text`

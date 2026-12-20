@@ -3721,7 +3721,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
   =>  ( parsable: => (element is Tel.Parsable)^ )
   =>  sequence[element] is Tel.Parsable =
     Universal.cast[sequence[element] is Tel.Parsable]:
-      Tel.Parsable.iterable[Vector, element](parsable)
+      Tel.Parsable.iterable[Series, element](parsable)
 
   // The direct read of a field type carried by a plain text codec — the
   // direct counterpart of `Tel2.decodable`'s `Decodable in Text` branch,

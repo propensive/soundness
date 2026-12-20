@@ -569,6 +569,29 @@ object Tests extends Suite("prelude", m"Proscenium Tests"):
         evaluations()
       . assert(_ == 1)
 
+    suite(m"A series beside the standard library's vector"):
+      test(m"a series agrees at every size where its tree changes shape"):
+        SeriesProbe.boundaries
+      . assert(_ == true)
+
+      test(m"a series of references agrees through a long run of operations"):
+        SeriesProbe.agrees(0x9E3779B97F4A7C15L, 6000, false)(using Series.Shape.boxed[Any])
+      . assert(_ == true)
+
+      test(m"a series of two kinds of element agrees through a long run"):
+        SeriesProbe.agrees(0x3C6EF372FE94F82AL, 6000, true)(using Series.Shape.boxed[Any])
+      . assert(_ == true)
+
+      test(m"an unboxed series agrees through a long run of operations"):
+        SeriesProbe.agrees(0xDAA66D2C7DDF743FL, 6000, false)
+          ( using Universal.cast[Series.Shape[Any]](Series.Shape.ints) )
+      . assert(_ == true)
+
+      test(m"an unboxed series given other elements agrees through a long run"):
+        SeriesProbe.agrees(0x78DDE6E5FD29F054L, 6000, true)
+          ( using Universal.cast[Series.Shape[Any]](Series.Shape.ints) )
+      . assert(_ == true)
+
     suite(m"Frozen tables kept by an instance"):
       test(m"a table edited by copying agrees with the standard library's"):
         KeyedMapProbe.agrees(Discernible.int, 512, 4000)

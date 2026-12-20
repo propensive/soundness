@@ -46,7 +46,7 @@ import soundness.*
 // resolve through them. Every library in the repo reaches these types through
 // `-Yimports:…,proscenium` instead and so never meets this; a downstream user importing only
 // `soundness.*` would.
-import proscenium.{List, Set, Map, Series, Ledger, Array}
+import proscenium.{List, Set, Map, Series, Sequence, Ledger, Array}
 import rudiments.occupied
 
 // Subjects for `Discernible`: declared at the top level, since an instance is derived where its
@@ -2020,6 +2020,71 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
           val frozen = Ledger.freeze(register)
           register(t"Lear") = 80
       . assert(!_.nil)
+
+      test(m"a frozen sequence cannot be added to again"):
+        demilitarize:
+          val sequence = Sequence[Text]()
+          val frozen = Series.freeze(sequence)
+          sequence.add(t"Lear")
+      . assert(!_.nil)
+
+      test(m"a sequence cannot be written through a reference which is not exclusive"):
+        demilitarize:
+          def crown(sequence: Sequence[Text]): Unit = sequence.add(t"Lear")
+      . assert(!_.nil)
+
+      test(m"the sequence lent to a block cannot leave it"):
+        demilitarize:
+          var escaped: Sequence[Text]^ = Sequence[Text]()
+          val series = Series.build[Text] { sequence => escaped = sequence }
+      . assert(!_.nil)
+
+      test(m"a sequence is written in place and frozen without a copy"):
+        val sequence = Sequence[Text]()
+        sequence.add(t"Kent")
+        sequence.add(t"Edgar")
+        sequence.prepend(t"Lear")
+        sequence(1) = t"Cordelia"
+        sequence.insert(2, t"Regan")
+        val size = sequence.size
+        val third = sequence.at(2)
+        val frozen = Series.freeze(sequence)
+        (size, third, frozen == Series(t"Lear", t"Cordelia", t"Regan", t"Edgar"))
+      . assert(_ == (4, t"Regan", true))
+
+      test(m"a snapshot of a sequence is not reached by later writes"):
+        val sequence = Sequence[Int]()
+        for number <- 1 to 100 do sequence.add(number)
+        val before = sequence.snapshot()
+        sequence(49) = 0
+        sequence.add(101)
+        val after = Series.freeze(sequence)
+        (Series.size(before), Series.at(before, 49), Series.size(after), Series.at(after, 49))
+      . assert(_ == (100, 50, 101, 0))
+
+      test(m"a thawed series is edited in place, and the original is unchanged"):
+        val court = Series.from(1 to 2000)
+        val sequence = Series.thaw(court)
+        sequence(1000) = 0
+        sequence.add(2001)
+        val removed = sequence.remove(0)
+        val later = Series.freeze(sequence)
+
+        ( Series.size(court), Series.at(court, 1000), Series.at(court, 0), removed,
+          Series.size(later), Series.at(later, 999), Series.at(later, 1999) )
+      . assert(_ == (2000, 1001, 1, 1, 2000, 0, 2001))
+
+      test(m"a series of integers is kept unboxed, and one of text is not"):
+        val numbers = Series.from(1 to 100)
+        val words = Series(t"Lear", t"Kent")
+        (Series.unboxed(numbers), Series.unboxed(words), Series.unboxed(Series.map(numbers, _.toLong)))
+      . assert(_ == (true, false, true))
+
+      test(m"a series of integers widened and given text reads as it should"):
+        val numbers: Series[Int] = Series.from(1 to 40)
+        val mixed: Series[Int | Text] = Series.append[Int | Text](numbers, t"Lear")
+        (Series.size(mixed), Series.at(mixed, 39), Series.at(mixed, 40), Series.unboxed(numbers))
+      . assert(_ == (41, 40, t"Lear", true))
 
       test(m"a snapshot is a copy, which later writes do not reach"):
         val registry = Registry[Text, Int]()

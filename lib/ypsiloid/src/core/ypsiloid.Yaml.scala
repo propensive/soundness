@@ -1597,7 +1597,7 @@ object Yaml extends Yaml1, Dynamic:
   =>  ( decodable: => (element is Decodable in Yaml)^ )
   =>  ( (sequence[element] is Decodable in Yaml)^{tactic, caps.any} ) =
     Universal.cast[(sequence[element] is Decodable in Yaml)^{tactic, caps.any}]:
-      iterable[Vector, element]
+      iterableOf[Series, element]
 
   given iterable: [collection <: Iterable, element]
   =>  ( factory:   Factory[element, collection[element]],
@@ -1749,8 +1749,13 @@ object Yaml extends Yaml1, Dynamic:
   given seriesAliasEncodable: [sequence <: Series, element]
   =>  ( encodable: => (element is Encodable in Yaml)^ )
   =>  ( (sequence[element] is Encodable in Yaml)^ ) =
-    Universal.cast[(sequence[element] is Encodable in Yaml)^]:
-      iterableEncodable[Vector, element]
+    // A `Series` is no standard-library collection, so it is encoded through its view.
+    val inner = iterableEncodable[scala.collection.immutable.IndexedSeq, element]
+
+    val outer: (Series[element] is Encodable in Yaml)^{encodable} =
+      series => inner.encoded(series.stdlib)
+
+    Universal.cast[(sequence[element] is Encodable in Yaml)^](outer)
 
   given iterableEncodable: [collection <: Iterable, element]
   =>  ( encodable: => (element is Encodable in Yaml)^ )
@@ -6319,7 +6324,7 @@ object Yaml extends Yaml1, Dynamic:
     given series: [sequence <: Series, element] => (field: => (element is Yaml.Field)^)
     =>  ( (sequence[element] is Yaml.Field)^{field} ) =
 
-      Universal.cast[(sequence[element] is Yaml.Field)^{field}](iterable[Vector, element])
+      Universal.cast[(sequence[element] is Yaml.Field)^{field}](iterableOf[Series, element])
 
     // A mapping with text keys, as the tree decoder's `map`: a scalar key is stringified.
     given map: [value] => (field: => (value is Yaml.Field)^)
@@ -6722,7 +6727,15 @@ object Yaml extends Yaml1, Dynamic:
     given series: [sequence <: Series, element] => (writable: (element is Yaml.Writable)^)
     =>  ( (sequence[element] is Yaml.Writable)^{writable} ) =
 
-      Universal.cast[(sequence[element] is Yaml.Writable)^{writable}](iterable[Vector, element])
+      // A `Series` is no standard-library collection, so it is written through its view.
+      val inner = iterable[scala.collection.immutable.IndexedSeq, element]
+
+      val outer: (Series[element] is Yaml.Writable)^{writable} =
+        new Writable:
+          type Self = Series[element]
+          def write(value: Series[element], out: Yaml.Out^): Unit = inner.write(value.stdlib, out)
+
+      Universal.cast[(sequence[element] is Yaml.Writable)^{writable}](outer)
 
     given map: [key: Encodable in Text, value] => (writable: (value is Yaml.Writable)^)
     =>  ( (Map[key, value] is Yaml.Writable)^{writable} ) =

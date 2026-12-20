@@ -178,7 +178,7 @@ trait Tel2 extends Tel3:
   =>  ( field: => (element is Tel.Field)^ )
   =>  sequence[element] is Tel.Field =
     Universal.cast[sequence[element] is Tel.Field]:
-      Tel.Field(Tel.Parsable.iterable[Vector, element](field))
+      Tel.Field(Tel.Parsable.iterable[Series, element](field))
 
   // Element-wise `Tel.Field` for `Optional`, resolved during derivation:
   // the inner instance comes from the field fallback chain (by-name, so
@@ -842,7 +842,8 @@ trait Tel2 extends Tel3:
   =>  ( element0: => (element is Tel.Decodable)^ )
   =>  Tactic[Tel.Error]
   =>  ( (sequence[element] is Tel.Decodable)^{element0} ) =
-    RepeatedDecodable[sequence[element], element](element0, () => Vector.newBuilder[element])
+    RepeatedDecodable[sequence[element], element]
+      ( element0, () => Series.gathering[element].newBuilder )
 
   // A `Map` encodes as a sequence of `entries` compounds, each carrying a `key`
   // and a `value` child field. As with other collections the product encoder
