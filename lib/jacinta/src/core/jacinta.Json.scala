@@ -231,7 +231,7 @@ trait Json2 extends Json3:
     Universal.cast[set[element] is Json.Field]:
       Json.Field(Json.Parsable.iterable[Set, element](field))
 
-  given fieldSeries: [sequence <: Sequence, element]
+  given fieldSeries: [sequence <: Series, element]
   =>  ( tactic: Tactic[Json.Error],
         foci:   Foci[Json.Focus] )
   =>  ( field: => (element is Json.Field)^ )
@@ -3299,7 +3299,7 @@ object Json extends Json1, Dynamic:
     Universal.cast[set[element] is Json.Parsable]:
       Json.Parsable.iterable[Set, element](parsable)
 
-  given seriesParsable: [sequence <: Sequence, element]
+  given seriesParsable: [sequence <: Series, element]
   =>  ( tactic: Tactic[Json.Error],
         foci:   Foci[Json.Focus] )
   =>  ( parsable: => (element is Json.Parsable)^ )
@@ -3391,7 +3391,7 @@ object Json extends Json1, Dynamic:
   =>  set[element] is Json.Encodable =
     arrayEncodable[set[element], element](encodable)
 
-  given seriesEncodable: [sequence <: Sequence, element]
+  given seriesEncodable: [sequence <: Series, element]
   =>  ( encodable: => (element is Json.Encodable) )
   =>  sequence[element] is Json.Encodable =
     arrayEncodable[sequence[element], element](encodable)
@@ -3481,7 +3481,7 @@ object Json extends Json1, Dynamic:
     Universal.cast[set[element] is Json.Decodable]:
       arrayOf[Set, element]
 
-  given seriesDecodable: [sequence <: Sequence, element]
+  given seriesDecodable: [sequence <: Series, element]
   =>  ( tactic: Tactic[Json.Error],
         foci:   Foci[Json.Focus] )
   =>  ( decodable: => (element is Json.Decodable)^ )

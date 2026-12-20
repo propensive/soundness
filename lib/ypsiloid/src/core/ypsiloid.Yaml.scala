@@ -1334,17 +1334,17 @@ object Yaml extends Yaml1, Dynamic:
 
       def locate(value: Yaml, path: YamlPath): Optional[Yaml.Ast.Position] =
         value.positionIndex.let: posIndex =>
-          walkIndex(value.root, posIndex.ints, 0, Sequence.from(path.path.descent), 0, false)
+          walkIndex(value.root, posIndex.ints, 0, Series.from(path.path.descent), 0, false)
 
       def locateKey(value: Yaml, path: YamlPath): Optional[Yaml.Ast.Position] =
         value.positionIndex.let: posIndex =>
-          walkIndex(value.root, posIndex.ints, 0, Sequence.from(path.path.descent), 0, true)
+          walkIndex(value.root, posIndex.ints, 0, Series.from(path.path.descent), 0, true)
 
   private def walkIndex
     ( ast:      Yaml.Ast,
       data:     Array[Int]^{},
       offset:   Int,
-      segments: Sequence[Text],
+      segments: Series[Text],
       i:        Int,
       keyMode:  Boolean )
   :   Optional[Yaml.Ast.Position] =
@@ -1591,7 +1591,7 @@ object Yaml extends Yaml1, Dynamic:
     Universal.cast[(set[element] is Decodable in Yaml)^{tactic, caps.any}]:
       iterableOf[Set, element]
 
-  given seriesDecodable: [sequence <: Sequence, element]
+  given seriesDecodable: [sequence <: Series, element]
   =>  ( tactic: Tactic[Yaml.Error],
         foci:   Foci[Yaml.Focus] )
   =>  ( decodable: => (element is Decodable in Yaml)^ )
@@ -1746,7 +1746,7 @@ object Yaml extends Yaml1, Dynamic:
     val outer: (Set[element] is Encodable in Yaml)^{encodable} = set => inner.encoded(set.stdlib)
     Universal.cast[(set[element] is Encodable in Yaml)^](outer)
 
-  given seriesAliasEncodable: [sequence <: Sequence, element]
+  given seriesAliasEncodable: [sequence <: Series, element]
   =>  ( encodable: => (element is Encodable in Yaml)^ )
   =>  ( (sequence[element] is Encodable in Yaml)^ ) =
     Universal.cast[(sequence[element] is Encodable in Yaml)^]:
@@ -6316,7 +6316,7 @@ object Yaml extends Yaml1, Dynamic:
       Universal.cast[(set[element] is Yaml.Field)^{field}]:
         iterableOf[Set, element]
 
-    given series: [sequence <: Sequence, element] => (field: => (element is Yaml.Field)^)
+    given series: [sequence <: Series, element] => (field: => (element is Yaml.Field)^)
     =>  ( (sequence[element] is Yaml.Field)^{field} ) =
 
       Universal.cast[(sequence[element] is Yaml.Field)^{field}](iterable[Vector, element])
@@ -6719,7 +6719,7 @@ object Yaml extends Yaml1, Dynamic:
 
       Universal.cast[(set[element] is Yaml.Writable)^{writable}](outer)
 
-    given series: [sequence <: Sequence, element] => (writable: (element is Yaml.Writable)^)
+    given series: [sequence <: Series, element] => (writable: (element is Yaml.Writable)^)
     =>  ( (sequence[element] is Yaml.Writable)^{writable} ) =
 
       Universal.cast[(sequence[element] is Yaml.Writable)^{writable}](iterable[Vector, element])

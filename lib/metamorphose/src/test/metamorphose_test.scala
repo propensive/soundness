@@ -100,35 +100,35 @@ object Tests extends Suite("permutations", m"Metamorphose tests"):
 
     suite(m"Permutations"):
       test(m"Construct an identity permutation"):
-        Permutation(Sequence(0, 1, 2, 3, 4, 5))
+        Permutation(Series(0, 1, 2, 3, 4, 5))
       . assert(_ == Permutation(Factoradic(0)))
 
       test(m"Construct a reversal permutation"):
-        Permutation(Sequence(5, 4, 3, 2, 1, 0))
+        Permutation(Series(5, 4, 3, 2, 1, 0))
       . assert(_ == Permutation(Factoradic(719)))
 
       test(m"Reverse a list of numbers"):
-        Permutation(Sequence(5, 4, 3, 2, 1, 0))(List("one", "two", "three", "four", "five", "six"))
+        Permutation(Series(5, 4, 3, 2, 1, 0))(List("one", "two", "three", "four", "five", "six"))
       . assert(_ == List("six", "five", "four", "three", "two", "one"))
 
       test(m"Reorder a list of numbers"):
-        Permutation(Sequence(3, 1, 4, 2, 0, 5))(List("zero", "one", "two", "three", "four", "five"))
+        Permutation(Series(3, 1, 4, 2, 0, 5))(List("zero", "one", "two", "three", "four", "five"))
       . assert(_ == List("three", "one", "four", "two", "zero", "five"))
 
       test(m"Check duplicate indexes are caught"):
-        capture[Permutation.Error](Permutation(Sequence(3, 1, 4, 2, 3, 5)))
+        capture[Permutation.Error](Permutation(Series(3, 1, 4, 2, 3, 5)))
       . assert(_ == Permutation.Error(Permutation.Error.Reason.DuplicateIndex(3, 4)))
 
       test(m"Check negative indexes are caught"):
-        capture[Permutation.Error](Permutation(Sequence(3, 1, 4, 2, -3, 5)))
+        capture[Permutation.Error](Permutation(Series(3, 1, 4, 2, -3, 5)))
       . assert(_ == Permutation.Error(Permutation.Error.Reason.InvalidIndex(-3, 5)))
 
       test(m"Check high indexes are caught"):
-        capture[Permutation.Error](Permutation(Sequence(3, 1, 4, 6, 0, 5)))
+        capture[Permutation.Error](Permutation(Series(3, 1, 4, 6, 0, 5)))
       . assert(_ == Permutation.Error(Permutation.Error.Reason.InvalidIndex(6, 5)))
 
       test(m"Check input is long enough"):
-        val permutation = Permutation(Sequence(3, 1, 4, 2, 0, 5))
+        val permutation = Permutation(Series(3, 1, 4, 2, 0, 5))
         capture[Permutation.Error](permutation(List(1, 2, 3)))
       . assert(_ == Permutation.Error(Permutation.Error.Reason.TooShort(3, 5)))
 
@@ -154,44 +154,44 @@ object Tests extends Suite("permutations", m"Metamorphose tests"):
         . assert(_ == images)
 
         test(m"A permutation is recovered from its images"):
-          Permutation(images.to[Sequence])
+          Permutation(images.to[Series])
         . assert(_ == permutation)
 
       test(m"A permutation which fixes its first index maps each index correctly"):
-        val permutation = Permutation(Sequence(0, 2, 1))
+        val permutation = Permutation(Series(0, 2, 1))
         List(permutation(0), permutation(1), permutation(2))
       . assert(_ == List(0, 2, 1))
 
       test(m"Fixed indices after the moved ones do not change the permutation"):
-        Permutation(Sequence(0, 2, 1, 3, 4))
-      . assert(_ == Permutation(Sequence(0, 2, 1)))
+        Permutation(Series(0, 2, 1, 3, 4))
+      . assert(_ == Permutation(Series(0, 2, 1)))
 
       test(m"Fixed indices before the moved ones do change it"):
-        Permutation(Sequence(0, 2, 1)) == Permutation(Sequence(1, 0))
+        Permutation(Series(0, 2, 1)) == Permutation(Series(1, 0))
       . assert(!_)
 
       test(m"A permutation leaves the rest of a longer list in place"):
-        Permutation(Sequence(0, 2, 1))(List("a", "b", "c", "d", "e"))
+        Permutation(Series(0, 2, 1))(List("a", "b", "c", "d", "e"))
       . assert(_ == List("a", "c", "b", "d", "e"))
 
       test(m"An index beyond the permutation's extent maps to itself"):
-        Permutation(Sequence(0, 2, 1))(7)
+        Permutation(Series(0, 2, 1))(7)
       . assert(_ == 7)
 
       test(m"A permutation is the one its number names"):
-        Permutation(Sequence(1, 4, 2, 3, 0))
+        Permutation(Series(1, 4, 2, 3, 0))
       . assert(_ == Permutation(Factoradic(104)))
 
       test(m"The inversion table counts greater indices before each position"):
-        val shuffle = Permutation(Sequence(3, 1, 4, 2, 0, 5))
+        val shuffle = Permutation(Series(3, 1, 4, 2, 0, 5))
         (shuffle.inversions, shuffle.expansion, shuffle.extent)
       . assert(_ == (List(0, 1, 0, 2, 4), List(3, 1, 4, 2, 0), 5))
 
       test(m"The extent is one more than the last index moved"):
-        Permutation(Sequence(0, 2, 1, 3, 4)).extent
+        Permutation(Series(0, 2, 1, 3, 4)).extent
       . assert(_ == 3)
 
-      val indices = Sequence(6, 2, 1, 0, 3, 5, 4)
+      val indices = Series(6, 2, 1, 0, 3, 5, 4)
       val permutation = Permutation(indices)
       for i <- 0 to 6 do
         test(m"Apply permutation indexwise"):

@@ -8,18 +8,18 @@ compile
 frame
   label A chart
   code
-      val audience = Series(t"Globe")((1.0, 1200.0), (3.0, 1900.0)).chart(Lines())
+      val audience = Dataset(t"Globe")((1.0, 1200.0), (3.0, 1900.0)).chart(Lines())
 frame
   label Its data, with one more point
   highlight add  gives a new series
   code
-      val audience = Series(t"Globe")((1.0, 1200.0), (3.0, 1900.0)).chart(Lines())
+      val audience = Dataset(t"Globe")((1.0, 1200.0), (3.0, 1900.0)).chart(Lines())
       val data = audience.data.add((2.0, 1500.0))
 frame
   label The next chart, and what changed
   highlight revise  gives a new chart and its differences
   code
-      val audience = Series(t"Globe")((1.0, 1200.0), (3.0, 1900.0)).chart(Lines())
+      val audience = Dataset(t"Globe")((1.0, 1200.0), (3.0, 1900.0)).chart(Lines())
       val data = audience.data.add((2.0, 1500.0))
       val (next, revisions) = audience.revise(data)
 ##

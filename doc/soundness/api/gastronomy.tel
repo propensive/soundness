@@ -300,7 +300,7 @@ entry .Digestible   how a value's bytes are fed into a hash; derived for case cl
       `Digest`. The companion supplies instances for the primitives (`Int` and `Long` big-endian,
       `Double` and `Float` by their raw bits, `Boolean` as one byte, `Char` and `Short` as two),
       `Text` (as UTF-8), `Data`, `Digest`, anything `Encodable in Data`, `Optional`, `List`,
-      `Set`, `Sequence`, frozen arrays, `Map` and `Chain`, and derives one for every product and
+      `Set`, `Series`, frozen arrays, `Map` and `Chain`, and derives one for every product and
       sum type, so a case class is hashed as its fields in order, with no serialization step:
 
       ```scala
@@ -341,7 +341,7 @@ entry .Digestible   how a value's bytes are fed into a hash; derived for case cl
   entry .set   a `Set[value]`: every element, in the set's iteration order
       A `Set` of the same elements built differently may iterate differently, so this is stable
       only for a given set value.
-  entry .sequence   any `Sequence[value]`: every element in order
+  entry .series   any `Series[value]`: every element in order
   entry .frozenArray   a frozen `Array[value]^{}`: every element in order
   entry .map   a `Map[key, value]`: each key followed by its value, in iteration order
   entry .stream   a `Chain[value]`: every element in order, forced as it is digested

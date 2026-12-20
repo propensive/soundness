@@ -1,5 +1,15 @@
 jiku 2 language
 
+!   entry .sequenceIsSpreadable   lets a sequence be spliced into varargs: `f(sequence*)`
+!       Subtype-parametric, so a branded `Sequence[a] & Populated` splices too.
+@ 0 2 0 1155db73aaee23460b0ac59331e719e1
++   entry .sequenceIsSpreadable
++     info
++         permet de passer une séquence en varargs par splice : `f(sequence*)`
++     detail
++         Paramétrique en sous-type ; une `Sequence[a] & Populated` marquée peut donc aussi être
++         passée par splice.
+
 @ 0 10 0 00ace03b7ca5e8aa0068a064ff1da560
 + entry .switch   `value.switch { case … => … }` : un `match` dont les cas sont atteints par un hachage parfait
 +     Prend les cas d'un `match` et, pendant la compilation du code, trouve un hachage parfait des

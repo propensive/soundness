@@ -173,7 +173,7 @@ trait Tel2 extends Tel3:
     Universal.cast[set[element] is Tel.Field]:
       Tel.Field(Tel.Parsable.iterable[Set, element](field))
 
-  given fieldSeries: [sequence <: Sequence, element]
+  given fieldSeries: [sequence <: Series, element]
   =>  ( tactic: Tactic[Tel.Error] )
   =>  ( field: => (element is Tel.Field)^ )
   =>  sequence[element] is Tel.Field =
@@ -811,7 +811,7 @@ trait Tel2 extends Tel3:
   =>  set[element] is Tel.Encodable =
     RepeatedEncodable[set[element], element](encodable)
 
-  given seriesEncodable: [sequence <: Sequence, element]
+  given seriesEncodable: [sequence <: Series, element]
   =>  ( encodable: -> (element is Tel.Encodable) )
   =>  sequence[element] is Tel.Encodable =
     RepeatedEncodable[sequence[element], element](encodable)
@@ -838,7 +838,7 @@ trait Tel2 extends Tel3:
   =>  ( (set[element] is Tel.Decodable)^{element0} ) =
     RepeatedDecodable[set[element], element](element0, () => Set.gathering[element].newBuilder)
 
-  given seriesDecodable: [sequence <: Sequence, element]
+  given seriesDecodable: [sequence <: Series, element]
   =>  ( element0: => (element is Tel.Decodable)^ )
   =>  Tactic[Tel.Error]
   =>  ( (sequence[element] is Tel.Decodable)^{element0} ) =

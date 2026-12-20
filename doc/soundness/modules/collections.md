@@ -2,7 +2,7 @@
 
 ### About
 
-Soundness has its own collection types: `List`, `Sequence`, `Set`, `Map` and the lazy `Chain`.
+Soundness has its own collection types: `List`, `Series`, `Set`, `Map` and the lazy `Chain`.
 One vocabulary of operations works over all of them, and over [text](text.md), which is
 traversed as its characters.
 
@@ -58,7 +58,7 @@ column  Holds
 column  Cheap
 column  `size` needs
 row  `List`  a linked list  prepending, and traversing  `linearSize`
-row  `Sequence`  an indexed sequence  reading at any position  nothing
+row  `Series`  an indexed sequence  reading at any position  nothing
 row  `Set`  each element once, unordered  testing membership  nothing
 row  `Map`  values paired with keys  reading a value by key  nothing
 row  `Chain`  a lazy sequence, remembered once computed, and possibly infinite  forcing only the prefix demanded  `unboundedSize`
@@ -68,7 +68,7 @@ Each is constructed by applying its companion, and `Nil` is the empty list:
 
 ```scala
 val numbers: List[Int] = List(3, 1, 2)
-val letters = Sequence(t"a", t"b", t"c")
+val letters = Series(t"a", t"b", t"c")
 val primes = Set(2, 3, 5, 7)
 val ages = Map(t"Lear" -> 80, t"Kent" -> 48)
 val naturals: Chain[Int] = Chain.iterate(0)(_ + 1)
@@ -134,7 +134,7 @@ Out.println(numbers(Ter).inspect)
 Out.println(numbers.last.inspect)
 ```
 
-A `Sequence` has neither cost, and needs no import. The imports are cheap to write, and they
+A `Series` has neither cost, and needs no import. The imports are cheap to write, and they
 say something true. A program which reads a linked list by position inside a loop has a
 quadratic algorithm, and should know it.
 
@@ -441,7 +441,7 @@ Out.println(primes.intersect(Set(2, 4)).inspect)
 Out.println(primes.except(Set(2, 3)).inspect)
 ```
 
-`intersect` and `except` are also defined for a `List`, a `Sequence` and a `Chain`, which they
+`intersect` and `except` are also defined for a `List`, a `Series` and a `Chain`, which they
 treat as multisets. Each element of the operand accounts for at most one equal element of the
 receiver, and the receiver's order is kept. So `except` counts what one list has beyond another,
 with a repeated element counted once for each extra occurrence:

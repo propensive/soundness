@@ -36,7 +36,7 @@ import scala.collection.immutable as sci
 
 // The second opaque collection alias: an immutable set, which is a table of proscenium's own
 // (`SetTable`) and no standard-library collection. Invariant, like the stdlib's. Same design
-// as `Sequence`: members invisible, API via typeclasses, construction and the greppable
+// as `Series`: members invisible, API via typeclasses, construction and the greppable
 // `stdlib` bridge in the companion, casts at the boundary (capture checking rejects identity
 // ascriptions for capturing element types), and deliberately NO `Conversion` to any stdlib
 // supertype, which would re-expose the partial surface at member selection.

@@ -929,7 +929,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
         supervise:
           val gate = Promise[Unit]()
           val winner = Promise[Unit]()
-          val tasks = Sequence(
+          val tasks = Series(
             async { winner.await(); t"first" },
             async { gate.await(); t"second" },
             async { gate.await(); t"third" } )
@@ -1531,7 +1531,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           val later = async:
             snooze(1.0*Second)
             relent(-1)
-          val result = async(Sequence[Task[Int]^{monitor}](ready, later).race()).await()
+          val result = async(Series[Task[Int]^{monitor}](ready, later).race()).await()
           later.cancel()
           result
       . assert(_ == 99)
@@ -1694,7 +1694,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
       test(m"Race propagates result of fastest"):
         supervise:
           val gate = Promise[Unit]()
-          val tasks = Sequence(
+          val tasks = Series(
             async:
               snooze(200.0*Milli(Second))
               t"slow",
@@ -1717,7 +1717,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
           val winner = async:
             winnerGate.await()
             t"winner"
-          val tasks = Sequence(winner, loser)
+          val tasks = Series(winner, loser)
           val raceTask = async(tasks.race())
           winnerGate.fulfill(())
           raceTask.await()

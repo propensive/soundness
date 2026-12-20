@@ -51,8 +51,8 @@ import savagery.Svg.{Figure, Group, Polyline, Rectangle}
 object Boxes:
   object Summary:
     // Quartiles by linear interpolation between the order statistics either side.
-    def of(values: Sequence[Double]): Summary =
-      val sorted: Sequence[Double] = values.sort
+    def of(values: Series[Double]): Summary =
+      val sorted: Series[Double] = values.sort
       val size = sorted.size
 
       def quantile(fraction: Double): Double =
@@ -74,7 +74,7 @@ object Boxes:
       upperQuartile: Double,
       maximum:       Double ) derives Discernible
 
-  case class Fit(bands: Bands, ordinate: Scale, summaries: Sequence[Summary])
+  case class Fit(bands: Bands, ordinate: Scale, summaries: Series[Summary])
 
   // The components of a box plot beyond the axes: the box between the quartiles, the median
   // across it, and the whiskers to the extremes with their caps.
@@ -107,7 +107,7 @@ object Boxes:
       traversable.traverse(collection).map(Histogram.positions(_)).to[List]
 
   private def plottable[data, y: {Continuous as continuous, Calibration as calibration}]
-    ( extract: data -> List[(Text, Sequence[Double])] )
+    ( extract: data -> List[(Text, Series[Double])] )
   :   data is Plottable in Boxes to Boxes.Fit by Boxes.Style =
 
     new Plottable:
@@ -118,8 +118,8 @@ object Boxes:
 
       def fit(form: Boxes, data: data): Boxes.Fit =
         val all = extract(data)
-        val names = all.map(_(0)).to[Sequence]
-        val summaries = all.map { entry => Summary.of(entry(1)) }.to[Sequence]
+        val names = all.map(_(0)).to[Series]
+        val summaries = all.map { entry => Summary.of(entry(1)) }.to[Series]
 
         val extent = summaries.fold(Extent.empty): (acc, summary) =>
           acc.include(summary.minimum).include(summary.maximum)

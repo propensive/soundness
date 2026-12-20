@@ -1,11 +1,38 @@
 jiku 2 release
 
-% 0 2 0 1e2ba42594a1f0990e4a196dd2d0a5bb
+@ 0 1 0 0810e525dfcc4ffa029447672b2e802e
++       parameterized type aliases (`List`, `Series`, `Set`, `Map`, `Chain`);
 
-% 0 1 0 1cb3d224fd1b7e310d1d30659e212c6c
+@ 0 3 0 0b479ad138122c3915acca954615bf86
++ entry .Series   the opaque indexed sequence `proscenium.Series`, with its companion as a stable value
++     `type Series[+element] = proscenium.Series[element]` and `val Series =
++     proscenium.Series`: an immutable `Vector` behind an opaque type, as proscenium's page
 
-% 0 1 0 1146604c317e969105981b17bafe219e
+@ 5 1 0 1a6908132ae54f4b04243fac558fdc41
++     val xs = Series(10, 20, 30)
 
-% 0 1 0 17bba4d6c995018817139dfd7ac3797a
+@ 0 1 0 0fd6950ebf8822c90139575f9997b12f
++     (Sec thru Ter).tabulate(_.n1)          // Series(2, 3)
 
-% 0 1 0 1b388c615eafd188169a2791328131b1
+@ 0 2 0 02763a042b350f4100cdaa006b0294bb
++ entry .tabulate   `xs.tabulate { i => … }`: a `Series` of one element per ordinal of a value or interval
++     The collecting counterpart of `each`: builds a `Series` with one element per position,
+
+@ 0 2 0 16de3197beee244313a4b64a5cd44873
++     val xs = Series(10, 20, 30)
++     xs.tabulate { i => xs(i) + i.n0 }   // Series(10, 21, 32)
+
+@ 0 1 0 161651618b79a789158fce49c3020b76
++     val xs = Series(1, 2, 3)
+
+@ 5 1 0 14f679673800de550134491034f80566
++     val xs = Series(10, 20, 30)
+
+@ 5 1 0 13c41bfc069f06ca1311ab8bba544ce8
++     val xs = Series(10, 20, 30)
+
+@ 0 1 0 11ffb27e0432af721657799d6bedaaa1
++     val xs: Series[Int] = Series(1, 2, 4)
+
+@ 0 1 0 04681dad1ef9db47010cc076205f0214
++     Through the receiver's `Definable` instance: `xs.define(Sec, 9)` on a `Series`,

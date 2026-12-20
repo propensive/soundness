@@ -18,7 +18,10 @@ jiku 2 language
 
 % 1 1 0 0440b3ab67aa509a0b4dec8462abaa1c
 
-@ 0 3 0 178013ba010eb3610757c27f4760310d
+! An array has no other members, and selecting one is a compile error. In a program which is
+! compiled to JavaScript, a whole array is read as a `List`, or as a `Sequence`, of whatever
+! its elements are read as: `tongues.call[List[Text]]()`.
+@ 0 3 0 06851f32b51020c91647f3b83356cc14
 + Un array no tiene más miembros, y seleccionar uno es un error de compilación. En un
 + programa que se compila a JavaScript, un array entero se lee como una `List`, o como una
 + `Sequence`, de aquello como lo que se leen sus elementos: `tongues.call[List[Text]]()`.

@@ -32,7 +32,7 @@ detail
     wisteria from the case class's shape — turn values into wire values and back. The sized
     numeric types of hypotenuse select the proto3 integer flavors by type alone: `U32` and
     `U64` are `uint` varints, `S32` and `S64` zig-zag `sint`s, `B32` and `B64` `fixed32` and
-    `fixed64`. `Optional` is explicit presence, a `List`, `Set` or `Sequence` is a repeated
+    `fixed64`. `Optional` is explicit presence, a `List`, `Set` or `Series` is a repeated
     field (packed when its element is `Packable`), a frozen `Array[Long]^{}` is the same
     field unboxed, and a `Map` is the standard repeated entry message.
 
@@ -296,13 +296,13 @@ entry .Protobuf   a Protocol Buffers wire value, and the home of every codec int
       other occurrence is one element. Needs a `Factory` for the collection and a
       `Tactic[Protobuf.Error]`.
   entry .packedListEncodable   the packed encoder for the prelude `List` of `Packable` elements
-      The opaque prelude collections are not `Iterable`, so `List`, `Set` and `Sequence` each
+      The opaque prelude collections are not `Iterable`, so `List`, `Set` and `Series` each
       have their own packed pair, delegating to `packedEncodable` at the underlying type.
   entry .packedListDecodable   the packed decoder for the prelude `List`
   entry .packedSetEncodable   the packed encoder for the prelude `Set` of `Packable` elements
   entry .packedSetDecodable   the packed decoder for the prelude `Set`
-  entry .packedSeriesEncodable   the packed encoder for the prelude `Sequence` of `Packable` elements
-  entry .packedSeriesDecodable   the packed decoder for the prelude `Sequence`
+  entry .packedSeriesEncodable   the packed encoder for the prelude `Series` of `Packable` elements
+  entry .packedSeriesDecodable   the packed decoder for the prelude `Series`
   entry .intArrayEncodable   a frozen `Array[Int]^{}` as a packed field, with the `List` form's bytes
       A frozen array of packable scalars is the unboxed representation of a repeated
       numeric field: a generated parser fills it through an unboxed builder and a generated
@@ -405,7 +405,7 @@ entry .Protobuf   a Protocol Buffers wire value, and the home of every codec int
         generated parser.
 
         A generated parser reads a message's scalars in place, gathers a `List`, `Set`,
-        `Sequence` or frozen array field occurrence by occurrence (packed or unpacked), reads
+        `Series` or frozen array field occurrence by occurrence (packed or unpacked), reads
         a `Map` field entry by entry into the map's builder, dispatches a `oneof` by scanning
         the message for the lowest variant number present (its last occurrence), fills an
         absent scalar with its zero and an absent field with a declared default, skips an
@@ -647,12 +647,12 @@ entry .Protobuf2   the lowest codec layer: derived codecs, unpacked collections 
       here when no `Packable` is in scope, since the element decoder reads one value.
   entry #aliasListEncodable   the unpacked encoder for the prelude `List`
       The opaque prelude collections do not conform to `Iterable`, so `List`, `Set` and
-      `Sequence` each have an alias pair built at the underlying stdlib type.
+      `Series` each have an alias pair built at the underlying stdlib type.
   entry #aliasListDecodable   the unpacked decoder for the prelude `List`
   entry #aliasSetEncodable   the unpacked encoder for the prelude `Set`
   entry #aliasSetDecodable   the unpacked decoder for the prelude `Set`
-  entry #aliasSeriesEncodable   the unpacked encoder for the prelude `Sequence`
-  entry #aliasSeriesDecodable   the unpacked decoder for the prelude `Sequence`
+  entry #aliasSeriesEncodable   the unpacked encoder for the prelude `Series`
+  entry #aliasSeriesDecodable   the unpacked decoder for the prelude `Series`
   entry #arrayEncodable   a frozen `Array[T]^{}` of messages, text or bytes as an unpacked repeated field
       The bytes of the `List` form, so a repeated message field may be declared
       `Array[Message]^{}` and gathered by a generated parser with no cell per element. Needs

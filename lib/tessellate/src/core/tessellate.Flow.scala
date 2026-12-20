@@ -131,7 +131,7 @@ object Flow:
   def wrap[textual: Textual { type Result = Char }]
     ( content: textual, width: Int, hyphen: Text = t"-", unbreakable: List[Interval] = Nil )
     ( using metric: Text is Measurable, hyphenation: Hyphenation )
-  :   Sequence[textual] =
+  :   Series[textual] =
 
     given Char is Measurable = charMetric
     val plain = content.plain.s
@@ -252,7 +252,7 @@ object Flow:
         else
           recur(cluster + 1, lineStart, lastSpace, acc)
 
-    if width < 1 then Sequence.from(Vector(content)) else recur(0, 0, 0, Nil).reverse.to[Sequence]
+    if width < 1 then Series.from(Vector(content)) else recur(0, 0, 0, Nil).reverse.to[Series]
 
   // Truncate content wider than `width` cells, marking the cut with `ellipsis`; content that
   // already fits is returned unchanged. Truncation is by cluster, so a wide character never
@@ -295,7 +295,7 @@ object Flow:
   // character flow, by cluster, as a terminal itself would wrap it.
   def chop[textual: Textual { type Result = Char }](content: textual, width: Int)
     ( using Text is Measurable )
-  :   Sequence[textual] =
+  :   Series[textual] =
 
     given Char is Measurable = charMetric
     val plain = content.plain.s
@@ -317,8 +317,8 @@ object Flow:
       else
         recur(cluster + 1, lineStart, acc)
 
-    if width < 1 || clusters == 0 then Sequence.from(Vector(content))
-    else recur(0, 0, Nil).reverse.to[Sequence]
+    if width < 1 || clusters == 0 then Series.from(Vector(content))
+    else recur(0, 0, Nil).reverse.to[Series]
 
   // The narrowest width into which `content` can wrap without overflow: the display width of
   // its widest space-delimited word (hard breaks also delimit).

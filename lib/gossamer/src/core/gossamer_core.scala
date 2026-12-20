@@ -152,7 +152,7 @@ extension [textual](text: textual)
       cuttable.cut(text, delimiter, if limit <= 0 then Int.MaxValue else limit)
 
 // One `Traversable`-driven block serves every receiver: the native shapes (`List`, `Chain`,
-// `Sequence`, …) through their own instances, and external `Iterable`s through the blanket
+// `Series`, …) through their own instances, and external `Iterable`s through the blanket
 // `Traversable.iterable` given. A separate `Iterable[textual]` block cannot coexist with this
 // one: for an `Iterable` receiver both would apply (via that same blanket given), and overload
 // resolution reports an ambiguity rather than preferring the more specific receiver. The
@@ -488,7 +488,7 @@ extension (text: Text)
 extension (iarray: Array[Char]^{}) def text: Text = String(Array.unsafeJvm(iarray)).tt
 
 // One `Joinable.Source`-driven block serves every receiver: the native shapes (`List`,
-// `Chain`, `Sequence`, `Set`, the frozen array, …) and external `Iterable`s through
+// `Chain`, `Series`, `Set`, the frozen array, …) and external `Iterable`s through
 // `Traversable`. A single generic block is load-bearing: a
 // competing receiver-specific block of the same name would make every receiver ambiguous,
 // because overload specificity cannot compare extension alternatives whose clause shapes
@@ -541,7 +541,7 @@ extension [self, element, result](values: self)
   private def penultimately(separator: assembly.Part, penultimate: assembly.Part)
   :   Iterator[assembly.Part]^ =
 
-    val elements: Sequence[assembly.Part] = source.traverse(values).to[Sequence]
+    val elements: Series[assembly.Part] = source.traverse(values).to[Series]
 
     elements.size match
       case 0 => Iterator.empty

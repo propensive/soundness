@@ -56,7 +56,18 @@ jiku 2 language
 +       écrit sans lui donne l'erreur de compilation _the type of what `call` yields is not known
 +       here_ : écrivez `call[Text]()`, ou `call[Unit]()` pour un appel effectué pour son seul effet.
 
-@ 0 11 0 0dc787af1ece4a681e205e85f274458a
+!   entry .unitDecodable   a `Unit` read from anything: the result of a call made for its effect
+!   entry .foreignEncodable   a `Foreign` crosses as the JavaScript value it holds
+!   entry .foreignDecodable   a `Foreign` read as the JavaScript value itself
+!   entry .optionalEncodable   an `Optional` crosses as its value, or as `null` where it is `Unset`
+!   entry .optionalDecodable   an `Optional` read from a value which may be `null` or `undefined`
+!   entry .listDecodable   a `List` read from a JavaScript array, element by element
+!       For any element type which is `Decodable in Js` itself, so a foreign array can be the
+!       type argument of `call`: `window.navigator.languages.call[List[Text]]()`.
+!   entry .sequenceDecodable   a `Sequence` read from a JavaScript array, element by element
+!   entry .urlEncodable   an address crosses as its text
+!   entry .urlDecodable   an address read from the text of a JavaScript value, such as a `URL`
+@ 0 11 0 0e2e1ac3f99c0935066cb5525dcb77bb
 +   entry .unitDecodable   un `Unit` lu depuis n'importe quoi : le résultat d'un appel effectué pour son effet
 +   entry .foreignEncodable   un `Foreign` franchit la frontière sous forme de la valeur JavaScript qu'il retient
 +   entry .foreignDecodable   un `Foreign` lu comme la valeur JavaScript elle-même

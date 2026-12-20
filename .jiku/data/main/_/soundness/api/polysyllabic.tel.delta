@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 06d6b7007c3d70d31a28885f752645d1
++     An extension on `Text`, using the `Hyphenation` given in scope, returning a `Series[Text]`.

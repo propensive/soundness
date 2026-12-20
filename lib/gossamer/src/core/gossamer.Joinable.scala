@@ -61,8 +61,8 @@ object Joinable:
   given chain: [element] => Chain[element] is Joinable =
     elements => Chain.from(elements.iterator.flatMap(Chain.iterator(_)))
 
-  given sequence: [element] => Sequence[element] is Joinable =
-    elements => Sequence.from(elements.iterator.flatMap(Sequence.iterator(_)))
+  given series: [element] => Series[element] is Joinable =
+    elements => Series.from(elements.iterator.flatMap(Series.iterator(_)))
 
   given set: [element: Discernible] => Set[element] is Joinable =
     elements => Set.from(elements.iterator.flatMap(Set.iterator(_)))

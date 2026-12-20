@@ -36,7 +36,7 @@ export
   tasseomancy
   . { Annulus, Bands, Bars, Boxes, Calibration, Categorical, Chart, ChartPalette,
       Continuous, FontMetric, Gradation, Histogram, Kalman, Lines, Noted, Pie,
-      Plottable, Progressive, Ruler, Samples, Scale, Scatter, Series, StackedBars, Weighted,
+      Plottable, Progressive, Ruler, Samples, Scale, Scatter, Dataset, StackedBars, Weighted,
       chart }
 
 package calibrations:

@@ -75,13 +75,13 @@ object Stratiform:
       Symbol.Class.named(t"scala.Array").lay(false): array =>
         constructor.symbol.lay(false)(_ == array)
 
-    // The opaque prelude `List`/`Sequence` don't conform to `Seq`, so match their
+    // The opaque prelude `List`/`Series` don't conform to `Seq`, so match their
     // type constructors by symbol as well.
     tpe.dealias match
       case Type.Applied(constructor, element)
       if tpe <:< Type[Seq[Any]] || array(constructor) ||
         alike(constructor, Type[proscenium.List[Any]]) ||
-        alike(constructor, Type[proscenium.Sequence[Any]]) =>
+        alike(constructor, Type[proscenium.Series[Any]]) =>
         element
 
       case _ =>

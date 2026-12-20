@@ -118,11 +118,11 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
 
     List.from(array)
 
-  // The same data as a `Sequence`, for the question of whether the receiver's shape matters.
-  private val sequences: scm.HashMap[(Int, Int), Sequence[Int]] = scm.HashMap()
+  // The same data as a `Series`, for the question of whether the receiver's shape matters.
+  private val sequences: scm.HashMap[(Int, Int), Series[Int]] = scm.HashMap()
 
-  def sequence(shape: Int, size: Int): Sequence[Int] =
-    sequences.getOrElseUpdate((shape, size), Sequence.from(data(shape, size).stdlib))
+  def sequence(shape: Int, size: Int): Series[Int] =
+    sequences.getOrElseUpdate((shape, size), Series.from(data(shape, size).stdlib))
 
   // The same, over elements that are references rather than primitives.
   private val tickets: scm.HashMap[(Int, Int), List[Ticket]] = scm.HashMap()
@@ -678,7 +678,7 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
               murmuration.Benchmarks.data(0, $size).sort
           }
 
-      bench(m"Timsort over a Sequence")(target = 250*Milli(Second))
+      bench(m"Timsort over a Series")(target = 250*Milli(Second))
       . over(Axis(t"size")(sizes*)): size =>
           '{
               import sortingAlgorithms.timsort

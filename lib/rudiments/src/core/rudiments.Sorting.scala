@@ -335,7 +335,7 @@ object Sorting:
     val sorted: Iterator[element]^ =
       sortingInternal.ordered(algorithm, traversable.traverse(elements), lambda, comparable, -1)
 
-    new Sorting(sorted.to[Sequence], lambda, comparable)
+    new Sorting(sorted.to[Series], lambda, comparable)
 
   // The elements of `elements` in their own order: each is its own key.
   def apply[self, element](elements: self)
@@ -347,7 +347,7 @@ object Sorting:
     val sorted: Iterator[element]^ =
       sortingInternal.sorted(algorithm, traversable.traverse(elements), comparable, -1)
 
-    new Sorting(sorted.to[Sequence], identity(_), comparable)
+    new Sorting(sorted.to[Series], identity(_), comparable)
 
   given traversable: [element, key] => Sorting[element, key] is Traversable by element =
     sorting => sorting.elements.iterator
@@ -356,7 +356,7 @@ object Sorting:
     sorting => sorting.elements.size
 
 final class Sorting[element, key] private
-  ( val elements:   Sequence[element],
+  ( val elements:   Series[element],
     project:        element -> key,
     comparable:     key is Comparable ):
 
@@ -373,13 +373,13 @@ final class Sorting[element, key] private
   def locate(key: key): Optional[Ordinal] =
     val index: Int = bound(key, false, 0, elements.size)
 
-    if index < elements.size && comparable.compare(project(Sequence.at(elements, index)), key).same
+    if index < elements.size && comparable.compare(project(Series.at(elements, index)), key).same
     then index.z
     else Unset
 
   // The first element whose key is `key`, or `Unset` if there is none.
   def find(key: key): Optional[element] = locate(key).let: ordinal =>
-    Sequence.at(elements, ordinal.n0)
+    Series.at(elements, ordinal.n0)
 
   // Whether an element has the key `key`.
   def defines(key: key): Boolean = locate(key).present
@@ -390,7 +390,7 @@ final class Sorting[element, key] private
   private def bound(key: key, after: Boolean, low: Int, high: Int): Int =
     if low >= high then low else
       val middle: Int = (low + high) >>> 1
-      val comparison: Comparison = comparable.compare(project(Sequence.at(elements, middle)), key)
+      val comparison: Comparison = comparable.compare(project(Series.at(elements, middle)), key)
 
       if comparison.less || (after && comparison.same) then bound(key, after, middle + 1, high)
       else bound(key, after, low, middle)

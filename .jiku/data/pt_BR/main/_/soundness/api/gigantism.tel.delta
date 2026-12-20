@@ -98,7 +98,16 @@ jiku 2 language
 +   entry #Closure   a forma de um termo que cria um valor de função a partir de um método
 +   entry #Lambda   a forma de um literal de função: `Term.Lambda(parameters, body)`
 
-@ 2 9 0 19dfc9e3fb5e40ca0b9ada9869c8a1db
+! entry .Quotable   a type whose values a macro can write out as terms: `value is Quotable`
+!   detail
+!       `Term(value)` asks for it. There are instances for the primitive types, `String` and
+!       `Text`, `StringContext`, `BigInt`, `BigDecimal`, a `Class`, an `Option`, a pair, and the
+!       collections `List`, `Sequence`, `Chain`, `Set`, `Map` and `Ledger` and a frozen `Array`,
+!       each of whose elements must be `Quotable`. A collection is written out as its own literal,
+!       `List(1, 2, 3)`; a `Set`, a `Map` or a `Ledger` also needs a `Discernible` instance for its
+!       elements or keys in scope where the macro is expanded. The standard library's `List` and
+!       `Seq` have instances too, for a macro whose generated code still works in them.
+@ 0 9 0 02fc971cbb5bcb851cbfd0a1be23d030
 + entry .Quotable   um tipo cujos valores uma macro consegue escrever como termos: `value is Quotable`
 +   detail
 +       `Term(value)` o exige. Há instâncias para os tipos primitivos, `String` e `Text`,
@@ -109,7 +118,7 @@ jiku 2 language
 +       para os seus elementos ou chaves em escopo onde a macro é expandida. A `List` e a `Seq` da
 +       biblioteca padrão também têm instâncias, para uma macro cujo código gerado ainda trabalha com elas.
 
-@ 12 6 0 0f64d37a6fdd8f581296446b2718989f
+@ 0 6 0 14df4aca2ea067a00ea0689c7df71094
 +       Uma case class, uma enumeração ou um tipo selado é declarado `derives Quotable`, onde
 +       `gigantism.derived` está importado, e é escrito como o seu construtor aplicado ao termo de
 +       cada campo, ou como a referência a um objeto. O tipo de cada campo precisa ter uma instância
@@ -117,7 +126,16 @@ jiku 2 language
 +       [content: {Lucid, Quotable}] => Brace[content] is Quotable = Quotable.derived`.
 +   entry #quote   o termo que é um valor, onde a macro é expandida
 
-@ 19 9 0 19d8ab2f4a14e06d131f1d4a95355c2a
+! entry .Spliceable   a type whose terms a macro can read as values: `value is Spliceable`
+!   detail
+!       `term.value` asks for it, and is `Unset` for a term which is not a constant or built only
+!       of constants. There are instances for the primitive types, `String` and `Text`,
+!       `StringContext`, an `Option`, a pair, and the collections `List`, `Sequence`, `Set`, `Map`
+!       and `Ledger`; not a `Chain`, which is lazy. A collection is read from its own literal, whether its elements
+!       were written one by one, `List(1, 2, 3)`, or as a repeated argument, and from its `empty`;
+!       a `Set`, a `Map` or a `Ledger` needs a `Discernible` instance for its elements or keys
+!       where the macro is compiled.
+@ 0 9 0 1ea37427f983f0330c8c063ec683e0ed
 + entry .Spliceable   um tipo cujos termos uma macro consegue ler como valores: `value is Spliceable`
 +   detail
 +       `term.value` o exige, e é `Unset` para um termo que não é uma constante nem é construído
@@ -128,7 +146,7 @@ jiku 2 language
 +       repetido, e a partir do seu `empty`; um `Set`, um `Map` ou um `Ledger` precisa de uma instância
 +       `Discernible` para os seus elementos ou chaves onde a macro é compilada.
 
-@ 29 5 0 0013ac3cdff3eb841e355e21e25026f0
+@ 0 5 0 1c77c1e69aed07c31c00afbf35e3d3ae
 +       Uma case class, uma enumeração ou um tipo selado é declarado `derives Spliceable`, onde
 +       `gigantism.derived` está importado: um termo que aplica o seu construtor, ou o `apply` do seu
 +       companheiro, a termos que são cada um um valor é lido como o valor que eles formam. Nenhuma

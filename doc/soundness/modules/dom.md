@@ -176,7 +176,7 @@ val mother = tongues(Prim)
 ```
 
 An array has no other members, and selecting one is a compile error. In a program which is
-compiled to JavaScript, a whole array is read as a `List`, or as a `Sequence`, of whatever
+compiled to JavaScript, a whole array is read as a `List`, or as a `Series`, of whatever
 its elements are read as: `tongues.call[List[Text]]()`.
 
 An operation which WebIDL declares as a getter, a setter or a deleter, and gives a name, is

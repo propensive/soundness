@@ -52,7 +52,7 @@ object StackedBars:
   private case class Stack(positive: Double, negative: Double)
 
   given traversable: [collection, x, y]
-  =>  ( traversable: collection is Traversable by Series[x, y] )
+  =>  ( traversable: collection is Traversable by Dataset[x, y] )
   =>  ( categorical: x is Categorical, continuous: y is Continuous, calibration: y is Calibration )
   =>  collection is Plottable in StackedBars to StackedBars.Fit by StackedBars.Style =
     plottable[collection, y]: collection =>

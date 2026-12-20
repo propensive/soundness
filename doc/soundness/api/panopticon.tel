@@ -100,7 +100,7 @@ entry .lens   applies updates written as path assignments to a value, returning 
     A field step needs a `Lens` for that name and type: for a case class, `Optic.deref`
     generates one, and a format supplies one in its `optics` package. A step in parentheses
     needs an `Optical` for the traversal and the collection: `Ordinal`s over `List` and
-    `Sequence`, a key or a key `Filter` over a `Map`, `Each` and an element `Filter` over a
+    `Series`, a key or a key `Filter` over a `Map`, `Each` and an element `Filter` over a
     `List`, and whatever a format defines. Within an assignment, `prior` is the value being
     replaced. The right-hand side may be of any type `Coercible` to the target: its own type
     or a subtype, or one with a `Conversion` in scope.
@@ -277,7 +277,7 @@ entry .Optical   turns a traversal value, such as `Each` or an ordinal, into an 
       `players`. The companion provides:
 
       - `ordinalList` and `ordinalSeries`: an `Ordinal` picks one element of a `List` or a
-        `Sequence`, which is unchanged if the ordinal is past its end;
+        `Series`, which is unchanged if the ordinal is past its end;
       - `at`: a key picks one value of a `Map`, which is unchanged if the key is absent;
       - `filter`: a `Filter` over keys picks every value of a `Map` whose key matches;
       - `filter2`: a `Filter` over elements picks every element of a `List` which matches.
@@ -299,7 +299,7 @@ entry .Optical   turns a traversal value, such as `Each` or an ordinal, into an 
   refer panopticon.Each
   refer panopticon.Filter
   entry .ordinalList     an `Ordinal` as the optic onto one element of a `List`
-  entry .ordinalSeries   an `Ordinal` as the optic onto one element of a `Sequence`
+  entry .ordinalSeries   an `Ordinal` as the optic onto one element of a `Series`
   entry .at              a key as the optic onto its value in a `Map`; an absent key leaves the map unchanged
   entry .filter          a `Filter` over keys as the optic onto every value of a `Map` whose key matches
   entry .filter2         a `Filter` over elements as the optic onto every element of a `List` which matches

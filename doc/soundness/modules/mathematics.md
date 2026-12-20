@@ -242,7 +242,7 @@ applied to any list of at least that length:
 ```scala
 import strategies.throwUnsafely
 
-val shuffle = Permutation(Sequence(3, 1, 4, 2, 0, 5))
+val shuffle = Permutation(Series(3, 1, 4, 2, 0, 5))
 val items = List(t"zero", t"one", t"two", t"three", t"four", t"five")
 ```
 
@@ -260,7 +260,7 @@ typed error:
 run
 errors show
 ##
-Permutation(Sequence(3, 1, 1))
+Permutation(Series(3, 1, 1))
 ```
 
 Internally, a permutation is stored as its
@@ -276,7 +276,7 @@ read back:
 ```scala fuel
 run
 ##
-Out.println((Permutation(Factoradic(104)) == Permutation(Sequence(1, 4, 2, 3, 0))).inspect)
+Out.println((Permutation(Factoradic(104)) == Permutation(Series(1, 4, 2, 3, 0))).inspect)
 Out.println(shuffle.inversions.inspect)
 Out.println(shuffle.expansion.inspect)
 ```

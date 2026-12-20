@@ -8,13 +8,13 @@ compile
 alternative Bars
   highlight Bars()
   code
-      val deaths = Series(t"deaths")((t"Hamlet", 8.0), (t"Macbeth", 7.0), (t"Lear", 10.0))
+      val deaths = Dataset(t"deaths")((t"Hamlet", 8.0), (t"Macbeth", 7.0), (t"Lear", 10.0))
 
       val drawing: Svg = deaths.chart(Bars()).in[Svg]
 alternative A pie
   highlight Pie()
   code
-      val deaths = Series(t"deaths")((t"Hamlet", 8.0), (t"Macbeth", 7.0), (t"Lear", 10.0))
+      val deaths = Dataset(t"deaths")((t"Hamlet", 8.0), (t"Macbeth", 7.0), (t"Lear", 10.0))
 
       val drawing: Svg = deaths.chart(Pie()).in[Svg]
 alternative A histogram

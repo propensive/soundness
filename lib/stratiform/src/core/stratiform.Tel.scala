@@ -3288,11 +3288,11 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
       def locate(value: Tel, path: Telp): Optional[Tel.Error.Position] =
         value.positionIndex.let: index =>
-          walkIndex(value.subtree, index.ints, 0, path.components.to[Sequence], 0, false)
+          walkIndex(value.subtree, index.ints, 0, path.components.to[Series], 0, false)
 
       def locateKey(value: Tel, path: Telp): Optional[Tel.Error.Position] =
         value.positionIndex.let: index =>
-          walkIndex(value.subtree, index.ints, 0, path.components.to[Sequence], 0, true)
+          walkIndex(value.subtree, index.ints, 0, path.components.to[Series], 0, true)
 
   // Walk the packed `PositionIndex` alongside the AST, following `segments`
   // (a root-first keyword path) from the descriptor at `offset`.
@@ -3316,7 +3316,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     ( node:     Tel.Subtree,
       data:     Array[Int]^{},
       offset:   Int,
-      segments: Sequence[Text],
+      segments: Series[Text],
       i:        Int,
       keyMode:  Boolean )
   :   Optional[Tel.Error.Position] =
@@ -3716,7 +3716,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     Universal.cast[set[element] is Tel.Parsable]:
       Tel.Parsable.iterable[Set, element](parsable)
 
-  given seriesParsable: [sequence <: Sequence, element]
+  given seriesParsable: [sequence <: Series, element]
   =>  ( tactic: Tactic[Tel.Error] )
   =>  ( parsable: => (element is Tel.Parsable)^ )
   =>  sequence[element] is Tel.Parsable =

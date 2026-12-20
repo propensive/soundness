@@ -42,7 +42,7 @@ import ultimatum.Tui.Sparkline
 // `Sparkline.scaled` builds any of these with the scale fixed, for a reading that should stay still
 // between frames.
 package sparklines:
-  given blockSparkline: Gauging => Sequence[Double] is Gaugeable = Sparkline.Blocks.gaugeable
-  given tallSparkline: Gauging => Sequence[Double] is Gaugeable = Sparkline.Tall.gaugeable
-  given dotSparkline: Gauging => Sequence[Double] is Gaugeable = Sparkline.Dots.gaugeable
-  given asciiSparkline: Gauging => Sequence[Double] is Gaugeable = Sparkline.Ascii.gaugeable
+  given blockSparkline: Gauging => Series[Double] is Gaugeable = Sparkline.Blocks.gaugeable
+  given tallSparkline: Gauging => Series[Double] is Gaugeable = Sparkline.Tall.gaugeable
+  given dotSparkline: Gauging => Series[Double] is Gaugeable = Sparkline.Dots.gaugeable
+  given asciiSparkline: Gauging => Series[Double] is Gaugeable = Sparkline.Ascii.gaugeable

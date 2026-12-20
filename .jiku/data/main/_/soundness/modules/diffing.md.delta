@@ -1,5 +1,12 @@
 jiku 2 release
 
+@ 0 1 0 0a512d31a6551392017c666c9ac19e2e
++ val letters = diff(Series('A', 'C'), Series('A', 'B', 'C'))
+
+@ 0 2 0 1026ec542a8b950f08c659b20247f762
++ val original = Series(t"Macbeth", t"Duncan", t"Banquo")
++ val revised = Series(t"Macbeth", t"Malcolm", t"Macduff", t"Banquo")
+
 @ 2 0 0 0e7fc571765b8fb30e8219e94efd3e93
 + ```scala fuel
 + run
@@ -9,3 +16,13 @@ jiku 2 release
 +
 
 @ 0 6 0 0c89dfc4cbcb794d05a1d5f13732aa25
+
+@ 0 2 0 05a14d162e48ca5109e16ce2fdc52de6
++ val italian = Series(t"zero", t"uno", t"due", t"tre")
++ val spanish = Series(t"cero", t"uno", t"dos", t"tres")
+
+@ 0 1 0 0efbd2769cce9c5e1c7593a91b852590
++ val source = Series(t"line1", t"line2", t"line3")
+
+@ 0 1 0 0ed16b4ba2886dec1759c416efac6a72
++ - [Collections](collections.md) describes `Series`, `Chain` and ordinals such as `Ter`.

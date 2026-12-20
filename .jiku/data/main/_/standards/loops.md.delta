@@ -1,3 +1,4 @@
 jiku 2 release
 
-% 0 3 0 1feeb0e682b0162c10e4d7b4a7427d85
+@ 0 1 0 196961c400c0236d1d741ba4a707b105
++ row  `Series`, `Text`, `IndexedSeq`, `Map`, `Set`  yes

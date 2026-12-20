@@ -2,6 +2,9 @@ jiku 2 release
 
 @ 0 1 0 1ce543c070756ca7033d2356903af397
 
+@ 0 1 0 0819b668a890fd9c012ab7bfa4b194c0
++   entry .seriesParsable   a `Series` of directly-parsable elements
+
 @ 2 0 0 09eefdc1f12a820d12460689b0165893
 +   entry .Reader   the restricted rim of the TEL parser handed to a `Tel.Parsable` instance
 +     detail
@@ -69,6 +72,15 @@ jiku 2 release
 +
 
 @ 0 64 0 0105ce12855729f202b11e370e4312d0
+
+@ 0 1 0 0106138f4a841f20135d1c2205deb697
++   entry #fieldSeries   the field parser for a `Series`
+
+@ 0 1 0 19fb362ddce3a9ee0bcf0c81fd7ffe57
++   entry #seriesEncodable   a `Series` as repeated compounds
+
+@ 0 1 0 042f8c1f4736f8ed0208cafee743a288
++   entry #seriesDecodable   a `Series` from the gathered same-keyword compounds
 
 @ 2 0 0 10aa40e4825106550bd0d84001efb3c1
 +   entry .Schematic   the TEL refinement of `Schematic`: a type's schema with field-level polarity and definitions
@@ -166,3 +178,6 @@ jiku 2 release
 +
 
 @ 0 93 0 1d97d34f6c338af118754e20d3e6f298
+
+@ 0 1 0 1f47904d692f73a515efeb7da8c79bd8
++   entry #series   a `Series[T]` field derives as a repeatable, optional field of `T`'s schema

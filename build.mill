@@ -3114,7 +3114,7 @@ object proscenium extends Library:
     override def jsSources = Task.Sources(moduleDir, moduleDir / os.up / "core-portable")
     override def nativeSources = Task.Sources(moduleDir, moduleDir / os.up / "core-portable")
     // Without `-Zgatherable-varargs`: proscenium is the boundary with the stdlib, and its
-    // variadic constructors (`Sequence(a, b)`, `Map(k -> v)`) build straight from the `Seq` the
+    // variadic constructors (`Series(a, b)`, `Map(k -> v)`) build straight from the `Seq` the
     // language passes. Gathering that into a `List` first would copy every literal twice.
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions().filterNot(_ == "-Zgatherable-varargs") :+ "-Yno-predef")

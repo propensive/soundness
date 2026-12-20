@@ -33,13 +33,13 @@ import strategies.throwUnsafely
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 ```
 
-### Series
+### Dataset
 
-A `Series` is a named run of points, each an abscissa paired with an ordinate:
+A `Dataset` is a named run of points, each an abscissa paired with an ordinate:
 
 ```scala
-val north = Series(t"north")((t"jan", 3.0), (t"feb", 5.0), (t"mar", 4.0))
-val south = Series(t"south")((t"jan", 2.0), (t"feb", 1.0), (t"mar", 6.0))
+val north = Dataset(t"north")((t"jan", 3.0), (t"feb", 5.0), (t"mar", 4.0))
+val south = Dataset(t"south")((t"jan", 2.0), (t"feb", 1.0), (t"mar", 6.0))
 ```
 
 The type of the abscissa decides the axis. A `Text`, an [enumeration] or a `Category` is
@@ -52,7 +52,7 @@ error bar or a band:
 
 ```scala
 val timings =
-  Series(t"sort")((1000, Chart.Estimate(2.1, 1.9, 2.4)), (10000, Chart.Estimate(24.0, 22.5, 26.1)))
+  Dataset(t"sort")((1000, Chart.Estimate(2.1, 1.9, 2.4)), (10000, Chart.Estimate(24.0, 22.5, 26.1)))
 ```
 
 A value may also carry a note, as `Noted(3.0, t"Paris")`, which a scatter plot or a line chart
@@ -61,7 +61,7 @@ showable value, such as text, an enumeration case or a number, rendered once whe
 
 A series is [immutable], and `add` appends a point in constant amortized time, which is what a
 chart fed one measurement at a time needs. Several series are any collection of them, such as a
-`List`, a `Sequence` or a `Set`, since compatibility is stated for anything traversable by
+`List`, a `Series` or a `Set`, since compatibility is stated for anything traversable by
 series.
 
 ### Chart kinds
@@ -125,7 +125,7 @@ A calibration is keyed on the type of the values on the axis, so a scoped given 
 axis of that type, and an import changes every axis:
 
 ```scala
-val sizes = Series(t"sort")((100, 1.2), (1000, 14.0), (10000, 160.0), (100000, 1900.0))
+val sizes = Dataset(t"sort")((100, 1.2), (1000, 14.0), (10000, 160.0), (100000, 1900.0))
 ```
 
 ```scala fuel
@@ -249,7 +249,7 @@ given above titles the ordinate `units sold`, so this chart of heights in meters
 `units sold / m`:
 
 ```scala
-val tides = Series(t"tide")((0.0, 1.2*Metre), (6.0, 4.6*Metre), (12.0, 1.1*Metre))
+val tides = Dataset(t"tide")((0.0, 1.2*Metre), (6.0, 4.6*Metre), (12.0, 1.1*Metre))
 ```
 
 ```scala fuel
@@ -322,7 +322,7 @@ run
 ##
 import dysasymptotics.linearSize
 
-val latency = Series(t"p99")((0.0, 12.0), (10.0, 14.0)).chart(Lines())
+val latency = Dataset(t"p99")((0.0, 12.0), (10.0, 14.0)).chart(Lines())
 val (next, revisions) = latency.revise(latency.data.add((5.0, 13.0)))
 
 Out.println(revisions.size.show)

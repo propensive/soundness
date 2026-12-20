@@ -83,16 +83,16 @@ object Convertible:
 
       Set.build[element]: set => traversable.traverse(self).each(set.add(_))
 
-  given sequence: [self] => (traversable: self is Traversable)
-  =>  self is Convertible in Sequence to Sequence[traversable.Operand] =
+  given series: [self] => (traversable: self is Traversable)
+  =>  self is Convertible in Series to Series[traversable.Operand] =
     self =>
-      Sequence.build[traversable.Operand]: sequence =>
+      Series.build[traversable.Operand]: sequence =>
         traversable.traverse(self).each(sequence.add(_))
 
   given indexedSeq: [self] => (traversable: self is Traversable)
   =>  self is Convertible in IndexedSeq to IndexedSeq[traversable.Operand] =
     self =>
-      val sequence = Sequence.build[traversable.Operand]: sequence =>
+      val sequence = Series.build[traversable.Operand]: sequence =>
         traversable.traverse(self).each(sequence.add(_))
 
       sequence.stdlib

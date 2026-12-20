@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 2 2 0 06b18211ca1c62ea06f5ca68bb28c55b
++       val comedies = Dataset(t"comedies")((t"verse", 61.0), (t"prose", 39.0))
++       val tragedies = Dataset(t"tragedies")((t"verse", 78.0), (t"prose", 22.0))
+
+@ 2 2 0 01686cad5056e9b41a62c506a236bef1
++       val comedies = Dataset(t"comedies")((t"verse", 61.0), (t"prose", 39.0))
++       val tragedies = Dataset(t"tragedies")((t"verse", 78.0), (t"prose", 22.0))
+
+@ 2 2 0 01cf731cad28697202f4a316fa4dbf77
++       val comedies = Dataset(t"comedies")((t"verse", 61.0), (t"prose", 39.0))
++       val tragedies = Dataset(t"tragedies")((t"verse", 78.0), (t"prose", 22.0))

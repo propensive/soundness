@@ -131,8 +131,8 @@ private[octogenarian] object Merging:
       clear(0)
       record(edits)
 
-    fill(oursMatch, diff(Sequence(base*), Sequence(ours*)).edits.to(List))
-    fill(theirsMatch, diff(Sequence(base*), Sequence(theirs*)).edits.to(List))
+    fill(oursMatch, diff(Series(base*), Series(ours*)).edits.to(List))
+    fill(theirsMatch, diff(Series(base*), Series(theirs*)).edits.to(List))
 
     def slice(list: java.util.ArrayList[Text], from: Int, until: Int): List[Text] =
       def recur(index: Int, acc: List[Text]): List[Text] =

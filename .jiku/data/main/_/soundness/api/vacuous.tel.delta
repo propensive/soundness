@@ -1,11 +1,10 @@
 jiku 2 release
 
-% 0 1 0 1a8ab97859c578620231393fce6b56fb
+@ 0 1 0 05e0c60e34cfb3090e746aefc287f8ed
++     `Populated`, `at` on a `Map`, an index on a `Series` — returns an `Optional`, so the
 
-% 0 1 0 11916ee19cbb82ea00ac94b23a40f355
+@ 0 1 0 177ccff64e1e60471b3ca01933d1b652
++       `List`, `Set`, `Series` — and for any singleton type with a `ValueOf`; a type
 
-% 0 1 0 0c7134eb051da40912f331307dd44339
-
-% 0 4 0 058707f5408459871a941487c7c07130
-
-% 0 1 0 10c2f9141f31ca1a1b4bf45f0f061614
+@ 0 1 0 1f998d59d94b4dad0b79a9987d72c1e2
++   entry .series   `Default[Series[element]]`: the empty sequence

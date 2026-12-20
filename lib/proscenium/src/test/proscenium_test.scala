@@ -322,7 +322,7 @@ object Tests extends Suite("prelude", m"Proscenium Tests"):
         scala.List((1, t"one"), (2, t"two")).to(Ledger).keys.to[List]
       . assert(_ == List(1, 2))
 
-    suite(m"Set, Map and Sequence"):
+    suite(m"Set, Map and Series"):
       test(m"a set discards duplicates"):
         Set(1, 2, 2, 3).size
       . assert(_ == 3)
@@ -344,18 +344,18 @@ object Tests extends Suite("prelude", m"Proscenium Tests"):
       . assert(_ == 0)
 
       test(m"a sequence keeps its order"):
-        Sequence(3, 1, 2)
-      . assert(_ == Sequence(3, 1, 2))
+        Series(3, 1, 2)
+      . assert(_ == Series(3, 1, 2))
 
       test(m"a sequence destructures by pattern"):
-        Sequence(1, 2) match
-          case Sequence(a, b) => (a, b)
+        Series(1, 2) match
+          case Series(a, b) => (a, b)
           case _              => (0, 0)
 
       . assert(_ == (1, 2))
 
       test(m"an empty sequence has no elements"):
-        Sequence.empty[Int].size
+        Series.empty[Int].size
       . assert(_ == 0)
 
 

@@ -46,7 +46,7 @@ import soundness.*
 // resolve through them. Every library in the repo reaches these types through
 // `-Yimports:…,proscenium` instead and so never meets this; a downstream user importing only
 // `soundness.*` would.
-import proscenium.{List, Set, Map, Sequence, Ledger, Array}
+import proscenium.{List, Set, Map, Series, Ledger, Array}
 import rudiments.occupied
 
 // Subjects for `Discernible`: declared at the top level, since an instance is derived where its
@@ -122,7 +122,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       . assert(_ == scala.collection.immutable.Map(t"a" -> 1))
 
       test(m"a sequence crosses to the stdlib"):
-        Sequence(1, 2, 3).stdlib
+        Series(1, 2, 3).stdlib
       . assert(_ == scala.collection.immutable.Vector(1, 2, 3))
 
       test(m"a ledger crosses to the stdlib keeping its order"):
@@ -152,14 +152,14 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       . assert(_ == List(2, 1))
 
       // Aspirational: `List`, `Set`, `Map` and `Ledger` each provide a `factory` conversion so
-      // that `.to(…)` builds them, but `Sequence` does not, so it is the one opaque collection
+      // that `.to(…)` builds them, but `Series` does not, so it is the one opaque collection
       // that cannot be built this way. The omission looks accidental rather than intended —
-      // `Sequence`'s only deliberate omission is documented as the conversion in the *other*
+      // `Series`'s only deliberate omission is documented as the conversion in the *other*
       // direction.
       aspirationally:
         test(m"a stdlib collection builds a sequence"):
           demilitarize:
-            val sequence: Sequence[Int] = scala.collection.immutable.List(1, 2).to[Sequence]
+            val sequence: Series[Int] = scala.collection.immutable.List(1, 2).to[Series]
           . map(_.message)
         . assert(_.nil)
 
@@ -222,7 +222,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
 
       test(m"a literal sequence is branded as populated"):
         demilitarize:
-          val sequence: Sequence[Int] & Populated = Sequence(1, 2, 3)
+          val sequence: Series[Int] & Populated = Series(1, 2, 3)
       . assert(_ == Nil)
 
       test(m"head reads the first element of a branded list"):
@@ -516,10 +516,10 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       . assert(_ == (true, false))
 
       test(m"sequences are the same element by element"):
-        val discernible = summon[Sequence[Weight] is Discernible]
+        val discernible = summon[Series[Weight] is Discernible]
 
-        ( discernible.equal(Sequence(Weight(Double.NaN)), Sequence(Weight(Double.NaN))),
-          discernible.equal(Sequence(Weight(0.0)), Sequence(Weight(-0.0))) )
+        ( discernible.equal(Series(Weight(Double.NaN)), Series(Weight(Double.NaN))),
+          discernible.equal(Series(Weight(0.0)), Series(Weight(-0.0))) )
       . assert(_ == (true, false))
 
       test(m"sets are the same whatever order they were made in"):
@@ -942,11 +942,11 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       test(m"a built sequence holds what was added, in order"):
         var seen = 0
 
-        val sequence = Sequence.build[Int]: sequence =>
+        val sequence = Series.build[Int]: sequence =>
           for number <- 1 to 100 do sequence.add(number*number)
           seen = sequence.size
 
-        (seen, sequence == Sequence.from((1 to 100).map { number => number*number }))
+        (seen, sequence == Series.from((1 to 100).map { number => number*number }))
       . assert(_ == (100, true))
 
       test(m"a built ledger keeps its keys in the order they were written"):
@@ -1650,9 +1650,9 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
 
       test(m"a sequence and a chain intersect by the instance"):
         val nan = Weight(Double.NaN)
-        val sequence = Sequence.intersect(Sequence(nan, Weight(1.0)), Sequence(Weight(Double.NaN)))
+        val sequence = Series.intersect(Series(nan, Weight(1.0)), Series(Weight(Double.NaN)))
         val chain = Chain.except(Chain(nan, Weight(1.0), nan), Chain(Weight(Double.NaN)))
-        (sequence == Sequence(nan), chain == Chain(Weight(1.0), nan))
+        (sequence == Series(nan), chain == Chain(Weight(1.0), nan))
       . assert(_ == (true, true))
 
       test(m"a frozen builder cannot be written to again"):

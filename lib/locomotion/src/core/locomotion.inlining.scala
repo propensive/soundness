@@ -239,7 +239,7 @@ object inlining:
       case Type.Union(left, right) if left =:= unset  => Some(right.dealias)
       case _                                          => None
 
-  // The opaque prelude `List`/`Set`/`Sequence` do not conform to `Iterable`
+  // The opaque prelude `List`/`Set`/`Series` do not conform to `Iterable`
   // (so the `Iterable` test misses them) and their companions expose no
   // `Factory`, only a `Conversion`: each maps to its underlying stdlib
   // collection, at which a builder is summoned and whose result is cast back
@@ -277,7 +277,7 @@ object inlining:
         // A `Set` is a table of its own, with a `Factory` of its own: it stands for itself.
         else if alike(constructor, Type[proscenium.Set[Any]])
         then Some(Type.Applied(constructor, element))
-        else if alike(constructor, Type[proscenium.Sequence[Any]])
+        else if alike(constructor, Type[proscenium.Series[Any]])
         then Some(Type.Applied(Type[scala.collection.immutable.Vector], element))
         else None
 
@@ -339,7 +339,7 @@ object inlining:
       case None =>
         // A `Map` — stdlib or the opaque prelude alias — is an `Iterable` of
         // pairs, but its wire form is a repeated entry message: it stays on
-        // the seam (`mapDecodable`). The opaque prelude `List`/`Set`/`Sequence`
+        // the seam (`mapDecodable`). The opaque prelude `List`/`Set`/`Series`
         // do not conform to `Iterable`, so they are recognised by their
         // constructor.
         val isMap =

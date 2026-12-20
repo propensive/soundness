@@ -93,7 +93,7 @@ object Redraft:
 
   private def analyze
     ( directives: List[Directive],
-      original:   Sequence[Text],
+      original:   Series[Text],
       compare:    (Text, Text) -> Boolean )
   :   (List[Diff.Edit[Text] & Retained], List[Anomaly]) =
 
@@ -204,12 +204,12 @@ object Redraft:
   def render(diff: Diff[Text] & Retained, context: Context): Redraft =
     val edits: List[Diff.Edit[Text] & Retained] = diff.retentions
 
-    val original: Sequence[Text] = edits.bind: edit =>
+    val original: Series[Text] = edits.bind: edit =>
       edit.absolve match
         case Diff.Par(_, _, _) | Diff.Del(_, _) => List(edit.kept)
         case Diff.Ins(_, _)                     => List[Text]()
 
-    . to[Sequence]
+    . to[Series]
 
     val full: List[Directive] = edits.bind: edit =>
       edit.absolve match
@@ -260,7 +260,7 @@ object Redraft:
     . map(_(0))
 
   private def minimize
-    ( directives: List[Directive], original: Sequence[Text], target: List[Text] )
+    ( directives: List[Directive], original: Series[Text], target: List[Text] )
   :   List[Directive] =
 
     // The greedy minimization walks the directives by position, repeatedly, so they are
@@ -312,7 +312,7 @@ object Redraft:
 case class Redraft(directives: Redraft.Directive*) derives Discernible:
   def serialize: Chain[Text] = directives.map(Redraft.render1).to(Chain)
 
-  def resolve(original: Sequence[Text], compare: (Text, Text) -> Boolean = _ == _)
+  def resolve(original: Series[Text], compare: (Text, Text) -> Boolean = _ == _)
   :   Diff[Text] & Retained raises Redraft.Error =
 
     val (edits, anomalies) = Redraft.analyze(directives.to(List), original, compare)
@@ -321,12 +321,12 @@ case class Redraft(directives: Redraft.Directive*) derives Discernible:
       case anomaly :: _ => abort(Redraft.Error(anomaly.line, anomaly.text, anomaly.reason))
       case Nil          => Diff(edits*).retained
 
-  def verify(original: Sequence[Text], compare: (Text, Text) -> Boolean = _ == _)
+  def verify(original: Series[Text], compare: (Text, Text) -> Boolean = _ == _)
   :   List[Redraft.Anomaly] =
 
     Redraft.analyze(directives.to(List), original, compare)(1)
 
-  def patch(original: Sequence[Text], compare: (Text, Text) -> Boolean = _ == _)
+  def patch(original: Series[Text], compare: (Text, Text) -> Boolean = _ == _)
   :   Chain[Text] raises Redraft.Error =
 
     resolve(original, compare).patch(original)

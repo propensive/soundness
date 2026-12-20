@@ -86,7 +86,7 @@ STDLIB = ['stdlib', 'stdlibGate', 'stdlibRound', 'stdlibIterator', 'collectionIm
 # A collection operation called through its companion. The lookbehind keeps a qualified
 # standard-library or Java companion (`sci.List.from`, `java.util.List.of`) out; `proscenium.`
 # is the one qualifier which names ours.
-COMPANION = re.compile(r'(?<![\w.])(?:proscenium\.)?(?:List|Set|Map|Sequence|Ledger|Chain)\.([a-z]\w*)\s*[\[(]')
+COMPANION = re.compile(r'(?<![\w.])(?:proscenium\.)?(?:List|Set|Map|Series|Ledger|Chain)\.([a-z]\w*)\s*[\[(]')
 CONSTRUCTORS = {'apply', 'empty', 'from', 'build', 'of', 'fill', 'tabulate', 'range', 'fixed',
                 'optimize', 'unapplySeq', 'newBuilder', 'builder', 'single', 'derived',
                 'vacant', 'freeze', 'thaw', 'defer', 'iterate', 'continually', 'cons'}

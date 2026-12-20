@@ -77,7 +77,7 @@ entry .Flow   wraps, fits, truncates, chops and measures textual content within 
   refer tessellate.Metrics
   entry .wrap   flows content into lines no wider than a width, hyphenating and breaking at spaces
     detail
-        `Flow.wrap(content, width)` returns a `Sequence` of lines. A hard break (`\n` or `\r\n`)
+        `Flow.wrap(content, width)` returns a `Series` of lines. A hard break (`\n` or `\r\n`)
         always starts a new line, and consecutive hard breaks keep the empty line between them.
         Where a soft break is needed, the latest hyphenation point of the overflowing word which
         still fits with `hyphen` (by default `t"-"`) appended is preferred; failing that, the line
@@ -237,7 +237,7 @@ entry .Flex   a track competing for space along an axis: its metrics, weight, bo
       ```scala
       import soundness.*
 
-      val tracks = Sequence(Flex(Metrics(5)), Flex(Metrics(5), collapsible = true))
+      val tracks = Series(Flex(Metrics(5)), Flex(Metrics(5), collapsible = true))
       Flex.solve(tracks, 6)   // 6, Unset
       ```
   refer tessellate.Metrics
@@ -248,7 +248,7 @@ entry .Flex   a track competing for space along an axis: its metrics, weight, bo
       ```scala
       import soundness.*
 
-      Flex.solve(Sequence(Flex.content(Metrics(3, 9)), Flex.content(Metrics(2, 4))), 20)   // 9, 4
+      Flex.solve(Series(Flex.content(Metrics(3, 9)), Flex.content(Metrics(2, 4))), 20)   // 9, 4
       ```
   entry .solve   shares an axis's cells among tracks, giving each track's size or `Unset` if it collapsed
     detail
@@ -269,12 +269,12 @@ entry .Flex   a track competing for space along an axis: its metrics, weight, bo
         ```scala
         import soundness.*
 
-        Flex.solve(Sequence(Flex(Metrics(0)), Flex(Metrics(0)), Flex(Metrics(0))), 10)
+        Flex.solve(Series(Flex(Metrics(0)), Flex(Metrics(0)), Flex(Metrics(0))), 10)
         // three sizes summing to 10
 
-        Flex.solve(Sequence(Flex(Metrics(6, 10)), Flex(Metrics(0, 10))), 8)   // 6, 2
-        Flex.solve(Sequence(Flex(Metrics(0), max = 2), Flex(Metrics(0))), 10)  // 2, 8
-        Flex.solve(Sequence(Flex(Metrics(0)), Flex(Metrics(0))), 10, gap = 2)  // 4, 4
+        Flex.solve(Series(Flex(Metrics(6, 10)), Flex(Metrics(0, 10))), 8)   // 6, 2
+        Flex.solve(Series(Flex(Metrics(0), max = 2), Flex(Metrics(0))), 10)  // 2, 8
+        Flex.solve(Series(Flex(Metrics(0)), Flex(Metrics(0))), 10, gap = 2)  // 4, 4
         ```
   entry #metrics   the track content's intrinsic widths; its minimum is a lower bound
   entry #weight   the proportion of spare space the track claims, relative to the others

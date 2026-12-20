@@ -1333,7 +1333,7 @@ object Cbor extends Cbor1, Dynamic:
   =>  ( (set[element] is Encodable in Cbor)^{encodable} ) =
     arrayEncodable[set[element], element](encodable)
 
-  given seriesEncodable: [sequence <: Sequence, element]
+  given seriesEncodable: [sequence <: Series, element]
   =>  ( encodable: => (element is Encodable in Cbor)^ )
   =>  ( (sequence[element] is Encodable in Cbor)^{encodable} ) =
     arrayEncodable[sequence[element], element](encodable)
@@ -1386,7 +1386,7 @@ object Cbor extends Cbor1, Dynamic:
     Universal.cast[(set[element] is Decodable in Cbor)^{tactic, decodable}]:
       collectionDecodableOf[Set, element]
 
-  given seriesDecodable: [sequence <: Sequence, element]
+  given seriesDecodable: [sequence <: Series, element]
   =>  ( tactic: Tactic[Cbor.Error] )
   =>  ( decodable: => (element is Decodable in Cbor)^ )
   =>  ( (sequence[element] is Decodable in Cbor)^{tactic, decodable} ) =

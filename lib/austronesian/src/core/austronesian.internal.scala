@@ -141,7 +141,7 @@ object internal:
       val inner = list[scala.collection.immutable.Set, element]
       set => inner.encoded(set.stdlib)
 
-    given seriesEncodable: [sequence <: Sequence, element: Encodable in Pojo]
+    given seriesEncodable: [sequence <: Series, element: Encodable in Pojo]
     =>  sequence[element] is Encodable in Pojo =
       Universal.cast[sequence[element] is Encodable in Pojo](list)
 
@@ -257,7 +257,7 @@ object internal:
       Universal.cast[set[element] is Decodable in Pojo]:
         collectionOf[Set, element]
 
-    given seriesDecodable: [sequence <: Sequence, element]
+    given seriesDecodable: [sequence <: Series, element]
     =>  ( tactic: Tactic[Pojo.Error] )
     =>  ( decodable: => element is Decodable in Pojo )
     =>  sequence[element] is Decodable in Pojo =

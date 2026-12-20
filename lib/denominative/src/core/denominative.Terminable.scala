@@ -44,8 +44,8 @@ import prepositional.*
 // name sounds like a peek should announce it when it is not.
 object Terminable:
   // O(1): the underlying `Vector` is indexed.
-  given sequence: [element, seq <: Sequence[element]] => seq is Terminable by element =
-    Sequence.last(_)
+  given series: [element, seq <: Series[element]] => seq is Terminable by element =
+    Series.last(_)
 
   // O(1): the last slot is read directly.
   given frozenArray: [element] => (Array[element]^{}) is Terminable by element =
@@ -79,8 +79,8 @@ trait Terminable extends Typeclass.Pure, Operable:
 // so a `Populated` receiver must not carry its proof through.
 object Truncable:
   // O(1) amortised: `Vector` drops from either end cheaply.
-  given sequence: [element, seq <: Sequence[element]] => seq is Truncable to Sequence[element] =
-    Sequence.lead(_)
+  given series: [element, seq <: Series[element]] => seq is Truncable to Series[element] =
+    Series.lead(_)
 
   given text: [text <: Text] => text is Truncable to Text =
     text => text.s.substring(0, text.s.length - 1).nn.tt

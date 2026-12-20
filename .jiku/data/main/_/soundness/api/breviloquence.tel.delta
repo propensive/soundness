@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 0 1 0 0d0fa6f5a701a860012f04f53acc0416
++   entry .seriesEncodable   encodes a `Series[T]` as a CBOR array
+
+@ 0 1 0 05f3b22ab4197adc09c9a1056f58b1e4
++       `Series`, which are opaque and so do not match `Iterable`. A non-array node raises
+
+@ 0 1 0 1d647afb2a467ee11d4da063ac3f5dcb
++   entry .seriesDecodable   decodes a CBOR array as a `Series[T]`
+
+@ 0 1 0 1be6d04bb004c9a81199ab02e6871253
++       instance and the collection's `Factory`; Soundness's own `List`, `Set` and `Series`

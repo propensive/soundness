@@ -63,30 +63,30 @@ private[tasseomancy] object Framing:
 
   // A series with numeric axes, and one with a categorical abscissa, reduced to positions.
   case class Datum(x: Double, y: Double, bounds: Optional[(Double, Double)], note: Optional[Text])
-  case class Trace(name: Text, data: Sequence[Datum])
+  case class Trace(name: Text, data: Series[Datum])
   case class Mark(category: Text, y: Double, bounds: Optional[(Double, Double)])
-  case class Column(name: Text, marks: Sequence[Mark])
+  case class Column(name: Text, marks: Series[Mark])
 
-  def traceOf[x: Continuous as cx, y: Continuous as cy](series: Series[x, y]): Trace =
+  def traceOf[x: Continuous as cx, y: Continuous as cy](series: Dataset[x, y]): Trace =
     val data = series.points.map: (abscissa, ordinate) =>
       val note = cx.annotation(abscissa).or(cy.annotation(ordinate))
       Datum(cx.position(abscissa), cy.position(ordinate), cy.bounds(ordinate), note)
 
     Trace(series.name, data)
 
-  def columnOf[x: Categorical as cx, y: Continuous as cy](series: Series[x, y]): Column =
+  def columnOf[x: Categorical as cx, y: Continuous as cy](series: Dataset[x, y]): Column =
     val marks = series.points.map: (abscissa, ordinate) =>
       Mark(cx.label(abscissa), cy.position(ordinate), cy.bounds(ordinate))
 
     Column(series.name, marks)
 
   // The categories of some columns, in first-appearance order.
-  def categories(columns: List[Column]): Sequence[Text] =
+  def categories(columns: List[Column]): Series[Text] =
     val labels = columns.fold(List[Text]()): (acc, column) =>
       column.marks.fold(acc): (acc2, mark) =>
         if acc2.exists(_ == mark.category) then acc2 else mark.category :: acc2
 
-    labels.reverse.to[Sequence]
+    labels.reverse.to[Series]
 
   object Extent:
     val empty: Extent = Extent(0.0, 0.0, false)
@@ -287,7 +287,7 @@ private[tasseomancy] object Framing:
   // labels no longer overlap; every band of a categorical one.
   def abscissaGradations(frame: Frame, ruler: Ruler)
     ( using style: Chart.Cartesian, metric: FontMetric )
-  :   Sequence[Gradation] =
+  :   Series[Gradation] =
 
     ruler match
       case bands: Bands => bands.gradations(0)
@@ -350,7 +350,7 @@ private[tasseomancy] object Framing:
 
     // The gradations of one axis: each tick and, for a major gradation, its label. A label is
     // pinned beyond its tick, and hidden rather than set over its neighbour.
-    def gradations(marks: Sequence[Gradation], axis: Chart.Axis, at: Gradation => Point)
+    def gradations(marks: Series[Gradation], axis: Chart.Axis, at: Gradation => Point)
     :   List[Figure] =
 
       val side = axis match

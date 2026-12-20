@@ -514,10 +514,10 @@ object Tests extends Suite("text", m"Gossamer Tests"):
 
       . assert(_ == List(1, 0, 2, 9, 3))
 
-      test(m"interleave into a Sequence keeps its shape"):
-        Sequence(1, 2, 3).join(0)
+      test(m"interleave into a Series keeps its shape"):
+        Series(1, 2, 3).join(0)
 
-      . assert(_ == Sequence(1, 0, 2, 0, 3))
+      . assert(_ == Series(1, 0, 2, 0, 3))
 
       test(m"join in an Optional[Text] position still yields Text"):
         val result: Optional[Text] = List(t"a", t"b").join(t",")
@@ -1663,7 +1663,7 @@ object Tests extends Suite("text", m"Gossamer Tests"):
     // `import soundness.*`.
     suite(m"Adaptive `last` through the umbrella"):
       test(m"an unproven receiver yields Unset when empty"):
-        val xs: Sequence[Int] = Sequence()
+        val xs: Series[Int] = Series()
         xs.last
       . assert(_ == Unset)
 

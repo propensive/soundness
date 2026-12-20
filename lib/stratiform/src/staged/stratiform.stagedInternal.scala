@@ -322,7 +322,7 @@ object stagedInternal:
   private def alike(left: Type, right: Type)(using Quotes): Boolean =
     left.symbol.lay(false): symbol => right.symbol.lay(false)(_ == symbol)
 
-  // The opaque prelude `List`/`Set`/`Sequence` map to their underlying stdlib
+  // The opaque prelude `List`/`Set`/`Series` map to their underlying stdlib
   // collection (used to summon a `Factory`, since the opaque companion exposes
   // only a `Conversion`, not a direct instance).
   private[stratiform] def aliasCollectionUnderlying(tpe: Type)(using Quotes): Option[Type] =
@@ -334,7 +334,7 @@ object stagedInternal:
         // A `Set` is a table of its own, with a `Factory` of its own: it stands for itself.
         else if alike(constructor, Type[proscenium.Set[Any]])
         then Some(Type.Applied(constructor, element))
-        else if alike(constructor, Type[proscenium.Sequence[Any]])
+        else if alike(constructor, Type[proscenium.Series[Any]])
         then Some(Type.Applied(Type[Vector], element))
         else None
 

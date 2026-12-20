@@ -527,7 +527,7 @@ object internal:
 
     // What is lifted is a case of an enumeration, so each term is known by a bound.
     // The substitutions are found by the index the path's reader gave each.
-    val substitutions: Sequence[Term of (? <: Expression)] =
+    val substitutions: Series[Term of (? <: Expression)] =
       insertions.map[Term of (? <: Expression)]: insertion =>
         insertion.absolve match
           case '{$text: Text}     => '{Expression.Literal($text)}
@@ -541,7 +541,7 @@ object internal:
               ( m"only Text, Int, Double and XPath values can be substituted into an XPath",
                 other.position )
 
-      . to[Sequence]
+      . to[Series]
 
     def liftName(optional: Optional[Text]): Term of (? <: Optional[Text]) = optional match
       case text: Text => '{${Term(text.s)}.tt}

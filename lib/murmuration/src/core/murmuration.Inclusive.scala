@@ -74,10 +74,10 @@ object Inclusive extends Inclusive.Fallback:
 
       found
 
-  // Opaque `Sequence` is no longer an `Iterable` subtype, so it needs its own instance.
-  given sequence: [element, sequence <: Sequence[element]] => (element is Discernible)
+  // Opaque `Series` is no longer an `Iterable` subtype, so it needs its own instance.
+  given series: [element, sequence <: Series[element]] => (element is Discernible)
   =>  sequence is Inclusive by element =
-    (sequence, value) => Sequence.has(sequence, value)
+    (sequence, value) => Series.has(sequence, value)
 
   // Opaque `Set` likewise.
   given set: [element, set <: Set[element]] => set is Inclusive by element =

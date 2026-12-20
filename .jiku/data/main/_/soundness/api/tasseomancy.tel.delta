@@ -1,3 +1,147 @@
 jiku 2 release
 
-% 0 1 0 159d3bcd7eec6f73047d9e6450397216
+@ 0 1 0 0af6f15d8effc3ff13bab85951fa6542
++     - The shape is in the types. A `Dataset[x, y]` is a named run of points; its abscissa type
+
+@ 0 2 0 159bdb6f5cac73680e60076e5983466b
++     val north = Dataset(t"north")((t"jan", 3.0), (t"feb", 5.0), (t"mar", 4.0))
++     val south = Dataset(t"south")((t"jan", 2.0), (t"feb", 1.0), (t"mar", 6.0))
+
+@ 0 1 0 031880aa881fa0bd1cc799bb7f721575
++     sales.fit.bands.categories           // Series(t"jan", t"feb", t"mar")
+
+@ 0 1 0 08506477e88a5f34149f56f40da428a9
++ refer tasseomancy.Dataset
+
+@ 0 2 0 19ebb28c4b04ad24076db7e6df35fdaa
++     val growth = Dataset(t"growth")((0.0, 0.0), (10.0, 10.0))
++     val chart: Chart[Dataset[Double, Double], Lines, Lines.Fit, Lines.Style] = growth.chart(Lines())
+
+@ 0 1 0 1aaa84c886127fc81f1d4fb2127d5bd6
++     Dataset(t"a")((t"x", 1.0)).chart(Lines())   // does not compile
+
+@ 7 2 0 0ca824881368f1ec1fa322f8f7b44a8c
++           ( Dataset(t"north")((t"jan", 3.0), (t"feb", 5.0), (t"mar", 4.0)),
++             Dataset(t"south")((t"jan", 2.0), (t"feb", 1.0), (t"mar", 6.0)) )
+
+@ 2 1 0 15068a7a803edb641a1a8780b7054489
++             val latency = Dataset(t"p99")((0.0, 12.0), (10.0, 14.0)).chart(Lines())
+
+@ 2 1 0 0a6227f5434207a903982b0d7f18be94
++             val latency = Dataset(t"p99")((0.0, 12.0), (10.0, 14.0)).chart(Lines())
+
+@ 2 1 0 19b7813d6489e6f309837f8ae2e3da79
++             val latency = Dataset(t"p99")((0.0, 12.0), (10.0, 14.0)).chart(Lines())
+
+@ 0 1 0 13259973c904f6050a813d0ea6df3855
++         val growth = Dataset(t"growth")((0.0, 0.0), (10.0, 10.0))
+
+@ 0 1 0 0a91a4fa4775ff6d1367c89c146c4545
++         val sales = List(Dataset(t"north")((t"jan", 3.0), (t"feb", 5.0)))
+
+@ 0 1 0 007e73a0d1a4271d09e98c06e6a7c26d
++       of `Dataset[Double, Double]` is revised with another such series, typically
+
+@ 5 1 0 17be7ba3a900f7720ee69c4438e383cd
++       val growth = Dataset(t"growth")((0.0, 0.0), (10.0, 10.0))
+
+@ 0 1 0 0c9192aba0f6d41f0d7f998ecb171f8f
++         What `Dataset#categorical` makes from a numeric abscissa, or anything wrapped by hand:
+
+@ 0 1 0 100bf2409e9294bd064826bee7d1373f
++       val timings = Dataset(t"sort")((t"small", Chart.Estimate(5.0, 4.0, 6.0)), (t"large", Chart.Estimate(9.0, 8.5, 9.5)))
+
+@ 0 1 0 03f562380cc0027c14db0ef020a58cc3
++       of series or samples (a `List`, `Set` or `Series`), its traversal evidence resolved
+
+@ 0 1 0 08c53c1861536a7a0011fac29e2396e8
++ entry .Dataset   one named run of points: the unit of data a chart kind is compatible with
+
+@ 0 1 0 07580936fd375fc11d1f8b255f2143cb
++       A `Dataset[x, y]` is a name and a `Series` of `(x, y)` pairs. The abscissa type decides
+
+@ 0 1 0 0ca5ddbf6cfccdbd1057c7a7899e3213
++       Several series are any collection of them — a `List`, `Set` or `Series` — since the
+
+@ 0 4 0 1a0e92d16a72461b143b2cff139be9cd
++       val north = Dataset(t"north")((t"jan", 3.0), (t"feb", 5.0), (t"mar", 4.0))
++       val timings = Dataset(t"sort")((1000, Chart.Estimate(2.1, 1.9, 2.4)), (10000, Chart.Estimate(24.0, 22.5, 26.1)))
++       val cities = Dataset(t"cities")((1.0, Noted(3.0, t"Paris")), (2.0, Noted(5.0, t"Rome")))
++       val year = Dataset(2024)((t"jan", 1.0))   // named by any showable value
+
+@ 0 3 0 02df6f9d105eb1070825b3fd9cfbd4aa
++   entry .apply   `Dataset(name)(points*)`: a series named by any showable value, with its points
++       The name is shown once, at construction: `Dataset(t"north")(…)`, `Dataset(2024)(…)` or
++       `Dataset(Quarter.Q1)(…)` all give a `Text` name.
+
+@ 0 1 0 0c33d2937b027425065e26cda3d060b1
++       `Samples[y]` is a name and a `Series` of values of a `Continuous` type. `Histogram`
+
+@ 0 1 0 1e21cee40e15a9db0f53ccf23ca8fa78
++     val cities = Dataset(t"cities")((1.0, Noted(3.0, t"Paris")), (2.0, Noted(5.0, t"Rome")))
+
+@ 0 1 0 0e3fc674163e45f207e4f390911399f1
++       A chart kind for one `Dataset[x, y]` or any collection of them, where `x` is
+
+@ 7 2 0 17584896893760fc19af98df12e2c827
++           ( Dataset(t"north")((t"jan", 3.0), (t"feb", 5.0), (t"mar", 4.0)),
++             Dataset(t"south")((t"jan", 2.0), (t"feb", 1.0), (t"mar", 6.0)) )
+
+@ 0 1 0 13cce59d482e2b4f16f69a374a3ce8d2
++       chart.fit.bands.categories     // Series(t"jan", t"feb", t"mar")
+
+@ 7 2 0 0845dc14c53ac880121a7b8ecf70cf55
++           ( Dataset(t"north")((t"jan", 3.0), (t"feb", 5.0), (t"mar", 4.0)),
++             Dataset(t"south")((t"jan", 2.0), (t"feb", 1.0), (t"mar", 6.0)) )
+
+@ 2 1 0 1e20a318fdefb66f061f589279e48225
++       A chart kind for one `Dataset[x, y]` or any collection of them, where both `x` and `y`
+
+@ 0 2 0 016208a4dac4b43706cc78b02e897654
++       val growth = Dataset(t"growth")((0.0, 0.0), (10.0, 10.0))
++       val decay = Dataset(t"decay")((0.0, 10.0), (10.0, 0.0))
+
+@ 0 1 0 0fa24e2fdb5b6e9002a5d5a53a815a52
++       val noisy = Dataset(t"noisy")((0.0, 10.0), (1.0, 10.0), (2.0, 20.0), (3.0, 10.0), (4.0, 10.0))
+
+@ 2 1 0 151341abcd8a69fb147b59a999a933c2
++       A chart kind for one `Dataset[x, y]` or any collection of them, where both `x` and `y`
+
+@ 1 1 0 167f15c37d7ac9610dac5395d9697be8
++       val growth = Dataset(t"growth")((0.0, 0.0), (10.0, 10.0))
+
+@ 0 1 0 0dd7dc2c9cbf17f017b72e81bd6342ca
++         Boxes.Summary.of(Series(5.0, 1.0, 4.0, 2.0, 3.0))   // Summary(1.0, 2.0, 3.0, 4.0, 5.0)
+
+@ 0 1 0 1985ffc310b4ea3a025d6189ece5392b
++       A chart kind for exactly one `Dataset[x, y]`, where `x` is `Categorical` and `y` is
+
+@ 0 1 0 1c1c3f3fd32d8ae8099e2213f3483a9f
++       val share = Dataset(t"share")((t"a", 25.0), (t"b", 75.0))
+
+@ 0 1 0 1945c192794ce10a1d490e69cd9f9a43
++       A `Ruler` over a `Series` of category labels in first-appearance order. The axis is
+
+@ 0 1 0 0f64bd1159b4bbfa0ed870be8874c41c
++       val bands = Bands(Series(t"jan", t"feb", t"mar"))
+
+@ 0 1 0 13b306be4b6541ce03a14aa2406cc39f
++       val growth = Dataset(t"growth")((0.0, 0.0), (10.0, 97.0))
+
+@ 0 1 0 0b045b9d1d8b40181c2c9441c56953db
++       val sizes = Dataset(t"sort")((100, 1.2), (1000, 14.0), (10000, 160.0), (100000, 1900.0))
+
+@ 2 1 0 10323cc6286c49741a41022e6af77098
++       val growth = Dataset(t"growth")((0.0, 0.0), (10.0, 10.0))
+
+@ 1 1 0 1333ac336876c2e2186e8a18dc01cea5
++             val growth = Dataset(t"growth")((0.0, 0.0), (10.0, 97.0))
+
+@ 1 1 0 1176309dbd3ee8be1c001fbf18bef2af
++             val growth = Dataset(t"growth")((0.0, 0.0), (10.0, 97.0))
+
+@ 1 1 0 0df738e87e9885a607fe777325f7c8aa
++             val growth = Dataset(t"growth")((1.0, 3.0), (10.0, 4200.0))
+
+@ 1 1 0 14be3038be02032c0c4ffb3bd97ad1b6
++             val growth = Dataset(t"growth")((1.0, 3.0), (10.0, 4200.0))

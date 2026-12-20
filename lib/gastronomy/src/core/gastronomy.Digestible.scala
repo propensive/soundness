@@ -84,7 +84,7 @@ object Digestible extends Derivable[Digestible]:
     val dig: () -> (value is Digestible) = caps.unsafe.unsafeAssumePure: () => digestible
     (digestion, set) => set.each(dig().digest(digestion, _))
 
-  given sequence: [sequence <: Sequence, value] => (digestible: => value is Digestible)
+  given series: [sequence <: Series, value] => (digestible: => value is Digestible)
   =>  sequence[value] is Digestible =
 
     // [by-name-capture]

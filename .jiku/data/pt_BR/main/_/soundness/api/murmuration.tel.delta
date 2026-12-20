@@ -10,7 +10,34 @@ jiku 2 language
 +       não consegue expressar, por isso as operações de transformação de uma chain são membros de
 +       `Chain`. Uma instância própria esgota o iterador num builder, como o que `List.build` fornece:
 
-@ 0 27 0 1bb92eb20469e88a12e2b6b7c790be59
+!   entry #reshape   builds the `Result` from an iterator of new elements
+!       The iterator is exclusive and may capture the lambda that produced its elements; a strict
+!       instance consumes it completely inside the call.
+!   entry .Stable   the sub-trait of instances whose shape preserves element order
+!       Extended by the `List`, `Sequence`, `IndexedSeq`, frozen-array, `Ledger` and
+!       (to a `Ledger` or a `List`) `Map` instances, and not by `.set` or `.map`. An operation
+!       which demands `self is Reshapable.Stable by e to r` is thereby unavailable on an
+!       unordered receiver, which is how `Set(3, 1, 2).sort` fails to compile rather than
+!       returning a set in no particular order. The name is about a *shape* keeping order, not
+!       about a sorting algorithm being stable; see `SortAlgorithm` for the latter.
+!   entry .list   a `List` rebuilds as a `List` of the new element type (stable)
+!       Subtype-parametric in the source (`list <: List[element]`), so a `List[e] & Populated`
+!       receiver reshapes too; the result is a plain `List[element2]`, since a transformation may
+!       empty it.
+!   entry .set   a `Set` rebuilds as a `Set` (unordered, not stable)
+!   entry .sequence   a `Sequence` rebuilds as a `Sequence` (stable)
+!   entry .indexedSeq   a stdlib `IndexedSeq` rebuilds as an `IndexedSeq` (stable)
+!   entry .frozenArray   a frozen `Array[e]^{}` rebuilds as a fresh frozen `Array[e2]^{}`
+!       Needs a `ClassTag` for the new element type. The rebuilt array is fresh, so freezing it is
+!       discharged by construction.
+!   entry .map   a `Map` rebuilt from `(key2, value2)` pairs is a `Map[key2, value2]`
+!       The highest-priority `Map` instance: `remap` and pairwise `bind` with pair results stay a
+!       `Map`. Not `Stable`; a stable pair-rebuild falls through to `.Fallback`'s `mapToLedger`.
+!   entry .ledger   a `Ledger` rebuilt from pairs is a `Ledger`, and legitimately stable
+!       Insertion order is a `Ledger`'s identity, so it carries the whole order-sensitive surface:
+!       `ledger.order(…)`, `distinct`, `trace`, `zip`.
+!   entry .Fallback   the middle rung of the `Map`/`Ledger` priority ladder
+@ 0 27 0 16e6a86c7db43fea0e0a53f16fdc3adc
 +   entry #reshape   constrói o `Result` a partir de um iterador de novos elementos
 +       O iterador é exclusivo e pode capturar a lambda que produziu seus elementos; uma instância
 +       estrita o consome por completo dentro da chamada.
@@ -44,7 +71,14 @@ jiku 2 language
 +       lado da genérica, já que precisa de uma instância `Discernible` para os novos elementos; o de
 +       uma chain é um membro de `Chain`, cujo resultado diz o que ele retém.
 
-@ 0 7 0 081e407414f499a61e9be4626a49b00e
+!   entry #Result   the mapped container's constructor, applied to the new element type
+!   entry #map   maps every `Operand` through the lambda into `Result[element2]`
+!   entry .list   a `List` maps to a `List` of the lambda's results
+!   entry .sequence   a `Sequence` maps to a `Sequence`
+!   entry .map   a `Map` maps its values, keeping its keys: `Operand` is the value, `Result[v2] = Map[key, v2]`
+!   entry .ledger   a `Ledger` maps its values in insertion order, keeping its keys
+!   entry .Fallback   the lower-priority instance for raw standard-library collections
+@ 0 7 0 0ae35ec8b556ce1409873c1bd5e4f275
 +   entry #Result   o construtor do contêiner mapeado, aplicado ao novo tipo de elemento
 +   entry #map   mapeia cada `Operand` pela lambda em `Result[element2]`
 +   entry .list   uma `List` é mapeada para uma `List` dos resultados da lambda
@@ -73,14 +107,19 @@ jiku 2 language
 
 % 16 1 0 177dc35adc9ea8441dbc13242d3f7f6a
 
-@ 2 5 0 181f6dce7c7502a813b2673a8e50064b
+! entry .starts   `value.starts(prefix)`: whether a value begins with a prefix, for any `Affixable`
+!     `t"hello".starts(t"he")` is `true`. A `List`, a `Sequence` and a frozen array of bytes have
+!     instances here, each taking a prefix of its own shape; every textual type has one in
+!     gossamer, which takes a `Text` and compares the plain text, and whose `chomp` removes the
+!     prefix if present.
+@ 0 5 0 1676366eb3e7f3cf1bfbc00aaf0921c7
 + entry .starts   `value.starts(prefix)`: se um valor começa com um prefixo, para qualquer `Affixable`
 +     `t"hello".starts(t"he")` é `true`. Uma `List`, uma `Sequence` e um array congelado de bytes têm
 +     instâncias aqui, cada uma recebendo um prefixo da sua própria forma; todo tipo textual tem uma em
 +     gossamer, que recebe um `Text` e compara o texto simples, e cujo `chomp` remove o prefixo,
 +     se presente.
 
-@ 8 3 0 0b9fa0250bc5159d1e9cc67280d5f026
+@ 0 3 0 013d28c7ec71216215b6c16c4686628a
 + entry .ends   `value.ends(suffix)`: se um valor termina com um sufixo, para qualquer `Affixable`
 +     `t"hello".ends(t"lo")` é `true`. Em um valor textual, é comparado sobre o texto simples, e
 +     `chomp(suffix, Rtl)` remove o sufixo, se presente.

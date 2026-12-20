@@ -1,6 +1,16 @@
 jiku 2 language
 
-@ 0 10 0 0001dca0cdd11c6f1b7b0b01d61d9b39
+!     That acknowledgment is the third idea. An operation is *dysasymptotic* when its cost grows
+!     with data outside its subject: `size` is free on a `Sequence` but a traversal on a `List`,
+!     `last` on a `List` walks to its end, `at` on a `List` walks from its head, and `size` on a
+!     `Chain` forces the whole stream and may never return. Such instances take a plain marker
+!     type in a `using` position — `Dysasymptotic.LinearSize`, `LinearEdit`, `LinearAccess`,
+!     `UnboundedSize`, `LinearScan` — and a file opts in by importing the matching given from the
+!     `dysasymptotics` package *by name* (`import dysasymptotics.linearSize`; a wildcard import
+!     does not bring givens into scope), ideally in the block that accepts the cost, with a
+!     comment saying why it is acceptable. Every acknowledgment is greppable, and `nil` is
+!     never gated. A `.stdlib.length` which dodges the gate hides the cost; open the gate instead.
+@ 0 10 0 0e7c29faede74c1f0860b722134663bc
 +     Ese reconocimiento es la tercera idea. Una operación es *disasintótica* cuando su coste crece con
 +     datos ajenos a su sujeto: `size` es gratis en una `Sequence` pero es un recorrido en una `List`,
 +     `last` en una `List` camina hasta su final, `at` en una `List` camina desde su cabeza, y `size` en una
@@ -31,13 +41,25 @@ jiku 2 language
 +         final anterior a la inicial se trata como la línea inicial.
 +   entry .Coextent   el testigo opaco de igual tamaño, representado por el tamaño compartido
 
-@ 0 4 0 0ce1675cf7007df6108e1f10013b9a84
+!       Instances exist for `Sequence` and the stdlib `IndexedSeq`, ungated; for `List` behind
+!       `dysasymptotics.linearAccess`, since it rebuilds the prefix; and for the frozen array,
+!       `Map` and `Ledger` behind `dysasymptotics.linearEdit`, since every edit copies the whole
+!       collection.
+@ 0 4 0 1a06668400a85d9d09fb6f094fb82846
 +       Existen instancias para `Sequence` y el `IndexedSeq` de la biblioteca estándar, sin
 +       compuerta; para `List` tras `dysasymptotics.linearAccess`, porque reconstruye el prefijo; y
 +       para el array congelado, `Map` y `Ledger` tras `dysasymptotics.linearEdit`, porque cada
 +       edición copia la colección entera.
 
-@ 0 8 0 10295d0542f8762d15f06f247eaefc78
+!   entry #define   the value with `result` at `index`
+!   entry .sequence   a `Sequence` with one position replaced; unchanged if the ordinal is out of range
+!   entry .frozenArray   a fresh frozen array with one position replaced; needs `dysasymptotics.linearEdit`
+!       Needs a `ClassTag` for the element. The copy is fresh, so freezing it needs no proof.
+!   entry .list   a `List` with one position replaced, rebuilding its prefix; needs `dysasymptotics.linearAccess`
+!   entry .indexedSeq   a stdlib `IndexedSeq` with one position replaced
+!   entry .map   a `Map` with a key set to a value, added if absent; needs `dysasymptotics.linearEdit`
+!   entry .ledger   a `Ledger` with a key set to a value, a new key last; needs `dysasymptotics.linearEdit`
+@ 0 8 0 040c1c0428ffbecb04630e7ce949cb09
 +   entry #define   el valor con `result` en `index`
 +   entry .sequence   una `Sequence` con una posición sustituida; sin cambios si el ordinal está fuera de rango
 +   entry .frozenArray   un array congelado nuevo con una posición sustituida; necesita `dysasymptotics.linearEdit`
@@ -47,7 +69,14 @@ jiku 2 language
 +   entry .map   un `Map` con una clave asignada a un valor, que se añade si no está; necesita `dysasymptotics.linearEdit`
 +   entry .ledger   un `Ledger` con una clave asignada a un valor; una clave nueva al final; necesita `dysasymptotics.linearEdit`
 
-@ 0 7 0 16f3393d4360e6d0006cac41bebf6e6b
+!       The inverse of `define`, behind rudiments' `xs.omit(index)`. It is a typeclass of its
+!       own because linked and sequential shapes cannot offer it honestly: removing a position
+!       shifts every later index, so `List` and `Sequence` have no instance, and `omit` does not
+!       compile on them. The frozen array is the exception, since every edit of it copies the
+!       whole array anyway, so removing a slot costs what `define` does; it is gated on the same
+!       `dysasymptotics.linearEdit`, as the `Map` and `Ledger` instances are. An out-of-range ordinal, or an absent key, returns the value
+!       unchanged.
+@ 0 7 0 08c652f87bdee54f11a0246f49c1d8b5
 +       La inversa de `define`, detrás de `xs.omit(index)` de rudiments. Es una clase de tipos propia
 +       porque las formas enlazadas y secuenciales no pueden ofrecerla honestamente: quitar una posición
 +       desplaza todos los índices posteriores, así que `List` y `Sequence` no tienen instancia, y `omit`
@@ -62,12 +91,23 @@ jiku 2 language
 +   entry .map   un `Map` sin una clave; necesita `dysasymptotics.linearEdit`
 +   entry .ledger   un `Ledger` sin una clave, conservando el orden restante; necesita `dysasymptotics.linearEdit`
 
-@ 0 3 0 0b6c107c7afb450210658f5f1e098024
+!       Instances: `Sequence` (amortized O(1)), `Text` and the stdlib `IndexedSeq`, ungated;
+!       `List` and the frozen array behind `dysasymptotics.linearEdit`, since each copies its
+!       whole structure; and `Chain` behind `dysasymptotics.unboundedSize`.
+@ 0 3 0 1618cc3e47bf563406a19d0d95aad26f
 +       Instancias: `Sequence` (O(1) amortizado), `Text` y el `IndexedSeq` de la biblioteca
 +       estándar, sin compuerta; `List` y el array congelado tras `dysasymptotics.linearEdit`,
 +       porque cada uno copia su estructura entera; y `Chain` tras `dysasymptotics.unboundedSize`.
 
-@ 0 8 0 10a735976da352f310efc5645b660277
+!   entry #lead   the value without its last element
+!   entry .sequence   a `Sequence` without its last element, in amortized O(1)
+!   entry .text   a `Text` without its last `Char`
+!   entry .indexedSeq   a stdlib `IndexedSeq` without its last element
+!   entry .list   a `List` without its last element, copying its spine; needs `dysasymptotics.linearEdit`
+!   entry .frozenArray   a fresh frozen array one slot shorter; needs `dysasymptotics.linearEdit` and a `ClassTag`
+!       An empty array truncates to an empty array.
+!   entry .chain   a `Chain` without its last element; needs `dysasymptotics.unboundedSize`
+@ 0 8 0 003cbd037c6929ce0b6b7f8654dbbf92
 +   entry #lead   el valor sin su último elemento
 +   entry .sequence   una `Sequence` sin su último elemento, en O(1) amortizado
 +   entry .text   un `Text` sin su último `Char`

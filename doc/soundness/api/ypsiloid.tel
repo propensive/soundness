@@ -379,7 +379,7 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
       `Reason.NotType(found, Sequence)`. `List` is Soundness's own (opaque) list, so this is
       a separate given from `.iterable`, which covers the stdlib collections.
   entry .setDecodable   `Set[T] is Decodable in Yaml`: a sequence read into a `Set`
-  entry .seriesDecodable   `Sequence[T] is Decodable in Yaml`: a sequence read into a `Sequence`
+  entry .seriesDecodable   `Series[T] is Decodable in Yaml`: a sequence read into a `Series`
   entry .iterable   any stdlib `Iterable` with a `Factory` is decodable from a sequence
       The general given for `scala.collection` types (`Vector`, `scala.List`, …) built
       through their `Factory`; `.listDecodable`, `.setDecodable` and `.seriesDecodable` are
@@ -417,7 +417,7 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
   entry .unitEncodable   `Unit is Encodable in Yaml`: a `null` scalar
   entry .listEncodable   `List[T] is Encodable in Yaml`: a sequence of the elements' encodings
   entry .setAliasEncodable   `Set[T] is Encodable in Yaml`: a sequence, in the set's iteration order
-  entry .seriesAliasEncodable   `Sequence[T] is Encodable in Yaml`: a sequence
+  entry .seriesAliasEncodable   `Series[T] is Encodable in Yaml`: a sequence
   entry .iterableEncodable   any stdlib `Iterable` encodes as a sequence
   entry .mapEncodable   `Map[K, V] is Encodable in Yaml` for any key with an `Encodable in Text`
       Keys are rendered to text through their `Encodable in Text` and become string scalars;
@@ -789,7 +789,7 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
     detail
         The always-resolving supertype of `Yaml.Parsable`: every type has a `Yaml.Field` —
         the companion's givens for the primitives, `Text`, `Unit`, `Option`, `Optional`,
-        `List`, `Set`, `Sequence`, `Map[Text, _]` and any stdlib `Iterable`, a derived one
+        `List`, `Set`, `Series`, `Map[Text, _]` and any stdlib `Iterable`, a derived one
         for any product (`.product`), and a bridge from any `Decodable in Yaml`
         (`.decodable`) — so a derived parser can read any field type. A `Field` reads from
         `(reader, node)`, where the node is the absent sentinel for a key the mapping lacks.
@@ -823,7 +823,7 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
     entry .iterable   any stdlib `Iterable` with a `Factory`, from a sequence node, each item focused by ordinal
     entry .list   `List[T] is Yaml.Field`: a sequence node
     entry .set   `Set[T] is Yaml.Field`: a sequence node
-    entry .series   `Sequence[T] is Yaml.Field`: a sequence node
+    entry .series   `Series[T] is Yaml.Field`: a sequence node
     entry .map   `Map[Text, T] is Yaml.Field`: a mapping node with string keys
   entry .Reader   the context a direct parser reads under: the tactic and foci of the read
     detail
@@ -873,7 +873,7 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
     detail
         The always-resolving supertype of `Yaml.Printable`: every type has a `Yaml.Writable`
         — the companion's givens for the primitives, `Text`, `Unit`, `Option`, `Optional`,
-        `List`, `Set`, `Sequence`, `Map` and any stdlib `Iterable`, a derived one for any
+        `List`, `Set`, `Series`, `Map` and any stdlib `Iterable`, a derived one for any
         product (`.product`), and a bridge from any `Encodable in Yaml` (`.encodable`). A
         `Writable` writes into a `Yaml.Out` as the value due after a `key:` or `-` marker,
         and says through `#absent` whether it should be left out of a mapping altogether.
@@ -898,7 +898,7 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
     entry .iterable   any stdlib `Iterable` writes as a block sequence, `[]` when empty
     entry .list   `List[T] is Yaml.Writable`: a block sequence
     entry .set   `Set[T] is Yaml.Writable`: a block sequence
-    entry .series   `Sequence[T] is Yaml.Writable`: a block sequence
+    entry .series   `Series[T] is Yaml.Writable`: a block sequence
     entry .map   `Map[K, V] is Yaml.Writable` for any key with an `Encodable in Text`: a block mapping, `{}` when empty
   entry .Out   the writer a direct printer writes into: text so far, indentation, and the marker awaiting its value
     detail

@@ -78,7 +78,7 @@ private[stratiform] def emptyDocument: Tel =
       Array(Tel.Block(Array.empty, Unset, Array.empty, 0))))
 
 // Encodes a collection by flattening each element's compound(s) into one document's children. The
-// source is any `Traversable`, so the `List`/`Set`/`Sequence` encodables pass their native
+// source is any `Traversable`, so the `List`/`Set`/`Series` encodables pass their native
 // collections straight through; only the `Array` result at the end is stdlib-shaped.
 private[stratiform] def collectionDocument[collection, value](values: collection)
   ( using encodable: value is Encodable in Tel )

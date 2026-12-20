@@ -326,8 +326,8 @@ object Tests extends Suite("show", m"Spectacular Tests"):
         Inspectable.array[Int].text(Universal.cast[scala.Array[Int]](java.util.Arrays.copyOf(scala.Array(1, 2, 3), 3).nn))
       . assert(_ == t"""⦋🅸₀1∣₁2∣₂3⦌""")
 
-      test(m"serialize Sequence of shorts"):
-        Sequence(1.toShort, 2.toShort, 3.toShort).inspect
+      test(m"serialize Series of shorts"):
+        Series(1.toShort, 2.toShort, 3.toShort).inspect
       . assert(_ == t"""⟨ 1.toShort 2.toShort 3.toShort ⟩""")
 
       test(m"serialize Array of Longs"):
@@ -516,7 +516,7 @@ object Tests extends Suite("show", m"Spectacular Tests"):
            Set(1, 2).inspect,
            Map(1 -> 2).inspect,
            Ledger(1 -> 2).inspect,
-           Sequence(1, 2).inspect )
+           Series(1, 2).inspect )
       . assert(_ == Nil)
 
       // The counterpart: a type with no instance must be *reported*, or the assertions above
@@ -601,14 +601,14 @@ object Tests extends Suite("show", m"Spectacular Tests"):
         Ledger(3 -> 4, 1 -> 2).inspect
       . assert(_ == t"⟦3 → 4, 1 → 2⟧")
 
-      // Raw `Vector` is not a `Sequence` (which is opaque) and matches no curated instance, so
-      // it falls back to the quoted `toString` rendering; `Sequence` renders as `⟨ 1 2 3 ⟩`.
+      // Raw `Vector` is not a `Series` (which is opaque) and matches no curated instance, so
+      // it falls back to the quoted `toString` rendering; `Series` renders as `⟨ 1 2 3 ⟩`.
       test(m"serialize vector"):
         Vector(1, 2, 3).inspect
       . assert(_ == t"“Vector(1, 2, 3)”")
 
       test(m"serialize sequence"):
-        Sequence(1, 2, 3).inspect
+        Series(1, 2, 3).inspect
       . assert(_ == t"⟨ 1 2 3 ⟩")
 
       test(m"serialize empty list"):

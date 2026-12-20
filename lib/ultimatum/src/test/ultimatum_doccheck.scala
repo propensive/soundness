@@ -74,9 +74,9 @@ object Examples:
 
   def procession: Pane =
     val steps =
-      (Sequence
+      (Series
         ( Step(t"resolve", Standing.Succeeded),
           Step(t"compile", Standing.Running),
-          Step(t"publish", Standing.Pending) ): Sequence[Step])
+          Step(t"publish", Standing.Pending) ): Series[Step])
 
     gauge(Reading(steps))

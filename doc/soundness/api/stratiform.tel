@@ -1187,7 +1187,7 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
       opt-in. Every same-keyword occurrence is gathered.
   entry .listParsable   a `List` of directly-parsable elements
   entry .setParsable   a `Set` of directly-parsable elements
-  entry .seriesParsable   a `Sequence` of directly-parsable elements
+  entry .seriesParsable   a `Series` of directly-parsable elements
   entry .listAggregable   `source.read[List[Tel]]`: every document of a multi-document source, parsed eagerly
       TEL §6.1: documents are separated by `##` lines. The whole source is parsed before the
       list is returned; `read[Chain[Tel]]` and the `documents` extension parse lazily.
@@ -1970,7 +1970,7 @@ entry .Tel2   the trait holding `Tel`'s derived codecs, primitive and collection
       gathers them.
   entry #fieldList   the field parser for a `List`
   entry #fieldSet   the field parser for a `Set`
-  entry #fieldSeries   the field parser for a `Sequence`
+  entry #fieldSeries   the field parser for a `Series`
   entry #fieldOptional   the field parser for an `Optional`: `Unset` for a missing keyword or an empty entry
       Honors `optionalityOptions`. The inner parser comes from the field chain by name, so
       a type recursive through `Optional` resolves.
@@ -2066,14 +2066,14 @@ entry .Tel2   the trait holding `Tel`'s derived codecs, primitive and collection
       encoder flattens into siblings sharing the field's keyword: `items 1`, `items 2`,
       `items 3`.
   entry #setEncodable   a `Set` as repeated compounds
-  entry #seriesEncodable   a `Sequence` as repeated compounds
+  entry #seriesEncodable   a `Series` as repeated compounds
   entry #collectionDecodable   any `Iterable` with a `Factory`, from the gathered same-keyword compounds
       Repeatable: the product decoder gathers every sibling sharing the field's keyword into
       a document and hands it here, where each child decodes as an element. A lone compound
       is a one-element collection, and no compounds an empty one.
   entry #listDecodable   a `List` from the gathered same-keyword compounds
   entry #setDecodable   a `Set` from the gathered same-keyword compounds
-  entry #seriesDecodable   a `Sequence` from the gathered same-keyword compounds
+  entry #seriesDecodable   a `Series` from the gathered same-keyword compounds
   entry #mapEncodable   a `Map` as `entries` compounds, each with a `key` and a `value` child
   entry #mapDecodable   a `Map` from `entries` compounds, each child decoded through the key and value codecs
       A missing `key` or `value` child reads through the codec's `absent()`, so a
@@ -2887,7 +2887,7 @@ entry .Tels2   the trait which holds the schema-derivation givens and `tels`
       TEL repeats a field rather than wrapping it in a collection: `item 1`, `item 2`, `item 3`
       are three occurrences of one `item` member, declared `optional repeatable`.
   entry #set   a `Set[T]` field derives as a repeatable, optional field of `T`'s schema
-  entry #sequence   a `Sequence[T]` field derives as a repeatable, optional field of `T`'s schema
+  entry #series   a `Series[T]` field derives as a repeatable, optional field of `T`'s schema
   entry #map   a `Map[K, V]` field derives as repeatable `entries` of `key` and `value`
       The `entries` struct is inline — it has no record of its own to reference — so a schema
       with a `Map` field types documents but cannot be rendered by `Tels.Renderer`

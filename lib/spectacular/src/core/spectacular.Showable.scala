@@ -89,7 +89,7 @@ object Showable:
   given list: [element: Showable, list <: List[element]] => list is Showable =
     list => enclose(list.map(_.show), "[", ", ", "]")
 
-  given sequence: [element: Showable] => Sequence[element] is Showable =
+  given series: [element: Showable] => Series[element] is Showable =
     sequence => enclose(sequence.map(_.show), "[ ", " ", " ]")
 
   given none: None.type is Showable = none => "none".tt

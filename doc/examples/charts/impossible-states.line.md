@@ -10,21 +10,21 @@ frame
   label The abscissa is text
   errors show
   code
-      val lines = Series(t"lines")((t"Hamlet", 4024.0), (t"Macbeth", 2477.0))
+      val lines = Dataset(t"lines")((t"Hamlet", 4024.0), (t"Macbeth", 2477.0))
 
       val chart = lines.chart(Lines())
 frame
   label Bars for categories
   highlight Bars()  draws a categorical abscissa
   code
-      val lines = Series(t"lines")((t"Hamlet", 4024.0), (t"Macbeth", 2477.0))
+      val lines = Dataset(t"lines")((t"Hamlet", 4024.0), (t"Macbeth", 2477.0))
 
       val chart = lines.chart(Bars())
 frame
   label Or a line over years
   highlight 1601  a number has a position on an axis
   code
-      val lines = Series(t"lines")((1601, 4024.0), (1606, 2477.0))
+      val lines = Dataset(t"lines")((1601, 4024.0), (1606, 2477.0))
 
       val chart = lines.chart(Lines())
 ##

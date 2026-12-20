@@ -1,5 +1,19 @@
 jiku 2 release
 
-% 0 1 0 0f267177a8073672071eeac065593c56
+@ 0 1 0 0f24a16093cde37b0973cf2fe7bc0e3b
++   entry .seriesDecodable   `Series[T] is Decodable in Yaml`: a sequence read into a `Series`
 
-% 0 1 0 0ac64907454f604409ae979b01b58672
+@ 0 1 0 0669af9e634c14e01ea6435ce20c5cd8
++   entry .seriesAliasEncodable   `Series[T] is Encodable in Yaml`: a sequence
+
+@ 0 1 0 0e460395922c1b5e0715c245c4481896
++         `List`, `Set`, `Series`, `Map[Text, _]` and any stdlib `Iterable`, a derived one
+
+@ 0 1 0 166193542b44a3a31978c91d8343224d
++     entry .series   `Series[T] is Yaml.Field`: a sequence node
+
+@ 0 1 0 180f46d6a0e4c36000a88459ae33e906
++         `List`, `Set`, `Series`, `Map` and any stdlib `Iterable`, a derived one for any
+
+@ 0 1 0 1bff6cfbe98eeb9918295c97d66cee7b
++     entry .series   `Series[T] is Yaml.Writable`: a block sequence

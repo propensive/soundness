@@ -836,7 +836,7 @@ entry .Layering   a graph arranged in layers for drawing, dependencies above dep
       layering.crossings        // 0: no link crosses another
       ```
 
-      The layers and links are `Sequence`s, read by `Ordinal`, and `rank` and `position` are
+      The layers and links are `Series`s, read by `Ordinal`, and `rank` and `position` are
       `Map`s, so each read answers an `Optional`: `Unset` for a layer which is not there, or a
       node which is not in the graph. `dendrology`'s `LayeredDagDiagram` assigns columns to a
       layering and renders it; a different drawing takes `layers` and `links` directly.
@@ -846,9 +846,9 @@ entry .Layering   a graph arranged in layers for drawing, dependencies above dep
       An enum: `Real(value)` is a node of the graph, and `Virtual(source, target)` is where the
       edge from `source` to `target`, spanning several layers, passes through this one. A
       drawing gives a virtual vertex a column and draws the edge through it.
-  entry #layers   the layers, top down, each a `Sequence` of `Layering.Vertex` in drawn order
+  entry #layers   the layers, top down, each a `Series` of `Layering.Vertex` in drawn order
   entry #links   `links(i)` joins layer `i` to layer `i + 1`, as pairs of positions within each
-      A `Sequence` with one `List` of links for each layer but the last. Every link joins
+      A `Series` with one `List` of links for each layer but the last. Every link joins
       adjacent layers: an edge spanning more is broken at its virtual vertices.
   entry #rank   each node's layer, as a `Map`
   entry #position   each node's position within its layer, as a `Map`

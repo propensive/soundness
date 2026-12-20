@@ -9,14 +9,14 @@ compile
 frame
   label A series of numbers
   code
-      val tide = Series(t"Dover")((0.0, 1.2), (6.0, 6.3), (12.0, 1.1))
+      val tide = Dataset(t"Dover")((0.0, 1.2), (6.0, 6.3), (12.0, 1.1))
 
       val drawing = tide.chart(Lines()).in[Svg].in[Xml].show
 frame
   label A series of lengths
   highlight *Metre  the ordinate is now a quantity of length
   code
-      val tide = Series(t"Dover")((0.0, 1.2*Metre), (6.0, 6.3*Metre), (12.0, 1.1*Metre))
+      val tide = Dataset(t"Dover")((0.0, 1.2*Metre), (6.0, 6.3*Metre), (12.0, 1.1*Metre))
 
       val drawing = tide.chart(Lines()).in[Svg].in[Xml].show
 ##

@@ -36,14 +36,14 @@ import scala.compiletime
 
 // The collection companions are forwarded as STABLE paths, not exported: an `export` of an
 // object makes a `def` forwarder, and a companion member selected through that unstable prefix
-// sees the opaque alias's right-hand side — `Sequence.empty[Int].toVector` compiled, exposing
+// sees the opaque alias's right-hand side — `Series.empty[Int].toVector` compiled, exposing
 // the whole stdlib API on every value built through the umbrella's companions. The types are
 // ordinary parameterised aliases: a bare alias of an opaque constructor (`type List =
 // proscenium.List`) is not seen through — `::`, `CanEqual` and the extension methods all
 // treat it as a different `List` — whereas the applied alias dealiases as usual, and
 // `xs.to[List]` still finds the same constructor through it.
-type Sequence[+element] = proscenium.Sequence[element]
-val Sequence: proscenium.Sequence.type = proscenium.Sequence
+type Series[+element] = proscenium.Series[element]
+val Series: proscenium.Series.type = proscenium.Series
 export proscenium.Comparison
 export proscenium.Sized
 export proscenium.PerfectHash

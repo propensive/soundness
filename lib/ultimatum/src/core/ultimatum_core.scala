@@ -219,8 +219,8 @@ def conduct(mode: Occupancy = Occupancy.Fullscreen)(pane: Pane)
 // rectangle and content are both unchanged is omitted, so it is left untouched on
 // screen — the basis of flicker-free redraw.
 def dirtyCells
-  ( previous: Sequence[Region],
-    current:  Sequence[Region],
+  ( previous: Series[Region],
+    current:  Series[Region],
     changed:  Set[Int] )
 :   Set[Int] =
 

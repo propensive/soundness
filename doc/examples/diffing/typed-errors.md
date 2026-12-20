@@ -10,7 +10,7 @@ frame
   label An edit, applied on trust
   errors show
   code
-      val scene = Sequence(t"Enter Lear", t"Enter Kent", t"Exeunt")
+      val scene = Series(t"Enter Lear", t"Enter Kent", t"Exeunt")
 
       def revise(edit: Chain[Text]): Chain[Text] =
         Redraft.parse(edit).patch(scene)
@@ -18,7 +18,7 @@ frame
   label The failure, in the return type
   highlight raises..Redraft.Error  the caller must answer for it
   code
-      val scene = Sequence(t"Enter Lear", t"Enter Kent", t"Exeunt")
+      val scene = Series(t"Enter Lear", t"Enter Kent", t"Exeunt")
 
       def revise(edit: Chain[Text]): Chain[Text] raises Redraft.Error =
         Redraft.parse(edit).patch(scene)
@@ -26,7 +26,7 @@ frame
   label Or the scene as it was
   highlight recover  an edit which does not fit is not applied
   code
-      val scene = Sequence(t"Enter Lear", t"Enter Kent", t"Exeunt")
+      val scene = Series(t"Enter Lear", t"Enter Kent", t"Exeunt")
 
       def revise(edit: Chain[Text]): Chain[Text] =
         recover:

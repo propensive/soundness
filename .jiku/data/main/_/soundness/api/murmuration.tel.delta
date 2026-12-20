@@ -1,5 +1,20 @@
 jiku 2 release
 
+@ 0 1 0 14f51bfafc3cb1c80bbed5e3b660d35e
++     *types* themselves — `List`, `Series`, `Set`, `Map`, `Ledger`, the lazy `Chain` and the
+
+@ 0 1 0 143feb0ccf8908b91a46702a94e69eaa
++       Instances exist for the opaque `List`, `Chain`, `Series`, `Set`, `Map` (as pairs) and
+
+@ 0 1 0 0d4ea2f1cf19a55110dd013ca96cd66f
++   entry .series   the indexed `Series`, element by element
+
+@ 0 1 0 1ee40d9adcc723071c3ecaef2f29bf2f
++       Extended by the `List`, `Series`, `IndexedSeq`, frozen-array, `Ledger` and
+
+@ 0 1 0 0201dbe1bc34b35b07226a385a20ac76
++   entry .series   a `Series` rebuilds as a `Series` (stable)
+
 @ 2 0 0 0d53b82c0ad7a5990969a10a2ba8fdfe
 +       A `Set` and a `Chain` have no instance. A set's `map` is an extension of its own beside
 +       the generic one, since it needs a `Discernible` instance for the new elements; a chain's
@@ -7,6 +22,15 @@ jiku 2 release
 +
 
 @ 0 4 0 043292fca9c0cb590cff031ac51ffd70
+
+@ 0 1 0 1ceebf595091dd6d0f679b24650cc3ab
++   entry .series   a `Series` maps to a `Series`
+
+@ 0 1 0 1f294fb4723c26b61f95ed3b3c8e39af
++       unapplied constructor such as `List`, `Set`, `Map`, `Series`, `Chain`, `Array`,
+
+@ 0 1 0 06c4fe1deccdd4940c36e98ca5ba5bba
++   entry .series   any `Traversable` to a `Series`
 
 @ 2 0 0 06e9ce82c36348210fa79803f118b1e3
 + entry .to   converts a collection to a requested shape: `xs.to[List]`, `text.to[Set]`, `pairs.to[Map]`
@@ -28,9 +52,21 @@ jiku 2 release
 
 @ 0 16 0 04af7fe4f13350ef0cc2f5ac45e35494
 
+@ 0 1 0 1f509a7cb97cb7250327852c98fc9640
++       single linear pass, so ungated), `Set`, `Series`, the frozen array, the bare JVM array,
+
+@ 0 1 0 1418e2771316be96169d7035dc737ff0
++   entry .series   a `Series` is `Inclusive by` its element
+
+@ 0 1 0 1d90e70ac2dd8497193ea68506035ddb
++       One `reverse` extension serves `List`, `Series` and every textual type, because
+
+@ 0 1 0 08c0d119350a2f8d05a5207a0ca31b0e
++   entry .series   a `Series` reverses to a `Series`
+
 @ 2 0 0 1e12d651a3e14ab31b2f32ba10a4a63d
 + entry .starts   `value.starts(prefix)`: whether a value begins with a prefix, for any `Affixable`
-+     `t"hello".starts(t"he")` is `true`. A `List`, a `Sequence` and a frozen array of bytes have
++     `t"hello".starts(t"he")` is `true`. A `List`, a `Series` and a frozen array of bytes have
 +     instances here, each taking a prefix of its own shape; every textual type has one in
 +     gossamer, which takes a `Text` and compares the plain text, and whose `chomp` removes the
 +     prefix if present.

@@ -9,7 +9,7 @@ detail
     apart which charting libraries usually tangle into one call: the **shape** of the data,
     the **kind** of chart, the **fit** of the one to the other, and the **style**.
 
-    - The shape is in the types. A `Series[x, y]` is a named run of points; its abscissa type
+    - The shape is in the types. A `Dataset[x, y]` is a named run of points; its abscissa type
       decides the axis: a `Text`, an enum or a `Chart.Category` is `Categorical`, a number, a
       `Duration`, an `Instant` or any `Quantity` is `Continuous`. `Samples[y]` are raw
       measurements, `Chart.Estimate` a value with its interval, `Noted` a value with a note, and a
@@ -29,11 +29,11 @@ detail
     ```scala
     import soundness.*
 
-    val north = Series(t"north")((t"jan", 3.0), (t"feb", 5.0), (t"mar", 4.0))
-    val south = Series(t"south")((t"jan", 2.0), (t"feb", 1.0), (t"mar", 6.0))
+    val north = Dataset(t"north")((t"jan", 3.0), (t"feb", 5.0), (t"mar", 4.0))
+    val south = Dataset(t"south")((t"jan", 2.0), (t"feb", 1.0), (t"mar", 6.0))
     val sales = List(north, south).chart(Bars())
 
-    sales.fit.bands.categories           // Sequence(t"jan", t"feb", t"mar")
+    sales.fit.bands.categories           // Series(t"jan", t"feb", t"mar")
     sales.fit.ordinate.upper             // 6.0, padded to a whole gradation step
     sales.in[Svg].in[Xml].show.keep(4)   // t"<svg"
     ```
@@ -58,7 +58,7 @@ detail
     three choice packages merge with the umbrella's own.
 
 refer tasseomancy.Chart
-refer tasseomancy.Series
+refer tasseomancy.Dataset
 refer tasseomancy.Plottable
 refer tasseomancy.Calibration
 refer tasseomancy.Scale
@@ -75,8 +75,8 @@ entry .chart   pairs data with a chart kind, checked for compatibility as the co
     ```scala
     import soundness.*
 
-    val growth = Series(t"growth")((0.0, 0.0), (10.0, 10.0))
-    val chart: Chart[Series[Double, Double], Lines, Lines.Fit, Lines.Style] = growth.chart(Lines())
+    val growth = Dataset(t"growth")((0.0, 0.0), (10.0, 10.0))
+    val chart: Chart[Dataset[Double, Double], Lines, Lines.Fit, Lines.Style] = growth.chart(Lines())
     chart.fit.abscissa.upper   // 10.0
     ```
 
@@ -87,7 +87,7 @@ entry .chart   pairs data with a chart kind, checked for compatibility as the co
     ```scala
     import soundness.*
 
-    Series(t"a")((t"x", 1.0)).chart(Lines())   // does not compile
+    Dataset(t"a")((t"x", 1.0)).chart(Lines())   // does not compile
     ```
 
 entry .Chart   data, a chart kind, and the fit of one to the other, revisable as data arrives
@@ -104,8 +104,8 @@ entry .Chart   data, a chart kind, and the fit of one to the other, revisable as
 
       val sales =
         List
-          ( Series(t"north")((t"jan", 3.0), (t"feb", 5.0), (t"mar", 4.0)),
-            Series(t"south")((t"jan", 2.0), (t"feb", 1.0), (t"mar", 6.0)) )
+          ( Dataset(t"north")((t"jan", 3.0), (t"feb", 5.0), (t"mar", 4.0)),
+            Dataset(t"south")((t"jan", 2.0), (t"feb", 1.0), (t"mar", 6.0)) )
 
       val chart = sales.chart(Bars())
       val svg: Svg = chart.in[Svg]
@@ -126,19 +126,19 @@ entry .Chart   data, a chart kind, and the fit of one to the other, revisable as
       frame
         label A line chart fitted to two points
         code
-            val latency = Series(t"p99")((0.0, 12.0), (10.0, 14.0)).chart(Lines())
+            val latency = Dataset(t"p99")((0.0, 12.0), (10.0, 14.0)).chart(Lines())
             latency.fit.ordinate.upper                        // 14.0
       frame
         label A point within the axes replaces one part
         code
-            val latency = Series(t"p99")((0.0, 12.0), (10.0, 14.0)).chart(Lines())
+            val latency = Dataset(t"p99")((0.0, 12.0), (10.0, 14.0)).chart(Lines())
             val (next, revisions) = latency.revise(latency.data.add((5.0, 13.0)))
             revisions.size                                    // 1: a Chart.Revision.Replace of series-0
             next.fit.ordinate.upper                           // 14.0: the fit survived
       frame
         label A point beyond them redraws the chart
         code
-            val latency = Series(t"p99")((0.0, 12.0), (10.0, 14.0)).chart(Lines())
+            val latency = Dataset(t"p99")((0.0, 12.0), (10.0, 14.0)).chart(Lines())
             val (next, revisions) = latency.revise(latency.data.add((20.0, 30.0)))
             revisions.size                                    // 1: a Chart.Revision.Redraw
             next.fit.ordinate.upper                           // 30.0: a new fit
@@ -192,7 +192,7 @@ entry .Chart   data, a chart kind, and the fit of one to the other, revisable as
         given (Typeface of "Menlo") is Typesettable in Web = Web.local()
         given Chart.Standard = Chart.Standard(font = Web.font(Typeface["Menlo"].face))
 
-        val growth = Series(t"growth")((0.0, 0.0), (10.0, 10.0))
+        val growth = Dataset(t"growth")((0.0, 0.0), (10.0, 10.0))
         growth.chart(Lines()).in[Svg].in[Xml].show.contains(t"@font-face")   // true
         ```
     refer tasseomancy.Chart.Cartesian
@@ -301,7 +301,7 @@ entry .Chart   data, a chart kind, and the fit of one to the other, revisable as
           :   List[Figure] =
             List(Svg.Circle(corner, (width/2.0).toFloat))
 
-        val sales = List(Series(t"north")((t"jan", 3.0), (t"feb", 5.0)))
+        val sales = List(Dataset(t"north")((t"jan", 3.0), (t"feb", 5.0)))
         sales.chart(Bars()).in[Svg].in[Xml].show.contains(t"<circle")   // true
         ```
 
@@ -345,13 +345,13 @@ entry .Chart   data, a chart kind, and the fit of one to the other, revisable as
       fit is kept — the axes hold still — and each part whose rendering differs becomes a
       `Chart.Revision.Replace`; otherwise the data is refitted and the single revision is a
       `Chart.Revision.Redraw` of the new SVG. The new data must have the same type: a chart
-      of `Series[Double, Double]` is revised with another such series, typically
+      of `Dataset[Double, Double]` is revised with another such series, typically
       `chart.data.add(point)`.
 
       ```scala
       import soundness.*
 
-      val growth = Series(t"growth")((0.0, 0.0), (10.0, 10.0))
+      val growth = Dataset(t"growth")((0.0, 0.0), (10.0, 10.0))
       val chart = growth.chart(Lines())
       chart.revise(growth)(1)                        // Nil
       chart.revise(growth.add((5.0, 5.0)))(1).size   // 1: a Replace of series-0
@@ -360,7 +360,7 @@ entry .Chart   data, a chart kind, and the fit of one to the other, revisable as
 
   entry .Category   a category with no type of its own: any showable value wrapped as a label
     detail
-        What `Series#categorical` makes from a numeric abscissa, or anything wrapped by hand:
+        What `Dataset#categorical` makes from a numeric abscissa, or anything wrapped by hand:
         `Category(42)` has the label `t"42"`. A `Category` is `Categorical` by its `#label`.
     entry .apply   `Category(value)`: a category labeled by any showable value
     entry #label   the label, as text
@@ -374,7 +374,7 @@ entry .Chart   data, a chart kind, and the fit of one to the other, revisable as
       ```scala
       import soundness.*
 
-      val timings = Series(t"sort")((t"small", Chart.Estimate(5.0, 4.0, 6.0)), (t"large", Chart.Estimate(9.0, 8.5, 9.5)))
+      val timings = Dataset(t"sort")((t"small", Chart.Estimate(5.0, 4.0, 6.0)), (t"large", Chart.Estimate(9.0, 8.5, 9.5)))
       timings.chart(Bars()).fit.ordinate.upper   // 10.0
       ```
 
@@ -387,7 +387,7 @@ entry .Plottable   the compatibility of a shape of data with a kind of chart, an
       bounded by `Chart.Style`. The standard instances live in each kind's companion —
       `Bars.series`, `Bars.traversable`, `Lines.series`, `Histogram.samples`, `Annulus.dag`,
       … — so they are found with no import; a `traversable` instance covers any collection
-      of series or samples (a `List`, `Set` or `Sequence`), its traversal evidence resolved
+      of series or samples (a `List`, `Set` or `Series`), its traversal evidence resolved
       before the element types' typeclasses.
 
       A new kind of chart is a new value with instances for the shapes it can draw; nothing
@@ -404,23 +404,23 @@ entry .Plottable   the compatibility of a shape of data with a kind of chart, an
       Takes the style (the `Operand`), a `ChartPalette`, a `FontMetric` and an `Arranger` as
       contextual values.
 
-entry .Series   one named run of points: the unit of data a chart kind is compatible with
+entry .Dataset   one named run of points: the unit of data a chart kind is compatible with
   detail
-      A `Series[x, y]` is a name and a `Sequence` of `(x, y)` pairs. The abscissa type decides
+      A `Dataset[x, y]` is a name and a `Series` of `(x, y)` pairs. The abscissa type decides
       the axis: a `Text`, enum or `Chart.Category` is `Categorical` and suits `Bars`, `StackedBars`
       and `Pie`; a number, `Duration`, `Instant` or `Quantity` is `Continuous` and suits
       `Lines` and `Scatter`. The ordinate is always `Continuous`, and may be an `Chart.Estimate`
       (drawn with error bars or a band) or a `Noted` value (labeled beside its marker).
-      Several series are any collection of them — a `List`, `Set` or `Sequence` — since the
+      Several series are any collection of them — a `List`, `Set` or `Series` — since the
       kinds' `traversable` instances cover anything traversable by series.
 
       ```scala
       import soundness.*
 
-      val north = Series(t"north")((t"jan", 3.0), (t"feb", 5.0), (t"mar", 4.0))
-      val timings = Series(t"sort")((1000, Chart.Estimate(2.1, 1.9, 2.4)), (10000, Chart.Estimate(24.0, 22.5, 26.1)))
-      val cities = Series(t"cities")((1.0, Noted(3.0, t"Paris")), (2.0, Noted(5.0, t"Rome")))
-      val year = Series(2024)((t"jan", 1.0))   // named by any showable value
+      val north = Dataset(t"north")((t"jan", 3.0), (t"feb", 5.0), (t"mar", 4.0))
+      val timings = Dataset(t"sort")((1000, Chart.Estimate(2.1, 1.9, 2.4)), (10000, Chart.Estimate(24.0, 22.5, 26.1)))
+      val cities = Dataset(t"cities")((1.0, Noted(3.0, t"Paris")), (2.0, Noted(5.0, t"Rome")))
+      val year = Dataset(2024)((t"jan", 1.0))   // named by any showable value
       year.name                                 // t"2024"
       ```
 
@@ -428,9 +428,9 @@ entry .Series   one named run of points: the unit of data a chart kind is compat
       a chart fed one measurement at a time needs.
   refer tasseomancy.chart
   refer tasseomancy.Samples
-  entry .apply   `Series(name)(points*)`: a series named by any showable value, with its points
-      The name is shown once, at construction: `Series(t"north")(…)`, `Series(2024)(…)` or
-      `Series(Quarter.Q1)(…)` all give a `Text` name.
+  entry .apply   `Dataset(name)(points*)`: a series named by any showable value, with its points
+      The name is shown once, at construction: `Dataset(t"north")(…)`, `Dataset(2024)(…)` or
+      `Dataset(Quarter.Q1)(…)` all give a `Text` name.
   entry #name   the series' name, as text: its legend entry
   entry #points   the points, in the order given
       A line chart sorts them by abscissa before drawing; a scatter plot and a bar chart keep
@@ -442,7 +442,7 @@ entry .Series   one named run of points: the unit of data a chart kind is compat
 
 entry .Samples   raw measurements under one name, before any summary: what a histogram bins and a box plot summarizes
   detail
-      `Samples[y]` is a name and a `Sequence` of values of a `Continuous` type. `Histogram`
+      `Samples[y]` is a name and a `Series` of values of a `Continuous` type. `Histogram`
       cuts their range into bins and counts them; `Boxes` summarizes them as quartiles and
       extremes. A collection of sample sets is drawn as one series per set.
 
@@ -469,7 +469,7 @@ entry .Noted   a value with a note attached, which a scatter plot or line chart 
     ```scala
     import soundness.*
 
-    val cities = Series(t"cities")((1.0, Noted(3.0, t"Paris")), (2.0, Noted(5.0, t"Rome")))
+    val cities = Dataset(t"cities")((1.0, Noted(3.0, t"Paris")), (2.0, Noted(5.0, t"Rome")))
     cities.chart(Scatter()).in[Svg].in[Xml].show.contains(t">Paris<")   // true
     ```
 
@@ -569,7 +569,7 @@ entry .Progressive   how far an annulus's node has come, from 0 (not started) to
 
 entry .Bars   bars grouped by category: one bar per series in each category's band, from zero
   detail
-      A chart kind for one `Series[x, y]` or any collection of them, where `x` is
+      A chart kind for one `Dataset[x, y]` or any collection of them, where `x` is
       `Categorical` and `y` is `Continuous` with a `Calibration`. Each category is a band of
       the abscissa, in first-appearance order across all the series, and within it one bar per
       series rises (or falls) from zero to the value, with an error bar where the value is an
@@ -580,11 +580,11 @@ entry .Bars   bars grouped by category: one bar per series in each category's ba
 
       val sales =
         List
-          ( Series(t"north")((t"jan", 3.0), (t"feb", 5.0), (t"mar", 4.0)),
-            Series(t"south")((t"jan", 2.0), (t"feb", 1.0), (t"mar", 6.0)) )
+          ( Dataset(t"north")((t"jan", 3.0), (t"feb", 5.0), (t"mar", 4.0)),
+            Dataset(t"south")((t"jan", 2.0), (t"feb", 1.0), (t"mar", 6.0)) )
 
       val chart = sales.chart(Bars())
-      chart.fit.bands.categories     // Sequence(t"jan", t"feb", t"mar")
+      chart.fit.bands.categories     // Series(t"jan", t"feb", t"mar")
       chart.fit.ordinate.lower       // 0.0
       ```
 
@@ -623,8 +623,8 @@ entry .StackedBars   bars stacked by category: each series' value sits on the to
 
       val sales =
         List
-          ( Series(t"north")((t"jan", 3.0), (t"feb", 5.0), (t"mar", 4.0)),
-            Series(t"south")((t"jan", 2.0), (t"feb", 1.0), (t"mar", 6.0)) )
+          ( Dataset(t"north")((t"jan", 3.0), (t"feb", 5.0), (t"mar", 4.0)),
+            Dataset(t"south")((t"jan", 2.0), (t"feb", 1.0), (t"mar", 6.0)) )
 
       sales.chart(StackedBars()).fit.ordinate.upper   // 10.0
       ```
@@ -669,7 +669,7 @@ entry .Histogram   the distribution of samples: the range cut into equal bins, a
 
 entry .Lines   a line per series through its points in abscissa order, with bands for intervals
   detail
-      A chart kind for one `Series[x, y]` or any collection of them, where both `x` and `y`
+      A chart kind for one `Dataset[x, y]` or any collection of them, where both `x` and `y`
       are `Continuous` with a `Calibration`. Each series is a polyline through its points
       sorted by abscissa; where the values are `Chart.Estimate`s a translucent band is filled
       between their bounds; markers are drawn at the points if the style's `markers` is set;
@@ -679,8 +679,8 @@ entry .Lines   a line per series through its points in abscissa order, with band
       ```scala
       import soundness.*
 
-      val growth = Series(t"growth")((0.0, 0.0), (10.0, 10.0))
-      val decay = Series(t"decay")((0.0, 10.0), (10.0, 0.0))
+      val growth = Dataset(t"growth")((0.0, 0.0), (10.0, 10.0))
+      val decay = Dataset(t"decay")((0.0, 10.0), (10.0, 0.0))
       List(growth, decay).chart(Lines()).fit.abscissa.upper   // 10.0
       ```
 
@@ -691,7 +691,7 @@ entry .Lines   a line per series through its points in abscissa order, with band
       import soundness.*
 
       given Chart.Standard = Chart.Standard(markers = true, smoothing = 4.0)
-      val noisy = Series(t"noisy")((0.0, 10.0), (1.0, 10.0), (2.0, 20.0), (3.0, 10.0), (4.0, 10.0))
+      val noisy = Dataset(t"noisy")((0.0, 10.0), (1.0, 10.0), (2.0, 20.0), (3.0, 10.0), (4.0, 10.0))
       noisy.chart(Lines()).in[Svg].in[Xml].show.contains(t"<circle")   // true
       ```
 
@@ -721,7 +721,7 @@ entry .Lines   a line per series through its points in abscissa order, with band
 
 entry .Scatter   a marker per point, with error bars for intervals and labels for notes
   detail
-      A chart kind for one `Series[x, y]` or any collection of them, where both `x` and `y`
+      A chart kind for one `Dataset[x, y]` or any collection of them, where both `x` and `y`
       are `Continuous` with a `Calibration`. Every point is a marker (`Chart.Cartesian#marker`),
       an `Chart.Estimate` adds an error bar, and a `Noted` value a label beside the marker, placed
       by cartouche so that notes at the same point are set on different sides. The fit is
@@ -731,7 +731,7 @@ entry .Scatter   a marker per point, with error bars for intervals and labels fo
       import soundness.*
 
       given Chart.Standard = Chart.Standard(grid = false, legend = Chart.Legend.Hidden)
-      val growth = Series(t"growth")((0.0, 0.0), (10.0, 10.0))
+      val growth = Dataset(t"growth")((0.0, 0.0), (10.0, 10.0))
       growth.chart(Scatter()).in[Svg].in[Xml].show.contains(t"<circle")   // true
       ```
   refer tasseomancy.Lines
@@ -769,7 +769,7 @@ entry .Boxes   a box per set of samples: quartiles, median and whiskers to the e
         ```scala
         import soundness.*
 
-        Boxes.Summary.of(Sequence(5.0, 1.0, 4.0, 2.0, 3.0))   // Summary(1.0, 2.0, 3.0, 4.0, 5.0)
+        Boxes.Summary.of(Series(5.0, 1.0, 4.0, 2.0, 3.0))   // Summary(1.0, 2.0, 3.0, 4.0, 5.0)
         ```
     entry .of   the summary of a sequence of values, sorted and interpolated
     entry #minimum   the least value
@@ -796,7 +796,7 @@ entry .Boxes   a box per set of samples: quartiles, median and whiskers to the e
 
 entry .Pie   parts of a whole: one series, each category a wedge proportional to its value
   detail
-      A chart kind for exactly one `Series[x, y]`, where `x` is `Categorical` and `y` is
+      A chart kind for exactly one `Dataset[x, y]`, where `x` is `Categorical` and `y` is
       `Continuous`; a collection of series is not plottable as a pie. Wedges run clockwise from
       the top, each sweeping its share of the total of the non-negative values, with its
       percentage set inside it (or moved outward with a leader where a neighbor's label is in
@@ -806,7 +806,7 @@ entry .Pie   parts of a whole: one series, each category a wedge proportional to
       ```scala
       import soundness.*
 
-      val share = Series(t"share")((t"a", 25.0), (t"b", 75.0))
+      val share = Dataset(t"share")((t"a", 25.0), (t"b", 75.0))
       share.chart(Pie()).fit.total                                   // 100.0
       share.chart(Pie()).in[Svg].in[Xml].show.contains(t"75%")       // true
       ```
@@ -921,7 +921,7 @@ entry .Gradation   one mark on an axis: where it lies, as a fraction of the axis
 
 entry .Bands   the categorical counterpart of a `Scale`: the axis divided into equal bands, one per category
   detail
-      A `Ruler` over a `Sequence` of category labels in first-appearance order. The axis is
+      A `Ruler` over a `Series` of category labels in first-appearance order. The axis is
       divided into `#count` equal bands of `#width`, and a value is placed at the `#centre` of
       its band; `#index` finds a label's band, or `Unset` for a category the fit never saw,
       which is what makes a bar chart redraw rather than revise when a new category arrives.
@@ -929,7 +929,7 @@ entry .Bands   the categorical counterpart of a `Scale`: the axis divided into e
       ```scala
       import soundness.*
 
-      val bands = Bands(Sequence(t"jan", t"feb", t"mar"))
+      val bands = Bands(Series(t"jan", t"feb", t"mar"))
       bands.index(t"feb")    // 1
       bands.centre(1)        // 0.5
       bands.index(t"apr")    // Unset
@@ -956,7 +956,7 @@ entry .Scale   a fitted numeric axis: its range, its transform, and how it is gr
       ```scala
       import soundness.*
 
-      val growth = Series(t"growth")((0.0, 0.0), (10.0, 97.0))
+      val growth = Dataset(t"growth")((0.0, 0.0), (10.0, 97.0))
       val scale: Scale = growth.chart(Lines()).fit.ordinate
       (scale.lower, scale.upper)                                         // (0.0, 100.0)
       scale.gradations(5).filter(_.major).map(_.label).to[List]         // List(t"0", t"20", t"40", t"60", t"80", t"100")
@@ -1043,7 +1043,7 @@ entry .Calibration   how the extent of the data becomes the range of an axis
       ```scala
       import soundness.*
 
-      val sizes = Series(t"sort")((100, 1.2), (1000, 14.0), (10000, 160.0), (100000, 1900.0))
+      val sizes = Dataset(t"sort")((100, 1.2), (1000, 14.0), (10000, 160.0), (100000, 1900.0))
 
       val logged =
         given Int is Calibration = calibrations.logarithmicCalibration
@@ -1138,7 +1138,7 @@ entry .ChartPalette   the colors a chart draws with, named by the role each play
       import soundness.*
       import palettes.solarizedDarkChartPalette
 
-      val growth = Series(t"growth")((0.0, 0.0), (10.0, 10.0))
+      val growth = Dataset(t"growth")((0.0, 0.0), (10.0, 10.0))
       growth.chart(Lines()).in[Svg].in[Xml].show.contains(t"#002b36")   // true: the backdrop
       ```
   refer tasseomancy.palettes
@@ -1164,25 +1164,25 @@ entry .calibrations   the standard calibrations, each a given to import by name,
       ```scala fuel
       alternative Default
         code
-            val growth = Series(t"growth")((0.0, 0.0), (10.0, 97.0))
+            val growth = Dataset(t"growth")((0.0, 0.0), (10.0, 97.0))
             val fit = growth.chart(Lines()).fit
             (fit.ordinate.transform, fit.ordinate.upper)     // (Scale.Transform.Linear, 100.0)
       alternative Tight
         code
             import calibrations.tightCalibration
-            val growth = Series(t"growth")((0.0, 0.0), (10.0, 97.0))
+            val growth = Dataset(t"growth")((0.0, 0.0), (10.0, 97.0))
             val fit = growth.chart(Lines()).fit
             (fit.ordinate.transform, fit.ordinate.upper)     // (Scale.Transform.Linear, 97.0)
       alternative Logarithmic
         code
             import calibrations.logarithmicCalibration
-            val growth = Series(t"growth")((1.0, 3.0), (10.0, 4200.0))
+            val growth = Dataset(t"growth")((1.0, 3.0), (10.0, 4200.0))
             val fit = growth.chart(Lines()).fit
             (fit.ordinate.transform, fit.ordinate.upper)     // (Scale.Transform.Logarithmic, 10000.0)
       alternative Adaptive
         code
             import calibrations.adaptiveCalibration
-            val growth = Series(t"growth")((1.0, 3.0), (10.0, 4200.0))
+            val growth = Dataset(t"growth")((1.0, 3.0), (10.0, 4200.0))
             val fit = growth.chart(Lines()).fit
             (fit.abscissa.transform, fit.ordinate.transform)   // (Scale.Transform.Linear, Scale.Transform.Logarithmic)
       ##

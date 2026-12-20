@@ -1,3 +1,21 @@
 jiku 2 release
 
-% 0 1 0 0cb85b5bd52cf80a05a35faf571106f7
+@ 0 2 0 1d0efe4ca148cc070a7492f5ed432d0c
++ row  `Series[Double]`  samples over time  *none*
++ row  `Series[Step]`  an ordered run of steps  *none*
+
+@ 0 1 0 1f4f5b6272ed861c053d55677f8049c3
++ `Series[Double]`, and a run of steps is a `Series[Step]`. `Countdown` has a type of its
+
+@ 0 1 0 032d27b64e249c161405954d16499840
++ row  `sparklines`  `Series[Double]`  4  block, tall, dot and ASCII
+
+@ 0 1 0 0b0a56417424bbdf18087dc2fbaef95b
++ row  `processions`  `Series[Step]`  5  checklist, breadcrumb, beads, numbered and ribbon
+
+@ 0 1 0 1ed04d6e249bf8d70125b264f003e43f
++ A `Series[Step]` has five designs, which differ in height:
+
+@ 0 2 0 193b31a0974ba87c1616629a3862b746
++ val steps: Series[Step] =
++   Series

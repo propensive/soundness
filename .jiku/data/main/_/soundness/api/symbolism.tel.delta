@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 0e8fc500cbf0c63905617ac0a1f87149
++   entry .series   joins two `Series`s to a plain `Series`
