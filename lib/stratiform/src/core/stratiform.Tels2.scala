@@ -73,6 +73,7 @@ object telSchematics:
       def decoded(tel: Tel): value = decoder.decoded(tel)
       def schema(): Tels.Type = Tels2.reify(decoder.shape())
 
+@unexported
 object Tels2:
   // Reifies a codec's format-neutral `Morphology` (carried by `Tel.Encodable` /
   // `Tel.Decodable`) into a concrete `Tels.Type`. TEL records optionality and

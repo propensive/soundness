@@ -55,11 +55,10 @@ object internal:
     val shown = Type[enumeration].show
     val symbol = Type[enumeration].classSymbol.or(halt(m"$shown is not an enumeration"))
 
-    val allValues =
-      symbol.companion.let: companion =>
-        companion.method("values".tt).let(companion.ref.select(_))
+    val selection = symbol.companion.let: companion =>
+      companion.method("values".tt).let(companion.ref.select(_))
 
-      . or(halt(m"enum $shown is not a simple choice"))
+    val allValues = selection.or(halt(m"enum $shown is not a simple choice"))
 
     // The cases' names are the texts a value is found by. A format which wants other names
     // transforms them through `Identifiable`, before the value is looked up.

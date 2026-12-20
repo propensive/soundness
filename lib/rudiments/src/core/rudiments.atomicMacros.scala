@@ -63,6 +63,7 @@ import rudiments.all
 // transitioned value (`waiting + strand`, where `waiting` was bound out of it), and never when
 // it applies a free function to it (`combine(current, error)`, which could do anything). The
 // latter is exactly `contingency.Accrual`'s transition, and exactly the case `revise` exists for.
+@unexported
 object atomicMacros:
   // What the transition does, as far as it can be recognised, with the operand of one which
   // has an intrinsic. `General` is admitted but has none, so it becomes a retry loop.

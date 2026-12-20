@@ -46,6 +46,7 @@ import vacuous.*
 // The class is public — generated parsers, spliced into user modules, bind
 // it once per read and step through its direct rim — but only stratiform's
 // read path can construct one.
+@unexported
 private[stratiform] object BintelParser:
   // Minted fresh: the constructor proxy's result would be read-only.
   def apply

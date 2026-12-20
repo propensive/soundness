@@ -173,7 +173,9 @@ object Launcher:
     out.write(0); out.write(base.signature.length); out.write(Array.unsafeJvm(base.signature))
 
     hashes(1).each: hash =>
-      out.write(3); out.write(4); out.write(Array.unsafeJvm(hash), 0, 4)
+      out.write(3)
+      out.write(4)
+      out.write(Array.unsafeJvm(hash), 0, 4)
 
     Array.unsafeFrozen(out.toByteArray.nn)
 

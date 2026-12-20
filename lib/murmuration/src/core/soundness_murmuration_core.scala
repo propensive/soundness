@@ -36,8 +36,8 @@ export
   murmuration.{Traversable, Reshapable, Mappable, Reversible, Inclusive, Convertible, reverse,
       Affixable, starts, ends, to,
       has, map, remap, bind, flatMap, filter, withFilter, foreach, exists, fold, flat, trace,
-      excerpt, group, distinct, deduplicate, zip, batched, span, partition, sweep, Keyed, keys,
-      values, count, Intersectable, intersect, except, SortAlgorithm, Iterator}
+      excerpt, group, grouped, distinct, deduplicate, zip, batched, span, partition, sweep, Keyed,
+      keys, values, count, Intersectable, intersect, except, SortAlgorithm, Iterator}
 
 // Mirrors murmuration's own choice package, so that `import soundness.sortingAlgorithms.timsort`
 // selects a sorting algorithm for `sorted` and `order`.

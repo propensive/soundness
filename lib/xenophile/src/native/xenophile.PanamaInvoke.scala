@@ -47,8 +47,8 @@ import vacuous.*
 
 // The declared arity is compared against the argument count, so `List#size` is genuinely
 // required; the list is a single prototype's parameters.
-import proscenium.dysasymptotics.linearSize
 import denominative.size
+import proscenium.dysasymptotics.linearSize
 
 // The terminal materializer for the native (C) ecosystem when the *target platform is the JVM*:
 // the typed, macro counterpart of driving `ForeignLibrary` by hand, and the JVM analogue of

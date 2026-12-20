@@ -149,7 +149,7 @@ object Traversable extends Traversable2:
         Set.every(set)(predicate)
 
       override def exists(set: Self)(predicate: element => Boolean): Boolean =
-        !Set.every(set) { element => !predicate(element) }
+        !Set.every(set)(!predicate(_))
 
       override def count(set: Self)(predicate: element => Boolean): Int =
         var total = 0
@@ -182,7 +182,7 @@ object Traversable extends Traversable2:
         Map.every(map): (key, value) => predicate((key, value))
 
       override def exists(map: Self)(predicate: ((key, value)) => Boolean): Boolean =
-        !Map.every(map) { (key, value) => !predicate((key, value)) }
+        !Map.every(map): (key, value) => !predicate((key, value))
 
       override def count(map: Self)(predicate: ((key, value)) => Boolean): Int =
         var total = 0
@@ -214,7 +214,7 @@ object Traversable extends Traversable2:
         Ledger.every(ledger): (key, value) => predicate((key, value))
 
       override def exists(ledger: Self)(predicate: ((key, value)) => Boolean): Boolean =
-        !Ledger.every(ledger) { (key, value) => !predicate((key, value)) }
+        !Ledger.every(ledger): (key, value) => !predicate((key, value))
 
       override def count(ledger: Self)(predicate: ((key, value)) => Boolean): Int =
         var total = 0

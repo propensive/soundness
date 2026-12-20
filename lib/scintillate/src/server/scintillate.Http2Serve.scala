@@ -55,6 +55,7 @@ import murmuration.to
 // multiplexed on the one connection run concurrently. Runs until the connection
 // ends (client GOAWAY or socket close). Blocks the calling (accept-loop) daemon
 // for the connection's lifetime, matching `serveConnection`.
+@unexported
 object Http2Serve:
   // Serve every stream on `connection` with the request handler `handler0` (a
   // neutral `AnyRef => AnyRef` rim of the context-function handler), each on its

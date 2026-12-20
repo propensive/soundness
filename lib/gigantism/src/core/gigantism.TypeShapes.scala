@@ -42,6 +42,7 @@ import anticipation.*
 // The shapes of a type which are not the type of any value — the type of a method, and the
 // bounds of a type — and the types of functions: they are members of `Type`, as its other
 // shapes are, and are written here only so that neither file is long.
+@unexported
 trait TypeShapes:
   // The type of a function from the given parameters to a result, and of a context function,
   // whose parameters are given instances: `(Int, Text) => result` and `(Int, Text) ?=> result`.

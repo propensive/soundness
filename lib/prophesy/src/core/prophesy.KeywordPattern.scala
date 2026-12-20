@@ -36,6 +36,7 @@ import anticipation.*
 import rudiments.*
 import vacuous.*
 
+@unexported
 object KeywordPattern:
   // A pattern element matches a single lexeme of the reversed context. `Exact` matches one
   // lexeme; the class elements are the wildcard mechanism, letting a curated tree generalize

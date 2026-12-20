@@ -59,6 +59,7 @@ import zephyrine.*
 import murmuration.to
 import systems.javaBaseSystem
 
+@unexported
 object Commandline:
   // The `git` executable to run, as found on the search path or given explicitly.
   case class Command(path: Text)

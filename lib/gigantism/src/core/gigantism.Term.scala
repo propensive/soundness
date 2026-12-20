@@ -70,6 +70,7 @@ import vacuous.*
 // topic by, when a splice in selection position (`$lantern.burn()`) expects no type.
 into opaque type Term <: Statement { type Topic } = Statement { type Topic }
 
+@unexported
 object Term extends scala.caps.Pure, TermShapes:
   given test: TypeTest[Optional[Tree], Term] = shapeTest(_.isTerm)
 

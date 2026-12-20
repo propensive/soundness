@@ -41,14 +41,6 @@ import scala.caps
 
 import anticipation.*
 import coaxial.*
-
-// Selective, as `rudiments.each` is: JDWP marshalling indexes frozen byte arrays by `Int`, which a
-// wildcard import would capture. Every JDWP command writing a list prefixes it with the list's
-// length, so `size` — and its linear-cost acknowledgment — is unavoidable here; the lists are the
-// caller's argument lists, of a handful of elements.
-import proscenium.dysasymptotics.linearSize
-import denominative.size
-import rudiments.{Atomic, at, collect, each}
 import contingency.*
 import fulminate.*
 import gossamer.*
@@ -58,6 +50,14 @@ import spectacular.*
 import turbulence.*
 import vacuous.*
 import zephyrine.*
+
+// Selective, as `rudiments.each` is: JDWP marshalling indexes frozen byte arrays by `Int`, which a
+// wildcard import would capture. Every JDWP command writing a list prefixes it with the list's
+// length, so `size` — and its linear-cost acknowledgment — is unavoidable here; the lists are the
+// caller's argument lists, of a handful of elements.
+import denominative.size
+import proscenium.dysasymptotics.linearSize
+import rudiments.{Atomic, at, collect, each}
 
 // A Scala-native model of the Java Debug Wire Protocol (JDWP). The names mirror the specification's
 // so that this file can be read against it: command sets and commands keep their published numbers,

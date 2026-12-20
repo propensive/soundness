@@ -41,6 +41,7 @@ import murmuration.to
 import proscenium.dysasymptotics.linearSize
 import rudiments.sortingAlgorithms.timsort
 
+@unexported
 object Entry:
   enum Kind derives Discernible:
     case Check, Bench, Stress, Profile

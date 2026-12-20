@@ -53,9 +53,8 @@ object Decodable extends Decodable2:
     val signed = text.s.startsWith("+") || text.s.startsWith("-")
     val digits = if signed then text.s.substring(1).nn else text.s
 
-    if !digits.isEmpty && digits.forall { char => char >= '0' && char <= '9' }
-    then Number.Error.Reason.OutOfRange
-    else Number.Error.Reason.Unparseable
+    val numeric = !digits.isEmpty && digits.forall: char => char >= '0' && char <= '9'
+    if numeric then Number.Error.Reason.OutOfRange else Number.Error.Reason.Unparseable
 
   // The SAM instances below raise through their resolution-scoped tactic, which shares each
   // instance's given-resolution lifetime: honest capabilities (every given that includes a

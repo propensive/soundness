@@ -44,6 +44,7 @@ import vacuous.*
 // Its representation is not named here. A method which takes a `Position` — `halt` does — is
 // then one any library can call or overload-resolve against without the compiler on its
 // classpath, which the compiler's own type in this alias would demand of all of them.
+@unexported
 opaque type Position <: Matchable & scala.caps.Pure = Matchable & scala.caps.Pure
 
 private[gigantism] def wrapPosition(position: SourcePosition): Position =

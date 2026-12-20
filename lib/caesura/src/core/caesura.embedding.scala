@@ -68,6 +68,7 @@ import vacuous.*
 // is a given which is already compiled, such as `dsvFormats.tsvFormat`, which is evaluated
 // here; or an `inline given`, or a given local to a method, which is defined as
 // `Dsv.Format(…)` with every argument a literal, and is read from its definition.
+@unexported
 object embedding:
   val embeddable: Dsv is Embeddable = new Embeddable:
     type Self = Dsv

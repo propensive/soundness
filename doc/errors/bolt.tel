@@ -223,7 +223,7 @@ project s soundness
       source lib/hypotenuse/src/core/hypotenuse.protointernal.scala
     error 10 decimal
       symbol Decimal.Error
-      source lib/hypotenuse/src/core/hypotenuse.Decimal.scala
+      source lib/hypotenuse/src/core/hypotenuse.decimalInternal.scala
     error 11 rational
       symbol Rational.Error
       source lib/hypotenuse/src/core/hypotenuse.Rational.scala

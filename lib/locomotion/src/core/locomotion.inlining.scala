@@ -59,6 +59,7 @@ import vacuous.*
 // called. What looks into types and symbols, and what builds trees, is written with Gigantism
 // too. The lists of this file's own model are the stdlib's, indexed by position; a
 // list which Gigantism gives or takes is native, and is converted where the two meet.
+@unexported
 object inlining:
 
   // The runtime seam for a field type without an `Inlinable`: its
@@ -890,13 +891,11 @@ object inlining:
       val readDefs: scala.collection.immutable.Map[Int, Definition.Method] =
         List.range(0, arity).flatMap: index =>
           def method(name: String, result: Type): (Int, Definition.Method) =
+            val codeParameters = List(("code".tt, Type[Int])).to(proscenium.List)
+
             index ->
-              Definition.Method
-                ( (name+index).tt,
-                  List(("code".tt, Type[Int])).to(proscenium.List),
-                  result )
-                ( arguments =>
-                    occurrence(index, proscenium.List.iterator(arguments).next().narrow[Int]) )
+              Definition.Method((name+index).tt, codeParameters, result): arguments =>
+                occurrence(index, proscenium.List.iterator(arguments).next().narrow[Int])
 
           plans(index) match
             case Plan.Leaf(_) | Plan.Nested(_) | Plan.NestedRuntime(_) | Plan.OptionalLeaf(_)

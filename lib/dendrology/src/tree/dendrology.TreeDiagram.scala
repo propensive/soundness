@@ -35,18 +35,18 @@ package dendrology
 import anticipation.*
 import beneficence.*
 import denominative.*
-import proscenium.dysasymptotics.linearSize
 import gossamer.*
-import gossamer.Textual.concatenable
 import hieroglyph.*
 import polysyllabic.*
 import rudiments.*
 import spectacular.*
 import symbolism.*
 import tessellate.*
-import murmuration.to
 
 import TreeDiagram.Tile.*
+import gossamer.Textual.concatenable
+import murmuration.to
+import proscenium.dysasymptotics.linearSize
 
 object TreeDiagram:
   def apply[node: Expandable](roots: node*): TreeDiagram[node] =

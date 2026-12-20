@@ -32,6 +32,7 @@
                                                                                                   */
 package gigantism
 
+@unexported
 object Bounded:
   private val instance: Bounded[Any, Any] = Bounded()
 

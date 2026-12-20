@@ -47,6 +47,7 @@ import vacuous.*
 //
 // No test tells a pattern from a term by its tree alone (`None` is both), so a pattern is known
 // to be one by where it was found: in a `Term.Case`, or within another pattern.
+@unexported
 opaque type Pattern <: Tree = Tree
 
 object Pattern extends scala.caps.Pure:

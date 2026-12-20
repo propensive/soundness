@@ -43,6 +43,7 @@ import anticipation.*
 import murmuration.*
 import vacuous.*
 
+@unexported
 object Symbol extends scala.caps.Pure:
   // A symbol is unique to its definition, and is told apart by which object it is.
   given discernible: [symbol <: Symbol] => (symbol is Discernible) =
@@ -234,8 +235,8 @@ object Symbol extends scala.caps.Pure:
       def ownValues(using Quotes): List[Field] =
         given Contexts.Context = context
 
-        declared(symbol.raw).filter { member => member.isTerm && !member.is(Flags.Method) }
-        . map(Universal.cast[Field](_))
+        val terms = declared(symbol.raw).filter: member => member.isTerm && !member.is(Flags.Method)
+        terms.map(Universal.cast[Field](_))
 
       // The constructor which the class is declared with, whose parameters are the class's own.
       def constructor(using Quotes): Method =

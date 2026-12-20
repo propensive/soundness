@@ -175,8 +175,7 @@ object Asn1:
       given derComparable: Data is Comparable = Comparable.less(precedes(_, _))
       val rendered: List[Data] = elements.map(render(_)).sort
 
-      Producer.collect[Data](): out =>
-        rendered.foreach: element => out.put(element)
+      Producer.collect[Data](): out => rendered.foreach(out.put(_))
 
     case Asn1.Tagged(_, true, inner)    => render(inner)
     case Asn1.Tagged(_, false, inner)   => contentOf(inner)

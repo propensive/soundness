@@ -34,6 +34,7 @@ package proscenium
 
 import scala.collection.immutable as sci
 
+@unexported
 object MapTable:
   object Missing
 
@@ -236,7 +237,7 @@ abstract class SetTable[element] extends Universalized, scala.caps.Pure:
       val other = Universal.cast[SetTable[Any]](that)
 
       Universal.eq(this, that) || size == that.size && locally:
-        try iterator.forall { element => other.contains(element) }
+        try iterator.forall(other.contains(_))
         catch case error: java.lang.ClassCastException => false
 
     case that: SetView[?] =>

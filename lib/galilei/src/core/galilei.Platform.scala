@@ -41,21 +41,22 @@ import aperture.*
 import contingency.*
 import fulminate.*
 import gastronomy.*
-import gigantism.Every
 import gossamer.*
 import inimitable.*
 import prepositional.*
 import rudiments.*
 import serpentine.*
 import turbulence.*
+import vacuous.*
+
+import Io.Error.Operation
+import gigantism.Every
+import murmuration.to
 import turbulence.Aggregable
 import turbulence.Eof
 import turbulence.Readable
 import turbulence.Writable
-import vacuous.*
-import Io.Error.Operation
 import zephyrine.Stream
-import murmuration.to
 
 // `Platform` is the common base of galilei's OS filesystem platform types (`Posix`/`Linux`/`MacOs`/
 // `Windows`/`Local`). It exists so that givens placed in its companion — notably the whole-file

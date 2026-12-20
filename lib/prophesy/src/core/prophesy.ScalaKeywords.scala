@@ -56,6 +56,7 @@ import Lexeme.Bracket
 // positions the lexeme stream cannot separate — an indented template body after `:` and a
 // same-line type ascription, say — the union is offered: a keyword offered where it is not
 // strictly valid is harmless, whereas a missing one is a failure.
+@unexported
 object ScalaKeywords:
   // The alphanumeric hard keywords of Scala 3: reserved everywhere, so never an identifier.
   val hard: Set[Text] =

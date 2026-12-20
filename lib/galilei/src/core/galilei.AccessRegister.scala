@@ -47,6 +47,7 @@ import vacuous.*
 //
 // This arbitrates only between scopes within one JVM: it says nothing about other processes
 // (OS advisory locks may complement it later), and file opens do not yet participate.
+@unexported
 object AccessRegister:
   // `range` is the locked byte range for a `Slice` open; a whole-entry registration has none,
   // and overlaps every range.

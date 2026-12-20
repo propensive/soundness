@@ -43,8 +43,8 @@ import gossamer.*
 import hieroglyph.*
 import rudiments.*
 import vacuous.*
-import murmuration.to
 
+import murmuration.to
 // The row count is a plain linear count of a `List`, made once per table.
 import proscenium.dysasymptotics.linearSize
 

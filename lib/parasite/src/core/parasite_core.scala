@@ -272,8 +272,8 @@ def sleep[time: Schedulable](time: time)(using Monitor^): Unit =
 // monitor it starts them under.
 extension [result](stream: Chain[result])
   def concurrent(using monitor: Monitor^, probate: Probate.Shared)
-  :   (tactic: Tactic[Async.Error]^)
-      ?->{monitor, probate} Chain[result]^{monitor, probate, tactic} =
+  :   ( tactic: Tactic[Async.Error]^ )
+    ?->{monitor, probate} Chain[result]^{monitor, probate, tactic} =
 
     // The task is created and awaited under the same monitor; there is no aliased writer.
     if async(stream.nil).await() then Chain() else stream match

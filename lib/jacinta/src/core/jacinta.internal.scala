@@ -148,9 +148,7 @@ object internal:
 
   // The type of a field of the record at a schema position.
   private def fieldType(position: Type, name: String)(using Quotes): Type =
-    position.classSymbol.let: classSymbol =>
-      classSymbol.fields.seek(_.name.s == name)
-
+    position.classSymbol.let(_.fields.seek(_.name.s == name))
     . let(position.memberType(_))
     . or(halt(m"the schema position ${position.show} has no field $name"))
 
@@ -330,9 +328,7 @@ object internal:
                 val char = source.charAt(index)
 
                 count +=
-                  ( if char < 0x80 then 1
-                    else if char < 0x800 || char.surrogate then 2
-                    else 3 )
+                  (if char < 0x80 then 1 else if char < 0x800 || char.surrogate then 2 else 3)
 
                 index += 1
 

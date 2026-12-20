@@ -115,11 +115,13 @@ object Enclave:
 
   // `base`, with the variables `scratch` directs into `home` and `runtime`.
   def environment(base: Environment, home: Path on Local, runtime: Optional[Path on Local] = Unset)
-  :   Environment = new Environment:
-    private val overrides = scratch(home, runtime)
+  :   Environment =
 
-    def variable(name: Text): Optional[Text] = overrides.at(name).or(base.variable(name))
-    override def entries: Optional[Map[Text, Text]] = base.entries.let(_ + overrides)
+    new Environment:
+      private val overrides = scratch(home, runtime)
+
+      def variable(name: Text): Optional[Text] = overrides.at(name).or(base.variable(name))
+      override def entries: Optional[Map[Text, Text]] = base.entries.let(_ + overrides)
 
   // The published `xek` builder, which also signs, resolved from `$XEK`, else `dist/xek` under
   // the working directory, where `make xek-fetch` puts the one pinned in `etc/xek.tsv`.

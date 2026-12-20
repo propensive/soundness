@@ -88,6 +88,7 @@ private[stratiform] def primitiveFault[value]
   else parse(tel.primaryAtom).or:
     raise(Tel.Error(Tel.Error.Reason.NotScalar(tel.primaryAtom, expected))) yet sentinel
 
+@unexported
 trait Tel2 extends Tel3:
   // The read-only `Openable` instance: any source parseable as `Tel` may
   // be opened, but a `Write` mode is refused at open time. Lower
@@ -407,16 +408,17 @@ trait Tel2 extends Tel3:
       // inlined `contexts` traversal — kept here, not factored out, so it does not
       // perturb the `build` traversal), keeping a fused `Decodable & Schematic`
       // coherent. Built by-name so recursive types compile.
-      Tel.Decodable({ () =>
+      val morphology = () =>
         val fields: List[(Text, Morphology)] =
           // Not `to[List]`: inline re-elaboration freshens the array, so the conversion
           // goes through the stdlib view.
 
-            contexts[derivation](): [field] => context => (label, context.shape())
-            . pipe { array => array.stdlib.to(List) } // freshens the array, as jacinta\'s does
+          contexts[derivation](): [field] => context => (label, context.shape())
+          . pipe { array => array.stdlib.to(List) } // freshens the array, as jacinta\'s does
 
         Morphology.Obj(fields, fields.sweep { case (label, shape) if !shape.optional => label })
-      }):
+
+      Tel.Decodable(morphology):
         telVal =>
           provide[Foci[Tel.Focus]]:
             provide[Tactic[Tel.Error]]:

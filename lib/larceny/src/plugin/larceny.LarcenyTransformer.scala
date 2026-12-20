@@ -43,10 +43,10 @@ import scala.util.control.NonFatal
 
 import dotty.tools.*, dotc.*, util.*, ast.Trees.*, core.*
 
-import proscenium.==
+import plugins.*
 
 import Constants.Constant, Contexts.*, Decorators.*, StdNames.*
-import plugins.*
+import proscenium.==
 
 object LarcenyTransformer:
   // Read the `plugin.properties` manifest from a `-Xplugin` path and tell

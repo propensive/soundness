@@ -40,6 +40,7 @@ import fulminate.*
 import gigantism.*
 import prepositional.*
 
+@unexported
 object Inlinable:
   // Generates a monomorphic `Json.Parsable` for a case class at compile
   // time, like `Json.Parsable.staged`, but composed through `Inlinable`

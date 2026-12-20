@@ -581,9 +581,8 @@ object Inspectable extends Inspectable2:
     val dimension =
       if brackets < 2 then "".tt
       else
-        brackets.tt.s
-        . map { digit => "⁰¹²³⁴⁵⁶⁷⁸⁹".charAt(digit - '0') }
-        . tt
+        val digits = brackets.tt.s.map: digit => "⁰¹²³⁴⁵⁶⁷⁸⁹".charAt(digit - '0')
+        digits.tt
 
     arrayType+dimension//+renderBraille(string.split("@").nn(1).nn)
 

@@ -503,6 +503,7 @@ object internal:
         // known to have an element, an intersection, so each side is looked at.
         def element(tpe: Type): Optional[Type] = tpe.dealias match
           case wide @ Type.Applied(_, element) if wide <:< Type[List[Any]] => element
+
           case Type.Intersection(left, right) => element(left).or(element(right))
           case Type.Refinement(parent, _, _)  => element(parent)
           case _                              => Unset

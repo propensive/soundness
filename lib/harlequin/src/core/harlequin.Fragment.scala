@@ -48,6 +48,7 @@ import murmuration.to
 // whether it selects a member, and whether the token before it is a value receiver awaiting an
 // infix method. Lifted from the Flame REPL, so any completion host — a REPL, a debugger
 // console — shares one implementation.
+@unexported
 object Fragment:
   // A character which may form part of an alphanumeric identifier.
   def identifierChar(char: Char): Boolean = char.isLetterOrDigit || char == '_'

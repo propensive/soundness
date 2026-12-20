@@ -57,5 +57,4 @@ case class Signal
     deadline:  Optional[Quantity[Seconds[1]]] = Unset ):
 
   def size: Optional[(Int, Int)] =
-    columns.let: c =>
-      rows.let: r => (c, r)
+    columns.let: c => rows.let((c, _))

@@ -78,8 +78,10 @@ object Convertible:
   :   self is Convertible in Set to Set[element] =
 
     self =>
-      Set.build[element] { set => traversable.traverse(self).each(set.add(_)) }
-        ( using discernible, shape )
+      given element is Discernible = discernible
+      given Map.Shape[element, Any] = shape
+
+      Set.build[element]: set => traversable.traverse(self).each(set.add(_))
 
   given sequence: [self] => (traversable: self is Traversable)
   =>  self is Convertible in Sequence to Sequence[traversable.Operand] =
@@ -120,9 +122,11 @@ object Convertible:
   :   self is Convertible in Map to Map[key, value] =
 
     self =>
-      Map.build[key, value]
-        { map => traversable.traverse(self).each { pair => map(pair(0)) = pair(1) } }
-        ( using discernible, shape )
+      given key is Discernible = discernible
+      given Map.Shape[key, value] = shape
+
+      Map.build[key, value]: map =>
+        traversable.traverse(self).each: pair => map(pair(0)) = pair(1)
 
   given ledger: [self, key, value]
   =>  ( traversable: self is Traversable by (key, value), discernible: key is Discernible )

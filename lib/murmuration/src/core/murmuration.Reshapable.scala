@@ -115,8 +115,11 @@ object Reshapable extends Reshapable.Fallback:
   :   Map[key, value] is Reshapable by (key2, value2) to Map[key2, value2] =
 
     elements =>
-      Map.build[key2, value2] { map => elements.each { pair => map(pair(0)) = pair(1) } }
-        ( using discernible, shape )
+      given key2 is Discernible = discernible
+      given Map.Shape[key2, value2] = shape
+
+      Map.build[key2, value2]: map =>
+        elements.each: pair => map(pair(0)) = pair(1)
 
   // A `Ledger` rebuilt from pairs remains a `Ledger`, and legitimately `Stable`: insertion
   // order is its identity, so it carries the whole order-sensitive surface (`sort`, `distinct`,

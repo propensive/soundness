@@ -53,6 +53,7 @@ import rudiments.*
 // How a type is followed through a document is `Embeddable.Structural`'s to say, for every
 // format; here a document is only read as what that follows. An object is its members, an
 // array its items, and a number is an integer where it is written as one.
+@unexported
 object embedding:
   import Embeddable.Datum
 

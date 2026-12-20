@@ -37,6 +37,7 @@ import scala.caps
 import anticipation.*
 import contingency.*
 
+@unexported
 object ProtobufReader:
   // Only locomotion's read path (`Protobuf.parseDirect`) constructs readers,
   // so the exclusivity of the wrapped parser and the resolution scope of the

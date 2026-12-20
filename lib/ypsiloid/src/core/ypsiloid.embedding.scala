@@ -48,6 +48,7 @@ import murmuration.map
 // format; here a document is only read as what that follows. A mapping is its entries, each
 // under the text of its key, a sequence its items, and a scalar what YAML resolves it to: an
 // integer, a number, a boolean or text. An alias is the node it refers to.
+@unexported
 object embedding:
   import Embeddable.Datum
   import Yaml.Form

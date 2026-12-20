@@ -35,8 +35,9 @@ package soundness
 export
   tasseomancy
   . { Annulus, Bands, Bars, Boxes, Calibration, Categorical, Chart, ChartPalette,
-      Continuous, FontMetric, Gradation, Histogram, Lines, Noted, Pie,
-      Plottable, Progressive, Samples, Scale, Scatter, Series, StackedBars, Weighted, chart }
+      Continuous, FontMetric, Gradation, Histogram, Kalman, Lines, Noted, Pie,
+      Plottable, Progressive, Ruler, Samples, Scale, Scatter, Series, StackedBars, Weighted,
+      chart }
 
 package calibrations:
   export tasseomancy.calibrations.{adaptiveCalibration, exponentialCalibration, linearCalibration,

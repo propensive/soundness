@@ -45,6 +45,7 @@ import murmuration.to
 //
 // A value of a class is written as its constructor applied to the term of each of its fields;
 // a value of an enumeration or a sealed type as its own variant writes it.
+@unexported
 object QuotableDerivation extends Derivable[Quotable]:
   inline def conjunction[derivation <: Product: ProductReflection]: derivation is Quotable =
     Quotable[derivation]: (value, quotes) =>

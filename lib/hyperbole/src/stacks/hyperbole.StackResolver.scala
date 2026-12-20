@@ -35,7 +35,6 @@ package hyperbole
 import ambience.*
 import anticipation.*
 import contingency.*
-import denominative.z
 import digression.*
 import distillate.*
 import galilei.*, galilei.Platform.pathReadable
@@ -48,10 +47,11 @@ import rudiments.*
 import serpentine.*
 import turbulence.*
 import vacuous.*
-import murmuration.to
 
 import StackTrace.Frame.Kind
 import charsets.utf8Charset
+import denominative.z
+import murmuration.to
 import systems.javaBaseSystem
 import textSanitizers.skipSanitizer
 

@@ -37,6 +37,7 @@ import scala.caps
 import anticipation.*
 import contingency.*
 
+@unexported
 object BintelReader:
   // Only stratiform's read path (`Bintel.parse`) constructs readers, so the
   // exclusivity of the wrapped parser and the resolution scope of the

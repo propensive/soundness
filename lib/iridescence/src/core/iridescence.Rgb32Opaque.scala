@@ -36,6 +36,7 @@ import anticipation.*
 import rudiments.*
 import spectacular.*
 
+@unexported
 object Rgb32Opaque:
   opaque type Rgb32 = Int
 

@@ -55,6 +55,7 @@ import rudiments.*
 //
 // A `SharedCapability`: like `Conduit`'s core, its guarantees come from
 // volatile publication order, not aliasing analysis.
+@unexported
 final class Handoff(depth: Int) extends anticipation.Durable:
   private val capacity: Int = Integer.highestOneBit((depth.max(2)*2) - 1)
   private val mask: Int = capacity - 1

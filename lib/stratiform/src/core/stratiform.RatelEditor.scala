@@ -39,17 +39,17 @@ import scala.language.unsafeNulls
 import anticipation.*
 import contingency.*
 import denominative.*
-import proscenium.dysasymptotics.linearSize
 import fulminate.*
 import gossamer.*
 import rudiments.*
 import symbolism.*
 import vacuous.*
 import zephyrine.*
-import murmuration.to
 
 import Ratel.{Extent, Tree}
 import RatelLayout.{Entry, Kind, Payload, Slot}
+import murmuration.to
+import proscenium.dysasymptotics.linearSize
 
 private[stratiform] object RatelEditor:
   // §9.4: a cell of a page, as an owner holds it while it alters the page: the child a branch's

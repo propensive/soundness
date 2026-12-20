@@ -41,6 +41,7 @@ import rudiments.*
 import spectacular.*
 import vacuous.*
 
+@unexported
 object Variable:
   // Where a variable's storage was found. The JVM flattens a source-level scope into slots and
   // fields; the provenance records the storage each logical variable was recovered from, so that

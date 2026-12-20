@@ -46,6 +46,7 @@ import vacuous.*
 // The shapes of a term which decide what is evaluated, and of one which is a function: they
 // are members of `Term`, as its other shapes are, and are written here only so that neither
 // file is long.
+@unexported
 trait TermShapes:
   // The shape of a term which chooses a value by the first of its cases to match a scrutinee.
   opaque type Match <: Term = Term

@@ -48,9 +48,9 @@ import prepositional.*
 import rudiments.*
 import vacuous.*
 import zephyrine.*
-import murmuration.to
 
 import RatelLayout.{Component, Entry, Kind, Layout, Payload, Slot}
+import murmuration.to
 
 object Ratel:
   // An image of a value of the type `topic`, under the schema derived from it.

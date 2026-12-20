@@ -200,7 +200,7 @@ object Url:
       fragment:  Optional[Text] )
   :   Text =
 
-    val prefix = t"${scheme.lay(t"")(name => t"$name:")}${authority.lay(t"")(t"//"+_)}"
+    val prefix = t"${scheme.lay(t"") { name => t"$name:" }}${authority.lay(t"")(t"//"+_)}"
     t"$prefix$path${query.lay(t"")(t"?"+_)}${fragment.lay(t"")(t"#"+_)}"
 
   // UrlError → Url.Error

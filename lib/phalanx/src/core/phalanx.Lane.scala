@@ -47,6 +47,7 @@ import vacuous.*
 // floats and doubles are divided, and only the others have bitwise operations. It may also be
 // of a type which is one of those underneath, and is `Broadcastable`, such as Hypotenuse's
 // `U8`: the lane is then of the primitive's instructions, ordered as the type says.
+@unexported
 object Lane:
   // What may stand on the right of an operator: another lane, or a value which is the same in
   // every lane and is evaluated once, before the loop. An overload for each would stop a

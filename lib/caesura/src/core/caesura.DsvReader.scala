@@ -43,6 +43,7 @@ import vacuous.*
 // per-row `Dsv`, no per-field slice. The reader is exclusive and stateful; it
 // is owned by the caller for the duration of a parse and nothing of it may be
 // retained in the result.
+@unexported
 class DsvReader private[caesura]
   ( consume parser: Sheet.Parser^,
     private[caesura] val format: Dsv.Format,

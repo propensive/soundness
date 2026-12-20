@@ -40,15 +40,15 @@ import distillate.*
 import fulminate.*
 import gossamer.*
 import hieroglyph.*
-import praxinoscope.Motif
 import prepositional.*
 import rudiments.*
 import symbolism.*
 import vacuous.*
 import wisteria.*
-import murmuration.to
 
 import Tel.Error.Reason
+import murmuration.to
+import praxinoscope.Motif
 
 // Schema data model per §20 of the TEL specification. The data is a
 // straightforward translation of the TypeScript interfaces given in the

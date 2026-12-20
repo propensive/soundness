@@ -391,7 +391,7 @@ extends scala.caps.Mutable:
 
   // Takes the keys of `table`, which this pool, being empty, keeps as the table does.
   private[proscenium] update def absorb(table: MapTable[element, Any]): Unit =
-    if filler != null then table.foreachEntry { (element, value) => filler.include(element) }
+    if filler != null then table.foreachEntry: (element, value) => filler.include(element)
     else entries.absorb(table)
 
   private[proscenium] update def result(): SetTable[element] =

@@ -47,6 +47,7 @@ import vacuous.*
 // Holds `Tel.Provider`, the type provider over a TEL schema. Its own layer in `Tel`'s companion
 // chain so that `Tel.scala` need not carry it, and so that it precedes nothing: it contributes
 // no givens for `Tel` itself.
+@unexported
 trait Tel4:
   // A polyvinyl `Specification` over a TEL schema. Each `Tel.Provider` binds a `Tels` schema to a
   // structurally-typed `Record` whose accessor fields are derived from the schema's document

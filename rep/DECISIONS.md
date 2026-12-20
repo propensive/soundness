@@ -1168,7 +1168,7 @@ exclusivity. jacinta reverted to pristine on this branch pending the decision; t
 ## Sepcheck jacinta conversion: 95% done, blocked on cap-param field admission (2026-07-11)
 
 Option 1 executed: `Parser` extracted from jacinta.Json.scala into its own separation-
-checked unit (jacinta.Json.Parser.scala — keeps the derivation-bearing Json.scala away
+checked unit (jacinta.Parser.scala — keeps the derivation-bearing Json.scala away
 from the sepcheck import), re-parented `ExclusiveCapability, Stateful`, ~40 methods
 classified `update` by compiler-driven fixpoint sweep, `chars`/keyCache arrays exclusive,
 `StringScanContinue` frozen to `IArray`, pool hand-out cast to `Parser^` (asserts the

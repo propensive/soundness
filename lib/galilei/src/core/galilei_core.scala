@@ -34,12 +34,10 @@ package galilei
 
 import java.nio.file as jnf
 
-import Io.Error.{Operation, Reason}
 import anticipation.*
 import contingency.*
 import denominative.*
 import fulminate.*
-import gigantism.Every
 import gossamer.*
 import kaleidoscope.*
 import prepositional.*
@@ -48,10 +46,13 @@ import serpentine.*
 import spectacular.*
 import symbolism.*
 import turbulence.*
-import turbulence.{Aggregable, Streamable}
 import vacuous.*
-import zephyrine.Credit
+
+import Io.Error.{Operation, Reason}
+import gigantism.Every
 import murmuration.to
+import turbulence.{Aggregable, Streamable}
+import zephyrine.Credit
 
 // The one place where galilei reads the text of a `java.nio.file.Path` as it stands: relative
 // if the path is relative, and never resolved against the working directory (which is why this

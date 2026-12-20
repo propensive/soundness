@@ -45,9 +45,9 @@ import rudiments.*
 import symbolism.*
 import vacuous.*
 import zephyrine.*
-import murmuration.to
 
 import RatelLayout.{Component, Entry, Kind, Payload, Slot}
+import murmuration.to
 
 // `seal` and `repack` of RaTEL §10.5 as they are for an image which is read in place and
 // written in place: the document is never made a model on the heap, nor the new image an array

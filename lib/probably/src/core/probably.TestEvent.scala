@@ -51,6 +51,7 @@ import murmuration.to
 // chain in order, a `Juxtaposition` becomes depth-indexed rows from which a renderer can
 // rebuild the tree, and a metrics `Ledger` becomes a list of labelled values. One deliberate
 // simplification: a `Message`'s rope structure is rendered to `Text` at this boundary.
+@unexported
 object TestEvent:
   object Ref:
     def of(id: Test.Id): Ref =

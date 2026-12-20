@@ -38,16 +38,16 @@ import scala.quoted.Quotes
 import anticipation.*
 import contingency.*
 import denominative.*
-import proscenium.dysasymptotics.linearSize
 import fulminate.*
-import gigantism.{Quotable, Term, derived}
 import prepositional.*
 import rudiments.*
 import vacuous.*
-import murmuration.to
 
 import Motif.Error.Reason.*
 import Motif.Node
+import gigantism.{Quotable, Term, derived}
+import murmuration.to
+import proscenium.dysasymptotics.linearSize
 
 object Motif:
   // The structural form of a parsed RE2 regular expression. Character classes are already

@@ -528,8 +528,8 @@ class Html4Transitional() extends Dom:
         val coerced = Universal.cast[Attribute](next)
 
         registry(coerced.label) =
-          registry.at(coerced.label).let(value => Universal.cast[Attribute](value.merge(coerced)))
-          . or(coerced)
+          registry.at(coerced.label)
+          . let { value => Universal.cast[Attribute](value.merge(coerced)) }.or(coerced)
 
       proscenium.Map.freeze(registry).to[List]
 

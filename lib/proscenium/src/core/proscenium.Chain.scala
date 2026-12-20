@@ -202,8 +202,7 @@ object Chain extends scala.caps.Pure:
       val cell = Registry.Shared[element, Int]()
 
       cell: registry =>
-        right.foreach: next =>
-          registry.put(next, registry.lookup(next, 0) + 1)
+        right.foreach: next => registry.put(next, registry.lookup(next, 0) + 1)
 
       cell
 

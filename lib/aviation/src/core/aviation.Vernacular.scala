@@ -45,6 +45,7 @@ import vacuous.*
 enum TimeUnit:
   case Years, Months, Weeks, Days, Hours, Minutes, Seconds
 
+@unexported
 object Vernacular:
   def components(span: Timespan): List[(Long, TimeUnit)] =
     List

@@ -49,12 +49,13 @@ import gossamer.*
 import hellenism.*
 import parasite.*
 import prepositional.*
-import rudiments.{bind, partition}
-import murmuration.to
-import symbolism.`+`
 import serpentine.*
 import vacuous.*
+
 import anthology.Toolchain.{Edge, Tool, Universe}
+import murmuration.to
+import rudiments.{bind, partition}
+import symbolism.`+`
 import systems.javaBaseSystem
 
 // The dexing configuration `dexEdges`' tool folds settings into: the lowest Android API level

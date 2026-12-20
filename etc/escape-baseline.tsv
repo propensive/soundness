@@ -102,7 +102,7 @@ lib/coaxial/src/test/coaxial_test.scala	0	0	0	0	3	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/coaxial/src/wasi/coaxial_wasi.scala	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0
 lib/concordance/src/core/rudiments.Appendable.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	4
 lib/concordance/src/core/rudiments.Bijection.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	3	0	0	0
-lib/concordance/src/core/rudiments.Deindex.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3
+lib/concordance/src/core/rudiments.deindex.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3
 lib/concordance/src/core/rudiments.Prependable.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3
 lib/concordance/src/core/rudiments.Scribe.scala	0	0	2	0	0	0	0	0	3	12	0	0	0	0	0	0	0	0
 lib/concordance/src/core/rudiments.Scroll.scala	0	0	2	0	0	0	0	0	2	7	0	0	0	0	0	0	0	0
@@ -338,7 +338,7 @@ lib/iridescence/src/core/iridescence.Rgb12Opaque.scala	0	0	0	0	0	0	0	1	0	0	0	0	0
 lib/iridescence/src/core/iridescence.Rgb32Opaque.scala	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0
 lib/iridescence/src/core/iridescence.internal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
 lib/jacinta/src/bench/jacinta.Benchmarks.scala	0	0	0	0	12	1	0	0	0	0	0	0	0	0	0	0	0	0
-lib/jacinta/src/core/jacinta.Json.Parser.scala	1	0	0	0	0	0	0	0	9	10	0	0	0	0	1	0	0	0
+lib/jacinta/src/core/jacinta.Parser.scala	1	0	0	0	0	0	0	0	9	10	0	0	0	0	1	0	0	0
 lib/jacinta/src/core/jacinta.Json.scala	25	0	2	0	6	0	0	0	16	32	1	0	1	0	3	0	0	0
 lib/jacinta/src/core/jacinta.Json4.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0
 lib/jacinta/src/core/jacinta.dynamicAccess.scala	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0

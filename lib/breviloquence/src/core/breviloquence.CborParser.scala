@@ -46,6 +46,7 @@ import vacuous.*
 import zephyrine.*
 import Cbor.Error.Reason
 
+@unexported
 object CborParser:
   // Reasserts the capability of a parser that travelled as a neutral carrier (a
   // `Cbor.Reader`'s `rawParser`), for the generated parsers spliced into user modules.

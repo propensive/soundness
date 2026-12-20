@@ -39,7 +39,6 @@ import contingency.*, strategies.throwUnsafely
 import fulminate.*
 import gossamer.*
 import hellenism.*, classloaders.threadContextClassloader
-import hieroglyph.*
 import monotonous.*, alphabets.hexLowerCase
 import prepositional.*
 import probably.*

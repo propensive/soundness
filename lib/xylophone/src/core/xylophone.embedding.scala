@@ -36,15 +36,16 @@ import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*
+import denominative.*
 import fulminate.*
 import gossamer.*
 import hellenism.*
-import denominative.*
-import murmuration.{bind, to}
-import rudiments.*
 import prepositional.*
+import rudiments.*
 import turbulence.*
 import vacuous.*
+
+import murmuration.{bind, to}
 
 // An XML document which is known as its reader is compiled, as the code which constructs the
 // value it describes: `cp"/plays.xml".embed[List[Play] in Xml]` is the list itself, written
@@ -63,6 +64,7 @@ import vacuous.*
 // It is the names as they are written which are followed: a prefix is part of a name, and no
 // namespace is resolved; nor is any annotation of a field read, to rename it or to say that
 // it is an attribute.
+@unexported
 object embedding:
   import Embeddable.Datum
   import Xml.Shape

@@ -45,6 +45,7 @@ import harlequin.SourceCode.{Accent, Token}
 // lexeme context at a caret — the input to `KeywordPattern` lookup. The same mapping serves
 // completion at runtime and the corpus-analysis tool that derives the pattern tree, so the
 // two always agree on what a context looks like.
+@unexported
 object Lexis:
   // Soft modifiers read as plain identifiers immediately before a caret (`soften`'s lookahead
   // requires a *following* hard keyword), so lexeme mapping identifies them by text

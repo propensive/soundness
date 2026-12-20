@@ -39,6 +39,7 @@ package anticipation
 //
 // It is defined here, and not beside `Text`, so that the code it gives is written where a
 // text is not a string, as it is not where that code is spliced.
+@unexported
 object TextSwitchable extends Switchable:
   type Self = Text
 

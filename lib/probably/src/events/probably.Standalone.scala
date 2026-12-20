@@ -47,6 +47,7 @@ import anticipation.*
 // for them. Whatever the suite itself prints to standard output is sent to standard error
 // instead, so that it cannot corrupt the frames. The JVM exits with the suite's status (0
 // passed, 1 failures, 2 the suite or the machinery threw).
+@unexported
 object Standalone:
   def main(arguments: scala.Array[String]): Unit =
     val frames: ji.OutputStream = ji.FileOutputStream(ji.FileDescriptor.out)

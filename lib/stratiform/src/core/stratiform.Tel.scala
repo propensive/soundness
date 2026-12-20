@@ -2846,6 +2846,9 @@ object Tel extends Tel2, TelMutation, TelRevision:
         def natural(part: String): Boolean =
           part.nonEmpty && part.forall(_.isDigit) && (part == "0" || !part.startsWith("0"))
 
+        def tagged(part: String): Boolean =
+          part.forall: char => char.isLetterOrDigit || char == '-' || char == '.'
+
         def selectorOf(selector: String): Optional[Selector] =
           if selector.isEmpty then Unset
           else if selector.charAt(0).isDigit then
@@ -2856,9 +2859,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
               case _ =>
                 Unset
-          else if selector.charAt(0).isLetter &&
-            selector.forall { ch => ch.isLetterOrDigit || ch == '-' || ch == '.' }
-          then
+          else if selector.charAt(0).isLetter && tagged(selector) then
             Selector.Tag(selector.tt)
           else
             Unset

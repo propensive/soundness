@@ -263,7 +263,7 @@ object Benchmarks extends Suite("dag-bench", m"Acyclicity benchmarks"):
     copy
 
   def buildGuava(data: Edges): MutableGraph[Integer] =
-    val graph = GraphBuilder.directed().allowsSelfLoops(false).build[Integer]().nn
+    val graph = GraphBuilder.directed().allowsSelfLoops(false).build[Integer]()
     var index = 0
 
     while index < data.count do
@@ -776,7 +776,7 @@ object Benchmarks extends Suite("dag-bench", m"Acyclicity benchmarks"):
       catch case _: IllegalArgumentException => true
 
     check("guava: cycle"):
-      val graph = GraphBuilder.directed().allowsSelfLoops(false).build[Integer]().nn
+      val graph = GraphBuilder.directed().allowsSelfLoops(false).build[Integer]()
       var index = 0
       while index < cycleFrom.length do
         graph.putEdge(box(cycleFrom(index)), box(cycleTo(index)))

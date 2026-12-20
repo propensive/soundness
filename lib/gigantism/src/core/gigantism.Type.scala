@@ -50,6 +50,7 @@ import vacuous.*
 // to be `topic`, which may be of any kind (`Type of List`). A type whose shape is known has a
 // subtype of `Type`, refined in the same way: a `Type.Applied of List[Int]`. The representation
 // is the compiler's own type.
+@unexported
 opaque type Type <: scala.caps.Pure & { type Topic <: AnyKind } =
   AnyRef & scala.caps.Pure & { type Topic <: AnyKind }
 

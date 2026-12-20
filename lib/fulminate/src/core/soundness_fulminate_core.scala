@@ -34,9 +34,8 @@ package soundness
 
 export
   fulminate
-  . { Clarification, Communicable, communicate, Diagnostics, Error, gist, halt, Hazard, m,
-      Message,
-      Panic, panic, TextEscapes, warn }
+  . { Bolt, Clarification, Communicable, communicate, Diagnostics, Error, gist, halt, Hazard, m,
+      Message, Panic, panic, TextEscapes, warn }
 
 package errorDiagnostics:
   export fulminate.errorDiagnostics.{emptyDiagnostics, stackTracesDiagnostics}

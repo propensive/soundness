@@ -37,6 +37,7 @@ package parasite
 // `cancel`. `Mark` is the second half of that intersection — `Cancellable` or `Any` — and its
 // lower bound is what lets `async` return the one handle it constructs at either type without a
 // cast.
+@unexported
 object Spawnable extends Spawnable.Fallback:
   given relenting: [result]
   =>  ( Relenting[result] is Spawnable { type Result = result; type Mark = Cancellable } ) =

@@ -41,6 +41,7 @@ import gossamer.*
 import prepositional.*
 import vacuous.*
 
+@unexported
 object Inlinable:
   // Generates a monomorphic `Xml.Parsable` for a case class at compile
   // time, like `Xml.Parsable.staged`, but composed through `Inlinable`

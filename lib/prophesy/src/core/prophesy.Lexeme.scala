@@ -34,6 +34,7 @@ package prophesy
 
 import anticipation.*
 
+@unexported
 object Lexeme:
   enum Bracket derives Discernible:
     case Round, Square, Brace

@@ -39,7 +39,6 @@ import scala.language.unsafeNulls
 import anticipation.*
 import contingency.*
 import denominative.*
-import proscenium.dysasymptotics.linearSize
 import fulminate.*
 import gastronomy.*
 import gossamer.*
@@ -47,9 +46,10 @@ import rudiments.*
 import symbolism.*
 import vacuous.*
 import zephyrine.*
-import murmuration.to
 
 import RatelLayout.{Component, Entry, Kind, Payload, Slot}
+import murmuration.to
+import proscenium.dysasymptotics.linearSize
 
 // The writer of RaTEL §10.5, which `seal` and `repack` share: rows are allocated a table at
 // a time as the semantic model is walked, the children of a repeatable member being reserved

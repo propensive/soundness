@@ -95,9 +95,7 @@ object Stratiform:
 
   // The type of a field of the record at a schema position.
   private def fieldType(position: Type, name: String)(using Quotes): Type =
-    position.classSymbol.let: classSymbol =>
-      classSymbol.fields.seek(_.name.s == name)
-
+    position.classSymbol.let(_.fields.seek(_.name.s == name))
     . let(position.memberType(_))
     . or(halt(m"the schema position ${position.show} has no field $name"))
 

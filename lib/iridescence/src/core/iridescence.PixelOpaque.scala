@@ -39,6 +39,7 @@ import anticipation.*
 import prepositional.*
 import rudiments.*
 
+@unexported
 object PixelOpaque:
   // One pixel of the layout `layout`, packed into the low `Channel.TotalBits[layout]` bits of a
   // `Long`, first channel most significant. The channel accessors are `inline` so that for any

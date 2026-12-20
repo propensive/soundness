@@ -144,14 +144,15 @@ object Sheet:
     val block = buffering.capacity(Substrate.Chars)
 
     rowIterator:
-      new Parser(() => stream.refill(Credit(block)) match
-        case count: Int =>
-          val text = stream.lend: region => range => region.materialize(range.capped(count))
-          stream.skip(count)
-          text
+      Parser: () =>
+        stream.refill(Credit(block)) match
+          case count: Int =>
+            val text = stream.lend: region => range => region.materialize(range.capped(count))
+            stream.skip(count)
+            text
 
-        case _ =>
-          Unset)
+          case _ =>
+            Unset
 
   // Constructed in a helper: a local binding of the fresh parser would hide it
   // from the anonymous class (the statement rule); consume parameters carry
@@ -165,14 +166,15 @@ object Sheet:
     val block = buffering.capacity(Substrate.Chars)
 
     DsvReader(format = format, tactic = tactic, parser =
-      new Parser(() => stream.refill(Credit(block)) match
-        case count: Int =>
-          val text = stream.lend: region => range => region.materialize(range.capped(count))
-          stream.skip(count)
-          text
+      Parser: () =>
+        stream.refill(Credit(block)) match
+          case count: Int =>
+            val text = stream.lend: region => range => region.materialize(range.capped(count))
+            stream.skip(count)
+            text
 
-        case _ =>
-          Unset))
+          case _ =>
+            Unset)
 
   private def rowIterator(consume parser: Parser^): Iterator[Dsv]^ =
     new Iterator[Dsv]:

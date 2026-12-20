@@ -44,6 +44,7 @@ import vacuous.*
 
 // What a block is made of: a term, evaluated for its effect, or a definition. `Term` and
 // `Definition` are its two subtypes, and a statement is matched as one or the other.
+@unexported
 opaque type Statement <: Tree = Tree
 
 private[gigantism] def wrapStatement(tree: tpd.Tree): Statement = Universal.cast[Statement](tree)

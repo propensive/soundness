@@ -139,11 +139,10 @@ object SourceCode:
     // — when a caret is given — compute completions. Types are always read from the
     // typer-stopped run, so they stay source-level.
     val resolved
-    :   Optional
-      [ ( Map[(Int, Int), Syntax],
-          Map[(Int, Int), prophesy.Elaboration],
-          List[Diagnostic],
-          Optional[Completions] ) ] =
+    :   Optional[( Map[(Int, Int), Syntax],
+                   Map[(Int, Int), prophesy.Elaboration],
+                   List[Diagnostic],
+                   Optional[Completions] )] =
 
       if highlighting.depth == Highlight.Depth.Tokenized then Unset else
         highlighting.compilation.let: compilation =>

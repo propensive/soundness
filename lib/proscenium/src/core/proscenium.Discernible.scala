@@ -321,8 +321,8 @@ object Discernible extends Aggregate:
               defn.DoubleClass  -> TypeRepr.of[java.lang.Double],
               defn.FloatClass   -> TypeRepr.of[java.lang.Float] )
 
-        boxes.find { (primitive, _) => scala.Universal.equal(symbol, primitive) }
-        . fold(symbol)(_(1).typeSymbol)
+        val box = boxes.find: (primitive, _) => scala.Universal.equal(symbol, primitive)
+        box.fold(symbol)(_(1).typeSymbol)
 
       dealiased match
         case _: ConstantType | _: TermRef => None
@@ -416,9 +416,10 @@ object Discernible extends Aggregate:
     if conjunct.isDefined then conjunct.get
     else if literal.isDefined then literal.get
     else if all.isEmpty || nulls.isEmpty && objects.isEmpty && soles.isEmpty then
-      union(others).orElse(inherited(others))
-      . map { instance => '{scala.Universal.cast[self is Discernible]($instance)} }
-      . getOrElse(absent)
+      val cast = union(others).orElse(inherited(others)).map: instance =>
+        '{scala.Universal.cast[self is Discernible]($instance)}
+
+      cast.getOrElse(absent)
     else
       val objectList = '{proscenium.List[AnyRef](${Varargs(objects)}*)}
       val soleList = '{proscenium.List[Sole](${Varargs(soles)}*)}
@@ -524,7 +525,7 @@ object Discernible extends Aggregate:
         def within: Boolean =
           if !symbol.isClassDef || seen.exists(scala.Universal.equal(_, symbol)) then false
           else if symbol.flags.is(Flags.Case) then
-            symbol.caseFields.exists { field => reaches(plain.memberType(field), symbol :: seen) }
+            symbol.caseFields.exists: field => reaches(plain.memberType(field), symbol :: seen)
           else if symbol.flags.is(Flags.Sealed) then
             symbol.children.exists: child =>
               child.isClassDef && reaches(child.typeRef, symbol :: seen)

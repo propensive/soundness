@@ -493,8 +493,7 @@ object Syntax:
       case _ =>
         sciList()
 
-    . flatMap{ elements => elements }
-    . group(_(0).name)
+    . flatMap { elements => elements }.group(_(0).name)
     . stdlib
     . view
     . mapValues:

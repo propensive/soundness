@@ -60,6 +60,7 @@ import vacuous.*
 // lists of this file's own model
 // are the stdlib's, indexed by position; a list which Gigantism gives or takes is native, and is
 // converted where the two meet.
+@unexported
 object inlining:
 
   // The runtime seam for a field type without an `Inlinable`: a nominal

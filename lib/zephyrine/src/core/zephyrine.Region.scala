@@ -60,6 +60,7 @@ import vacuous.*
 // before the opaque type's own inline ops apply: the inliner's opaque transparency does not
 // see through the refinement `Interval { type Form = region.type }`.
 
+@unexported
 opaque type Region[medium] = AnyRef
 
 object Region:
@@ -92,8 +93,7 @@ object Region:
     val region: Region[Array[element]^{}] = scala.Universal.cast[AnyRef](Array.unsafeJvm(array))
     lambda(region)(scala.Universal.cast[Interval in region.type](Interval.zerary(0, array.length)))
 
-  extension [medium](region: Region[medium]^{caps.any.rd})
-    ( using addressable: medium is Addressable )
+  extension [medium](region: Region[medium]^{caps.any.rd})(using addressable: medium is Addressable)
     // Total: only branded ordinals are accepted, and only the trusted combinators produce them.
     inline def apply(index: Ordinal in region.type): addressable.Operand =
       val ordinal: Ordinal = index

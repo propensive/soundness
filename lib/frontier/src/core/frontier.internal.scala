@@ -759,8 +759,8 @@ object internal:
 
       case Missing(name, _, candidates) =>
         candidates.map { candidate => (unmet(candidate), met(candidate)) }.filter(_(0).nonEmpty)
-        . sortBy { (wanting, found) => (wanting.length, -found) }
-        . headOption.map(_(0)).getOrElse(List(name))
+        . sortBy { (wanting, found) => (wanting.length, -found) }.headOption
+        . map(_(0)).getOrElse(List(name))
 
       case _ =>
         Nil

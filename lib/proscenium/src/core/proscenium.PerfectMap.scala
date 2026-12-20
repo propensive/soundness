@@ -335,23 +335,19 @@ object PerfectMap extends caps.Pure:
                 if found.dense then sci.Nil
                 else sci.List.tabulate(capacity): at => Expr(byPosition.getOrElse(at, 0L))
 
-              val made =
-                generate[key, value]
-                  ( discernible,
-                    found,
-                    ' {
-                        Layout
-                          ( slots
-                              ( ${Expr(capacity)},
-                                scala.Array[Int](${Varargs(positions)}*),
-                                $entries ),
-                            worded(${Varargs(laid)}*),
-                            ${Expr(count)},
-                            tabled(${Varargs(table)}*) )
-                      },
-                    instance )
+              val layout =
+                ' {
+                    Layout
+                      ( slots
+                          ( ${Expr(capacity)},
+                            scala.Array[Int](${Varargs(positions)}*),
+                            $entries ),
+                        worded(${Varargs(laid)}*),
+                        ${Expr(count)},
+                        tabled(${Varargs(table)}*) )
+                  }
 
-              made
+              generate[key, value](discernible, found, layout, instance)
 
         catch case _: ClassCastException =>
           report.errorAndAbort(s"the keys of a fixed $noun are not of the type its instance keeps")

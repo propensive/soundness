@@ -35,20 +35,19 @@ package susurration
 import scala.caps
 
 import anticipation.*
-
-// Named, so that this library's `Channel` is the one meant: a name in another file of the
-// package ranks below a wildcard import, and `anticipation.*` has a `Channel` of its own, of
-// a color, wherever `anticipation.color` is on the classpath.
-import susurration.Channel
 import contingency.*
 import fulminate.*
 import gossamer.*
 import prepositional.*
 import rudiments.*
 import vacuous.*
-import murmuration.to
 
+// Named, so that this library's `Channel` is the one meant: a name in another file of the
+// package ranks below a wildcard import, and `anticipation.*` has a `Channel` of its own, of
+// a color, wherever `anticipation.color` is on the classpath.
 import Ssh.Error.Reason
+import murmuration.to
+import susurration.Channel
 
 // An authenticated SSH connection, lent by a session: it runs commands on the server. `exec`
 // is the whole exchange — input written, output and status collected — while `channel` lends

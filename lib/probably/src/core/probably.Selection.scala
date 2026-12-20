@@ -43,6 +43,7 @@ import symbolism.*
 import vacuous.*
 import murmuration.to
 
+@unexported
 object Selection:
   enum Term derives Discernible:
     case Identifier(name: Text)   // a stable moniker, or a 6-hex-digit hash

@@ -393,8 +393,8 @@ trait Iterator[+element] extends Stateful:
 
           if pending == null then
             if source.advance()
-            then current0 = Universal.cast[AnyRef]
-              ( innerTraversable.traverse(lambda(source.current)) )
+            then current0 =
+              Universal.cast[AnyRef](innerTraversable.traverse(lambda(source.current)))
             else searching = false
           else
             // [iterator-inner] the untyped field read back as the exclusive iterator it holds

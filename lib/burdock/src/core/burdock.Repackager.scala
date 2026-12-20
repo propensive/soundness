@@ -34,13 +34,12 @@ package burdock
 
 import anticipation.*
 import contingency.*
+import denominative.*
 import digression.*
 import distillate.*
 import fulminate.*
 import galilei.*
 import gossamer.*
-import parasite.Async
-import parasite.{async, supervise}
 import prepositional.*
 import revolution.*
 import rudiments.*
@@ -52,12 +51,13 @@ import urticose.*
 import vacuous.*
 import zeppelin.*
 
-import denominative.*
 import errorDiagnostics.emptyDiagnostics
 import filesystemBackends.javaBaseFilesystem
 import murmuration.to
+import parasite.Async
 import parasite.probates.cancelProbate
 import parasite.threads.virtualThreads
+import parasite.{async, supervise}
 import proscenium.dysasymptotics.linearSize
 
 // The repackager. Reads the dependency hashes embedded by the compile-time macro

@@ -525,13 +525,14 @@ trait Json2 extends Json3:
     inline def conjunction[derivation <: Product: ProductReflection]
     :   derivation is Json.Encodable =
 
-      Json.Encodable({ () =>
+      val morphology = () =>
         val fields: List[(Text, Morphology)] =
           contexts[derivation](): [field] => context => (label, context.shape())
           . pipe { array => array.stdlib.to(List) } // freshens the array
 
         Morphology.Obj(fields, fields.sweep { case (label, shape) if !shape.optional => label })
-      }):
+
+      Json.Encodable(morphology):
         // `@name[Json]` / bare `@name` renames: field name -> JSON key. Resolved once, on the
         // first encode, not on every one — and not at derivation, when a directly-recursive
         // type's field instances would re-enter this derivation without end. `arity` bounds
@@ -1024,7 +1025,9 @@ object Json extends Json1, Dynamic:
       private def slot(key: String, expected: Int): Int =
         val named = keys
 
-        if named.at(expected.z).lay(false) { name => Universal.eq(name, key) || name == key }
+        val same = named.at(expected.z).lay(false): name => Universal.eq(name, key) || name == key
+
+        if same
         then expected
         else
           val identical = named.spot: index => Universal.eq(named(index), key)

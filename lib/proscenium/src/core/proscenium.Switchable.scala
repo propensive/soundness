@@ -305,7 +305,7 @@ object Switchable:
           parts.zip(patterns).foreach: (field, inner) =>
             val part = tpe.memberType(field).widenByName.widen
             val within = fixed(inner, part, path :+ index, fields :+ field)
-            ways = for way <- ways; more <- within yield way ++ more
+            ways = ways.flatMap: way => within.map(way ++ _)
             index += 1
 
           ways

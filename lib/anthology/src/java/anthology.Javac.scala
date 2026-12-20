@@ -47,9 +47,10 @@ import gossamer.*
 import hellenism.*
 import parasite.*
 import prepositional.*
-import rudiments.{map}
-import murmuration.to
 import vacuous.*
+
+import murmuration.to
+import rudiments.{map}
 
 object Javac:
   private var Javac: jt.JavaCompiler = jt.ToolProvider.getSystemJavaCompiler().nn

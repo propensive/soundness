@@ -41,8 +41,6 @@ import gossamer.*
 import murmuration.*
 import nomenclature.*
 import prepositional.*
-import rudiments.{at, head, seek}
-import murmuration.to
 import serpentine.*
 import symbolism.*
 import turbulence.*
@@ -51,6 +49,8 @@ import zeppelin.*
 
 import Inspection.Error.Reason
 import ambience.systems.javaBaseSystem
+import murmuration.to
+import rudiments.{at, head, seek}
 
 // The filesystem face of `Degustation.atomize`: atomizes a set of `.tasty` files on disk against
 // a dependency classpath of directories and jars. The classpath must carry everything the files

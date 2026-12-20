@@ -48,6 +48,7 @@ import wisteria.*
 // A term is the value of a class where it applies that class's constructor, or the `apply` of
 // its companion, to terms which are each the value of a field; and is the value of an
 // enumeration or a sealed type where it is the value of one of its variants.
+@unexported
 object SpliceableDerivation extends Derivable[Spliceable]:
   inline def conjunction[derivation <: Product: ProductReflection]: derivation is Spliceable =
     Spliceable[derivation]: (term, quotes) =>

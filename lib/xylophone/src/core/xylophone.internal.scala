@@ -2179,5 +2179,5 @@ object internal:
                       absentBody('{tactic}, '{foci})
                         ( '{keys}, '{instances}, '{repeatables}, '{fallbacks} )
                     } )
-                { instantiate => instantiate() }
+                ( _() )
       }

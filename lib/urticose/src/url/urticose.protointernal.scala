@@ -206,9 +206,10 @@ object protointernal:
 
     val pathStart =
       if !authoritative then colon + 1 else
-        orElse
-          ( first(authorityStart, check.length)(char => char == '/' || char == '?' || char == '#'),
-            check.length )
+        val delimiter = first(authorityStart, check.length): char =>
+          char == '/' || char == '?' || char == '#'
+
+        orElse(delimiter, check.length)
 
     val mark = first(pathStart, check.length)(_ == '?')
     val hash = first(if mark < 0 then pathStart else mark + 1, check.length)(_ == '#')

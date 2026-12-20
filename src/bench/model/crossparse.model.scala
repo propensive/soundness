@@ -52,10 +52,6 @@ import jacinta.discriminables.jsonByKindDiscriminable
 // nested record, a sequence and a coproduct. Compiled one phase before the
 // benchmarks, so `Json.Inlinable`'s expansion-time instance evaluation can
 // load the types and resolve the companion `Inlinable` givens.
-enum Payment:
-  case Card(number: Text, expiry: Text, secure: Boolean)
-  case Transfer(iban: Text, reference: Long)
-
 object Payment:
   // An XML sum nested inside a product cannot use xylophone's label-based
   // default `Discriminable`: the product encoder relabels the variant
@@ -70,6 +66,10 @@ object Payment:
   // the named `DiscriminantKey` shape lets the inlined CBOR parser dispatch
   // on a scan-ahead of that entry.
   given cborDiscriminable: Payment is Discriminable in Cbor = Cbor.DiscriminantKey(t"type")
+
+enum Payment:
+  case Card(number: Text, expiry: Text, secure: Boolean)
+  case Transfer(iban: Text, reference: Long)
 
 // The per-format `Inlinable` instances arrive through `derives` clauses:
 // each format's carrier (`Inlinable.ForJson`, `Inlinable.ForTel`, …) is the
@@ -89,10 +89,6 @@ case class Order
 derives jacinta.Inlinable.ForJson, stratiform.Inlinable.ForTel, xylophone.Inlinable.ForXml,
   breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf
 
-case class Orders(orders: List[Order])
-derives jacinta.Inlinable.ForJson, stratiform.Inlinable.ForTel, xylophone.Inlinable.ForXml,
-  breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf
-
 object Orders:
   // Direct parsing is opt-in per format; only the top type needs a nominal
   // instance — nested types resolve through each format's field fallback
@@ -100,6 +96,10 @@ object Orders:
   given jsonParsable: Orders is Json.Parsable = Json.Parsable.derived
   given telParsable: Orders is Tel.Parsable = Tel.Parsable.derived
   given xmlParsable: Orders is Xml.Parsable = Xml.Parsable.derived
+
+case class Orders(orders: List[Order])
+derives jacinta.Inlinable.ForJson, stratiform.Inlinable.ForTel, xylophone.Inlinable.ForXml,
+  breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf
 
 // ── The document matrix ─────────────────────────────────────────────────
 // Typed translations of the jacinta benchmark corpus (a servlet config, a

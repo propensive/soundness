@@ -81,6 +81,7 @@ extension [self](self: self)(using traversable: self is Traversable)
 
   // `subsumes` tests whether `subsequence` occurs as a contiguous run of elements within `self` — a
   // substring, for `Text`. The empty subsequence is always present.
+  @unexported
   def subsumes(subsequence: self)(using discernible: traversable.Operand is Discernible)
   :   Boolean =
 

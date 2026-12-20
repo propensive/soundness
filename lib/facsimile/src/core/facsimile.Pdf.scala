@@ -1792,9 +1792,8 @@ extends caps.ExclusiveCapability:
 
           chunk.survey: surveyor =>
             while found.absent && surveyor.glimpse(marker.length).present do
-              if surveyor.matches(marker) { (byte, char) => (byte & 0xff) == char.toInt }
-              then found = offset + surveyor.passed
-              else surveyor.advance()
+              val matched = surveyor.matches(marker): (byte, char) => (byte & 0xff) == char.toInt
+              if matched then found = offset + surveyor.passed else surveyor.advance()
 
           offset += chunkSize
 

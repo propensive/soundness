@@ -151,10 +151,8 @@ object protointernal extends anteprotointernal:
     // that a packed `Long` is never rendered as a bare number.
     inline def inspectQuanta[base <: AnyUnit, quanta <: Quanta[base]]: quanta is Inspectable =
       count =>
-        val components = count.components.stdlib
-        components.map { pair => pair(1).tt.s+pair(0) }
-        . mkString("Quanta(", " ", ")")
-        . tt
+        val components = count.components.stdlib.map: pair => pair(1).tt.s+pair(0)
+        components.mkString("Quanta(", " ", ")").tt
 
     inline given inspectable: [base <: AnyUnit, form <: Divisions]
     =>  (Quanta[base] in form) is Inspectable =

@@ -37,6 +37,7 @@ import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*
+import denominative.*
 import distillate.*
 import fulminate.*
 import gigantism.*
@@ -46,7 +47,6 @@ import prepositional.*
 import rudiments.*
 import urticose.*
 import vacuous.*
-import denominative.*
 
 object internal:
   // The methods an interface declares which are annotated `@rpc`, or which override one
@@ -225,31 +225,32 @@ object internal:
 
               . yet (())
             }
-        else result.absolve match
-          case '[result] =>
-            val decoder = Term.summon[result is Json.Decodable].or:
-              halt:
-                m"""
-                  a contextual ${Type[result is Decodable in Json].show} was not
-                  found
-                """
+        else
+          result.absolve match
+            case '[result] =>
+              val decoder = Term.summon[result is Json.Decodable].or:
+                halt:
+                  m"""
+                    a contextual ${Type[result is Decodable in Json].show} was not
+                    found
+                  """
 
-            ' {
-                val json = Map(${Term.variadic[(String, Json)](entries)}*).in[Json]
+              ' {
+                  val json = Map(${Term.variadic[(String, Json)](entries)}*).in[Json]
 
-                // An explicit throwing tactic rather than `unsafely`, as in
-                // `client` below: the await's failure throws in place for the
-                // caller of the generated method, which declares no tactic.
-                val tactic: Tactic.Throw[Async.Error]^ = Tactic.Throw()
+                  // An explicit throwing tactic rather than `unsafely`, as in
+                  // `client` below: the await's failure throws in place for the
+                  // caller of the generated method, which declares no tactic.
+                  val tactic: Tactic.Throw[Async.Error]^ = Tactic.Throw()
 
-                val response =
-                  JsonRpc.request($url, $methodName, json)
-                    ( using $monitor, $probate, $online )
+                  val response =
+                    JsonRpc.request($url, $methodName, json)
+                      ( using $monitor, $probate, $online )
 
-                  . await()(using $monitor)(using tactic)
+                    . await()(using $monitor)(using tactic)
 
-                $decoder.decoded(response)
-              }
+                  $decoder.decoded(response)
+                }
 
     implementation.narrow[interface]
 
