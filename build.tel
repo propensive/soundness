@@ -1,4 +1,4 @@
-tel 1.0 ȑẃGξùẍιẁάỵțBmuƒẘḩȧḠҢÅЖVžUẓTǶḞӪЭư6
+tel 1.0 Xàỵ3ῘÃțϏEÐṛſύbǑqḁIíKùӪoάĻӮẉỌǨļӸ6ӂ
 
 # The build of Soundness, as Fury reads it: what build.mill says, without the code which says
 # it. Derived from build.mill; the project blocks are generated, one per library, in its order.
@@ -57,15 +57,15 @@ command bench
 # The programs whose linked size is tracked: linked, never run
 command sizes
   build sizes/bare
-    artifact fast
+    artifact fast.js
   build sizes/message
-    artifact fast
+    artifact fast.js
   build sizes/text
-    artifact fast
+    artifact fast.js
   build sizes/parse
-    artifact fast
+    artifact fast.js
   build sizes/umbrella
-    artifact fast
+    artifact fast.js
 
 command jslink
   build jslink/app
@@ -6108,7 +6108,7 @@ project soundness
     include zephyrine/test
     include zeppelin/test
     host openjdk.org jdk-24
-    artifact suites jvm-app
+    artifact suites.jar jvm-app
 
   # Every benchmark, so that a change which stops one compiling is noticed
   module benches
@@ -6181,7 +6181,7 @@ project bench
     include fasterxml.com/aalto-xml 1.3.3
     include snakeyaml.org/snakeyaml-engine 2.7
     require java.base
-    artifact suites jvm-app
+    artifact suites.jar jvm-app
       set main-class crossparse.Benchmarks
     tool scalac
       unset bare-equality
@@ -6202,11 +6202,11 @@ project jslink
     include xenophile/js
     include stratiform/core
     universe sjsir
-    artifact app js-app
+    artifact app.js js-app
       set main-class jslink.Main
 
-# The programs whose linked size is tracked, each using one slice of Soundness: `fast` is
-# linked with the optimizer and every name as it was mangled, `full` as a user would ship it
+# The programs whose linked size is tracked, each using one slice of Soundness: `fast.js` is
+# linked with the optimizer and every name as it was mangled, `full.js` as a user would ship it
 project sizes
   description  The programs whose linked size is tracked, each using one slice of Soundness
   use harness prelude
@@ -6215,9 +6215,9 @@ project sizes
     source tests/sizes/bare/*.scala
     include proscenium/core
     universe sjsir
-    artifact fast js-app
+    artifact fast.js js-app
       set main-class sizes.Main
-    artifact full js-app
+    artifact full.js js-app
       set main-class sizes.Main
       set optimizer closure
 
@@ -6225,9 +6225,9 @@ project sizes
     source tests/sizes/message/*.scala
     include fulminate/core
     universe sjsir
-    artifact fast js-app
+    artifact fast.js js-app
       set main-class sizes.Main
-    artifact full js-app
+    artifact full.js js-app
       set main-class sizes.Main
       set optimizer closure
 
@@ -6235,9 +6235,9 @@ project sizes
     source tests/sizes/text/*.scala
     include gossamer/core
     universe sjsir
-    artifact fast js-app
+    artifact fast.js js-app
       set main-class sizes.Main
-    artifact full js-app
+    artifact full.js js-app
       set main-class sizes.Main
       set optimizer closure
 
@@ -6245,9 +6245,9 @@ project sizes
     source tests/sizes/parse/*.scala
     include jacinta/core
     universe sjsir
-    artifact fast js-app
+    artifact fast.js js-app
       set main-class sizes.Main
-    artifact full js-app
+    artifact full.js js-app
       set main-class sizes.Main
       set optimizer closure
 
@@ -6255,9 +6255,9 @@ project sizes
     source tests/sizes/umbrella/*.scala
     include soundness/all
     universe sjsir
-    artifact fast js-app
+    artifact fast.js js-app
       set main-class sizes.Main
-    artifact full js-app
+    artifact full.js js-app
       set main-class sizes.Main
       set optimizer closure
 
@@ -6279,9 +6279,9 @@ project nativelink
     include coaxial/core
     include enigmatic/openssl
     universe nir
-    artifact linux-x86 native-exe/x86_64-linux-gnu
+    artifact linux-x86/app native-exe/x86_64-linux-gnu
       set main-class nativelink.Main
-    artifact macos-arm native-exe/aarch64-apple-darwin
+    artifact macos-arm/app native-exe/aarch64-apple-darwin
       set main-class nativelink.Main
 
   # OpenSSL with nothing else which links libcrypto: it is loaded by path as the program runs
@@ -6289,9 +6289,9 @@ project nativelink
     source nativelink/crypto/*.scala
     include enigmatic/openssl
     universe nir
-    artifact linux-x86 native-exe/x86_64-linux-gnu
+    artifact linux-x86/crypto native-exe/x86_64-linux-gnu
       set main-class nativecrypto.Main
-    artifact macos-arm native-exe/aarch64-apple-darwin
+    artifact macos-arm/crypto native-exe/aarch64-apple-darwin
       set main-class nativecrypto.Main
 
   module hypotenuse
@@ -6303,9 +6303,9 @@ project nativelink
     include abacist/core
 
     universe nir
-    artifact linux-x86 native-exe/x86_64-linux-gnu
+    artifact linux-x86/hypotenuse native-exe/x86_64-linux-gnu
       set main-class nativemain.NativeMain
-    artifact macos-arm native-exe/aarch64-apple-darwin
+    artifact macos-arm/hypotenuse native-exe/aarch64-apple-darwin
       set main-class nativemain.NativeMain
 
   module denominative
@@ -6316,9 +6316,9 @@ project nativelink
     include probably/events
 
     universe nir
-    artifact linux-x86 native-exe/x86_64-linux-gnu
+    artifact linux-x86/denominative native-exe/x86_64-linux-gnu
       set main-class nativemain.NativeMain
-    artifact macos-arm native-exe/aarch64-apple-darwin
+    artifact macos-arm/denominative native-exe/aarch64-apple-darwin
       set main-class nativemain.NativeMain
 
   module monotonous
@@ -6330,9 +6330,9 @@ project nativelink
     include capricious/core
 
     universe nir
-    artifact linux-x86 native-exe/x86_64-linux-gnu
+    artifact linux-x86/monotonous native-exe/x86_64-linux-gnu
       set main-class nativemain.NativeMain
-    artifact macos-arm native-exe/aarch64-apple-darwin
+    artifact macos-arm/monotonous native-exe/aarch64-apple-darwin
       set main-class nativemain.NativeMain
 
   module imperial
@@ -6344,9 +6344,9 @@ project nativelink
     include imperial/core
 
     universe nir
-    artifact linux-x86 native-exe/x86_64-linux-gnu
+    artifact linux-x86/imperial native-exe/x86_64-linux-gnu
       set main-class nativemain.NativeMain
-    artifact macos-arm native-exe/aarch64-apple-darwin
+    artifact macos-arm/imperial native-exe/aarch64-apple-darwin
       set main-class nativemain.NativeMain
 
 # Two guests, one for each world of tests/wasm/wit, each compiled against every WASI backend
@@ -6367,7 +6367,7 @@ project wasm
     include telekinesis/wasi
     include turbulence/wasi
     universe sjsir
-    artifact component wasi-component main.wasm
+    artifact main.wasm wasi-component
       set world e2e
 
   module http-app
@@ -6382,20 +6382,20 @@ project wasm
     include telekinesis/wasi
     include turbulence/wasi
     universe sjsir
-    artifact component wasi-component main.wasm
+    artifact main.wasm wasi-component
       set world http
 
   module image
     assemble app
       path main.wasm
     universe sjsir
-    artifact image wasi-oci image.tar
+    artifact image.tar wasi-oci
 
   module http-image
     assemble http-app
       path main.wasm
     universe sjsir
-    artifact image wasi-oci image.tar
+    artifact image.tar wasi-oci
 
 # Two Android applications, written against Android's and Kotlin's APIs through xenophile's
 # facades, each dexed, packaged and signed as an APK with no Android SDK build tool
@@ -6414,7 +6414,7 @@ project android
     include xenophile/kotlin
     include iridescence/core
     universe jvm
-    artifact apk android-app app.apk
+    artifact app.apk android-app
 
   module sketch
     source tests/android/src/sketch.scala
@@ -6424,4 +6424,4 @@ project android
     include xenophile/kotlin
     include iridescence/core
     universe jvm
-    artifact apk android-app app.apk
+    artifact app.apk android-app
