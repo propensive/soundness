@@ -6614,6 +6614,7 @@ project wasm
     include galilei/wasi
     include telekinesis/wasi
     include turbulence/wasi
+    universe sjsir
     artifact component wasi-component main.wasm
       set world e2e
 
@@ -6628,17 +6629,20 @@ project wasm
     include galilei/wasi
     include telekinesis/wasi
     include turbulence/wasi
+    universe sjsir
     artifact component wasi-component main.wasm
       set world http
 
   module image
     assemble app
       path main.wasm
+    universe sjsir
     artifact image wasi-oci image.tar
 
   module http-image
     assemble http-app
       path main.wasm
+    universe sjsir
     artifact image wasi-oci image.tar
 
 # Two Android applications, written against Android's and Kotlin's APIs through xenophile's
@@ -6656,6 +6660,7 @@ project android
     require android
     include xenophile/kotlin
     include iridescence/core
+    universe jvm
     artifact apk android-app app.apk
 
   module sketch
@@ -6665,4 +6670,5 @@ project android
     require android
     include xenophile/kotlin
     include iridescence/core
+    universe jvm
     artifact apk android-app app.apk
