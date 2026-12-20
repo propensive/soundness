@@ -1,4 +1,4 @@
-tel 1.0 ĮκώțẙQSϋżЃǒḤτƟϗdDąțḣῺQπùψąӂȈĿӟdῘι
+tel 1.0 þќzñӪrЗӪḞĽrƝJύżĥlЃVЖќďґĥȚңȕįçĜpďǨ
 
 # The build of Soundness, as Fury reads it: what build.mill says, without the code which says
 # it. Derived from build.mill; the project blocks are generated, one per library, in its order.
@@ -369,8 +369,8 @@ project acyclicity
     include probably/diagnosis
     include sedentary/core
     include core
-    include jgrapht.org/jgrapht-core 1.5.2
-    include guava.google.com/guava 33.4.8
+    include external/jgrapht-core
+    include external/guava
     require java.base
 
 project adversaria
@@ -496,7 +496,7 @@ project anthology
     # JVM only: wraps the Kotlin compiler
     source lib/anthology/src/kotlin/*.scala
     include core
-    require kotlin.jetbrains.org/kotlin-compiler-embeddable 2.4.10
+    require external/kotlin-compiler-embeddable
     require java.base
 
   module linker
@@ -513,7 +513,7 @@ project anthology
     source lib/anthology/src/link/*.scala
     include linker
     include guillotine/core
-    include scala-wasm.github.io/scalajs-linker 1.22.0
+    include external/scalajs-linker
     require java.base
     host openjdk.org jdk-22
 
@@ -521,7 +521,7 @@ project anthology
     # JVM only: drives the Scala Native linker (a JVM library) via its API
     source lib/anthology/src/nir/*.scala
     include link
-    include scala-native.org/tools 0.5.13
+    include external/tools
     require java.base
     host openjdk.org jdk-22
 
@@ -529,7 +529,7 @@ project anthology
     # JVM only: drives R8's D8 dexer (a JVM library) via its API
     source lib/anthology/src/dex/*.scala
     include linker
-    include tools.android.com/r8 8.13.19
+    include external/r8
     require java.base
 
   module apk
@@ -917,8 +917,8 @@ project breviloquence
     include probably/diagnosis
     include sedentary/core
     include staged
-    include dataformat.jackson.fasterxml.com/jackson-dataformat-cbor 2.18.2
-    include bullet.io/borer-core 1.16.0
+    include external/jackson-dataformat-cbor
+    include external/borer-core
     require java.base
     tool scalac
       set cc-new
@@ -1050,10 +1050,10 @@ project caesura
     include probably/diagnosis
     include sedentary/core
     include core
-    include univocity.com/univocity-parsers 2.9.1
-    include opencsv.com/opencsv 5.9
-    include commons.apache.org/commons-csv 1.11.0
-    include siegmar.de/fastcsv 3.4.0
+    include external/univocity-parsers
+    include external/opencsv
+    include external/commons-csv
+    include external/fastcsv
     require java.base
 
 project camouflage
@@ -2419,8 +2419,8 @@ project gesticulate
     include probably/diagnosis
     include sedentary/core
     include core
-    include jetty.eclipse.org/jetty-http 12.1.13
-    include commons.apache.org/commons-fileupload2-core 2.0.0
+    include external/jetty-http
+    include external/commons-fileupload2-core
     require java.base
     tool scalac
       unset explicit-nulls
@@ -2514,7 +2514,7 @@ project gossamer
     include probably/diagnosis
     include sedentary/core
     include lexicon
-    include commons.apache.org/commons-text 1.15.0
+    include external/commons-text
     require java.base
 
 project graffiti
@@ -2788,7 +2788,7 @@ project honeycomb
     include probably/diagnosis
     include sedentary/core
     include core
-    include jsoup.org/jsoup 1.18.3
+    include external/jsoup
     require java.base
 
 project hieroglyph
@@ -3038,13 +3038,12 @@ project jacinta
     include probably/events
     include probably/diagnosis
     include sedentary/core
-    include typelevel.org/jawn-ast 1.6.0
-    include circe.io/circe-parser 0.14.13
-    include jsoniter-scala.plokhotnyuk.github.com/jsoniter-scala-core 2.35.3
-    include jsoniter-scala.plokhotnyuk.github.com/jsoniter-scala-circe 2.35.3
-    include jsoniter-scala.plokhotnyuk.github.com/jsoniter-scala-macros 2.35.3
-    include core.jackson.fasterxml.com/jackson-databind 2.21.3
-    include simdjson.org/simdjson-java 0.4.0
+    include external/jawn-ast
+    include external/circe-parser
+    include external/jsoniter-scala-circe
+    include external/jsoniter-scala-macros
+    include external/jackson-databind
+    include external/simdjson-java
     require java.base
 
 project kaleidoscope
@@ -3074,7 +3073,7 @@ project kaleidoscope
     include probably/events
     include probably/diagnosis
     include sedentary/core
-    include re2j.google.com/re2j 1.8
+    include external/re2j
     require java.base
 
 project larceny
@@ -3202,7 +3201,7 @@ project locomotion
     include probably/diagnosis
     include sedentary/core
     include staged
-    include protobuf.google.com/protobuf-java 4.29.3
+    include external/protobuf-java
     require java.base
 
 project mercator
@@ -3596,9 +3595,8 @@ project parasite
     include probably/diagnosis
     include sedentary/core
     include jvm
-    include typelevel.org/cats-effect 3.7.1
-    include fs2.co/fs2-core 3.13.0
-    include getkyo.io/kyo-core 1.0.0
+    include external/fs2-core
+    include external/kyo-core
     require java.base
     tool scalac
       unset explicit-nulls
@@ -3796,7 +3794,7 @@ project pneumatic
     include brotli
     include lzma
     include lzw
-    include tukaani.org/xz 1.10
+    include external/xz
     require java.base
 
 project polyvinyl
@@ -4268,7 +4266,7 @@ project scintillate
     # JVM only: transitively JVM-only (networking/crypto/fs/process)
     source lib/scintillate/src/servlet/*.scala
     include server
-    include servlet.jakarta/jakarta-servlet-api 6.0.0
+    include external/jakarta-servlet-api
     require java.base
 
   module test
@@ -4292,23 +4290,18 @@ project scintillate
     include sedentary/core
     include server
     include jacinta/http
-    include http4s.org/http4s-ember-server 0.23.30
-    include http4s.org/http4s-dsl 0.23.30
-    include http4s.org/http4s-circe 0.23.30
-    include circe.io/circe-generic 0.14.16
-    include zio.dev/zio-http 3.3.3
-    include zio.dev/zio 2.1.26
-    include zio.dev/zio-json 0.7.45
-    include netty.io/netty-codec-http 4.2.18
-    include undertow.io/undertow-core 2.3.26
-    include jetty.eclipse.org/jetty-server 12.1.13
-    include webserver.helidon.io/helidon-webserver 4.5.5
-    include pekko.apache.org/pekko-http 1.4.0
-    include pekko.apache.org/pekko-http-spray-json 1.4.0
-    include pekko.apache.org/pekko-stream 1.7.0
-    include lihaoyi.com/cask 0.11.3
-    include vertx.io/vertx-web 5.1.8
-    include core.jackson.fasterxml.com/jackson-databind 2.21.6
+    include external/http4s-ember-server
+    include external/http4s-dsl
+    include external/http4s-circe
+    include external/circe-generic
+    include external/zio-http
+    include external/jetty-server
+    include external/helidon-webserver
+    include external/pekko-http-spray-json
+    include external/pekko-stream
+    include external/cask
+    include external/vertx-web
+    include external/jackson-databind
     require java.base
     tool scalac
       unset explicit-nulls
@@ -4940,10 +4933,10 @@ project turbulence
     include async
     include pneumatic/brotli
     include enigmatic/core
-    include zio.dev/zio-streams 2.1.26
-    include fs2.co/fs2-core 3.13.0
-    include getkyo.io/kyo-core 1.0.0
-    include brotli.org/dec 0.1.2
+    include external/zio-streams
+    include external/fs2-core
+    include external/kyo-core
+    include external/dec
     require java.base
     host openjdk.org jdk-22
     tool scalac
@@ -5026,9 +5019,9 @@ project ulysses
     include probably/events
     include probably/diagnosis
     include sedentary/core
-    include guava.google.com/guava 33.4.8
-    include alexandrnikitin.github.com/bloom-filter 0.13.1
-    include commons.apache.org/commons-collections4 4.5.0
+    include external/guava
+    include external/bloom-filter
+    include external/commons-collections4
     require java.base
 
 project umbrageous
@@ -5262,7 +5255,7 @@ project xenophile
     # JVM only: reads classfiles from the compile classpath; emits JVM calls
     source lib/xenophile/src/kotlin/*.scala
     include core
-    include kotlin.jetbrains.org/kotlin-metadata-jvm 2.4.10
+    include external/kotlin-metadata-jvm
     require java.base
     tool scalac
       unset gatherable-patterns
@@ -5299,7 +5292,6 @@ project xenophile
     include js
     include scalanative
     include harlequin/typed
-    include kotlin.jetbrains.org/kotlin-stdlib 2.4.10
     require java.base
     host openjdk.org jdk-22
 
@@ -5312,7 +5304,7 @@ project querencia
     source lib/querencia/src/core/*.scala
     source lib/querencia/res/core/** resource
     require scala-lang.org/scala3-compiler 3.11
-    require scala-wasm.github.io/scalajs-linker 1.22.0
+    require external/scalajs-linker
     require java.base
     include xenophile/webidl
     include xenophile/js
@@ -5330,7 +5322,7 @@ project querencia
     include revolution/semver
 
     # Its quotes are compiled to JavaScript as the module is compiled, by the linker
-    require scala-wasm.github.io/scalajs-linker 1.22.0
+    require external/scalajs-linker
     require java.base
 
   module test
@@ -5344,7 +5336,7 @@ project querencia
     include eucalyptus/core
 
     # Its quotes are compiled to JavaScript as the module is compiled, by the linker
-    require scala-wasm.github.io/scalajs-linker 1.22.0
+    require external/scalajs-linker
     require java.base
     host openjdk.org jdk-22
 
@@ -5403,8 +5395,8 @@ project xylophone
     include probably/diagnosis
     include sedentary/core
     include core
-    include modules.scala-lang.org/scala-xml 2.4.0
-    include fasterxml.com/aalto-xml 1.3.3
+    include external/scala-xml
+    include external/aalto-xml
     require java.base
 
 project yossarian
@@ -5472,7 +5464,7 @@ project ypsiloid
     include probably/diagnosis
     include sedentary/core
     include core
-    include snakeyaml.org/snakeyaml-engine 2.7
+    include external/snakeyaml-engine
     require java.base
 
 project zephyrine
@@ -5554,8 +5546,7 @@ project zeppelin
     include probably/diagnosis
     include sedentary/core
     include breviloquence/core
-    include bullet.io/borer-core 1.16.1
-    include bullet.io/borer-derivation 1.16.1
+    include external/borer-derivation
 
 project soundness
   name         Soundness
@@ -6125,15 +6116,13 @@ project bench
     include model
     include probably/cli
     include sedentary/core
-    include circe.io/circe-parser 0.14.13
-    include jsoniter-scala.plokhotnyuk.github.com/jsoniter-scala-core 2.35.3
-    include jsoniter-scala.plokhotnyuk.github.com/jsoniter-scala-circe 2.35.3
-    include jsoniter-scala.plokhotnyuk.github.com/jsoniter-scala-macros 2.35.3
-    include bullet.io/borer-core 1.16.1
-    include bullet.io/borer-derivation 1.16.1
-    include protobuf.google.com/protobuf-java 4.29.3
-    include fasterxml.com/aalto-xml 1.3.3
-    include snakeyaml.org/snakeyaml-engine 2.7
+    include external/circe-parser
+    include external/jsoniter-scala-circe
+    include external/jsoniter-scala-macros
+    include external/borer-derivation
+    include external/protobuf-java
+    include external/aalto-xml
+    include external/snakeyaml-engine
     require java.base
     artifact suites.jar jvm-app
       set main-class crossparse.Benchmarks
@@ -6374,3 +6363,1190 @@ project android
     include iridescence/core
     universe jvm
     artifact app.apk android-app
+
+# What the build takes from beyond itself, each a file named by its address with the hash of
+# what is there (`fury edit hash` writes one where there is none). A module is one file, and
+# includes the modules of the files it needs, so that whatever includes it has them too. This
+# stands in for resolution through an index, and says nothing of where a file is from: the
+# addresses and what each needs were read once from the files' own descriptions.
+project external
+  description  Libraries from beyond the build, each a file fetched from its address
+
+  module aalto-xml
+    include https://repo1.maven.org/maven2/com/fasterxml/aalto-xml/1.3.3/aalto-xml-1.3.3.jar
+      hash 28829eebb36863b058108fa1b9b8b5cfb94c1871346e4a4f73e69e1fe0a5f0f6
+    include stax2-api
+
+  module annotations
+    include https://repo1.maven.org/maven2/org/jetbrains/annotations/13.0/annotations-13.0.jar
+      hash ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478
+
+  module apfloat
+    include https://repo1.maven.org/maven2/org/apfloat/apfloat/1.10.1/apfloat-1.10.1.jar
+      hash a1480f560f37355f6c0458c523bda46658da4cd3e23cc64e309fedcd7b0782ba
+
+  module bloom-filter
+    include https://repo1.maven.org/maven2/com/github/alexandrnikitin/bloom-filter_2.13/0.13.1/bloom-filter_2.13-0.13.1.jar
+      hash eb07b1ee8cca5c55b571a9114304044fa2af7f05bfb5690456cee776aba77551
+
+  module borer-core
+    include https://repo1.maven.org/maven2/io/bullet/borer-core_3/1.16.1/borer-core_3-1.16.1.jar
+      hash 3bd53d5316fe3670d69a9c5ce4218110bd0e9ba8865e1a62df1877224795803e
+
+  module borer-derivation
+    include https://repo1.maven.org/maven2/io/bullet/borer-derivation_3/1.16.1/borer-derivation_3-1.16.1.jar
+      hash 81189c48eb86a5cf9d3edf98457a44225e5cc1ca6cc4dfe4e6d7b3885e3c452e
+    include borer-core
+
+  module case-insensitive
+    include https://repo1.maven.org/maven2/org/typelevel/case-insensitive_3/1.4.2/case-insensitive_3-1.4.2.jar
+      hash f9ce1cefe06ee46817d869b95076ffe3d1be92f57ed992455049a4acfe4e1adb
+    include cats-core
+
+  module cask
+    include https://repo1.maven.org/maven2/com/lihaoyi/cask_3/0.11.3/cask_3-0.11.3.jar
+      hash f3df55a20bca8c8971fb6d98e21b558865575ef1c6bad2406ba77df8a4abb6ac
+    include cask-util
+    include undertow-core
+    include upickle
+
+  module cask-util
+    include https://repo1.maven.org/maven2/com/lihaoyi/cask-util_3/0.11.3/cask-util_3-0.11.3.jar
+      hash b13a52661a94f7699f9863234d2a06d6dcb24a0bf677e1dfd08a3ca31edb0016
+    include castor
+    include geny
+    include java-websocket
+    include pprint
+
+  module castor
+    include https://repo1.maven.org/maven2/com/lihaoyi/castor_3/0.3.0/castor_3-0.3.0.jar
+      hash 202cd24b2299f9f41361d6f1ae92b2e5dd2a578b0b735ae1f1b1a1c29e1772d4
+    include sourcecode
+
+  module cats-core
+    include https://repo1.maven.org/maven2/org/typelevel/cats-core_3/2.13.0/cats-core_3-2.13.0.jar
+      hash e2abfcdfe041ce08d8407412b09d55eb33eb85655c22c9c8815712d3aad633c6
+    include cats-kernel
+
+  module cats-effect
+    include https://repo1.maven.org/maven2/org/typelevel/cats-effect_3/3.7.1/cats-effect_3-3.7.1.jar
+      hash 391ba6383dd218da14ad824deba9a96d61875c33a9d9ce7d4be68b5ed4236371
+    include cats-effect-std
+
+  module cats-effect-kernel
+    include https://repo1.maven.org/maven2/org/typelevel/cats-effect-kernel_3/3.7.1/cats-effect-kernel_3-3.7.1.jar
+      hash 8650907e465eb1281485ecd8450069e9a7e1e4325c9fb2bf292f8e50ee880e40
+    include cats-mtl
+
+  module cats-effect-std
+    include https://repo1.maven.org/maven2/org/typelevel/cats-effect-std_3/3.7.1/cats-effect-std_3-3.7.1.jar
+      hash 12c5568e94ac08861603e9cabaa6893fdddaa305515dd80fc97f5c20c74eed48
+    include cats-effect-kernel
+
+  module cats-kernel
+    include https://repo1.maven.org/maven2/org/typelevel/cats-kernel_3/2.13.0/cats-kernel_3-2.13.0.jar
+      hash a6afaad274e2a0fbbd189bfe3a0e91810bd562745573995011943427ea489040
+
+  module cats-mtl
+    include https://repo1.maven.org/maven2/org/typelevel/cats-mtl_3/1.6.0/cats-mtl_3-1.6.0.jar
+      hash 083f98d611d5e4af9000e9b9e57a1635fbc03d33872f21a0e54d3cb90c439e06
+    include cats-core
+
+  module cats-parse
+    include https://repo1.maven.org/maven2/org/typelevel/cats-parse_3/1.0.0/cats-parse_3-1.0.0.jar
+      hash b5ff31340c9e7342d897a6e3ecc08f745a79d637c68eded8fe18c932cb387b2d
+    include cats-core
+
+  module circe-core
+    include https://repo1.maven.org/maven2/io/circe/circe-core_3/0.14.16/circe-core_3-0.14.16.jar
+      hash 57ab3b600d36bec7955f16f6660204d55ea83ad786c07b02cd22940fd1dd290f
+    include cats-core
+    include circe-numbers
+
+  module circe-generic
+    include https://repo1.maven.org/maven2/io/circe/circe-generic_3/0.14.16/circe-generic_3-0.14.16.jar
+      hash d69fe67646692711863cb6a0f0ac462d72f86351d1316cf71edd6f734caf2d79
+    include circe-core
+
+  module circe-jawn
+    include https://repo1.maven.org/maven2/io/circe/circe-jawn_3/0.14.13/circe-jawn_3-0.14.13.jar
+      hash 062d0cce03522bd40143861251e25ba2c585388e01ca5a2993f14ffc85d289a1
+    include circe-core
+    include jawn-parser
+
+  module circe-numbers
+    include https://repo1.maven.org/maven2/io/circe/circe-numbers_3/0.14.16/circe-numbers_3-0.14.16.jar
+      hash 095131d41def084c02a04860092913288365453da1f69c1d0114abea0a287ebd
+
+  module circe-parser
+    include https://repo1.maven.org/maven2/io/circe/circe-parser_3/0.14.13/circe-parser_3-0.14.13.jar
+      hash 2851a14ab7c3a5736240b2a288381e29213d133b1764d693cd74ea8439502903
+    include circe-jawn
+
+  module closure-compiler
+    include https://repo1.maven.org/maven2/com/google/javascript/closure-compiler/v20220202/closure-compiler-v20220202.jar
+      hash 23d91c2bda0be80312b48ede19faee27e09842e02c56c8b14f3921d09589af0f
+
+  module commons-beanutils
+    include https://repo1.maven.org/maven2/commons-beanutils/commons-beanutils/1.9.4/commons-beanutils-1.9.4.jar
+      hash 7d938c81789028045c08c065e94be75fc280527620d5bd62b519d5838532368a
+    include commons-collections
+    include commons-logging
+
+  module commons-codec
+    include https://repo1.maven.org/maven2/commons-codec/commons-codec/1.16.1/commons-codec-1.16.1.jar
+      hash ec87bfb55f22cbd1b21e2190eeda28b2b312ed2a431ee49fbdcc01812d04a5e4
+
+  module commons-collections
+    include https://repo1.maven.org/maven2/commons-collections/commons-collections/3.2.2/commons-collections-3.2.2.jar
+      hash eeeae917917144a68a741d4c0dff66aa5c5c5fd85593ff217bced3fc8ca783b8
+
+  module commons-collections4
+    include https://repo1.maven.org/maven2/org/apache/commons/commons-collections4/4.5.0/commons-collections4-4.5.0.jar
+      hash 00f93263c267be201b8ae521b44a7137271b16688435340bf629db1bac0a5845
+
+  module commons-csv
+    include https://repo1.maven.org/maven2/org/apache/commons/commons-csv/1.11.0/commons-csv-1.11.0.jar
+      hash b697fe3f94cfc4f7e2a87bddf78d15cd10d8c86cbe56ae9196a62d6edbf6b76d
+    include commons-codec
+    include commons-io
+
+  module commons-fileupload2-core
+    include https://repo1.maven.org/maven2/org/apache/commons/commons-fileupload2-core/2.0.0-M5/commons-fileupload2-core-2.0.0-M5.jar
+      hash f129b10b022a8072b1672069a49b34699877645bb2bdfe0a5cef819f788771ff
+    include commons-io
+
+  module commons-io
+    include https://repo1.maven.org/maven2/commons-io/commons-io/2.21.0/commons-io-2.21.0.jar
+      hash 7d643a2afea8b058b762aa6fb90e5b256f6c729739f8b3784c3370ddc609e88d
+
+  module commons-lang3
+    include https://repo1.maven.org/maven2/org/apache/commons/commons-lang3/3.20.0/commons-lang3-3.20.0.jar
+      hash 69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4
+
+  module commons-logging
+    include https://repo1.maven.org/maven2/commons-logging/commons-logging/1.2/commons-logging-1.2.jar
+      hash daddea1ea0be0f56978ab3006b8ac92834afeefbd9b7e4e6316fca57df0fa636
+
+  module commons-text
+    include https://repo1.maven.org/maven2/org/apache/commons/commons-text/1.15.0/commons-text-1.15.0.jar
+      hash 58d2da30f058512a1e7f914e39241deca4dff5c27a085b4ed2faa9e7208067f6
+    include commons-lang3
+
+  module config
+    include https://repo1.maven.org/maven2/com/typesafe/config/1.4.9/config-1.4.9.jar
+      hash 47d13e3196c84f2a8ccd014ae563738c3da5b7406b38e03505ec0601a2f4fc37
+
+  module dec
+    include https://repo1.maven.org/maven2/org/brotli/dec/0.1.2/dec-0.1.2.jar
+      hash 615c0c3efef990d77831104475fba6a1f7971388691d4bad1471ad84101f6d52
+
+  module error-prone-annotations
+    include https://repo1.maven.org/maven2/com/google/errorprone/error_prone_annotations/2.36.0/error_prone_annotations-2.36.0.jar
+      hash 77440e270b0bc9a249903c5a076c36a722c4886ca4f42675f2903a1c53ed61a5
+
+  module failureaccess
+    include https://repo1.maven.org/maven2/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar
+      hash cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb
+
+  module fansi
+    include https://repo1.maven.org/maven2/com/lihaoyi/fansi_3/0.5.1/fansi_3-0.5.1.jar
+      hash df4b447704664563cb0fba9cf52d3fc7509654ab592824d5c2eb4647e6701ac4
+    include sourcecode
+
+  module fastcsv
+    include https://repo1.maven.org/maven2/de/siegmar/fastcsv/3.4.0/fastcsv-3.4.0.jar
+      hash 33fa92613bead5ae0f6ed38acee1ec2238fbafc20bb2ef21584bbdb601893a16
+
+  module fs2-core
+    include https://repo1.maven.org/maven2/co/fs2/fs2-core_3/3.13.0/fs2-core_3-3.13.0.jar
+      hash 66a3cc3561604588162a02b7d05a3ced9c9d2b712b73da50d57a1e5c7bcf5415
+    include cats-effect
+    include scodec-bits
+
+  module fs2-io
+    include https://repo1.maven.org/maven2/co/fs2/fs2-io_3/3.11.0/fs2-io_3-3.11.0.jar
+      hash 888eb4d3d06f371cf14b1c1d74e880f769f374ae3e338299579ed62d840879f9
+    include fs2-core
+    include ip4s-core
+
+  module geny
+    include https://repo1.maven.org/maven2/com/lihaoyi/geny_3/1.1.1/geny_3-1.1.1.jar
+      hash 39658649f90b631a4fd63187724f16ba8a045e1b10a513528f34517fb2edf98b
+
+  module guava
+    include https://repo1.maven.org/maven2/com/google/guava/guava/33.4.8-jre/guava-33.4.8-jre.jar
+      hash f3d7f57f67fd622f4d468dfdd692b3a5e3909246c28017ac3263405f0fe617ed
+    include error-prone-annotations
+    include failureaccess
+    include j2objc-annotations
+    include jspecify
+    include listenablefuture
+
+  module helidon
+    include https://repo1.maven.org/maven2/io/helidon/helidon/4.5.5/helidon-4.5.5.jar
+      hash 18f62858ab84d0c0a7a54c8da425270ed5f66b047fe00c2fc8d10036dffa4b76
+    include helidon-logging-common
+
+  module helidon-builder-api
+    include https://repo1.maven.org/maven2/io/helidon/builder/helidon-builder-api/4.5.5/helidon-builder-api-4.5.5.jar
+      hash 337630cf078009404405e25c57629f3d1117842ce9e66f24f7ccc2dd3ceb10cf
+    include helidon-common
+
+  module helidon-common
+    include https://repo1.maven.org/maven2/io/helidon/common/helidon-common/4.5.5/helidon-common-4.5.5.jar
+      hash 4cd62c55680243bb535ba277152411d6ccd69e20b01f2ed855bf500d056673b1
+    include helidon-metadata
+
+  module helidon-common-buffers
+    include https://repo1.maven.org/maven2/io/helidon/common/helidon-common-buffers/4.5.5/helidon-common-buffers-4.5.5.jar
+      hash 3c3f55bf20f6bc7a9be21505c6395714e53764df62035ae179d65bed8be5da8c
+
+  module helidon-common-concurrency-limits
+    include https://repo1.maven.org/maven2/io/helidon/common/concurrency/helidon-common-concurrency-limits/4.5.5/helidon-common-concurrency-limits-4.5.5.jar
+      hash 1988a8cc8928044a3f72af9450c483a82c51a2d807e6413dddd07b96dd8a93e4
+    include helidon-metrics-api
+
+  module helidon-common-config
+    include https://repo1.maven.org/maven2/io/helidon/common/helidon-common-config/4.5.5/helidon-common-config-4.5.5.jar
+      hash b3faed5bc73078e51574757e0ebac218fa0b899019678a4d3ebda1bb16d6353c
+    include helidon-common-mapper
+
+  module helidon-common-configurable
+    include https://repo1.maven.org/maven2/io/helidon/common/helidon-common-configurable/4.5.5/helidon-common-configurable-4.5.5.jar
+      hash 9bd63b3f3596fca8eed269635685bc4c497014f13c5d0c4b45040d3e037d811d
+    include helidon-config
+
+  module helidon-common-context
+    include https://repo1.maven.org/maven2/io/helidon/common/helidon-common-context/4.5.5/helidon-common-context-4.5.5.jar
+      hash 2392275feee0e551fa6dd7edc09271d30aea1a1badcd9fd9fac50a16f470c626
+    include helidon-common
+
+  module helidon-common-features
+    include https://repo1.maven.org/maven2/io/helidon/common/features/helidon-common-features/4.5.5/helidon-common-features-4.5.5.jar
+      hash 448987eae94b8ed7beedf626b96b86638db728af97f8d9164331ed57d264c34b
+    include helidon-common-features-api
+
+  module helidon-common-features-api
+    include https://repo1.maven.org/maven2/io/helidon/common/features/helidon-common-features-api/4.5.5/helidon-common-features-api-4.5.5.jar
+      hash 06e4e4edf1ea29bcb549f40aa0dad0bc682a3912642d9337a8f62fafb31f23b5
+    include helidon-common-features-metadata
+
+  module helidon-common-features-metadata
+    include https://repo1.maven.org/maven2/io/helidon/common/features/helidon-common-features-metadata/4.5.5/helidon-common-features-metadata-4.5.5.jar
+      hash e7a555a41538ebbd895cbc9d69da229169d343cfb7a78f272b3a54078444f641
+    include helidon-builder-api
+    include helidon-metadata-hson
+
+  module helidon-common-key-util
+    include https://repo1.maven.org/maven2/io/helidon/common/helidon-common-key-util/4.5.5/helidon-common-key-util-4.5.5.jar
+      hash 9f2c45c9246d6fe93b2fd901a797c36b5831b8248aeb43c54777b9daa1bdca1b
+    include helidon-common-configurable
+
+  module helidon-common-mapper
+    include https://repo1.maven.org/maven2/io/helidon/common/helidon-common-mapper/4.5.5/helidon-common-mapper-4.5.5.jar
+      hash ffad3a707b0611eb1515d5a7f536e2dd47401abd6ece8b4d73486053a110883e
+    include helidon-service-registry
+
+  module helidon-common-media-type
+    include https://repo1.maven.org/maven2/io/helidon/common/helidon-common-media-type/4.5.5/helidon-common-media-type-4.5.5.jar
+      hash 66f822701a84bfab32b492d1d6169b5bea9b0054944cdca14441cb0a3ba331bf
+    include helidon-common
+
+  module helidon-common-parameters
+    include https://repo1.maven.org/maven2/io/helidon/common/helidon-common-parameters/4.5.5/helidon-common-parameters-4.5.5.jar
+      hash a0f496ded066f4d6a55b18715807c5853e8db2b99af824b94b71646bbd0c160b
+    include helidon-common-mapper
+
+  module helidon-common-resumable
+    include https://repo1.maven.org/maven2/io/helidon/common/helidon-common-resumable/4.5.5/helidon-common-resumable-4.5.5.jar
+      hash f12e023a9d874e0204170a4dfea130c5c0b30a1f91488f7adae04dcca4555d3f
+
+  module helidon-common-security
+    include https://repo1.maven.org/maven2/io/helidon/common/helidon-common-security/4.5.5/helidon-common-security-4.5.5.jar
+      hash 418d9605cdc17e4b53300ce9570f02b2c33f899b38295904d9eeba8ee845688e
+
+  module helidon-common-socket
+    include https://repo1.maven.org/maven2/io/helidon/common/helidon-common-socket/4.5.5/helidon-common-socket-4.5.5.jar
+      hash ee396b0ce66940a49379460f9ab0fcf21a5ac78332ae9b6286e8761b10ca2e24
+    include helidon-config
+
+  module helidon-common-task
+    include https://repo1.maven.org/maven2/io/helidon/common/helidon-common-task/4.5.5/helidon-common-task-4.5.5.jar
+      hash 0e8fd8f97a027c9a56436034ab21ba40ec29242842220c4ef7a2b368e7cb78a1
+
+  module helidon-common-tls
+    include https://repo1.maven.org/maven2/io/helidon/common/helidon-common-tls/4.5.5/helidon-common-tls-4.5.5.jar
+      hash 7d0e58ccc43ac9e723ada80dada87b184d05c1c2c2fcaf04aacebb4cd0d484e4
+    include helidon-common-key-util
+
+  module helidon-common-types
+    include https://repo1.maven.org/maven2/io/helidon/common/helidon-common-types/4.5.5/helidon-common-types-4.5.5.jar
+      hash 0abd69d36720e8be32356c6e39186e8a377785a08662e3c20a8641f9e366dc3b
+    include helidon-builder-api
+
+  module helidon-common-uri
+    include https://repo1.maven.org/maven2/io/helidon/common/helidon-common-uri/4.5.5/helidon-common-uri-4.5.5.jar
+      hash 2308dc8052d2376f0d8aeead236eb401eebeb05165c730aaed7d1d68830cc67a
+    include helidon-common-parameters
+
+  module helidon-config
+    include https://repo1.maven.org/maven2/io/helidon/config/helidon-config/4.5.5/helidon-config-4.5.5.jar
+      hash 7997edc603e8dc16518e36cdfb729a993fdc54f81b80e94f876d1bc37a778838
+    include helidon-common-config
+    include helidon-common-media-type
+
+  module helidon-http
+    include https://repo1.maven.org/maven2/io/helidon/http/helidon-http/4.5.5/helidon-http-4.5.5.jar
+      hash ebfd7e2f2ffcf6658f3f65ff9d330a47d81a93e89161fe18e3cf871a12cdf4f7
+    include helidon-common-configurable
+    include helidon-common-uri
+
+  module helidon-http-encoding
+    include https://repo1.maven.org/maven2/io/helidon/http/encoding/helidon-http-encoding/4.5.5/helidon-http-encoding-4.5.5.jar
+      hash b634ba36191c90c27973b3dd0b6ba8d4518b344ad0ef95e241fd6a4854cade34
+    include helidon-http
+
+  module helidon-http-http1
+    include https://repo1.maven.org/maven2/io/helidon/http/helidon-http-http1/4.5.5/helidon-http-http1-4.5.5.jar
+      hash a234cfa3d7370ffc8eca3a09d2084870621dc55e30e34a9145e4b65ca12a0a80
+    include helidon-common-socket
+    include helidon-http
+
+  module helidon-http-media
+    include https://repo1.maven.org/maven2/io/helidon/http/media/helidon-http-media/4.5.5/helidon-http-media-4.5.5.jar
+      hash 5d65e887ed66fbe202730a25ec1978b51010deee9e3b5d087441b4df8c243864
+    include helidon-http
+
+  module helidon-logging-common
+    include https://repo1.maven.org/maven2/io/helidon/logging/helidon-logging-common/4.5.5/helidon-logging-common-4.5.5.jar
+      hash c00dca3ce37d1b27ddb2aa833f5b0d2ed9c83f8d9b7c42e93bf541b5a86e0651
+    include helidon-common-context
+
+  module helidon-metadata
+    include https://repo1.maven.org/maven2/io/helidon/metadata/helidon-metadata/4.5.5/helidon-metadata-4.5.5.jar
+      hash e2b602593a499436852d28a03616725f77be601c1616f3070a1fe7c7bf2d020f
+
+  module helidon-metadata-hson
+    include https://repo1.maven.org/maven2/io/helidon/metadata/helidon-metadata-hson/4.5.5/helidon-metadata-hson-4.5.5.jar
+      hash a4f351d0c206ee7da363cb751cd2620d7eae96229b7a186b5a6ebf35deacea38
+    include helidon-common
+    include helidon-common-buffers
+
+  module helidon-metrics-api
+    include https://repo1.maven.org/maven2/io/helidon/metrics/helidon-metrics-api/4.5.5/helidon-metrics-api-4.5.5.jar
+      hash b9960bedfd90961b130ecb895abcfedf04e28d120e00c2d2456354928b5af95a
+    include helidon-http
+
+  module helidon-service-metadata
+    include https://repo1.maven.org/maven2/io/helidon/service/helidon-service-metadata/4.5.5/helidon-service-metadata-4.5.5.jar
+      hash f90aee24be2638690e0e0de7c4d2701707ed6f1896c788e4f11d68181c277b13
+    include helidon-common-types
+    include helidon-metadata-hson
+
+  module helidon-service-registry
+    include https://repo1.maven.org/maven2/io/helidon/service/helidon-service-registry/4.5.5/helidon-service-registry-4.5.5.jar
+      hash e1b8e340e8fed6fe0139f03152d0f5fa0310aad41864baff0d37bd1d6fe47f97
+    include helidon
+    include helidon-service-metadata
+
+  module helidon-webserver
+    include https://repo1.maven.org/maven2/io/helidon/webserver/helidon-webserver/4.5.5/helidon-webserver-4.5.5.jar
+      hash f9e0af504a4dca575ecb1d42941c8da03e336fba71e073b033010360887f5dac
+    include helidon-common-concurrency-limits
+    include helidon-common-features
+    include helidon-common-resumable
+    include helidon-common-security
+    include helidon-common-task
+    include helidon-common-tls
+    include helidon-http-encoding
+    include helidon-http-http1
+    include helidon-http-media
+
+  module hpack
+    include https://repo1.maven.org/maven2/com/twitter/hpack/1.0.2/hpack-1.0.2.jar
+      hash 19cd635d439053c9359d4715741a9c11a175ab96581d884f0b1675c841f2003e
+
+  module http4s-circe
+    include https://repo1.maven.org/maven2/org/http4s/http4s-circe_3/0.23.30/http4s-circe_3-0.23.30.jar
+      hash 8539c65c7645d605ed7d5ffd2e9d4a78afc6abec569e07aaa135f9131a43e199
+    include circe-jawn
+    include http4s-jawn
+
+  module http4s-core
+    include https://repo1.maven.org/maven2/org/http4s/http4s-core_3/0.23.30/http4s-core_3-0.23.30.jar
+      hash 9ace2ced7ea65c2ac0d862aa9629c78cc821e816ec458fdfcc7a14f3883b5566
+    include case-insensitive
+    include cats-parse
+    include fs2-io
+    include http4s-crypto
+    include log4cats-slf4j
+    include log4s
+    include vault
+
+  module http4s-crypto
+    include https://repo1.maven.org/maven2/org/http4s/http4s-crypto_3/0.2.4/http4s-crypto_3-0.2.4.jar
+      hash e7e755e7930915a0845066eab830c29e6c625f0d27d7202433191d3de8c174ce
+    include cats-effect-kernel
+    include scodec-bits
+
+  module http4s-dsl
+    include https://repo1.maven.org/maven2/org/http4s/http4s-dsl_3/0.23.30/http4s-dsl_3-0.23.30.jar
+      hash 8af054935e619393963e895e910f03e1412e41bf9c4d20fa7516e2b015f7faac
+    include http4s-core
+
+  module http4s-ember-core
+    include https://repo1.maven.org/maven2/org/http4s/http4s-ember-core_3/0.23.30/http4s-ember-core_3-0.23.30.jar
+      hash dc7b112b8a5d30189c94420cbeb9aef6d5ba6ee5f8ad8dfcf4264c384ad007f5
+    include hpack
+    include http4s-core
+
+  module http4s-ember-server
+    include https://repo1.maven.org/maven2/org/http4s/http4s-ember-server_3/0.23.30/http4s-ember-server_3-0.23.30.jar
+      hash a57679249288bad573a07d23e424c28b26f489a9d25bf1301e51f36e6fd63d74
+    include http4s-ember-core
+    include http4s-server
+
+  module http4s-jawn
+    include https://repo1.maven.org/maven2/org/http4s/http4s-jawn_3/0.23.30/http4s-jawn_3-0.23.30.jar
+      hash e56a4d8874b335bc52df878f34b5db52e8f1f30226759dbd6fed59dd1fc55adc
+    include http4s-core
+    include jawn-fs2
+
+  module http4s-server
+    include https://repo1.maven.org/maven2/org/http4s/http4s-server_3/0.23.30/http4s-server_3-0.23.30.jar
+      hash 5c1a708eb5022a3361fb534da4cb043b1be5e9cb4b657cd3d227c45b5096655b
+    include http4s-core
+
+  module ip4s-core
+    include https://repo1.maven.org/maven2/com/comcast/ip4s-core_3/3.6.0/ip4s-core_3-3.6.0.jar
+      hash 09dcf6cb50ec95aa818feec6ed88512631c1edc40e8cba40fe1f76e12b97620c
+    include cats-effect
+    include literally
+
+  module izumi-reflect
+    include https://repo1.maven.org/maven2/dev/zio/izumi-reflect_3/3.0.9/izumi-reflect_3-3.0.9.jar
+      hash 468edd7988f9f68bf0466f998509e96b9f956a90d65a38fd61049b4fa77d9880
+    include izumi-reflect-thirdparty-boopickle-shaded
+
+  module izumi-reflect-thirdparty-boopickle-shaded
+    include https://repo1.maven.org/maven2/dev/zio/izumi-reflect-thirdparty-boopickle-shaded_3/3.0.9/izumi-reflect-thirdparty-boopickle-shaded_3-3.0.9.jar
+      hash d6f013e6038f3c06a1e401ca23a8b0f70a4d5ba81fa4cc6e8a5df89e1b411f80
+
+  module j2objc-annotations
+    include https://repo1.maven.org/maven2/com/google/j2objc/j2objc-annotations/3.0.0/j2objc-annotations-3.0.0.jar
+      hash 88241573467ddca44ffd4d74aa04c2bbfd11bf7c17e0c342c94c9de7a70a7c64
+
+  module jackson-annotations
+    include https://repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-annotations/2.21/jackson-annotations-2.21.jar
+      hash 53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b
+
+  module jackson-core
+    include https://repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-core/2.21.6/jackson-core-2.21.6.jar
+      hash 36111c3a4372cd5c2be6f4ec44a050382487920f3fc38ca3015c9c1678bd7c56
+
+  module jackson-databind
+    include https://repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-databind/2.21.6/jackson-databind-2.21.6.jar
+      hash 62134a98de12d0a421cd2f5b9854c8e63f10f524b0341e66cfd31a4326f6a329
+    include jackson-annotations
+    include jackson-core
+
+  module jackson-dataformat-cbor
+    include https://repo1.maven.org/maven2/com/fasterxml/jackson/dataformat/jackson-dataformat-cbor/2.18.2/jackson-dataformat-cbor-2.18.2.jar
+      hash 85aad1b6111f5f4d1da3603958daf9b245c6f6435c691ea2bb6fab1aef330a17
+    include jackson-databind
+
+  module jakarta-servlet-api
+    include https://repo1.maven.org/maven2/jakarta/servlet/jakarta.servlet-api/6.0.0/jakarta.servlet-api-6.0.0.jar
+      hash c034eb1afb158987dbb53a5fea0cadf611c8dae8daadd59c44d9d5ab70129cef
+
+  module java-websocket
+    include https://repo1.maven.org/maven2/org/java-websocket/Java-WebSocket/1.5.3/Java-WebSocket-1.5.3.jar
+      hash 4d6fc21dc9b657e76dcd74969079d18f30e7796a563f34c9a61e659a485e7a3f
+    include slf4j-api
+
+  module jawn-ast
+    include https://repo1.maven.org/maven2/org/typelevel/jawn-ast_3/1.6.0/jawn-ast_3-1.6.0.jar
+      hash 93867d2a537bd5649d76ed304bc96adbf57a73999f8378d1bf8b92585c9073ed
+    include jawn-util
+
+  module jawn-fs2
+    include https://repo1.maven.org/maven2/org/typelevel/jawn-fs2_3/2.4.0/jawn-fs2_3-2.4.0.jar
+      hash d358a7f34e065162fd5634bbcf637af4f005cd04b7f5de147586615f97980ced
+    include fs2-core
+    include jawn-parser
+
+  module jawn-parser
+    include https://repo1.maven.org/maven2/org/typelevel/jawn-parser_3/1.6.0/jawn-parser_3-1.6.0.jar
+      hash 7eda53af568b548938472ca55d235c310f9fcf5262c1e4847185ce6655aa6cd1
+
+  module jawn-util
+    include https://repo1.maven.org/maven2/org/typelevel/jawn-util_3/1.6.0/jawn-util_3-1.6.0.jar
+      hash a1507c2a0bc79e5211fafa9deba154d350a114fc467926ddbb34b467b0361006
+    include jawn-parser
+
+  module jboss-logging
+    include https://repo1.maven.org/maven2/org/jboss/logging/jboss-logging/3.4.3.Final/jboss-logging-3.4.3.Final.jar
+      hash 0b324cca4d550060e51e70cc0045a6cce62f264278ec1f5082aafeb670fcac49
+
+  module jboss-threads
+    include https://repo1.maven.org/maven2/org/jboss/threads/jboss-threads/3.7.0.Final/jboss-threads-3.7.0.Final.jar
+      hash 42dcd39a28cc42aa18ff153995d24d756bdca23a6c298654461e59cfe5e15c33
+    include smallrye-common-annotation
+    include smallrye-common-cpu
+    include smallrye-common-function
+
+  module jetty-http
+    include https://repo1.maven.org/maven2/org/eclipse/jetty/jetty-http/12.1.13/jetty-http-12.1.13.jar
+      hash 3bb84bfdd0992453986a8f7422dbf55cf779a0a780ff8a68041bb6119fb997fd
+    include jetty-io
+
+  module jetty-io
+    include https://repo1.maven.org/maven2/org/eclipse/jetty/jetty-io/12.1.13/jetty-io-12.1.13.jar
+      hash 946338a5db4e906ba0698dcdae350394736062cf915b5f16ebf787bcee7fffae
+    include jetty-util
+
+  module jetty-server
+    include https://repo1.maven.org/maven2/org/eclipse/jetty/jetty-server/12.1.13/jetty-server-12.1.13.jar
+      hash 978265f1ac637c504b537f5d56e07d4a47e7c4bb0752d9dd66b79f5be754abfa
+    include jetty-http
+
+  module jetty-util
+    include https://repo1.maven.org/maven2/org/eclipse/jetty/jetty-util/12.1.13/jetty-util-12.1.13.jar
+      hash 3e408e60fe71a337979004fc4e47bfd3c08a931cf33b46b6a5dc4dbdd088c2fd
+    include slf4j-api
+
+  module jgrapht-core
+    include https://repo1.maven.org/maven2/org/jgrapht/jgrapht-core/1.5.2/jgrapht-core-1.5.2.jar
+      hash dfa596e9f0d0838f1b5e81dd0cd60e3a76c2c290ac25a0a029ffde58cf5e4c14
+    include apfloat
+    include jheaps
+
+  module jheaps
+    include https://repo1.maven.org/maven2/org/jheaps/jheaps/0.14/jheaps-0.14.jar
+      hash 49a9898da3758659388f1333c53ccadb6fbd142a7d18aa7b1a33577090684279
+
+  module jsoniter-scala-circe
+    include https://repo1.maven.org/maven2/com/github/plokhotnyuk/jsoniter-scala/jsoniter-scala-circe_3/2.35.3/jsoniter-scala-circe_3-2.35.3.jar
+      hash 6235899688adcb6a605e188e3fd586993467808c2421a5c3c9dd2027e31940ac
+    include circe-core
+    include jsoniter-scala-core
+
+  module jsoniter-scala-core
+    include https://repo1.maven.org/maven2/com/github/plokhotnyuk/jsoniter-scala/jsoniter-scala-core_3/2.35.3/jsoniter-scala-core_3-2.35.3.jar
+      hash 1db4e90081f32a68bbb13c0351659d78d5f8673a5f23ae9bbfb6d7768dac5643
+
+  module jsoniter-scala-macros
+    include https://repo1.maven.org/maven2/com/github/plokhotnyuk/jsoniter-scala/jsoniter-scala-macros_3/2.35.3/jsoniter-scala-macros_3-2.35.3.jar
+      hash b866aea188d73bd1941842f943f357b46160755bf1cf26487426c833caf523be
+    include jsoniter-scala-core
+
+  module jsoup
+    include https://repo1.maven.org/maven2/org/jsoup/jsoup/1.18.3/jsoup-1.18.3.jar
+      hash 5be1ccd3228ae5fd6eed1bd6d827bac2bc65b91c20e9957d16ea65f739f15302
+
+  module jspecify
+    include https://repo1.maven.org/maven2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar
+      hash 1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab
+
+  module kotlin-build-tools-api
+    include https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-build-tools-api/2.4.10/kotlin-build-tools-api-2.4.10.jar
+      hash 3953d283e7710c990672e403a87df393d9726a9bf3e172194ebb5c33e062fcb0
+
+  module kotlin-compiler-embeddable
+    include https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.4.10/kotlin-compiler-embeddable-2.4.10.jar
+      hash 9309638a2ee03e6bde9ef4b7444055a94b84ab906563675d71ff9aecb64da913
+    include kotlin-build-tools-api
+    include kotlin-daemon-embeddable
+    include kotlin-reflect
+    include kotlin-script-runtime
+    include kotlin-stdlib
+    include kotlinx-coroutines-core-jvm
+
+  module kotlin-daemon-embeddable
+    include https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-daemon-embeddable/2.4.10/kotlin-daemon-embeddable-2.4.10.jar
+      hash 547d969a2eab602fe0bdfd9fcb1b563a5c6d30099d3351394d6427eba8288467
+
+  module kotlin-metadata-jvm
+    include https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-metadata-jvm/2.4.10/kotlin-metadata-jvm-2.4.10.jar
+      hash 233aaa84ca268e26d6d3a99ce30401e6dc111a7ae10e0a0b4794ce6351d7adc4
+    include kotlin-stdlib
+
+  module kotlin-reflect
+    include https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-reflect/1.6.10/kotlin-reflect-1.6.10.jar
+      hash 3277ac102ae17aad10a55abec75ff5696c8d109790396434b496e75087854203
+
+  module kotlin-script-runtime
+    include https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-script-runtime/2.4.10/kotlin-script-runtime-2.4.10.jar
+      hash f4a5b30c2fdfbe386b097101b7989dbeea3743c06396136664784e08e15c6899
+
+  module kotlin-stdlib
+    include https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.4.10/kotlin-stdlib-2.4.10.jar
+      hash 4ec0293bc3751423b203f1d8493251c57c42e73eb6377a6b8560d0974ff0a6df
+    include annotations
+
+  module kotlinx-coroutines-core-jvm
+    include https://repo1.maven.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.8.0/kotlinx-coroutines-core-jvm-1.8.0.jar
+      hash 9860906a1937490bf5f3b06d2f0e10ef451e65b95b269f22daf68a3d1f5065c5
+
+  module kyo-config
+    include https://repo1.maven.org/maven2/io/getkyo/kyo-config_3/1.0.0-RC6/kyo-config_3-1.0.0-RC6.jar
+      hash 00ee1cfaef20f844637965250346b20fc6278b89dadcc9bac3c0aaebec8e3bf6
+
+  module kyo-core
+    include https://repo1.maven.org/maven2/io/getkyo/kyo-core_3/1.0.0-RC6/kyo-core_3-1.0.0-RC6.jar
+      hash ab2909ecc6c73a4edb444e562b867c9ea7e3dcba672cc60a1b1af0e2c40cbf88
+    include kyo-prelude
+    include kyo-scheduler
+
+  module kyo-data
+    include https://repo1.maven.org/maven2/io/getkyo/kyo-data_3/1.0.0-RC6/kyo-data_3-1.0.0-RC6.jar
+      hash 52e2fe141e75579bf8522544936d71e7c629897dfcd787a5b255fc9fe88852a1
+    include kyo-stats-registry
+    include pprint
+
+  module kyo-kernel
+    include https://repo1.maven.org/maven2/io/getkyo/kyo-kernel_3/1.0.0-RC6/kyo-kernel_3-1.0.0-RC6.jar
+      hash e7e41bdd5c6360b499f9dc54e86724c0c0e4e63c1815d62151243c7578b230d1
+    include kyo-data
+
+  module kyo-prelude
+    include https://repo1.maven.org/maven2/io/getkyo/kyo-prelude_3/1.0.0-RC6/kyo-prelude_3-1.0.0-RC6.jar
+      hash 460b81c797eda078d6b4634935aac3b10ac2ba308c42d5d639139db7435fd3e5
+    include kyo-kernel
+
+  module kyo-scheduler
+    include https://repo1.maven.org/maven2/io/getkyo/kyo-scheduler_3/1.0.0-RC6/kyo-scheduler_3-1.0.0-RC6.jar
+      hash b73aa2f65674d41d877f53aa8d886f3b3b98344e9902f253feb268fa6cd70cdd
+    include kyo-stats-registry
+
+  module kyo-stats-registry
+    include https://repo1.maven.org/maven2/io/getkyo/kyo-stats-registry_3/1.0.0-RC6/kyo-stats-registry_3-1.0.0-RC6.jar
+      hash 6972c3ffb7774e40a6f1881c2500d41445a0a2644f900929687f0172b264227c
+    include kyo-config
+
+  module listenablefuture
+    include https://repo1.maven.org/maven2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar
+      hash b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99
+
+  module literally
+    include https://repo1.maven.org/maven2/org/typelevel/literally_3/1.1.0/literally_3-1.1.0.jar
+      hash 2cb14cd4bd97b1f7303c7dc5b3b8ff6faa3fbc84ce2f0916288d219b8d9c140d
+
+  module log4cats-core
+    include https://repo1.maven.org/maven2/org/typelevel/log4cats-core_3/2.7.0/log4cats-core_3-2.7.0.jar
+      hash b072934ccc16e797a4cfa0edbba029a4fcf24f77e55026276b511ec0f6160c43
+    include cats-effect-std
+
+  module log4cats-slf4j
+    include https://repo1.maven.org/maven2/org/typelevel/log4cats-slf4j_3/2.7.0/log4cats-slf4j_3-2.7.0.jar
+      hash 0f2666c2e7adc151cb0d244fbbc7150976417395a7fecd02b3adfc705ad44993
+    include cats-effect
+    include log4cats-core
+    include slf4j-api
+
+  module log4s
+    include https://repo1.maven.org/maven2/org/log4s/log4s_3/1.10.0/log4s_3-1.10.0.jar
+      hash 52b0c46f8dace5258cdc2e6e48797408a6f45d751c75d27db58df8409000d580
+    include slf4j-api
+
+  module magnolia
+    include https://repo1.maven.org/maven2/com/softwaremill/magnolia1_3/magnolia_3/1.3.18/magnolia_3-1.3.18.jar
+      hash 24b7ebd584f9f0b0cd7cadc2401462833d6b6ef25fc7eda7bfa92ad7ffa7242b
+
+  module netty-buffer
+    include https://repo1.maven.org/maven2/io/netty/netty-buffer/4.2.18.Final/netty-buffer-4.2.18.Final.jar
+      hash fdf236d2b76aa9710684401fdad7dff9dec56e43da5d39172c9a55ba5f14b360
+    include netty-common
+
+  module netty-codec-base
+    include https://repo1.maven.org/maven2/io/netty/netty-codec-base/4.2.18.Final/netty-codec-base-4.2.18.Final.jar
+      hash 7e4612bead7ba88ac6f7908fa722f90ad6835ea96505c9e40b2f93686c1f61f3
+    include netty-transport
+
+  module netty-codec-classes-quic
+    include https://repo1.maven.org/maven2/io/netty/netty-codec-classes-quic/4.2.18.Final/netty-codec-classes-quic-4.2.18.Final.jar
+      hash d1c4c4327fde2bf6ec773b070344907a7a4844f1843528ae917905e2c3547478
+    include netty-handler
+
+  module netty-codec-compression
+    include https://repo1.maven.org/maven2/io/netty/netty-codec-compression/4.2.18.Final/netty-codec-compression-4.2.18.Final.jar
+      hash 9d8a4b9a6a2a166ec5a4bbe51a78b4f6a726457c51d81495743c7e7ccb9f4765
+    include netty-codec-base
+
+  module netty-codec-dns
+    include https://repo1.maven.org/maven2/io/netty/netty-codec-dns/4.2.18.Final/netty-codec-dns-4.2.18.Final.jar
+      hash 6f4b6da1483a82a637804740c2fb61385c9337a5e7ae5e357720cc03ba60b728
+    include netty-codec-base
+
+  module netty-codec-http
+    include https://repo1.maven.org/maven2/io/netty/netty-codec-http/4.2.18.Final/netty-codec-http-4.2.18.Final.jar
+      hash 2d50765eb58591ce35146c54ca032a257808d2165d8985a8522c70ea1470e8d7
+    include netty-codec-compression
+    include netty-handler
+
+  module netty-codec-http2
+    include https://repo1.maven.org/maven2/io/netty/netty-codec-http2/4.2.18.Final/netty-codec-http2-4.2.18.Final.jar
+      hash a45a2b06c377b9c87c21ae2b37f04c8d808192590a73d977e7a60fd59921f283
+    include netty-codec-http
+
+  module netty-codec-http3
+    include https://repo1.maven.org/maven2/io/netty/netty-codec-http3/4.2.18.Final/netty-codec-http3-4.2.18.Final.jar
+      hash cc1652ece111e35a7677c8260499cc6709950061998f9d1a36496b352f456273
+
+  module netty-codec-socks
+    include https://repo1.maven.org/maven2/io/netty/netty-codec-socks/4.2.18.Final/netty-codec-socks-4.2.18.Final.jar
+      hash 25dea7bc1ad990ab8959065f0690b63574d8db4f51033cd98458fc84c59367f3
+    include netty-codec-base
+
+  module netty-common
+    include https://repo1.maven.org/maven2/io/netty/netty-common/4.2.18.Final/netty-common-4.2.18.Final.jar
+      hash 5d97cae5669685872339698efe13f74fe3cdb2dccdb36963b2352bd95acf7070
+
+  module netty-handler
+    include https://repo1.maven.org/maven2/io/netty/netty-handler/4.2.18.Final/netty-handler-4.2.18.Final.jar
+      hash 6d5a08d9dd6d7d0211202e22dbb1629b23a62550335c7e80892da1d4cb115540
+    include netty-codec-base
+    include netty-transport-native-unix-common
+
+  module netty-handler-proxy
+    include https://repo1.maven.org/maven2/io/netty/netty-handler-proxy/4.2.18.Final/netty-handler-proxy-4.2.18.Final.jar
+      hash d7786de71c0d405b80b4262e0c585618e6f20e7fd3188cb4f599ffc4029ee9ea
+    include netty-codec-http
+    include netty-codec-socks
+
+  module netty-pkitesting
+    include https://repo1.maven.org/maven2/io/netty/netty-pkitesting/4.2.1.Final/netty-pkitesting-4.2.1.Final.jar
+      hash 478782ef0308c89c8b3105e4b01509064948d257fbab84102776e8e59ab2af51
+    include netty-common
+
+  module netty-resolver
+    include https://repo1.maven.org/maven2/io/netty/netty-resolver/4.2.18.Final/netty-resolver-4.2.18.Final.jar
+      hash 68373ec544cf769ba17bf2ef455166d98f2c260dff536edf35ef57067a9c155f
+    include netty-common
+
+  module netty-resolver-dns
+    include https://repo1.maven.org/maven2/io/netty/netty-resolver-dns/4.2.18.Final/netty-resolver-dns-4.2.18.Final.jar
+      hash 7dd3ec96bef04abc91a0f461f8acc19ebc0738c257ea653aea9dd0ad67b3b1ce
+    include netty-codec-dns
+    include netty-handler
+
+  module netty-tcnative-classes
+    include https://repo1.maven.org/maven2/io/netty/netty-tcnative-classes/2.0.84.Final/netty-tcnative-classes-2.0.84.Final.jar
+      hash 7a4437abf98b0cec053af4443fe321177d2cfccfec7bcad4e7d8b75571bbec4d
+
+  module netty-transport
+    include https://repo1.maven.org/maven2/io/netty/netty-transport/4.2.18.Final/netty-transport-4.2.18.Final.jar
+      hash eac4f12068db4489e60c6520fad663e5d872f0436a7c641aa9e08db649947863
+    include netty-buffer
+    include netty-resolver
+
+  module netty-transport-classes-epoll
+    include https://repo1.maven.org/maven2/io/netty/netty-transport-classes-epoll/4.2.1.Final/netty-transport-classes-epoll-4.2.1.Final.jar
+      hash cc2f97afa5684f1995a5f1006b36c9ba4b233c1e68038c50e5b77b14aba4eea4
+    include netty-transport-native-unix-common
+
+  module netty-transport-classes-kqueue
+    include https://repo1.maven.org/maven2/io/netty/netty-transport-classes-kqueue/4.2.1.Final/netty-transport-classes-kqueue-4.2.1.Final.jar
+      hash 8f1d4b4c7b92edd31d19c176ab60c5e3e71e784481cc95c7fc50c74511d32d56
+    include netty-transport-native-unix-common
+
+  module netty-transport-native-epoll
+    include https://repo1.maven.org/maven2/io/netty/netty-transport-native-epoll/4.2.1.Final/netty-transport-native-epoll-4.2.1.Final.jar
+      hash afba52e68a326ccf55f9f0cbe4328bdc775f4d07e49a9fdb054edee332a4d626
+    include netty-transport-classes-epoll
+
+  module netty-transport-native-epoll-linux-aarch-64
+    include https://repo1.maven.org/maven2/io/netty/netty-transport-native-epoll/4.2.1.Final/netty-transport-native-epoll-4.2.1.Final-linux-aarch_64.jar
+      hash a8a56a18246d6b9377f67861dd99d544977b78228fbee783fe92b6f7591e6f0a
+    include netty-transport-classes-epoll
+
+  module netty-transport-native-epoll-linux-x86-64
+    include https://repo1.maven.org/maven2/io/netty/netty-transport-native-epoll/4.2.1.Final/netty-transport-native-epoll-4.2.1.Final-linux-x86_64.jar
+      hash d3abd3466dffa28d35102f888346ba4cef59bc1566d0084b5fac5feb2adab1fd
+    include netty-transport-classes-epoll
+
+  module netty-transport-native-kqueue
+    include https://repo1.maven.org/maven2/io/netty/netty-transport-native-kqueue/4.2.1.Final/netty-transport-native-kqueue-4.2.1.Final.jar
+      hash c813900fc85028a9b10daa58e7b13f8007480725d68f92d298893a217e13012a
+    include netty-transport-classes-kqueue
+
+  module netty-transport-native-kqueue-osx-aarch-64
+    include https://repo1.maven.org/maven2/io/netty/netty-transport-native-kqueue/4.2.1.Final/netty-transport-native-kqueue-4.2.1.Final-osx-aarch_64.jar
+      hash 33569fa1c79cf028ddaeb0306763e2c94271d6c8544c5917d0f99cde92e3c4a1
+    include netty-transport-classes-kqueue
+
+  module netty-transport-native-kqueue-osx-x86-64
+    include https://repo1.maven.org/maven2/io/netty/netty-transport-native-kqueue/4.2.1.Final/netty-transport-native-kqueue-4.2.1.Final-osx-x86_64.jar
+      hash d8a87e9c10cd9cbc51b22257ab8dc799f0b2c1bf3b578fe01f8a6175ac5fda0e
+    include netty-transport-classes-kqueue
+
+  module netty-transport-native-unix-common
+    include https://repo1.maven.org/maven2/io/netty/netty-transport-native-unix-common/4.2.18.Final/netty-transport-native-unix-common-4.2.18.Final.jar
+      hash cada7023d09136af128511ca94421d69dc84d0f1f64c9e1f127a1271bb62932a
+    include netty-transport
+
+  module nir
+    include https://repo1.maven.org/maven2/org/scala-native/nir_3/0.5.13/nir_3-0.5.13.jar
+      hash e4a0667d04e018cf8b4b6a24cfc7d8e50896f6cd274889084b7d79f0d5101229
+    include util
+
+  module opencsv
+    include https://repo1.maven.org/maven2/com/opencsv/opencsv/5.9/opencsv-5.9.jar
+      hash 2023969b86ce968ad8ae549648ac587d141c19ae684a9a5c67c9105f37ab0d1c
+    include commons-beanutils
+    include commons-collections4
+    include commons-text
+
+  module parboiled
+    include https://repo1.maven.org/maven2/org/parboiled/parboiled_3/2.5.1/parboiled_3-2.5.1.jar
+      hash c47b8e001b5b00ed7fbf11f7751e38e14de8b37a5f6f3c11bf8e3a18dc5be946
+
+  module pekko-actor
+    include https://repo1.maven.org/maven2/org/apache/pekko/pekko-actor_3/1.7.0/pekko-actor_3-1.7.0.jar
+      hash 30811858601f7297e74777772f2e1eec7e9cf90c00de46aaa5ded1cb5bed7e86
+    include config
+
+  module pekko-http
+    include https://repo1.maven.org/maven2/org/apache/pekko/pekko-http_3/1.4.0/pekko-http_3-1.4.0.jar
+      hash 3ac7d4bde470d4502cc8c8d07d2339e9e403ea27bc91bf78914881923fd37449
+    include pekko-http-core
+
+  module pekko-http-core
+    include https://repo1.maven.org/maven2/org/apache/pekko/pekko-http-core_3/1.4.0/pekko-http-core_3-1.4.0.jar
+      hash 984f614d3b5bbbaefcab4936d2a29b4aace65d16b992d148a9389458221b615d
+    include parboiled
+    include pekko-parsing
+
+  module pekko-http-spray-json
+    include https://repo1.maven.org/maven2/org/apache/pekko/pekko-http-spray-json_3/1.4.0/pekko-http-spray-json_3-1.4.0.jar
+      hash 9150885762b471abbf730e9d0b83eac164a7a1dfb02368faf3db7a37b99bebfa
+    include pekko-http
+    include spray-json
+
+  module pekko-parsing
+    include https://repo1.maven.org/maven2/org/apache/pekko/pekko-parsing_3/1.4.0/pekko-parsing_3-1.4.0.jar
+      hash 03c076c07aae6e5126485818555b6b11038acf09051359faacfab4f9fbd9c2bc
+
+  module pekko-protobuf-v3
+    include https://repo1.maven.org/maven2/org/apache/pekko/pekko-protobuf-v3_3/1.7.0/pekko-protobuf-v3_3-1.7.0.jar
+      hash 67c511644ab095f9de5fedd29ccee2eb52397619daa363777b210b2c86fc13e5
+
+  module pekko-stream
+    include https://repo1.maven.org/maven2/org/apache/pekko/pekko-stream_3/1.7.0/pekko-stream_3-1.7.0.jar
+      hash eef316ea8ccbc78ab3d73dce13262bed455091baeb437121e657f833439cd1a1
+    include pekko-actor
+    include pekko-protobuf-v3
+    include reactive-streams
+    include ssl-config-core
+
+  module pprint
+    include https://repo1.maven.org/maven2/com/lihaoyi/pprint_3/0.9.6/pprint_3-0.9.6.jar
+      hash 9bd6524b34da59c85859f2aa0663c5282477af107e48160b30a53da91e6f9016
+    include fansi
+
+  module protobuf-java
+    include https://repo1.maven.org/maven2/com/google/protobuf/protobuf-java/4.29.3/protobuf-java-4.29.3.jar
+      hash 442db5991a11974d72127353be7d7e7abdf8d943d83b16668cb2e336d7392f54
+
+  module r8
+    include https://maven.google.com/com/android/tools/r8/8.13.19/r8-8.13.19.jar
+      hash 7712edbae6a71f35937ffc1bd5f4c202919ef2a5e58d3c3544015a868a3cf457
+
+  module re2j
+    include https://repo1.maven.org/maven2/com/google/re2j/re2j/1.8/re2j-1.8.jar
+      hash 7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7
+
+  module reactive-streams
+    include https://repo1.maven.org/maven2/org/reactivestreams/reactive-streams/1.0.4/reactive-streams-1.0.4.jar
+      hash f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28
+
+  module scala-collection-compat
+    include https://repo1.maven.org/maven2/org/scala-lang/modules/scala-collection-compat_3/2.14.0/scala-collection-compat_3-2.14.0.jar
+      hash 0d44cb0fa7f867ae9e8d76a2dfc58985aec2fe4e836ebb3b671472a23ca74d48
+
+  module scala-parallel-collections
+    include https://repo1.maven.org/maven2/org/scala-lang/modules/scala-parallel-collections_2.13/1.2.0/scala-parallel-collections_2.13-1.2.0.jar
+      hash 4eae6e68cf44e9f709970355590ae981883edf6484608d747376a56cbb285432
+
+  module scala-xml
+    include https://repo1.maven.org/maven2/org/scala-lang/modules/scala-xml_3/2.4.0/scala-xml_3-2.4.0.jar
+      hash b53971b771240b24161890e4083064ff23bc2f4800a013c9618bf46d2234177f
+
+  module scalajs-ir
+    include https://repo1.maven.org/maven2/io/github/scala-wasm/scalajs-ir_2.13/1.22.0-wasm.4/scalajs-ir_2.13-1.22.0-wasm.4.jar
+      hash 560f537a621be7377921d8704438a6d7cc4ed6236ca67d0b9e6d6d9b63b20cd1
+
+  module scalajs-linker
+    include https://repo1.maven.org/maven2/io/github/scala-wasm/scalajs-linker_2.13/1.22.0-wasm.4/scalajs-linker_2.13-1.22.0-wasm.4.jar
+      hash 2cf102dc5d27b4ec66d2dcd687b78f020edc9c71c00582f25f6d19487974af94
+    include closure-compiler
+    include scala-parallel-collections
+    include scalajs-linker-interface
+
+  module scalajs-linker-interface
+    include https://repo1.maven.org/maven2/io/github/scala-wasm/scalajs-linker-interface_2.13/1.22.0-wasm.4/scalajs-linker-interface_2.13-1.22.0-wasm.4.jar
+      hash 987a337a23e710e5d9cf1192a0090a16a716d10493297638c404bff308c0d17e
+    include scalajs-ir
+    include scalajs-logging
+
+  module scalajs-logging
+    include https://repo1.maven.org/maven2/org/scala-js/scalajs-logging_2.13/1.2.0/scalajs-logging_2.13-1.2.0.jar
+      hash 58dc4732f1afaf899e208ba8766b957c1a6af050107127de7098714fd1f3602a
+
+  module scodec-bits
+    include https://repo1.maven.org/maven2/org/scodec/scodec-bits_3/1.2.4/scodec-bits_3-1.2.4.jar
+      hash ce4b7d3f1d5a2b421b3724e74b8a2e43456acca8141fc02a2e96fc9772c198c0
+
+  module simdjson-java
+    include https://repo1.maven.org/maven2/org/simdjson/simdjson-java/0.4.0/simdjson-java-0.4.0.jar
+      hash d4b5a6999b9a9b74ffa442d7c4f2280ab19a8829bcf4901e98be4bcf1bb7976a
+
+  module slf4j-api
+    include https://repo1.maven.org/maven2/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar
+      hash 7b751d952061954d5abfed7181c1f645d336091b679891591d63329c622eb832
+
+  module smallrye-common-annotation
+    include https://repo1.maven.org/maven2/io/smallrye/common/smallrye-common-annotation/2.6.0/smallrye-common-annotation-2.6.0.jar
+      hash da783e44d5796134f751384d4ceb76ec89817c3ff19bc6e752151f9d0c2e3510
+
+  module smallrye-common-constraint
+    include https://repo1.maven.org/maven2/io/smallrye/common/smallrye-common-constraint/2.6.0/smallrye-common-constraint-2.6.0.jar
+      hash 90563f245d5a55b71980d9cebbe9cfe2adbec6a092c6350256cb1327e9b2938b
+    include jboss-logging
+
+  module smallrye-common-cpu
+    include https://repo1.maven.org/maven2/io/smallrye/common/smallrye-common-cpu/2.6.0/smallrye-common-cpu-2.6.0.jar
+      hash 066ee2fdef8524907a29ad679a86b4a1b5e314eb5776e6441ed45ff2533cc6f2
+
+  module smallrye-common-function
+    include https://repo1.maven.org/maven2/io/smallrye/common/smallrye-common-function/2.6.0/smallrye-common-function-2.6.0.jar
+      hash cfe75a781014af514bc17e58df79b3983324b1cb9719714abe227defe1585dda
+    include smallrye-common-constraint
+
+  module snakeyaml-engine
+    include https://repo1.maven.org/maven2/org/snakeyaml/snakeyaml-engine/2.7/snakeyaml-engine-2.7.jar
+      hash 4053f878c171692aab8782f53a3974f43e55e2b6ed12c3682b36a46968c5ded1
+
+  module sourcecode
+    include https://repo1.maven.org/maven2/com/lihaoyi/sourcecode_3/0.4.3-M5/sourcecode_3-0.4.3-M5.jar
+      hash b251dead9c89faea26111eff87f406890611ea5ad0f3329f6b1feb812c7318db
+
+  module spray-json
+    include https://repo1.maven.org/maven2/io/spray/spray-json_3/1.3.6/spray-json_3-1.3.6.jar
+      hash b92a3ad0ad4a39f1f59c94e8583d078a7335f744ae467812f9bf29f10b774fb7
+
+  module ssl-config-core
+    include https://repo1.maven.org/maven2/com/typesafe/ssl-config-core_3/0.7.1/ssl-config-core_3-0.7.1.jar
+      hash f4f3d17978b0714ba8c02f6834c1c6dc87386bc74303bbd2397a1272f53488bd
+    include config
+
+  module stax2-api
+    include https://repo1.maven.org/maven2/org/codehaus/woodstox/stax2-api/4.2.2/stax2-api-4.2.2.jar
+      hash a61c48d553efad78bc01fffc4ac528bebbae64cbaec170b2a5e39cf61eb51abe
+
+  module tools
+    include https://repo1.maven.org/maven2/org/scala-native/tools_3/0.5.13/tools_3-0.5.13.jar
+      hash 326f5c15902b349e3cd687ef3ce8d46f0743d396d692816d923fa50cc842336c
+    include nir
+
+  module ujson
+    include https://repo1.maven.org/maven2/com/lihaoyi/ujson_3/4.0.2/ujson_3-4.0.2.jar
+      hash df9ee61d9c154f999a95ac1a36d9151f5f296931c946bdf4534d858ea49eaede
+    include upickle-core
+
+  module undertow-core
+    include https://repo1.maven.org/maven2/io/undertow/undertow-core/2.3.26.Final/undertow-core-2.3.26.Final.jar
+      hash 413ca425551016ea72db5196655cd661a501c7b892085d7a12e34ddfc2fc5f42
+    include jboss-threads
+    include xnio-nio
+
+  module univocity-parsers
+    include https://repo1.maven.org/maven2/com/univocity/univocity-parsers/2.9.1/univocity-parsers-2.9.1.jar
+      hash 31685122d5e392e98672ed6009a95a4c1623ca1185567bd44ee94527d454e5c3
+
+  module unroll-annotation
+    include https://repo1.maven.org/maven2/com/lihaoyi/unroll-annotation_3/0.1.12/unroll-annotation_3-0.1.12.jar
+      hash 81ca3dda3d375db76d54235cbd5fbe63c03d0b792d5428000b5dc9995c858af6
+
+  module upack
+    include https://repo1.maven.org/maven2/com/lihaoyi/upack_3/4.0.2/upack_3-4.0.2.jar
+      hash 294b2cf0a4ba6a2803412f0b9a3dbbc2dc1dc420a48c3746d582c7f3f16a4181
+    include upickle-core
+
+  module upickle
+    include https://repo1.maven.org/maven2/com/lihaoyi/upickle_3/4.0.2/upickle_3-4.0.2.jar
+      hash b19a95c92c2d104ab2feb8ce68dacca1271adce6dcf90d8a40488af3f03dfdfd
+    include ujson
+    include upack
+    include upickle-implicits
+
+  module upickle-core
+    include https://repo1.maven.org/maven2/com/lihaoyi/upickle-core_3/4.0.2/upickle-core_3-4.0.2.jar
+      hash a32dbb59e24c68423b58a0365974f5ab96906714d789c5b3ec7d3ff74325421f
+    include geny
+
+  module upickle-implicits
+    include https://repo1.maven.org/maven2/com/lihaoyi/upickle-implicits_3/4.0.2/upickle-implicits_3-4.0.2.jar
+      hash 58bea28a70561054701074ca2f7fcc7a4b1abbe2ef7cb5017708e995b61d36ba
+    include upickle-core
+
+  module util
+    include https://repo1.maven.org/maven2/org/scala-native/util_3/0.5.13/util_3-0.5.13.jar
+      hash 161e94ffbef3fd7ee86f5b0b57a650c852be256d3fe8f82a47b332799de9de69
+
+  module vault
+    include https://repo1.maven.org/maven2/org/typelevel/vault_3/3.6.0/vault_3-3.6.0.jar
+      hash a840f24f59648b401d5614361ffb20ba28be0906369eded68d73c62e645de491
+    include cats-effect
+
+  module vertx-auth-common
+    include https://repo1.maven.org/maven2/io/vertx/vertx-auth-common/5.1.8/vertx-auth-common-5.1.8.jar
+      hash e99b3764382d6879296d46b707042cda9dc90df0865f37c0eb81cbc9074b5890
+    include vertx-core
+
+  module vertx-bridge-common
+    include https://repo1.maven.org/maven2/io/vertx/vertx-bridge-common/5.1.8/vertx-bridge-common-5.1.8.jar
+      hash 71ec35e3e7408308d056e7f1d9ce639734bd87b7a548579e4f9a3fecc807083e
+    include vertx-eventbus-bridge-common
+
+  module vertx-core
+    include https://repo1.maven.org/maven2/io/vertx/vertx-core/5.1.8/vertx-core-5.1.8.jar
+      hash bcb61427a85e04568ceec3e0c7cb60e14eba3d2371eb8d2a6232de18d60a73d2
+    include jackson-core
+    include netty-codec-classes-quic
+    include netty-codec-http2
+    include netty-codec-http3
+    include netty-handler-proxy
+    include netty-resolver-dns
+    include netty-tcnative-classes
+    include vertx-core-logging
+
+  module vertx-core-logging
+    include https://repo1.maven.org/maven2/io/vertx/vertx-core-logging/5.1.8/vertx-core-logging-5.1.8.jar
+      hash d0e91fd93fe5b6ea31daeab915a6e9c3de1c3ec25ec1c85911619065092db108
+
+  module vertx-eventbus-bridge-common
+    include https://repo1.maven.org/maven2/io/vertx/vertx-eventbus-bridge-common/5.1.8/vertx-eventbus-bridge-common-5.1.8.jar
+      hash a66937cab10a0f51a3a09e5d8a9f120cb3ff5f659f99ca4ac72e3d6d4bf4adfa
+    include vertx-core
+
+  module vertx-web
+    include https://repo1.maven.org/maven2/io/vertx/vertx-web/5.1.8/vertx-web-5.1.8.jar
+      hash 75993da117fe8bfc687d7380be3fbe975bea99588c38d9f0aae3f7230fcb6870
+    include vertx-auth-common
+    include vertx-bridge-common
+    include vertx-web-common
+
+  module vertx-web-common
+    include https://repo1.maven.org/maven2/io/vertx/vertx-web-common/5.1.8/vertx-web-common-5.1.8.jar
+      hash 2b35fbd242a29453ff0ad42d5988ce91f8ea216c1a00ba6b0bf802240e1ff44e
+    include vertx-core
+
+  module wildfly-client-config
+    include https://repo1.maven.org/maven2/org/wildfly/client/wildfly-client-config/1.0.1.Final/wildfly-client-config-1.0.1.Final.jar
+      hash 80a4e963ce94ebb043ecb0f2c0e77d327f23dc87d81350b863752eedfa2c3bb3
+    include jboss-logging
+
+  module wildfly-common
+    include https://repo1.maven.org/maven2/org/wildfly/common/wildfly-common/1.6.0.Final/wildfly-common-1.6.0.Final.jar
+      hash 27b9a3eb5aba58f17680fd2ae51b8349bc98b5136dafeb1980d885b6ceac7429
+
+  module xnio-api
+    include https://repo1.maven.org/maven2/org/jboss/xnio/xnio-api/3.8.16.Final/xnio-api-3.8.16.Final.jar
+      hash 3572098fe1687dabd90f0222080fb158f63ca771c42ef1d39974434849f78bc4
+    include wildfly-client-config
+    include wildfly-common
+
+  module xnio-nio
+    include https://repo1.maven.org/maven2/org/jboss/xnio/xnio-nio/3.8.16.Final/xnio-nio-3.8.16.Final.jar
+      hash cee1ad9674ff4615f492a314a986c77b7c223ae03255c77aacc60c6cea62d59c
+    include xnio-api
+
+  module xz
+    include https://repo1.maven.org/maven2/org/tukaani/xz/1.10/xz-1.10.jar
+      hash 95c63c1a55b22dd6453890a419cc1a640f790bbf7d8ae82db1e30aefefb08888
+
+  module zio
+    include https://repo1.maven.org/maven2/dev/zio/zio_3/2.1.26/zio_3-2.1.26.jar
+      hash 9f0a0113e1c37aab73b92241c9fc4b27f8ecd116cd2997010ba4679a828b88f1
+    include izumi-reflect
+    include scala-collection-compat
+    include zio-internal-macros
+    include zio-stacktracer
+
+  module zio-constraintless
+    include https://repo1.maven.org/maven2/dev/zio/zio-constraintless_3/0.3.3/zio-constraintless_3-0.3.3.jar
+      hash 543d0f7ebd7cb71880104ae1369d4dfa91ca7459f2b932f9f7fb49da8f86a8c5
+
+  module zio-http
+    include https://repo1.maven.org/maven2/dev/zio/zio-http_3/3.3.3/zio-http_3-3.3.3.jar
+      hash 5788eedc71893fd3de9397042209e6d4c2c40c970d66595cc654a357f8d5f0ea
+    include netty-handler-proxy
+    include netty-pkitesting
+    include netty-transport-native-epoll
+    include netty-transport-native-epoll-linux-aarch-64
+    include netty-transport-native-epoll-linux-x86-64
+    include netty-transport-native-kqueue
+    include netty-transport-native-kqueue-osx-aarch-64
+    include netty-transport-native-kqueue-osx-x86-64
+    include zio-schema-json
+    include zio-schema-protobuf
+
+  module zio-internal-macros
+    include https://repo1.maven.org/maven2/dev/zio/zio-internal-macros_3/2.1.26/zio-internal-macros_3-2.1.26.jar
+      hash 71822aafab7becc4ea150daf41abf1f12775f56b00b6e84e8a560e90128f59ee
+
+  module zio-json
+    include https://repo1.maven.org/maven2/dev/zio/zio-json_3/0.7.45/zio-json_3-0.7.45.jar
+      hash d50f53946f570b07d157d72485d901f8e592d9ecfe00f91a0543aee64c3d0730
+    include magnolia
+    include zio-streams
+
+  module zio-prelude
+    include https://repo1.maven.org/maven2/dev/zio/zio-prelude_3/1.0.0-RC39/zio-prelude_3-1.0.0-RC39.jar
+      hash 0cee3cf843f988416cc9b24ec110b4c4ff716e7515000e684bf908b4dd434fed
+    include zio-prelude-macros
+    include zio-streams
+
+  module zio-prelude-macros
+    include https://repo1.maven.org/maven2/dev/zio/zio-prelude-macros_3/1.0.0-RC39/zio-prelude-macros_3-1.0.0-RC39.jar
+      hash 846c74f1776c821f781f84a2e2dc7a3ae8a99b4d3ea3569e1f79de30ee9d9eb0
+
+  module zio-schema
+    include https://repo1.maven.org/maven2/dev/zio/zio-schema_3/1.7.0/zio-schema_3-1.7.0.jar
+      hash 2f668bf7be980da198f017b67ef1e7a4b78ae41df9cdffb748dfd60d5d3fa3d7
+    include unroll-annotation
+    include zio-constraintless
+    include zio-prelude
+    include zio-schema-macros
+
+  module zio-schema-derivation
+    include https://repo1.maven.org/maven2/dev/zio/zio-schema-derivation_3/1.7.0/zio-schema-derivation_3-1.7.0.jar
+      hash 6744457454268d3f8a53718b77b392d712f2d6b7c55f071297dae267c5e52ff7
+    include zio-schema
+
+  module zio-schema-json
+    include https://repo1.maven.org/maven2/dev/zio/zio-schema-json_3/1.7.0/zio-schema-json_3-1.7.0.jar
+      hash b711c7e78bb11ddf1b577272abc18698ced39284566c73d18b4da50735aec8bd
+    include zio-json
+    include zio-schema-derivation
+
+  module zio-schema-macros
+    include https://repo1.maven.org/maven2/dev/zio/zio-schema-macros_3/1.7.0/zio-schema-macros_3-1.7.0.jar
+      hash c6e112925761c625a5a6adf5fe12ea04801915dfe36aff4da82b40da23c1de32
+
+  module zio-schema-protobuf
+    include https://repo1.maven.org/maven2/dev/zio/zio-schema-protobuf_3/1.7.0/zio-schema-protobuf_3-1.7.0.jar
+      hash 7d40db84a249ccf63eb4abc27ad86f1143e87971d44251a8d88547ea332ae7e4
+    include zio-schema-derivation
+
+  module zio-stacktracer
+    include https://repo1.maven.org/maven2/dev/zio/zio-stacktracer_3/2.1.26/zio-stacktracer_3-2.1.26.jar
+      hash 2427f330076310541b97db5a828c284f03b342a713672dc9cd0f0c766ab46f17
+
+  module zio-streams
+    include https://repo1.maven.org/maven2/dev/zio/zio-streams_3/2.1.26/zio-streams_3-2.1.26.jar
+      hash 2222545dc592f0fc115e51385b987b958b1b91e60bb6742173b82d044bb72bfd
+    include zio
+
