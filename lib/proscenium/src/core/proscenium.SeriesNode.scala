@@ -478,6 +478,26 @@ private[proscenium] object Leaf:
         lambda(other(leaf, own, index))
         index += 1
 
+  // Whether two leaves of one primitive type, `array`, hold the same `length` elements from
+  // their starts, as `same` compares one of each. It is a loop written here, since the
+  // comparison of two ranges which Java has is not in every platform's library.
+  private inline def alike[array]
+    ( left: AnyRef, leftStart: Int, right: AnyRef, rightStart: Int, length: Int )
+    ( inline same: (array, array, Int, Int) => Boolean )
+  :   Boolean =
+
+    val first = Universal.cast[array](left)
+    val second = Universal.cast[array](right)
+    var index = 0
+    var matched = true
+
+    // Terminated by the length, or by a difference.
+    while matched && index < length do
+      matched = same(first, second, leftStart + index, rightStart + index)
+      index += 1
+
+    matched
+
   // Whether `length` elements of one leaf, from `leftStart`, are equal to as many of another,
   // from `rightStart`, each to each, as `==` has it. Two leaves of one integral kind are
   // compared as arrays; floating-point elements are compared one by one, since `==` and the
@@ -493,8 +513,6 @@ private[proscenium] object Leaf:
   :   Boolean =
 
     val own = actual(left, leftKind)
-    val leftEnd = leftStart + length
-    val rightEnd = rightStart + length
     var index = 0
     var same = true
 
@@ -509,34 +527,28 @@ private[proscenium] object Leaf:
       same
     else (own: @scala.annotation.switch) match
       case Ints =>
-        java.util.Arrays.equals
-          ( Universal.cast[scala.Array[Int]](left), leftStart, leftEnd,
-            Universal.cast[scala.Array[Int]](right), rightStart, rightEnd )
+        alike[scala.Array[Int]](left, leftStart, right, rightStart, length): (first, second, at, to) =>
+          first(at) == second(to)
 
       case Longs =>
-        java.util.Arrays.equals
-          ( Universal.cast[scala.Array[Long]](left), leftStart, leftEnd,
-            Universal.cast[scala.Array[Long]](right), rightStart, rightEnd )
+        alike[scala.Array[Long]](left, leftStart, right, rightStart, length): (first, second, at, to) =>
+          first(at) == second(to)
 
       case Shorts =>
-        java.util.Arrays.equals
-          ( Universal.cast[scala.Array[Short]](left), leftStart, leftEnd,
-            Universal.cast[scala.Array[Short]](right), rightStart, rightEnd )
+        alike[scala.Array[Short]](left, leftStart, right, rightStart, length): (first, second, at, to) =>
+          first(at) == second(to)
 
       case Chars =>
-        java.util.Arrays.equals
-          ( Universal.cast[scala.Array[Char]](left), leftStart, leftEnd,
-            Universal.cast[scala.Array[Char]](right), rightStart, rightEnd )
+        alike[scala.Array[Char]](left, leftStart, right, rightStart, length): (first, second, at, to) =>
+          first(at) == second(to)
 
       case Bytes =>
-        java.util.Arrays.equals
-          ( Universal.cast[scala.Array[Byte]](left), leftStart, leftEnd,
-            Universal.cast[scala.Array[Byte]](right), rightStart, rightEnd )
+        alike[scala.Array[Byte]](left, leftStart, right, rightStart, length): (first, second, at, to) =>
+          first(at) == second(to)
 
       case Booleans =>
-        java.util.Arrays.equals
-          ( Universal.cast[scala.Array[Boolean]](left), leftStart, leftEnd,
-            Universal.cast[scala.Array[Boolean]](right), rightStart, rightEnd )
+        alike[scala.Array[Boolean]](left, leftStart, right, rightStart, length): (first, second, at, to) =>
+          first(at) == second(to)
 
       case References =>
         val first = Universal.cast[Slots](left)
