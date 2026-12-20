@@ -31,7 +31,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # The build's `-Z` options which the fences are not compiled with.
 UNWANTED = {
-    "-Zdistinct-unions": "a lint: its warnings are for the libraries' own sources",
     "-Zinline-source-maps": "shapes the bytecode's debug information, which no fence keeps",
 }
 

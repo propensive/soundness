@@ -111,11 +111,6 @@ object settings:
     // `==`, `!=`, `hashCode` and `##` are members of no type (see `universalEquality`).
     "-Zbare-equality",
     "-Zdiagnostic-givens",
-    // Warn where a union is formed of types which a running program cannot tell apart: an
-    // `Optional` of a type which may itself be `Unset`, say. `Optional` accepts an abstract
-    // type (it is marked `@unchecked`), and the methods marked `@distinct` are checked where
-    // their types are chosen.
-    "-Zdistinct-unions",
     // Frontier's catch-all is an explanation: never a candidate in a search, and expanded only
     // when a missing contextual value is reported, to supply the message.
     "-Zexplanation-givens",
