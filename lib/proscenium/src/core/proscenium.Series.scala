@@ -536,21 +536,24 @@ private[proscenium] object SeriesTree:
   // run of elements at once, the leaf it has reached (`leaf`), where in it the next element
   // is (`at`), and how many of its elements are still to come (`run`).
   //
-  // It is one of two classes, for the reason `SeriesTree` has two reads: `next` of a series of
-  // references has no box in it, and the loop which calls it is compiled for the class it
-  // has met.
-  def walk[element](tree: SeriesTree[element]): Walk[element] =
-    if tree.kind == Leaf.References then new Referential[element](tree) else new Kinded[element](tree)
+  // A series of one leaf, which most are, is ready to be read as soon as the iterator is
+  // made. `next` chooses between a leaf of references and any other by a value which never
+  // changes, so the loop which calls it is compiled as two, each with one kind of read.
+  def walk[element](tree: SeriesTree[element]): Walk[element] = new Walk[element](tree)
 
-  abstract class Walk[+element](tree: SeriesTree[element])
+  final class Walk[+element](tree: SeriesTree[element])
   extends scala.collection.AbstractIterator[element]:
+    private val flat: Boolean = tree.treeSize == 0 && tree.headLength == 0
+    private val kind: Int = tree.kind
     // [stdlib-boundary] where a standard-library iterator has reached: its leaf,
-    @scala.caps.unsafe.untrackedCaptures protected var held: AnyRef | Null = null
+    @scala.caps.unsafe.untrackedCaptures private var held: AnyRef | Null =
+      if flat then tree.tail else null
+
     // [stdlib-boundary] its place in that leaf, and the end of the leaf,
-    @scala.caps.unsafe.untrackedCaptures protected var index: Int = 0
-    @scala.caps.unsafe.untrackedCaptures protected var limit: Int = 0
+    @scala.caps.unsafe.untrackedCaptures private var index: Int = 0
+    @scala.caps.unsafe.untrackedCaptures private var limit: Int = if flat then tree.tailLength else 0
     // [stdlib-boundary] and how many elements lie beyond the leaf.
-    @scala.caps.unsafe.untrackedCaptures private var beyond: Int = tree.count
+    @scala.caps.unsafe.untrackedCaptures private var beyond: Int = if flat then 0 else tree.count
     @scala.caps.unsafe.untrackedCaptures private var found: SeriesNode.Found | Null = null
 
     def hasNext: Boolean = index < limit || beyond > 0
@@ -571,7 +574,7 @@ private[proscenium] object SeriesTree:
     def advance(count: Int): Unit = index += count
 
     // Finds the leaf which holds the next element.
-    protected def load(): Unit =
+    private def load(): Unit =
       if beyond <= 0 then throw new java.util.NoSuchElementException("next")
       val position = tree.count - beyond
       val inner = position - tree.headLength
@@ -605,21 +608,14 @@ private[proscenium] object SeriesTree:
 
       beyond -= limit - index
 
-  final class Referential[+element](tree: SeriesTree[element]) extends Walk[element](tree):
     def next(): element =
       if index == limit then load()
-      val value = Universal.cast[Leaf.Slots](held)(index)
-      index += 1
-      Universal.cast[element](value)
+      val at = index
+      index = at + 1
 
-  final class Kinded[+element](tree: SeriesTree[element]) extends Walk[element](tree):
-    private val kind: Int = tree.kind
-
-    def next(): element =
-      if index == limit then load()
-      val value = Leaf.read(Universal.cast[AnyRef](held), kind, index)
-      index += 1
-      Universal.cast[element](value)
+      Universal.cast[element]:
+        if kind == Leaf.References then Universal.cast[Leaf.Slots](held)(at)
+        else Leaf.read(Universal.cast[AnyRef](held), kind, at)
 
 // The tree a `Series` is: `count` elements, of which the first `headLength` are in `head`,
 // from its place `headStart`; the next `treeSize` in the tree beneath `root`, whose height is
@@ -1101,19 +1097,27 @@ extends Universalized, scala.caps.Pure:
     else if count == 0 then that
     else if root == null && that.root == null && headLength == 0 && that.headLength == 0
       && kind == that.kind && kind != Leaf.Mixed
-      && (count + that.count <= Leaf.Width || tailLength == Leaf.Width)
     then
-      // Two leaves of one kind and no more. If they fit one leaf, that is the series; and
-      // if the first is full, it is the one leaf of a tree, and the second is the tail as
-      // it stands.
+      // Two leaves of one kind and no more. If they fit one leaf, that is the series; if the
+      // first is full, it is the one leaf of a tree, and the second is the tail as it
+      // stands; and if not, it is filled from the second, whose remainder is the tail.
       if count + that.count <= Leaf.Width then
         val leaf = Leaf.spaced(Universal.cast[AnyRef](tail), kind, 0, tailLength, 0, that.count, false)
         Leaf.move(Universal.cast[AnyRef](that.tail), 0, leaf, tailLength, that.count)
         SeriesTree.small[Any](kind, leaf, count + that.count)
-      else
+      else if tailLength == Leaf.Width then
         new SeriesTree[Any]
           ( count + that.count, kind, null, 0, 0, SeriesNode.path(5, tailLeaf, null), 5, 0,
             Leaf.Width, false, that.tail, that.tailLength )
+      else
+        val taken = Leaf.Width - tailLength
+        val leaf = Leaf.spaced(Universal.cast[AnyRef](tail), kind, 0, tailLength, 0, taken, false)
+        val other = Universal.cast[AnyRef](that.tail)
+        Leaf.move(other, 0, leaf, tailLength, taken)
+
+        new SeriesTree[Any]
+          ( count + that.count, kind, null, 0, 0, SeriesNode.path(5, leaf, null), 5, 0,
+            Leaf.Width, false, Leaf.range(other, kind, taken, that.count), that.count - taken )
     else if that.root == null then
       // A few elements: each is added in place to a sequence which begins as this series.
       val sequence: Sequence[Any]^ = new Sequence[Any](kind)
@@ -1198,9 +1202,28 @@ extends Universalized, scala.caps.Pure:
   // The elements in the opposite order: each leaf is found once, from the last to the first,
   // and read from its end.
   private[proscenium] def reversed: SeriesTree[element] =
-    val sequence: Sequence[element]^ =
-      new Sequence[element](if kind == Leaf.Mixed then Leaf.References else kind)
+    if treeSize == 0 && headLength == 0 && kind != Leaf.Mixed then turned else
+      val sequence: Sequence[element]^ =
+        new Sequence[element](if kind == Leaf.Mixed then Leaf.References else kind)
 
+      reverse(sequence)
+      sequence.result()
+
+  // A series of one leaf, in the opposite order, as one leaf.
+  private def turned: SeriesTree[element] =
+    if count < 2 then this else
+      val source = Universal.cast[AnyRef](tail)
+      val leaf = Leaf.allocate(kind, count)
+      var index = 0
+
+      // Terminated by the length of the leaf.
+      while index < count do
+        Leaf.write(leaf, kind, index, Leaf.read(source, kind, count - 1 - index))
+        index += 1
+
+      SeriesTree.small[element](kind, leaf, count)
+
+  private def reverse(sequence: Sequence[element]^): Unit =
     var index = tailLength - 1
 
     // Terminated by the first element of the tail.
@@ -1236,10 +1259,15 @@ extends Universalized, scala.caps.Pure:
 
       index -= 1
 
-    sequence.result()
-
   // Whether any element is `value`, as `==` has it.
   private[proscenium] def holds(value: Any): Boolean =
+    if treeSize == 0 then
+      headLength > 0
+      && Leaf.has(Universal.cast[AnyRef](head), kind, headStart, headLength, value)
+      || tailLength > 0 && Leaf.has(Universal.cast[AnyRef](tail), kind, 0, tailLength, value)
+    else sought(value)
+
+  private def sought(value: Any): Boolean =
     val walk = SeriesTree.walk[Any](this)
     var found = false
 
@@ -1251,29 +1279,50 @@ extends Universalized, scala.caps.Pure:
 
     found
 
-  // Leaf by leaf: the two series need not be cut into leaves at the same places, so as many
-  // elements are compared at once as the leaf each has reached still has.
   protected def universallyEqual(that: scala.Any): scala.Boolean =
     that.isInstanceOf[SeriesTree[?]] && locally:
       val other = Universal.cast[SeriesTree[Any]](that)
 
       Universal.eq(this, other) || count == other.count && locally:
-        val left = SeriesTree.walk[Any](this)
-        val right = SeriesTree.walk[Any](other)
-        var same = true
+        // Two series of one leaf each are compared as those leaves.
+        if count == tailLength && count == other.tailLength then
+          count == 0 || Leaf.equal
+            ( Universal.cast[AnyRef](tail), kind, 0, Universal.cast[AnyRef](other.tail),
+              other.kind, 0, count )
+        else matches(other)
 
-        // Terminated by the series's end: the two are of one length.
-        while same && left.left > 0 do
-          val first = left.run
-          val second = right.run
-          val run = if first < second then first else second
-          same = Leaf.equal(left.leaf, kind, left.at, right.leaf, other.kind, right.at, run)
-          left.advance(run)
-          right.advance(run)
+  // Leaf by leaf: the two series need not be cut into leaves at the same places, so as many
+  // elements are compared at once as the leaf each has reached still has.
+  private def matches(other: SeriesTree[Any]): Boolean =
+    val left = SeriesTree.walk[Any](this)
+    val right = SeriesTree.walk[Any](other)
+    var same = true
 
-        same
+    // Terminated by the series's end: the two are of one length.
+    while same && left.left > 0 do
+      val first = left.run
+      val second = right.run
+      val run = if first < second then first else second
+      same = Leaf.equal(left.leaf, kind, left.at, right.leaf, other.kind, right.at, run)
+      left.advance(run)
+      right.advance(run)
+
+    same
 
   protected def universalHash: scala.Int =
+    if treeSize == 0 then
+      var hash = 1
+
+      if headLength > 0
+      then hash = Leaf.hash(Universal.cast[AnyRef](head), kind, headStart, headLength, hash)
+
+      if tailLength > 0
+      then hash = Leaf.hash(Universal.cast[AnyRef](tail), kind, 0, tailLength, hash)
+
+      hash
+    else hashed
+
+  private def hashed: Int =
     val walk = SeriesTree.walk[Any](this)
     var hash = 1
 
