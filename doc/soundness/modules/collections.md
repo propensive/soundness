@@ -716,6 +716,67 @@ What counts as a constant is decided for each type by its `Switchable` instance,
 compiler consults as it expands the `switch`. A type of your own can have one, provided it is
 defined in a library and not beside the `switch` which needs it.
 
+### A series written in place
+
+A `Series` is immutable, and one which is made by many changes is better filled in place. The
+mutable form of a `Series` is a `Sequence`. `Series.build` lends one to a block, and gives back
+an ordinary `Series` when the block ends:
+
+```scala fuel
+run
+##
+val entrances = Series.build[Text]: sequence =>
+  sequence.add(t"Kent")
+  sequence.add(t"Gloucester")
+  sequence.prepend(t"Lear")
+  sequence(1) = t"Cordelia"
+
+Out.println(entrances.inspect)
+```
+
+A `Sequence` adds and removes at either end, and writes at any position, without copying:
+`add` and `pull` work at the end, `prepend` at the start, `insert` and `remove` anywhere, and
+`truncate` and `clear` shorten it. It is read with `size`, with `each`, and with `at`, which
+takes an ordinal and gives an `Optional`, since nothing ties a position to a sequence which may
+shrink.
+
+A `Sequence` can also be made on its own, and kept for as long as it is needed. It is held
+*exclusively*: only one reference may write to it, which the compiler checks, as
+[checked mutation](../../philosophy/checked-mutation.md) describes. `Series.freeze` consumes
+that reference and gives the `Series`, so nothing is left which could change it; it takes the
+same time whatever the size, because the sequence's tree simply becomes the series:
+
+```scala fuel
+run
+##
+val cast = Sequence[Text]()
+cast.add(t"Regan")
+cast.add(t"Goneril")
+
+val early: Series[Text] = cast.snapshot()
+cast.add(t"Cordelia")
+val sisters: Series[Text] = Series.freeze(cast)
+
+Out.println(early.inspect)
+Out.println(sisters.inspect)
+```
+
+`snapshot` gives the elements as they stand, also in constant time, and the sequence may go on
+changing afterwards without the snapshot seeing it. `Series.thaw` goes the other way, and gives
+a `Sequence` which starts with the elements of a `Series`, which is itself left as it was. None
+of the three copies an element: the two forms share one tree, and a part of it is copied only
+when the sequence first writes to it.
+
+A `Series` of `Int`, `Long`, `Double`, `Float`, `Short`, `Char`, `Byte` or `Boolean` keeps its
+elements unboxed, in arrays of that type, when it is made where the element type is known:
+`Series(1, 2, 3)`, `Series.build[Double]` and the result of a `map` to `Int` all are. Nothing
+need be written for it, and such a series is equal to one which holds the same numbers boxed.
+It takes a quarter of the memory for an `Int`, and an element read or written where the type is
+known is never boxed. Code which knows its elements only as a type parameter still reads such
+a series, and pays for a box each time it does.
+A series may still be widened, since `Series[Int]` is a `Series[Any]`, and keeps what it has
+unboxed when a value of another type is added to it.
+
 ### Lazy chains
 
 A `Chain` computes its elements on demand, and remembers them. It can therefore describe an

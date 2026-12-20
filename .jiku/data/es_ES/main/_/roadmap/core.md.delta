@@ -46,7 +46,14 @@ jiku 2 language
 + que permitía que el código antiguo siguiera compilando durante la transición se ha vaciado y
 + borrado.
 
-@ 2 7 0 16ed688b8f35b6241cc46d19e410739c
+! The linked list, the lazy list, the map, the set and the map ordered by insertion are the
+! platform's own structures, and so are the mutable map, set and ordered map that each of the
+! last three is frozen from. A map made in one step is a flat table, with unboxed forms for
+! primitive keys and values, and a map whose keys are known in advance is read through a perfect
+! hash. A mutable map or set can be shared between threads in a cell which lends it under a lock.
+! The indexed sequence is the last of the platform's collections that is a standard one
+! underneath.
+@ 0 9 0 0af7cdaa166f9e7e17c726dfe5d7758f
 + La lista enlazada, la lista perezosa, el mapa, el conjunto y el mapa ordenado por inserción son
 + estructuras propias de la plataforma, y también lo son el mapa, el conjunto y el mapa ordenado
 + mutables a partir de los que se congela cada uno de los tres últimos. Un mapa construido en un
@@ -55,14 +62,21 @@ jiku 2 language
 + mutable puede compartirse entre hilos en una celda que lo presta bajo un bloqueo. La secuencia
 + indexada es la última de las colecciones de la plataforma que por debajo es una estándar.
 
-@ 10 5 0 141da82ce2284ff6043658ec42d47ba5
+@ 0 5 0 17181bfaa265042e12f180b0715d9b8a
 + Dentro de las bibliotecas, las colecciones estándar siguen siendo habituales como almacenamiento
 + de trabajo. Unos doscientos ficheros fuente importan directamente una colección de Scala, unos
 + ciento cincuenta usan un búfer ampliable de las bibliotecas de Scala o de Java, unos cincuenta
 + nombran una colección de Java, y casi cuarenta una concurrente. Los bucles que cuentan un índice
 + entero todavía son habituales en las capas más bajas, donde la velocidad importa más.
 
-@ 0 7 0 10a20a620f833e270f097001b60d0f2f
+! The structures that are missing come first, because each new library that needs one adds to the
+! debt. The indexed sequence becomes a relaxed-radix vector of the platform's own (`core-7`). It
+! has a mutable form, held exclusively, which appends and updates in place and is frozen into the
+! immutable sequence in constant time; that form is the growable buffer, and it replaces the
+! standard buffers, which are the most numerous of the remaining uses. The sorted map and set
+! follow (`core-1`), and then the queue, the double-ended queue, the set of bits and the tables
+! keyed by identity or held weakly (`core-8`).
+@ 0 5 0 1787d177713e7df40ab48bdc105c114a
 + Las estructuras que faltan van primero, porque cada nueva biblioteca que necesita una aumenta la
 + deuda. La secuencia indexada pasa a ser un vector de radix relajado propio de la plataforma
 + (`core-7`). Tiene una forma mutable, mantenida en exclusiva, que añade y actualiza en su sitio y

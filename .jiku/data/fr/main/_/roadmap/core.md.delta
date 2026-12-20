@@ -63,9 +63,30 @@ jiku 2 language
 + comptent un indice entier restent courantes dans les couches les plus basses, là où la vitesse
 + compte le plus.
 
-@ 2 14 0 0e6a16ebd0b900d203d3d2aacc724693
+! The linked list, the lazy list, the map, the set and the map ordered by insertion are the
+! platform's own structures, and so are the mutable map, set and ordered map that each of the
+! last three is frozen from. A map made in one step is a flat table, with unboxed forms for
+! primitive keys and values, and a map whose keys are known in advance is read through a perfect
+! hash. A mutable map or set can be shared between threads in a cell which lends it under a lock.
+! The indexed sequence is the last of the platform's collections that is a standard one
+! underneath.
+!
+! Inside the libraries the standard collections are still common as working storage. About two
+! hundred source files import a Scala collection directly, about a hundred and fifty use a
+! growable buffer of the Scala or Java libraries, some fifty name a Java collection, and nearly
+! forty a concurrent one. Loops that count an integer index are still common in the lowest
+! layers, where speed matters most.
+!
+@ 0 16 0 1ec703f1893809501101faf5844ed0dc
 
-@ 0 7 0 10a20a620f833e270f097001b60d0f2f
+! The structures that are missing come first, because each new library that needs one adds to the
+! debt. The indexed sequence becomes a relaxed-radix vector of the platform's own (`core-7`). It
+! has a mutable form, held exclusively, which appends and updates in place and is frozen into the
+! immutable sequence in constant time; that form is the growable buffer, and it replaces the
+! standard buffers, which are the most numerous of the remaining uses. The sorted map and set
+! follow (`core-1`), and then the queue, the double-ended queue, the set of bits and the tables
+! keyed by identity or held weakly (`core-8`).
+@ 0 5 0 1787d177713e7df40ab48bdc105c114a
 + Les structures qui manquent viennent en premier, car chaque nouvelle bibliothèque qui a besoin de
 + l'une d'elles alourdit la dette. La séquence indexée devient un vecteur à base relâchée propre à
 + la plateforme (`core-7`). Il a une forme mutable, détenue de façon exclusive, qui ajoute et met à

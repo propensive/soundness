@@ -22,7 +22,7 @@ jiku 2 language
 
 !   baseline  Sequence is an opaque alias of scala.collection.immutable.Vector; 153 files outside proscenium use ArrayBuffer, ListBuffer, ArrayList or VectorBuilder, and 34 name Vector (2026-12-15)
 !   criterion  Sequence is a relaxed-radix vector of proscenium's own, with an exclusive mutable form frozen in constant time; git grep -lE 'ArrayBuffer|ListBuffer|ArrayList|VectorBuilder' -- lib | grep -v '^lib/proscenium/' | wc -l counts only boundary files
-@ 0 2 0 1185391e18d6bad810eafb7d86fc2784
+@ 0 2 0 1d1672b19489f15715350c371dde7a37
 +   baseline  Sequence jest nieprzezroczystym aliasem scala.collection.immutable.Vector; 153 pliki poza proscenium używają ArrayBuffer, ListBuffer, ArrayList lub VectorBuilder, a 34 wymieniają Vector (2026-12-15)
 +   criterion  Sequence jest własnym wektorem proscenium o rozluźnionej podstawie (relaxed-radix), z wyłączną formą mutowalną zamrażaną w stałym czasie; git grep -lE 'ArrayBuffer|ListBuffer|ArrayList|VectorBuilder' -- lib | grep -v '^lib/proscenium/' | wc -l liczy tylko pliki graniczne
 
@@ -71,7 +71,7 @@ jiku 2 language
 % 3 1 0 18bda052b10a679f16817c8370e46df7
 
 !   baseline  proscenium's benchmarks cover Map and Set against the stdlib's; List, Chain, Sequence, Ledger and the mutable collections have none (2026-12-15)
-@ 0 1 0 0cce59afbec50d871a1b61ba96252933
+@ 0 1 0 0bd2e3c9b52c38951e2b736a6a6d9dad
 +   baseline  benchmarki proscenium obejmują Map i Set względem tych ze stdlib; List, Chain, Sequence, Ledger i kolekcje mutowalne nie mają żadnych (2026-12-15)
 
 @ 0 1 0 11273760a4cec417139c8401ae2f5693
