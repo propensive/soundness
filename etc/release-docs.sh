@@ -47,7 +47,9 @@ if [[ -n "${RELEASE_DOCS_REF:-}" ]]; then
     git fetch --quiet origin "$RELEASE_DOCS_REF" || fail "could not fetch $RELEASE_DOCS_REF"
     docs=$(git rev-parse FETCH_HEAD)
   }
-  git checkout "$docs" -- "${docs_paths[@]}" || fail "could not take the documentation from $docs"
+  # `restore` also removes what the other commit deleted, which `git checkout <commit> -- …` keeps.
+  git restore --source="$docs" --staged --worktree -- "${docs_paths[@]}" ||
+    fail "could not take the documentation from $docs"
   note "the documentation is taken from $docs; the code is the tag's"
 fi
 
