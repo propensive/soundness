@@ -61,32 +61,48 @@ object SeriesProbe:
 
       good && start == size
 
-  // Whether any branch beneath `node` has sizes.
-  def loose(node: AnyRef, level: Int, size: Int): Boolean =
-    level > 0 && locally:
-      val count = SeriesNode.arity(node, level, size)
-      var found = SeriesNode.sizes(node) != null
+  // Whether a strict tree is well made: no branch has sizes, a full leaf is at every position
+  // from `from` until `until`, and nothing is anywhere else.
+  def strict(node: AnyRef | Null, level: Int, from: Int, until: Int, kind: Int): Boolean =
+    node != null && SeriesNode.sizes(node) == null && locally:
       var slot = 0
-      var start = 0
+      var good = true
 
-      // Bounded by the count.
-      while !found && slot < count do
-        val end = SeriesNode.through(node, level, size, slot)
-        found = loose(SeriesNode.child(node, slot), level - 5, end - start)
-        start = end
+      // Bounded by the width of a branch.
+      while good && slot < 32 do
+        val low = slot << level
+        val high = low + (1 << level)
+        val below = SeriesNode.branch(node)(slot)
+
+        good =
+          if high <= from || low >= until then below == null
+          else if level == 5
+          then below != null && from <= low && high <= until && Leaf.length(below, kind) == 32
+          else
+            strict
+              ( below, level - 5, if from > low then from - low else 0,
+                (if until < high then until else high) - low, kind )
+
         slot += 1
 
-      found
+      good
 
   def sound(series: Series[Any]): Boolean =
     val tree = Series.tree(series)
 
     tree.count == tree.headLength + tree.treeSize + tree.tailLength
-    && (tree.headLength == 0 || Leaf.length(Universal.cast[AnyRef](tree.head), tree.kind) == tree.headLength)
-    && (tree.tailLength == 0 || Leaf.length(Universal.cast[AnyRef](tree.tail), tree.kind) >= tree.tailLength)
-    && (tree.root == null && tree.treeSize == 0 || tree.root != null && tree.shift >= 5
-        && sound(Universal.cast[AnyRef](tree.root), tree.shift, tree.treeSize, tree.kind)
-        && (tree.relaxed || !loose(Universal.cast[AnyRef](tree.root), tree.shift, tree.treeSize)))
+    && ( tree.headLength == 0
+         || Leaf.length(Universal.cast[AnyRef](tree.head), tree.kind) >= tree.headStart + tree.headLength )
+    && ( tree.tailLength == 0
+         || Leaf.length(Universal.cast[AnyRef](tree.tail), tree.kind) >= tree.tailLength )
+    && ( if tree.treeSize == 0 then tree.root == null && !tree.relaxed
+         else if tree.relaxed then
+           tree.offset == 0 && tree.shift >= 5
+           && sound(Universal.cast[AnyRef](tree.root), tree.shift, tree.treeSize, tree.kind)
+         else
+           tree.shift >= 5 && (tree.offset & 31) == 0 && (tree.treeSize & 31) == 0
+           && ((tree.offset + tree.treeSize - 1) >>> tree.shift) < 32
+           && strict(tree.root, tree.shift, tree.offset, tree.offset + tree.treeSize, tree.kind) )
 
   def same(series: Series[Any], model: scala.collection.immutable.Vector[Any]): Boolean =
     Series.size(series) == model.length

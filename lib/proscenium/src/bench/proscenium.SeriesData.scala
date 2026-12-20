@@ -217,6 +217,70 @@ final class SeriesData(val size: Int):
 
     total
 
+  // The same read of a series which is not as it was built: one grown by adding before its
+  // first element, the middle half of one, and two halves joined.
+  def seekIn(series: Series[Int]): Long =
+    val length = Series.size(series)
+    var total = 0L
+    var index = 0
+
+    // Bounded by the size.
+    while index < size do
+      total += Series.at(series, sought(index)%length)
+      index += 1
+
+    total
+
+  def seekIn(vector: sci.Vector[Int]): Long =
+    val length = vector.length
+    var total = 0L
+    var index = 0
+
+    // Bounded by the size.
+    while index < size do
+      total += vector(sought(index)%length)
+      index += 1
+
+    total
+
+  val frontedUnboxed: Series[Int] = prepend(Series.empty[Int](using Series.Shape.ints))
+  val frontedBoxed: Series[Int] = prepend(Series.empty[Int])
+
+  val frontedStdlib: sci.Vector[Int] =
+    var vector = sci.Vector.empty[Int]
+    var index = 0
+
+    // Bounded by the size.
+    while index < size do
+      vector = values(index) +: vector
+      index += 1
+
+    vector
+
+  def seekFrontedUnboxed(): Long = seekIn(frontedUnboxed)
+  def seekFrontedBoxed(): Long = seekIn(frontedBoxed)
+  def seekFrontedStdlib(): Long = seekIn(frontedStdlib)
+
+  val middleUnboxed: Series[Int] = Series.slice(unboxed, size/4, size - size/4)
+  val middleBoxed: Series[Int] = Series.slice(boxed, size/4, size - size/4)
+  val middleStdlib: sci.Vector[Int] = stdlib.slice(size/4, size - size/4)
+
+  def seekMiddleUnboxed(): Long = seekIn(middleUnboxed)
+  def seekMiddleBoxed(): Long = seekIn(middleBoxed)
+  def seekMiddleStdlib(): Long = seekIn(middleStdlib)
+
+  val joinedUnboxed: Series[Int] =
+    Series.concat(Series.slice(unboxed, 0, size/2), Series.slice(unboxed, size/2, size))
+
+  val joinedBoxed: Series[Int] =
+    Series.concat(Series.slice(boxed, 0, size/2), Series.slice(boxed, size/2, size))
+
+  val joinedStdlib: sci.Vector[Int] = stdlib.slice(0, size/2) ++ stdlib.slice(size/2, size)
+
+  def seekJoinedUnboxed(): Long = seekIn(joinedUnboxed)
+  def seekJoinedBoxed(): Long = seekIn(joinedBoxed)
+  def seekJoinedStdlib(): Long = seekIn(joinedStdlib)
+
   // One position in sixteen given a new element, each a new immutable value.
   def define(start: Series[Int]): Long =
     var series = start
@@ -491,6 +555,9 @@ final class SeriesData(val size: Int):
       ("prepend", () => prependUnboxed(), () => prependBoxed(), () => prependStdlib()),
       ("scan", () => scanUnboxed(), () => scanBoxed(), () => scanStdlib()),
       ("seek", () => seekUnboxed(), () => seekBoxed(), () => seekStdlib()),
+      ("fronted", () => seekFrontedUnboxed(), () => seekFrontedBoxed(), () => seekFrontedStdlib()),
+      ("middle", () => seekMiddleUnboxed(), () => seekMiddleBoxed(), () => seekMiddleStdlib()),
+      ("joined", () => seekJoinedUnboxed(), () => seekJoinedBoxed(), () => seekJoinedStdlib()),
       ("define", () => defineUnboxed(), () => defineBoxed(), () => defineStdlib()),
       ("each", () => eachUnboxed(), () => eachBoxed(), () => eachStdlib()),
       ("iterate", () => iterateUnboxed(), () => iterateBoxed(), () => iterateStdlib()),
@@ -509,8 +576,14 @@ final class SeriesData(val size: Int):
       ("write", () => writeSequence(), () => writeSequence(), () => writeBuffer()),
       ("edit", () => editSequence(), () => editSequence(), () => defineStdlib()) )
 
-  // Whether the three ways of every row give the same number.
-  def sound: Boolean = rows.forall { (_, unboxed, boxed, stdlib) => unboxed() == stdlib() && boxed() == stdlib() }
+  // The rows whose three ways do not give the same number. A hash is left aside: a series
+  // need not hash as a vector does, only as another series equal to it does.
+  def unsound: scala.List[String] =
+    rows.collect:
+      case (name, unboxed, boxed, stdlib)
+        if (if name == "hash" then unboxed() != boxed() else unboxed() != stdlib() || boxed() != stdlib()) =>
+
+        name
 
 // A quick look at every row, without the suite: the least time each way takes, of several
 // trials, and how the two series stand to the vector.
@@ -544,7 +617,7 @@ object SeriesTiming:
 
     sizes.foreach: size =>
       val data = new SeriesData(size)
-      java.lang.System.out.nn.println("size "+size+" sound "+(only != "" || data.sound))
+      java.lang.System.out.nn.println("size "+size+" unsound "+data.unsound)
 
       data.rows.foreach: (name, unboxed, boxed, stdlib) =>
         if only == "" || only.split(",").nn.contains(name) then

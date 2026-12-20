@@ -57,6 +57,11 @@ private[proscenium] object Leaf:
 
   inline val Width = 32
 
+  type Slots = scala.Array[AnyRef | Null]
+
+  // [transfer] freeze: the leaf was made by the operation which has finished writing it
+  def seal(consume leaf: AnyRef^): AnyRef = caps.unsafe.unsafeAssumePure(leaf)
+
   // The kind a leaf's own class says it is.
   def kind(leaf: AnyRef): Int =
     if leaf.isInstanceOf[scala.Array[AnyRef]] then References
@@ -72,9 +77,13 @@ private[proscenium] object Leaf:
   // The kind of one leaf of a tree of `kind`.
   inline def actual(leaf: AnyRef, kind: Int): Int = if kind == Mixed then Leaf.kind(leaf) else kind
 
-  // Whether `value` can be kept in a leaf of `kind` as it is.
-  def fits(kind: Int, value: Any): Boolean = (kind: @scala.annotation.switch) match
-    case Ints     => value.isInstanceOf[java.lang.Integer]
+  // Whether `value` can be kept in a leaf of `kind` as it is. The kinds which are asked about
+  // most are asked about first, and the rest left to a method of their own, so that this one
+  // is small enough to be compiled into whatever calls it.
+  def fits(kind: Int, value: Any): Boolean =
+    kind == References || (if kind == Ints then value.isInstanceOf[java.lang.Integer] else suits(kind, value))
+
+  private def suits(kind: Int, value: Any): Boolean = (kind: @scala.annotation.switch) match
     case Longs    => value.isInstanceOf[java.lang.Long]
     case Doubles  => value.isInstanceOf[java.lang.Double]
     case Floats   => value.isInstanceOf[java.lang.Float]
@@ -97,7 +106,7 @@ private[proscenium] object Leaf:
     case Booleans => caps.unsafe.unsafeAssumePure(new scala.Array[Boolean](length))
     case _        => caps.unsafe.unsafeAssumePure(new scala.Array[AnyRef | Null](length))
 
-  // The length of the array, which for a leaf in a tree is the number of its elements.
+  // The length of the array.
   def length(leaf: AnyRef, kind: Int): Int = (actual(leaf, kind): @scala.annotation.switch) match
     case Ints     => Universal.cast[scala.Array[Int]](leaf).length
     case Longs    => Universal.cast[scala.Array[Long]](leaf).length
@@ -107,10 +116,15 @@ private[proscenium] object Leaf:
     case Chars    => Universal.cast[scala.Array[Char]](leaf).length
     case Bytes    => Universal.cast[scala.Array[Byte]](leaf).length
     case Booleans => Universal.cast[scala.Array[Boolean]](leaf).length
-    case _        => Universal.cast[scala.Array[AnyRef | Null]](leaf).length
+    case _        => Universal.cast[Slots](leaf).length
 
   // The element at `index`, boxed if the leaf is of primitives.
   def read(leaf: AnyRef, kind: Int, index: Int): Any =
+    if kind == References then Universal.cast[Slots](leaf)(index)
+    else if kind == Ints then Universal.cast[scala.Array[Int]](leaf)(index)
+    else other(leaf, kind, index)
+
+  private def other(leaf: AnyRef, kind: Int, index: Int): Any =
     (actual(leaf, kind): @scala.annotation.switch) match
       case Ints     => Universal.cast[scala.Array[Int]](leaf)(index)
       case Longs    => Universal.cast[scala.Array[Long]](leaf)(index)
@@ -120,10 +134,18 @@ private[proscenium] object Leaf:
       case Chars    => Universal.cast[scala.Array[Char]](leaf)(index)
       case Bytes    => Universal.cast[scala.Array[Byte]](leaf)(index)
       case Booleans => Universal.cast[scala.Array[Boolean]](leaf)(index)
-      case _        => Universal.cast[scala.Array[AnyRef | Null]](leaf)(index)
+      case _        => Universal.cast[Slots](leaf)(index)
 
   // Writes `value`, which fits, at `index` of a leaf which is new or owned.
   def write(leaf: AnyRef, kind: Int, index: Int, value: Any): Unit =
+    // [ownership] the leaf is new, or belongs to the exclusive sequence which is writing it
+    if kind == References then
+      Universal.cast[Slots^](leaf)(index) = Universal.cast[AnyRef | Null](value)
+    else if kind == Ints then
+      Universal.cast[scala.Array[Int]^](leaf)(index) = Universal.cast[Int](value)
+    else put(leaf, kind, index, value)
+
+  private def put(leaf: AnyRef, kind: Int, index: Int, value: Any): Unit =
     (actual(leaf, kind): @scala.annotation.switch) match
       // [ownership] the leaf is new, or belongs to the exclusive sequence which is writing it
       case Ints =>
@@ -151,125 +173,413 @@ private[proscenium] object Leaf:
         Universal.cast[scala.Array[Boolean]^](leaf)(index) = Universal.cast[Boolean](value)
 
       case _ =>
-        Universal.cast[scala.Array[AnyRef | Null]^](leaf)(index) =
-          Universal.cast[AnyRef | Null](value)
+        Universal.cast[Slots^](leaf)(index) = Universal.cast[AnyRef | Null](value)
 
   // Copies `count` elements between two leaves of one kind; the target is new or owned.
   def move(source: AnyRef, from: Int, target: AnyRef, to: Int, count: Int): Unit =
     java.lang.System.arraycopy(source, from, target, to, count)
 
-  // The elements from `from` until `until`, as a leaf of exactly that length and the same
-  // kind, with `before` unused places in front of them and `after` behind.
-  def copy(leaf: AnyRef, kind: Int, from: Int, until: Int, before: Int, after: Int): AnyRef =
-    val result = allocate(actual(leaf, kind), before + until - from + after)
-    move(leaf, from, result, before, until - from)
-    result
+  // The `length` elements from `start`, in a new leaf with `before` unused places in front of
+  // them and `after` behind: a leaf of the same kind, or, if `references`, of references.
+  def spaced
+    ( leaf:       AnyRef,
+      kind:       Int,
+      start:      Int,
+      length:     Int,
+      before:     Int,
+      after:      Int,
+      references: Boolean )
+  :   AnyRef =
 
-  // The first `length` elements as a leaf of references.
-  def boxed(leaf: AnyRef, kind: Int, length: Int, before: Int, after: Int): AnyRef =
     val own = actual(leaf, kind)
 
-    if own == References then copy(leaf, References, 0, length, before, after) else
+    if references && own != References then
       val result = allocate(References, before + length + after)
       var index = 0
 
       // Terminated by the length.
       while index < length do
-        write(result, References, before + index, read(leaf, own, index))
+        put(result, References, before + index, other(leaf, own, start + index))
         index += 1
 
       result
+    else
+      val result = allocate(own, before + length + after)
+      move(leaf, start, result, before, length)
+      result
 
-  // A leaf of the one element.
+  // The elements from `from` until `until`, as a leaf of exactly that length and the same
+  // kind.
+  def range(leaf: AnyRef, kind: Int, from: Int, until: Int): AnyRef =
+    if kind == References
+    then java.util.Arrays.copyOfRange(Universal.cast[Slots](leaf), from, until).nn
+    else if kind == Ints
+    then java.util.Arrays.copyOfRange(Universal.cast[scala.Array[Int]](leaf), from, until).nn
+    else spaced(leaf, kind, from, until - from, 0, 0, false)
+
+  // A leaf of the one element: of `kind`, if the element fits, and of references if not.
   def single(kind: Int, value: Any): AnyRef =
-    val own = if kind == Mixed || !fits(kind, value) then References else kind
-    val result = allocate(own, 1)
-    write(result, own, 0, value)
-    result
+    if kind == References || kind == Mixed then
+      val result: Slots^ = new scala.Array[AnyRef | Null](1)
+      result(0) = Universal.cast[AnyRef | Null](value)
+      seal(result)
+    else
+      val own = if fits(kind, value) then kind else References
+      val result = allocate(own, 1)
+      put(result, own, 0, value)
+      result
 
   // The first `length` elements and then `value`: of the same kind if the value fits, and of
   // references if it does not.
   def appended(leaf: AnyRef, kind: Int, length: Int, value: Any): AnyRef =
-    val own = actual(leaf, kind)
+    if kind == References then
+      val result: Slots^ =
+        java.util.Arrays.copyOf(Universal.cast[Slots](leaf), length + 1).nn
 
-    if fits(own, value) then
-      val result = copy(leaf, own, 0, length, 0, 1)
-      write(result, own, length, value)
-      result
+      result(length) = Universal.cast[AnyRef | Null](value)
+      seal(result)
+    else if kind == Ints && value.isInstanceOf[java.lang.Integer] then
+      val result: scala.Array[Int]^ =
+        java.util.Arrays.copyOf(Universal.cast[scala.Array[Int]](leaf), length + 1).nn
+
+      result(length) = Universal.cast[Int](value)
+      seal(result)
     else
-      val result = boxed(leaf, own, length, 0, 1)
-      write(result, References, length, value)
+      val own = actual(leaf, kind)
+      val fit = fits(own, value)
+      val result = spaced(leaf, own, 0, length, 0, 1, !fit)
+      put(result, if fit then own else References, length, value)
       result
 
-  def prepended(leaf: AnyRef, kind: Int, length: Int, value: Any): AnyRef =
-    val own = actual(leaf, kind)
-
-    if fits(own, value) then
-      val result = copy(leaf, own, 0, length, 1, 0)
-      write(result, own, 0, value)
-      result
+  // `value` and then the `length` elements from `start`.
+  def prepended(leaf: AnyRef, kind: Int, start: Int, length: Int, value: Any): AnyRef =
+    if kind == References then
+      val result: Slots^ = new scala.Array[AnyRef | Null](length + 1)
+      java.lang.System.arraycopy(Universal.cast[Slots](leaf), start, result, 1, length)
+      result(0) = Universal.cast[AnyRef | Null](value)
+      seal(result)
+    else if kind == Ints && value.isInstanceOf[java.lang.Integer] then
+      val result: scala.Array[Int]^ = new scala.Array[Int](length + 1)
+      java.lang.System.arraycopy(Universal.cast[scala.Array[Int]](leaf), start, result, 1, length)
+      result(0) = Universal.cast[Int](value)
+      seal(result)
     else
-      val result = boxed(leaf, own, length, 1, 0)
-      write(result, References, 0, value)
+      val own = actual(leaf, kind)
+      val fit = fits(own, value)
+      val result = spaced(leaf, own, start, length, 1, 0, !fit)
+      put(result, if fit then own else References, 0, value)
       result
 
-  // The first `length` elements, with `value` in place of the one at `index`.
-  def updated(leaf: AnyRef, kind: Int, length: Int, index: Int, value: Any): AnyRef =
-    val own = actual(leaf, kind)
+  // The `length` elements from `start`, with `value` in place of the one `index` places on.
+  def updated(leaf: AnyRef, kind: Int, start: Int, length: Int, index: Int, value: Any): AnyRef =
+    if kind == References then
+      val result: Slots^ =
+        java.util.Arrays.copyOfRange(Universal.cast[Slots](leaf), start, start + length).nn
 
-    if fits(own, value) then
-      val result = copy(leaf, own, 0, length, 0, 0)
-      write(result, own, index, value)
-      result
+      result(index) = Universal.cast[AnyRef | Null](value)
+      seal(result)
+    else if kind == Ints && value.isInstanceOf[java.lang.Integer] then
+      val result: scala.Array[Int]^ =
+        java.util.Arrays.copyOfRange(Universal.cast[scala.Array[Int]](leaf), start, start + length).nn
+
+      result(index) = Universal.cast[Int](value)
+      seal(result)
     else
-      val result = boxed(leaf, own, length, 0, 0)
-      write(result, References, index, value)
+      val own = actual(leaf, kind)
+      val fit = fits(own, value)
+      val result = spaced(leaf, own, start, length, 0, 0, !fit)
+      put(result, if fit then own else References, index, value)
       result
 
-  // The first `length` elements, each put through `lambda`, as a leaf of `target`.
-  def mapped(leaf: AnyRef, kind: Int, length: Int, lambda: Any => Any, target: Int): AnyRef =
+  // The `length` elements from `start`, each put through `lambda`, as a leaf of `target`. A
+  // function from a primitive to a primitive is called as one, so that nothing is boxed
+  // between a leaf of the one and a leaf of the other.
+  def mapped
+    ( leaf: AnyRef, kind: Int, start: Int, length: Int, lambda: Any => Any, target: Int )
+  :   AnyRef =
+
     val own = actual(leaf, kind)
-    val result = allocate(target, length)
     var index = 0
 
-    // Terminated by the length.
-    while index < length do
-      write(result, target, index, lambda(read(leaf, own, index)))
-      index += 1
+    if target == References then
+      val result: Slots^ = new scala.Array[AnyRef | Null](length)
 
-    result
+      if own == References then
+        val array = Universal.cast[Slots](leaf)
 
-  // The first `length` elements in the opposite order.
-  def reversed(leaf: AnyRef, kind: Int, length: Int): AnyRef =
+        // Terminated by the length.
+        while index < length do
+          result(index) = Universal.cast[AnyRef | Null](lambda(array(start + index)))
+          index += 1
+      else
+        // Terminated by the length.
+        while index < length do
+          result(index) = Universal.cast[AnyRef | Null](lambda(other(leaf, own, start + index)))
+          index += 1
+
+      seal(result)
+    else if target == Ints then
+      val result: scala.Array[Int]^ = new scala.Array[Int](length)
+
+      if own == Ints then
+        val array = Universal.cast[scala.Array[Int]](leaf)
+        val typed = Universal.cast[Int => Int](lambda)
+
+        // Terminated by the length.
+        while index < length do
+          result(index) = typed(array(start + index))
+          index += 1
+      else
+        // Terminated by the length.
+        while index < length do
+          result(index) = Universal.cast[Int](lambda(other(leaf, own, start + index)))
+          index += 1
+
+      seal(result)
+    else if target == Longs then
+      val result: scala.Array[Long]^ = new scala.Array[Long](length)
+
+      if own == Longs then
+        val array = Universal.cast[scala.Array[Long]](leaf)
+        val typed = Universal.cast[Long => Long](lambda)
+
+        // Terminated by the length.
+        while index < length do
+          result(index) = typed(array(start + index))
+          index += 1
+      else if own == Ints then
+        val array = Universal.cast[scala.Array[Int]](leaf)
+        val typed = Universal.cast[Int => Long](lambda)
+
+        // Terminated by the length.
+        while index < length do
+          result(index) = typed(array(start + index))
+          index += 1
+      else
+        // Terminated by the length.
+        while index < length do
+          result(index) = Universal.cast[Long](lambda(other(leaf, own, start + index)))
+          index += 1
+
+      seal(result)
+    else if target == Doubles then
+      val result: scala.Array[Double]^ = new scala.Array[Double](length)
+
+      if own == Doubles then
+        val array = Universal.cast[scala.Array[Double]](leaf)
+        val typed = Universal.cast[Double => Double](lambda)
+
+        // Terminated by the length.
+        while index < length do
+          result(index) = typed(array(start + index))
+          index += 1
+      else if own == Ints then
+        val array = Universal.cast[scala.Array[Int]](leaf)
+        val typed = Universal.cast[Int => Double](lambda)
+
+        // Terminated by the length.
+        while index < length do
+          result(index) = typed(array(start + index))
+          index += 1
+      else
+        // Terminated by the length.
+        while index < length do
+          result(index) = Universal.cast[Double](lambda(other(leaf, own, start + index)))
+          index += 1
+
+      seal(result)
+    else
+      val result = allocate(target, length)
+
+      // Terminated by the length.
+      while index < length do
+        put(result, target, index, lambda(other(leaf, own, start + index)))
+        index += 1
+
+      result
+
+  // The `length` elements from `start`, each handed to `lambda`: as a primitive, if the leaf
+  // is of one a function can take unboxed.
+  def each(leaf: AnyRef, kind: Int, start: Int, length: Int, lambda: Any => Unit): Unit =
     val own = actual(leaf, kind)
-    val result = allocate(own, length)
-    var index = 0
-
-    // Terminated by the length.
-    while index < length do
-      write(result, own, length - 1 - index, read(leaf, own, index))
-      index += 1
-
-    result
-
-  def each(leaf: AnyRef, kind: Int, length: Int, lambda: Any => Unit): Unit =
-    val own = actual(leaf, kind)
+    val end = start + length
+    var index = start
 
     if own == References then
-      val array = Universal.cast[scala.Array[AnyRef | Null]](leaf)
-      var index = 0
+      val array = Universal.cast[Slots](leaf)
 
-      // Terminated by the length.
-      while index < length do
+      // Terminated by the end.
+      while index < end do
         lambda(array(index))
         index += 1
-    else
-      var index = 0
+    else if own == Ints then
+      val array = Universal.cast[scala.Array[Int]](leaf)
+      val typed = Universal.cast[Int => Unit](lambda)
 
-      // Terminated by the length.
-      while index < length do
-        lambda(read(leaf, own, index))
+      // Terminated by the end.
+      while index < end do
+        typed(array(index))
         index += 1
+    else if own == Longs then
+      val array = Universal.cast[scala.Array[Long]](leaf)
+      val typed = Universal.cast[Long => Unit](lambda)
+
+      // Terminated by the end.
+      while index < end do
+        typed(array(index))
+        index += 1
+    else if own == Doubles then
+      val array = Universal.cast[scala.Array[Double]](leaf)
+      val typed = Universal.cast[Double => Unit](lambda)
+
+      // Terminated by the end.
+      while index < end do
+        typed(array(index))
+        index += 1
+    else
+      // Terminated by the end.
+      while index < end do
+        lambda(other(leaf, own, index))
+        index += 1
+
+  // Whether `length` elements of one leaf, from `leftStart`, are equal to as many of another,
+  // from `rightStart`, each to each, as `==` has it. Two leaves of one integral kind are
+  // compared as arrays; floating-point elements are compared one by one, since `==` and the
+  // comparison of arrays differ over a NaN and over the two zeros.
+  def equal
+    ( left:       AnyRef,
+      leftKind:   Int,
+      leftStart:  Int,
+      right:      AnyRef,
+      rightKind:  Int,
+      rightStart: Int,
+      length:     Int )
+  :   Boolean =
+
+    val own = actual(left, leftKind)
+    val leftEnd = leftStart + length
+    val rightEnd = rightStart + length
+    var index = 0
+    var same = true
+
+    if own != actual(right, rightKind) then
+      val second = actual(right, rightKind)
+
+      // Terminated by the length, or by a difference.
+      while same && index < length do
+        same = Universal.equal(other(left, own, leftStart + index), other(right, second, rightStart + index))
+        index += 1
+
+      same
+    else (own: @scala.annotation.switch) match
+      case Ints =>
+        java.util.Arrays.equals
+          ( Universal.cast[scala.Array[Int]](left), leftStart, leftEnd,
+            Universal.cast[scala.Array[Int]](right), rightStart, rightEnd )
+
+      case Longs =>
+        java.util.Arrays.equals
+          ( Universal.cast[scala.Array[Long]](left), leftStart, leftEnd,
+            Universal.cast[scala.Array[Long]](right), rightStart, rightEnd )
+
+      case Shorts =>
+        java.util.Arrays.equals
+          ( Universal.cast[scala.Array[Short]](left), leftStart, leftEnd,
+            Universal.cast[scala.Array[Short]](right), rightStart, rightEnd )
+
+      case Chars =>
+        java.util.Arrays.equals
+          ( Universal.cast[scala.Array[Char]](left), leftStart, leftEnd,
+            Universal.cast[scala.Array[Char]](right), rightStart, rightEnd )
+
+      case Bytes =>
+        java.util.Arrays.equals
+          ( Universal.cast[scala.Array[Byte]](left), leftStart, leftEnd,
+            Universal.cast[scala.Array[Byte]](right), rightStart, rightEnd )
+
+      case Booleans =>
+        java.util.Arrays.equals
+          ( Universal.cast[scala.Array[Boolean]](left), leftStart, leftEnd,
+            Universal.cast[scala.Array[Boolean]](right), rightStart, rightEnd )
+
+      case References =>
+        val first = Universal.cast[Slots](left)
+        val second = Universal.cast[Slots](right)
+
+        // Terminated by the length, or by a difference.
+        while same && index < length do
+          same = Universal.equal(first(leftStart + index), second(rightStart + index))
+          index += 1
+
+        same
+
+      case _ =>
+        // Terminated by the length, or by a difference.
+        while same && index < length do
+          same = Universal.equal(other(left, own, leftStart + index), other(right, own, rightStart + index))
+          index += 1
+
+        same
+
+  // The hash of the elements before these, `seed`, carried over the `length` elements from
+  // `start`. An `Int` is its own hash.
+  def hash(leaf: AnyRef, kind: Int, start: Int, length: Int, seed: Int): Int =
+    val own = actual(leaf, kind)
+    val end = start + length
+    var index = start
+    var hash = seed
+
+    if own == Ints then
+      val array = Universal.cast[scala.Array[Int]](leaf)
+
+      // Terminated by the end.
+      while index < end do
+        hash = hash*31 + array(index)
+        index += 1
+    else if own == References then
+      val array = Universal.cast[Slots](leaf)
+
+      // Terminated by the end.
+      while index < end do
+        hash = hash*31 + Universal.hash(array(index))
+        index += 1
+    else
+      // Terminated by the end.
+      while index < end do
+        hash = hash*31 + Universal.hash(other(leaf, own, index))
+        index += 1
+
+    hash
+
+  // Whether any of the `length` elements from `start` is `value`, as `==` has it.
+  def has(leaf: AnyRef, kind: Int, start: Int, length: Int, value: Any): Boolean =
+    val own = actual(leaf, kind)
+    val end = start + length
+    var index = start
+    var found = false
+
+    if own == Ints && value.isInstanceOf[java.lang.Integer] then
+      val array = Universal.cast[scala.Array[Int]](leaf)
+      val sought = Universal.cast[Int](value)
+
+      // Terminated by the end, or by the element.
+      while !found && index < end do
+        found = array(index) == sought
+        index += 1
+    else if own == References then
+      val array = Universal.cast[Slots](leaf)
+
+      // Terminated by the end, or by the element.
+      while !found && index < end do
+        found = Universal.equal(array(index), value)
+        index += 1
+    else
+      // Terminated by the end, or by the element.
+      while !found && index < end do
+        found = Universal.equal(other(leaf, own, index), value)
+        index += 1
+
+    found
 
 // The branches of a `Series`, and the operations on the tree they make. A branch is an array
 // of thirty-four places: thirty-two for its children; one for its *sizes*, if it has them;
@@ -282,6 +592,13 @@ private[proscenium] object Leaf:
 // elements in its children up to and including each, and, last, how many children it has.
 // Its children hold whatever those say. Appending keeps a tree strict; taking the front off
 // one, adding to the front, or joining two makes relaxed branches where they are needed.
+//
+// A tree none of whose branches has sizes is strict throughout, and every leaf of one is full.
+// Such a tree may begin part of the way along its first branches, at a position its series
+// records (its *offset*), with nothing in the places before: that is how elements are added
+// before the first of one, and taken from there, with every branch left strict. The operations
+// here which are given the size of a strict branch are given where it ends, as if the places
+// before its first element were filled. A tree which is not strict begins at its beginning.
 //
 // A branch is immutable once it is part of a `Series`. A `Sequence` writes the branches it
 // made itself: each carries the sequence's *token* in its last place, and a branch above
@@ -301,7 +618,9 @@ private[proscenium] object SeriesNode:
   type Table = scala.Array[Int]
 
   // Whose a branch is, and which of its leaves are that owner's too.
-  final class Mark(val token: AnyRef) extends java.util.concurrent.atomic.AtomicInteger
+  final class Mark(val token: AnyRef):
+    // [ownership] written only by the one exclusive sequence whose token this is
+    @caps.unsafe.untrackedCaptures var leaves: Int = 0
 
   // [transfer] freeze: the branch was made, or is owned, by the operation which has finished
   // writing it
@@ -321,13 +640,13 @@ private[proscenium] object SeriesNode:
 
   // Whether the leaf at `slot` of a branch above leaves is the token's.
   def holds(node: AnyRef, token: AnyRef | Null, slot: Int): Boolean =
-    owned(node, token) && (Universal.cast[Mark](branch(node)(Owner)).get & (1 << slot)) != 0
+    owned(node, token) && (Universal.cast[Mark](branch(node)(Owner)).leaves & (1 << slot)) != 0
 
   // Says that the leaf at `slot` of a branch which is the token's is the token's too.
   def claim(node: Branch^, token: AnyRef | Null, slot: Int): Unit =
     if token != null then
       val mark = Universal.cast[Mark](node(Owner))
-      mark.set(mark.get | (1 << slot))
+      mark.leaves = mark.leaves | (1 << slot)
 
   def blank(token: AnyRef | Null): Branch^ =
     val result: Branch^ = new scala.Array[AnyRef | Null](Places)
@@ -424,59 +743,115 @@ private[proscenium] object SeriesNode:
 
       if dense then node(Sizes) = null
 
-  // Whether any branch on the way to the first leaf, or to the last, has sizes.
-  def ragged(root: AnyRef | Null, shift: Int, size: Int): Boolean =
-    root != null && locally:
-      var found = false
-      var node: AnyRef = root
-      var level = shift
-
-      // Terminated by the level of the leaves.
-      while !found && level >= 5 do
-        found = sizes(node) != null
-        if level > 5 then node = child(node, 0)
-        level -= 5
-
-      node = root
-      level = shift
-      var span = size
-
-      // Terminated by the level of the leaves.
-      while !found && level >= 5 do
-        found = sizes(node) != null
-
-        if level > 5 then
-          val last = arity(node, level, span) - 1
-          val start = before(node, level, span, last)
-          node = child(node, last)
-          span -= start
-
-        level -= 5
-
-      found
-
-  // The element at `position` of a tree.
-  def fetch(root: AnyRef, shift: Int, relaxed: Boolean, kind: Int, position: Int): Any =
+  // The leaf of a strict tree which holds `position`.
+  def leaf(root: AnyRef, shift: Int, position: Int): AnyRef =
     var node = root
     var level = shift
-    var index = position
 
-    if !relaxed then
-      // Terminated by the level of the leaves.
-      while level > 5 do
-        node = child(node, (index >>> level) & 31)
-        level -= 5
+    // Terminated by the level above the leaves.
+    while level > 5 do
+      node = child(node, (position >>> level) & 31)
+      level -= 5
 
-      Leaf.read(child(node, (index >>> 5) & 31), kind, index & 31)
-    else
-      // Terminated by the level of the leaves.
-      while level > 0 do
-        val at = seat(node, level, index)
-        index -= before(node, level, Int.MaxValue, at)
-        node = child(node, at)
-        level -= 5
+    child(node, (position >>> 5) & 31)
 
-      Leaf.read(node, kind, index)
+  // The branch above the leaf of a strict tree which holds `position`.
+  def parent(root: AnyRef, shift: Int, position: Int): AnyRef =
+    var node = root
+    var level = shift
+
+    // Terminated by the level above the leaves.
+    while level > 5 do
+      node = child(node, (position >>> level) & 31)
+      level -= 5
+
+    node
+
+  // A strict branch of the two children, either of which may be missing.
+  def above(first: AnyRef | Null, second: AnyRef | Null, token: AnyRef | Null): AnyRef =
+    val result = blank(token)
+    result(0) = first
+    result(1) = second
+    seal(result)
+
+  // A strict branch at `level` with its children `by` places further on, or, if `by` is
+  // negative, as many further back: the places they are moved into are empty.
+  def shifted(node: AnyRef, level: Int, by: Int, token: AnyRef | Null): AnyRef =
+    val result = blank(token)
+
+    if by > 0 then java.lang.System.arraycopy(branch(node), 0, result, by, Width - by)
+    else java.lang.System.arraycopy(branch(node), -by, result, 0, Width + by)
+
+    if token != null && level == 5 && owned(node, token) then
+      // The leaves have moved with their places, and are still the token's.
+      val leaves = Universal.cast[Mark](branch(node)(Owner)).leaves
+      Universal.cast[Mark](result(Owner)).leaves = if by > 0 then leaves << by else leaves >>> -by
+
+    seal(result)
+
+  // The strict tree with `leaf`, which is full, at `position`, which is within it and empty:
+  // the branches on the way there are made if they are missing.
+  def place
+    ( node: AnyRef | Null, level: Int, position: Int, leaf: AnyRef, token: AnyRef | Null )
+  :   AnyRef =
+
+    val result = if node == null then blank(token) else edit(node, token)
+    val slot = (position >>> level) & 31
+
+    if level == 5 then
+      result(slot) = leaf
+      claim(result, token, slot)
+    else result(slot) = place(result(slot), level - 5, position, leaf, token)
+
+    seal(result)
+
+  // The strict branch without what it holds before `position`, which is the first of a leaf
+  // and is not the first position of the branch.
+  def trim(node: AnyRef, level: Int, position: Int): AnyRef =
+    val at = position >>> level
+    val start = at << level
+    val result = edit(node, null)
+    var cleared = 0
+
+    // Terminated by the child which holds the position.
+    while cleared < at do
+      result(cleared) = null
+      cleared += 1
+
+    if level > 5 && start != position
+    then result(at) = trim(child(node, at), level - 5, position - start)
+
+    seal(result)
+
+  // A strict branch which begins at `from`, and not at its beginning, as one which begins at
+  // its first child and says what each holds: the form in which it may be joined to another.
+  def compact(node: AnyRef, level: Int, from: Int, size: Int): AnyRef =
+    val first = from >>> level
+    val count = ((size - 1) >>> level) + 1
+    val left = count - first
+    val start = first << level
+    val result = blank(null)
+    val table: Table^ = new scala.Array[Int](33)
+    java.lang.System.arraycopy(branch(node), first, result, 0, left)
+
+    if level > 5 && from != start then
+      val end = start + (1 << level)
+
+      result(0) =
+        compact(child(node, first), level - 5, from - start, (if size < end then size else end) - start)
+
+    var slot = 0
+
+    // Terminated by the number of children left.
+    while slot < left do
+      val full = (first + slot + 1) << level
+      table(slot) = (if full < size then full else size) - from
+      slot += 1
+
+    table(Arity) = left
+    result(Sizes) = settle(table)
+    tighten(result, level)
+    seal(result)
 
   // A branch at `level` which holds the one leaf, at the end of a line of only children.
   def path(level: Int, leaf: AnyRef, token: AnyRef | Null): AnyRef =
@@ -593,7 +968,7 @@ private[proscenium] object SeriesNode:
   :   AnyRef =
 
     val mine = owned(node, token)
-    val leaves = if mine then Universal.cast[Mark](branch(node)(Owner)).get else 0
+    val leaves = if mine then Universal.cast[Mark](branch(node)(Owner)).leaves else 0
     val result = edit(node, token)
     relax(result, level, size, count)
     val table = tabulate(result, token)
@@ -611,7 +986,7 @@ private[proscenium] object SeriesNode:
 
     if token != null then
       // The leaves have each moved one place along, and the new one is the token's.
-      Universal.cast[Mark](result(Owner)).set(if level == 5 then (leaves << 1) | 1 else 0)
+      Universal.cast[Mark](result(Owner)).leaves = if level == 5 then (leaves << 1) | 1 else 0
 
     tighten(result, level)
     seal(result)
@@ -640,7 +1015,7 @@ private[proscenium] object SeriesNode:
         node
       else
         val result = edit(node, token)
-        result(at) = Leaf.updated(below, kind, span, position - start, value)
+        result(at) = Leaf.updated(below, kind, 0, span, position - start, value)
         claim(result, token, at)
         seal(result)
     else
@@ -676,7 +1051,7 @@ private[proscenium] object SeriesNode:
 
     if token != null && level == 5 then
       val mark = Universal.cast[Mark](result(Owner))
-      mark.set(mark.get & ((2 << at) - 1))
+      mark.leaves = mark.leaves & ((2 << at) - 1)
 
     seal(result)
 
@@ -706,8 +1081,8 @@ private[proscenium] object SeriesNode:
     result(Sizes) = settle(table)
 
     if token != null && level == 5 && owned(node, token) then
-      val leaves = Universal.cast[Mark](branch(node)(Owner)).get
-      Universal.cast[Mark](result(Owner)).set(leaves >>> at)
+      val leaves = Universal.cast[Mark](branch(node)(Owner)).leaves
+      Universal.cast[Mark](result(Owner)).leaves = leaves >>> at
 
     tighten(result, level)
     seal(result)
@@ -745,39 +1120,53 @@ private[proscenium] object SeriesNode:
     update def start_=(start: Int): Unit = first = start
     update def length_=(length: Int): Unit = count = length
 
-  // Every element of a tree in turn.
-  def each(node: AnyRef, level: Int, size: Int, kind: Int, lambda: Any => Unit): Unit =
+  // Every element of a tree in turn. A strict tree which does not begin at its beginning
+  // begins at `skip`.
+  def each(node: AnyRef, level: Int, skip: Int, size: Int, kind: Int, lambda: Any => Unit): Unit =
     val count = arity(node, level, size)
-    var slot = 0
-    var start = 0
+    var slot = skip >>> level
+    var start = before(node, level, size, slot)
 
     // Terminated by the count.
     while slot < count do
       val end = through(node, level, size, slot)
 
-      if level == 5 then Leaf.each(child(node, slot), kind, end - start, lambda)
-      else each(child(node, slot), level - 5, end - start, kind, lambda)
+      if level == 5 then Leaf.each(child(node, slot), kind, 0, end - start, lambda)
+      else
+        each
+          ( child(node, slot), level - 5, if skip > start then skip - start else 0, end - start,
+            kind, lambda )
 
       start = end
       slot += 1
 
   // A tree of the same shape, each of whose elements is one of this tree's put through
   // `lambda`, in leaves of `target`.
-  def map(node: AnyRef, level: Int, size: Int, kind: Int, lambda: Any => Any, target: Int)
+  def map
+    ( node:   AnyRef,
+      level:  Int,
+      skip:   Int,
+      size:   Int,
+      kind:   Int,
+      lambda: Any => Any,
+      target: Int )
   :   AnyRef =
 
     val count = arity(node, level, size)
     val result = blank(null)
-    var slot = 0
-    var start = 0
+    var slot = skip >>> level
+    var start = before(node, level, size, slot)
 
     // Terminated by the count.
     while slot < count do
       val end = through(node, level, size, slot)
 
       result(slot) =
-        if level == 5 then Leaf.mapped(child(node, slot), kind, end - start, lambda, target)
-        else map(child(node, slot), level - 5, end - start, kind, lambda, target)
+        if level == 5 then Leaf.mapped(child(node, slot), kind, 0, end - start, lambda, target)
+        else
+          map
+            ( child(node, slot), level - 5, if skip > start then skip - start else 0, end - start,
+              kind, lambda, target )
 
       start = end
       slot += 1
@@ -819,15 +1208,113 @@ private[proscenium] object SeriesNode:
       val count = arity(left, leftLevel, leftSize)
       val start = before(left, leftLevel, leftSize, count - 1)
       val first = through(right, rightLevel, rightSize, 0)
+      val last = child(left, count - 1)
+      val next = child(right, 0)
 
+      // Two leaves stand side by side as they are; two branches may, if joining them left
+      // them as they were.
       val centre =
-        merge
-          ( child(left, count - 1), leftLevel - 5, leftSize - start, child(right, 0),
-            rightLevel - 5, first, kind )
+        if leftLevel == 5 then null
+        else merge(last, leftLevel - 5, leftSize - start, next, rightLevel - 5, first, kind)
 
-      balance
-        ( leftLevel, kind, left, leftSize, count - 1, centre, leftSize - start + first, right,
-          rightSize )
+      val apart =
+        centre == null || arity(centre, leftLevel, leftSize - start + first) == 2
+        && Universal.eq(child(centre, 0), last) && Universal.eq(child(centre, 1), next)
+
+      val spliced = if apart then splice(leftLevel, left, leftSize, right, rightSize) else null
+
+      if spliced != null then spliced else
+        balance
+          ( leftLevel,
+            kind,
+            left,
+            leftSize,
+            count - 1,
+            if centre != null then centre else pair(last, leftSize - start, next, first, 5)(null),
+            leftSize - start + first,
+            right,
+            rightSize )
+
+  // Two branches at `level` as one tree, without a child of either being changed, if there
+  // are few enough of them for what they hold; `null` if there are too many, and they are to
+  // be made fewer. As `merge`, what comes back is a branch above, of one child or two.
+  private def splice(level: Int, left: AnyRef, leftSize: Int, right: AnyRef, rightSize: Int)
+  :   AnyRef | Null =
+
+    val leftCount = arity(left, level, leftSize)
+    val rightCount = arity(right, level, rightSize)
+    val total = leftCount + rightCount
+    var places = leftSize + rightSize
+    var slot = 0
+
+    if level > 5 then
+      places = 0
+
+      // Terminated by the left's children.
+      while slot < leftCount do
+        val span = through(left, level, leftSize, slot) - before(left, level, leftSize, slot)
+        places += arity(child(left, slot), level - 5, span)
+        slot += 1
+
+      slot = 0
+
+      // Terminated by the right's children.
+      while slot < rightCount do
+        val span = through(right, level, rightSize, slot) - before(right, level, rightSize, slot)
+        places += arity(child(right, slot), level - 5, span)
+        slot += 1
+
+    if total > ((places - 1) >>> 5) + 3 then null else
+      val above = blank(null)
+      val table: Table^ = new scala.Array[Int](33)
+
+      if total > Width then
+        above(0) = left
+        above(1) = right
+        table(0) = leftSize
+        table(1) = leftSize + rightSize
+        table(Arity) = 2
+      else
+        above(0) = adjoin(level, left, leftSize, leftCount, right, rightSize, rightCount)
+        table(0) = leftSize + rightSize
+        table(Arity) = 1
+
+      above(Sizes) = settle(table)
+      seal(above)
+
+  // One branch of the children of two.
+  private def adjoin
+    ( level:      Int,
+      left:       AnyRef,
+      leftSize:   Int,
+      leftCount:  Int,
+      right:      AnyRef,
+      rightSize:  Int,
+      rightCount: Int )
+  :   AnyRef =
+
+    val node = blank(null)
+    val table: Table^ = new scala.Array[Int](33)
+    java.lang.System.arraycopy(branch(left), 0, node, 0, leftCount)
+    java.lang.System.arraycopy(branch(right), 0, node, leftCount, rightCount)
+    var slot = 0
+
+    // Terminated by the left's children.
+    while slot < leftCount do
+      table(slot) = through(left, level, leftSize, slot)
+      slot += 1
+
+    slot = 0
+
+    // Terminated by the right's children.
+    while slot < rightCount do
+      table(leftCount + slot) = leftSize + through(right, level, rightSize, slot)
+      slot += 1
+
+    table(Arity) = leftCount + rightCount
+    node(Sizes) = settle(table)
+    tighten(node, level)
+    seal(node)
 
   // The children of `left` before its last, those of `centre`, and those of `right` after
   // its first, as the children of one branch at `level` or of two, under a branch above them.

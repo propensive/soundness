@@ -365,7 +365,7 @@ object Series extends scala.caps.Pure:
     if series.count == 0
     then throw new java.lang.UnsupportedOperationException("tail of an empty series")
 
-    series.slice(1, series.count)
+    series.rest
 
   def last[element](series: Series[element]): element =
     if series.count == 0 then throw new java.util.NoSuchElementException("last of an empty series")
@@ -375,7 +375,7 @@ object Series extends scala.caps.Pure:
     if series.count == 0
     then throw new java.lang.UnsupportedOperationException("lead of an empty series")
 
-    series.slice(0, series.count - 1)
+    series.most
 
   def at[element](series: Series[element], index: Int): element =
     Universal.cast[element](series.fetch(index))
@@ -387,12 +387,15 @@ object Series extends scala.caps.Pure:
     ( using discernible: element is Discernible )
   :   Boolean =
 
-    val walk = new SeriesTree.Walk[element](series)
-    var found = false
+    // An instance which agrees with `==` is not asked: the leaves are searched as they are,
+    // and those of primitives with nothing boxed.
+    if discernible.native then series.holds(value) else
+      val walk = new SeriesTree.Walk[element](series)
+      var found = false
 
-    // Terminated by the series's end.
-    while !found && walk.hasNext do found = discernible.equal(walk.next(), value)
-    found
+      // Terminated by the series's end.
+      while !found && walk.hasNext do found = discernible.equal(walk.next(), value)
+      found
 
   def drop[element](series: Series[element], count: Int): Series[element] =
     series.slice(count, series.count)
@@ -471,7 +474,7 @@ private[proscenium] object SeriesTree:
 
       // Terminated by the number of kinds.
       while kind < 10 do
-        array(kind) = new SeriesTree[Nothing](0, kind, null, 0, null, 0, 0, false, null, 0)
+        array(kind) = new SeriesTree[Nothing](0, kind, null, 0, 0, null, 0, 0, 0, false, null, 0)
         kind += 1
 
       array
@@ -480,82 +483,144 @@ private[proscenium] object SeriesTree:
 
   // A series of the one leaf.
   def small[element](kind: Int, leaf: AnyRef, length: Int): SeriesTree[element] =
-    new SeriesTree[element](length, kind, null, 0, null, 0, 0, false, leaf, length)
+    new SeriesTree[element](length, kind, null, 0, 0, null, 0, 0, 0, false, leaf, length)
 
-  // The elements of a series in order, a leaf at a time.
+  // The elements of a series in order, a leaf at a time: an iterator, and, for what reads a
+  // run of elements at once, the leaf it has reached (`leaf`), where in it the next element
+  // is (`at`), and how many of its elements are still to come (`run`).
   final class Walk[+element](tree: SeriesTree[element])
   extends scala.collection.AbstractIterator[element]:
+    private val kind: Int = tree.kind
+
     // [stdlib-boundary] where a standard-library iterator has reached
-    @scala.caps.unsafe.untrackedCaptures private var position: Int = 0
-    @scala.caps.unsafe.untrackedCaptures private var leaf: AnyRef | Null = null
-    @scala.caps.unsafe.untrackedCaptures private var start: Int = 0
-    @scala.caps.unsafe.untrackedCaptures private var end: Int = 0
+    @scala.caps.unsafe.untrackedCaptures private var remaining: Int = tree.count
+    @scala.caps.unsafe.untrackedCaptures private var held: AnyRef | Null = null
+    @scala.caps.unsafe.untrackedCaptures private var index: Int = 0
+    @scala.caps.unsafe.untrackedCaptures private var limit: Int = 0
     @scala.caps.unsafe.untrackedCaptures private var found: SeriesNode.Found | Null = null
 
-    def hasNext: Boolean = position < tree.count
+    def hasNext: Boolean = remaining > 0
 
     def next(): element =
-      if position == end then
-        if position >= tree.count then throw new java.util.NoSuchElementException("next")
-        load()
-
-      val value = Leaf.read(Universal.cast[AnyRef](leaf), tree.kind, position - start)
-      position += 1
+      if index == limit then load()
+      val value = Leaf.read(Universal.cast[AnyRef](held), kind, index)
+      index += 1
+      remaining -= 1
       Universal.cast[element](value)
 
-    // Finds the leaf which holds the position.
+    // How many elements are still to come.
+    def left: Int = remaining
+
+    // How many of them are in the leaf which has been reached: more than none, unless there
+    // are none to come at all.
+    def run: Int =
+      if index == limit && remaining > 0 then load()
+      limit - index
+
+    def leaf: AnyRef = Universal.cast[AnyRef](held)
+    def at: Int = index
+
+    // Passes over `count` elements of the leaf which has been reached.
+    def advance(count: Int): Unit =
+      index += count
+      remaining -= count
+
+    // Finds the leaf which holds the next element.
     private def load(): Unit =
+      if remaining <= 0 then throw new java.util.NoSuchElementException("next")
+      val position = tree.count - remaining
       val inner = position - tree.headLength
 
       if inner < 0 then
-        leaf = tree.head
-        start = 0
-        end = tree.headLength
+        held = tree.head
+        index = tree.headStart + position
+        limit = tree.headStart + tree.headLength
       else if inner < tree.treeSize then
-        if found == null then
-          // [construction-fresh] made here, and written only by this iterator
-          found = caps.unsafe.unsafeAssumePure(new SeriesNode.Found())
+        val root = Universal.cast[AnyRef](tree.root)
 
-        // [ownership] the iterator is the only holder of what it found
-        val place = Universal.cast[SeriesNode.Found^](found)
-        SeriesNode.locate(Universal.cast[AnyRef](tree.root), tree.shift, tree.treeSize, inner, place)
-        leaf = place.leaf
-        start = tree.headLength + place.start
-        end = start + place.length
+        if !tree.relaxed then
+          held = SeriesNode.leaf(root, tree.shift, inner + tree.offset)
+          index = inner & 31
+          limit = Leaf.Width
+        else
+          if found == null then
+            // [construction-fresh] made here, and written only by this iterator
+            found = caps.unsafe.unsafeAssumePure(new SeriesNode.Found())
+
+          // [ownership] the iterator is the only holder of what it found
+          val place = Universal.cast[SeriesNode.Found^](found)
+          SeriesNode.locate(root, tree.shift, tree.treeSize, inner, place)
+          held = place.leaf
+          index = inner - place.start
+          limit = place.length
       else
-        leaf = tree.tail
-        start = tree.headLength + tree.treeSize
-        end = tree.count
+        held = tree.tail
+        index = inner - tree.treeSize
+        limit = tree.tailLength
 
-// The tree a `Series` is: `count` elements, of which the first `headLength` are in `head`, the
-// next `treeSize` in the tree beneath `root`, whose height is a fifth of `shift`, and the last
-// `tailLength` in `tail`, which may have room for more. `kind` is the kind of every leaf, or
-// says that they differ; `relaxed` is false only if no branch of the tree has sizes.
+// The tree a `Series` is: `count` elements, of which the first `headLength` are in `head`,
+// from its place `headStart`; the next `treeSize` in the tree beneath `root`, whose height is
+// a fifth of `shift`; and the last `tailLength` in `tail`, from its first place. `kind` is the
+// kind of every leaf, or says that they differ.
+//
+// A tree which is not `relaxed` has no branch with sizes, and only full leaves: its elements
+// are those from the position `offset` of the tree, and it has nothing before them. A tree
+// which is `relaxed` may have branches which say how many elements their children hold, and
+// begins at its beginning.
 private[proscenium] final class SeriesTree[+element] private[proscenium]
   ( private[proscenium] val count:      Int,
     private[proscenium] val kind:       Int,
     private[proscenium] val head:       AnyRef | Null,
+    private[proscenium] val headStart:  Int,
     private[proscenium] val headLength: Int,
     private[proscenium] val root:       AnyRef | Null,
     private[proscenium] val shift:      Int,
+    private[proscenium] val offset:     Int,
     private[proscenium] val treeSize:   Int,
     private[proscenium] val relaxed:    Boolean,
     private[proscenium] val tail:       AnyRef | Null,
     private[proscenium] val tailLength: Int )
 extends Universalized, scala.caps.Pure:
 
+  // The leaf is found first, wherever it is, and read in one place, so that a primitive which
+  // is boxed there can be seen to be unboxed by whatever asked for it.
   private[proscenium] def fetch(index: Int): Any =
-    val inner = index - headLength
+    var at = index - headLength
+    var leaf: AnyRef | Null = null
 
-    if inner < 0 then
+    if at < 0 then
       if index < 0 then throw new java.lang.IndexOutOfBoundsException(index)
-      Leaf.read(Universal.cast[AnyRef](head), kind, index)
-    else if inner < treeSize
-    then SeriesNode.fetch(Universal.cast[AnyRef](root), shift, relaxed, kind, inner)
+      leaf = head
+      at = index + headStart
+    else if at < treeSize then
+      if !relaxed then
+        leaf = SeriesNode.leaf(Universal.cast[AnyRef](root), shift, at + offset)
+        at = at & 31
+      else
+        var node = Universal.cast[AnyRef](root)
+        var level = shift
+
+        // Terminated by the level of the leaves.
+        while level > 0 do
+          val table = SeriesNode.sizes(node)
+          var slot = at >>> level
+
+          if table == null then at -= slot << level else
+            // Terminated by the child which holds the position: a child holds no more than a
+            // full one does, so it is this one or a later one.
+            while table(slot) <= at do slot += 1
+            if slot > 0 then at -= table(slot - 1)
+
+          node = SeriesNode.child(node, slot)
+          level -= 5
+
+        leaf = node
     else
-      val last = inner - treeSize
-      if last >= tailLength then throw new java.lang.IndexOutOfBoundsException(index)
-      Leaf.read(Universal.cast[AnyRef](tail), kind, last)
+      at -= treeSize
+      if at >= tailLength then throw new java.lang.IndexOutOfBoundsException(index)
+      leaf = tail
+
+    Leaf.read(Universal.cast[AnyRef](leaf), kind, at)
 
   // The kind of a series of this kind which has been given `value`.
   private def widened(value: Any): Int =
@@ -563,65 +628,111 @@ extends Universalized, scala.caps.Pure:
 
   private[proscenium] def appended(value: Any): SeriesTree[Any] =
     val next = widened(value)
+    val last = tail
 
-    if tail == null || tailLength == 0 then
+    if last == null || tailLength == 0 then
       new SeriesTree[Any]
-        ( count + 1, next, head, headLength, root, shift, treeSize, relaxed,
+        ( count + 1, next, head, headStart, headLength, root, shift, offset, treeSize, relaxed,
           Leaf.single(next, value), 1 )
     else if tailLength < Leaf.Width then
       new SeriesTree[Any]
-        ( count + 1, next, head, headLength, root, shift, treeSize, relaxed,
-          Leaf.appended(tail, kind, tailLength, value), tailLength + 1 )
+        ( count + 1, next, head, headStart, headLength, root, shift, offset, treeSize, relaxed,
+          Leaf.appended(last, kind, tailLength, value), tailLength + 1 )
     else
+      // The tail is full: it is an array of thirty-two, and becomes a leaf of the tree.
+      val trunk = root
+      var node: AnyRef | Null = null
       var height = shift
+      var start = offset
 
-      val grown =
-        if root == null then
-          height = 5
-          SeriesNode.path(5, tail, null)
-        else
-          val pushed = SeriesNode.pushLast(root, shift, treeSize, tail, Leaf.Width, null)
+      if trunk == null then
+        node = SeriesNode.path(5, last, null)
+        height = 5
+        start = 0
+      else if relaxed then
+        val pushed = SeriesNode.pushLast(trunk, shift, treeSize, last, Leaf.Width, null)
 
-          if pushed != null then pushed else
-            height = shift + 5
+        if pushed != null then node = pushed else
+          height = shift + 5
 
-            SeriesNode.pair(root, treeSize, SeriesNode.path(shift, tail, null), Leaf.Width, height)
+          node =
+            SeriesNode.pair(trunk, treeSize, SeriesNode.path(shift, last, null), Leaf.Width, height)
               ( null )
+      else
+        val end = offset + treeSize
+
+        if (end >>> shift) < Leaf.Width then node = SeriesNode.place(trunk, shift, end, last, null)
+        else if offset >= (1 << shift) then
+          // There is room before the first child of the root: its children are moved back
+          // into half of it.
+          val moved = ((offset >>> shift) + 1) >>> 1
+          start = offset - (moved << shift)
+
+          node =
+            SeriesNode.place
+              ( SeriesNode.shifted(trunk, shift, -moved, null), shift, start + treeSize, last, null )
+        else
+          height = shift + 5
+          node = SeriesNode.above(trunk, SeriesNode.path(shift, last, null), null)
 
       new SeriesTree[Any]
-        ( count + 1, next, head, headLength, grown, height, treeSize + Leaf.Width,
-          relaxed || (treeSize & 31) != 0, Leaf.single(next, value), 1 )
+        ( count + 1, next, head, headStart, headLength, node, height, start,
+          treeSize + Leaf.Width, relaxed, Leaf.single(next, value), 1 )
 
   private[proscenium] def prepended(value: Any): SeriesTree[Any] =
     val next = widened(value)
+    val first = head
 
-    if head == null || headLength == 0 then
+    if first == null || headLength == 0 then
       new SeriesTree[Any]
-        ( count + 1, next, Leaf.single(next, value), 1, root, shift, treeSize, relaxed, tail,
-          tailLength )
+        ( count + 1, next, Leaf.single(next, value), 0, 1, root, shift, offset, treeSize, relaxed,
+          tail, tailLength )
     else if headLength < Leaf.Width then
       new SeriesTree[Any]
-        ( count + 1, next, Leaf.prepended(head, kind, headLength, value), headLength + 1, root,
-          shift, treeSize, relaxed, tail, tailLength )
+        ( count + 1, next, Leaf.prepended(first, kind, headStart, headLength, value), 0,
+          headLength + 1, root, shift, offset, treeSize, relaxed, tail, tailLength )
     else
+      // The head is full: it is an array of thirty-two, and becomes a leaf of the tree.
+      val trunk = root
+      var node: AnyRef | Null = null
       var height = shift
+      var start = offset
 
-      val grown =
-        if root == null then
-          height = 5
-          SeriesNode.path(5, head, null)
-        else
-          val pushed = SeriesNode.pushFirst(root, shift, treeSize, head, Leaf.Width, null)
+      if trunk == null then
+        node = SeriesNode.path(5, first, null)
+        height = 5
+        start = 0
+      else if relaxed then
+        val pushed = SeriesNode.pushFirst(trunk, shift, treeSize, first, Leaf.Width, null)
 
-          if pushed != null then pushed else
-            height = shift + 5
+        if pushed != null then node = pushed else
+          height = shift + 5
 
-            SeriesNode.pair(SeriesNode.path(shift, head, null), Leaf.Width, root, treeSize, height)
+          node =
+            SeriesNode.pair(SeriesNode.path(shift, first, null), Leaf.Width, trunk, treeSize, height)
               ( null )
+      else if offset >= Leaf.Width then
+        start = offset - Leaf.Width
+        node = SeriesNode.place(trunk, shift, start, first, null)
+      else
+        val used = ((treeSize - 1) >>> shift) + 1
+
+        if used < Leaf.Width then
+          // There is room after the last child of the root: its children are moved on into
+          // half of it.
+          val moved = (Leaf.Width + 1 - used) >>> 1
+          start = (moved << shift) - Leaf.Width
+
+          node =
+            SeriesNode.place(SeriesNode.shifted(trunk, shift, moved, null), shift, start, first, null)
+        else
+          height = shift + 5
+          start = (1 << height) - Leaf.Width
+          node = SeriesNode.place(SeriesNode.above(null, trunk, null), height, start, first, null)
 
       new SeriesTree[Any]
-        ( count + 1, next, Leaf.single(next, value), 1, grown, height, treeSize + Leaf.Width,
-          relaxed || SeriesNode.ragged(grown, height, treeSize + Leaf.Width), tail, tailLength )
+        ( count + 1, next, Leaf.single(next, value), 0, 1, node, height, start,
+          treeSize + Leaf.Width, relaxed, tail, tailLength )
 
   private[proscenium] def revised(index: Int, value: Any): SeriesTree[element] =
     val inner = index - headLength
@@ -631,23 +742,44 @@ extends Universalized, scala.caps.Pure:
       if index < 0 then throw new java.lang.IndexOutOfBoundsException(index)
 
       new SeriesTree[element]
-        ( count, next, Leaf.updated(Universal.cast[AnyRef](head), kind, headLength, index, value),
-          headLength, root, shift, treeSize, relaxed, tail, tailLength )
+        ( count, next,
+          Leaf.updated(Universal.cast[AnyRef](head), kind, headStart, headLength, index, value), 0,
+          headLength, root, shift, offset, treeSize, relaxed, tail, tailLength )
     else if inner < treeSize then
       val revised =
-        SeriesNode.revise(Universal.cast[AnyRef](root), shift, treeSize, kind, inner, value, null)
+        SeriesNode.revise
+          ( Universal.cast[AnyRef](root), shift, offset + treeSize, kind, offset + inner, value, null )
 
       new SeriesTree[element]
-        ( count, next, head, headLength, revised, shift, treeSize, relaxed, tail, tailLength )
+        ( count, next, head, headStart, headLength, revised, shift, offset, treeSize, relaxed,
+          tail, tailLength )
     else
       val last = inner - treeSize
       if last >= tailLength then throw new java.lang.IndexOutOfBoundsException(index)
 
       new SeriesTree[element]
-        ( count, next, head, headLength, root, shift, treeSize, relaxed,
-          Leaf.updated(Universal.cast[AnyRef](tail), kind, tailLength, last, value), tailLength )
+        ( count, next, head, headStart, headLength, root, shift, offset, treeSize, relaxed,
+          Leaf.updated(Universal.cast[AnyRef](tail), kind, 0, tailLength, last, value), tailLength )
 
-  // The elements from `from` until `until`, or as many of them as there are.
+  // All but the first element, of which there is one.
+  private[proscenium] def rest: SeriesTree[element] =
+    if headLength > 1 then
+      new SeriesTree[element]
+        ( count - 1, kind, head, headStart + 1, headLength - 1, root, shift, offset, treeSize,
+          relaxed, tail, tailLength )
+    else slice(1, count)
+
+  // All but the last element, of which there is one.
+  private[proscenium] def most: SeriesTree[element] =
+    if tailLength > 1 then
+      new SeriesTree[element]
+        ( count - 1, kind, head, headStart, headLength, root, shift, offset, treeSize, relaxed,
+          tail, tailLength - 1 )
+    else slice(0, count - 1)
+
+  // The elements from `from` until `until`, or as many of them as there are. No element is
+  // copied: a leaf which is cut is kept as it is, as the head or the tail of what is left,
+  // with a note of the part of it which is wanted.
   private[proscenium] def slice(from: Int, until: Int): SeriesTree[element] =
     val low = if from < 0 then 0 else from
     val high = if until > count then count else until
@@ -656,24 +788,35 @@ extends Universalized, scala.caps.Pure:
     else if low == 0 && high == count then this
     else
       var first: AnyRef | Null = null
+      var firstStart = 0
       var firstLength = 0
       var last: AnyRef | Null = null
       var lastLength = 0
       var node: AnyRef | Null = null
       var height = 0
+      var start = 0
       var size = 0
+      var loose = false
 
       if low < headLength then
-        val end = if high < headLength then high else headLength
-        first = Leaf.copy(Universal.cast[AnyRef](head), kind, low, end, 0, 0)
-        firstLength = end - low
+        first = head
+        firstStart = headStart + low
+        firstLength = (if high < headLength then high else headLength) - low
 
-      val start = headLength + treeSize
+      val treeEnd = headLength + treeSize
 
-      if high > start then
-        val begin = if low > start then low - start else 0
-        last = Leaf.copy(Universal.cast[AnyRef](tail), kind, begin, high - start, 0, 0)
-        lastLength = high - start - begin
+      if high > treeEnd then
+        val begin = if low > treeEnd then low - treeEnd else 0
+
+        if begin == 0 then
+          last = tail
+          lastLength = high - treeEnd
+        else
+          // Nothing is wanted but a part of the tail, which does not begin at its beginning:
+          // a head may begin anywhere.
+          first = tail
+          firstStart = begin
+          firstLength = high - treeEnd - begin
 
       // The part of the tree which is wanted, from `inner` until `outer`.
       var inner = if low > headLength then low - headLength else 0
@@ -681,54 +824,107 @@ extends Universalized, scala.caps.Pure:
 
       if inner < outer then
         val trunk = Universal.cast[AnyRef](root)
-        // [construction-fresh] made here, and written only here
-        val found: SeriesNode.Found^ = new SeriesNode.Found()
 
-        if inner > 0 then
-          SeriesNode.locate(trunk, shift, treeSize, inner, found)
+        if relaxed then
+          // [construction-fresh] made here, and written only here
+          val found: SeriesNode.Found^ = new SeriesNode.Found()
 
-          if found.start != inner then
+          if inner > 0 then
+            SeriesNode.locate(trunk, shift, treeSize, inner, found)
+
+            if found.start != inner then
+              // The leaf is cut: what is wanted of it is the new head.
+              val end = if outer < found.start + found.length then outer else found.start + found.length
+              first = found.leaf
+              firstStart = inner - found.start
+              firstLength = end - inner
+              inner = end
+
+          if inner < outer && outer < treeSize then
+            SeriesNode.locate(trunk, shift, treeSize, outer - 1, found)
+
+            if found.start + found.length != outer then
+              // The leaf is cut: what is wanted of it is the new tail.
+              last = found.leaf
+              lastLength = outer - found.start
+              outer = found.start
+
+          if inner < outer then
+            node = trunk
+            height = shift
+            size = treeSize
+            loose = true
+
+            if outer < size then
+              node = SeriesNode.keep(Universal.cast[AnyRef](node), height, size, outer, null)
+              size = outer
+
+            if inner > 0 then
+              node = SeriesNode.drop(Universal.cast[AnyRef](node), height, size, inner, null)
+              size -= inner
+
+            // Terminated by a branch with more than one child, or by the branch above the
+            // leaves.
+            while height > 5 && SeriesNode.arity(Universal.cast[AnyRef](node), height, size) == 1 do
+              node = SeriesNode.child(Universal.cast[AnyRef](node), 0)
+              height -= 5
+        else
+          if (inner & 31) != 0 then
             // The leaf is cut: what is wanted of it is the new head.
-            val end = if outer < found.start + found.length then outer else found.start + found.length
-            first = Leaf.copy(found.leaf, kind, inner - found.start, end - found.start, 0, 0)
+            val whole = (inner | 31) + 1
+            val end = if outer < whole then outer else whole
+            first = SeriesNode.leaf(trunk, shift, offset + inner)
+            firstStart = inner & 31
             firstLength = end - inner
             inner = end
 
-        if inner < outer && outer < treeSize then
-          SeriesNode.locate(trunk, shift, treeSize, outer - 1, found)
-
-          if found.start + found.length != outer then
+          if inner < outer && (outer & 31) != 0 then
             // The leaf is cut: what is wanted of it is the new tail.
-            last = Leaf.copy(found.leaf, kind, 0, outer - found.start, 0, 0)
-            lastLength = outer - found.start
-            outer = found.start
+            last = SeriesNode.leaf(trunk, shift, offset + outer - 1)
+            lastLength = outer & 31
+            outer = outer & ~31
 
-        if inner < outer then
-          node = trunk
-          height = shift
-          size = treeSize
+          if inner < outer then
+            node = trunk
+            height = shift
+            start = offset + inner
+            size = outer - inner
 
-          if outer < size then
-            node = SeriesNode.keep(Universal.cast[AnyRef](node), height, size, outer, null)
-            size = outer
+            if outer < treeSize then
+              node =
+                SeriesNode.keep
+                  ( Universal.cast[AnyRef](node), height, offset + treeSize, offset + outer, null )
 
-          if inner > 0 then
-            node = SeriesNode.drop(Universal.cast[AnyRef](node), height, size, inner, null)
-            size -= inner
+            if inner > 0 then node = SeriesNode.trim(Universal.cast[AnyRef](node), height, start)
 
-          // Terminated by a branch with more than one child, or by the branch above the leaves.
-          while height > 5 && SeriesNode.arity(Universal.cast[AnyRef](node), height, size) == 1 do
-            node = SeriesNode.child(Universal.cast[AnyRef](node), 0)
-            height -= 5
+            // Terminated by a branch whose elements are in more than one child, or by the
+            // branch above the leaves.
+            while height > 5 && (start >>> height) == ((start + size - 1) >>> height) do
+              val slot = start >>> height
+              node = SeriesNode.child(Universal.cast[AnyRef](node), slot)
+              start -= slot << height
+              height -= 5
 
       new SeriesTree[element]
-        ( high - low, kind, first, firstLength, node, height, size,
-          node != null && (relaxed || SeriesNode.ragged(node, height, size)), last, lastLength )
+        ( high - low, kind, first, firstStart, firstLength, node, height, start, size, loose, last,
+          lastLength )
 
   // The tail as a leaf of exactly its length.
   private def tailLeaf: AnyRef =
     val leaf = Universal.cast[AnyRef](tail)
-    if Leaf.length(leaf, kind) == tailLength then leaf else Leaf.copy(leaf, kind, 0, tailLength, 0, 0)
+    if Leaf.length(leaf, kind) == tailLength then leaf else Leaf.range(leaf, kind, 0, tailLength)
+
+  // The head as a leaf of exactly its length.
+  private def headLeaf: AnyRef =
+    val leaf = Universal.cast[AnyRef](head)
+
+    if headStart == 0 && Leaf.length(leaf, kind) == headLength then leaf
+    else Leaf.range(leaf, kind, headStart, headStart + headLength)
+
+  // The tree as one which begins at its beginning, as one which is joined to another must.
+  private def settled: AnyRef =
+    val trunk = Universal.cast[AnyRef](root)
+    if offset == 0 then trunk else SeriesNode.compact(trunk, shift, offset, offset + treeSize)
 
   // This series and then `that`.
   private[proscenium] def joined(that: SeriesTree[Any]): SeriesTree[Any] =
@@ -755,63 +951,124 @@ extends Universalized, scala.caps.Pure:
       result
     else
       val both = if kind == that.kind then kind else Leaf.Mixed
-      var node: AnyRef = root
+      var node: AnyRef = settled
       var height = shift
       var size = treeSize
 
-      def attach(right: AnyRef, level: Int, length: Int): Unit =
-        val top = if height > level then height + 5 else level + 5
-        val merged = SeriesNode.merge(node, height, size, right, level, length, both)
+      // A leaf is put after the last, as the tail of a series is.
+      def push(leaf: AnyRef, length: Int): Unit =
+        val pushed = SeriesNode.pushLast(node, height, size, leaf, length, null)
+
+        if pushed != null then node = pushed else
+          node = SeriesNode.pair(node, size, SeriesNode.path(height, leaf, null), length, height + 5)(null)
+          height += 5
+
         size += length
 
-        if SeriesNode.arity(merged, top, size) == 1 then
-          node = SeriesNode.child(merged, 0)
-          height = top - 5
-        else
-          node = merged
-          height = top
+      if tailLength > 0 then push(tailLeaf, tailLength)
+      if that.headLength > 0 then push(that.headLeaf, that.headLength)
+      val top = if height > that.shift then height + 5 else that.shift + 5
+      val merged = SeriesNode.merge(node, height, size, that.settled, that.shift, that.treeSize, both)
+      size += that.treeSize
 
-      if tailLength > 0 then attach(tailLeaf, 0, tailLength)
-      if that.headLength > 0 then attach(Universal.cast[AnyRef](that.head), 0, that.headLength)
-      attach(that.root, that.shift, that.treeSize)
+      if SeriesNode.arity(merged, top, size) == 1 then
+        node = SeriesNode.child(merged, 0)
+        height = top - 5
+      else
+        node = merged
+        height = top
 
       new SeriesTree[Any]
-        ( count + that.count, both, head, headLength, node, height, size, true, that.tail,
-          that.tailLength )
+        ( count + that.count, both, head, headStart, headLength, node, height, 0, size, true,
+          that.tail, that.tailLength )
 
   private[proscenium] def mapped[element2](lambda: Any => Any, target: Int): SeriesTree[element2] =
+    val trunk = root
+
     new SeriesTree[element2]
       ( count,
         target,
         if headLength == 0 then null
-        else Leaf.mapped(Universal.cast[AnyRef](head), kind, headLength, lambda, target),
+        else Leaf.mapped(Universal.cast[AnyRef](head), kind, headStart, headLength, lambda, target),
+        0,
         headLength,
-        if root == null then null else SeriesNode.map(root, shift, treeSize, kind, lambda, target),
+        if trunk == null then null
+        else SeriesNode.map(trunk, shift, offset, offset + treeSize, kind, lambda, target),
         shift,
+        offset,
         treeSize,
         relaxed,
         if tailLength == 0 then null
-        else Leaf.mapped(Universal.cast[AnyRef](tail), kind, tailLength, lambda, target),
+        else Leaf.mapped(Universal.cast[AnyRef](tail), kind, 0, tailLength, lambda, target),
         tailLength )
 
   private[proscenium] def each(lambda: Any => Unit): Unit =
-    if headLength > 0 then Leaf.each(Universal.cast[AnyRef](head), kind, headLength, lambda)
-    if root != null then SeriesNode.each(root, shift, treeSize, kind, lambda)
-    if tailLength > 0 then Leaf.each(Universal.cast[AnyRef](tail), kind, tailLength, lambda)
+    val trunk = root
 
+    if headLength > 0
+    then Leaf.each(Universal.cast[AnyRef](head), kind, headStart, headLength, lambda)
+
+    if trunk != null then SeriesNode.each(trunk, shift, offset, offset + treeSize, kind, lambda)
+    if tailLength > 0 then Leaf.each(Universal.cast[AnyRef](tail), kind, 0, tailLength, lambda)
+
+  // The elements in the opposite order: each leaf is found once, from the last to the first,
+  // and read from its end.
   private[proscenium] def reversed: SeriesTree[element] =
     val sequence: Sequence[element]^ =
       new Sequence[element](if kind == Leaf.Mixed then Leaf.References else kind)
 
-    var index = count - 1
+    var index = tailLength - 1
 
-    // Terminated by the first element.
+    // Terminated by the first element of the tail.
     while index >= 0 do
-      sequence.add(Universal.cast[element](fetch(index)))
+      sequence.add(Universal.cast[element](Leaf.read(Universal.cast[AnyRef](tail), kind, index)))
+      index -= 1
+
+    if treeSize > 0 then
+      val trunk = Universal.cast[AnyRef](root)
+      // [construction-fresh] made here, and written only here
+      val found: SeriesNode.Found^ = new SeriesNode.Found()
+      var position = treeSize - 1
+
+      // Terminated by the first leaf of the tree.
+      while position >= 0 do
+        SeriesNode.locate(trunk, shift, offset + treeSize, offset + position, found)
+        val leaf = found.leaf
+        index = found.length - 1
+
+        // Terminated by the first element of the leaf.
+        while index >= 0 do
+          sequence.add(Universal.cast[element](Leaf.read(leaf, kind, index)))
+          index -= 1
+
+        position = found.start - offset - 1
+
+    index = headLength - 1
+
+    // Terminated by the first element of the head.
+    while index >= 0 do
+      sequence.add:
+        Universal.cast[element](Leaf.read(Universal.cast[AnyRef](head), kind, headStart + index))
+
       index -= 1
 
     sequence.result()
 
+  // Whether any element is `value`, as `==` has it.
+  private[proscenium] def holds(value: Any): Boolean =
+    val walk = new SeriesTree.Walk[Any](this)
+    var found = false
+
+    // Terminated by the series's end, or by the element.
+    while !found && walk.left > 0 do
+      val run = walk.run
+      found = Leaf.has(walk.leaf, kind, walk.at, run, value)
+      walk.advance(run)
+
+    found
+
+  // Leaf by leaf: the two series need not be cut into leaves at the same places, so as many
+  // elements are compared at once as the leaf each has reached still has.
   protected def universallyEqual(that: scala.Any): scala.Boolean =
     that.isInstanceOf[SeriesTree[?]] && locally:
       val other = Universal.cast[SeriesTree[Any]](that)
@@ -822,7 +1079,14 @@ extends Universalized, scala.caps.Pure:
         var same = true
 
         // Terminated by the series's end: the two are of one length.
-        while same && left.hasNext do same = Universal.equal(left.next(), right.next())
+        while same && left.left > 0 do
+          val first = left.run
+          val second = right.run
+          val run = if first < second then first else second
+          same = Leaf.equal(left.leaf, kind, left.at, right.leaf, other.kind, right.at, run)
+          left.advance(run)
+          right.advance(run)
+
         same
 
   protected def universalHash: scala.Int =
@@ -830,20 +1094,13 @@ extends Universalized, scala.caps.Pure:
     var hash = 1
 
     // Terminated by the series's end.
-    while walk.hasNext do hash = hash*31 + Universal.hash(walk.next())
+    while walk.left > 0 do
+      val run = walk.run
+      hash = Leaf.hash(walk.leaf, kind, walk.at, run, hash)
+      walk.advance(run)
+
     hash
 
-// A sequence which is written in place, as a `Registry` is a map which is: `Sequence[element]()`
-// makes one to hold, `Series.build` lends one to its block, `Series.thaw` makes one of a
-// series, and `Series.freeze` makes one an ordinary immutable `Series`. None of the three
-// copies the elements. It is the growable buffer: `add` puts an element at its end, in
-// constant time, and an element is read or replaced by its position as it is in a `Series`.
-//
-// It is the tree a `Series` is, with a *token* of its own. Each branch it makes carries the
-// token, and is written in place for as long as the sequence has it; a branch it began with,
-// which belongs to a series, carries another or none, and is copied when it is first written.
-// Freezing a sequence, or taking a snapshot of one, gives up the token, and so every branch
-// with it: nothing is left which could write what the series now holds.
 // A standard-library builder over a `Sequence`, for `Series.gathering`. A builder of the
 // standard library's cannot be `Mutable`, so the sequence, which is made here and never seen
 // outside, is held as a plain reference.
@@ -866,18 +1123,33 @@ extends scala.collection.mutable.Builder[element, Series[element]]:
   def clear(): Unit = held = fresh()
   def result(): Series[element] = sequence.snapshot()
 
+// A sequence which is written in place, as a `Registry` is a map which is: `Sequence[element]()`
+// makes one to hold, `Series.build` lends one to its block, `Series.thaw` makes one of a
+// series, and `Series.freeze` makes one an ordinary immutable `Series`. None of the three
+// copies the elements. It is the growable buffer: `add` puts an element at its end, in
+// constant time, and an element is read or replaced by its position as it is in a `Series`.
+//
+// It is the tree a `Series` is, with a *token* of its own. Each branch it makes carries the
+// token, and is written in place for as long as the sequence has it; a branch it began with,
+// which belongs to a series, carries another or none, and is copied when it is first written.
+// Freezing a sequence, or taking a snapshot of one, gives up the token, and so every branch
+// with it: nothing is left which could write what the series now holds.
+//
+// The tail is always the sequence's own, an array of thirty-two filled from its first place.
+// The head is the sequence's own if it is `fresh`: an array of thirty-two filled from its
+// last place back, so that an element is put before the first as one is put after the last.
+// A head which is not is a series's, and is copied before it is written.
 final class Sequence[element] private[proscenium] (initial: Int) extends scala.caps.Mutable:
   private var token: AnyRef = new java.lang.Object()
   private var count: Int = 0
   private var kind: Int = initial
   private var head: AnyRef | Null = null
+  private var headStart: Int = 0
   private var headLength: Int = 0
-  // Whether the head is a leaf this sequence made, and has shown to nothing since: one which
-  // is not may be a series's own, and is copied before it goes into the tree as a leaf the
-  // sequence may write.
   private var fresh: Boolean = false
   private var root: AnyRef | Null = null
   private var shift: Int = 0
+  private var offset: Int = 0
   private var treeSize: Int = 0
   private var relaxed: Boolean = false
   private var tail: AnyRef | Null = null
@@ -887,33 +1159,61 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
 
   // The element at `index`, which is one the sequence has.
   def at(index: Int): element =
-    val inner = index - headLength
+    var at = index - headLength
+    var leaf: AnyRef | Null = null
 
-    Universal.cast[element]:
-      if inner < 0 then
-        if index < 0 then throw new java.lang.IndexOutOfBoundsException(index)
-        Leaf.read(Universal.cast[AnyRef](head), kind, index)
-      else if inner < treeSize
-      then SeriesNode.fetch(Universal.cast[AnyRef](root), shift, relaxed, kind, inner)
+    if at < 0 then
+      if index < 0 then throw new java.lang.IndexOutOfBoundsException(index)
+      leaf = head
+      at = index + headStart
+    else if at < treeSize then
+      if !relaxed then
+        leaf = SeriesNode.leaf(Universal.cast[AnyRef](root), shift, at + offset)
+        at = at & 31
       else
-        val last = inner - treeSize
-        if last >= tailLength then throw new java.lang.IndexOutOfBoundsException(index)
-        Leaf.read(Universal.cast[AnyRef](tail), kind, last)
+        var node = Universal.cast[AnyRef](root)
+        var level = shift
+
+        // Terminated by the level of the leaves.
+        while level > 0 do
+          val slot = SeriesNode.seat(node, level, at)
+          at -= SeriesNode.before(node, level, Int.MaxValue, slot)
+          node = SeriesNode.child(node, slot)
+          level -= 5
+
+        leaf = node
+    else
+      at -= treeSize
+      if at >= tailLength then throw new java.lang.IndexOutOfBoundsException(index)
+      leaf = tail
+
+    Universal.cast[element](Leaf.read(Universal.cast[AnyRef](leaf), kind, at))
 
   // Says that the sequence has been given a value its leaves cannot keep unboxed.
   private update def widen(): Unit = kind = if count == 0 then Leaf.References else Leaf.Mixed
 
   // Puts `element` after the last.
   update def add(element: element): Unit =
+    val leaf = tail
+    val length = tailLength
+
+    if leaf != null && length < Leaf.Width && Leaf.fits(Leaf.actual(leaf, kind), element) then
+      Leaf.write(leaf, kind, length, element)
+      tailLength = length + 1
+      count += 1
+    else extend(element)
+
+  // Puts `element` after the last, when the tail has no room for it, or cannot keep it.
+  private update def extend(element: element): Unit =
     if tailLength == Leaf.Width then flush()
     var leaf = tail
 
-    if leaf == null then
+    if leaf == null || tailLength == 0 then
       if !Leaf.fits(kind, element) then widen()
       leaf = Leaf.allocate(if kind == Leaf.Mixed then Leaf.References else kind, Leaf.Width)
       tail = leaf
     else if !Leaf.fits(Leaf.actual(leaf, kind), element) then
-      leaf = Leaf.boxed(leaf, kind, tailLength, 0, Leaf.Width - tailLength)
+      leaf = Leaf.spaced(leaf, kind, 0, tailLength, 0, Leaf.Width - tailLength, true)
       tail = leaf
       widen()
 
@@ -929,7 +1229,8 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
     if trunk == null then
       root = SeriesNode.path(5, leaf, token)
       shift = 5
-    else
+      offset = 0
+    else if relaxed then
       val pushed = SeriesNode.pushLast(trunk, shift, treeSize, leaf, Leaf.Width, token)
 
       if pushed != null then root = pushed else
@@ -938,45 +1239,99 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
             ( token )
 
         shift += 5
+    else
+      val end = offset + treeSize
 
-    relaxed = relaxed || (treeSize & 31) != 0
+      if (end >>> shift) < Leaf.Width then root = SeriesNode.place(trunk, shift, end, leaf, token)
+      else if offset >= (1 << shift) then
+        // There is room before the first child of the root: its children are moved back into
+        // half of it.
+        val moved = ((offset >>> shift) + 1) >>> 1
+        offset -= moved << shift
+
+        root =
+          SeriesNode.place
+            ( SeriesNode.shifted(trunk, shift, -moved, token), shift, offset + treeSize, leaf, token )
+      else
+        root = SeriesNode.above(trunk, SeriesNode.path(shift, leaf, token), token)
+        shift += 5
+
     treeSize += Leaf.Width
     tail = null
     tailLength = 0
 
   // Puts `element` before the first.
   update def prepend(element: element): Unit =
+    val leaf = head
+
+    if leaf != null && fresh && headLength > 0 && headLength < Leaf.Width
+       && Leaf.fits(Leaf.actual(leaf, kind), element)
+    then
+      headStart -= 1
+      Leaf.write(leaf, kind, headStart, element)
+      headLength += 1
+      count += 1
+    else precede(element)
+
+  // Puts `element` before the first, when the head is not the sequence's own, or has no room
+  // for it, or cannot keep it.
+  private update def precede(element: element): Unit =
     val held = head
 
-    if held == null || headLength == 0 then
-      if !Leaf.fits(kind, element) then widen()
-      head = Leaf.single(kind, element)
-      headLength = 1
-    else if headLength < Leaf.Width then
-      if !Leaf.fits(Leaf.actual(held, kind), element) then widen()
-      head = Leaf.prepended(held, kind, headLength, element)
+    if held != null && headLength > 0 && headLength < Leaf.Width then
+      // A copy which is the sequence's, with room before it, and of references if need be.
+      val fit = Leaf.fits(Leaf.actual(held, kind), element)
+      val leaf = Leaf.spaced(held, kind, headStart, headLength, Leaf.Width - headLength, 0, !fit)
+      if !fit then widen()
+      headStart = Leaf.Width - headLength - 1
+      Leaf.write(leaf, kind, headStart, element)
+      head = leaf
       headLength += 1
     else
-      val leaf = if fresh then held else Leaf.copy(held, kind, 0, Leaf.Width, 0, 0)
-      val trunk = root
+      if held != null && headLength == Leaf.Width then
+        // The head is full: it becomes a leaf of the tree, as the sequence's own.
+        val leaf = if fresh then held else Leaf.spaced(held, kind, 0, Leaf.Width, 0, 0, false)
+        val trunk = root
 
-      if trunk == null then
-        root = SeriesNode.path(5, leaf, token)
-        shift = 5
-      else
-        val pushed = SeriesNode.pushFirst(trunk, shift, treeSize, leaf, Leaf.Width, token)
+        if trunk == null then
+          root = SeriesNode.path(5, leaf, token)
+          shift = 5
+          offset = 0
+        else if relaxed then
+          val pushed = SeriesNode.pushFirst(trunk, shift, treeSize, leaf, Leaf.Width, token)
 
-        if pushed != null then root = pushed else
-          root =
-            SeriesNode.pair(SeriesNode.path(shift, leaf, token), Leaf.Width, trunk, treeSize, shift + 5)
-              ( token )
+          if pushed != null then root = pushed else
+            root =
+              SeriesNode.pair(SeriesNode.path(shift, leaf, token), Leaf.Width, trunk, treeSize, shift + 5)
+                ( token )
 
-          shift += 5
+            shift += 5
+        else if offset >= Leaf.Width then
+          offset -= Leaf.Width
+          root = SeriesNode.place(trunk, shift, offset, leaf, token)
+        else
+          val used = ((treeSize - 1) >>> shift) + 1
 
-      treeSize += Leaf.Width
-      relaxed = relaxed || SeriesNode.ragged(root, shift, treeSize)
+          if used < Leaf.Width then
+            // There is room after the last child of the root: its children are moved on into
+            // half of it.
+            val moved = (Leaf.Width + 1 - used) >>> 1
+            offset = (moved << shift) - Leaf.Width
+
+            root =
+              SeriesNode.place(SeriesNode.shifted(trunk, shift, moved, token), shift, offset, leaf, token)
+          else
+            shift += 5
+            offset = (1 << shift) - Leaf.Width
+            root = SeriesNode.place(SeriesNode.above(null, trunk, token), shift, offset, leaf, token)
+
+        treeSize += Leaf.Width
+
       if !Leaf.fits(kind, element) then widen()
-      head = Leaf.single(kind, element)
+      val leaf = Leaf.allocate(if kind == Leaf.Mixed then Leaf.References else kind, Leaf.Width)
+      Leaf.write(leaf, kind, Leaf.Width - 1, element)
+      head = leaf
+      headStart = Leaf.Width - 1
       headLength = 1
 
     fresh = true
@@ -988,22 +1343,45 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
 
     if inner < 0 then
       if index < 0 then throw new java.lang.IndexOutOfBoundsException(index)
-      val leaf = Universal.cast[AnyRef](head)
-      if !Leaf.fits(Leaf.actual(leaf, kind), element) then widen()
-      head = Leaf.updated(leaf, kind, headLength, index, element)
-      fresh = true
-    else if inner < treeSize then
-      if !Leaf.fits(kind, element) then widen()
+      val held = Universal.cast[AnyRef](head)
+      val fit = Leaf.fits(Leaf.actual(held, kind), element)
 
-      root =
-        SeriesNode.revise(Universal.cast[AnyRef](root), shift, treeSize, kind, inner, element, token)
+      if fresh && fit then Leaf.write(held, kind, headStart + index, element) else
+        // A copy which is the sequence's, and of references if need be.
+        val leaf = Leaf.spaced(held, kind, headStart, headLength, Leaf.Width - headLength, 0, !fit)
+        if !fit then widen()
+        headStart = Leaf.Width - headLength
+        Leaf.write(leaf, kind, headStart + index, element)
+        head = leaf
+        fresh = true
+    else if inner < treeSize then
+      val trunk = Universal.cast[AnyRef](root)
+
+      if relaxed then
+        if !Leaf.fits(kind, element) then widen()
+        root = SeriesNode.revise(trunk, shift, treeSize, kind, inner, element, token)
+      else
+        // A leaf which is the sequence's own is under a branch which is, and is written where
+        // it is; any other is copied, with the branches above it which are not.
+        val position = inner + offset
+        val above = SeriesNode.parent(trunk, shift, position)
+        val slot = (position >>> 5) & 31
+        val leaf = SeriesNode.child(above, slot)
+
+        if SeriesNode.holds(above, token, slot) && Leaf.fits(Leaf.actual(leaf, kind), element)
+        then Leaf.write(leaf, kind, position & 31, element)
+        else
+          if !Leaf.fits(kind, element) then widen()
+
+          root =
+            SeriesNode.revise(trunk, shift, offset + treeSize, kind, position, element, token)
     else
       val last = inner - treeSize
       if last >= tailLength then throw new java.lang.IndexOutOfBoundsException(index)
       var leaf = Universal.cast[AnyRef](tail)
 
       if !Leaf.fits(Leaf.actual(leaf, kind), element) then
-        leaf = Leaf.boxed(leaf, kind, tailLength, 0, Leaf.Width - tailLength)
+        leaf = Leaf.spaced(leaf, kind, 0, tailLength, 0, Leaf.Width - tailLength, true)
         tail = leaf
         widen()
 
@@ -1013,6 +1391,7 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
   update def pull(): element =
     if count == 0 then throw new java.util.NoSuchElementException("pull from an empty sequence")
     val last = at(count - 1)
+
     if tailLength > 0 then
       tailLength -= 1
       count -= 1
@@ -1050,9 +1429,12 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
     count = 0
     kind = initial
     head = null
+    headStart = 0
     headLength = 0
+    fresh = false
     root = null
     shift = 0
+    offset = 0
     treeSize = 0
     relaxed = false
     tail = null
@@ -1064,9 +1446,9 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
     val first = head
     val trunk = root
     val last = tail
-    if first != null && headLength > 0 then Leaf.each(first, kind, headLength, visit)
-    if trunk != null then SeriesNode.each(trunk, shift, treeSize, kind, visit)
-    if last != null && tailLength > 0 then Leaf.each(last, kind, tailLength, visit)
+    if first != null && headLength > 0 then Leaf.each(first, kind, headStart, headLength, visit)
+    if trunk != null then SeriesNode.each(trunk, shift, offset, offset + treeSize, kind, visit)
+    if last != null && tailLength > 0 then Leaf.each(last, kind, 0, tailLength, visit)
 
   // The elements as they stand, as an immutable series, which later writes to the sequence
   // leave as it was. Nothing is copied but the last few elements: the sequence gives up what
@@ -1074,7 +1456,10 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
   update def snapshot(): Series[element] =
     val series = result()
     val last = tail
-    if last != null then tail = Leaf.copy(last, kind, 0, tailLength, 0, Leaf.Width - tailLength)
+
+    if last != null
+    then tail = Leaf.spaced(last, kind, 0, tailLength, 0, Leaf.Width - tailLength, false)
+
     Series.of(series)
 
   // Begins again as `series`, whose tree is shared, and is copied where it is written.
@@ -1082,22 +1467,25 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
     count = series.count
     kind = series.kind
     head = series.head
+    headStart = series.headStart
     headLength = series.headLength
     fresh = false
     root = series.root
     shift = series.shift
+    offset = series.offset
     treeSize = series.treeSize
     relaxed = series.relaxed
     val last = series.tail
 
     tail =
       if last == null || series.tailLength == 0 then null
-      else Leaf.copy(last, kind, 0, series.tailLength, 0, Leaf.Width - series.tailLength)
+      else Leaf.spaced(last, kind, 0, series.tailLength, 0, Leaf.Width - series.tailLength, false)
 
     tailLength = series.tailLength
 
   // The sequence as a series, which shares everything it has. The token is given up: no
-  // branch is the sequence's after this, so nothing it does can be seen in the series.
+  // branch is the sequence's after this, nor is its head, so nothing it does can be seen in
+  // the series.
   private[proscenium] update def result(): SeriesTree[element] =
     token = new java.lang.Object()
     fresh = false
@@ -1107,7 +1495,8 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
   // token is kept, and what the sequence has written is still its own.
   private def current(): SeriesTree[element] =
     new SeriesTree[element]
-      ( count, kind, head, headLength, root, shift, treeSize, relaxed, tail, tailLength )
+      ( count, kind, head, headStart, headLength, root, shift, offset, treeSize, relaxed, tail,
+        tailLength )
 
 object Sequence:
   // A new, empty sequence, to hold and to write.
