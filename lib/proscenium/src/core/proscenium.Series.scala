@@ -415,8 +415,8 @@ object Series extends scala.caps.Pure:
 
       case _ =>
         Universal.cast[element]:
-          if strict(series)
-          then (if referential(series) then refer(series, index) else stray(series, index))
+          if plain(series) then refer(series, index)
+          else if strict(series) then stray(series, index)
           else if referential(series) then looseRefer(series, index)
           else looseStray(series, index)
 
@@ -431,6 +431,7 @@ object Series extends scala.caps.Pure:
 
   // Whether a series is read as a strict tree is, and the reads of one which is not.
   def strict[element](series: Series[element]): Boolean = series.strict
+  def plain[element](series: Series[element]): Boolean = series.plain
   def looseRefer[element](series: Series[element], index: Int): Any = series.looseRefer(index)
   def looseStray[element](series: Series[element], index: Int): Any = series.looseStray(index)
 
@@ -556,6 +557,17 @@ private[proscenium] object SeriesTree:
   // The bit of a series's packed word which says that its tree is relaxed; the height is
   // below it.
   inline val Loose = 256
+
+  // The bits of the word which hold the kind; and what is added to the word of a series
+  // whose head is a place longer, and begins a place sooner.
+  inline val Kinds = 0xf000
+  inline val Fronted = (1 << 22) - (1 << 16)
+
+  // From the lowest bit: the height, in eight; whether the tree is relaxed, in one; the kind,
+  // in four from the twelfth; where the head begins in its leaf, in six from the sixteenth;
+  // and the length of the head, in what is left, so that it is read with a shift alone.
+  def word(height: Int, loose: Boolean, leaves: Int, headFrom: Int, headCount: Int): Int =
+    height | (if loose then Loose else 0) | (leaves << 12) | (headFrom << 16) | (headCount << 22)
 
   // How far an array which is the last leaf of some series, or the first, has been taken up
   // by them. The array is made with room to spare, and a series which adds an element at
@@ -698,37 +710,49 @@ private[proscenium] object SeriesTree:
 // in the series is from its position in the tree; and the small numbers are in one word.
 private[proscenium] final class SeriesTree[+element] private[proscenium]
   ( private[proscenium] val count: Int,
-    leaves:                        Int,
+    private val meta:              Int,
+    private val tailStart:         Int,
+    private val bias:              Int,
     private[proscenium] val head:  AnyRef | Null,
-    headFrom:                      Int,
-    headCount:                     Int,
     private[proscenium] val root:  AnyRef | Null,
-    height:                        Int,
-    origin:                        Int,
-    treeCount:                     Int,
-    loose:                         Boolean,
     private[proscenium] val tail:  AnyRef | Null,
-    tailCount:                     Int,
-    private[proscenium] val back:  SeriesTree.Claim | Null = null,
-    private[proscenium] val front: SeriesTree.Claim | Null = null )
+    private[proscenium] val back:  SeriesTree.Claim | Null,
+    private[proscenium] val front: SeriesTree.Claim | Null )
 extends Universalized, scala.caps.Pure:
 
-  // From the lowest bit: the height, in eight; whether the tree is relaxed, in one; the kind,
-  // in four from the twelfth; where the head begins in its leaf, in six from the sixteenth;
-  // and the length of the head, in what is left, so that it is read with a shift alone.
-  private val meta: Int =
-    height | (if loose then SeriesTree.Loose else 0) | (leaves << 12) | (headFrom << 16)
-    | (headCount << 22)
+  // A series as it is described: its fields are worked out from the description. `meta` is
+  // the small numbers in one word; `tailStart` is the position in the series of the first
+  // element of the tail; and `bias` is what is added to a position in the series to give the
+  // position in the tree.
+  def this
+    ( count:     Int,
+      leaves:    Int,
+      head:      AnyRef | Null,
+      headFrom:  Int,
+      headCount: Int,
+      root:      AnyRef | Null,
+      height:    Int,
+      origin:    Int,
+      treeCount: Int,
+      loose:     Boolean,
+      tail:      AnyRef | Null,
+      tailCount: Int,
+      back:      SeriesTree.Claim | Null = null,
+      front:     SeriesTree.Claim | Null = null ) =
 
-  // The position in the series of the first element of the tail.
-  private val tailStart: Int = headCount + treeCount
+    this
+      ( count, SeriesTree.word(height, loose, leaves, headFrom, headCount), headCount + treeCount,
+        origin - headCount, head, root, tail, back, front )
 
-  // What is added to a position in the series to give the position in the tree.
-  private val bias: Int = origin - headCount
+  // The same series but for the kind of its leaves.
+  private def kinded(leaves: Int): Int = (meta & ~SeriesTree.Kinds) | (leaves << 12)
 
   private[proscenium] def shift: Int = meta & 255
   private[proscenium] def relaxed: Boolean = (meta & SeriesTree.Loose) != 0
   private[proscenium] def strict: Boolean = (meta & SeriesTree.Loose) == 0
+
+  // Whether the tree is strict and its leaves are all of references, as most are.
+  private[proscenium] def plain: Boolean = (meta & (SeriesTree.Loose | SeriesTree.Kinds)) == 0
   private[proscenium] def kind: Int = (meta >>> 12) & 15
   private[proscenium] def headStart: Int = (meta >>> 16) & 63
   private[proscenium] def headLength: Int = meta >>> 22
@@ -821,7 +845,8 @@ extends Universalized, scala.caps.Pure:
   def looseStray(index: Int): Any = reach(index, true)(Leaf.read(_, kind, _))
 
   private[proscenium] def fetch(index: Int): Any =
-    if strict then (if kind == Leaf.References then refer(index) else stray(index))
+    if plain then refer(index)
+    else if strict then stray(index)
     else if kind == Leaf.References then looseRefer(index)
     else looseStray(index)
 
@@ -903,15 +928,13 @@ extends Universalized, scala.caps.Pure:
       then
         Leaf.write(last, kind, tailLength, value)
 
-        new SeriesTree[Any]
-          ( count + 1, kind, head, headStart, headLength, root, shift, offset, treeSize, relaxed,
-            last, tailLength + 1, claim, front )
+        new SeriesTree[Any](count + 1, meta, tailStart, bias, head, root, last, claim, front)
       else
         val room = SeriesTree.room(tailLength)
 
         new SeriesTree[Any]
-          ( count + 1, next, head, headStart, headLength, root, shift, offset, treeSize, relaxed,
-            Leaf.appended(last, kind, tailLength, value, room), tailLength + 1,
+          ( count + 1, kinded(next), tailStart, bias, head, root,
+            Leaf.appended(last, kind, tailLength, value, room),
             new SeriesTree.Claim(tailLength + 1), front )
     else
       // The tail is full: it is an array of thirty-two, and becomes a leaf of the tree.
@@ -972,8 +995,8 @@ extends Universalized, scala.caps.Pure:
         Leaf.write(first, kind, headStart - 1, value)
 
         new SeriesTree[Any]
-          ( count + 1, kind, first, headStart - 1, headLength + 1, root, shift, offset, treeSize,
-            relaxed, tail, tailLength, back, claim )
+          ( count + 1, meta + SeriesTree.Fronted, tailStart + 1, bias - 1, first, root, tail, back,
+            claim )
       else
         val room = SeriesTree.room(headLength)
 
@@ -1034,22 +1057,22 @@ extends Universalized, scala.caps.Pure:
       new SeriesTree[element]
         ( count, next,
           Leaf.updated(Universal.cast[AnyRef](head), kind, headStart, headLength, index, value), 0,
-          headLength, root, shift, offset, treeSize, relaxed, tail, tailLength )
+          headLength, root, shift, offset, treeSize, relaxed, tail, tailLength, back )
     else if inner < treeSize then
       val revised =
         SeriesNode.revise
           ( Universal.cast[AnyRef](root), shift, offset + treeSize, kind, offset + inner, value, null )
 
       new SeriesTree[element]
-        ( count, next, head, headStart, headLength, revised, shift, offset, treeSize, relaxed,
-          tail, tailLength )
+        ( count, kinded(next), tailStart, bias, head, revised, tail, back, front )
     else
       val last = inner - treeSize
       if last >= tailLength then throw new java.lang.IndexOutOfBoundsException(index)
 
       new SeriesTree[element]
-        ( count, next, head, headStart, headLength, root, shift, offset, treeSize, relaxed,
-          Leaf.updated(Universal.cast[AnyRef](tail), kind, 0, tailLength, last, value), tailLength )
+        ( count, kinded(next), tailStart, bias, head, root,
+          Leaf.updated(Universal.cast[AnyRef](tail), kind, 0, tailLength, last, value), null,
+          front )
 
   // All but the first element, of which there is one.
   private[proscenium] def rest: SeriesTree[element] =
