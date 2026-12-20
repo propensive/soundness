@@ -423,9 +423,9 @@ object Tui:
       // The indices of the focusable entries, in leaf order, each already confined to
       // `entries` — minted once at construction, sound because `entries` is immutable.
       val focusables: Series[Ordinal in entries.type] =
-        val builder = scala.collection.immutable.Vector.newBuilder[Ordinal in entries.type]
+        val builder = Series.gathering[Ordinal in entries.type].newBuilder
         entries.iterate: index => if entries(index).focus.present then builder += index
-        Series.from(builder.result())
+        builder.result()
 
   // Drives an interactive layout. The pane tree is re-derived from its live
   // containers on every frame, so panes appended or inserted while the form runs
@@ -2799,7 +2799,7 @@ object Tui:
     // one frame and not two halves of a surrogate pair. Frames that are themselves multi-codepoint
     // clusters have to be given explicitly, as a `Series`.
     private def codepoints(text: Text): Series[Text] =
-      val builder = scala.collection.immutable.Vector.newBuilder[Text]
+      val builder = Series.gathering[Text].newBuilder
       val string = text.s
       var index = 0
 
@@ -2809,7 +2809,7 @@ object Tui:
         builder += string.substring(index, index + width).nn.tt
         index += width
 
-      Series.from(builder.result())
+      builder.result()
 
   // A cyclic run of frames, shown one at a time. `columns` is how wide every frame is (they must
   // agree, or the row would shear as it animates), `repertoire` is the least adventurous character

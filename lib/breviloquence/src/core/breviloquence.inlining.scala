@@ -33,7 +33,6 @@
 package breviloquence
 
 import scala.caps
-import scala.collection.immutable.Vector
 import scala.collection.immutable.{List, Nil}
 import scala.collection.mutable as scm
 import scala.quoted.Quotes
@@ -302,8 +301,9 @@ object inlining:
         // A `Set` is a table of its own, with a `Factory` of its own: it stands for itself.
         else if alike(constructor, Type[proscenium.Set[Any]])
         then Some(Type.Applied(constructor, element))
+        // A `Series` is a tree of its own, with a `Factory` of its own, as the other two are.
         else if alike(constructor, Type[proscenium.Series[Any]])
-        then Some(Type.Applied(Type[Vector], element))
+        then Some(Type.Applied(constructor, element))
         else None
 
       case _ =>

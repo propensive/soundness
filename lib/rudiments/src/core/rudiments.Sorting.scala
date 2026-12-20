@@ -373,13 +373,13 @@ final class Sorting[element, key] private
   def locate(key: key): Optional[Ordinal] =
     val index: Int = bound(key, false, 0, elements.size)
 
-    if index < elements.size && comparable.compare(project(Series.at(elements, index)), key).same
+    if index < elements.size && comparable.compare(project(Series.read(elements, index)), key).same
     then index.z
     else Unset
 
   // The first element whose key is `key`, or `Unset` if there is none.
   def find(key: key): Optional[element] = locate(key).let: ordinal =>
-    Series.at(elements, ordinal.n0)
+    Series.read(elements, ordinal.n0)
 
   // Whether an element has the key `key`.
   def defines(key: key): Boolean = locate(key).present
@@ -390,7 +390,7 @@ final class Sorting[element, key] private
   private def bound(key: key, after: Boolean, low: Int, high: Int): Int =
     if low >= high then low else
       val middle: Int = (low + high) >>> 1
-      val comparison: Comparison = comparable.compare(project(Series.at(elements, middle)), key)
+      val comparison: Comparison = comparable.compare(project(Series.read(elements, middle)), key)
 
       if comparison.less || (after && comparison.same) then bound(key, after, middle + 1, high)
       else bound(key, after, low, middle)

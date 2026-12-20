@@ -64,7 +64,7 @@ lib/breviloquence/src/bench/breviloquence.Benchmarks.scala	0	0	0	0	0	0	0	0	0	1	0
 lib/breviloquence/src/core/breviloquence.Cbor.scala	0	0	0	0	1	0	0	0	8	17	0	0	0	0	3	0	0	0
 lib/breviloquence/src/core/breviloquence.CborParser.scala	1	0	0	0	0	1	0	0	6	4	0	0	0	0	1	0	0	0
 lib/breviloquence/src/core/breviloquence.dynamicAccess.scala	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0
-lib/breviloquence/src/core/breviloquence.inlining.scala	2	0	0	0	0	0	0	0	5	0	0	0	0	0	3	0	0	6
+lib/breviloquence/src/core/breviloquence.inlining.scala	2	0	0	0	0	0	0	0	5	0	0	0	0	0	2	0	0	6
 lib/breviloquence/src/staged/breviloquence.InlinableStager.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
 lib/breviloquence/src/test/breviloquence_test.scala	0	0	1	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0
 lib/burdock/src/core/burdock.internal.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0
@@ -102,7 +102,7 @@ lib/coaxial/src/test/coaxial_test.scala	0	0	0	0	3	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/coaxial/src/wasi/coaxial_wasi.scala	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0
 lib/concordance/src/core/rudiments.Appendable.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	4
 lib/concordance/src/core/rudiments.Bijection.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	3	0	0	0
-lib/concordance/src/core/rudiments.deindex.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3
+lib/concordance/src/core/rudiments.deindex.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	9
 lib/concordance/src/core/rudiments.Prependable.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3
 lib/concordance/src/core/rudiments.Scribe.scala	0	0	2	0	0	0	0	0	3	12	0	0	0	0	0	0	0	0
 lib/concordance/src/core/rudiments.Scroll.scala	0	0	2	0	0	0	0	0	2	7	0	0	0	0	0	0	0	0
@@ -355,7 +355,7 @@ lib/larceny/src/plugin/larceny.Subcompiler.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0
 lib/legerdemain/src/query/legerdemain.Query.scala	0	0	0	0	0	0	0	0	0	0	1	0	1	0	0	0	0	0
 lib/legerdemain/src/query/legerdemain.internal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
 lib/legerdemain/src/test/legerdemain_test.scala	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
-lib/locomotion/src/core/locomotion.Protobuf.scala	0	0	0	0	3	3	0	0	5	17	4	0	0	0	2	0	0	1
+lib/locomotion/src/core/locomotion.Protobuf.scala	0	0	0	0	3	3	0	0	5	17	4	0	0	0	1	0	0	1
 lib/locomotion/src/core/locomotion.ProtobufParser.scala	0	0	0	0	0	1	0	0	3	2	0	0	0	0	0	0	0	0
 lib/locomotion/src/core/locomotion.ProtobufPrinter.scala	0	0	0	0	1	2	0	0	0	2	0	0	0	0	0	0	0	0
 lib/locomotion/src/core/locomotion.ProtobufReader.scala	0	0	0	0	0	0	0	0	2	2	0	0	0	0	0	0	0	0
@@ -471,8 +471,8 @@ lib/proscenium/src/core/proscenium.Map.scala	15	1	0	0	0	0	0	0	1	1	0	0	0	0	1	0	0	
 lib/proscenium/src/core/proscenium.MapTable.scala	3	0	1	0	0	0	0	0	2	0	0	0	0	0	1	0	0	0
 lib/proscenium/src/core/proscenium.PerfectHash.scala	2	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
 lib/proscenium/src/core/proscenium.PerfectMap.scala	3	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
-lib/proscenium/src/core/proscenium.Series.scala	3	0	6	0	0	0	0	0	34	2	0	0	0	0	1	0	0	0
-lib/proscenium/src/core/proscenium.SeriesNode.scala	12	0	1	0	0	0	0	0	4	14	0	0	0	0	0	7	0	0
+lib/proscenium/src/core/proscenium.Series.scala	3	0	6	0	0	0	0	0	42	26	0	0	0	0	1	0	0	0
+lib/proscenium/src/core/proscenium.SeriesNode.scala	4	0	1	0	0	0	0	0	4	14	0	0	0	0	0	0	0	0
 lib/proscenium/src/core/proscenium.Set.scala	1	1	0	0	0	0	0	0	0	1	0	0	0	0	1	0	0	0
 lib/proscenium/src/core/proscenium.Switchable.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
 lib/proscenium/src/core/proscenium.Unboxed.scala	6	0	9	0	0	0	0	0	0	7	0	0	0	0	0	0	0	0
@@ -534,7 +534,7 @@ lib/stratiform/src/core/stratiform.Positional.scala	0	0	0	0	0	0	0	0	0	1	0	0	0	0	
 lib/stratiform/src/core/stratiform.Ratel.scala	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0
 lib/stratiform/src/core/stratiform.Stratiform.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
 lib/stratiform/src/core/stratiform.Tel.scala	5	0	2	0	2	2	0	0	17	21	4	0	0	0	2	0	0	0
-lib/stratiform/src/core/stratiform.Tel2.scala	2	0	0	0	0	0	0	0	0	0	2	0	2	0	2	0	0	3
+lib/stratiform/src/core/stratiform.Tel2.scala	2	0	0	0	0	0	0	0	0	0	2	0	2	0	2	0	0	0
 lib/stratiform/src/core/stratiform.Tel3.scala	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/stratiform/src/core/stratiform.TelMutation.scala	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0
 lib/stratiform/src/core/stratiform.Varint.scala	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0

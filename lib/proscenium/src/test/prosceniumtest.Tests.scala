@@ -2052,6 +2052,13 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
         (size, third, frozen == Series(t"Lear", t"Cordelia", t"Regan", t"Edgar"))
       . assert(_ == (4, t"Regan", true))
 
+      test(m"a sequence is read past either end as an absence"):
+        val sequence = Sequence[Int]()
+        for number <- 1 to 40 do sequence.add(number)
+        (sequence.probe(-1, t"none"), sequence.probe(0, t"none"), sequence.probe(39, t"none"),
+            sequence.probe(40, t"none"))
+      . assert(_ == (t"none", 1, 40, t"none"))
+
       test(m"a snapshot of a sequence is not reached by later writes"):
         val sequence = Sequence[Int]()
         for number <- 1 to 100 do sequence.add(number)

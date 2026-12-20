@@ -37,7 +37,6 @@ import java.nio.charset.StandardCharsets.UTF_8
 
 import scala.caps
 import scala.collection.Factory
-import scala.collection.immutable.Vector
 import scala.compiletime.*
 import scala.language.experimental.pureFunctions
 import scala.reflect.ClassTag

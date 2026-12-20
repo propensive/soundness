@@ -94,7 +94,7 @@ object Applicable:
     def contains(sequence: Self, index: Ordinal): Boolean =
       index.n0 >= 0 && index.n0 < Series.size(sequence)
 
-    def access(sequence: Self, index: Ordinal): Result = Series.at(sequence, index.n0)
+    def access(sequence: Self, index: Ordinal): Result = Series.read(sequence, index.n0)
 
   // Opaque `List`: positional access is O(n), so the instance is gated behind
   // `Dysasymptotic.LinearAccess`.

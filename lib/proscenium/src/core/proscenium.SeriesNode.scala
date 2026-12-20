@@ -110,7 +110,10 @@ private[proscenium] object Leaf:
     caps.unsafe.unsafeAssumePure(leaf)
 
   // The length of the array.
-  def length(leaf: AnyRef, kind: Int): Int = (actual(leaf, kind): @scala.annotation.switch) match
+  def length(leaf: AnyRef, kind: Int): Int =
+    if kind == References then Universal.cast[Slots](leaf).length else extent(leaf, kind)
+
+  private def extent(leaf: AnyRef, kind: Int): Int = (actual(leaf, kind): @scala.annotation.switch) match
     case Ints     => Universal.cast[scala.Array[Int]](leaf).length
     case Longs    => Universal.cast[scala.Array[Long]](leaf).length
     case Doubles  => Universal.cast[scala.Array[Double]](leaf).length
@@ -234,43 +237,42 @@ private[proscenium] object Leaf:
 
   // The first `length` elements and then `value`: of the same kind if the value fits, and of
   // references if it does not.
-  def appended(leaf: AnyRef, kind: Int, length: Int, value: Any): AnyRef =
+  def appended(leaf: AnyRef, kind: Int, length: Int, value: Any, room: Int): AnyRef =
     if kind == References then
-      val result: Slots^ =
-        java.util.Arrays.copyOf(Universal.cast[Slots](leaf), length + 1).nn
-
+      val result: Slots^ = new scala.Array[AnyRef | Null](length + room)
+      java.lang.System.arraycopy(Universal.cast[Slots](leaf), 0, result, 0, length)
       result(length) = Universal.cast[AnyRef | Null](value)
       seal(result)
     else if kind == Ints && value.isInstanceOf[java.lang.Integer] then
-      val result: scala.Array[Int]^ =
-        java.util.Arrays.copyOf(Universal.cast[scala.Array[Int]](leaf), length + 1).nn
-
+      val result: scala.Array[Int]^ = new scala.Array[Int](length + room)
+      java.lang.System.arraycopy(Universal.cast[scala.Array[Int]](leaf), 0, result, 0, length)
       result(length) = Universal.cast[Int](value)
       seal(result)
     else
       val own = actual(leaf, kind)
       val fit = fits(own, value)
-      val result = spaced(leaf, own, 0, length, 0, 1, !fit)
+      val result = spaced(leaf, own, 0, length, 0, room, !fit)
       put(result, if fit then own else References, length, value)
       result
 
-  // `value` and then the `length` elements from `start`.
-  def prepended(leaf: AnyRef, kind: Int, start: Int, length: Int, value: Any): AnyRef =
+  // `value` and then the `length` elements from `start`, with `room` places for the two: the
+  // value is in the last of them, and those before it are unused.
+  def prepended(leaf: AnyRef, kind: Int, start: Int, length: Int, value: Any, room: Int): AnyRef =
     if kind == References then
-      val result: Slots^ = new scala.Array[AnyRef | Null](length + 1)
-      java.lang.System.arraycopy(Universal.cast[Slots](leaf), start, result, 1, length)
-      result(0) = Universal.cast[AnyRef | Null](value)
+      val result: Slots^ = new scala.Array[AnyRef | Null](length + room)
+      java.lang.System.arraycopy(Universal.cast[Slots](leaf), start, result, room, length)
+      result(room - 1) = Universal.cast[AnyRef | Null](value)
       seal(result)
     else if kind == Ints && value.isInstanceOf[java.lang.Integer] then
-      val result: scala.Array[Int]^ = new scala.Array[Int](length + 1)
-      java.lang.System.arraycopy(Universal.cast[scala.Array[Int]](leaf), start, result, 1, length)
-      result(0) = Universal.cast[Int](value)
+      val result: scala.Array[Int]^ = new scala.Array[Int](length + room)
+      java.lang.System.arraycopy(Universal.cast[scala.Array[Int]](leaf), start, result, room, length)
+      result(room - 1) = Universal.cast[Int](value)
       seal(result)
     else
       val own = actual(leaf, kind)
       val fit = fits(own, value)
-      val result = spaced(leaf, own, start, length, 1, 0, !fit)
-      put(result, if fit then own else References, 0, value)
+      val result = spaced(leaf, own, start, length, room, 0, !fit)
+      put(result, if fit then own else References, room - 1, value)
       result
 
   // The `length` elements from `start`, with `value` in place of the one `index` places on.
@@ -747,28 +749,32 @@ private[proscenium] object SeriesNode:
       if dense then node(Sizes) = null
 
   // The leaf of a strict tree which holds `position`.
-  def leaf(root: AnyRef, shift: Int, position: Int): AnyRef =
-    var node = root
-    var level = shift
-
-    // Terminated by the level above the leaves.
-    while level > 5 do
-      node = child(node, (position >>> level) & 31)
-      level -= 5
-
-    child(node, (position >>> 5) & 31)
-
-  // The branch above the leaf of a strict tree which holds `position`.
+  // The branch above the leaf of a strict tree which holds `position`. The three least
+  // depths, which hold a million elements between them, are written out: a loop over the
+  // levels, inside a loop over positions, keeps the compiler from treating the outer one as
+  // the counted loop it is, and costs more than the descent itself.
   def parent(root: AnyRef, shift: Int, position: Int): AnyRef =
     var node = root
-    var level = shift
 
-    // Terminated by the level above the leaves.
-    while level > 5 do
-      node = child(node, (position >>> level) & 31)
-      level -= 5
+    if shift != 5 then
+      if shift != 10 then
+        if shift != 15 then
+          var level = shift
+
+          // Terminated by the fourth level.
+          while level > 15 do
+            node = child(node, (position >>> level) & 31)
+            level -= 5
+
+        node = child(node, (position >>> 15) & 31)
+
+      node = child(node, (position >>> 10) & 31)
 
     node
+
+  // The leaf of a strict tree which holds `position`.
+  def leaf(root: AnyRef, shift: Int, position: Int): AnyRef =
+    child(parent(root, shift, position), (position >>> 5) & 31)
 
   // A strict branch of the two children, either of which may be missing.
   def above(first: AnyRef | Null, second: AnyRef | Null, token: AnyRef | Null): AnyRef =

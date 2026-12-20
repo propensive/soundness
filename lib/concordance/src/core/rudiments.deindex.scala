@@ -137,7 +137,16 @@ extension [self](value: self)(using applicable: Applicable { type Self = self })
 
     summonFrom:
       case _: (`index` <:< (applicable.Operand in value.type)) =>
-        applicable.access(value, Universal.cast[applicable.Operand](ordinal))
+        // A series whose element type is known here is read by `Series.at`, which reads a
+        // primitive from its array with nothing boxed; anything else through its instance.
+        summonFrom:
+          case _: (`self` <:< Series[applicable.Result]) =>
+            Series.at[applicable.Result]
+              ( Universal.cast[Series[applicable.Result]](value),
+                Universal.cast[Ordinal](ordinal).n0 )
+
+          case _ =>
+            applicable.access(value, Universal.cast[applicable.Operand](ordinal))
 
       case _ =>
         val key: applicable.Operand = Universal.cast[applicable.Operand](ordinal)
@@ -150,6 +159,13 @@ extension [self](value: self)(using applicable: Applicable { type Self = self })
           case _: (`self` <:< Map[applicable.Operand, applicable.Result]) =>
             Map.swift[applicable.Operand, applicable.Result, Unset.type]
               ( Universal.cast[Map[applicable.Operand, applicable.Result]](value), key, Unset )
+
+          case _: (`self` <:< Series[applicable.Result]) =>
+            val series = Universal.cast[Series[applicable.Result]](value)
+            val position = Universal.cast[Ordinal](key).n0
+
+            val present = position >= 0 && position < Series.size(series)
+            optimizable[Optional[applicable.Result]](present)(Series.at(series, position))
 
           case _: (applicable.type <:< Applicable.Probing) =>
             applicable.probe(value, key)
@@ -163,7 +179,16 @@ extension [self](value: self)(using applicable: Applicable { type Self = self })
 
     summonFrom:
       case _: (`index` <:< (applicable.Operand in value.type)) =>
-        applicable.access(value, Universal.cast[applicable.Operand](ordinal))
+        // A series whose element type is known here is read by `Series.at`, which reads a
+        // primitive from its array with nothing boxed; anything else through its instance.
+        summonFrom:
+          case _: (`self` <:< Series[applicable.Result]) =>
+            Series.at[applicable.Result]
+              ( Universal.cast[Series[applicable.Result]](value),
+                Universal.cast[Ordinal](ordinal).n0 )
+
+          case _ =>
+            applicable.access(value, Universal.cast[applicable.Operand](ordinal))
 
       case _ =>
         val key: applicable.Operand = Universal.cast[applicable.Operand](ordinal)
@@ -176,6 +201,13 @@ extension [self](value: self)(using applicable: Applicable { type Self = self })
           case _: (`self` <:< Map[applicable.Operand, applicable.Result]) =>
             Map.swift[applicable.Operand, applicable.Result, Unset.type]
               ( Universal.cast[Map[applicable.Operand, applicable.Result]](value), key, Unset )
+
+          case _: (`self` <:< Series[applicable.Result]) =>
+            val series = Universal.cast[Series[applicable.Result]](value)
+            val position = Universal.cast[Ordinal](key).n0
+
+            val present = position >= 0 && position < Series.size(series)
+            optimizable[Optional[applicable.Result]](present)(Series.at(series, position))
 
           case _: (applicable.type <:< Applicable.Probing) =>
             applicable.probe(value, key)

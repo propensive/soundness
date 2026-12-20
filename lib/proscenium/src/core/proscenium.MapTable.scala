@@ -408,9 +408,9 @@ extends MapTable[key, value]:
   override def view: sci.SeqMap[key, value] = new LedgerView[key, value](this)
 
 // The standard library's view of a collection, for code a codec generates, which holds a
-// value it has found to be a collection without knowing which kind: a `Map`, a `Set` or a `List`
-// is seen through its view, made in constant time, and any other is a standard-library
-// collection already.
+// value it has found to be a collection without knowing which kind: a `Map`, a `Set`, a `List`
+// or a `Series` is seen through its view, made in constant time, and any other is a
+// standard-library collection already.
 object Traversal:
   def iterable[element](collection: Any): scala.collection.Iterable[element] =
     Universal.cast[Matchable](collection) match
@@ -422,6 +422,9 @@ object Traversal:
 
       case cell: ListCell[?] =>
         Universal.cast[scala.collection.Iterable[element]](ListCell.view(cell))
+
+      case tree: SeriesTree[?] =>
+        Universal.cast[scala.collection.Iterable[element]](new SeriesView[Any](tree))
 
       case other =>
         Universal.cast[scala.collection.Iterable[element]](other)

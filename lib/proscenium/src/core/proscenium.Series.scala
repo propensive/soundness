@@ -377,8 +377,39 @@ object Series extends scala.caps.Pure:
 
     series.most
 
-  def at[element](series: Series[element], index: Int): element =
+  // Chosen where it is called, by the element type: a primitive one is read from its array
+  // unboxed, and any other, or one known only as a type parameter, as a reference.
+  inline def at[element](series: Series[element], index: Int): element =
+    inline scala.compiletime.erasedValue[element] match
+      case _: Int     => Universal.cast[element](int(series, index))
+      case _: Long    => Universal.cast[element](long(series, index))
+      case _: Double  => Universal.cast[element](double(series, index))
+      case _: Float   => Universal.cast[element](float(series, index))
+      case _: Short   => Universal.cast[element](short(series, index))
+      case _: Char    => Universal.cast[element](char(series, index))
+      case _: Byte    => Universal.cast[element](byte(series, index))
+      case _: Boolean => Universal.cast[element](boolean(series, index))
+      case _          =>
+        if referential(series) then Universal.cast[element](refer(series, index))
+        else Universal.cast[element](stray(series, index))
+
+  // The same read where the series is known only as a type parameter's bound, which an
+  // inline method of an opaque type's companion cannot be given.
+  def read[element](series: Series[element], index: Int): element =
     Universal.cast[element](series.fetch(index))
+
+  def referential[element](series: Series[element]): Boolean = series.kind == Leaf.References
+  def refer[element](series: Series[element], index: Int): Any = series.refer(index)
+  def stray[element](series: Series[element], index: Int): Any = series.stray(index)
+
+  def int[element](series: Series[element], index: Int): Int = series.int(index)
+  def long[element](series: Series[element], index: Int): Long = series.long(index)
+  def double[element](series: Series[element], index: Int): Double = series.double(index)
+  def float[element](series: Series[element], index: Int): Float = series.float(index)
+  def short[element](series: Series[element], index: Int): Short = series.short(index)
+  def char[element](series: Series[element], index: Int): Char = series.char(index)
+  def byte[element](series: Series[element], index: Int): Byte = series.byte(index)
+  def boolean[element](series: Series[element], index: Int): Boolean = series.boolean(index)
 
   def define[element](series: Series[element], index: Int, value: element): Series[element] =
     series.revised(index, value)
@@ -390,7 +421,7 @@ object Series extends scala.caps.Pure:
     // An instance which agrees with `==` is not asked: the leaves are searched as they are,
     // and those of primitives with nothing boxed.
     if discernible.native then series.holds(value) else
-      val walk = new SeriesTree.Walk[element](series)
+      val walk = SeriesTree.walk[element](series)
       var found = false
 
       // Terminated by the series's end.
@@ -439,7 +470,7 @@ object Series extends scala.caps.Pure:
     series.slice(from, until)
 
   def iterator[element](series: Series[element]): Iterator[element] =
-    new SeriesTree.Walk[element](series)
+    SeriesTree.walk[element](series)
 
   // Every element in turn, by the series's own walk, with no iterator made.
   def visit[element](series: Series[element])(lambda: element => Unit): Unit =
@@ -460,12 +491,28 @@ private[proscenium] final class SeriesView[+element](private[proscenium] val tre
 extends sci.AbstractSeq[element], sci.IndexedSeq[element]:
   def length: Int = tree.count
   def apply(index: Int): element = Universal.cast[element](tree.fetch(index))
-  override def iterator: scala.collection.Iterator[element] = new SeriesTree.Walk[element](tree)
+  override def iterator: scala.collection.Iterator[element] = SeriesTree.walk[element](tree)
 
   // Shown as the series it is a view of, to whatever writes a sequence by its class name.
   override protected def className: String = "Series"
 
 private[proscenium] object SeriesTree:
+  // The bit of a series's `form` which says that its tree is relaxed; the height is below it.
+  inline val Loose = 256
+
+  // How far an array which is the last leaf of some series, or the first, has been taken up
+  // by them. The array is made with room to spare, and a series which adds an element at
+  // that end takes the next place if no other has, and writes it there; one which finds the
+  // place taken copies the leaf, as it would have had to anyway.
+  final class Claim(initial: Int) extends java.util.concurrent.atomic.AtomicInteger(initial)
+
+  // How many unused places a leaf of `length` elements is copied with, when one is added to
+  // it: enough to double it, since a series which is added to once is often added to again,
+  // and no more than fill the leaf.
+  def room(length: Int): Int =
+    val wanted = if length < 3 then 3 else length + 1
+    if length + wanted > Leaf.Width then Leaf.Width - length else wanted
+
   private val empties: scala.Array[SeriesTree[Nothing]]^{} =
     // [construction-fresh] made here, and never written again
     caps.unsafe.unsafeAssumePure:
@@ -488,48 +535,45 @@ private[proscenium] object SeriesTree:
   // The elements of a series in order, a leaf at a time: an iterator, and, for what reads a
   // run of elements at once, the leaf it has reached (`leaf`), where in it the next element
   // is (`at`), and how many of its elements are still to come (`run`).
-  final class Walk[+element](tree: SeriesTree[element])
-  extends scala.collection.AbstractIterator[element]:
-    private val kind: Int = tree.kind
+  //
+  // It is one of two classes, for the reason `SeriesTree` has two reads: `next` of a series of
+  // references has no box in it, and the loop which calls it is compiled for the class it
+  // has met.
+  def walk[element](tree: SeriesTree[element]): Walk[element] =
+    if tree.kind == Leaf.References then new Referential[element](tree) else new Kinded[element](tree)
 
-    // [stdlib-boundary] where a standard-library iterator has reached
-    @scala.caps.unsafe.untrackedCaptures private var remaining: Int = tree.count
-    @scala.caps.unsafe.untrackedCaptures private var held: AnyRef | Null = null
-    // [stdlib-boundary] and where in its leaf
-    @scala.caps.unsafe.untrackedCaptures private var index: Int = 0
-    @scala.caps.unsafe.untrackedCaptures private var limit: Int = 0
+  abstract class Walk[+element](tree: SeriesTree[element])
+  extends scala.collection.AbstractIterator[element]:
+    // [stdlib-boundary] where a standard-library iterator has reached: its leaf,
+    @scala.caps.unsafe.untrackedCaptures protected var held: AnyRef | Null = null
+    // [stdlib-boundary] its place in that leaf, and the end of the leaf,
+    @scala.caps.unsafe.untrackedCaptures protected var index: Int = 0
+    @scala.caps.unsafe.untrackedCaptures protected var limit: Int = 0
+    // [stdlib-boundary] and how many elements lie beyond the leaf.
+    @scala.caps.unsafe.untrackedCaptures private var beyond: Int = tree.count
     @scala.caps.unsafe.untrackedCaptures private var found: SeriesNode.Found | Null = null
 
-    def hasNext: Boolean = remaining > 0
-
-    def next(): element =
-      if index == limit then load()
-      val value = Leaf.read(Universal.cast[AnyRef](held), kind, index)
-      index += 1
-      remaining -= 1
-      Universal.cast[element](value)
+    def hasNext: Boolean = index < limit || beyond > 0
 
     // How many elements are still to come.
-    def left: Int = remaining
+    def left: Int = beyond + limit - index
 
     // How many of them are in the leaf which has been reached: more than none, unless there
     // are none to come at all.
     def run: Int =
-      if index == limit && remaining > 0 then load()
+      if index == limit && beyond > 0 then load()
       limit - index
 
     def leaf: AnyRef = Universal.cast[AnyRef](held)
     def at: Int = index
 
     // Passes over `count` elements of the leaf which has been reached.
-    def advance(count: Int): Unit =
-      index += count
-      remaining -= count
+    def advance(count: Int): Unit = index += count
 
     // Finds the leaf which holds the next element.
-    private def load(): Unit =
-      if remaining <= 0 then throw new java.util.NoSuchElementException("next")
-      val position = tree.count - remaining
+    protected def load(): Unit =
+      if beyond <= 0 then throw new java.util.NoSuchElementException("next")
+      val position = tree.count - beyond
       val inner = position - tree.headLength
 
       if inner < 0 then
@@ -559,6 +603,24 @@ private[proscenium] object SeriesTree:
         index = inner - tree.treeSize
         limit = tree.tailLength
 
+      beyond -= limit - index
+
+  final class Referential[+element](tree: SeriesTree[element]) extends Walk[element](tree):
+    def next(): element =
+      if index == limit then load()
+      val value = Universal.cast[Leaf.Slots](held)(index)
+      index += 1
+      Universal.cast[element](value)
+
+  final class Kinded[+element](tree: SeriesTree[element]) extends Walk[element](tree):
+    private val kind: Int = tree.kind
+
+    def next(): element =
+      if index == limit then load()
+      val value = Leaf.read(Universal.cast[AnyRef](held), kind, index)
+      index += 1
+      Universal.cast[element](value)
+
 // The tree a `Series` is: `count` elements, of which the first `headLength` are in `head`,
 // from its place `headStart`; the next `treeSize` in the tree beneath `root`, whose height is
 // a fifth of `shift`; and the last `tailLength` in `tail`, from its first place. `kind` is the
@@ -575,17 +637,28 @@ private[proscenium] final class SeriesTree[+element] private[proscenium]
     private[proscenium] val headStart:  Int,
     private[proscenium] val headLength: Int,
     private[proscenium] val root:       AnyRef | Null,
-    private[proscenium] val shift:      Int,
+    height:                             Int,
     private[proscenium] val offset:     Int,
     private[proscenium] val treeSize:   Int,
-    private[proscenium] val relaxed:    Boolean,
+    loose:                              Boolean,
     private[proscenium] val tail:       AnyRef | Null,
-    private[proscenium] val tailLength: Int )
+    private[proscenium] val tailLength: Int,
+    private[proscenium] val back:       SeriesTree.Claim | Null = null,
+    private[proscenium] val front:      SeriesTree.Claim | Null = null )
 extends Universalized, scala.caps.Pure:
+
+  // The height and whether the tree is relaxed, in one word: with the two claims, the series
+  // is then sixty-four bytes and not seventy-two, and one is made by every change.
+  private val form: Int = if loose then height | SeriesTree.Loose else height
+  private[proscenium] def shift: Int = form & (SeriesTree.Loose - 1)
+  private[proscenium] def relaxed: Boolean = form >= SeriesTree.Loose
 
   // The leaf is found first, wherever it is, and read in one place, so that a primitive which
   // is boxed there can be seen to be unboxed by whatever asked for it.
-  private[proscenium] def fetch(index: Int): Any =
+  // The leaf which holds `index`, and the place in it, given to `read`. It is expanded once
+  // for a read of any kind and once for each primitive type, so that code which knows its
+  // elements to be primitive reads them from their array with nothing boxed.
+  private inline def reach[result](index: Int)(inline read: (AnyRef, Int) => result): result =
     var at = index - headLength
     var leaf: AnyRef | Null = null
 
@@ -621,7 +694,96 @@ extends Universalized, scala.caps.Pure:
       if at >= tailLength then throw new java.lang.IndexOutOfBoundsException(index)
       leaf = tail
 
-    Leaf.read(Universal.cast[AnyRef](leaf), kind, at)
+    read(Universal.cast[AnyRef](leaf), at)
+
+  // A read of any kind is one of two methods, and not one with a test in it. Reading an
+  // unboxed element as a value of any type makes a box for it, and a loop which may do that
+  // is compiled to spill what it holds around the allocation, whichever kind of series it
+  // goes on to meet. So the series of references, which is most of them, has a read with no
+  // box in it, and a caller which chooses between the two where it is inlined, as `Series.at`
+  // does, is compiled with only the one it has ever needed.
+  def refer(index: Int): Any = reach(index)(Universal.cast[Leaf.Slots](_)(_))
+  def stray(index: Int): Any = reach(index)(Leaf.read(_, kind, _))
+
+  private[proscenium] def fetch(index: Int): Any =
+    if kind == Leaf.References then refer(index) else stray(index)
+
+  // The element at `index` of a series whose elements are statically of a primitive type.
+  // One made where its elements were known keeps them in arrays of that type, and is read
+  // from them. One made where they were not holds them boxed, and one put together from
+  // both has leaves of each sort: those are read by the class of the leaf, and since the
+  // value is taken out of its box and not put into one, no path here allocates.
+  def int(index: Int): Int =
+    if kind == Leaf.Ints then reach(index)(Universal.cast[scala.Array[Int]](_)(_))
+    else intLoose(index)
+
+  private def intLoose(index: Int): Int = reach(index): (leaf, at) =>
+    Universal.cast[Matchable](leaf) match
+      case leaf: scala.Array[Int] => leaf(at)
+      case leaf                   => Universal.cast[Int](Universal.cast[Leaf.Slots](leaf)(at))
+
+  def long(index: Int): Long =
+    if kind == Leaf.Longs then reach(index)(Universal.cast[scala.Array[Long]](_)(_))
+    else longLoose(index)
+
+  private def longLoose(index: Int): Long = reach(index): (leaf, at) =>
+    Universal.cast[Matchable](leaf) match
+      case leaf: scala.Array[Long] => leaf(at)
+      case leaf                   => Universal.cast[Long](Universal.cast[Leaf.Slots](leaf)(at))
+
+  def double(index: Int): Double =
+    if kind == Leaf.Doubles then reach(index)(Universal.cast[scala.Array[Double]](_)(_))
+    else doubleLoose(index)
+
+  private def doubleLoose(index: Int): Double = reach(index): (leaf, at) =>
+    Universal.cast[Matchable](leaf) match
+      case leaf: scala.Array[Double] => leaf(at)
+      case leaf                   => Universal.cast[Double](Universal.cast[Leaf.Slots](leaf)(at))
+
+  def float(index: Int): Float =
+    if kind == Leaf.Floats then reach(index)(Universal.cast[scala.Array[Float]](_)(_))
+    else floatLoose(index)
+
+  private def floatLoose(index: Int): Float = reach(index): (leaf, at) =>
+    Universal.cast[Matchable](leaf) match
+      case leaf: scala.Array[Float] => leaf(at)
+      case leaf                   => Universal.cast[Float](Universal.cast[Leaf.Slots](leaf)(at))
+
+  def short(index: Int): Short =
+    if kind == Leaf.Shorts then reach(index)(Universal.cast[scala.Array[Short]](_)(_))
+    else shortLoose(index)
+
+  private def shortLoose(index: Int): Short = reach(index): (leaf, at) =>
+    Universal.cast[Matchable](leaf) match
+      case leaf: scala.Array[Short] => leaf(at)
+      case leaf                   => Universal.cast[Short](Universal.cast[Leaf.Slots](leaf)(at))
+
+  def char(index: Int): Char =
+    if kind == Leaf.Chars then reach(index)(Universal.cast[scala.Array[Char]](_)(_))
+    else charLoose(index)
+
+  private def charLoose(index: Int): Char = reach(index): (leaf, at) =>
+    Universal.cast[Matchable](leaf) match
+      case leaf: scala.Array[Char] => leaf(at)
+      case leaf                   => Universal.cast[Char](Universal.cast[Leaf.Slots](leaf)(at))
+
+  def byte(index: Int): Byte =
+    if kind == Leaf.Bytes then reach(index)(Universal.cast[scala.Array[Byte]](_)(_))
+    else byteLoose(index)
+
+  private def byteLoose(index: Int): Byte = reach(index): (leaf, at) =>
+    Universal.cast[Matchable](leaf) match
+      case leaf: scala.Array[Byte] => leaf(at)
+      case leaf                   => Universal.cast[Byte](Universal.cast[Leaf.Slots](leaf)(at))
+
+  def boolean(index: Int): Boolean =
+    if kind == Leaf.Booleans then reach(index)(Universal.cast[scala.Array[Boolean]](_)(_))
+    else booleanLoose(index)
+
+  private def booleanLoose(index: Int): Boolean = reach(index): (leaf, at) =>
+    Universal.cast[Matchable](leaf) match
+      case leaf: scala.Array[Boolean] => leaf(at)
+      case leaf                   => Universal.cast[Boolean](Universal.cast[Leaf.Slots](leaf)(at))
 
   // The kind of a series of this kind which has been given `value`.
   private def widened(value: Any): Int =
@@ -636,9 +798,27 @@ extends Universalized, scala.caps.Pure:
         ( count + 1, next, head, headStart, headLength, root, shift, offset, treeSize, relaxed,
           Leaf.single(next, value), 1 )
     else if tailLength < Leaf.Width then
-      new SeriesTree[Any]
-        ( count + 1, next, head, headStart, headLength, root, shift, offset, treeSize, relaxed,
-          Leaf.appended(last, kind, tailLength, value), tailLength + 1 )
+      val claim = back
+
+      // The place after the last is free in this array, and no other series made from it has
+      // taken it: it is written where it is. A series which holds the array reads it only as
+      // far as its own length, so none sees the write, and the new series, whose fields are
+      // final, is published with it.
+      if claim != null && next == kind && kind != Leaf.Mixed
+        && Leaf.length(last, kind) > tailLength && claim.compareAndSet(tailLength, tailLength + 1)
+      then
+        Leaf.write(last, kind, tailLength, value)
+
+        new SeriesTree[Any]
+          ( count + 1, kind, head, headStart, headLength, root, shift, offset, treeSize, relaxed,
+            last, tailLength + 1, claim, front )
+      else
+        val room = SeriesTree.room(tailLength)
+
+        new SeriesTree[Any]
+          ( count + 1, next, head, headStart, headLength, root, shift, offset, treeSize, relaxed,
+            Leaf.appended(last, kind, tailLength, value, room), tailLength + 1,
+            new SeriesTree.Claim(tailLength + 1), front )
     else
       // The tail is full: it is an array of thirty-two, and becomes a leaf of the tree.
       val trunk = root
@@ -678,7 +858,7 @@ extends Universalized, scala.caps.Pure:
 
       new SeriesTree[Any]
         ( count + 1, next, head, headStart, headLength, node, height, start,
-          treeSize + Leaf.Width, relaxed, Leaf.single(next, value), 1 )
+          treeSize + Leaf.Width, relaxed, Leaf.single(next, value), 1, null, front )
 
   private[proscenium] def prepended(value: Any): SeriesTree[Any] =
     val next = widened(value)
@@ -689,9 +869,24 @@ extends Universalized, scala.caps.Pure:
         ( count + 1, next, Leaf.single(next, value), 0, 1, root, shift, offset, treeSize, relaxed,
           tail, tailLength )
     else if headLength < Leaf.Width then
-      new SeriesTree[Any]
-        ( count + 1, next, Leaf.prepended(first, kind, headStart, headLength, value), 0,
-          headLength + 1, root, shift, offset, treeSize, relaxed, tail, tailLength )
+      val claim = front
+
+      // As `appended` does at the other end: the place before the first is free, and is taken.
+      if claim != null && next == kind && kind != Leaf.Mixed && headStart > 0
+        && claim.compareAndSet(headStart, headStart - 1)
+      then
+        Leaf.write(first, kind, headStart - 1, value)
+
+        new SeriesTree[Any]
+          ( count + 1, kind, first, headStart - 1, headLength + 1, root, shift, offset, treeSize,
+            relaxed, tail, tailLength, back, claim )
+      else
+        val room = SeriesTree.room(headLength)
+
+        new SeriesTree[Any]
+          ( count + 1, next, Leaf.prepended(first, kind, headStart, headLength, value, room),
+            room - 1, headLength + 1, root, shift, offset, treeSize, relaxed, tail, tailLength,
+            back, new SeriesTree.Claim(room - 1) )
     else
       // The head is full: it is an array of thirty-two, and becomes a leaf of the tree.
       val trunk = root
@@ -733,7 +928,7 @@ extends Universalized, scala.caps.Pure:
 
       new SeriesTree[Any]
         ( count + 1, next, Leaf.single(next, value), 0, 1, node, height, start,
-          treeSize + Leaf.Width, relaxed, tail, tailLength )
+          treeSize + Leaf.Width, relaxed, tail, tailLength, back, null )
 
   private[proscenium] def revised(index: Int, value: Any): SeriesTree[element] =
     val inner = index - headLength
@@ -935,7 +1130,7 @@ extends Universalized, scala.caps.Pure:
       // A few elements: each is added in place to a sequence which begins as this series.
       val sequence: Sequence[Any]^ = new Sequence[Any](kind)
       sequence.adopt(this)
-      val walk = new SeriesTree.Walk[Any](that)
+      val walk = SeriesTree.walk[Any](that)
 
       // Terminated by the end of the series which is added.
       while walk.hasNext do sequence.add(walk.next())
@@ -1057,7 +1252,7 @@ extends Universalized, scala.caps.Pure:
 
   // Whether any element is `value`, as `==` has it.
   private[proscenium] def holds(value: Any): Boolean =
-    val walk = new SeriesTree.Walk[Any](this)
+    val walk = SeriesTree.walk[Any](this)
     var found = false
 
     // Terminated by the series's end, or by the element.
@@ -1075,8 +1270,8 @@ extends Universalized, scala.caps.Pure:
       val other = Universal.cast[SeriesTree[Any]](that)
 
       Universal.eq(this, other) || count == other.count && locally:
-        val left = new SeriesTree.Walk[Any](this)
-        val right = new SeriesTree.Walk[Any](other)
+        val left = SeriesTree.walk[Any](this)
+        val right = SeriesTree.walk[Any](other)
         var same = true
 
         // Terminated by the series's end: the two are of one length.
@@ -1091,7 +1286,7 @@ extends Universalized, scala.caps.Pure:
         same
 
   protected def universalHash: scala.Int =
-    val walk = new SeriesTree.Walk[Any](this)
+    val walk = SeriesTree.walk[Any](this)
     var hash = 1
 
     // Terminated by the series's end.
@@ -1163,8 +1358,9 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
   def probe[absent](index: Int, absent: absent): element | absent =
     if index < 0 || index >= count then absent else read(index)
 
-  // The element at `index`, which is one the sequence has.
-  def read(index: Int): element =
+  // The leaf which holds `index`, and the place in it, given to `read`: expanded once for a
+  // read of any kind and once for each primitive type, as the same thing is in `SeriesTree`.
+  private inline def reach[result](index: Int)(inline read: (AnyRef, Int) => result): result =
     var at = index - headLength
     var leaf: AnyRef | Null = null
 
@@ -1193,13 +1389,164 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
       if at >= tailLength then throw new java.lang.IndexOutOfBoundsException(index)
       leaf = tail
 
-    Universal.cast[element](Leaf.read(Universal.cast[AnyRef](leaf), kind, at))
+    read(Universal.cast[AnyRef](leaf), at)
+
+  // The element at `index`, which is one the sequence has. A sequence whose elements are
+  // statically of a primitive type reads them from their array, with nothing boxed.
+  inline def read(index: Int): element =
+    inline scala.compiletime.erasedValue[element] match
+      case _: Int     => Universal.cast[element](readInt(index))
+      case _: Long    => Universal.cast[element](readLong(index))
+      case _: Double  => Universal.cast[element](readDouble(index))
+      case _: Float   => Universal.cast[element](readFloat(index))
+      case _: Short   => Universal.cast[element](readShort(index))
+      case _: Char    => Universal.cast[element](readChar(index))
+      case _: Byte    => Universal.cast[element](readByte(index))
+      case _: Boolean => Universal.cast[element](readBoolean(index))
+      case _          => fetch(index)
+
+  private[proscenium] def fetch(index: Int): element =
+    val own = kind
+    Universal.cast[element](reach(index)(Leaf.read(_, own, _)))
+
+  private[proscenium] def readInt(index: Int): Int =
+    if kind == Leaf.Ints then reach(index)(Universal.cast[scala.Array[Int]](_)(_))
+    else Universal.cast[Int](fetch(index))
+
+  private[proscenium] def readLong(index: Int): Long =
+    if kind == Leaf.Longs then reach(index)(Universal.cast[scala.Array[Long]](_)(_))
+    else Universal.cast[Long](fetch(index))
+
+  private[proscenium] def readDouble(index: Int): Double =
+    if kind == Leaf.Doubles then reach(index)(Universal.cast[scala.Array[Double]](_)(_))
+    else Universal.cast[Double](fetch(index))
+
+  private[proscenium] def readFloat(index: Int): Float =
+    if kind == Leaf.Floats then reach(index)(Universal.cast[scala.Array[Float]](_)(_))
+    else Universal.cast[Float](fetch(index))
+
+  private[proscenium] def readShort(index: Int): Short =
+    if kind == Leaf.Shorts then reach(index)(Universal.cast[scala.Array[Short]](_)(_))
+    else Universal.cast[Short](fetch(index))
+
+  private[proscenium] def readChar(index: Int): Char =
+    if kind == Leaf.Chars then reach(index)(Universal.cast[scala.Array[Char]](_)(_))
+    else Universal.cast[Char](fetch(index))
+
+  private[proscenium] def readByte(index: Int): Byte =
+    if kind == Leaf.Bytes then reach(index)(Universal.cast[scala.Array[Byte]](_)(_))
+    else Universal.cast[Byte](fetch(index))
+
+  private[proscenium] def readBoolean(index: Int): Boolean =
+    if kind == Leaf.Booleans then reach(index)(Universal.cast[scala.Array[Boolean]](_)(_))
+    else Universal.cast[Boolean](fetch(index))
 
   // Says that the sequence has been given a value its leaves cannot keep unboxed.
   private update def widen(): Unit = kind = if count == 0 then Leaf.References else Leaf.Mixed
 
-  // Puts `element` after the last.
-  update def add(element: element): Unit =
+  // Puts `element` after the last. A sequence whose elements are statically of a primitive
+  // type is given one as it is, and writes it to its array without a box between.
+  inline update def add(element: element): Unit =
+    inline scala.compiletime.erasedValue[element] match
+      case _: Int     => addInt(Universal.cast[Int](element))
+      case _: Long    => addLong(Universal.cast[Long](element))
+      case _: Double  => addDouble(Universal.cast[Double](element))
+      case _: Float   => addFloat(Universal.cast[Float](element))
+      case _: Short   => addShort(Universal.cast[Short](element))
+      case _: Char    => addChar(Universal.cast[Char](element))
+      case _: Byte    => addByte(Universal.cast[Byte](element))
+      case _: Boolean => addBoolean(Universal.cast[Boolean](element))
+      case _          => append(element)
+
+  private[proscenium] update def addInt(value: Int): Unit =
+    val leaf = tail
+    val length = tailLength
+
+    if kind == Leaf.Ints && leaf != null && length < Leaf.Width then
+      // [ownership] the tail of a sequence is its own
+      Universal.cast[scala.Array[Int]^](leaf)(length) = value
+      tailLength = length + 1
+      count += 1
+    else append(Universal.cast[element](value))
+
+  private[proscenium] update def addLong(value: Long): Unit =
+    val leaf = tail
+    val length = tailLength
+
+    if kind == Leaf.Longs && leaf != null && length < Leaf.Width then
+      // [ownership] the tail of a sequence is its own
+      Universal.cast[scala.Array[Long]^](leaf)(length) = value
+      tailLength = length + 1
+      count += 1
+    else append(Universal.cast[element](value))
+
+  private[proscenium] update def addDouble(value: Double): Unit =
+    val leaf = tail
+    val length = tailLength
+
+    if kind == Leaf.Doubles && leaf != null && length < Leaf.Width then
+      // [ownership] the tail of a sequence is its own
+      Universal.cast[scala.Array[Double]^](leaf)(length) = value
+      tailLength = length + 1
+      count += 1
+    else append(Universal.cast[element](value))
+
+  private[proscenium] update def addFloat(value: Float): Unit =
+    val leaf = tail
+    val length = tailLength
+
+    if kind == Leaf.Floats && leaf != null && length < Leaf.Width then
+      // [ownership] the tail of a sequence is its own
+      Universal.cast[scala.Array[Float]^](leaf)(length) = value
+      tailLength = length + 1
+      count += 1
+    else append(Universal.cast[element](value))
+
+  private[proscenium] update def addShort(value: Short): Unit =
+    val leaf = tail
+    val length = tailLength
+
+    if kind == Leaf.Shorts && leaf != null && length < Leaf.Width then
+      // [ownership] the tail of a sequence is its own
+      Universal.cast[scala.Array[Short]^](leaf)(length) = value
+      tailLength = length + 1
+      count += 1
+    else append(Universal.cast[element](value))
+
+  private[proscenium] update def addChar(value: Char): Unit =
+    val leaf = tail
+    val length = tailLength
+
+    if kind == Leaf.Chars && leaf != null && length < Leaf.Width then
+      // [ownership] the tail of a sequence is its own
+      Universal.cast[scala.Array[Char]^](leaf)(length) = value
+      tailLength = length + 1
+      count += 1
+    else append(Universal.cast[element](value))
+
+  private[proscenium] update def addByte(value: Byte): Unit =
+    val leaf = tail
+    val length = tailLength
+
+    if kind == Leaf.Bytes && leaf != null && length < Leaf.Width then
+      // [ownership] the tail of a sequence is its own
+      Universal.cast[scala.Array[Byte]^](leaf)(length) = value
+      tailLength = length + 1
+      count += 1
+    else append(Universal.cast[element](value))
+
+  private[proscenium] update def addBoolean(value: Boolean): Unit =
+    val leaf = tail
+    val length = tailLength
+
+    if kind == Leaf.Booleans && leaf != null && length < Leaf.Width then
+      // [ownership] the tail of a sequence is its own
+      Universal.cast[scala.Array[Boolean]^](leaf)(length) = value
+      tailLength = length + 1
+      count += 1
+    else append(Universal.cast[element](value))
+
+  private[proscenium] update def append(element: element): Unit =
     val leaf = tail
     val length = tailLength
 
@@ -1344,7 +1691,195 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
     count += 1
 
   // Puts `element` in place of the one at `index`, which is one the sequence has.
-  update def update(index: Int, element: element): Unit =
+  inline update def update(index: Int, element: element): Unit =
+    inline scala.compiletime.erasedValue[element] match
+      case _: Int     => updateInt(index, Universal.cast[Int](element))
+      case _: Long    => updateLong(index, Universal.cast[Long](element))
+      case _: Double  => updateDouble(index, Universal.cast[Double](element))
+      case _: Float   => updateFloat(index, Universal.cast[Float](element))
+      case _: Short   => updateShort(index, Universal.cast[Short](element))
+      case _: Char    => updateChar(index, Universal.cast[Char](element))
+      case _: Byte    => updateByte(index, Universal.cast[Byte](element))
+      case _: Boolean => updateBoolean(index, Universal.cast[Boolean](element))
+      case _          => revise(index, element)
+
+  private[proscenium] update def updateInt(index: Int, value: Int): Unit =
+    val inner = index - headLength
+    var written = false
+
+    if kind == Leaf.Ints && inner >= 0 then
+      if inner < treeSize then
+        if !relaxed then
+          val position = inner + offset
+          val above = SeriesNode.parent(Universal.cast[AnyRef](root), shift, position)
+          val slot = (position >>> 5) & 31
+
+          if SeriesNode.holds(above, token, slot) then
+            // [ownership] the leaf is marked as the sequence's own
+            Universal.cast[scala.Array[Int]^](SeriesNode.child(above, slot))(position & 31) = value
+            written = true
+      else if inner - treeSize < tailLength then
+        // [ownership] the tail of a sequence is its own
+        Universal.cast[scala.Array[Int]^](tail)(inner - treeSize) = value
+        written = true
+
+    if !written then revise(index, Universal.cast[element](value))
+
+  private[proscenium] update def updateLong(index: Int, value: Long): Unit =
+    val inner = index - headLength
+    var written = false
+
+    if kind == Leaf.Longs && inner >= 0 then
+      if inner < treeSize then
+        if !relaxed then
+          val position = inner + offset
+          val above = SeriesNode.parent(Universal.cast[AnyRef](root), shift, position)
+          val slot = (position >>> 5) & 31
+
+          if SeriesNode.holds(above, token, slot) then
+            // [ownership] the leaf is marked as the sequence's own
+            Universal.cast[scala.Array[Long]^](SeriesNode.child(above, slot))(position & 31) = value
+            written = true
+      else if inner - treeSize < tailLength then
+        // [ownership] the tail of a sequence is its own
+        Universal.cast[scala.Array[Long]^](tail)(inner - treeSize) = value
+        written = true
+
+    if !written then revise(index, Universal.cast[element](value))
+
+  private[proscenium] update def updateDouble(index: Int, value: Double): Unit =
+    val inner = index - headLength
+    var written = false
+
+    if kind == Leaf.Doubles && inner >= 0 then
+      if inner < treeSize then
+        if !relaxed then
+          val position = inner + offset
+          val above = SeriesNode.parent(Universal.cast[AnyRef](root), shift, position)
+          val slot = (position >>> 5) & 31
+
+          if SeriesNode.holds(above, token, slot) then
+            // [ownership] the leaf is marked as the sequence's own
+            Universal.cast[scala.Array[Double]^](SeriesNode.child(above, slot))(position & 31) = value
+            written = true
+      else if inner - treeSize < tailLength then
+        // [ownership] the tail of a sequence is its own
+        Universal.cast[scala.Array[Double]^](tail)(inner - treeSize) = value
+        written = true
+
+    if !written then revise(index, Universal.cast[element](value))
+
+  private[proscenium] update def updateFloat(index: Int, value: Float): Unit =
+    val inner = index - headLength
+    var written = false
+
+    if kind == Leaf.Floats && inner >= 0 then
+      if inner < treeSize then
+        if !relaxed then
+          val position = inner + offset
+          val above = SeriesNode.parent(Universal.cast[AnyRef](root), shift, position)
+          val slot = (position >>> 5) & 31
+
+          if SeriesNode.holds(above, token, slot) then
+            // [ownership] the leaf is marked as the sequence's own
+            Universal.cast[scala.Array[Float]^](SeriesNode.child(above, slot))(position & 31) = value
+            written = true
+      else if inner - treeSize < tailLength then
+        // [ownership] the tail of a sequence is its own
+        Universal.cast[scala.Array[Float]^](tail)(inner - treeSize) = value
+        written = true
+
+    if !written then revise(index, Universal.cast[element](value))
+
+  private[proscenium] update def updateShort(index: Int, value: Short): Unit =
+    val inner = index - headLength
+    var written = false
+
+    if kind == Leaf.Shorts && inner >= 0 then
+      if inner < treeSize then
+        if !relaxed then
+          val position = inner + offset
+          val above = SeriesNode.parent(Universal.cast[AnyRef](root), shift, position)
+          val slot = (position >>> 5) & 31
+
+          if SeriesNode.holds(above, token, slot) then
+            // [ownership] the leaf is marked as the sequence's own
+            Universal.cast[scala.Array[Short]^](SeriesNode.child(above, slot))(position & 31) = value
+            written = true
+      else if inner - treeSize < tailLength then
+        // [ownership] the tail of a sequence is its own
+        Universal.cast[scala.Array[Short]^](tail)(inner - treeSize) = value
+        written = true
+
+    if !written then revise(index, Universal.cast[element](value))
+
+  private[proscenium] update def updateChar(index: Int, value: Char): Unit =
+    val inner = index - headLength
+    var written = false
+
+    if kind == Leaf.Chars && inner >= 0 then
+      if inner < treeSize then
+        if !relaxed then
+          val position = inner + offset
+          val above = SeriesNode.parent(Universal.cast[AnyRef](root), shift, position)
+          val slot = (position >>> 5) & 31
+
+          if SeriesNode.holds(above, token, slot) then
+            // [ownership] the leaf is marked as the sequence's own
+            Universal.cast[scala.Array[Char]^](SeriesNode.child(above, slot))(position & 31) = value
+            written = true
+      else if inner - treeSize < tailLength then
+        // [ownership] the tail of a sequence is its own
+        Universal.cast[scala.Array[Char]^](tail)(inner - treeSize) = value
+        written = true
+
+    if !written then revise(index, Universal.cast[element](value))
+
+  private[proscenium] update def updateByte(index: Int, value: Byte): Unit =
+    val inner = index - headLength
+    var written = false
+
+    if kind == Leaf.Bytes && inner >= 0 then
+      if inner < treeSize then
+        if !relaxed then
+          val position = inner + offset
+          val above = SeriesNode.parent(Universal.cast[AnyRef](root), shift, position)
+          val slot = (position >>> 5) & 31
+
+          if SeriesNode.holds(above, token, slot) then
+            // [ownership] the leaf is marked as the sequence's own
+            Universal.cast[scala.Array[Byte]^](SeriesNode.child(above, slot))(position & 31) = value
+            written = true
+      else if inner - treeSize < tailLength then
+        // [ownership] the tail of a sequence is its own
+        Universal.cast[scala.Array[Byte]^](tail)(inner - treeSize) = value
+        written = true
+
+    if !written then revise(index, Universal.cast[element](value))
+
+  private[proscenium] update def updateBoolean(index: Int, value: Boolean): Unit =
+    val inner = index - headLength
+    var written = false
+
+    if kind == Leaf.Booleans && inner >= 0 then
+      if inner < treeSize then
+        if !relaxed then
+          val position = inner + offset
+          val above = SeriesNode.parent(Universal.cast[AnyRef](root), shift, position)
+          val slot = (position >>> 5) & 31
+
+          if SeriesNode.holds(above, token, slot) then
+            // [ownership] the leaf is marked as the sequence's own
+            Universal.cast[scala.Array[Boolean]^](SeriesNode.child(above, slot))(position & 31) = value
+            written = true
+      else if inner - treeSize < tailLength then
+        // [ownership] the tail of a sequence is its own
+        Universal.cast[scala.Array[Boolean]^](tail)(inner - treeSize) = value
+        written = true
+
+    if !written then revise(index, Universal.cast[element](value))
+
+  private[proscenium] update def revise(index: Int, element: element): Unit =
     val inner = index - headLength
 
     if inner < 0 then

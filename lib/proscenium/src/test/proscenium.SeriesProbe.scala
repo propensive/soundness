@@ -309,6 +309,72 @@ object SeriesProbe:
 
     good && same(series, model)
 
+  // Many series made from one another, kept side by side: each step takes one of them, makes
+  // another from it by adding or removing at an end or by changing an element, and puts it
+  // in place of one of them. Every one of them must still be what it was made as, however
+  // many others were since made from it: adding at an end writes into room which the leaf
+  // of the series it was added to has to spare, and two series may not be given one place.
+  def branches(seed: Long, steps: Int, mixed: Boolean)(using shape: Series.Shape[Any]): Boolean =
+    val width = 12
+    val series = new scala.Array[Series[Any]](width)
+    val models = new scala.Array[scala.collection.immutable.Vector[Any]](width)
+    var state = seed
+    var good = true
+    var index = 0
+
+    // Bounded by the width.
+    while index < width do
+      series(index) = Series.empty[Any]
+      models(index) = scala.collection.immutable.Vector.empty[Any]
+      index += 1
+
+    var step = 0
+
+    // Bounded by the steps.
+    while good && step < steps do
+      state = state*6364136223846793005L + 1442695040888963407L
+      val from = ((state >>> 33)%width).toInt
+      val into = ((state >>> 37)%width).toInt
+      val choice = ((state >>> 41)%16).toInt
+      val element = value(state, mixed)
+      val source = series(from)
+      val model = models(from)
+
+      if choice < 6 then
+        series(into) = Series.append(source, element)
+        models(into) = model :+ element
+      else if choice < 11 then
+        series(into) = Series.prepend(source, element)
+        models(into) = element +: model
+      else if choice == 11 && model.nonEmpty then
+        series(into) = Series.lead(source)
+        models(into) = model.init
+      else if choice == 12 && model.nonEmpty then
+        series(into) = Series.tail(source)
+        models(into) = model.tail
+      else if choice == 13 && model.nonEmpty then
+        val place = ((state >>> 45)%model.length).toInt
+        series(into) = Series.define(source, place, element)
+        models(into) = model.updated(place, element)
+      else if choice == 14 && model.length + models(into).length < 4000 then
+        series(into) = Series.concat(source, series(into))
+        models(into) = model ++ models(into)
+      else if choice == 15 && model.length > 600 then
+        series(into) = Series.slice(source, 3, 40)
+        models(into) = model.slice(3, 40)
+
+      if step%64 == 0 || step == steps - 1 then
+        index = 0
+
+        // Bounded by the width.
+        while index < width do
+          good = good && sound(series(index)) && same(series(index), models(index))
+          index += 1
+
+      step += 1
+
+    good
+
   // The sizes at which a tree gains a leaf, a branch or a level, built each way.
   def boundaries(using shape: Series.Shape[Int]): Boolean =
     val sizes = scala.List(0, 1, 31, 32, 33, 63, 64, 65, 1023, 1024, 1025, 1056, 1057, 32767, 32768, 32769, 33825)
