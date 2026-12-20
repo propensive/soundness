@@ -38,8 +38,7 @@ import scala.language.experimental.captureChecking
 
 import soundness.*
 
-import socketBackends.javaBaseSockets, strategies.throwUnsafely
-import codepages.utf8Codepage, internetAccess.online
+import strategies.throwUnsafely
 
 // A session lends its connection to a block, and capture checking confines the connection, and
 // any stream which reads from it, to that block.
@@ -49,6 +48,7 @@ object CaptureTests extends Suite("sockets-capture", m"Socket session confinemen
     // bound on the session instance did not admit (#2565).
     test(m"a TCP session compiles under capture checking"):
       demilitarize:
+        import internetAccess.online, socketBackends.javaBaseSockets, codepages.utf8Codepage
         def reply(): Data =
           (ip"127.0.0.1" on Port[Tcp](8080)).session: connection ?=>
             connection.send(Stream(t"Who's there?".in[Data]))
@@ -57,6 +57,7 @@ object CaptureTests extends Suite("sockets-capture", m"Socket session confinemen
 
     test(m"a Unix domain socket session compiles under capture checking"):
       demilitarize:
+        import socketBackends.javaBaseSockets, codepages.utf8Codepage
         def reply(): Data =
           Uds(t"/run/elsinore.sock").session: connection ?=>
             connection.send(Stream(t"Who's there?".in[Data]))
@@ -65,6 +66,7 @@ object CaptureTests extends Suite("sockets-capture", m"Socket session confinemen
 
     test(m"a connection's stream cannot leave its session"):
       demilitarize:
+        import internetAccess.online, socketBackends.javaBaseSockets
         def reply() =
           (ip"127.0.0.1" on Port[Tcp](8080)).session: connection ?=>
             connection.source

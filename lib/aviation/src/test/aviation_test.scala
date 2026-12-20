@@ -2520,8 +2520,6 @@ object Tests extends Suite("time", m"Aviation Tests"):
       . assert(_ == t"hace 18 minutos")
 
     suite(m"Locale gating"):
-      import monthFormats.englishMonths
-      import weekdays.englishWeekdays
 
       test(m"An English description needs a Locale[en] in scope"):
         demilitarize(Rrule(2024-Jan-1, Frequency.Daily).show)
@@ -2529,7 +2527,9 @@ object Tests extends Suite("time", m"Aviation Tests"):
 
       test(m"With a Locale[en] in scope, the description compiles"):
         given Locale[en] = Locale(en)
-        demilitarize(Rrule(2024-Jan-1, Frequency.Daily).show)
+        demilitarize:
+          import monthFormats.englishMonths, weekdays.englishWeekdays
+          Rrule(2024-Jan-1, Frequency.Daily).show
       . assert(_.nil)
 
     suite(m"Moment subtraction"):

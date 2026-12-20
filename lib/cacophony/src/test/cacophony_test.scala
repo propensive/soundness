@@ -37,7 +37,7 @@ import soundness.*
 import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
 import proscenium.dysasymptotics.linearSize
-import cacophony.Audio.{Feed, Outlet}
+import cacophony.Audio.Feed
 
 object Tests extends Suite("audio", m"Cacophony Tests"):
 
@@ -145,6 +145,7 @@ object Tests extends Suite("audio", m"Cacophony Tests"):
 
     test(m"Playing on an outlet with the Write grant compiles"):
       demilitarize:
+        import cacophony.Audio.Outlet
         val outlet: Outlet = ???
         outlet.open[Pcm](Write): out ?=>
           out.play(??? : Audio)

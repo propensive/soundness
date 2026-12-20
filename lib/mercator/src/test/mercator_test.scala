@@ -34,10 +34,6 @@ package mercator
 
 import scala.collection.immutable.Vector
 
-// Named explicitly now that `Ordering` has left the prelude; the test needs it only as a
-// companion object with no candidate `apply` methods.
-import scala.math.Ordering
-
 import soundness.*
 
 import scala.util.Try
@@ -165,6 +161,9 @@ object Tests extends Suite("monads", m"Mercator tests"):
 
     test(m"Identity for Ordering does not exist"):
       demilitarize:
+        // Named explicitly now that `Ordering` has left the prelude; the test needs it only as
+        // a companion object with no candidate `apply` methods.
+        import scala.math.Ordering
         summon[Identity[Ordering]].point(1)
       .map(_.message)
     . assert(_ == List("↯/s.17.4 the companion object Ordering has no candidate apply methods"))
