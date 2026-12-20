@@ -51,20 +51,11 @@ jiku 2 language
 
 % 4 1 0 130ddeb72c3221bc0c176785d1989d8a
 
-@ 0 8 0 1c69c359487849b0188aa714f15fd5a7
-+   entry #values   各条翻译，以 `Language` 为键
-+   entry #|   组合两个 polyglot 的翻译
-+       `a | b` 把两个 polyglot 合并为一个，其语言类型是两者的交集。
-+       结果始终是 `Polyglot`，无论作用域中有什么 `Locale`：值只能通过应用它来读取。
-+       当两者都携带某种语言时，右侧的翻译胜出。
-+   entry #apply   以作用域中 `Locale` 的语言表示的值
-+       需要一个以 polyglot 的语言类型 `L` 为参数的 `Locale[L]`；由于该区域设置指明的是该值所携带的语言之一，读取不会落空。
-
 % 4 1 0 01d6111f70db3f271c9ad03488ee442b
 
 % 0 1 0 16d5a7f9c2a93bf01f241476e93c03c4
 
-@ 0 18 0 006181bf6ccade731e48a8514e41acfa
+@ 0 19 0 0d5386018827ee18066aad691e44dd85
 +   entry .encodable   把区域设置写为其语言的代码，例如 `t"fr"`
 +   entry .inspectable   区域设置的调试呈现，形如 `Locale(fr)`
 +       采用构造器形式，因此不会与 `.encodable` 写出的裸代码混淆。
@@ -77,8 +68,9 @@ jiku 2 language
 +       即 `.decodable` 根据它在类型中找到的语言所构造的东西。不属于其中任何一种语言的代码会作为
 +       `Locale.Error` 引发，随后被读取为第一种语言。
 +   entry .Error   文本指明的语言不在受支持的语言之中
-+       当从语言代码解码 `Locale`，而该代码不是其类型中的任何一种语言时引发。
-+       其消息指明该代码以及受支持的代码。
++     detail
++         当从语言代码解码 `Locale`，而该代码不是其类型中的任何一种语言时引发。
++         其消息指明该代码以及受支持的代码。
 +     entry #code   读到的语言代码
 +     entry #supported   该区域设置可以取的各语言的代码
 +   entry #language   该区域设置所使用的语言

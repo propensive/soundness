@@ -2,7 +2,8 @@
 #
 # Compile the documentation of a published release and add it to that release.
 #
-# Usage: etc/release-docs.sh X.Y.Z        (run by .github/workflows/docs.yml; see AGENTS.md)
+# Usage: etc/release-docs.sh X.Y.Z        (run by .github/workflows/docs.yml, or by hand in a
+#                                         checkout of the tag; see AGENTS.md)
 #
 # A release is published without its documentation: the documentation is compiled by Fuel,
 # which must be built with the compiler the release is, and so upon the release itself — Fuel
@@ -16,6 +17,9 @@
 #   GITHUB_TOKEN          a token which may write the repository's releases and its `ivy` branch
 #   GITHUB_REPOSITORY     the repository, `propensive/soundness`
 #   FUEL                  the `fuel` command (default: `fuel`, from the path)
+#   RELEASE_DOCS_REF      a commit to take the documentation itself from (.jiku, doc,
+#                         .pyrocosm/fuel, etc/fixtures), for text corrected or translated since
+#                         the tag; the code compiled against is still the tag's (default: the tag)
 #   RELEASE_DOCS_REPLACE  1 to replace documentation the release already has (default: refuse)
 #   RELEASE_DRY_RUN       1 to compile and check everything, and upload nothing
 
@@ -35,6 +39,17 @@ DESCRIPTOR="soundness-docs-$VERSION.ivy.xml"
 # The code is the release's: what is compiled against must be what was published.
 tagged=$(git rev-parse --verify --quiet "refs/tags/$VERSION^{commit}") || fail "there is no tag $VERSION"
 [[ "$(git rev-parse HEAD)" == "$tagged" ]] || fail "HEAD is not the commit tagged $VERSION"
+
+# The documentation may be later than the code: only these paths are taken from the other commit.
+docs_paths=(.jiku doc .pyrocosm/fuel etc/fixtures)
+if [[ -n "${RELEASE_DOCS_REF:-}" ]]; then
+  docs=$(git rev-parse --verify --quiet "$RELEASE_DOCS_REF^{commit}") || {
+    git fetch --quiet origin "$RELEASE_DOCS_REF" || fail "could not fetch $RELEASE_DOCS_REF"
+    docs=$(git rev-parse FETCH_HEAD)
+  }
+  git checkout "$docs" -- "${docs_paths[@]}" || fail "could not take the documentation from $docs"
+  note "the documentation is taken from $docs; the code is the tag's"
+fi
 
 # The release is published already; its documentation is added once, unless told otherwise.
 draft=$(gh release view "$VERSION" --repo "$REPO" --json isDraft --jq .isDraft 2>/dev/null) ||
@@ -100,9 +115,11 @@ git -C "$dir" add "$VERSION/$DESCRIPTOR"
 if git -C "$dir" diff --cached --quiet; then
   note "the ivy branch already has $DESCRIPTOR"
 else
-  git -C "$dir" -c user.name="github-actions[bot]" \
-    -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-    commit --quiet -m "Descriptor of the documentation for $VERSION"
+  # On a runner, as the workflow's bot; by hand, as whoever runs it.
+  identity=()
+  [[ -z "${GITHUB_ACTIONS:-}" ]] || identity=(-c user.name="github-actions[bot]"
+    -c user.email="41898282+github-actions[bot]@users.noreply.github.com")
+  git -C "$dir" "${identity[@]}" commit --quiet -m "Descriptor of the documentation for $VERSION"
   git -C "$dir" -c credential.helper='!gh auth git-credential' push --quiet origin HEAD:ivy ||
     fail "pushing the ivy branch failed"
   note "added $DESCRIPTOR to the ivy branch"

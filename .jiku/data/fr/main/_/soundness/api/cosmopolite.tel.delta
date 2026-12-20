@@ -62,22 +62,11 @@ jiku 2 language
 
 % 4 1 0 130ddeb72c3221bc0c176785d1989d8a
 
-@ 0 8 0 1c69c359487849b0188aa714f15fd5a7
-+   entry #values   les traductions, indexées par `Language`
-+   entry #|   combine les traductions de deux polyglottes
-+       `a | b` fusionne deux polyglottes en un seul dont le type de langue est l'intersection des
-+       deux. Le résultat est toujours un `Polyglot`, quelle que soit la `Locale` dans la portée :
-+       une valeur ne se lit qu'en l'appliquant. Quand les deux portent une même langue, la
-+       traduction de droite l'emporte.
-+   entry #apply   la valeur dans la langue de la `Locale` dans la portée
-+       Nécessite une `Locale[L]` pour le type de langue `L` du polyglotte ; comme cette locale
-+       nomme l'une des langues que porte la valeur, la lecture ne peut pas échouer.
-
 % 4 1 0 01d6111f70db3f271c9ad03488ee442b
 
 % 0 1 0 16d5a7f9c2a93bf01f241476e93c03c4
 
-@ 0 18 0 006181bf6ccade731e48a8514e41acfa
+@ 0 19 0 0d5386018827ee18066aad691e44dd85
 +   entry .encodable   écrit une locale sous la forme du code de sa langue, tel que `t"fr"`
 +   entry .inspectable   un rendu de débogage d'une locale, sous la forme `Locale(fr)`
 +       La forme du constructeur, pour ne pas être confondue avec le code nu qu'écrit `.encodable`.
@@ -92,8 +81,9 @@ jiku 2 language
 +       Ce que construit `.decodable`, à partir des langues qu'il trouve dans le type. Un code qui
 +       n'est aucune d'elles est levé comme une `Locale.Error`, puis est lu comme la première.
 +   entry .Error   le texte nomme une langue qui ne fait pas partie de celles prises en charge
-+       Levée lorsqu'une `Locale` est décodée à partir d'un code de langue qui n'est pas l'une des
-+       langues de son type. Son message nomme le code et les codes qui sont pris en charge.
++     detail
++         Levée lorsqu'une `Locale` est décodée à partir d'un code de langue qui n'est pas l'une des
++         langues de son type. Son message nomme le code et les codes qui sont pris en charge.
 +     entry #code   le code de langue qui a été lu
 +     entry #supported   les codes des langues que la locale peut être
 +   entry #language   la langue que parle cette locale

@@ -59,22 +59,11 @@ jiku 2 language
 
 % 4 1 0 130ddeb72c3221bc0c176785d1989d8a
 
-@ 0 8 0 1c69c359487849b0188aa714f15fd5a7
-+   entry #values   las traducciones, indexadas por `Language`
-+   entry #|   combina las traducciones de dos políglotas
-+       `a | b` fusiona dos políglotas en uno cuyo tipo de idioma es la intersección de ambos.
-+       El resultado es siempre un `Polyglot`, sea cual sea el `Locale` que haya en el ámbito: un
-+       valor se lee solo al aplicarlo. Cuando ambos llevan un mismo idioma, gana la traducción de
-+       la derecha.
-+   entry #apply   el valor en el idioma del `Locale` que hay en el ámbito
-+       Necesita un `Locale[L]` para el tipo de idioma `L` del políglota; como esa configuración
-+       regional nombra uno de los idiomas que lleva el valor, la lectura no puede fallar.
-
 % 4 1 0 01d6111f70db3f271c9ad03488ee442b
 
 % 0 1 0 16d5a7f9c2a93bf01f241476e93c03c4
 
-@ 0 18 0 006181bf6ccade731e48a8514e41acfa
+@ 0 19 0 0d5386018827ee18066aad691e44dd85
 +   entry .encodable   escribe una configuración regional como el código de su idioma, como `t"fr"`
 +   entry .inspectable   una representación de depuración de una configuración regional, como `Locale(fr)`
 +       La forma del constructor, para que no se confunda con el código desnudo que escribe
@@ -90,8 +79,9 @@ jiku 2 language
 +       Lo que crea `.decodable`, a partir de los idiomas que halla en el tipo. Un código que no es
 +       ninguno de ellos se lanza como un `Locale.Error`, y después se lee como el primero.
 +   entry .Error   el texto nombra un idioma que no es ninguno de los admitidos
-+       Se produce cuando un `Locale` se decodifica a partir de un código de idioma que no es ninguno
-+       de los idiomas de su tipo. Su mensaje nombra el código y los códigos admitidos.
++     detail
++         Se produce cuando un `Locale` se decodifica a partir de un código de idioma que no es ninguno
++         de los idiomas de su tipo. Su mensaje nombra el código y los códigos admitidos.
 +     entry #code   el código de idioma que se leyó
 +     entry #supported   los códigos de los idiomas que puede tener la configuración regional
 +   entry #language   el idioma que habla esta configuración regional

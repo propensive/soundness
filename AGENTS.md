@@ -297,7 +297,22 @@ which `etc/tools` pins on the branch the workflow runs from. It refuses a releas
 documentation already, unless `replace` is set; `dry-run` compiles and uploads nothing; and
 `docs-ref` takes the documentation itself (`.jiku`, `doc`, `.pyrocosm/fuel`, `etc/fixtures`)
 from another commit, for a fence corrected or a translation finished since the tag. This is the
-one upload to a release which is not the release pipeline's. Where the pinned Fuel does suit
+one upload to a release which is not the release pipeline's.
+
+The same script runs on a workstation, in a checkout of the tag, with a Fuel on the path which
+suits the release's compiler (`fuel --version`, and `etc/check-fuel-compiler.py` checks it) and
+`gh` signed in as someone who may write the repository's releases:
+
+```sh
+git worktree add --detach ../soundness-docs X.Y.Z && cd ../soundness-docs
+RELEASE_DRY_RUN=1 bash ../soundness/etc/release-docs.sh X.Y.Z     # compile and check only
+RELEASE_DOCS_REF=<commit> bash ../soundness/etc/release-docs.sh X.Y.Z
+```
+
+Run the script from a checkout of `main`, as the workflow does, since the tag's copy may be
+older. `RELEASE_DOCS_REF` is the workflow's `docs-ref`, and `RELEASE_DOCS_REPLACE=1` its
+`replace`; the descriptor is committed to the `ivy` branch under the git identity of whoever
+runs it. The compile needs about 10 GB for Fuel's daemon (`FUEL_JAVA_OPTIONS`). Where the pinned Fuel does suit
 the compiler, `make fuelcheck` before tagging still finds a fault in a document before the
 release rather than after it.
 

@@ -59,21 +59,11 @@ jiku 2 language
 
 % 4 1 0 130ddeb72c3221bc0c176785d1989d8a
 
-@ 0 8 0 1c69c359487849b0188aa714f15fd5a7
-+   entry #values   `Language` ile anahtarlanmış çeviriler
-+   entry #|   iki poliglotun çevirilerini birleştirir
-+       `a | b`, iki poliglotu dil türü ikisinin kesişimi olan tek bir poliglotta birleştirir.
-+       Sonuç, kapsamda hangi `Locale` olursa olsun her zaman bir `Polyglot`'tur: bir değer yalnızca
-+       `apply` ile okunur. İkisi de bir dili taşıdığında sağ taraftaki çeviri kazanır.
-+   entry #apply   kapsamdaki `Locale` değerinin dilindeki değer
-+       Poliglotun `L` dil türü için bir `Locale[L]` gerektirir; o yerel ayar değerin taşıdığı
-+       dillerden birini adlandırdığından okuma ıskalayamaz.
-
 % 4 1 0 01d6111f70db3f271c9ad03488ee442b
 
 % 0 1 0 16d5a7f9c2a93bf01f241476e93c03c4
 
-@ 0 18 0 006181bf6ccade731e48a8514e41acfa
+@ 0 19 0 0d5386018827ee18066aad691e44dd85
 +   entry .encodable   bir yerel ayarı dilinin `t"fr"` gibi kodu olarak yazar
 +   entry .inspectable   bir yerel ayarın `Locale(fr)` biçiminde hata ayıklama görüntüsü
 +       Kurucu biçimidir; böylece `.encodable` tarafından yazılan yalın kodla karıştırılmaz.
@@ -88,8 +78,9 @@ jiku 2 language
 +       `.decodable` tarafından, türde bulduğu dillerden üretilen şeydir. Bunlardan hiçbiri olmayan
 +       bir kod bir `Locale.Error` olarak bildirilir ve ardından ilk dil olarak okunur.
 +   entry .Error   metin, desteklenen dillerden biri olmayan bir dili adlandırıyor
-+       Bir `Locale`, türündeki dillerden biri olmayan bir dil kodundan çözüldüğünde bildirilir.
-+       İletisi, kodu ve desteklenen kodları adlandırır.
++     detail
++         Bir `Locale`, türündeki dillerden biri olmayan bir dil kodundan çözüldüğünde bildirilir.
++         İletisi, kodu ve desteklenen kodları adlandırır.
 +     entry #code   okunan dil kodu
 +     entry #supported   yerel ayarın olabileceği dillerin kodları
 +   entry #language   bu yerel ayarın konuştuğu dil
