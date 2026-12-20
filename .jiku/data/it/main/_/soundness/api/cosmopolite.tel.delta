@@ -59,22 +59,11 @@ jiku 2 language
 
 % 4 1 0 130ddeb72c3221bc0c176785d1989d8a
 
-@ 0 8 0 1c69c359487849b0188aa714f15fd5a7
-+   entry #values   le traduzioni, indicizzate per `Language`
-+   entry #|   combina le traduzioni di due polyglot
-+       `a | b` fonde due polyglot in uno il cui tipo di lingua è l'intersezione di entrambi.
-+       Il risultato è sempre un `Polyglot`, qualunque `Locale` sia nell'ambito: un valore si
-+       legge solo applicandolo. Dove entrambi contengono una lingua,
-+       vince la traduzione a destra.
-+   entry #apply   il valore nella lingua del `Locale` nell'ambito
-+       Richiede un `Locale[L]` per il tipo di lingua `L` del polyglot; poiché quel locale nomina
-+       una delle lingue che il valore contiene, la lettura non può fallire.
-
 % 4 1 0 01d6111f70db3f271c9ad03488ee442b
 
 % 0 1 0 16d5a7f9c2a93bf01f241476e93c03c4
 
-@ 0 18 0 006181bf6ccade731e48a8514e41acfa
+@ 0 19 0 0d5386018827ee18066aad691e44dd85
 +   entry .encodable   scrive un locale come codice della sua lingua, come `t"fr"`
 +   entry .inspectable   una resa di debug di un locale, come `Locale(fr)`
 +       La forma del costruttore, così non si confonde con il codice nudo che scrive `.encodable`.
@@ -89,8 +78,9 @@ jiku 2 language
 +       Ciò che `.decodable` costruisce, dalle lingue che trova nel tipo. Un codice che non è nessuna
 +       di esse viene sollevato come `Locale.Error`, e poi letto come la prima.
 +   entry .Error   il testo nomina una lingua che non è tra quelle supportate
-+       Sollevato quando un `Locale` viene decodificato da un codice di lingua che non è una delle
-+       lingue nel suo tipo. Il suo messaggio nomina il codice e i codici supportati.
++     detail
++         Sollevato quando un `Locale` viene decodificato da un codice di lingua che non è una delle
++         lingue nel suo tipo. Il suo messaggio nomina il codice e i codici supportati.
 +     entry #code   il codice di lingua che è stato letto
 +     entry #supported   i codici delle lingue che il locale può essere
 +   entry #language   la lingua che questo locale parla

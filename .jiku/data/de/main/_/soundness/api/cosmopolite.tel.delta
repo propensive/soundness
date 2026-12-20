@@ -59,23 +59,11 @@ jiku 2 language
 
 % 4 1 0 130ddeb72c3221bc0c176785d1989d8a
 
-@ 0 8 0 1c69c359487849b0188aa714f15fd5a7
-+   entry #values   die Übersetzungen, nach `Language` geschlüsselt
-+   entry #|   kombiniert die Übersetzungen zweier Polyglots
-+       `a | b` führt zwei Polyglots zu einem zusammen, dessen Sprachtyp der Schnitt beider ist.
-+       Das Ergebnis ist stets ein `Polyglot`, welches `Locale` auch im Geltungsbereich ist: Ein
-+       Wert wird nur durch Anwenden gelesen. Tragen beide eine Sprache, gewinnt die Übersetzung
-+       auf der rechten Seite.
-+       `Polyglot`. Tragen beide eine Sprache, gewinnt die Übersetzung auf der rechten Seite.
-+   entry #apply   der Wert in der Sprache des `Locale` im Geltungsbereich
-+       Benötigt ein `Locale[L]` für den Sprachtyp `L` des Polyglots; da dieses Locale eine der
-+       Sprachen benennt, die der Wert trägt, kann das Lesen nicht fehlschlagen.
-
 % 4 1 0 01d6111f70db3f271c9ad03488ee442b
 
 % 0 1 0 16d5a7f9c2a93bf01f241476e93c03c4
 
-@ 0 18 0 006181bf6ccade731e48a8514e41acfa
+@ 0 19 0 0d5386018827ee18066aad691e44dd85
 +   entry .encodable   schreibt ein Locale als Code seiner Sprache, etwa `t"fr"`
 +   entry .inspectable   eine Debug-Darstellung eines Locales, als `Locale(fr)`
 +       Die Konstruktorform, damit sie nicht mit dem bloßen Code verwechselt wird, den `.encodable`
@@ -91,8 +79,9 @@ jiku 2 language
 +       Das, was `.decodable` bildet, aus den Sprachen, die es im Typ findet. Ein Code, der keine von
 +       ihnen ist, wird als `Locale.Error` ausgelöst und dann als die erste gelesen.
 +   entry .Error   der Text nennt eine Sprache, die nicht zu den unterstützten gehört
-+       Wird ausgelöst, wenn ein `Locale` aus einem Sprachcode dekodiert wird, der keine der Sprachen
-+       in seinem Typ ist. Seine Meldung nennt den Code und die Codes, die unterstützt werden.
++     detail
++         Wird ausgelöst, wenn ein `Locale` aus einem Sprachcode dekodiert wird, der keine der Sprachen
++         in seinem Typ ist. Seine Meldung nennt den Code und die Codes, die unterstützt werden.
 +     entry #code   der Sprachcode, der gelesen wurde
 +     entry #supported   die Codes der Sprachen, die das Locale sein darf
 +   entry #language   die Sprache, die dieses Locale spricht

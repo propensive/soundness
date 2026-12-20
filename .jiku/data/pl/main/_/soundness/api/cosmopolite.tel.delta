@@ -57,22 +57,11 @@ jiku 2 language
 
 % 4 1 0 130ddeb72c3221bc0c176785d1989d8a
 
-@ 0 8 0 1c69c359487849b0188aa714f15fd5a7
-+   entry #values   tłumaczenia, kluczowane według `Language`
-+   entry #|   łączy tłumaczenia dwóch poliglotów
-+       `a | b` scala dwa poligloty w jeden, którego typ języka jest przecięciem obu.
-+       Wynikiem jest zawsze `Polyglot`, niezależnie od `Locale` w zasięgu: wartość odczytuje się
-+       dopiero przez zastosowanie jej. Gdy oba niosą ten sam język, wygrywa tłumaczenie z
-+       prawej strony.
-+   entry #apply   wartość w języku `Locale` w zasięgu
-+       Wymaga `Locale[L]` dla typu języka `L` poliglotu; ponieważ te ustawienia nazywają jeden
-+       z języków, które niesie wartość, odczyt nie może chybić.
-
 % 4 1 0 01d6111f70db3f271c9ad03488ee442b
 
 % 0 1 0 16d5a7f9c2a93bf01f241476e93c03c4
 
-@ 0 18 0 006181bf6ccade731e48a8514e41acfa
+@ 0 19 0 0d5386018827ee18066aad691e44dd85
 +   entry .encodable   zapisuje ustawienia regionalne jako kod ich języka, taki jak `t"fr"`
 +   entry .inspectable   debugowa postać ustawień regionalnych, jako `Locale(fr)`
 +       Postać konstruktora, aby nie mylić jej z samym kodem zapisywanym przez `.encodable`.
@@ -87,8 +76,9 @@ jiku 2 language
 +       To, co tworzy `.decodable` z języków, które znajduje w typie. Kod, który nie jest żadnym z
 +       nich, jest zgłaszany jako `Locale.Error`, a następnie odczytywany jako pierwszy z nich.
 +   entry .Error   tekst nazywa język, który nie należy do obsługiwanych
-+       Zgłaszany, gdy `Locale` jest dekodowany z kodu języka, który nie jest żadnym z języków w jego
-+       typie. Jego komunikat podaje ten kod oraz kody obsługiwane.
++     detail
++         Zgłaszany, gdy `Locale` jest dekodowany z kodu języka, który nie jest żadnym z języków w jego
++         typie. Jego komunikat podaje ten kod oraz kody obsługiwane.
 +     entry #code   kod języka, który odczytano
 +     entry #supported   kody języków, którymi mogą być ustawienia regionalne
 +   entry #language   język tych ustawień regionalnych
