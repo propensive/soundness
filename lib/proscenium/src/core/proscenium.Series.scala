@@ -671,46 +671,47 @@ extends Universalized, scala.caps.Pure:
   // for a table of sizes at each branch.
   private inline def reach[result](index: Int)(inline read: (AnyRef, Int) => result): result =
     if index < 0 || index >= count then throw new java.lang.IndexOutOfBoundsException(index)
-    var at = index - headLength
+    // The tail is looked for first: a series of no more than a leaf is nothing else.
+    var at = index - headLength - treeSize
     var leaf: AnyRef | Null = null
 
-    if at < 0 then
-      leaf = head
-      at = index + headStart
-    else if at < treeSize then
-      var node = Universal.cast[AnyRef](root)
-      // A relaxed tree begins at its beginning, so this is nothing for one.
-      at += offset
+    if at >= 0 then leaf = tail else
+      at += treeSize
 
-      var level = form
-
-      if level == 5 then leaf = SeriesNode.below(node, at >>> 5)
-      else if level == 10 then
-        leaf = SeriesNode.below(SeriesNode.below(node, at >>> 10), (at >>> 5) & 31)
+      if at < 0 then
+        leaf = head
+        at = index + headStart
       else
-        level = level & 255
+        var node = Universal.cast[AnyRef](root)
+        // A relaxed tree begins at its beginning, so this is nothing for one.
+        at += offset
 
-        // Terminated by the level of the leaves. A strict branch has no table of sizes, and
-        // its child is found by the position alone.
-        while level > 0 do
-          val table = SeriesNode.table(node)
-          var slot = at >>> level
+        var level = form
 
-          if table == null then at -= slot << level else
-            // Terminated by the child which holds the position: a child holds no more than a
-            // full one does, so it is this one or a later one.
-            while table(slot) <= at do slot += 1
-            if slot > 0 then at -= table(slot - 1)
+        if level == 5 then leaf = SeriesNode.below(node, at >>> 5)
+        else if level == 10 then
+          leaf = SeriesNode.below(SeriesNode.below(node, at >>> 10), (at >>> 5) & 31)
+        else
+          level = level & 255
 
-          node = SeriesNode.below(node, slot)
-          level -= 5
+          // Terminated by the level of the leaves. A strict branch has no table of sizes, and
+          // its child is found by the position alone.
+          while level > 0 do
+            val table = SeriesNode.table(node)
+            var slot = at >>> level
 
-        leaf = node
+            if table == null then at -= slot << level else
+              // Terminated by the child which holds the position: a child holds no more than a
+              // full one does, so it is this one or a later one.
+              while table(slot) <= at do slot += 1
+              if slot > 0 then at -= table(slot - 1)
 
-      at = at & 31
-    else
-      at -= treeSize
-      leaf = tail
+            node = SeriesNode.below(node, slot)
+            level -= 5
+
+          leaf = node
+
+        at = at & 31
 
     read(Universal.cast[AnyRef](leaf), at)
 
