@@ -1143,10 +1143,11 @@ extends Universalized, scala.caps.Pure:
 
   // All but the first element, of which there is one.
   private[proscenium] def rest: SeriesTree[element] =
+    // The head begins one place on, which is what adding to its start does, undone.
     if headLength > 1 then
       new SeriesTree[element]
-        ( count - 1, kind, head, headStart + 1, headLength - 1, root, shift, offset, treeSize,
-          relaxed, tail, tailLength )
+        ( count - 1, meta - SeriesTree.Fronted, tailStart - 1, bias + 1, head, root, tail, back,
+          front )
     else slice(1, count)
 
   // All but the last element, of which there is one.
