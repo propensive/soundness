@@ -413,8 +413,7 @@ project ambience
   module wasi
     use library prelude
     source lib/ambience/src/wasi/*.scala
-    source lib/ambience/res/wasi/**
-      form resource
+    source lib/ambience/res/wasi/** resource
     include core
     include xenophile/wasm
     include hellenism/core
@@ -709,8 +708,7 @@ project apoplexy
   module test
     use test checked
     source lib/apoplexy/src/test/*.scala
-    source lib/apoplexy/res/test/**
-      form resource
+    source lib/apoplexy/res/test/** resource
     include larceny/plugin
     include probably/events
     include probably/diagnosis
@@ -750,8 +748,7 @@ project aviation
     source lib/aviation/src/core-jvm/*.scala
 
     # The Time Zone Database, which the JVM and Scala Native read; Scala.js asks `Intl`
-    source lib/aviation/res/core/**
-      form resource
+    source lib/aviation/res/core/** resource
     include abacist/core
     include cosmopolite/core
     require java.base
@@ -762,8 +759,7 @@ project aviation
 
   module wasi
     source lib/aviation/src/wasi/*.scala
-    source lib/aviation/res/wasi/**
-      form resource
+    source lib/aviation/res/wasi/** resource
     include core
     include xenophile/wasm
     include hellenism/core
@@ -773,8 +769,7 @@ project aviation
   module test
     use test
     source lib/aviation/src/test/*.scala
-    source lib/aviation/res/test/**
-      form resource
+    source lib/aviation/res/test/** resource
     include larceny/plugin
     include probably/events
     include probably/diagnosis
@@ -821,8 +816,7 @@ project beneficence
   module plugin
     # JVM only: compiler plugin: uses the JVM-only dotty compiler API
     source lib/beneficence/src/plugin/*.scala
-    source lib/beneficence/res/plugin/**
-      form resource
+    source lib/beneficence/res/plugin/** resource
     require scala-lang.org/scala3-compiler 3.11
     require java.base
     tool scalac
@@ -1037,8 +1031,7 @@ project caesura
     universe jvm sjsir nir
 
   module fixtures
-    source lib/caesura/req/test/**
-      form resource
+    source lib/caesura/req/test/** resource
 
   module test
     use test checked
@@ -1090,8 +1083,7 @@ project capricious
 
   module core
     source lib/capricious/src/core/*.scala
-    source lib/capricious/res/core/**
-      form resource
+    source lib/capricious/res/core/** resource
     include wisteria/core
     include hypotenuse/core
     require java.base
@@ -1100,8 +1092,7 @@ project capricious
   module wasi
     use library prelude
     source lib/capricious/src/wasi/*.scala
-    source lib/capricious/res/wasi/**
-      form resource
+    source lib/capricious/res/wasi/** resource
     include core
     include xenophile/wasm
     include hellenism/core
@@ -1182,8 +1173,7 @@ project cataclysm
   host openjdk.org jdk-17
 
   module datasets
-    source lib/cataclysm/req/core/**
-      form resource
+    source lib/cataclysm/req/core/** resource
 
   module core
     source lib/cataclysm/src/core/*.scala
@@ -1212,8 +1202,7 @@ project cataclysm
   module html
     use library prelude checked
     source lib/cataclysm/src/html/*.scala
-    source lib/cataclysm/res/html/**
-      form resource
+    source lib/cataclysm/res/html/** resource
     include core
     include honeycomb/core
     include hellenism/core
@@ -1375,8 +1364,7 @@ project coaxial
 
   module wasi
     source lib/coaxial/src/wasi/*.scala
-    source lib/coaxial/res/wasi/**
-      form resource
+    source lib/coaxial/res/wasi/** resource
     include core
     include xenophile/wasm
     include hellenism/core
@@ -1847,8 +1835,7 @@ project enigmatic
   module openssl
     # no Scala.js: a C FFI backend; no JS relevance
     source lib/enigmatic/src/openssl/*.scala
-    source lib/enigmatic/res/openssl/**
-      form resource
+    source lib/enigmatic/res/openssl/** resource
     include core
     require java.base
     universe jvm
@@ -1955,8 +1942,7 @@ project polysyllabic
 
   module core
     source lib/polysyllabic/src/core/*.scala
-    source lib/polysyllabic/res/core/**
-      form resource
+    source lib/polysyllabic/res/core/** resource
     include gossamer/lexicon
     require java.base
     universe jvm sjsir nir
@@ -1973,8 +1959,7 @@ project polysyllabic
   module bench
     use bench checked
     source lib/polysyllabic/src/bench/*.scala
-    source lib/polysyllabic/res/bench/**
-      form resource
+    source lib/polysyllabic/res/bench/** resource
     include probably/events
     include probably/diagnosis
     include sedentary/core
@@ -2035,8 +2020,7 @@ project ethereal
   module core
     # JVM only: transitively JVM-only (networking/crypto/fs/process)
     source lib/ethereal/src/core/*.scala
-    source lib/ethereal/res/core/**
-      form resource
+    source lib/ethereal/res/core/** resource
     include surveillance/core
     include eucalyptus/syslog
     include exoskeleton/core
@@ -2317,8 +2301,7 @@ project galilei
 
   module wasi
     source lib/galilei/src/wasi/*.scala
-    source lib/galilei/res/wasi/**
-      form resource
+    source lib/galilei/res/wasi/** resource
     include core
     include xenophile/wasm
     include hellenism/core
@@ -2413,8 +2396,7 @@ project gesticulate
     source lib/gesticulate/src/core/*.scala
 
     # The registered media types, which the `media"…"` macro reads from the classpath.
-    source lib/gesticulate/res/core/**
-      form resource
+    source lib/gesticulate/res/core/** resource
     include gossamer/core
     include anticipation/path
     include turbulence/core
@@ -2757,8 +2739,7 @@ project hellenism
   module test
     use test checked
     source lib/hellenism/src/test/*.scala
-    source lib/hellenism/res/test/**
-      form resource
+    source lib/hellenism/res/test/** resource
     include larceny/plugin
     include probably/events
     include probably/diagnosis
@@ -2772,8 +2753,7 @@ project honeycomb
   host openjdk.org jdk-17
 
   module entities
-    source lib/honeycomb/req/core/**
-      form resource
+    source lib/honeycomb/req/core/** resource
 
   module core
     source lib/honeycomb/src/core/*.scala
@@ -2819,8 +2799,7 @@ project hieroglyph
   module core
     source lib/hieroglyph/src/core/*.scala
     source lib/hieroglyph/src/core-jvm/*.scala
-    source lib/hieroglyph/res/core/**
-      form resource
+    source lib/hieroglyph/res/core/** resource
     include kaleidoscope/core
     require java.base
     universe jvm sjsir
@@ -2831,8 +2810,7 @@ project hieroglyph
   module test
     use test checked
     source lib/hieroglyph/src/test/*.scala
-    source lib/hieroglyph/res/test/**
-      form resource
+    source lib/hieroglyph/res/test/** resource
     include larceny/plugin
     include probably/events
     include probably/diagnosis
@@ -3036,14 +3014,12 @@ project jacinta
     require java.base
 
   module fixtures
-    source lib/jacinta/req/test/**
-      form resource
+    source lib/jacinta/req/test/** resource
 
   module test
     use test
     source lib/jacinta/src/test/*.scala
-    source lib/jacinta/res/test/**
-      form resource
+    source lib/jacinta/res/test/** resource
     require fixtures
     require java.base
     include larceny/plugin
@@ -3109,8 +3085,7 @@ project larceny
   module plugin
     # JVM only: compiler plugin: uses the JVM-only dotty compiler API
     source lib/larceny/src/plugin/*.scala
-    source lib/larceny/res/plugin/**
-      form resource
+    source lib/larceny/res/plugin/** resource
     include proscenium/core
     require scala-lang.org/scala3-compiler 3.11
     require java.base
@@ -3321,8 +3296,7 @@ project urticose
 
   module core
     source lib/urticose/src/core/*.scala
-    source lib/urticose/res/core/**
-      form resource
+    source lib/urticose/res/core/** resource
     include gossamer/core
     include anticipation/net
     require java.base
@@ -3375,8 +3349,7 @@ project nomenclature
 
   module lexicon
     source lib/nomenclature/src/lexicon/*.scala
-    source lib/nomenclature/res/lexicon/**
-      form resource
+    source lib/nomenclature/res/lexicon/** resource
     include core
     include turbulence/core
     require java.base
@@ -3728,8 +3701,7 @@ project phoenicia
   module test
     use test checked
     source lib/phoenicia/src/test/*.scala
-    source lib/phoenicia/res/test/**
-      form resource
+    source lib/phoenicia/res/test/** resource
     include larceny/plugin
     include probably/events
     include probably/diagnosis
@@ -4075,8 +4047,7 @@ project punctuation
 
   module core
     source lib/punctuation/src/core/*.scala
-    source lib/punctuation/res/core/**
-      form resource
+    source lib/punctuation/res/core/** resource
     include honeycomb/core
     require java.base
     universe jvm sjsir nir
@@ -4103,8 +4074,7 @@ project punctuation
   module bench
     use bench checked
     source lib/punctuation/src/bench/*.scala
-    source lib/punctuation/res/bench/**
-      form resource
+    source lib/punctuation/res/bench/** resource
     include probably/events
     include probably/diagnosis
     include sedentary/core
@@ -4288,8 +4258,7 @@ project scintillate
   module server
     # JVM only: HTTP server via `telekinesis`/`coaxial` sockets
     source lib/scintillate/src/server/*.scala
-    source lib/scintillate/res/server/**
-      form resource
+    source lib/scintillate/res/server/** resource
     include telekinesis/http2
     include hellenism/core
     require java.base
@@ -4576,16 +4545,14 @@ project stratiform
     universe jvm sjsir nir
 
   module fixtures
-    source lib/stratiform/req/test/**
-      form resource
+    source lib/stratiform/req/test/** resource
 
   module test
     require fixtures
     require java.base
     use test
     source lib/stratiform/src/test/*.scala
-    source lib/stratiform/res/test/**
-      form resource
+    source lib/stratiform/res/test/** resource
     include larceny/plugin
     include probably/events
     include probably/diagnosis
@@ -4609,8 +4576,7 @@ project stratiform
   module bench
     use bench
     source lib/stratiform/src/bench/*.scala
-    source lib/stratiform/res/bench/**
-      form resource
+    source lib/stratiform/res/bench/** resource
     include probably/events
     include probably/diagnosis
     include sedentary/core
@@ -4896,8 +4862,7 @@ project telekinesis
   module wasi
     use library prelude
     source lib/telekinesis/src/wasi/*.scala
-    source lib/telekinesis/res/wasi/**
-      form resource
+    source lib/telekinesis/res/wasi/** resource
     include core
     include xenophile/wasm
     include hellenism/core
@@ -4949,8 +4914,7 @@ project turbulence
   module wasi
     use library prelude
     source lib/turbulence/src/wasi/*.scala
-    source lib/turbulence/res/wasi/**
-      form resource
+    source lib/turbulence/res/wasi/** resource
     include xenophile/wasm
     include hellenism/core
     require java.base
@@ -5075,8 +5039,7 @@ project umbrageous
   module plugin
     # JVM only: compiler plugin: uses the JVM-only dotty compiler API
     source lib/umbrageous/src/plugin/*.scala
-    source lib/umbrageous/res/plugin/**
-      form resource
+    source lib/umbrageous/res/plugin/** resource
     include proscenium/core
     require scala-lang.org/scala3-compiler 3.11
     require java.base
@@ -5251,8 +5214,7 @@ project xenophile
 
   module typescript
     source lib/xenophile/src/typescript/*.scala
-    source lib/xenophile/res/typescript/**
-      form resource
+    source lib/xenophile/res/typescript/** resource
     include core
     require java.base
     universe jvm sjsir nir
@@ -5260,8 +5222,7 @@ project xenophile
   module cffi
     # no Scala.js: no JS relevance (its consumers are the native/Panama backends)
     source lib/xenophile/src/cffi/*.scala
-    source lib/xenophile/res/cffi/**
-      form resource
+    source lib/xenophile/res/cffi/** resource
     include core
     require java.base
     universe jvm nir
@@ -5284,16 +5245,14 @@ project xenophile
 
   module wit
     source lib/xenophile/src/wit/*.scala
-    source lib/xenophile/res/wit/**
-      form resource
+    source lib/xenophile/res/wit/** resource
     include core
     require java.base
     universe jvm sjsir nir
 
   module webidl
     source lib/xenophile/src/webidl/*.scala
-    source lib/xenophile/res/webidl/**
-      form resource
+    source lib/xenophile/res/webidl/** resource
     include core
     include gossamer/lexicon
     require java.base
@@ -5351,8 +5310,7 @@ project querencia
 
   module core
     source lib/querencia/src/core/*.scala
-    source lib/querencia/res/core/**
-      form resource
+    source lib/querencia/res/core/** resource
     require scala-lang.org/scala3-compiler 3.11
     require scala-wasm.github.io/scalajs-linker 1.22.0
     require java.base
@@ -5424,16 +5382,14 @@ project xylophone
     require java.base
 
   module fixtures
-    source lib/xylophone/req/test/**
-      form resource
+    source lib/xylophone/req/test/** resource
 
   module test
     require fixtures
     require java.base
     use test
     source lib/xylophone/src/test/*.scala
-    source lib/xylophone/res/test/**
-      form resource
+    source lib/xylophone/res/test/** resource
     include larceny/plugin
     include probably/events
     include probably/diagnosis
@@ -5466,8 +5422,7 @@ project yossarian
   module test
     use test checked
     source lib/yossarian/src/test/*.scala
-    source lib/yossarian/res/test/**
-      form resource
+    source lib/yossarian/res/test/** resource
     include larceny/plugin
     include probably/events
     include probably/diagnosis
@@ -5494,8 +5449,7 @@ project ypsiloid
     universe jvm sjsir nir
 
   module fixtures
-    source lib/ypsiloid/req/test/**
-      form resource
+    source lib/ypsiloid/req/test/** resource
 
   module test
     require fixtures
@@ -6271,8 +6225,7 @@ project nativelink
     source nativelink/src/*.scala
 
     # The C header which a macro reads as the module is compiled
-    source nativelink/res/**
-      form resource
+    source nativelink/res/** resource
     include guillotine/core
     include aviation/core
     include galilei/core
@@ -6357,8 +6310,7 @@ project wasm
 
   module app
     source tests/wasm/src/*.scala
-    source tests/wasm/wit/**
-      form wit
+    source tests/wasm/wit/** wit
     include ambience/wasi
     include aviation/wasi
     include capricious/wasi
@@ -6372,8 +6324,7 @@ project wasm
 
   module http-app
     source tests/wasm/http/*.scala
-    source tests/wasm/wit/**
-      form wit
+    source tests/wasm/wit/** wit
     include ambience/wasi
     include aviation/wasi
     include capricious/wasi
@@ -6408,8 +6359,7 @@ project android
 
   module dice
     source tests/android/src/dice.scala
-    source tests/android/AndroidManifest.xml
-      form android-manifest
+    source tests/android/AndroidManifest.xml android-manifest
     require android
     include xenophile/kotlin
     include iridescence/core
@@ -6418,8 +6368,7 @@ project android
 
   module sketch
     source tests/android/src/sketch.scala
-    source tests/android/AndroidManifest.xml
-      form android-manifest
+    source tests/android/AndroidManifest.xml android-manifest
     require android
     include xenophile/kotlin
     include iridescence/core
