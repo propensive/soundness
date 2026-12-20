@@ -39,7 +39,6 @@ import anticipation.*
 import contingency.*
 import galilei.*
 import guillotine.*
-import nomenclature.*
 import prepositional.*
 import serpentine.*
 

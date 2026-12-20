@@ -68,6 +68,7 @@ import vacuous.*
 // is a given which is already compiled, such as `dsvFormats.tsvFormat`, which is evaluated
 // here; or an `inline given`, or a given local to a method, which is defined as
 // `Dsv.Format(…)` with every argument a literal, and is read from its definition.
+@unexported
 object embedding:
   val embeddable: Dsv is Embeddable = new Embeddable:
     type Self = Dsv
@@ -90,7 +91,7 @@ object embedding:
     val owner: Symbol.Class = element.classSymbol.or:
       halt(m"a row cannot be embedded as ${element.show}, which is not a case class")
 
-    val fields: List[Type] = owner.fields.map { field => element.memberType(field).dealias }
+    val fields: List[Type] = owner.fields.map: field => element.memberType(field).dealias
 
     abortive:
       given Dsv.Format = format.copy(header = false)
@@ -171,4 +172,5 @@ object embedding:
       Term(safely(text.s.toLong).or(wrong(t"an integer")))
     else if tpe =:= Type[Double] then
       Term(safely(text.s.toDouble).or(wrong(t"a number")))
-    else halt(m"a cell cannot be embedded as ${tpe.show}")
+    else
+      halt(m"a cell cannot be embedded as ${tpe.show}")

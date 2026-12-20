@@ -50,8 +50,8 @@ import rudiments.*
 import spectacular.*
 import symbolism.*
 import vacuous.*
-import proscenium.dysasymptotics.linearSize
 import murmuration.to
+import proscenium.dysasymptotics.linearSize
 
 // A `Timestamp` is a zoneless point on the millisecond-since-JDN-epoch grid, packed into one
 // `Long` as `jdn*MillisPerDay + msOfDay`. Its precision is a phantom `Form` type member (set with
@@ -305,7 +305,7 @@ object timestampInternal:
 
         summon[Date.Endianness] match
           case Date.Endianness.LittleEndian => t"${monthstamp.year}$separator${monthstamp.month}"
-          case _                       => t"${monthstamp.month}$separator${monthstamp.year}"
+          case _                            => t"${monthstamp.month}$separator${monthstamp.year}"
 
     // `monthstamp - dayOfMonth` → the `Date` of that day; the result-type witness for the
     // `2012-Mar - 8` operator, whose expansion always takes `monthstampSubtraction`'s inline

@@ -44,15 +44,16 @@ import symbolism.*
 import turbulence.*
 import urticose.*
 import vacuous.*
-import murmuration.to
 
 import ambience.systems.javaBaseSystem
 import filesystemOptions.dereferenceSymlinks
 import filesystemOptions.overwritePreexisting
+import murmuration.to
 
 // The backend that reads and writes a repository's files itself, with no `git` binary: objects,
 // refs, configuration and notes are complete; the index, working-tree and transport operations
 // are supplied by later work and report `Unsupported` until then.
+@unexported
 class Native(transports: List[Transport] = Nil) extends Git.Backend:
   import Git.Error.Reason as Reason
 

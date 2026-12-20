@@ -48,8 +48,8 @@ import rudiments.*
 import savagery.*
 import symbolism.*
 import vacuous.*
-import savagery.Svg.{Figure, Group, Outline}
 import murmuration.to
+import savagery.Svg.{Figure, Group, Outline}
 
 object Annulus:
   // A node's place in its band: the angles its sector starts and ends at, clockwise from north in
@@ -135,7 +135,8 @@ object Annulus:
 
               if countOf(dependencies) == 0 then fallback else
                 val (sines, cosines) = dependencies.fold((0.0, 0.0)): (acc, dependency) =>
-                  // a dependency is in an earlier ring, so it has been placed; one that has not counts as zero
+                  // a dependency is in an earlier ring, so it has been placed; one that has not
+                  // counts as zero
                   val middle = middles.at(dependency).or(0.0)
                   (acc(0) + sin(middle).double, acc(1) + cos(middle).double)
 
@@ -248,7 +249,9 @@ object Annulus:
             corner(end, offset2, outer, -1.0).lay(Nil): b =>
               if a >= b then Nil else
                 val outside: List[Stroke] =
-                  List(arc(outer, b - a > π, Stroke.Sweep.Clockwise, b), Stroke.MoveTo(rim(a, outer)))
+                  List
+                    ( arc(outer, b - a > π, Stroke.Sweep.Clockwise, b),
+                      Stroke.MoveTo(rim(a, outer)) )
 
                 val (distance, angle) = crossing(start, end, offset1, offset2)
 

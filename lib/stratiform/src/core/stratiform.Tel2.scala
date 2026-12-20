@@ -88,6 +88,7 @@ private[stratiform] def primitiveFault[value]
   else parse(tel.primaryAtom).or:
     raise(Tel.Error(Tel.Error.Reason.NotScalar(tel.primaryAtom, expected))) yet sentinel
 
+@unexported
 trait Tel2 extends Tel3:
   // The read-only `Openable` instance: any source parseable as `Tel` may
   // be opened, but a `Write` mode is refused at open time. Lower
@@ -407,16 +408,17 @@ trait Tel2 extends Tel3:
       // inlined `contexts` traversal — kept here, not factored out, so it does not
       // perturb the `build` traversal), keeping a fused `Decodable & Schematic`
       // coherent. Built by-name so recursive types compile.
-      Tel.Decodable({ () =>
+      val morphology = () =>
         val fields: List[(Text, Morphology)] =
           // Not `to[List]`: inline re-elaboration freshens the array, so the conversion
           // goes through the stdlib view.
 
-            contexts[derivation](): [field] => context => (label, context.shape())
-            . pipe { array => array.stdlib.to(List) } // freshens the array, as jacinta\'s does
+          contexts[derivation](): [field] => context => (label, context.shape())
+          . pipe { array => array.stdlib.to(List) } // freshens the array, as jacinta\'s does
 
         Morphology.Obj(fields, fields.sweep { case (label, shape) if !shape.optional => label })
-      }):
+
+      Tel.Decodable(morphology):
         telVal =>
           provide[Foci[Tel.Focus]]:
             provide[Tactic[Tel.Error]]:
@@ -521,7 +523,8 @@ trait Tel2 extends Tel3:
                     then
                       Universal.cast[derivation]:
                         raise(Tel.Error(Tel.Error.Reason.Absent)) yet null
-                    else abort(Tel.Error(Tel.Error.Reason.Absent))
+                    else
+                      abort(Tel.Error(Tel.Error.Reason.Absent))
 
   object EncodableDerivation extends Derivable[Tel.Encodable]:
     inline def conjunction[derivation <: Product: ProductReflection]
@@ -730,20 +733,16 @@ trait Tel2 extends Tel3:
     Tel.Encodable(() => Morphology.Str, Tel.Nature.Scalar): s => Tel.scalar(s.tt)
 
   given intEncodable: Int is Tel.Encodable =
-    Tel.Encodable(() => Morphology.Whole, Tel.Nature.Scalar): i =>
-      Tel.scalar(i.tt)
+    Tel.Encodable(() => Morphology.Whole, Tel.Nature.Scalar): i => Tel.scalar(i.tt)
 
   given longEncodable: Long is Tel.Encodable =
-    Tel.Encodable(() => Morphology.Whole, Tel.Nature.Scalar): l =>
-      Tel.scalar(l.tt)
+    Tel.Encodable(() => Morphology.Whole, Tel.Nature.Scalar): l => Tel.scalar(l.tt)
 
   given doubleEncodable: Double is Tel.Encodable =
-    Tel.Encodable(() => Morphology.Real, Tel.Nature.Scalar): d =>
-      Tel.scalar(Text(d))
+    Tel.Encodable(() => Morphology.Real, Tel.Nature.Scalar): d => Tel.scalar(Text(d))
 
   given booleanEncodable: Boolean is Tel.Encodable =
-    Tel.Encodable(() => Morphology.Bool, Tel.Nature.Scalar): b =>
-      Tel.scalar(b.tt)
+    Tel.Encodable(() => Morphology.Bool, Tel.Nature.Scalar): b => Tel.scalar(b.tt)
 
   given telEncodable: Tel is Tel.Encodable = Tel.Encodable{ () => Morphology.Any }(identity(_))
 

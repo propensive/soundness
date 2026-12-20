@@ -57,6 +57,7 @@ import vacuous.*
 import errorDiagnostics.emptyDiagnostics
 import galilei.Io.Error.Reason
 
+@unexported
 object Session:
   // The credit each stream opens with, in each direction, and the most bytes one `data`
   // document carries: the launcher's figures (xek's `spec/launcher.md`, *Flow control*).
@@ -332,7 +333,9 @@ class Session
     credits(_(stream) = Session.window)
 
   private def grant(stream: Text, bytes: Long): Unit = creditLock:
-    credits { credits => credits.at(stream).let { credit => credits(stream) = credit + bytes } }
+    credits: credits =>
+      credits.at(stream).let: credit => credits(stream) = credit + bytes
+
     credited.broadcast()
 
   // Waits until the stream has credit, then takes up to `want` of it; zero once the launcher
@@ -376,9 +379,9 @@ class Session
     openCredit(stream)
     // [field-purity] allowance callback over session stored in stream's field
     val allowance0: Int -> Int = caps.unsafe.unsafeAssumePure: want => allowance(stream, want)
+
     val emit: Data -> Unit =
-      chunk =>
-        enqueue(encode(Message.Data(stream, chunk)), priority = false)
+      chunk => enqueue(encode(Message.Data(stream, chunk)), priority = false)
 
     val stream0 = SessionOutput(stream, allowance0, emit)
     outputs(_(stream) = stream0)

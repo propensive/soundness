@@ -36,17 +36,11 @@ import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*
-import denominative.*
-import proscenium.dysasymptotics.linearSize
-import fulminate.*
-import gigantism.*
-import gossamer.*
 import hellenism.*
 import hieroglyph.*
 import murmuration.to
 import prepositional.*
 import rudiments.*
-import vacuous.*
 
 // A JSON document which is known as its reader is compiled, as the code which constructs the
 // value it describes: `cp"/cataclysm/properties.json".embed[Map[Text, Property] in Json]` is the
@@ -59,6 +53,7 @@ import vacuous.*
 // How a type is followed through a document is `Embeddable.Structural`'s to say, for every
 // format; here a document is only read as what that follows. An object is its members, an
 // array its items, and a number is an integer where it is written as one.
+@unexported
 object embedding:
   import Embeddable.Datum
 
@@ -79,5 +74,7 @@ object embedding:
     else if ast.isObject then
       val (names, members) = ast.obj
 
-      Datum.Entries(Nil, names.to[List].zip(members.to[List]).map { (name, item) => (name.tt, read(item)) })
-    else Datum.Absent
+      Datum.Entries
+        ( Nil, names.to[List].zip(members.to[List]).map { (name, item) => (name.tt, read(item)) } )
+    else
+      Datum.Absent

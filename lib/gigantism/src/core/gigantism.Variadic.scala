@@ -40,6 +40,7 @@ import prepositional.*
 // declared `element*`, and what `Term.variadic` makes. It is spread into an argument list
 // inside a quote, as `${terms.expr}*`, and its elements are read with `Term.Variadic`; no macro
 // names the standard library's sequence to say so.
+@unexported
 opaque type Variadic[+element] = scala.Seq[element]
 
 object Variadic:

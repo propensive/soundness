@@ -359,6 +359,7 @@ extends Duct[Data, Data]:
           // referenced from this platform-neutral file. (`canThrowAny` only relicenses the
           // rethrow of the exceptions this handler does not match.)
           import unsafeExceptions.canThrowAny
+
           failureReason(error).lay(throw error): reason =>
             tactic.abort(Crypto.Error(reason, detail(error)))
 

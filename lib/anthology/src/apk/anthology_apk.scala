@@ -39,7 +39,6 @@ import scala.util.control as suc
 import ambience.*
 import anticipation.*
 import contingency.*
-import proscenium.dysasymptotics.linearSize
 import digression.*
 import galilei.*
 import gossamer.*

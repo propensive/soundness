@@ -114,8 +114,11 @@ object Websocket:
     given key0: ("secWebsocketKey" is Directive of Text) = identity(_)
 
     request.headers.secWebsocketKey.head.let(_.trim).or(t"") match
-      case t""       => abort(Error(Error.Reason.Handshake(t"the request had no Sec-WebSocket-Key")))
-      case key: Text => key
+      case t"" =>
+        abort(Error(Error.Reason.Handshake(t"the request had no Sec-WebSocket-Key")))
+
+      case key: Text =>
+        key
 
   // WsUrl → Websocket.Url
   // A `ws://` or `wss://` URL. `Url` decoding is scheme-generic, so a `Websocket.Url` parses
@@ -314,8 +317,8 @@ object Websocket:
         val out = Array.allocate[Byte](length)
 
         val key =
-          (mask.readUnchecked(0) & 0xff) | ((mask.readUnchecked(1) & 0xff) << 8)
-          | ((mask.readUnchecked(2) & 0xff) << 16) | ((mask.readUnchecked(3) & 0xff) << 24)
+          (mask.readUnchecked(0) & 0xff) | ((mask.readUnchecked(1) & 0xff) << 8) |
+            ((mask.readUnchecked(2) & 0xff) << 16) | ((mask.readUnchecked(3) & 0xff) << 24)
 
         val repeated = (key & 0xffffffffL) | (key.toLong << 32)
         val last = length - 8
@@ -608,7 +611,7 @@ class Websocket[message, state]
     // it from the recursive loop under the statement rule. Repackaged as a plain
     // curried function since a context function cannot be bound unapplied.
     val handleRef: AnyRef =
-      Universal.cast[AnyRef]({ (s: state) => (m: message) => handle(using s)(m) })
+      Universal.cast[AnyRef]: (s: state) => (m: message) => handle(using s)(m)
 
     async:
       recover:

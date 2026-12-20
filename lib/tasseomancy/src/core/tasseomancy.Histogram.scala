@@ -43,8 +43,8 @@ import prepositional.*
 import rudiments.*
 import symbolism.*
 import vacuous.*
-import savagery.Svg.{Figure, Group}
 import murmuration.to
+import savagery.Svg.{Figure, Group}
 
 object Histogram:
   case class Fit(edges: Sequence[Double], abscissa: Scale, ordinate: Scale)

@@ -32,8 +32,6 @@
                                                                                                   */
 package aviation
 
-import scala.quoted.Quotes
-
 import anticipation.*
 import fulminate.*
 import gigantism.*
@@ -47,6 +45,7 @@ import vacuous.*
 // They are apart from `internal`, and name no type of this library, because they are expanded
 // in searches made throughout it: a macro which depended on those sources could not be compiled
 // before them.
+@unexported
 object diagnosis:
   def refuse[result: Lucid](account: Term of String): Macro[result] =
     halt(m"${account.value.or(halt(m"the account of what is missing is not a literal")).tt}")

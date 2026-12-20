@@ -35,7 +35,7 @@ package urticose
 import java.io as ji
 
 import scala.compiletime.asMatchable
-import scala.quoted.{Expr, Quotes}
+import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*
@@ -53,8 +53,8 @@ import vacuous.*
 import IpAddress.Error.Reason, Reason.*
 import denominative.*
 import symbolism.*
-import proscenium.dysasymptotics.linearSize
 import murmuration.to
+import proscenium.dysasymptotics.linearSize
 
 object internal:
   // Resolve `Ipv4` to the nested opaque type directly rather than via the
@@ -117,6 +117,7 @@ object internal:
         // an `Ipv4`, and `Ipv4.showable` would show it as an address.
         given showable: Ipv4.Subnet is Showable = subnet =>
           t"${subnet.ipv4}/${java.lang.Integer.toString(subnet.size).nn.tt}"
+
         given inspectable: [subnet <: Ipv4.Subnet] => subnet is Inspectable = showable.text(_)
         given encodable: Ipv4.Subnet is Encodable in Text = _.show
         given decodable: (tactic: Tactic[IpAddress.Error])
@@ -158,8 +159,7 @@ object internal:
       // An address is its 32 bits, so it is compared as that `Int`.
       given discernible: Ipv4 is Discernible = summon[Int is Discernible]
 
-      given showable: Ipv4 is Showable = ip =>
-        t"${ip.byte0}.${ip.byte1}.${ip.byte2}.${ip.byte3}"
+      given showable: Ipv4 is Showable = ip => t"${ip.byte0}.${ip.byte1}.${ip.byte2}.${ip.byte3}"
 
       // Dotted-quad notation identifies an IPv4 address on sight, so inspection needs no
       // decoration to distinguish it; without an instance it would render as the `Int` it
@@ -306,7 +306,8 @@ object internal:
       // (`Port[Udp](8237)`) or inferred from the expected type (`Port(8237)` where a
       // `Port over Udp` is wanted).
       def apply[transport](value: Int): (Port over transport) raises Port.Error =
-        if 1 <= value <= 65535 then Universal.cast[Port over transport](value) else abort(Port.Error())
+        if 1 <= value <= 65535 then Universal.cast[Port over transport](value)
+        else abort(Port.Error())
 
       // A port that was unused a moment ago: an ephemeral probe socket of the right kind for
       // the transport is bound and then released, so that the caller can bind the port itself.
@@ -383,12 +384,13 @@ object internal:
       scala.Universal.cast[(Ipv4 | Ipv6) is Discernible](Ipv6.hostDiscernible)
 
   trait HostDiscernible extends IpAddressDiscernible:
-    given hostDiscernible: urticose.Host is Discernible = Discernible.by[urticose.Host]
-      ( host => host match
-          case _: Hostname => 0
-          case _: Ipv6     => 1
-          case _           => 2,
-        host => host.show )
+    given hostDiscernible: urticose.Host is Discernible =
+      Discernible.by[urticose.Host]
+        ( host => host match
+            case _: Hostname => 0
+            case _: Ipv6     => 1
+            case _           => 2,
+          host => host.show )
 
   object Ipv6 extends HostDiscernible:
     object Subnet:

@@ -35,7 +35,7 @@ package larceny
 // The plugin substitutes a `scala.List` of errors for the block; the suites compare the result
 // against a native `List(…)` literal, so it is handed back as the native list.
 def demilitarize(code: Matchable): proscenium.List[Subcompiler.Diagnostic] = code match
-  case xs: List[Subcompiler.Diagnostic] @unchecked => proscenium.List.from(xs)
+  case xs: List[Subcompiler.Diagnostic] @unchecked      => proscenium.List.from(xs)
   case _                                                => proscenium.List()
 
 def procrastinate(errors: proscenium.List[Subcompiler.Diagnostic])

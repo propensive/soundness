@@ -43,9 +43,9 @@ import jacinta.*
 import obligatory.*
 import rudiments.*
 import vacuous.*
-import murmuration.to
 
 import errorDiagnostics.stackTracesDiagnostics
+import murmuration.to
 
 // One live LSP session: the bridge between the macro-generated JSON-RPC dispatchers and the
 // registered handlers. It owns the open-document store and the details the client reported at

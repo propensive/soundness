@@ -37,13 +37,13 @@ import scala.collection.immutable.Set
 import anticipation.*
 import gossamer.*
 import murmuration.*
-import proscenium.dysasymptotics.linearSize
-import denominative.{nil, size}
-import rudiments.{all, at, head}
 import symbolism.*
 import vacuous.*
 
 import Pickled.*
+import denominative.{nil, size}
+import proscenium.dysasymptotics.linearSize
+import rudiments.{all, at, head}
 
 object Erasure:
   enum Erased:
@@ -602,8 +602,7 @@ class Erasure(universe: Universe):
       val candidates = takeUntil(superclasses, Nil)
 
       val minimums = candidates.filter: candidate =>
-        candidate != t"scala.*:" && candidates.all: x =>
-          !isSubClass(x, candidate) || x == candidate
+        candidate != t"scala.*:" && candidates.all: x => !isSubClass(x, candidate) || x == candidate
 
       // The last of the minimums is the first of them reversed.
       minimums.reverse match

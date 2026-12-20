@@ -43,9 +43,9 @@ import polysyllabic.*
 import rudiments.*
 import tessellate.*
 import vacuous.*
-import murmuration.to
 
 // Per-row decorations are a short `List` read by column position.
+import murmuration.to
 import proscenium.dysasymptotics.linearAccess
 
 object Cells:
@@ -70,6 +70,7 @@ object Cells:
 // render it at whatever widths it settles on.
 case class Cells[text](lines: Array[Array[text]^{}]^{}, metrics: Array[Metrics]^{})
 
+@unexported
 object Layout:
   // Empty aggregates, one per column, for a layout that has admitted nothing yet.
   def nothing[row, text](columns: Array[Column[row, text]]^{}): Array[Metrics]^{} =

@@ -35,16 +35,16 @@ package stratiform
 import anticipation.*
 import contextual.*
 import contingency.*
-import proscenium.dysasymptotics.{linearAccess, linearSize}
 import denominative.{size, z}
 import distillate.*
 import fulminate.*
 import gossamer.*
+import murmuration.to
 import murmuration.{exists, filter}
 import prepositional.*
+import proscenium.dysasymptotics.{linearAccess, linearSize}
 import rudiments.each
 import rudiments.{`:+`, at, head, seek}
-import murmuration.to
 import vacuous.*
 
 // TELP, the TEL Path companion specification: a schema-aware textual path

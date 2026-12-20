@@ -125,16 +125,14 @@ extends Cli:
 
     if !flag.secret then
       flags(_(flag) = discoverable)
-      operand.let { name => operandNames(_(flag) = name) }
+      operand.let: name => operandNames(_(flag) = name)
       if !dispatchSuggested then globalFlags(_.add(flag))
 
-  override def record(statuses: List[Status]): Unit = 
-    statuses.each { status => this.statuses(_(status) = ()) }
+  override def record(statuses: List[Status]): Unit =
+    statuses.each: status => this.statuses(_(status) = ())
 
-
-  override def present(flag: Flag): Unit = 
+  override def present(flag: Flag): Unit =
     if !flag.repeatable then seenFlags(_.add(flag))
-
 
   // Requiredness is an interface fact, recorded whether or not the flag is present; a failed
   // requirement never precludes completions.

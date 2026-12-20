@@ -118,15 +118,15 @@ trait Cbor2:
   // `value { type Form = Cbor }` so the cast is a no-op at runtime.
   given aggregableIn: [value: Decodable in Cbor] => (tactic: Tactic[Cbor.Error])
   =>  ( ((value in Cbor) is Aggregable by Data)^{tactic} ) =
-    Cbor.aggregable.map(element => Universal.cast[value in Cbor](element.as[value]))
+    Cbor.aggregable.map: element => Universal.cast[value in Cbor](element.as[value])
 
   // The write-side mirror of `read[Play in Cbor]`: `play.in[Data over Cbor]` is the value's
   // CBOR bytes, encoded to the tree and serialized.
   given encodableOver: [value] => (encodable: (value is Encodable in Cbor)^)
   =>  ( (value is Encodable in (Data over Cbor))^{encodable} ) =
 
-    value => Universal.cast[Data over Cbor]
-      ( Cbor.Ast.encodable.encoded(encodable.encode(value).root) )
+    value =>
+      Universal.cast[Data over Cbor](Cbor.Ast.encodable.encoded(encodable.encode(value).root))
 
   inline given encodable: [value] => value is Encodable in Cbor = summonFrom:
     case given (`value` is Encodable in Text) => value => ast(Ast(value.encode.s))
@@ -358,6 +358,7 @@ trait Cbor1 extends Cbor2:
       // The stream crosses as a neutral reference (see `CborParser.aggregable`).
       override def accept(stream: (Stream[Data] over Credit)^): value in Cbor =
         val moved: AnyRef = Universal.cast[AnyRef](stream)
+
         Universal.cast[value in Cbor]:
           parseDirect(CborParser(Universal.cast[(Stream[Data] over Credit)^](moved)), parsable)
 
@@ -462,7 +463,9 @@ object Cbor extends Cbor1, Dynamic:
     def length(cbor: Ast): Int =
       val array = Universal.cast[scala.Array[AnyRef]](cbor)
       val count = array.length
-      if count > 0 && Universal.eq(Universal.cast[AnyRef](array(count - 1)), Sentinel) then count - 1
+
+      if count > 0 && Universal.eq(Universal.cast[AnyRef](array(count - 1)), Sentinel)
+      then count - 1
       else count
 
     def size(cbor: Ast): Int = Universal.cast[Array[Any]^{}](cbor).length/2
@@ -742,7 +745,8 @@ object Cbor extends Cbor1, Dynamic:
       inline def elements: Int = Cbor.Ast.length(cbor)
       inline def entries: Int = Cbor.Ast.size(cbor)
 
-      def element(index: Int): Cbor.Ast = Universal.cast[Array[Cbor.Ast]^{}](cbor).readUnchecked(index)
+      def element(index: Int): Cbor.Ast =
+        Universal.cast[Array[Cbor.Ast]^{}](cbor).readUnchecked(index)
 
       inline def key(index: Int): Cbor.Ast =
         Universal.cast[Array[Cbor.Ast]^{}](cbor).readUnchecked(index*2)
@@ -837,15 +841,17 @@ object Cbor extends Cbor1, Dynamic:
       Form.Entries:
         List.tabulate(ast.entries*2): index =>
           form(if (index & 1) == 0 then ast.key(index/2) else ast.value(index/2))
-    else Form.Undefined
+    else
+      Form.Undefined
 
-  given discernible: Cbor is Discernible = Discernible.by[Cbor](cbor => form(cbor.root))
+  given discernible: Cbor is Discernible = Discernible.by[Cbor]: cbor => form(cbor.root)
 
   // Whether two values are the same, without making the form of either.
   private[breviloquence] def same(left: Ast, right: Ast): Boolean =
     import Ast.*
 
-    if left.isInteger && right.isInteger then Universal.cast[Long](left) == Universal.cast[Long](right)
+    if left.isInteger && right.isInteger
+    then Universal.cast[Long](left) == Universal.cast[Long](right)
     else if left.isFloat && right.isFloat
     then Universal.cast[Double](left).identical(Universal.cast[Double](right))
     else if left.isTextString && right.isTextString
@@ -895,8 +901,7 @@ object Cbor extends Cbor1, Dynamic:
 
         while index < ln && equal do
           if
-            !same(left.key(index), right.key(index)) ||
-              !same(left.value(index), right.value(index))
+            !same(left.key(index), right.key(index)) || !same(left.value(index), right.value(index))
           then equal = false
 
           index += 1
@@ -1355,7 +1360,7 @@ object Cbor extends Cbor1, Dynamic:
   private def collectionDecodableOf[collection[_], element]
     ( using factory: sc.Factory[element, collection[element]], tactic:  Tactic[Cbor.Error] )
     ( using decodable: => (element is Decodable in Cbor)^ )
-  :   ( (collection[element] is Decodable in Cbor)^{tactic, decodable} ) =
+  :   ((collection[element] is Decodable in Cbor)^{tactic, decodable}) =
 
     // An honest capability, as `optional` above.
     value =>
@@ -1422,7 +1427,10 @@ object Cbor extends Cbor1, Dynamic:
 
   def applyDynamicNamed(methodName: "make")(elements: (String, Cbor)*): Cbor =
     val keys: Array[Any]^{} = elements.map(_(0): Any).to[Array]
-    val values: Array[Any]^{} = elements.map(value => Universal.cast[Any](value(1).root)).to[Array]
+
+    val values: Array[Any]^{} =
+      elements.map { value => Universal.cast[Any](value(1).root) }.to[Array]
+
     Cbor(Ast.map(keys, values))
 
   // The map-key-discriminated `Discriminable` shape, as a nameable class so

@@ -32,34 +32,23 @@
                                                                                                   */
 package turbulence
 
-import scala.collection.immutable.IndexedSeq
 
 import ambience.*, environments.javaBaseEnvironment, systems.javaBaseSystem
-import enigmatic.*, blockCipherModes.cbc, blockCipherPaddings.pkcs7
-import gastronomy.providers.javaBaseProvider, gastronomy.cryptoPermits.permitUnauthenticatedCrypto
-import parasite.*, threads.virtualThreads, probates.panicProbate
 import anticipation.*
 import contingency.*, strategies.throwUnsafely
-import denominative.*
 import fulminate.*
 import gossamer.*
 import hellenism.*, classloaders.threadContextClassloader
-import hieroglyph.*, charsets.utf8Charset, codepages.utf8Codepage,
-    textSanitizers.strictSanitizer
-import lineSeparation.adaptiveLinefeedLineSeparation
-import monotonous.*, alphabets.base64Standard, alphabets.hexLowerCase, alphabets.base32LowerCase
+import monotonous.*, alphabets.hexLowerCase
 import prepositional.*
 import probably.*
 import proscenium.*
 import quantitative.*
 import quantitative.Byte
-import rudiments.*
 import sedentary.*
 import symbolism.*
 import temporaryDirectories.systemTemporaryDirectory
 import vacuous.*
-import zephyrine.*
-import pneumatic.*
 
 // Hex at four sizes, each way: a digest, a line, a page and a whole corpus, against the JDK's
 // `HexFormat`, which is not an intrinsic. A suite of its own, since `Benchmarks` has reached the

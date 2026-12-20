@@ -34,7 +34,6 @@ package exoskeleton
 
 import anticipation.*
 import denominative.*
-import proscenium.dysasymptotics.linearSize
 import gossamer.*
 import rudiments.*
 import symbolism.*

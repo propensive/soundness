@@ -33,20 +33,20 @@
 package exoskeleton
 
 import anticipation.*
-import denominative.nil
 import aviation.*, dateFormats.iso8601DateFormat
 import escapade.*
 import gossamer.*
-import gossamer.collationComparable
-import gossamer.collations.codepointCollation
 import rudiments.*
 import spectacular.*
 import symbolism.*
 import vacuous.*
 import virility.*
-import murmuration.to
 
 import Roff.{Block, Inline}
+import denominative.nil
+import gossamer.collationComparable
+import gossamer.collations.codepointCollation
+import murmuration.to
 import rudiments.sortingAlgorithms.timsort
 
 // Renders a discovered `Help` tree, plus the static `Manual` metadata, as a manpage. The

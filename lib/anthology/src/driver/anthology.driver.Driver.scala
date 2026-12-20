@@ -179,8 +179,7 @@ extends dtd.Driver, juf.BiFunction[Object, juf.Function[Object, Object], Object]
         val name: String = file.name.substring(file.name.lastIndexOf('/') + 1).nn
         val path: String = prefix+"/"+name
 
-        if file.isDirectory then walk(file, path)
-        else List(Array[Object](path, file.toByteArray))
+        if file.isDirectory then walk(file, path) else List(Array[Object](path, file.toByteArray))
 
     val directory = output
     if directory == null then new Array[Object](0) else walk(directory, "").toArray

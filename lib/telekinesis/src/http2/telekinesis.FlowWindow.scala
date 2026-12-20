@@ -45,6 +45,7 @@ import rudiments.*
 // tops it up and wakes waiters. A `Mutex` and its `Mutex.Condition` (a
 // `java.util.concurrent` lock beneath) rather than `synchronized`, so a
 // blocked virtual thread unmounts its carrier.
+@unexported
 class FlowWindow(initial: Int):
   private val mutex: Mutex = Mutex()
   private val replenished: Mutex.Condition = mutex.condition()

@@ -40,6 +40,7 @@ import fulminate.*
 import gigantism.*
 import prepositional.*
 
+@unexported
 object Inlinable:
   // Generates a monomorphic `Cbor.Parsable` for a case class or a
   // key-discriminated sealed sum at compile time, composed through

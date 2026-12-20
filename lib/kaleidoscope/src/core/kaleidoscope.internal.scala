@@ -48,8 +48,8 @@ import praxinoscope.*
 import prepositional.*
 import vacuous.*
 
-import proscenium.dysasymptotics.linearSize
 import murmuration.map
+import proscenium.dysasymptotics.linearSize
 import rudiments.{head, occupied, tail, total}
 
 object internal:
@@ -140,6 +140,7 @@ object internal:
 
     // This needs to be `lazy`
     lazy val tupleType: Type = if types.length == 1 then types.head else Type.tuple(types*)
+
     try Pattern.compile(parts.stdlib.mkString) catch case exception: PatternSyntaxException =>
       import errorDiagnostics.emptyDiagnostics
       fail(Regex.Error(exception.getIndex, Regex.Error.Reason.InvalidPattern))
@@ -194,8 +195,8 @@ object internal:
         else tupleType.absolve match
           case '[resultType] =>
             ' {
-                new RExtractor[Option[resultType], form](${Term(parts: List[String])}, $staged)(using
-                    $engine)
+                new RExtractor[Option[resultType], form](${Term(parts: List[String])}, $staged)
+                  ( using $engine )
               }
 
   class NoExtraction[form]
@@ -229,8 +230,9 @@ object internal:
 
     def unapply(scrutinee: Text)(using scanner: Scanner^): result =
       val result = engine.matchGroups(Regex.unsafeFrom(parts)(using Unsafe), scrutinee)
-      val result2 = Universal.cast[Option[Array[List[Text | Char] | Optional[Text | Char]]^{}]]
-        ( result )
+
+      val result2 =
+        Universal.cast[Option[Array[List[Text | Char] | Optional[Text | Char]]^{}]](result)
 
       if parts.size == 2
       then

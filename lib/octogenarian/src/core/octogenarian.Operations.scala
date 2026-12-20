@@ -45,9 +45,9 @@ import rudiments.*
 import serpentine.*
 import urticose.*
 import vacuous.*
-import murmuration.to
 
 import ambience.systems.javaBaseSystem
+import murmuration.to
 
 // The logic shared by both backends, written once over the backend's plumbing: compare-and-swap
 // commits, notes, remotes read from configuration, and the bookkeeping of the handles.

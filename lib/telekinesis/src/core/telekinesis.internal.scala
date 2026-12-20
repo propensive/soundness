@@ -34,7 +34,7 @@ package telekinesis
 
 import scala.caps
 import scala.collection.immutable.Seq
-import scala.quoted.{Expr, Quotes}
+import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*
@@ -209,8 +209,7 @@ object internal:
       case Term.Variadic(terms) =>
         val served: Optional[Term of (Http.Response.Protoresponse | Http.Response)] = terms match
           case '{$value: valueType} :: Nil =>
-            Term.summon[(? >: valueType) is Servable].let: servable =>
-              '{$servable.serve($value)}
+            Term.summon[(? >: valueType) is Servable].let: servable => '{$servable.serve($value)}
 
           case _ =>
             Unset

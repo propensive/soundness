@@ -83,7 +83,7 @@ object Typescript:
 
       val byName: Map[Text, Typescript.Declaration] =
         Map.build[Text, Typescript.Declaration]: map =>
-          found.each { (key, declaration) => map(key) = declaration }
+          found.each: (key, declaration) => map(key) = declaration
 
       // Inherited members are resolved against the declarations of this same file. A base named by
       // a declaration this file does not carry contributes nothing — the file is the whole world
@@ -119,8 +119,7 @@ object Typescript:
               val registry = Map.thaw(inherited)
 
               declaration.declaredMembers.each: member =>
-                prototype(member).let: value =>
-                  registry(member.name) = value
+                prototype(member).let: value => registry(member.name) = value
 
               Map.freeze(registry)
 

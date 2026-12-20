@@ -77,7 +77,7 @@ object internal:
       val about: Optional[Term of synesthesia.about] =
         annotations(method).seek(_.tpe <:< Type[synesthesia.about]).let(_.narrow[synesthesia.about])
 
-      val description: Term of Text = about.lay[Term of Text]('{t""}) { about => '{$about.text} }
+      val description: Term of Text = about.lay[Term of Text]('{t""}): about => '{$about.text}
 
       val paramNames: List[Term of Text] = explicit(method).map: param =>
         '{${Term(param.name.s)}.tt}

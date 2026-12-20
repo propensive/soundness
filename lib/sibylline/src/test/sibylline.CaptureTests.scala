@@ -34,8 +34,6 @@ package sibylline
 
 import soundness.*
 
-import errorDiagnostics.stackTracesDiagnostics
-import internetAccess.online
 import logging.silentLogging
 import strategies.throwUnsafely
 
@@ -78,6 +76,7 @@ object CaptureTests extends Suite("llm-capture", m"Confinement tests"):
     // parameter, so that these units need nothing from the suite's other files.
     test(m"the session cannot be a block's result: Anthropic"):
       demilitarize:
+        import internetAccess.online, errorDiagnostics.stackTracesDiagnostics
         def attempt(provider: Anthropic)(using Http.Backend): Unit =
           val escaped = provider.session(llm)
           escaped.ask(t"late").unit
@@ -86,6 +85,7 @@ object CaptureTests extends Suite("llm-capture", m"Confinement tests"):
 
     test(m"a closure over the session cannot leave: Anthropic"):
       demilitarize:
+        import internetAccess.online, errorDiagnostics.stackTracesDiagnostics
         def attempt(provider: Anthropic)(using Http.Backend): () => Llm.Reply =
           provider.session(() => llm.ask(t"late"))
       . map(_.message.tt)
@@ -93,6 +93,7 @@ object CaptureTests extends Suite("llm-capture", m"Confinement tests"):
 
     test(m"a streamed response cannot be a result: Anthropic"):
       demilitarize:
+        import internetAccess.online, errorDiagnostics.stackTracesDiagnostics
         def attempt(provider: Anthropic)(using Http.Backend): Unit =
           val escaped = provider.session(llm.stream(t"go"))
           escaped.reply().unit
@@ -101,12 +102,14 @@ object CaptureTests extends Suite("llm-capture", m"Confinement tests"):
 
     test(m"a pure reply may be a block's result: Anthropic"):
       demilitarize:
+        import internetAccess.online, errorDiagnostics.stackTracesDiagnostics
         def attempt(provider: Anthropic)(using Http.Backend): Llm.Reply =
           provider.session(llm.ask(t"fine"))
     . assert(_.nil)
 
     test(m"the session cannot be a block's result: OpenAI"):
       demilitarize:
+        import internetAccess.online, errorDiagnostics.stackTracesDiagnostics
         def attempt(provider: OpenAI)(using Http.Backend): Unit =
           val escaped = provider.session(llm)
           escaped.ask(t"late").unit
@@ -115,6 +118,7 @@ object CaptureTests extends Suite("llm-capture", m"Confinement tests"):
 
     test(m"a closure over the session cannot leave: OpenAI"):
       demilitarize:
+        import internetAccess.online, errorDiagnostics.stackTracesDiagnostics
         def attempt(provider: OpenAI)(using Http.Backend): () => Llm.Reply =
           provider.session(() => llm.ask(t"late"))
       . map(_.message.tt)
@@ -122,6 +126,7 @@ object CaptureTests extends Suite("llm-capture", m"Confinement tests"):
 
     test(m"a streamed response cannot be a result: OpenAI"):
       demilitarize:
+        import internetAccess.online, errorDiagnostics.stackTracesDiagnostics
         def attempt(provider: OpenAI)(using Http.Backend): Unit =
           val escaped = provider.session(llm.stream(t"go"))
           escaped.reply().unit
@@ -130,12 +135,14 @@ object CaptureTests extends Suite("llm-capture", m"Confinement tests"):
 
     test(m"a pure reply may be a block's result: OpenAI"):
       demilitarize:
+        import internetAccess.online, errorDiagnostics.stackTracesDiagnostics
         def attempt(provider: OpenAI)(using Http.Backend): Llm.Reply =
           provider.session(llm.ask(t"fine"))
     . assert(_.nil)
 
     test(m"the session cannot be a block's result: OpenAI Responses"):
       demilitarize:
+        import internetAccess.online, errorDiagnostics.stackTracesDiagnostics
         def attempt(provider: OpenAI.Responses)(using Http.Backend): Unit =
           val escaped = provider.session(llm)
           escaped.ask(t"late").unit
@@ -144,6 +151,7 @@ object CaptureTests extends Suite("llm-capture", m"Confinement tests"):
 
     test(m"a closure over the session cannot leave: OpenAI Responses"):
       demilitarize:
+        import internetAccess.online, errorDiagnostics.stackTracesDiagnostics
         def attempt(provider: OpenAI.Responses)(using Http.Backend): () => Llm.Reply =
           provider.session(() => llm.ask(t"late"))
       . map(_.message.tt)
@@ -151,6 +159,7 @@ object CaptureTests extends Suite("llm-capture", m"Confinement tests"):
 
     test(m"a streamed response cannot be a result: OpenAI Responses"):
       demilitarize:
+        import internetAccess.online, errorDiagnostics.stackTracesDiagnostics
         def attempt(provider: OpenAI.Responses)(using Http.Backend): Unit =
           val escaped = provider.session(llm.stream(t"go"))
           escaped.reply().unit
@@ -159,12 +168,14 @@ object CaptureTests extends Suite("llm-capture", m"Confinement tests"):
 
     test(m"a pure reply may be a block's result: OpenAI Responses"):
       demilitarize:
+        import internetAccess.online, errorDiagnostics.stackTracesDiagnostics
         def attempt(provider: OpenAI.Responses)(using Http.Backend): Llm.Reply =
           provider.session(llm.ask(t"fine"))
     . assert(_.nil)
 
     test(m"the session cannot be a block's result: Gemini"):
       demilitarize:
+        import internetAccess.online, errorDiagnostics.stackTracesDiagnostics
         def attempt(provider: Gemini)(using Http.Backend): Unit =
           val escaped = provider.session(llm)
           escaped.ask(t"late").unit
@@ -173,6 +184,7 @@ object CaptureTests extends Suite("llm-capture", m"Confinement tests"):
 
     test(m"a closure over the session cannot leave: Gemini"):
       demilitarize:
+        import internetAccess.online, errorDiagnostics.stackTracesDiagnostics
         def attempt(provider: Gemini)(using Http.Backend): () => Llm.Reply =
           provider.session(() => llm.ask(t"late"))
       . map(_.message.tt)
@@ -180,6 +192,7 @@ object CaptureTests extends Suite("llm-capture", m"Confinement tests"):
 
     test(m"a streamed response cannot be a result: Gemini"):
       demilitarize:
+        import internetAccess.online, errorDiagnostics.stackTracesDiagnostics
         def attempt(provider: Gemini)(using Http.Backend): Unit =
           val escaped = provider.session(llm.stream(t"go"))
           escaped.reply().unit
@@ -188,6 +201,7 @@ object CaptureTests extends Suite("llm-capture", m"Confinement tests"):
 
     test(m"a pure reply may be a block's result: Gemini"):
       demilitarize:
+        import internetAccess.online, errorDiagnostics.stackTracesDiagnostics
         def attempt(provider: Gemini)(using Http.Backend): Llm.Reply =
           provider.session(llm.ask(t"fine"))
     . assert(_.nil)

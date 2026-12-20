@@ -45,6 +45,7 @@ import murmuration.*
 // compiler nor the stock API has kinds as such: the representation is the compiler's own bounds
 // for a type of that kind, which keep the names its parameters are bound to, so that the bounds
 // of one may refer to another.
+@unexported
 opaque type Kind <: scala.caps.Pure = AnyRef & scala.caps.Pure
 
 object Kind:

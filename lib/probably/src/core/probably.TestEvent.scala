@@ -34,7 +34,6 @@ package probably
 
 import anticipation.*
 import chiaroscuro.*
-import proscenium.dysasymptotics.linearSize
 import digression.*
 import gossamer.*
 import prepositional.*
@@ -52,12 +51,13 @@ import murmuration.to
 // chain in order, a `Juxtaposition` becomes depth-indexed rows from which a renderer can
 // rebuild the tree, and a metrics `Ledger` becomes a list of labelled values. One deliberate
 // simplification: a `Message`'s rope structure is rendered to `Text` at this boundary.
+@unexported
 object TestEvent:
   object Ref:
     def of(id: Test.Id): Ref =
       def names(id: Test.Id, inner: List[Text]): List[Text] =
         val all = id.label.or(id.name.text) :: inner
-        id.suite.lay(all) { suite => names(suite.id, all) }
+        id.suite.lay(all): suite => names(suite.id, all)
 
       Ref(id.id, id.name.text, id.label, names(id, Nil), id.codepoint.source, id.codepoint.line)
 

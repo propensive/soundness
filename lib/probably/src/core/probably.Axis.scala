@@ -38,8 +38,8 @@ import anticipation.*
 import distillate.*
 import gossamer.*
 import prepositional.*
-import rudiments.{head, reverse}
 import murmuration.to
+import rudiments.{head, reverse}
 import spectacular.*
 
 import decimalizers.fourDecimalPlaces

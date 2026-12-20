@@ -41,7 +41,6 @@ import prepositional.*
 import rudiments.*
 import turbulence.*
 import zephyrine.*
-import murmuration.to
 
 object Stderr:
   given computable: Stderr is Computable = Computable: (process, _) => Stderr(process.errorText())
@@ -65,8 +64,8 @@ object Computable:
     // Line-oriented output as a lazy chain of lines, pulled from the process as the chain is
     // forced and memoized thereafter. An exclusive iterator cannot be the `Self` of an erased
     // given (a trait holding it would have to be a `Capability`), so the chain is the
-    // line-at-a-time type here. It retains the process and the tactic, which `Self` cannot say. `lines()` needs a `Tactic[Truncation.Error]` and
-    // `.records` a `Buffering`.
+    // line-at-a-time type here. It retains the process and the tactic, which `Self` cannot say.
+    // `lines()` needs a `Tactic[Truncation.Error]` and `.records` a `Buffering`.
     Computable: (job, tactic) =>
       given Tactic[Truncation.Error] = tactic
       val records: Iterator[Text]^ = job.lines().records

@@ -33,11 +33,9 @@
 package anthology
 
 import anticipation.*
-import denominative.*
 import gossamer.*
 import rudiments.*
 import spectacular.*
-import vacuous.*
 
 object scalacOptions:
   val newSyntax = Scalac.Option[Scalac.Versions](t"-new-syntax")

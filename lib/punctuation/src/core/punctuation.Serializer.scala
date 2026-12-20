@@ -352,7 +352,8 @@ private[punctuation] object Serializer:
   // One level of nesting, a block quote or a list item, which every line written within it
   // begins with a prefix for: `marker` on the first, `hanging` on the rest.
   private final class Frame
-    ( val marker: Text, val hanging: Text, val quote: Boolean, val depth: Int, enclosing: Frame | Null ):
+    ( val marker: Text, val hanging: Text, val quote: Boolean, val depth: Int,
+      enclosing: Frame | Null ):
 
     def outer: Frame = enclosing.nn
 
@@ -450,7 +451,8 @@ private[punctuation] object Serializer:
         if frame.quote then
           prefix(frame.outer)
           producer.push('>')
-        else prefix(frame)
+        else
+          prefix(frame)
 
         settled = frame.depth
 
@@ -568,7 +570,8 @@ private[punctuation] object Serializer:
                 guard(first)
                 from = start
                 ahead = width
-              else if from >= 0 then ahead += pendingSpaces + width
+              else if from >= 0 then
+                ahead += pendingSpaces + width
               else
                 fill(' ', pendingSpaces)
                 guard(first)

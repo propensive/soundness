@@ -218,6 +218,7 @@ private[octogenarian] object Packs:
 
           case 7 =>
             val hash = entry.baseHash.or(abort(Git.Error(Reason.Unexpected)))
+
             val (kind, baseData) = byHash(_.at(hash)).or:
               plainWithHash(all, hash)
               . or(external(hash).or(abort(Git.Error(Reason.NoSuchObject(hash.text)))))

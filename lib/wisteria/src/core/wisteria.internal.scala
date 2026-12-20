@@ -42,8 +42,8 @@ import gigantism.*
 import prepositional.*
 import rudiments.*
 import vacuous.*
-import proscenium.dysasymptotics.linearSize
 import murmuration.to
+import proscenium.dysasymptotics.linearSize
 
 object internal:
   inline def default[product, field](index: Int): Optional[field] =
@@ -112,7 +112,7 @@ object internal:
 
     val (instance, self) = describe(Type[instance], Unset, Unset)
     val subject: String = self.lay("this type")(code)
-    val more: String = hint.value.lay("")(text => if text.nonEmpty then "; "+text else "")
+    val more: String = hint.value.lay(""): text => if text.nonEmpty then "; "+text else ""
     val reason = s"$subject is not a case class, an enum or a sealed trait$more"
 
     // Each message is a single line whose words are already chosen: it is reported as it is.
@@ -142,7 +142,7 @@ object internal:
     val paths: List[String] =
       specificOverrides(Type[typeclass], Type[derivation]).let(_(1)).let(_.to[List]).or(Nil)
 
-    Term.list[Text](paths.map(path => text(path.tt)))
+    Term.list[Text](paths.map { path => text(path.tt) })
 
   // The term for a name, as a `Text`. It is a method, and not a quote in the lambda of a `map`,
   // which risks the `wildApprox` crash.
@@ -231,7 +231,7 @@ object internal:
       case _                           => Unset
 
     val carrier: Optional[(Type, String)] =
-      refinementMember(derivation, "VRoot").let { root => path.let((root, _)) }
+      refinementMember(derivation, "VRoot").let: root => path.let((root, _))
 
     // `derivation` may be `T & Product` (added by `derivedOne`); strip to the bare type so the
     // `Specific` search keys on `T`.
@@ -261,10 +261,10 @@ object internal:
     // Inline expansion wraps each tuple element in `Inlined`/`Typed`; strip those to reach the
     // string-literal path key.
     def unwrap(term: Term): Term = term match
-      case Term.Inlined(_, body)                        => unwrap(body)
-      case Term.Typed(body, _)                          => unwrap(body)
+      case Term.Inlined(_, body)                          => unwrap(body)
+      case Term.Typed(body, _)                            => unwrap(body)
       case Term.Block(statements, body) if statements.nil => unwrap(body)
-      case other                                        => other
+      case other                                          => other
 
     body.let: body =>
       val keys: List[Term] = body.sweep { case Term.Apply(_, key, _) => unwrap(key) }
@@ -316,8 +316,8 @@ object internal:
 
     if specific.paths.exists(_.startsWith(prefix)) then
       throw IllegalStateException
-        ( "wisteria: the override beneath "+path+" cannot be applied, because the type of "+path+
-          " has an instance of its own; define the `Specific` given in the method or block "+
+        ( "wisteria: the override beneath "+path+" cannot be applied, because the type of "+path +
+          " has an instance of its own; define the `Specific` given in the method or block " +
           "which uses it, or override "+path+" itself" )
 
     overridden(specific, path, default)
@@ -339,7 +339,7 @@ object internal:
     Term(isSumType(Type[derivation]))
 
   def fieldLabels[derivation: Lucid]: Macro[List[Text]] =
-    Term.list[Text](fields(productType(Type[derivation])).map(field => text(field.name)))
+    Term.list[Text](fields(productType(Type[derivation])).map { field => text(field.name) })
 
   // Whether `tpe` is itself a sealed trait or an enum, with `children`. A singleton (case
   // object / parameterless enum case) is the type of a *term* whose *type* symbol widens to the
@@ -357,8 +357,7 @@ object internal:
 
   // Whether `tpe` is a (non-sum) product wisteria can build structurally.
   def isProductType(tpe: Type)(using Quotes): Boolean =
-    !isSumType(tpe) &&
-      (tpe <:< Type[Product] || tpe <:< Type[scala.Singleton] || !fields(tpe).nil)
+    !isSumType(tpe) && (tpe <:< Type[Product] || tpe <:< Type[scala.Singleton] || !fields(tpe).nil)
 
   // The type of a variant: the class's own for a case-class variant, the value's for a
   // singleton.
@@ -450,8 +449,7 @@ object internal:
       else tpe
 
     case Type.Union(left, right) =>
-      if varying(left) || varying(right) then Type.Union(unvarying(left), unvarying(right))
-      else tpe
+      if varying(left) || varying(right) then Type.Union(unvarying(left), unvarying(right)) else tpe
 
     case Type.Intersection(left, right) =>
       if varying(left) || varying(right)
@@ -464,8 +462,8 @@ object internal:
   // Whether `unvarying` would change a type.
   private def varying(tpe: Type)(using Quotes): Boolean = tpe match
     case annotated @ Type.Annotated(underlying) =>
-      annotated.annotation.tpe <:< Type[scala.annotation.unchecked.uncheckedVariance]
-      || varying(underlying)
+      annotated.annotation.tpe <:< Type[scala.annotation.unchecked.uncheckedVariance] ||
+        varying(underlying)
 
     case Type.Applied(_, arguments*)    => arguments.exists(varying(_))
     case Type.Union(left, right)        => varying(left) || varying(right)
@@ -662,7 +660,7 @@ object internal:
         val derived: Boolean = tpe match
           case Type.Intersection(_, _) =>
             var found = false
-            reachable.each { (name, kept) => if kept =:= tpe then found = true }
+            reachable.each: (name, kept) => if kept =:= tpe then found = true
             found
 
           case _ =>
@@ -717,6 +715,7 @@ object internal:
                     visit(carrierType(fieldType, context.root, childPath), false, seen, reachable)
                   else
                     visit(fieldType, false, seen, reachable)
+
                 . or(visit(fieldType, false, seen, reachable))
           else
             tpe match
@@ -868,7 +867,6 @@ object internal:
         case _ =>
           halt(m"${tpe.short} is not a class")
 
-
   // Retypes the constructed plain product to `derivation`. When `derivation` is a carrier
   // refinement (`Product over Format` = `Product { type Transport = Format }`) the plain product is
   // a *supertype*, so a runtime `asInstanceOf` downcast is needed (sound: `Transport` is phantom).
@@ -879,7 +877,6 @@ object internal:
     if productType(Type[derivation]) =:= Type[derivation] then constructed.narrow[derivation]
     else
       Term.TypeApply(constructed.select("asInstanceOf".tt), Type[derivation]).narrow[derivation]
-
 
   // The declared name of the resolved variant/product — the term symbol for a singleton case
   // object or parameterless enum case, otherwise the type symbol.
@@ -1078,7 +1075,7 @@ object internal:
   def fullTypeName[derivation: Lucid]: Macro[Text] = text(fullCaseName(Type[derivation]))
 
   def variantLabels[derivation: Lucid]: Macro[List[Text]] =
-    Term.list[Text](variants(Type[derivation]).map(child => text(child.name)))
+    Term.list[Text](variants(Type[derivation]).map { child => text(child.name) })
 
   // Resolves a field's typeclass instance via an inline `summonInline` at the use site. Deferring
   // resolution to the splice site (rather than summoning it here) is what lets a recursive or
@@ -1130,7 +1127,7 @@ object internal:
       def taken: Term of typeclass[field] =
         '{Universal.cast[typeclass[field]]($specific.instances($path))}
 
-      context.keys.lay(unread)(keys => if keys.has(childPath) then taken else derived)
+      context.keys.lay(unread): keys => if keys.has(childPath) then taken else derived
 
   // Binds a field/variant's resolved instance to a single val, so the lambda's value argument and
   // its `"contextual"` context argument share one instance instead of resolving it twice. Without
@@ -1175,4 +1172,4 @@ object internal:
     // dealiased `Optional[field]`.
     def absent: Term of Optional[field] = '{Unset: Optional[field]}
 
-    getter.lay(absent)(selection => '{${selection.narrow[field]}: Optional[field]})
+    getter.lay(absent): selection => '{${selection.narrow[field]}: Optional[field]}

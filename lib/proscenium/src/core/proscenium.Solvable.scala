@@ -35,6 +35,19 @@ package proscenium
 import scala.caps
 import scala.quoted.*
 
+object Solvable:
+  def apply[self](text: String): self is Solvable = new Instance[self](text)
+
+  private final class Instance[self](val text: String) extends Solvable:
+    type Self = self
+
+  // The name of a type as it would be written, for a text which names the type it is about.
+  transparent inline def name[subject <: AnyKind]: String = ${named[subject]}
+
+  def named[subject <: AnyKind: Type](using Quotes): Expr[String] =
+    import quotes.reflect.*
+    Expr(TypeRepr.of[subject].dealias.show(using Printer.TypeReprShortCode))
+
 // How the want of a given of some type is to be solved. A type which is asked for as a
 // contextual value, and is often not there for a reason its author knows, says what to do
 // about it with an instance for itself, in its companion:
@@ -53,16 +66,3 @@ import scala.quoted.*
 trait Solvable extends caps.Pure:
   type Self
   def text: String
-
-object Solvable:
-  def apply[self](text: String): self is Solvable = new Instance[self](text)
-
-  private final class Instance[self](val text: String) extends Solvable:
-    type Self = self
-
-  // The name of a type as it would be written, for a text which names the type it is about.
-  transparent inline def name[subject <: AnyKind]: String = ${named[subject]}
-
-  def named[subject <: AnyKind: Type](using Quotes): Expr[String] =
-    import quotes.reflect.*
-    Expr(TypeRepr.of[subject].dealias.show(using Printer.TypeReprShortCode))

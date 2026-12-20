@@ -53,9 +53,9 @@ import filesystemOptions.dereferenceSymlinks
 import filesystemTraversal.preOrderTraversal
 import logging.silentLogging
 import manifestAttributes.*
+import murmuration.to
 import systems.javaBaseSystem
 import workingDirectories.javaBaseWorkingDirectory
-import murmuration.to
 
 object Bundler:
   // The classpath of the running application, as introspected from the classloader that
@@ -73,9 +73,7 @@ object Bundler:
   :   Path on plane raises Zip.Error raises Path.Error raises Io.Error raises Truncation.Error =
 
     val manifest =
-      main.let(MainClass(_)).let: main =>
-        Manifest(ManifestVersion(), CreatedBy(t"Soundness"), main)
-
+      main.let(MainClass(_)).let(Manifest(ManifestVersion(), CreatedBy(t"Soundness"), _))
       . or:
           Manifest(ManifestVersion(), CreatedBy(t"Soundness"))
 

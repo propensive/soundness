@@ -40,13 +40,12 @@ import scala.math
 
 import anticipation.*
 import denominative.*
-import proscenium.dysasymptotics.linearSize
 import fulminate.{m, panic}
 import prepositional.*
+import proscenium.dysasymptotics.linearSize
 import rudiments.*
 import symbolism.*
 import vacuous.*
-import murmuration.to
 
 export hypotenuse.internal
 . { B8, B16, B32, B64, S8, S16, S32, S64, U8, U16, U32, U64, F16, F32, F64 }

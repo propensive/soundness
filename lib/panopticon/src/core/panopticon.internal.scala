@@ -76,7 +76,6 @@ object internal:
                     } )
           }
 
-
   private def missing(symbol: Symbol.Class, field: Text)(using Quotes): Nothing =
     val fields: Text = proscenium.List.iterator(symbol.fields).map(_.name.s).mkString(", ").tt
     halt(m"${symbol.name} has no field $field; its fields are $fields")
@@ -148,22 +147,21 @@ object internal:
         else
           halt(m"there is no lens onto a field $field of a value of type $owner")
 
-
   // Why a value of type `origin` cannot be reached into with a `self`. It always aborts.
   def untraversable[self: Lucid, origin: Lucid]: Macro[self is Optical from origin] =
     val traversal: Text = named(Type[self]).s.stripSuffix(".type").nn.tt
     val origin = named(reached(Type[origin]))
     halt(m"a value of type $origin cannot be reached into with $traversal")
 
-
   // Why a value of type `value` cannot be assigned where a `target` is wanted. It always aborts.
   def mismatch[value: Lucid, target: Lucid]: Macro[value is Coercible to target] =
     refuse(Type[value], reached(Type[target]))
 
   private def refuse(source: Type, target: Type)(using Quotes): Nothing =
-    halt:
-      m"a value of type ${named(source)} was assigned where a value of type ${named(target)} is wanted"
+    val found = named(source)
+    val wanted = named(target)
 
+    halt(m"a value of type $found was assigned where a value of type $wanted is wanted")
 
   // The lambdas are functions, whose types capture, so they are a term known by a bound.
   def fuse[value: Lucid]
@@ -186,8 +184,8 @@ object internal:
     case class TraversalStep(operand: Term, operandTpe: Type) extends Step
 
     def strip(term: Term): Term = term match
-      case Term.Inlined(bindings, inner) if bindings.nil  => strip(inner)
-      case Term.Block(statements, inner) if statements.nil => strip(inner)
+      case Term.Inlined(bindings, inner) if bindings.nil                   => strip(inner)
+      case Term.Block(statements, inner) if statements.nil                 => strip(inner)
       case Term.Typed(inner, _)                                            => strip(inner)
       case other                                                           => other
 
@@ -197,7 +195,7 @@ object internal:
 
     def matchSelectDynamic(term: Term): Option[(Term, String)] = term match
       case Term.Apply
-            ( Term.Apply(Term.Select(receiver, method), Term.Literal(name: String)), _* )
+        ( Term.Apply(Term.Select(receiver, method), Term.Literal(name: String)), _* )
       if method.s == "selectDynamic" =>
         Some((receiver, name))
 
@@ -209,14 +207,14 @@ object internal:
 
     def matchUpdateDynamic(term: Term): Option[(Term, String, Term)] = term match
       case Term.Apply
-            ( Term.Apply
-               ( Term.Apply(Term.Select(receiver, method), Term.Literal(name: String)), _* ),
-              value )
+        ( Term.Apply
+           ( Term.Apply(Term.Select(receiver, method), Term.Literal(name: String)), _* ),
+          value )
       if method.s == "updateDynamic" =>
         Some((receiver, name, value))
 
       case Term.Apply
-            ( Term.Apply(Term.Select(receiver, method), Term.Literal(name: String)), value )
+        ( Term.Apply(Term.Select(receiver, method), Term.Literal(name: String)), value )
       if method.s == "updateDynamic" =>
         Some((receiver, name, value))
 
@@ -378,8 +376,7 @@ object internal:
         case StepB(FieldStep(name), children) =>
           summonLens(name, origin).flatMap: lens =>
             extractTarget(lens).flatMap: target =>
-              resolveAll(children, target).map: resolved =>
-                FieldR(name, lens, target, resolved)
+              resolveAll(children, target).map: resolved => FieldR(name, lens, target, resolved)
 
         case StepB(TraversalStep(operand, _), children) =>
           summonOptical(operand.tpe, origin).flatMap: optical =>

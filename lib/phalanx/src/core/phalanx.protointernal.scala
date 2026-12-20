@@ -290,7 +290,7 @@ object protointernal:
 
   private def strip(term: Term): Term = term match
     case Term.Inlined(_, inner)                                      => strip(inner)
-    case Term.Block(statements, inner) if statements.nil => strip(inner)
+    case Term.Block(statements, inner) if statements.nil             => strip(inner)
     case Term.Typed(inner, _)                                        => strip(inner)
     case other                                                       => other
 
@@ -1686,7 +1686,8 @@ object protointernal:
 
           if !suited then kernel(false)
           else '{if Engine.packing && $length >= 16 then $vectors else ${kernel(false)}}
-        else '{if Engine.vectorized && $length >= 16 then $vectors else ${kernel(false)}}
+        else
+          '{if Engine.vectorized && $length >= 16 then $vectors else ${kernel(false)}}
 
   def loop(marker: Expr[Any], backend: Expr[Simd.Backend]): Macro[Any] =
     val found: Plan = plan(strip(marker.untyped), false, dispatch(backend))
@@ -3288,7 +3289,9 @@ object protointernal:
                     val lambda =
                       ' {
                           (array: scala.Array[lane]^, offset: Int, length: Int) =>
-                            val view: scala.Array[form]^ = scala.Universal.cast[scala.Array[form]^](array)
+                            val view: scala.Array[form]^ =
+                              scala.Universal.cast[scala.Array[form]^](array)
+
                             ${within('view.untyped, 'view.untyped, 'offset, 'length)}
                         }
 
@@ -3297,7 +3300,9 @@ object protointernal:
                     val lambda =
                       ' {
                           (array: scala.Array[lane], offset: Int, length: Int) =>
-                            val view: scala.Array[form] = scala.Universal.cast[scala.Array[form]](array)
+                            val view: scala.Array[form] =
+                              scala.Universal.cast[scala.Array[form]](array)
+
                             ${within('view.untyped, Unset, 'offset, 'length)}
                         }
 
@@ -3595,8 +3600,7 @@ object protointernal:
           case Reduction.First(_) => accumulator.count
           case _                  => '{${accumulator.count} - 1}
 
-        if reductions.nil then place
-        else '{Math.max($place, ${settled(reductions, accumulators)})}
+        if reductions.nil then place else '{Math.max($place, ${settled(reductions, accumulators)})}
 
       case _ =>
         '{0}
@@ -3617,7 +3621,7 @@ object protointernal:
     ( using Quotes )
   :   Expr[Int] =
 
-    accumulating[Int](carried.to[List].map(outer => (outer.held, outer.tpe))): accumulators =>
+    accumulating[Int](carried.to[List].map { outer => (outer.held, outer.tpe) }): accumulators =>
       def carry(carried: List[Accumulator], accumulators: List[Accumulator])
       :   List[Expr[Unit]] =
 

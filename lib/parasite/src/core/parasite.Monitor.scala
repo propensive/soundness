@@ -34,7 +34,6 @@ package parasite
 
 import java.lang as jl
 import java.util.concurrent.atomic as juca
-import java.util.concurrent.locks as jucl
 
 import scala.annotation.*
 import scala.caps
@@ -68,7 +67,7 @@ import unsafeExceptions.canThrowAny
 object Monitor:
   transparent inline given solvable: (Monitor is Solvable) =
     Solvable
-      ( "this starts a task, or waits for one, and every task has a supervisor: call it "+
+      ( "this starts a task, or waits for one, and every task has a supervisor: call it " +
         "inside a `supervise` block, or inside another task" )
 
 sealed trait Monitor extends Resultant, Findable, anticipation.Durable:
@@ -108,15 +107,15 @@ sealed trait Monitor extends Resultant, Findable, anticipation.Durable:
     // [registry-lifetime] worker stored in supervision workers set
     val worker0: Worker^{} = caps.unsafe.unsafeAssumePure(worker)
 
-    workersRef.updateAndGet
-      (value =>  Universal.cast[scala.collection.immutable.Set[Worker^{}]](value.nn.incl(worker0)) )
+    workersRef.updateAndGet: value =>
+      Universal.cast[scala.collection.immutable.Set[Worker^{}]](value.nn.incl(worker0))
 
   protected[parasite] def remove(monitor: Worker^): Unit =
     // [registry-lifetime] worker removed from supervision workers set
     val monitor0: Worker^{} = caps.unsafe.unsafeAssumePure(monitor)
 
-    workersRef.updateAndGet
-      (value =>  Universal.cast[scala.collection.immutable.Set[Worker^{}]](value.nn.excl(monitor0)) )
+    workersRef.updateAndGet: value =>
+      Universal.cast[scala.collection.immutable.Set[Worker^{}]](value.nn.excl(monitor0))
 
   def name: Optional[Name[Async]]
   def chain: List[Codepoint]
@@ -128,6 +127,7 @@ sealed trait Monitor extends Resultant, Findable, anticipation.Durable:
   // it is cancelled, whatever the policy.
   def delegate(lambda: Monitor^ => Unit): Unit =
     workers.each: child => if child.daemon then child.cancel() else lambda(child)
+
   def ready: Boolean = promise.ready
   def cancel(): Unit
   def supervisor: Supervisor^{this}
@@ -205,8 +205,10 @@ abstract class Worker(frame: Codepoint, parent: Monitor^, probate: Probate.Share
   def chain: List[Codepoint] = frame :: parent.chain
   def evaluate(worker: Worker): Result
   def supervisor: Supervisor^{this} = parent.supervisor
+
   @scala.annotation.internal.distinct
   def apply(): Optional[Result] = promise()
+
   def relentlessness: Double = (jl.System.currentTimeMillis - startTime).toDouble/relents
 
   def stack: Text =
@@ -230,9 +232,13 @@ abstract class Worker(frame: Codepoint, parent: Monitor^, probate: Probate.Share
       case Cancelled       => throw new InterruptedException()
 
   override def snooze[generic: Abstractable across Durations to Long](duration: generic): Unit =
-    if supervisor.interrupted() || Universal.eq(state(), Cancelled) then throw new InterruptedException()
+    if supervisor.interrupted() || Universal.eq(state(), Cancelled)
+    then throw new InterruptedException()
+
     supervisor.sleep(duration.generic)
-    if supervisor.interrupted() || Universal.eq(state(), Cancelled) then throw new InterruptedException()
+
+    if supervisor.interrupted() || Universal.eq(state(), Cancelled)
+    then throw new InterruptedException()
 
 
   def map[result2](lambda: Result ->{caps.any.only[anticipation.Durable]} result2)

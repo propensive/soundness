@@ -44,23 +44,23 @@ import prepositional.*
 // (v1 works in milliseconds; sub-millisecond timelines such as `Monotonic` or nanosecond clocks are
 // a later extension, where the conversion's working unit becomes part of the chronometry.)
 object Chronometry:
+  // Not a default: it is never found, and says how a chronometry is chosen.
+  object Ambient:
+    @scala.annotation.internal.diagnostic
+    transparent inline given unchosen: Ambient =
+      $ {
+          aviation.diagnosis.refuse[Ambient]
+            ( '{  "an Instant made from a number counts on a timeline, which an import chooses: " +
+              "import chronometries.unixChronometry or chronometries.taiChronometry, or name " +
+              "the timeline, as Instant.of[Unix](…)"  } )
+        }
+
   // The default chronometry for instants that don't state one — selected by importing one of the
   // `chronometries.*` givens (e.g. `import chronometries.unixChronometry`). It names the marker
   // type so a constructed `Instant` takes that chronometry at the type level.
   trait Ambient:
     type Transport
     def chronometry: Transport is Chronometry
-
-  // Not a default: it is never found, and says how a chronometry is chosen.
-  object Ambient:
-    @scala.annotation.internal.diagnostic
-    transparent inline given unchosen: Ambient =
-      ${
-          aviation.diagnosis.refuse[Ambient]
-            ( '{  "an Instant made from a number counts on a timeline, which an import chooses: "+
-                  "import chronometries.unixChronometry or chronometries.taiChronometry, or name "+
-                  "the timeline, as Instant.of[Unix](…)"  } )
-       }
 
   // TAI itself: the identity interpretation.
   given tai: Tai is Chronometry:

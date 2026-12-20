@@ -63,11 +63,12 @@ object internal:
   // Each line names a type before its first tab. It is read once for a compilation, and
   // never at run time; where it is not to be had, nothing is known to be unregistered.
   private lazy val systemMediaTypes: Set[Text] =
-    Optional(runtimeClass(this).getResourceAsStream("/gesticulate/media.types")).lay(Set()): stream =>
-      val registry: Text =
-        try String(stream.readAllBytes(), "UTF-8").tt finally stream.close()
+    Optional(runtimeClass(this).getResourceAsStream("/gesticulate/media.types"))
+    . lay(Set()): stream =>
+        val registry: Text =
+          try String(stream.readAllBytes(), "UTF-8").tt finally stream.close()
 
-      registry.cut(t"\n").map(_.cut(t"\t").head.trim.lower).filter(_ != t"").to[Set]
+        registry.cut(t"\n").map(_.cut(t"\t").head.trim.lower).filter(_ != t"").to[Set]
 
   private val validGroups: Set[Text] =
     Set
@@ -165,11 +166,15 @@ object internal:
         least $floor is in scope
       """
 
-  def mediaInterpolator[parts <: Tuple: Lucid](insertions: Term of Variadic[Any]): Macro[MediaType] =
+  def mediaInterpolator[parts <: Tuple: Lucid](insertions: Term of Variadic[Any])
+  :   Macro[MediaType] =
+
     def recur(tuple: Type, strings: List[String]): List[String] = tuple match
       case '[head *: tail] => Type[head] match
         case Type.Constant(part: String) => recur(Type[tail], part :: strings)
-        case _                           => halt(m"an interpolator's parts are string-literal types")
+
+        case _ =>
+          halt(m"an interpolator's parts are string-literal types")
 
       case _ =>
         strings

@@ -42,7 +42,6 @@ import distillate.*
 import fulminate.*
 import gossamer.*
 import prepositional.*
-import rudiments.*
 import spectacular.*
 import vacuous.*
 
@@ -89,7 +88,8 @@ object Timezone:
     def figures(index: Int, count: Int, total: Int): Optional[(Int, Int)] =
       if index >= name.length then (count, total)
       else if name.codePointAt(index) == ':' then
-        if count%2 == 0 && count > 0 && index + 1 < name.length then figures(index + 1, count, total)
+        if count%2 == 0 && count > 0 && index + 1 < name.length
+        then figures(index + 1, count, total)
         else Unset
       else
         val value: Int = digit(index)

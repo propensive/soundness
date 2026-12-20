@@ -32,16 +32,15 @@
                                                                                                   */
 package stratiform
 
-import java.util as ju
-
 import anticipation.*
-import rudiments.{Mutex, at, each, exists, map, head, zip}
-import murmuration.to
 import contingency.*
 import distillate.*
 import gossamer.*
 import turbulence.*
 import vacuous.*
+
+import murmuration.to
+import rudiments.{Mutex, at, each, exists, map, head, zip}
 
 // The schema-resolution engine of TEL §8.2, turning a pragma's schema
 // identification into a composed schema through the resolution steps:

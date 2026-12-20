@@ -34,11 +34,6 @@ package enigmatic
 
 import soundness.*
 
-import blockCipherModes.cbc, blockCipherPaddings.pkcs7
-import providers.javaBaseProvider
-import cryptoPermits.permitUnauthenticatedCrypto   // AES-CBC is unauthenticated, and no weaker
-import cloaks.heapCloak
-import enigmatic.BlockCipher.{Cbc, Pkcs7}
 
 // A key for a weak cipher, or of a weak size, needs the permit that using it needs (#2683):
 // otherwise a program could create, store and send a key which nothing may use. This file
@@ -51,58 +46,68 @@ object PermitTests extends Suite("crypto-permits", m"Weak-key permit tests"):
 
     test(m"an AES key needs no permit"):
       demilitarize:
+        import providers.javaBaseProvider, cloaks.heapCloak, enigmatic.BlockCipher.{Cbc, Pkcs7}
         SymmetricKey.generate[Aes[256] over Cbc against Pkcs7]()
     . assert(_ == Nil)
 
     test(m"an RSA-2048 key needs no permit"):
       demilitarize:
+        import providers.javaBaseProvider, cloaks.heapCloak
         PrivateKey.generate[Rsa[2048]]()
     . assert(_ == Nil)
 
     test(m"a DES key is refused without the permit"):
       demilitarize:
+        import providers.javaBaseProvider, cloaks.heapCloak, enigmatic.BlockCipher.{Cbc, Pkcs7}
         SymmetricKey.generate[Des over Cbc against Pkcs7]()
       . map(_.message)
     . assert(_.exists { message => message.contains("Des") && message.contains(permit) })
 
     test(m"a DES key is accepted with the permit"):
       demilitarize:
+        import providers.javaBaseProvider, cloaks.heapCloak, enigmatic.BlockCipher.{Cbc, Pkcs7}
         import cryptoPermits.permitDisallowedCrypto
         SymmetricKey.generate[Des over Cbc against Pkcs7]()
     . assert(_ == Nil)
 
     test(m"a triple-DES key is refused without the permit"):
       demilitarize:
+        import cloaks.heapCloak, enigmatic.BlockCipher.{Cbc, Pkcs7}
         SymmetricKey.generate[TripleDes[168] over Cbc against Pkcs7]()
       . map(_.message)
     . assert(_.exists(_.contains("TripleDes")))
 
     test(m"a triple-DES key is accepted with the deprecated-crypto permit"):
       demilitarize:
+        import providers.javaBaseProvider, cloaks.heapCloak, enigmatic.BlockCipher.{Cbc, Pkcs7}
         import cryptoPermits.permitDeprecatedCrypto
         SymmetricKey.generate[TripleDes[168] over Cbc against Pkcs7]()
     . assert(_ == Nil)
 
     test(m"a Blowfish key is refused without the permit"):
       demilitarize:
+        import cloaks.heapCloak, enigmatic.BlockCipher.{Cbc, Pkcs7}
         SymmetricKey.generate[Blowfish[128] over Cbc against Pkcs7]()
       . map(_.message)
     . assert(_.exists(_.contains("Blowfish")))
 
     test(m"a Blowfish key is accepted with the permit"):
       demilitarize:
+        import providers.javaBaseProvider, cloaks.heapCloak, enigmatic.BlockCipher.{Cbc, Pkcs7}
         import cryptoPermits.permitDisallowedCrypto
         SymmetricKey.generate[Blowfish[128] over Cbc against Pkcs7]()
     . assert(_ == Nil)
 
     test(m"an RSA-1024 key is refused without the permit"):
       demilitarize:
+        import providers.javaBaseProvider, cloaks.heapCloak
         PrivateKey.generate[Rsa[1024]]()
       . map(_.message)
     . assert(_.exists { message => message.contains("Rsa[(1024") && message.contains(permit) })
 
     test(m"an RSA-1024 key is accepted with the permit"):
       demilitarize:
+        import providers.javaBaseProvider, cloaks.heapCloak
         import cryptoPermits.permitDisallowedCrypto
         PrivateKey.generate[Rsa[1024]]()
     . assert(_ == Nil)

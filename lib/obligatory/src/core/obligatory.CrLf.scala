@@ -58,11 +58,13 @@ object CrLf:
           cursor.hold:
             val start = cursor.mark
 
-            if !cursor.finished && cursor.seek(Universal.cast[cursor.addressable.Operand](Cr.toByte))
+            if !cursor.finished &&
+              cursor.seek(Universal.cast[cursor.addressable.Operand](Cr.toByte))
             then cursor.grab(start, cursor.mark).also:
               cursor.next()
+              val lineFeed = cursor.lay(false): char => Universal.cast[Char](char) == Lf
 
-              if !cursor.lay(false) { char => Universal.cast[Char](char) == Lf }
+              if !lineFeed
               then abort(Framing.Error(Framing.Error.Reason.MissingLineFeed))
               else cursor.next()
             else if cursor.mark == start then Unset else cursor.grab(start, cursor.mark)

@@ -36,12 +36,8 @@ import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*
-import fulminate.*
-import gigantism.*
 import hellenism.*
 import murmuration.map
-import prepositional.*
-import vacuous.*
 
 // A YAML document which is known as its reader is compiled, as the code which constructs the
 // value it describes: `cp"/plays.yaml".embed[List[Play] in Yaml]` is the list itself, written
@@ -52,6 +48,7 @@ import vacuous.*
 // format; here a document is only read as what that follows. A mapping is its entries, each
 // under the text of its key, a sequence its items, and a scalar what YAML resolves it to: an
 // integer, a number, a boolean or text. An alias is the node it refers to.
+@unexported
 object embedding:
   import Embeddable.Datum
   import Yaml.Form

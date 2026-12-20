@@ -48,9 +48,9 @@ import prepositional.*
 import rudiments.*
 import vacuous.*
 import zephyrine.*
-import murmuration.to
 
 import RatelLayout.{Component, Entry, Kind, Layout, Payload, Slot}
+import murmuration.to
 
 object Ratel:
   // An image of a value of the type `topic`, under the schema derived from it.
@@ -805,7 +805,7 @@ object Ratel:
       ( using viewable: (target is Viewable)^, tactic: Tactic[Ratel.Error] )
     :   Unit =
 
-      relay(to, true, 1.0)(renumbering => ())
+      relay(to, true, 1.0): renumbering => ()
 
     // §10.5: `repack`, likewise: the document of this image is written into `to` as a working
     // image, with `slack` times the room it needs in everything which can grow.
@@ -813,7 +813,7 @@ object Ratel:
       ( using viewable: (target is Viewable)^, tactic: Tactic[Ratel.Error] )
     :   Unit =
 
-      relay(to, false, slack.max(1.0))(renumbering => ())
+      relay(to, false, slack.max(1.0)): renumbering => ()
 
     // As `repack`, for whoever holds rows of this image and wants those which the same records
     // have in the new one: rows are numbered anew by a repack, and the block is given the

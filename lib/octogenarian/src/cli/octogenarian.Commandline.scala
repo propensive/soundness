@@ -55,10 +55,11 @@ import turbulence.*
 import urticose.*
 import vacuous.*
 import zephyrine.*
-import murmuration.to
 
+import murmuration.to
 import systems.javaBaseSystem
 
+@unexported
 object Commandline:
   // The `git` executable to run, as found on the search path or given explicitly.
   case class Command(path: Text)
@@ -226,7 +227,7 @@ object Commandline:
     def recur(remaining: List[element], acc: List[result]): List[result] = remaining match
       case head :: tail =>
         lambda(head) match
-          case Unset                   => recur(tail, acc)
+          case Unset                     => recur(tail, acc)
           case result: result @unchecked => recur(tail, result :: acc)
 
       case _ => acc.reverse

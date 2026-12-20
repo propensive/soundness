@@ -70,7 +70,6 @@ object internal:
       case Term.Inlined(_, block) => unwrap(block)
       case _                      => other
 
-
   private def cases(handler: Term)(using Quotes): List[Term.Case] =
     val function = unwrap(handler)
 
@@ -80,7 +79,7 @@ object internal:
 
   // The fields of the case class a type refers to, in the order of its parameters.
   private def fields(tpe: Type)(using Quotes): List[Symbol.Field] =
-    tpe.classSymbol.lay(Nil)(symbol => proscenium.List.iterator(symbol.fields).toList)
+    tpe.classSymbol.lay(Nil): symbol => proscenium.List.iterator(symbol.fields).toList
 
   // The type a definition is, by its name alone.
   private def nominal(symbol: Symbol)(using Quotes): Type =
@@ -141,8 +140,8 @@ object internal:
         // TODO: Check that extractor is exhaustive
         val types = fields(patternType).map(fieldType)
 
-        parameters.zip(types).all(exhaustive)
-        || halt(24, 7, m"this type of pattern is not recognized")
+        parameters.zip(types).all(exhaustive) ||
+          halt(24, 7, m"this type of pattern is not recognized")
 
       case _ =>
         halt(24, 8, m"bad pattern")
@@ -208,7 +207,7 @@ object internal:
     ( using Quotes )
   :   Type =
 
-    val parameters = errors.keys.toList.map { error => Type.Applied(wrapper, nominal(error)) }
+    val parameters = errors.keys.toList.map: error => Type.Applied(wrapper, nominal(error))
 
     Type.Lambda("result".tt): arguments =>
       Type.contextual(parameters.to(proscenium.List), proscenium.List.iterator(arguments).next())
@@ -317,11 +316,9 @@ object internal:
   private def tacticLambda(handler: Term)(using Quotes): Type =
     contextLambda(Type[Tactic], mapping(handler, Type[Exception]))
 
-
   def recoverBuild(handler: Term of PartialFunction[Exception, Any]): Macro[Recovery[?]] =
     tacticLambda(handler).absolve match
       case '[type typeLambda[_]; typeLambda] => '{Recovery[typeLambda]($handler)}
-
 
   def mitigateBuild(handler: Term of PartialFunction[Exception, Any]): Macro[Mitigation[?]] =
     tacticLambda(handler).absolve match
@@ -437,7 +434,7 @@ object internal:
           val tactic = Term.summon[Tactic[errorType]].or:
             halt(24, 11, m"There is no available handler for ${Type[errorType].show}")
 
-          '{$tactic.contramap(error => Universal.cast[errorType]($function(error)))}.untyped
+          '{$tactic.contramap { error => Universal.cast[errorType]($function(error)) }}.untyped
 
     applyTactics[context, result](body.term, tactics)
 

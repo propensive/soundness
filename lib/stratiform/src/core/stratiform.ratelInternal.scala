@@ -76,8 +76,7 @@ object ratelInternal:
       case _                                    => Unset
 
     def table(tpe: Type): Boolean =
-      tpe.symbol.lay(false): symbol =>
-        Type[Ratel.Table[?, ?]].symbol.lay(false)(_ == symbol)
+      tpe.symbol.lay(false): symbol => Type[Ratel.Table[?, ?]].symbol.lay(false)(_ == symbol)
 
     def single(tpe: Type): Type = tpe.dealias match
       case Type.Contextual(_, result) =>

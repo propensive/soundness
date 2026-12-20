@@ -32,10 +32,7 @@
                                                                                                   */
 package prescience
 
-import scala.quoted.Quotes
-
 import gigantism.*
-
 import prepositional.*
 
 // Proof of concept: a typeclass whose primary method is a macro-time code

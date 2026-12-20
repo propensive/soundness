@@ -196,7 +196,6 @@ object Tag:
 
     type Result = Html.Element & Html.Transparent of Topic over Transport in Form
 
-
     // As `Html.Transparent#apply` has it for a tag which has been given attributes: the children
     // may be whatever the context admits, as well as the tag's own, and the element is typed by
     // their labels, so that it is admissible only where each of them is.

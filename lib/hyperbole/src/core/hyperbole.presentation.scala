@@ -38,14 +38,14 @@ import denominative.*
 import escapade.*
 import escritoire.*, columnAttenuation.ignoreAttenuation
 import gossamer.*
-import hypotenuse.minimum
 import hieroglyph.*, textMetrics.uniformMetric
 import iridescence.*
 import rudiments.*
 import vacuous.*
-import murmuration.to
 
 import digression.StackTrace
+import hypotenuse.minimum
+import murmuration.to
 
 // The presentation of the TASTy model: `Teletypeable` renderings of symbols and trees. These
 // are toplevel named givens rather than companions' members because the model now lives in

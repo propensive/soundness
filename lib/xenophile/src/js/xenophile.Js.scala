@@ -483,7 +483,9 @@ object Js:
                   $ {
                       val item: Term = '{$encodable.encoded(element).value}.term
 
-                      invocation(cast('{array}.term, dynamic.tpe), "push".tt, List(cast(item, jsAny)))
+                      invocation
+                        ( cast('{array}.term, dynamic.tpe), "push".tt, List(cast(item, jsAny)) )
+
                       . narrow[Any]
                     }
 
@@ -831,8 +833,7 @@ object Js:
 
   given urlDecodable: [url] => (instantiable: url is Instantiable across Urls from Text)
   =>  ( url is Decodable in Js ) =
-    dec[url, Any]: value =>
-      instantiable(Universal.toString(value).tt)
+    dec[url, Any]: value => instantiable(Universal.toString(value).tt)
 
 // A value marshalled to the carrier type it crosses a JavaScript call boundary as.
 final class Js(val value: Any)

@@ -32,8 +32,6 @@
                                                                                                   */
 package gossamer
 
-import anticipation.*
-
 // The Jaro similarity of two texts: how many of their characters match one within reach of the
 // same place in the other, and how many of those matches are out of order.
 private[gossamer] object Jaro:
@@ -45,6 +43,7 @@ private[gossamer] object Jaro:
 
       inline def same(inline leftChar: Char, inline rightChar: Char): Boolean = folding match
         case CaseSensitivity.Folding.Exact     => leftChar == rightChar
+
         case CaseSensitivity.Folding.Majuscule =>
           Character.toUpperCase(leftChar) == Character.toUpperCase(rightChar)
 

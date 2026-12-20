@@ -124,8 +124,7 @@ object Containerd:
 
   private[embarcadero] given http2Relay: (tactic: Tactic[Error])
   =>  ( Tactic[Http2.Error]^{tactic} ) =
-    tactic.contramap: error =>
-      Error(Error.Reason.Transport(error.reason))(using error.diagnostics)
+    tactic.contramap: error => Error(Error.Reason.Transport(error.reason))(using error.diagnostics)
 
   private[embarcadero] given asyncRelay: (tactic: Tactic[Error])
   =>  ( Tactic[Async.Error]^{tactic} ) =
@@ -134,8 +133,7 @@ object Containerd:
 
   private[embarcadero] given protobufRelay: (tactic: Tactic[Error])
   =>  ( Tactic[Protobuf.Error]^{tactic} ) =
-    tactic.contramap: error =>
-      Error(Error.Reason.Malformed(error.reason))(using error.diagnostics)
+    tactic.contramap: error => Error(Error.Reason.Malformed(error.reason))(using error.diagnostics)
 
   private[embarcadero] given socketRelay: (tactic: Tactic[Error])
   =>  ( Tactic[Socket.Error]^{tactic} ) =

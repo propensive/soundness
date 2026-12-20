@@ -38,24 +38,18 @@ import scala.language.unsafeNulls
 
 import java.lang as jl
 
-import adversaria.name
 import anticipation.*
-import aperture.*
 import contingency.*
 import denominative.*
-import proscenium.dysasymptotics.linearSize // the suite reads list sizes; the cost is irrelevant here
 import proscenium.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 import fulminate.*
-import larceny.*
 import gastronomy.*
 import gossamer.*
 import hieroglyph.*
-import panopticon.*
 import parasite.*
 
 // The `Tel` lens and optic instances live in `stratiform.optics` now, outside `Tel`'s implicit
 // scope, so they must be imported by name.
-import stratiform.optics.{telEachOptical, telLens, telOrdinalOptical}
 import prepositional.*
 import probably.*
 import rudiments.*
@@ -64,13 +58,9 @@ import turbulence.*
 import vacuous.*
 import zephyrine.*
 
-import zephyrine.lineation.linefeedByte
-
 import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
 import codepages.utf8Codepage
-import threads.virtualThreads
-import probates.cancelProbate
 import Tel.given
 import Tests.*
 import murmuration.to

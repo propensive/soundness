@@ -110,7 +110,8 @@ object Streamable:
     val t: () -> AnyRef = caps.unsafe.unsafeAssumePure: () => Universal.cast[AnyRef](tactic)
 
     value =>
-      Streamable.stream(value)(using Universal.cast[Tactic[Truncation.Error]^](t()), summon[Buffering])
+      Streamable.stream(value)
+        ( using Universal.cast[Tactic[Truncation.Error]^](t()), summon[Buffering] )
 
   given reader: [input <: ji.Reader] => (tactic: Tactic[Truncation.Error], buffering: Buffering)
   =>  ( (input is Streamable by Text over Credit)^{tactic} ) =

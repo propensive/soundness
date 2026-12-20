@@ -32,7 +32,6 @@
                                                                                                   */
 package proscenium
 
-import scala.annotation.unchecked.uncheckedVariance
 import scala.collection.immutable as sci
 
 // The workhorse collection: an immutable singly-linked list of Proscenium's own cells, behind
@@ -45,81 +44,6 @@ import scala.collection.immutable as sci
 // allocates no `Option`; `case Nil =>` matches by equality against the
 // `Nil` value (not an extractor object), so existing syntax compiles unchanged;
 // `case List(a, b)` matches via `unapplySeq`.
-
-// A cell of a list: a link, which has a head and the cell which follows it, or the end. It is
-// immutable, and a list is built from its last link backwards.
-abstract class ListCell[+element] private[proscenium] () extends Universalized, scala.caps.Pure:
-  def isEmpty: Boolean
-  private[proscenium] def head: element
-  private[proscenium] def tail: ListCell[element]
-
-  protected def universallyEqual(that: scala.Any): scala.Boolean = that match
-    case that: ListCell[?] =>
-      var left: ListCell[Any] = this
-      var right: ListCell[Any] = that
-      var same = true
-
-      // Terminated by the shorter list's end.
-      while same && !left.isEmpty && !right.isEmpty do
-        same = Universal.equal(left.head, right.head)
-        left = left.tail
-        right = right.tail
-
-      same && left.isEmpty && right.isEmpty
-
-    // A standard-library list with the same elements, so that `case Nil` and a comparison
-    // written when the two were one representation still hold of one.
-    case that: sci.List[?] =>
-      var left: ListCell[Any] = this
-      var right: sci.List[Any] = that
-      var same = true
-
-      // Terminated by the shorter list's end.
-      while same && !left.isEmpty && !right.isEmpty do
-        same = Universal.equal(left.head, right.head)
-        left = left.tail
-        right = right.tail
-
-      same && left.isEmpty && right.isEmpty
-
-    case _ =>
-      false
-
-  protected def universalHash: scala.Int =
-    var hash = 1
-    var current: ListCell[Any] = this
-
-    // Terminated by the list's end.
-    while !current.isEmpty do
-      hash = hash*31 + Universal.hash(current.head)
-      current = current.tail
-
-    hash
-
-final class ListLink[+element] private[proscenium]
-  ( private[proscenium] val head: element, private[proscenium] val tail: ListCell[element] )
-extends ListCell[element]:
-  def isEmpty: Boolean = false
-
-object ListEnd extends ListCell[Nothing]:
-  def isEmpty: Boolean = true
-  private[proscenium] def head: Nothing = throw new java.util.NoSuchElementException("head of Nil")
-
-  private[proscenium] def tail: ListCell[Nothing] =
-    throw new java.lang.UnsupportedOperationException("tail of Nil")
-
-// A list as a standard-library sequence: a view of its cells, which copies nothing.
-private[proscenium] final class ListView[+element](private[proscenium] val cells: ListCell[element])
-extends sci.AbstractSeq[element], sci.LinearSeq[element]:
-  override def isEmpty: Boolean = cells.isEmpty
-  override def head: element = cells.head
-  override def tail: sci.LinearSeq[element] = new ListView[element](cells.tail)
-  override def iterator: scala.collection.Iterator[element] = ListCell.iterator(cells)
-  override def length: Int = ListCell.length(cells)
-  override def knownSize: Int = if cells.isEmpty then 0 else -1
-
-  // Shown as the list it is a view of, to whatever writes a sequence by its class name.
-  override protected def className: String = "List"
 
 // The loops over cells which the companion's primitives are made of.
 private[proscenium] object ListCell:
@@ -224,8 +148,7 @@ private[proscenium] object ListCell:
 
   def updated[element](list: ListCell[element], index: Int, value: element): ListCell[element] =
     val array = this.array(list, 0)
-    if index < 0 || index >= array.length
-    then throw new java.lang.IndexOutOfBoundsException(index)
+    if index < 0 || index >= array.length then throw new java.lang.IndexOutOfBoundsException(index)
     array(index) = value
     link(array, array.length, ListEnd)
 
@@ -267,13 +190,88 @@ private[proscenium] object ListCell:
 
     builder.result()
 
+// A cell of a list: a link, which has a head and the cell which follows it, or the end. It is
+// immutable, and a list is built from its last link backwards.
+abstract class ListCell[+element] private[proscenium] () extends Universalized, scala.caps.Pure:
+  def isEmpty: Boolean
+  private[proscenium] def head: element
+  private[proscenium] def tail: ListCell[element]
+
+  protected def universallyEqual(that: scala.Any): scala.Boolean = that match
+    case that: ListCell[?] =>
+      var left: ListCell[Any] = this
+      var right: ListCell[Any] = that
+      var same = true
+
+      // Terminated by the shorter list's end.
+      while same && !left.isEmpty && !right.isEmpty do
+        same = Universal.equal(left.head, right.head)
+        left = left.tail
+        right = right.tail
+
+      same && left.isEmpty && right.isEmpty
+
+    // A standard-library list with the same elements, so that `case Nil` and a comparison
+    // written when the two were one representation still hold of one.
+    case that: sci.List[?] =>
+      var left: ListCell[Any] = this
+      var right: sci.List[Any] = that
+      var same = true
+
+      // Terminated by the shorter list's end.
+      while same && !left.isEmpty && !right.isEmpty do
+        same = Universal.equal(left.head, right.head)
+        left = left.tail
+        right = right.tail
+
+      same && left.isEmpty && right.isEmpty
+
+    case _ =>
+      false
+
+  protected def universalHash: scala.Int =
+    var hash = 1
+    var current: ListCell[Any] = this
+
+    // Terminated by the list's end.
+    while !current.isEmpty do
+      hash = hash*31 + Universal.hash(current.head)
+      current = current.tail
+
+    hash
+
+final class ListLink[+element] private[proscenium]
+  ( private[proscenium] val head: element, private[proscenium] val tail: ListCell[element] )
+extends ListCell[element]:
+  def isEmpty: Boolean = false
+
+object ListEnd extends ListCell[Nothing]:
+  def isEmpty: Boolean = true
+  private[proscenium] def head: Nothing = throw new java.util.NoSuchElementException("head of Nil")
+
+  private[proscenium] def tail: ListCell[Nothing] =
+    throw new java.lang.UnsupportedOperationException("tail of Nil")
+
+// A list as a standard-library sequence: a view of its cells, which copies nothing.
+private[proscenium] final class ListView[+element](private[proscenium] val cells: ListCell[element])
+extends sci.AbstractSeq[element], sci.LinearSeq[element]:
+  override def isEmpty: Boolean = cells.isEmpty
+  override def head: element = cells.head
+  override def tail: sci.LinearSeq[element] = new ListView[element](cells.tail)
+  override def iterator: scala.collection.Iterator[element] = ListCell.iterator(cells)
+  override def length: Int = ListCell.length(cells)
+  override def knownSize: Int = if cells.isEmpty then 0 else -1
+
+  // Shown as the list it is a view of, to whatever writes a sequence by its class name.
+  override protected def className: String = "List"
+
 // The companion is `Pure`: the umbrella forwards it as a `val`, and under capture checking a
 // value of a non-pure object type is a tracked capability, so `xs.to(List)` — which passes the
 // companion as a factory — would otherwise capture the forwarder and freshen its result.
 object List extends scala.caps.Pure:
   // Element by element, in order, by the instance of the elements or of a supertype of them.
   given discernible: [element] => (element: Aggregate.Part[element])
-  =>  (List[element] is Discernible) =
+  =>  ( List[element] is Discernible ) =
 
     new Aggregate.Sequential[List[element]](element)
 
@@ -322,37 +320,63 @@ object List extends scala.caps.Pure:
   def apply[element](e1: element, e2: element, e3: element, e4: element, e5: element, e6: element)
   :   List[element] & Populated =
 
-    populated(ListLink(e1, ListLink(e2, ListLink(e3, ListLink(e4, ListLink(e5, ListLink(e6, ListEnd)))))))
+    populated
+      ( ListLink(e1, ListLink(e2, ListLink(e3, ListLink(e4, ListLink(e5, ListLink(e6,
+          ListEnd)))))) )
 
-  def apply[element](e1: element, e2: element, e3: element, e4: element, e5: element, e6: element, e7: element)
+  def apply[element]
+    ( e1: element, e2: element, e3: element, e4: element, e5: element, e6: element, e7: element )
   :   List[element] & Populated =
 
-    populated(ListLink(e1, ListLink(e2, ListLink(e3, ListLink(e4, ListLink(e5, ListLink(e6, ListLink(e7, ListEnd))))))))
+    populated
+      ( ListLink(e1, ListLink(e2, ListLink(e3, ListLink(e4, ListLink(e5, ListLink(e6,
+          ListLink(e7, ListEnd))))))) )
 
-  def apply[element](e1: element, e2: element, e3: element, e4: element, e5: element, e6: element, e7: element, e8: element)
+  def apply[element]
+    ( e1: element, e2: element, e3: element, e4: element, e5: element, e6: element, e7: element,
+      e8: element )
   :   List[element] & Populated =
 
-    populated(ListLink(e1, ListLink(e2, ListLink(e3, ListLink(e4, ListLink(e5, ListLink(e6, ListLink(e7, ListLink(e8, ListEnd)))))))))
+    populated
+      ( ListLink(e1, ListLink(e2, ListLink(e3, ListLink(e4, ListLink(e5, ListLink(e6,
+          ListLink(e7, ListLink(e8, ListEnd)))))))) )
 
-  def apply[element](e1: element, e2: element, e3: element, e4: element, e5: element, e6: element, e7: element, e8: element, e9: element)
+  def apply[element]
+    ( e1: element, e2: element, e3: element, e4: element, e5: element, e6: element, e7: element,
+      e8: element, e9: element )
   :   List[element] & Populated =
 
-    populated(ListLink(e1, ListLink(e2, ListLink(e3, ListLink(e4, ListLink(e5, ListLink(e6, ListLink(e7, ListLink(e8, ListLink(e9, ListEnd))))))))))
+    populated
+      ( ListLink(e1, ListLink(e2, ListLink(e3, ListLink(e4, ListLink(e5, ListLink(e6,
+          ListLink(e7, ListLink(e8, ListLink(e9, ListEnd))))))))) )
 
-  def apply[element](e1: element, e2: element, e3: element, e4: element, e5: element, e6: element, e7: element, e8: element, e9: element, e10: element)
+  def apply[element]
+    ( e1: element, e2: element, e3: element, e4: element, e5: element, e6: element, e7: element,
+      e8: element, e9: element, e10: element )
   :   List[element] & Populated =
 
-    populated(ListLink(e1, ListLink(e2, ListLink(e3, ListLink(e4, ListLink(e5, ListLink(e6, ListLink(e7, ListLink(e8, ListLink(e9, ListLink(e10, ListEnd)))))))))))
+    populated
+      ( ListLink(e1, ListLink(e2, ListLink(e3, ListLink(e4, ListLink(e5, ListLink(e6,
+          ListLink(e7, ListLink(e8, ListLink(e9, ListLink(e10, ListEnd)))))))))) )
 
-  def apply[element](e1: element, e2: element, e3: element, e4: element, e5: element, e6: element, e7: element, e8: element, e9: element, e10: element, e11: element)
+  def apply[element]
+    ( e1: element, e2: element, e3: element, e4: element, e5: element, e6: element, e7: element,
+      e8: element, e9: element, e10: element, e11: element )
   :   List[element] & Populated =
 
-    populated(ListLink(e1, ListLink(e2, ListLink(e3, ListLink(e4, ListLink(e5, ListLink(e6, ListLink(e7, ListLink(e8, ListLink(e9, ListLink(e10, ListLink(e11, ListEnd))))))))))))
+    populated
+      ( ListLink(e1, ListLink(e2, ListLink(e3, ListLink(e4, ListLink(e5, ListLink(e6,
+          ListLink(e7, ListLink(e8, ListLink(e9, ListLink(e10, ListLink(e11, ListEnd))))))))))) )
 
-  def apply[element](e1: element, e2: element, e3: element, e4: element, e5: element, e6: element, e7: element, e8: element, e9: element, e10: element, e11: element, e12: element)
+  def apply[element]
+    ( e1: element, e2: element, e3: element, e4: element, e5: element, e6: element, e7: element,
+      e8: element, e9: element, e10: element, e11: element, e12: element )
   :   List[element] & Populated =
 
-    populated(ListLink(e1, ListLink(e2, ListLink(e3, ListLink(e4, ListLink(e5, ListLink(e6, ListLink(e7, ListLink(e8, ListLink(e9, ListLink(e10, ListLink(e11, ListLink(e12, ListEnd)))))))))))))
+    populated
+      ( ListLink(e1, ListLink(e2, ListLink(e3, ListLink(e4, ListLink(e5, ListLink(e6,
+          ListLink(e7, ListLink(e8, ListLink(e9, ListLink(e10, ListLink(e11,
+          ListLink(e12, ListEnd)))))))))))) )
 
   // The branded cast behind the fixed-arity constructors and `append`/`prepend`: a plain
   // method (not an inlined cast), since inline expansion of a cast inside capturing lambdas

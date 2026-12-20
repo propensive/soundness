@@ -37,6 +37,7 @@ import scala.caps
 import anticipation.*
 import contingency.*
 
+@unexported
 object ProtobufReader:
   // Only locomotion's read path (`Protobuf.parseDirect`) constructs readers,
   // so the exclusivity of the wrapped parser and the resolution scope of the
@@ -81,8 +82,9 @@ extends caps.ExclusiveCapability, caps.Stateful:
   // without this class's per-field forwarders.
   private[locomotion] def rawParser: AnyRef = parser0
   private[locomotion] def rawTactic: AnyRef = tactic0
-  private inline def tactic: Tactic[Protobuf.Error] = Universal.cast[Tactic[Protobuf.Error]]
-    ( tactic0 )
+
+  private inline def tactic: Tactic[Protobuf.Error] =
+    Universal.cast[Tactic[Protobuf.Error]](tactic0)
 
   // ── The message steps: the next field's tag while the window has
   // content, then per-field reads. `enterField` narrows the window to one

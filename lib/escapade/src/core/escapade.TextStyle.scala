@@ -35,7 +35,6 @@ package escapade
 import scala.language.experimental.pureFunctions
 
 import anticipation.*
-import gossamer.*
 import vacuous.*
 
 object TextStyle:

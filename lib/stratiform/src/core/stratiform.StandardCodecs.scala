@@ -210,6 +210,7 @@ private[stratiform] object StandardCodecs:
       def candidate(digit: Int): Optional[(java.math.BigDecimal, (String, Int))] =
         val single: (String, Int) =
           if digit == 10 then ("1", n + 1) else (digit.tt.s, n)
+
         val text = single(0)+"e"+(single(1) - 1)
 
         if !java.lang.Double.parseDouble(text).coincides(value) then Unset

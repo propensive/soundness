@@ -34,7 +34,6 @@ package frontier
 
 import scala.collection.immutable.{List, Nil}
 import scala.io.{Codec, Source}
-import scala.jdk.CollectionConverters.*
 import scala.quoted.{Quotes, quotes}
 
 import dotty.tools.dotc.{config, core}
@@ -80,7 +79,9 @@ object internal:
   private def givens(tpe: Type)(using Quotes): List[Symbol] =
     tpe.dealias.classSymbol.lay(Nil): typeclass =>
       val path = "META-INF/givens/"+typeclass.fullName.s
-      val resources = Universal.getClass(this).getClassLoader.nn.getResources(path).nn.asScala.toList
+
+      val resources =
+        Universal.getClass(this).getClassLoader.nn.getResources(path).nn.asScala.toList
 
       val entries: List[String] = resources.flatMap: url =>
         val source = Source.fromURL(url)(using Codec.UTF8)
@@ -111,8 +112,7 @@ object internal:
     // (Each is a top-level definition, and is found as a member of its package.)
     val self: List[Symbol] =
       List(t"frontier.context.explainMissingContext", t"soundness.explainMissingContext")
-      . flatMap: path =>
-          Symbol.Method.named(path).lay[List[Symbol]](Nil)(List(_))
+      . flatMap: path => Symbol.Method.named(path).lay[List[Symbol]](Nil)(List(_))
 
     // The message is a tree which is already drawn, or marked up: it is reported as it is,
     // and not as a `Message`, which would be laid out again.
@@ -145,6 +145,7 @@ object internal:
       case _                          => tpe
 
     def remember(tpe: Type): Unit = Universal.synchronized(known)(known += ((scope, bare(tpe))))
+
     def remembered(tpe: Type): Boolean =
       Universal.synchronized(known)(known.contains((scope, bare(tpe))))
 
@@ -208,7 +209,8 @@ object internal:
           case '[subject] =>
             Term.search(Type[proscenium.Solvable { type Self = subject }], self*) match
               case _: Term.Failure => ()
-              case found           =>
+
+              case found =>
                 found.sweep { case Term.Literal(part: String) => part }.each: part =>
                   text = text+part
 
@@ -291,8 +293,7 @@ object internal:
           case Symbol.Method(method) => method.body.let(underlyingSymbol(_))
           case _                     => Unset
 
-        target.lay(symbol): target =>
-          if target != symbol then canonical(target) else symbol
+        target.lay(symbol): target => if target != symbol then canonical(target) else symbol
 
     def underlyingSymbol(tree: Term): Optional[Symbol] = tree match
       case Term.Apply(function, _*)     => underlyingSymbol(function)
@@ -323,13 +324,12 @@ object internal:
     def dedupeCandidates(candidates: List[Candidate]): List[Candidate] =
       // A candidate which is no definition is not among them: it has no name to group it by.
       val known: List[(Symbol, Candidate)] = candidates.flatMap: candidate =>
-        candidate.symbol.lay[List[(Symbol, Candidate)]](Nil): symbol =>
-          List(symbol -> candidate)
+        candidate.symbol.lay[List[(Symbol, Candidate)]](Nil): symbol => List(symbol -> candidate)
 
       known.groupBy(_(0).name.s.stripSuffix("$")).values.toList.flatMap: group =>
         val exports = group.filter(_(0).exported)
         val pool = if exports.nonEmpty then exports else group
-        val closest = pool.minBy { (symbol, _) => renderSymbol(symbol).length }
+        val closest = pool.minBy: (symbol, _) => renderSymbol(symbol).length
         List(closest(1))
 
     // Render a proposal: the symbol's stenography path, suffixed by an
@@ -352,7 +352,7 @@ object internal:
     // TermRef, and the synthetic `<filename>$package` segments Scala 3 inserts
     // for top-level definitions.
     def renderSymbol(symbol: Symbol): Text =
-      val raw = symbol.singleton.lay(symbol.name.s)(tpe => stenography.internal.name(tpe).s)
+      val raw = symbol.singleton.lay(symbol.name.s): tpe => stenography.internal.name(tpe).s
       raw.stripSuffix(".type").split('.').iterator
       . filterNot(_.stripSuffix("$").endsWith("$package"))
       . mkString(".").tt
@@ -475,10 +475,10 @@ object internal:
             case Symbol.Alias(alias) if alias.opaqueAlias => alias
             case _                                        => Unset
 
-          sibling.lay(loop(module.owner))(sibling => sibling)
+          sibling.lay(loop(module.owner)): sibling => sibling
 
         case _ =>
-          current.let(current => loop(current.owner))
+          current.let: current => loop(current.owner)
 
       loop(symbol.owner)
 
@@ -512,7 +512,7 @@ object internal:
     :   scala.collection.immutable.Map[Symbol, Type] =
 
       val parameter: Optional[Symbol] =
-        template.symbol.let(symbol => if params.contains(symbol) then symbol else Unset)
+        template.symbol.let: symbol => if params.contains(symbol) then symbol else Unset
 
       parameter.lay(unifyParts(template, target, params)): parameter =>
         scala.collection.immutable.Map(parameter -> target)
@@ -532,8 +532,8 @@ object internal:
         case (template: Type.Refinement, target: Type.Refinement) =>
           if template.name != target.name then scala.collection.immutable.Map.empty
           else
-            unify(template.parent, target.parent, params)
-            ++ unifyInfo(template.info, target.info, params)
+            unify(template.parent, target.parent, params) ++
+              unifyInfo(template.info, target.info, params)
 
         case _ =>
           scala.collection.immutable.Map.empty
@@ -613,8 +613,7 @@ object internal:
           // first level is kept until the tree is to be reported (`emit`), since the descent
           // is made where an abort would be caught as a tree of a shape which is not known.
           specific(failure).let: account =>
-            if depth == 1 then abort(account)
-            else if another.absent then another = account
+            if depth == 1 then abort(account) else if another.absent then another = account
 
           failure match
             // An inline candidate fails as its expansion; what it was is the call expanded.
@@ -760,8 +759,8 @@ object internal:
 
       case Missing(name, _, candidates) =>
         candidates.map { candidate => (unmet(candidate), met(candidate)) }.filter(_(0).nonEmpty)
-        . sortBy { (wanting, found) => (wanting.length, -found) }
-        . headOption.map(_(0)).getOrElse(List(name))
+        . sortBy { (wanting, found) => (wanting.length, -found) }.headOption
+        . map(_(0)).getOrElse(List(name))
 
       case _ =>
         Nil

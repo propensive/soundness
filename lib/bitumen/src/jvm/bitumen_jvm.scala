@@ -32,8 +32,6 @@
                                                                                                   */
 package bitumen
 
-import scala.collection.mutable as scm
-
 import anticipation.*
 import contingency.*
 import galilei.*

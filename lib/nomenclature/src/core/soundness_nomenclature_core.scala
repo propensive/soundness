@@ -34,7 +34,7 @@ package soundness
 
 export
   nomenclature
-  . { Check, CssClass, CssIdentifier, disintersect, DomId, DomIdentifier,
+  . { Check, CssClass, CssIdentifier, disintersect, DomId, DomIdentifier, JavaIdentifier,
       MustContain, MustEnd, MustMatch, MustNotBeReserved, MustNotContain, MustNotEnd, MustNotEqual,
       MustNotMatch, MustNotStart, MustStart, n, Name, Nominative, Required, Rule,
       staticCompanion }

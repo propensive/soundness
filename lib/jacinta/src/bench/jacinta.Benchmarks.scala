@@ -50,7 +50,6 @@ import probably.Baseline.Compare.Min
 import proscenium.*
 import quantitative.*
 import quantitative.Byte
-import rudiments.*
 import sedentary.*
 import spectacular.*
 import superlunary.embeddings.automaticEmbedding

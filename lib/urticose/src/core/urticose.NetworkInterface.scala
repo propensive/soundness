@@ -43,9 +43,9 @@ import gossamer.*
 import rudiments.*
 import spectacular.*
 import vacuous.*
-import murmuration.to
 
 import NetworkInterface.Error.Reason.*
+import murmuration.to
 
 object NetworkInterface:
   given showable: NetworkInterface is Showable = _.name

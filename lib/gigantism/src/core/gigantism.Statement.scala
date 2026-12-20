@@ -44,6 +44,7 @@ import vacuous.*
 
 // What a block is made of: a term, evaluated for its effect, or a definition. `Term` and
 // `Definition` are its two subtypes, and a statement is matched as one or the other.
+@unexported
 opaque type Statement <: Tree = Tree
 
 private[gigantism] def wrapStatement(tree: tpd.Tree): Statement = Universal.cast[Statement](tree)
@@ -69,7 +70,8 @@ object Definition extends scala.caps.Pure:
   given test: TypeTest[Optional[Tree], Definition] = shapeTest(_.isInstanceOf[tpd.MemberDef])
 
   extension (definition: Definition)
-    def name: Text = scala.Universal.toString(Universal.cast[tpd.MemberDef](definition.statementTree).name).tt
+    def name: Text =
+      scala.Universal.toString(Universal.cast[tpd.MemberDef](definition.statementTree).name).tt
 
   // The definition of a `val`, a `var` or a parameter.
   opaque type Val <: Definition = Definition

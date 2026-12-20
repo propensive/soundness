@@ -193,8 +193,8 @@ object Ductile:
               // characters never pays for the call.
               val stop = if srcEnd - src > handoff then src + handoff else srcEnd
 
-              while src + 8 <= stop && dst + 8 <= dstEnd
-                && Words.nonAscii(Words.load(bytes, src)) == 0L
+              while src + 8 <= stop && dst + 8 <= dstEnd &&
+                Words.nonAscii(Words.load(bytes, src)) == 0L
               do
                 chars(dst) = bytes(src).toChar
                 chars(dst + 1) = bytes(src + 1).toChar

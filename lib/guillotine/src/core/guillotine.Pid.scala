@@ -50,7 +50,7 @@ object Pid:
   given inspectable: [pid <: Pid] => pid is Inspectable = showable.text(_)
 
   given sshAgentPid: (tactic: Tactic[Number.Error])
-  =>  ((Environment.Variable["sshAgentPid", Pid])^{tactic}) =
+  =>  ( (Environment.Variable["sshAgentPid", Pid])^{tactic} ) =
 
     text => Pid(text.as[Int])
 

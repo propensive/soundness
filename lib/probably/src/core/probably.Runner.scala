@@ -177,7 +177,7 @@ object Runner:
 
       mutex:
         enclosing.each: suite =>
-          pending { pending => pending(suite) = pending.fetch(suite, 0) + 1 }
+          pending: pending => pending(suite) = pending.fetch(suite, 0) + 1
 
         if workers.nil then workers = (0 until workerCount).to(List).map(start(_))
 

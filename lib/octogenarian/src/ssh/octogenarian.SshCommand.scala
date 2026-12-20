@@ -38,7 +38,6 @@ import contingency.*
 import fulminate.*
 import gossamer.*
 import guillotine.*
-import rudiments.*
 import symbolism.*
 import turbulence.*
 import vacuous.*
@@ -71,8 +70,7 @@ object SshCommand:
 
     private def command(service: Text): Command =
       val destination = address.user.lay(address.host): user => t"$user@${address.host}"
-      val portArguments =
-        address.port.let { port => List(t"-p", port.tt) }.or(Nil)
+      val portArguments = address.port.let { port => List(t"-p", port.tt) }.or(Nil)
       val remote = t"$service '${address.path}'"
       val options = List(t"-o", t"SendEnv=$protocolVariable", destination, remote)
       Command((List(t"ssh") + portArguments + options)*)

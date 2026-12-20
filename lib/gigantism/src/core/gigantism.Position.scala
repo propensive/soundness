@@ -44,6 +44,7 @@ import vacuous.*
 // Its representation is not named here. A method which takes a `Position` — `halt` does — is
 // then one any library can call or overload-resolve against without the compiler on its
 // classpath, which the compiler's own type in this alias would demand of all of them.
+@unexported
 opaque type Position <: Matchable & scala.caps.Pure = Matchable & scala.caps.Pure
 
 private[gigantism] def wrapPosition(position: SourcePosition): Position =
@@ -73,12 +74,12 @@ object Position:
 
     // The whole text of the source file, if the compiler has it.
     def content: Optional[Text] =
-      if raw.source.exists then String(raw.source.content()).tt else Unset
+      if raw.source.exists then raw.source.textContent.tt else Unset
 
     // The text the position covers, if the compiler has it.
     def source: Optional[Text] =
       if raw.source.exists && raw.span.exists
-      then String(raw.source.content(), raw.start, raw.end - raw.start).tt
+      then raw.source.textContent.substring(raw.start, raw.end).nn.tt
       else Unset
 
     // Another range of the same source file, by its offsets.

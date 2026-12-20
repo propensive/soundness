@@ -51,8 +51,8 @@ import spectacular.*
 import symbolism.*
 import vacuous.*
 import zephyrine.*
-import murmuration.to
 
+import murmuration.to
 import rudiments.sortingAlgorithms.timsort
 
 object internal:
@@ -343,7 +343,9 @@ object internal:
             '{$expr && $scrutinee.isInstanceOf[Html.Element] && $checked}
 
           case fragment@Html.Fragment(nodes*) =>
-            val checked = checkFragment(array, fragment, '{Universal.cast[Html.Fragment]($scrutinee)})
+            val checked =
+              checkFragment(array, fragment, '{Universal.cast[Html.Fragment]($scrutinee)})
+
             '{$expr && $scrutinee.isInstanceOf[Html.Fragment] && $checked}
 
       // The quote is given the type it is to have, which decides the type of the splice at
@@ -374,7 +376,8 @@ object internal:
             case '[type result <: Tuple; result] =>
               '{Universal.cast[Option[result]]($result)}
 
-  def interpolator[parts <: Tuple: Lucid, origins <: Tuple: Lucid](insertions0: Term of Variadic[Any])
+  def interpolator[parts <: Tuple: Lucid, origins <: Tuple: Lucid]
+    ( insertions0: Term of Variadic[Any] )
   :   Macro[Html] =
 
     import htmlDoms.whatwg
@@ -500,6 +503,7 @@ object internal:
         // known to have an element, an intersection, so each side is looked at.
         def element(tpe: Type): Optional[Type] = tpe.dealias match
           case wide @ Type.Applied(_, element) if wide <:< Type[List[Any]] => element
+
           case Type.Intersection(left, right) => element(left).or(element(right))
           case Type.Refinement(parent, _, _)  => element(parent)
           case _                              => Unset
@@ -942,7 +946,8 @@ object internal:
 
           while i < a.length do
             val v = a(i + 1)
-            b += ((Universal.cast[Text](a(i)), if v == null then Unset else Universal.cast[Text](v)))
+            val value = if v == null then Unset else Universal.cast[Text](v)
+            b += ((Universal.cast[Text](a(i)), value))
             i += 2
 
           Map.from(b.result())

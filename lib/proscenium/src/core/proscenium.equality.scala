@@ -102,12 +102,12 @@ extension (inline left: Char)
     !scala.Universal.equal(left, right)
 
 extension (inline left: Boolean)
-  transparent inline def ==(inline right: Boolean): Boolean = scala.Universal.equal(left, right)
-  transparent inline def !=(inline right: Boolean): Boolean = !scala.Universal.equal(left, right)
+  transparent inline def == (inline right: Boolean): Boolean = scala.Universal.equal(left, right)
+  transparent inline def != (inline right: Boolean): Boolean = !scala.Universal.equal(left, right)
 
 extension (inline left: String)
-  transparent inline def ==(inline right: String): Boolean = scala.Universal.equal(left, right)
-  transparent inline def !=(inline right: String): Boolean = !scala.Universal.equal(left, right)
+  transparent inline def == (inline right: String): Boolean = scala.Universal.equal(left, right)
+  transparent inline def != (inline right: String): Boolean = !scala.Universal.equal(left, right)
 
 // A floating-point number has two equalities, and `==` is neither. Two numbers are `identical`
 // if they are the same number: a NaN is itself, and zero is not negative zero; this is the
@@ -116,11 +116,15 @@ extension (inline left: String)
 // nothing, itself included, so it is not an equivalence.
 
 extension (inline left: Double)
-  inline def ==(inline right: Double): Boolean =
-    compiletime.error("a Double has no ==: use `coincides` for IEEE 754 equality, under which a NaN is not itself, or `identical` to compare the bits")
+  inline def == (inline right: Double): Boolean =
+    compiletime.error
+      ( "a Double has no ==: use `coincides` for IEEE 754 equality, under which a NaN is not " +
+        "itself, or `identical` to compare the bits" )
 
-  inline def !=(inline right: Double): Boolean =
-    compiletime.error("a Double has no !=: negate `coincides` for IEEE 754 equality, under which a NaN is not itself, or `identical` to compare the bits")
+  inline def != (inline right: Double): Boolean =
+    compiletime.error
+      ( "a Double has no !=: negate `coincides` for IEEE 754 equality, under which a NaN is not " +
+        "itself, or `identical` to compare the bits" )
 
   inline def identical(inline right: Double): Boolean =
     scala.Universal.equal(Discernible.word(left), Discernible.word(right))
@@ -131,11 +135,15 @@ extension (inline left: Double)
   inline def nan: Boolean = java.lang.Double.isNaN(left)
 
 extension (inline left: Float)
-  inline def ==(inline right: Float): Boolean =
-    compiletime.error("a Float has no ==: use `coincides` for IEEE 754 equality, under which a NaN is not itself, or `identical` to compare the bits")
+  inline def == (inline right: Float): Boolean =
+    compiletime.error
+      ( "a Float has no ==: use `coincides` for IEEE 754 equality, under which a NaN is not " +
+        "itself, or `identical` to compare the bits" )
 
-  inline def !=(inline right: Float): Boolean =
-    compiletime.error("a Float has no !=: negate `coincides` for IEEE 754 equality, under which a NaN is not itself, or `identical` to compare the bits")
+  inline def != (inline right: Float): Boolean =
+    compiletime.error
+      ( "a Float has no !=: negate `coincides` for IEEE 754 equality, under which a NaN is not " +
+        "itself, or `identical` to compare the bits" )
 
   inline def identical(inline right: Float): Boolean =
     scala.Universal.equal(Discernible.word(left), Discernible.word(right))
@@ -147,14 +155,14 @@ extension (inline left: Float)
 // The instance may be one for a supertype of the operands' type, so that two values of a variant
 // are compared as the sum they belong to.
 extension [value](left: value)
-  def ==(right: value)(using discernible: Discernible { type Self >: value }): Boolean =
+  def == (right: value)(using discernible: Discernible { type Self >: value }): Boolean =
     discernible.equal(left, right)
 
-  def !=(right: value)(using discernible: Discernible { type Self >: value }): Boolean =
+  def != (right: value)(using discernible: Discernible { type Self >: value }): Boolean =
     !discernible.equal(left, right)
 
 // Whether a value is `null`, which is not a comparison of two values of a type: it is what
 // tells the compiler, under `-Yexplicit-nulls`, that the value is not `null` afterwards.
 extension [value](inline left: value | Null)
-  transparent inline def ==(inline right: Null): Boolean = scala.Universal.equal(left, null)
-  transparent inline def !=(inline right: Null): Boolean = !scala.Universal.equal(left, null)
+  transparent inline def == (inline right: Null): Boolean = scala.Universal.equal(left, null)
+  transparent inline def != (inline right: Null): Boolean = !scala.Universal.equal(left, null)

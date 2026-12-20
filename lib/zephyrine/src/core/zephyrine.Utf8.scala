@@ -43,6 +43,7 @@ import vacuous.*
 // can reject bad input rather than silently carry U+FFFD into a document. An all-ASCII slice
 // costs one array copy: the JDK's Latin-1 `String` constructor stores it byte for byte
 // without validation.
+@unexported
 object Utf8:
   private val Latin1: java.nio.charset.Charset = java.nio.charset.StandardCharsets.ISO_8859_1.nn
 

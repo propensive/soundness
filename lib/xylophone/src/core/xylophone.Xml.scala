@@ -33,7 +33,6 @@
 package xylophone
 
 import java.lang as jl
-import java.util as ju
 
 import scala.caps
 import scala.collection.Factory
@@ -248,7 +247,7 @@ object Xml extends Tag.Container
   // one node is that node: see `equalities.representationalXmlEquality` for the instance which
   // tells them apart.
   given discernible: [xml <: Xml] => xml is Discernible =
-    Discernible.by[xml](xml => shape(xml, true))
+    Discernible.by[xml]: xml => shape(xml, true)
 
   // The lens and optics of an `Xml`, in its companion, so that `xml.lens(…)` finds them with no
   // import. Dynamic access to an `Xml` is still a permission (`dynamicAccess.dynamicXml`).
@@ -1935,7 +1934,8 @@ object Xml extends Tag.Container
                     gathering.gathered(elements)
 
               case _ =>
-                if Universal.eq(Universal.cast[AnyRef](values.readUnchecked(index)), AbsentSlot) then
+                if Universal.eq(Universal.cast[AnyRef](values.readUnchecked(index)), AbsentSlot)
+                then
                   val declared = Universal.cast[Optional[Any]](entries.readUnchecked(index)(2))
 
                   values(index) =
@@ -4048,7 +4048,8 @@ object Xml extends Tag.Container
       if 4*(n + 1) > attrTable.length then
         attrTable = new scala.Array[Int](attrTable.length*4)
         attrTabled = 0
-      else if attrTabled == 0 then java.util.Arrays.fill(attrTable, 0)
+      else if attrTabled == 0 then
+        java.util.Arrays.fill(attrTable, 0)
 
       val mask = attrTable.length - 1
       val shift = 64 - java.lang.Integer.numberOfTrailingZeros(attrTable.length)
@@ -4063,8 +4064,7 @@ object Xml extends Tag.Container
       var found = false
 
       while !found && attrTable(slot) != 0 do
-        if attrBuf(2*attrTable(slot) - 2) == key then found = true
-        else slot = (slot + 1) & mask
+        if attrBuf(2*attrTable(slot) - 2) == key then found = true else slot = (slot + 1) & mask
 
       found
 
@@ -4088,8 +4088,7 @@ object Xml extends Tag.Container
       attrPrefixed = false
 
       inline def ensureCapacity(): Unit =
-        if 2*n >= attrBuf.length then
-          attrBuf = grown(attrBuf)
+        if 2*n >= attrBuf.length then attrBuf = grown(attrBuf)
 
       while !done do
         skipWs()
@@ -4638,8 +4637,7 @@ object Xml extends Tag.Container
       attrPrefixed = false
 
       inline def ensureCapacity(): Unit =
-        if 2*n >= attrBuf.length then
-          attrBuf = grown(attrBuf)
+        if 2*n >= attrBuf.length then attrBuf = grown(attrBuf)
 
       while !done do
         skipWs()
@@ -5762,8 +5760,9 @@ sealed into trait Xml extends Dynamic, Topical, Documentary, Formal:
   type Chunks = Text
   type Form <: XmlSchema
 
-  private[xylophone] def of[topic <: Label]: this.type of topic = Universal.cast[this.type of topic]
-    ( this )
+  private[xylophone] def of[topic <: Label]: this.type of topic =
+    Universal.cast[this.type of topic](this)
+
   private[xylophone] def in[form]: this.type in form = Universal.cast[this.type in form](this)
 
   private[xylophone] def over[transport <: Label]: this.type over transport =

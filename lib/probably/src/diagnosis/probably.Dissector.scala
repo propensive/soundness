@@ -143,10 +143,10 @@ object Dissector extends Diagnostician:
   private def makeCompiler(options: List[Text]): staging.Compiler =
     // The compiler takes a list of the standard library's.
     var arguments: scala.List[String] = scala.Nil
-    options.reverse.each { option => arguments = option.s :: arguments }
+    options.reverse.each: option => arguments = option.s :: arguments
 
     staging.Compiler.make(runtimeClass(this).getClassLoader.nn)
-      (using staging.Compiler.Settings.make(None, "-Yretain-trees" :: arguments))
+      ( using staging.Compiler.Settings.make(None, "-Yretain-trees" :: arguments) )
 
   // A compiler for each set of options a site has been compiled with: one, for the suites of
   // one module.
@@ -271,7 +271,9 @@ object Dissector extends Diagnostician:
   :   Compiled =
 
     given staging.Compiler = compilers.get(site.options) match
-      case null                       => makeCompiler(site.options).tap(compilers.put(site.options, _))
+      case null =>
+        makeCompiler(site.options).tap(compilers.put(site.options, _))
+
       case compiler: staging.Compiler => compiler
 
     var nodes: scala.List[Node] = scala.Nil
@@ -296,7 +298,8 @@ object Dissector extends Diagnostician:
       // compiler's own `rootTree` unpickles the whole class.
       val root: Tree =
         Universal.cast[Tree]:
-          Universal.cast[dotty.tools.dotc.core.Symbols.ClassSymbol](ownerClass).rootTree(using context)
+          Universal.cast[dotty.tools.dotc.core.Symbols.ClassSymbol](ownerClass)
+          . rootTree(using context)
 
       def spanned(tree: Tree): Boolean =
         harmlessly(tree.pos.start == site.start && tree.pos.end == site.end).or(false)
@@ -338,7 +341,8 @@ object Dissector extends Diagnostician:
         import dotty.tools.dotc.ast.{tpd, untpd}
         import dotty.tools.dotc.core.StdNames.nme
 
-        val context2 = context.withOwner(Universal.cast[dotty.tools.dotc.core.Symbols.Symbol](owner))
+        val context2 =
+          context.withOwner(Universal.cast[dotty.tools.dotc.core.Symbols.Symbol](owner))
 
         def before(tree: Tree): Boolean =
           harmlessly(tree.pos.end <= site.start).or(false)
@@ -560,15 +564,16 @@ object Dissector extends Diagnostician:
                     // their place.
                     def comparison(term: Term): Option[(Term, Term, (Term, Term) => Term)] =
                       def named(function: Term): Boolean =
-                        function.symbol.flags.is(Flags.ExtensionMethod)
-                        && scala.List("==", "coincides", "identical").contains(function.symbol.name)
+                        function.symbol.flags.is(Flags.ExtensionMethod) &&
+                          scala.List("==", "coincides", "identical").contains(function.symbol.name)
 
                       term match
                         case Apply(select@Select(left, "=="), scala.List(right)) =>
                           Some:
                             ( left,
                               right,
-                              (left, right) => Apply(Select(left, select.symbol), scala.List(right)) )
+                              (left, right) =>
+                                Apply(Select(left, select.symbol), scala.List(right)) )
 
                         case Apply
                               ( Apply(Apply(function, scala.List(left)), scala.List(right)),

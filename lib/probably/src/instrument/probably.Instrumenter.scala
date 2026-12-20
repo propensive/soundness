@@ -161,11 +161,11 @@ object Instrumenter:
             super.transformPhases
 
     val arguments: List[String] =
-      List("-from-tasty", "-nowarn", "-d", output, "-classpath")
-      ::: List(classpath.mkString(java.io.File.pathSeparator.nn))
-      ::: InstrumenterOptions.options
-      ::: options
-      ::: targets.map(_.tasty)
+      List("-from-tasty", "-nowarn", "-d", output, "-classpath") :::
+        List(classpath.mkString(java.io.File.pathSeparator.nn)) :::
+        InstrumenterOptions.options :::
+        options :::
+        targets.map(_.tasty)
 
     // The compiler recurses deeply, and whichever thread a host calls from was not sized for it.
     var failure: Throwable | Null = null
@@ -201,6 +201,7 @@ object Instrumenter:
       List
         ( probe.index, probe.kind, probe.file, probe.startLine, probe.startColumn, probe.endLine,
           probe.endColumn, probe.scope )
+
       . mkString("\t")
 
     (s"# unit\t${unit.index}\t${unit.probes.length}\t${unit.name}" :: lines)
@@ -262,7 +263,7 @@ object Instrumenter:
 
           try
             walk.forEach: file =>
-              val relative: String = scala.Universal.toString(root.relativize(file).nn)
+              val relative: String = scala.Universal.toString(root.relativize(file))
               val name: String = relative.replace('\\', '/').nn
               if name.endsWith(suffix) then found += name.dropRight(suffix.length)
           finally walk.close()
@@ -331,7 +332,7 @@ object Instrumenter:
           contains(bytes, basename) && sourced(source(bytes), text)
       else if text.endsWith(".*") then
         val prefix: String = text.dropRight(1).replace('.', '/').nn
-        each { name => name.startsWith(prefix) && !name.drop(prefix.length).contains("/") }
+        each: name => name.startsWith(prefix) && !name.drop(prefix.length).contains("/")
       else
         // `a.b.C.d` may be the class `a.b.C.d`, or something within `a.b.C`, or within `a.b`.
         def recur(name: String): List[(String, Array[Byte])] = first(name) match
@@ -344,7 +345,7 @@ object Instrumenter:
 
         recur(text.replace('.', '/').nn)
 
-    found.map { (name, bytes) => (name.replace('/', '.').nn, bytes) }
+    found.map: (name, bytes) => (name.replace('/', '.').nn, bytes)
 
   // What identifies a recompilation: the compiler, this instrumenter — as the classes which put
   // the probes in, so that a recompilation by an earlier one is not mistaken for this one's —
@@ -358,9 +359,7 @@ object Instrumenter:
         val stream: java.io.InputStream | Null =
           scala.Universal.getClass(this).getResourceAsStream(name)
 
-        if stream != null then
-          try sha.update(stream.readAllBytes()) finally stream.close()
-
+        if stream != null then try sha.update(stream.readAllBytes()) finally stream.close()
 
     (InstrumenterOptions.options ::: options).foreach: option =>
       sha.update(option.getBytes("UTF-8"))
@@ -379,7 +378,7 @@ object Instrumenter:
     val runtime: Boolean = classpath.exists(read(_, "probably/Coverage.class").isDefined)
 
     val found: List[(String, List[(String, Array[Byte])])] =
-      terms.map { term => term -> find(classpath, term) }
+      terms.map: term => term -> find(classpath, term)
 
     val missing: List[String] = found.filter(_(1).isEmpty).map(_(0))
     val units: List[(String, Array[Byte])] = found.flatMap(_(1)).distinctBy(_(0)).sortBy(_(0))
@@ -400,7 +399,8 @@ object Instrumenter:
               "  coverage needs suites built against Soundness 0.76.0 or later" ) )
     else if missing.nonEmpty then
       failed(missing.map { term => s"no class or source file on the classpath matches $term" })
-    else if foreign.nonEmpty then failed(foreign)
+    else if foreign.nonEmpty then
+      failed(foreign)
     else
       val root: java.nio.file.Path = java.nio.file.Path.of(cache, digest(units, options)).nn
       val classes: java.nio.file.Path = root.resolve("classes").nn
@@ -436,7 +436,7 @@ object Instrumenter:
   def classpath(loader: ClassLoader): List[String] = loader match
     case loader: java.net.URLClassLoader =>
       loader.getURLs.nn.toList.map: url =>
-        scala.Universal.toString(java.nio.file.Path.of(url.nn.toURI).nn)
+        scala.Universal.toString(java.nio.file.Path.of(url.nn.toURI))
 
     case _ =>
       System.getProperty("java.class.path").nn.split(java.io.File.pathSeparator).nn.toList
@@ -610,8 +610,9 @@ object Instrumenter:
         val request: Tree =
           ref(coverage).withSpan(span).select(method).withSpan(span)
           . appliedTo
-              ( Literal(Constant(target.index)).withSpan(span),
-                Literal(Constant(0)).withSpan(span) )
+            ( Literal(Constant(target.index)).withSpan(span),
+              Literal(Constant(0)).withSpan(span) )
+
           . withSpan(span)
 
         Block(List(ValDef(made.asTerm, request).withSpan(span)), result).withSpan(result.span)

@@ -35,6 +35,7 @@ package ethereal
 // The mode of the client's terminal. The Ethereal launcher raw-modes a terminal stdin so it
 import java.io as ji
 import java.nio.charset as jnc
+
 import hieroglyph.*
 
 // A Windows console whose input code page is not UTF-8 delivers bytes in that code page; the

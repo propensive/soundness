@@ -47,6 +47,7 @@ object Tagging:
 
 sealed trait Tagging
 
+@unexported
 object Tag:
   given showable: Tag is Showable = _.text
   given inspectable: Tag is Inspectable = tag => t"Tag(${tag.text})"

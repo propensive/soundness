@@ -44,6 +44,7 @@ import vacuous.*
 // definition — a pattern, or a case of a `match`. A term is made of them, as a tree is of its
 // branches, so they are what a search of a term finds, and each is matched as the shape it has:
 // `term.sweep { case Term.Literal(text: String) => text }`.
+@unexported
 opaque type Tree <: scala.caps.Pure = AnyRef & scala.caps.Pure
 
 private[gigantism] def wrapTree(tree: tpd.Tree): Tree = Universal.cast[Tree](tree)

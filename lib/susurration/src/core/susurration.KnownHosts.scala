@@ -42,7 +42,7 @@ import monotonous.*, alphabets.base64Standard
 import prepositional.*
 import rudiments.*
 import spectacular.*
-import urticose.{Port, Tcp}
+import urticose.Tcp
 import vacuous.*
 import murmuration.to
 

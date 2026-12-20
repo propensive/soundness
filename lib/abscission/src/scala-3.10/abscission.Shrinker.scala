@@ -100,7 +100,7 @@ object Shrinker:
     def why(name: String): List[String] =
       def recur(name: String, seen: Set[String]): List[String] = reasons.get(name) match
         case Some(referrer) if !seen.contains(referrer) => name :: recur(referrer, seen + name)
-        case _                                         => List(name)
+        case _                                          => List(name)
 
       recur(name, Set())
 
@@ -118,13 +118,14 @@ object Shrinker:
 
       if archive != null then
         archive.entries().nn.asScala.toList.filter(!_.isDirectory).map(_.getName.nn)
-      else if !jnf.Files.isDirectory(root) then Nil
+      else if !jnf.Files.isDirectory(root) then
+        Nil
       else
         val walk = jnf.Files.walk(root).nn
 
         try
           walk.iterator.nn.asScala.toList.filter(jnf.Files.isRegularFile(_)).map: file =>
-            scala.Universal.toString(root.relativize(file).nn).replace('\\', '/').nn
+            scala.Universal.toString(root.relativize(file)).replace('\\', '/').nn
         finally walk.close()
 
     def read(name: String): Array[Byte] =
@@ -133,10 +134,12 @@ object Shrinker:
       if archive != null then
         val stream = archive.getInputStream(archive.getEntry(name)).nn
         try stream.readAllBytes().nn finally stream.close()
-      else jnf.Files.readAllBytes(root.resolve(name)).nn
+      else
+        jnf.Files.readAllBytes(root.resolve(name)).nn
 
     def size(name: String): Long =
       val archive: juz.ZipFile | Null = zip
+
       if archive != null then archive.getEntry(name).nn.getSize
       else jnf.Files.size(root.resolve(name))
 
@@ -149,6 +152,7 @@ object Shrinker:
       glob.split("\\*\\*", -1).nn.toList.map(_.nn).map: part =>
         part.split("\\*", -1).nn.toList.map(_.nn).map(java.util.regex.Pattern.quote(_).nn)
         . mkString("[^.]*")
+
       . mkString(".*")
 
     java.util.regex.Pattern.compile(quoted).nn
@@ -209,7 +213,8 @@ object Shrinker:
           val end: Int = descriptor.indexOf(';', index)
           classes += descriptor.substring(index + 1, end).nn
           index = end + 1
-        else index += 1
+        else
+          index += 1
 
     def classed(entry: jlcc.ClassEntry): Unit =
       val name: String = entry.asInternalName.nn
@@ -248,7 +253,8 @@ object Shrinker:
         case instruction: jlci.NewReferenceArrayInstruction => classed(instruction.componentType.nn)
         case instruction: jlci.NewMultiArrayInstruction     => classed(instruction.arrayType.nn)
         case instruction: jlci.TypeCheckInstruction         => classed(instruction.`type`.nn)
-        case instruction: jlci.ExceptionCatch               =>
+
+        case instruction: jlci.ExceptionCatch =>
           val caught = instruction.catchType.nn
           if caught.isPresent then classed(caught.get.nn)
 
@@ -287,13 +293,12 @@ object Shrinker:
       val descriptor: String = method.methodType.nn.stringValue.nn
       declared += ((method.methodName.nn.stringValue.nn, descriptor))
       described(descriptor)
-      method.code.nn.ifPresent { code => coded(code.nn) }
+      method.code.nn.ifPresent: code => coded(code.nn)
 
       method.findAttribute(jlc.Attributes.exceptions).nn.ifPresent: thrown =>
         thrown.nn.exceptions.nn.asScala.foreach(classed)
 
-    model.findAttribute(jlc.Attributes.nestHost).nn.ifPresent: host =>
-      classed(host.nn.nestHost.nn)
+    model.findAttribute(jlc.Attributes.nestHost).nn.ifPresent: host => classed(host.nn.nestHost.nn)
 
     val name: String = model.thisClass.nn.asInternalName.nn
 
@@ -301,7 +306,7 @@ object Shrinker:
     model.findAttribute(jlc.Attributes.innerClasses).nn.ifPresent: inner =>
       inner.nn.classes.nn.asScala.foreach: info =>
         if info.innerClass.nn.asInternalName == name
-        then info.outerClass.nn.ifPresent { outer => classed(outer.nn) }
+        then info.outerClass.nn.ifPresent: outer => classed(outer.nn)
 
     Refs
       ( name, model.flags.nn.flagsMask, model.majorVersion, model.minorVersion, superclass,
@@ -363,6 +368,7 @@ object Shrinker:
           val parent: String | Null = refs.superclass
           if parent != null then builder.nn.withSuperclass(described(parent))
           builder.nn.withInterfaceSymbols(refs.interfaces.map(described)*) )
+
     . nn
 
   // Whether a class file names a class which is of interest at all, as a class or within a
@@ -402,17 +408,17 @@ object Shrinker:
       name == "module-info.class" || name.startsWith("META-INF/versions/") ||
       name.startsWith("META-INF/givens/") || name.startsWith("META-INF/services/") ||
       name.startsWith("META-INF/") &&
-        List(".SF", ".DSA", ".RSA", ".EC").exists(name.endsWith(_))
+      List(".SF", ".DSA", ".RSA", ".EC").exists(name.endsWith(_))
 
   // The entries a classloader loads from, where it says — a host which was given a classpath
   // has no need to ask — and the JVM's own otherwise; each as an absolute path.
   def classpath(loader: ClassLoader): List[String] = loader match
     case loader: java.net.URLClassLoader =>
-      loader.getURLs.nn.toList.map { url => scala.Universal.toString(jnf.Path.of(url.nn.toURI).nn) }
+      loader.getURLs.nn.toList.map: url => scala.Universal.toString(jnf.Path.of(url.nn.toURI))
 
     case _ =>
       System.getProperty("java.class.path").nn.split(java.io.File.pathSeparator).nn.toList
-      . map { entry => scala.Universal.toString(jnf.Path.of(entry.nn).nn.toAbsolutePath.nn) }
+      . map: entry => scala.Universal.toString(jnf.Path.of(entry.nn).nn.toAbsolutePath)
 
   // Shrinks a classpath. `progress` is told what is being done, as it is begun: a large
   // classpath takes minutes, most of them in the compiler.
@@ -431,13 +437,14 @@ object Shrinker:
 
     // The first entry to hold a name is the one a classloader would read it from.
     val holders: mutable.LinkedHashMap[String, Source] = mutable.LinkedHashMap()
-    sources.foreach: source =>
-      source.names.foreach { name => holders.getOrElseUpdate(name, source) }
 
+    sources.foreach: source =>
+      source.names.foreach: name => holders.getOrElseUpdate(name, source)
 
     val keeps: List[java.util.regex.Pattern] = request.keep.map(pattern)
     val pins: List[java.util.regex.Pattern] = (request.pin ::: unfit).map(pattern)
     def dotted(name: String): String = name.replace('/', '.').nn
+
     def matched(patterns: List[java.util.regex.Pattern], name: String): Boolean =
       patterns.exists(_.matcher(name).nn.matches)
 
@@ -458,7 +465,9 @@ object Shrinker:
           else if matched(pins, dotted(unit)) then
             pinned += dotted(unit)
             None
-          else Some(unit)
+          else
+            Some(unit)
+
       . toSet
 
     // The unit a class file was compiled from, if it is one to recompile: the longest unit
@@ -498,6 +507,7 @@ object Shrinker:
           . map: line =>
               val comment: Int = line.indexOf('#')
               if comment < 0 then line else line.substring(0, comment).nn.trim.nn
+
           . filter(_.nonEmpty)
 
         services.getOrElseUpdate(name, mutable.LinkedHashSet()) ++= lines
@@ -575,7 +585,7 @@ object Shrinker:
               then roots += Shaker.Root(dotted(name), "", false)
 
     val absent: List[String] =
-      request.mains.filterNot { main => holders.contains(main.replace('.', '/').nn+classSuffix) }
+      request.mains.filterNot: main => holders.contains(main.replace('.', '/').nn+classSuffix)
 
     // Compilation
     val staging: jnf.Path = jnf.Files.createTempDirectory("abscission").nn
@@ -585,6 +595,7 @@ object Shrinker:
     def cleanup(): Unit =
       if jnf.Files.exists(staging) then
         val walk = jnf.Files.walk(staging).nn
+
         try walk.sorted(java.util.Comparator.reverseOrder()).nn.forEach(jnf.Files.delete(_))
         finally walk.close()
 
@@ -595,7 +606,8 @@ object Shrinker:
             Shaker.Problem("", 0, s"the entry point $main is not a class of the classpath")
 
           Shaker.Outcome(problems, Shaker.Tally(0, 0, 0, 0, 0, 0), Nil)
-        else if units.isEmpty then Shaker.Outcome(Nil, Shaker.Tally(0, 0, 0, 0, 0, 0), Nil)
+        else if units.isEmpty then
+          Shaker.Outcome(Nil, Shaker.Tally(0, 0, 0, 0, 0, 0), Nil)
         else
           progress(s"recompiling what ${roots.size} roots reach, of ${units.size} units")
 
@@ -611,9 +623,10 @@ object Shrinker:
           . filter(scala.Universal.toString(_).endsWith(classSuffix))
           . map: file =>
               val name: String =
-                scala.Universal.toString(staging.relativize(file).nn).replace('\\', '/').nn
+                scala.Universal.toString(staging.relativize(file)).replace('\\', '/').nn
 
               name.dropRight(classSuffix.length) -> file
+
           . toMap
         finally walk.close()
 
@@ -628,7 +641,8 @@ object Shrinker:
               holders.get(unit+tastySuffix).exists: holder =>
                 val recorded: String | Null = source(holder.read(unit+tastySuffix))
                 recorded != null &&
-                  files.exists { file => file == recorded || file.endsWith("/"+recorded) }
+                  files.exists: file => file == recorded || file.endsWith("/"+recorded)
+
             . map(dotted)
 
       def described: List[String] = outcome.problems.map: problem =>
@@ -654,6 +668,7 @@ object Shrinker:
 
         // Whether a library is one to take a class at a time: one of Scala, which has TASTy.
         val scala: mutable.HashMap[Source, Boolean] = mutable.HashMap()
+
         def fine(source: Source): Boolean =
           request.fine ||
             scala.getOrElseUpdate(source, source.names.exists(_.endsWith(tastySuffix)))
@@ -703,12 +718,13 @@ object Shrinker:
 
         produced.keysIterator.foreach(reach(_, ""))
         entries.foreach(reach(_, ""))
-        outcome.dynamic.foreach { name => reach(name.replace('.', '/').nn, "") }
+        outcome.dynamic.foreach: name => reach(name.replace('.', '/').nn, "")
+
         pinned.foreach: unit =>
           val prefix: String = unit.replace('.', '/').nn
+
           classes.foreach: name =>
             if name == prefix || name.startsWith(prefix+"$") then reach(name, "")
-
 
         follow()
 
@@ -756,10 +772,11 @@ object Shrinker:
             if included.contains(owner) then
               val signature: Member = (member, descriptor)
 
-              val lost: Boolean = missing.getOrElseUpdate
-                ( (owner, member, descriptor),
-                  !declares(owner, signature, mutable.HashSet()) &&
-                    (shells.contains(owner) || declared(owner, signature, mutable.HashSet())) )
+              val lost: Boolean =
+                missing.getOrElseUpdate
+                  ( (owner, member, descriptor),
+                    !declares(owner, signature, mutable.HashSet()) &&
+                      (shells.contains(owner) || declared(owner, signature, mutable.HashSet())) )
 
               if lost then
                 val referent: String = s"$member$descriptor of ${dotted(owner)}"
@@ -797,7 +814,7 @@ object Shrinker:
 
           services.foreach: (file, implementations) =>
             val kept: List[String] =
-              implementations.toList.filter { name => included.contains(name.replace('.', '/').nn) }
+              implementations.toList.filter: name => included.contains(name.replace('.', '/').nn)
 
             if kept.nonEmpty then
               val target: jnf.Path = output.resolve(file).nn
@@ -816,8 +833,7 @@ object Shrinker:
           val after: Map[String, Int] = packaged(included.keys)
 
           val packages: List[(String, Int, Int)] =
-            before.toList.sortBy(_(0)).map: (name, count) =>
-              (name, count, after.getOrElse(name, 0))
+            before.toList.sortBy(_(0)).map: (name, count) => (name, count, after.getOrElse(name, 0))
 
           Report
             ( Nil, units.size, outcome.tally.units, classes.length, size, included.size, written,

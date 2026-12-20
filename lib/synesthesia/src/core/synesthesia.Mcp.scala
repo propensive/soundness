@@ -257,10 +257,13 @@ object Mcp:
 
   case class ListChanged(listChanged: Optional[Boolean] = Unset)
   case class Resources(subscribe: Optional[Boolean] = true, listChanged: Optional[Boolean] = true)
+
   case class Sampling(context: Optional[Json] = Unset, tools: Optional[Json] = Unset)
   derives Discernible
+
   case class Elicitation(form: Optional[Json] = Unset, url: Optional[Json] = Unset)
   derives Discernible
+
   case class RequestsElicitation(create: Optional[Json] = Unset) derives Discernible
   case class Call(call: Optional[Json] = Unset) derives Discernible
   case class RequestsSampling(createMessage: Optional[Json] = Unset) derives Discernible
@@ -436,6 +439,7 @@ object Mcp:
 
   case class ListTools(nextCursor: Optional[Cursor] = Unset, tools: List[Tool] = Nil)
   case class ListRoots(roots: List[Root] = Nil)
+
   case class Root(uri: Text, name: Optional[Text] = Unset, _meta: Optional[Json] = Unset)
   derives Discernible
 
@@ -716,8 +720,7 @@ object Mcp:
     // Forgets the interface of a terminated session, ending its event stream so that an open
     // `GET` finishes. Answers whether there was one.
     private[synesthesia] def evict(sessionId: Text): Boolean =
-      val evicted = cache: cache =>
-        cache.pull(sessionId, Unset)
+      val evicted = cache: cache => cache.pull(sessionId, Unset)
 
       evicted.lay(false): interface =>
         interface.stop()

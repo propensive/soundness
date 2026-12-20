@@ -59,6 +59,7 @@ import vacuous.*
 // called. What looks into types and symbols, and what builds trees, is written with Gigantism
 // too. The lists of this file's own model are the stdlib's, indexed by position; a
 // list which Gigantism gives or takes is native, and is converted where the two meet.
+@unexported
 object inlining:
 
   // The runtime seam for a field type without an `Inlinable`: its
@@ -137,7 +138,7 @@ object inlining:
 
   // Whether two types refer to the same definition.
   private def alike(left: Type, right: Type)(using Quotes): Boolean =
-    left.symbol.lay(false)(symbol => right.symbol.lay(false)(_ == symbol))
+    left.symbol.lay(false): symbol => right.symbol.lay(false)(_ == symbol)
 
   // Whether an implicit-search result is the `import codecs.direct` blanket given, which a
   // nominal lookup must not take: it would expand this very generator again for the field.
@@ -501,6 +502,7 @@ object inlining:
     val numbers = List.range(0, fields.length).map: index =>
       annotationNumber
         ( annotations(fields(index)) ++ params.lift(index).map(annotations(_)).getOrElse(Nil) )
+
       . map(_.getOrElse(index + 1))
 
     if numbers.exists(_.isEmpty) then None else
@@ -774,8 +776,7 @@ object inlining:
                         if $code == 2 && ${Term(naturalCode(kind))} != 2 then
                           val saved = $parser.directEnterField(2)(using $tactic)
 
-                          while !$parser.directAtLimit do
-                            ${append(packedRead(kind))}
+                          while !$parser.directAtLimit do ${append(packedRead(kind))}
 
                           $parser.directLeaveField(saved)(using $tactic)
                         else
@@ -890,13 +891,11 @@ object inlining:
       val readDefs: scala.collection.immutable.Map[Int, Definition.Method] =
         List.range(0, arity).flatMap: index =>
           def method(name: String, result: Type): (Int, Definition.Method) =
+            val codeParameters = List(("code".tt, Type[Int])).to(proscenium.List)
+
             index ->
-              Definition.Method
-                ( (name+index).tt,
-                  List(("code".tt, Type[Int])).to(proscenium.List),
-                  result )
-                ( arguments =>
-                    occurrence(index, proscenium.List.iterator(arguments).next().narrow[Int]) )
+              Definition.Method((name+index).tt, codeParameters, result): arguments =>
+                occurrence(index, proscenium.List.iterator(arguments).next().narrow[Int])
 
           plans(index) match
             case Plan.Leaf(_) | Plan.Nested(_) | Plan.NestedRuntime(_) | Plan.OptionalLeaf(_)
@@ -1095,6 +1094,7 @@ object inlining:
       Term.Block
         ( statements.to(proscenium.List),
           Term.construct(tpe, arguments.to(proscenium.List)*) )
+
       . narrow[product]
 
     // The parser is not bound to a local: a `val` holding the exclusive parser is an alias of
@@ -1527,7 +1527,8 @@ object inlining:
                     ' {
                         if ${typed.narrow[Optional[inner]]}.absent then 0
                         else
-                          ${Term(tag)} + ${scalarSize(kind, '{Universal.cast[inner]($typed)}, sizes)}
+                          ${Term(tag)} +
+                            ${scalarSize(kind, '{Universal.cast[inner]($typed)}, sizes)}
                       }
 
               case Plan.Nested(instance) if instance.prints =>
@@ -1694,7 +1695,8 @@ object inlining:
             def seam: Term of Unit =
               ' {
                   ProtobufPrinter.of($printer).field
-                    ( ${Term(number)}, Universal.cast[Protobuf](ProtobufSizes.of($sizes).unstash()) )
+                    ( ${Term(number)},
+                      Universal.cast[Protobuf](ProtobufSizes.of($sizes).unstash()) )
                 }
 
             def tagged(kind: Int, item: Term): Term of Unit =
@@ -1796,7 +1798,10 @@ object inlining:
                               val body: Term of Unit =
                                 ' {
                                     Protobuf.Printable.writeField[element]
-                                      ( Universal.cast[AnyRef]($printable), $item, $printer, $sizes )
+                                      ( Universal.cast[AnyRef]($printable),
+                                        $item,
+                                        $printer,
+                                        $sizes )
                                   }
 
                               framedWrite(number, body, printer, sizes)

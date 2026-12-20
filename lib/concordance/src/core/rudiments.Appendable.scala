@@ -32,7 +32,6 @@
                                                                                                   */
 package rudiments
 
-import denominative.*
 import prepositional.*
 
 // Single-element growth for the opaque collections: `:+` incorporates one element (at the end,

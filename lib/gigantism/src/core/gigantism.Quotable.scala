@@ -33,7 +33,6 @@
 package gigantism
 
 import scala.quoted.{Expr, Quotes, ToExpr}
-import scala.reflect.ClassTag
 
 import dotty.tools.dotc.ast.tpd
 import dotty.tools.dotc.core.{Contexts, Types}
@@ -42,17 +41,6 @@ import anticipation.*
 import murmuration.*
 import prepositional.*
 import vacuous.*
-
-// A type is quotable where a value of it, which a macro holds, can be written out as a term:
-// the term which, where the macro is expanded, is that value again. `Term(value)` makes it. An
-// instance for a collection writes the collection's own literal — `List(1, 2, 3)` — from the
-// terms of its elements, so the code a macro generates mentions no type its author did not.
-//
-// The instances for the types of Proscenium and Anticipation are here, and not with those
-// types, which are defined beneath this library.
-trait Quotable extends scala.caps.Pure:
-  type Self
-  def quote(value: Self)(using Quotes): Term of Self
 
 object Quotable:
   // An instance made from what writes a value out.
@@ -111,8 +99,9 @@ object Quotable:
       type Self = (left, right)
 
       def quote(pair: (left, right))(using Quotes): Term of (left, right) =
-        val lift = ToExpr.Tuple2ToExpr[left, right]
-          ( using leftLucid, lifting[left], rightLucid, lifting[right] )
+        val lift =
+          ToExpr.Tuple2ToExpr[left, right]
+            ( using leftLucid, lifting[left], rightLucid, lifting[right] )
 
         lift(pair).term
 
@@ -242,3 +231,14 @@ object Quotable:
 
       case instance =>
         Universal.cast[Term of (key is Discernible)](instance)
+
+// A type is quotable where a value of it, which a macro holds, can be written out as a term:
+// the term which, where the macro is expanded, is that value again. `Term(value)` makes it. An
+// instance for a collection writes the collection's own literal — `List(1, 2, 3)` — from the
+// terms of its elements, so the code a macro generates mentions no type its author did not.
+//
+// The instances for the types of Proscenium and Anticipation are here, and not with those
+// types, which are defined beneath this library.
+trait Quotable extends scala.caps.Pure:
+  type Self
+  def quote(value: Self)(using Quotes): Term of Self

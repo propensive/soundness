@@ -177,7 +177,10 @@ private[hallucination] object WebpHuffman:
 
   def twoNode(zero: Int, one: Int): WebpHuffman =
     WebpHuffman
-      ( -1, 0x1, Universal.cast[Array[Int]^{}](scala.Array((1 << 12) | zero, (1 << 12) | one)), empty )
+      ( -1,
+        0x1,
+        Universal.cast[Array[Int]^{}](scala.Array((1 << 12) | zero, (1 << 12) | one)),
+        empty )
 
   private def numberOfTrailingZeros(value: Int): Int =
     java.lang.Integer.numberOfTrailingZeros(value)

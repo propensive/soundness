@@ -65,7 +65,7 @@ object Kotlin:
   // calls into. This v1 materializes calls to top-level (static) functions; instance receivers
   // and properties follow.
   object Invoke extends Materializer:
-    import scala.collection.immutable.{List, Nil, ::}
+    import scala.collection.immutable.{List, Nil}
 
     def materialize[result: Lucid](self: Term of Foreign): Macro[result] =
       val (owner, function, _, argumentTerms) = Xenophile.navigation(self)
@@ -202,7 +202,7 @@ object Kotlin:
     // A static field of a JVM class, read: it is a value of the object the compiler gives every
     // Java class for its statics.
     private def static(classSymbol: Symbol.Class, name: Text)(using Quotes): Optional[Term] =
-      classSymbol.companion.let { module => module.value(name).let(module.ref.select(_)) }
+      classSymbol.companion.let: module => module.value(name).let(module.ref.select(_))
 
     private def cast(term: Term, tpe: Type)(using Quotes): Term =
       Term.TypeApply(term.select(t"asInstanceOf"), tpe)
@@ -325,7 +325,7 @@ object Kotlin:
         case Type.Applied(base, _*) => base.symbol
         case other                  => other.symbol
 
-      constructor(like).lay(false) { wanted => constructor(tpe).lay(false)(_ == wanted) }
+      constructor(like).lay(false): wanted => constructor(tpe).lay(false)(_ == wanted)
 
     // Wraps a raw value as a facade of `tpe`, carrying the same function-typed `Selectable`
     // refinement `make` produces — so a facade *returned from a method call* also lets bare lambdas
@@ -699,7 +699,7 @@ object Kotlin:
         ' {
             $value.absolve match
               case facade: xenophile.Facade => facade.raw
-              case other          => other
+              case other                    => other
           }
 
       // Kotlin emits use-site variance (`? super P, ? extends R`), which reflects as bounds
@@ -1125,6 +1125,7 @@ object Kotlin:
         Type.Applied(constructor.info, targs*) match
           case Type.Method(parameters, _) =>
             val types = proscenium.List.iterator(parameters).toList
+
             val fits =
               args.zip(types).forall: (argument, parameter) => satisfies(argument, parameter)
 
@@ -1883,7 +1884,7 @@ object Kotlin:
     // Unwraps a facade returned from an adapted lambda, so Kotlin/Java receives the raw value.
     def dispatch(result: Any | Null): Object | Null = result match
       case facade: xenophile.Facade => Universal.cast[Object | Null](facade.raw)
-      case other          => Universal.cast[Object | Null](other)
+      case other                    => Universal.cast[Object | Null](other)
 
     // The invocation handler behind a functional-interface proxy: `equals`/`hashCode`/`toString`
     // answer locally; everything else (the single abstract method) forwards to the lambda.

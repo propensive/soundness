@@ -497,8 +497,10 @@ object Cursor:
 
                 stream.refill(Credit(space.min(block))).lay(-1): count =>
                   val copied = count.min(space)
-                  val source = Universal.cast[addressable0.Storage]
-                    ( stream.unsafeStorage(using Unsafe) )
+
+                  val source =
+                    Universal.cast[addressable0.Storage](stream.unsafeStorage(using Unsafe))
+
                   addressable0.transfer(source, stream.start, storage, offset, copied)
                   stream.skip(copied)
                   copied
@@ -1136,9 +1138,11 @@ extends caps.Mutable:
   update def seek(target: addressable.Operand): Boolean = substrate match
     case Substrate.Bytes => (target: Any) match
       case byte: Byte => if lineationActive then seekTracked(byte) else seekByte(byte)
+
       case char: Char =>
         char <= 127 && (if lineationActive then seekTracked(char.toByte) else seekByte(char.toByte))
-      case other      => seekBoxed(target)
+
+      case other => seekBoxed(target)
 
     case Substrate.Chars => (target: Any) match
       case char: Char => seekChar(char)
@@ -1215,7 +1219,8 @@ extends caps.Mutable:
       var index = pos
       var mask = 0L
 
-      while index <= last && { mask = Words.matches(Words.load(bytes, index), replicated); mask == 0L }
+      while
+        index <= last && { mask = Words.matches(Words.load(bytes, index), replicated); mask == 0L }
       do index += 8
 
       if mask != 0L then

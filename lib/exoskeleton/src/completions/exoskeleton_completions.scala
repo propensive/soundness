@@ -32,7 +32,6 @@
                                                                                                   */
 package exoskeleton
 
-
 import ambience.*
 import anticipation.*
 import contingency.*
@@ -50,9 +49,9 @@ import rudiments.*
 import spectacular.*
 import turbulence.*
 import vacuous.*
+import murmuration.to
 import proscenium.dysasymptotics.linearSize
 import rudiments.sortingAlgorithms.timsort
-import murmuration.to
 
 // The block returns any `Termination` — a `Status` object, an `Exit`, or a union of them —
 // and its `result` type, kept precise (rather than widened by lubbing to `Status`) by the

@@ -41,6 +41,7 @@ import rudiments.*
 import spectacular.*
 import vacuous.*
 
+@unexported
 object Variable:
   // Where a variable's storage was found. The JVM flattens a source-level scope into slots and
   // fields; the provenance records the storage each logical variable was recovered from, so that
@@ -80,8 +81,7 @@ object Variable:
       case Arr(id, component, length, prefix) =>
         // `indexed` numbers from `Prim`, so the subscript reads the zero-based `n0`.
         val items: List[Text] = prefix.indexed.map: (element, index) =>
-          val subscript =
-            index.n0.tt.s.map { digit => (digit + 8272).toChar }.mkString
+          val subscript = index.n0.tt.s.map { digit => (digit + 8272).toChar }.mkString
           (subscript+render(element).s).tt
 
         // The prefix is bounded by `Halt.prefixLength`, so counting it is a handful of cells.

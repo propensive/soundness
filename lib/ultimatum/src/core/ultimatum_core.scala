@@ -41,7 +41,7 @@ import rudiments.*
 import spectacular.*
 import symbolism.*
 import vacuous.*
-import proscenium.dysasymptotics.linearSize
+
 import ultimatum.Tui.{Arrangement, BorderStyle, EditorField, Extent, FlowExtent, Form, MenuField,
     Occupancy, Pane, Panes, Region, ScrollFixture, Sizing}
 

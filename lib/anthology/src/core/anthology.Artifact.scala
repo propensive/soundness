@@ -36,7 +36,6 @@ import scala.compiletime.asMatchable
 
 import anticipation.*
 import gossamer.*
-import prepositional.*
 import spectacular.*
 import anthology.Toolchain.Triple
 

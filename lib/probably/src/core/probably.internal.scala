@@ -42,7 +42,6 @@ import gigantism.*
 import gossamer.*
 import prepositional.*
 import rudiments.*
-import spectacular.*
 import vacuous.*
 
 object internal:
@@ -134,8 +133,7 @@ object internal:
             tree match
               case ident: Term.Ident => ident.symbol match
                 case Symbol.Field(symbol)
-                  if local(symbol) && !defined.has(symbol)
-                    && !found.map(_.name).has(symbol.name) =>
+                  if local(symbol) && !defined.has(symbol) && !found.map(_.name).has(symbol.name) =>
 
                   symbol :: found
 
@@ -200,7 +198,8 @@ object internal:
     ( test: Term of (? <: Test[test]), predicate: Term of (? <: test => Boolean) )
   :   Macro[Unit] =
 
-    handle[test, Unit]('{pure[test]($test)}, predicate, '{(trial: Trial[test]) => ()}, true, captureChecked)
+    handle[test, Unit]
+      ( '{pure[test]($test)}, predicate, '{(trial: Trial[test]) => ()}, true, captureChecked )
 
   private def captureChecked(using Quotes): Boolean =
     val context = Universal.cast[scala.quoted.runtime.impl.QuotesImpl](quotes).ctx
@@ -224,7 +223,9 @@ object internal:
     def semantic(name: String): Boolean = name match
       case "-experimental" | "-preview" | "-Yno-flexible-types" | "-Yexplicit-nulls" => true
       case "-Z" | "-Zsemantic-diagnostics" | "-Zbolt-codes"                          => false
-      case name                                                                      => name.startsWith("-Z")
+
+      case name =>
+        name.startsWith("-Z")
 
     // Capture checking and separation checking generate nothing: they are checks, which the
     // code was held to when it was compiled, and which code made from it need not pass again.

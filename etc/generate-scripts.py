@@ -63,10 +63,12 @@ def main():
 
     listing = ",".join(f"{names[name]} {name}" for name in ordered)
 
+    # The first piece starts at `indent`; the rest continue two columns past it, as Consequent's
+    # rule on infix continuations (`↯/c.4.2`) asks, and every line fits in a hundred columns.
     def literal(text, indent):
-        width = 100 - indent - 4
+        width = 100 - (indent + 2) - 4
         pieces = [text[at:at + width] for at in range(0, len(text), width)]
-        return (" +\n" + " "*indent).join(f'"{piece}"' for piece in pieces)
+        return (" +\n" + " "*(indent + 2)).join(f'"{piece}"' for piece in pieces)
 
     source = open(HEADER_FROM).read()
     header = source[:source.index("package praxinoscope")]

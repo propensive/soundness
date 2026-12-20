@@ -993,6 +993,7 @@ object Lsp:
         def terminal(char: Char): Boolean = char == '\n' || char == '\r'
         val string = state.text.s
         val start = starts.readUnchecked(number)
+
         val end =
           if number + 1 >= starts.length then string.length else starts.readUnchecked(number + 1)
 

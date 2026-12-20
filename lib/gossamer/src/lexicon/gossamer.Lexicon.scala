@@ -76,6 +76,7 @@ object Lexicon:
 
     def update(key: Text, value: element): Unit =
       val distance = term.proximity(key)
+
       children(_.at(distance)).let(_(key) = value).or:
         children(_(distance) = new Node(key, value))
 

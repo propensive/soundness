@@ -40,7 +40,6 @@ import denominative.*
 import fulminate.*
 import gesticulate.*
 import prepositional.*
-import proscenium.dysasymptotics.linearSize
 import rudiments.:+
 import turbulence.*
 import urticose.*

@@ -32,8 +32,6 @@
                                                                                                   */
 package chatelaine
 
-import rudiments.at
-
 import beneficence.*
 import enigmatic.*
 import telekinesis.*

@@ -54,7 +54,6 @@ import turbulence.*
 import vacuous.*
 
 import hyphenations.englishHyphenation
-import proscenium.dysasymptotics.linearSize
 import denominative.*
 
 object Benchmarks extends Suite("hyphenation-bench", m"Polysyllabic benchmarks"):

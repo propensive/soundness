@@ -108,8 +108,11 @@ class Charset(val encoding: Encoding)(using val sanitizer: TextSanitizer) extend
       def continue =
         if todo.nil && !status.isOverflow then Chain()
         else todo match
-          case _ #:: rest if left.lay(false)(count >= _) => recur(rest, 0, total + left.or(0))
-          case _                                         => recur(todo, offset + count, total + count)
+          case _ #:: rest if left.lay(false)(count >= _) =>
+            recur(rest, 0, total + left.or(0))
+
+          case _ =>
+            recur(todo, offset + count, total + count)
 
       if text.nil then continue else text #:: continue
 

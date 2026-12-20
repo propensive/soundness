@@ -50,7 +50,8 @@ object Complex:
   // Its two parts, by the instance of their type. A `Double` part is compared by its bits, as
   // `equals` compares it, so that a number is itself though a part is not a number, and the
   // two zeros, which hash differently, are different.
-  given discernible: [component] => (component is Discernible) => Complex[component] is Discernible =
+  given discernible: [component] => (component is Discernible)
+  =>  Complex[component] is Discernible =
     Discernible.by[Complex[component]](_.real, _.imaginary)
 
   // The two representations: two primitive `double`s for every component that is a `Double`
@@ -80,21 +81,30 @@ object Complex:
       Universal.cast[r](op.op(Universal.cast[op.Self](left), Universal.cast[op.Operand](right)))
 
     case subtractable: (`a` is Subtractable by `b`) =>
-      Universal.cast[r](subtractable.subtract(Universal.cast[subtractable.Self](left), Universal.cast[subtractable.Operand](right)))
+      Universal.cast[r]
+        ( subtractable.subtract
+            ( Universal.cast[subtractable.Self](left),
+              Universal.cast[subtractable.Operand](right) ) )
 
   private inline def times[a, b, r](left: a, right: b): r = summonFrom:
     case op: (`a` is MulOp by `b`) =>
       Universal.cast[r](op.op(Universal.cast[op.Self](left), Universal.cast[op.Operand](right)))
 
     case multiplicable: (`a` is Multiplicable by `b`) =>
-      Universal.cast[r](multiplicable.multiply(Universal.cast[multiplicable.Self](left), Universal.cast[multiplicable.Operand](right)))
+      Universal.cast[r]
+        ( multiplicable.multiply
+            ( Universal.cast[multiplicable.Self](left),
+              Universal.cast[multiplicable.Operand](right) ) )
 
   private inline def over[a, b, r](left: a, right: b): r = summonFrom:
     case op: (`a` is DivOp by `b`) =>
       Universal.cast[r](op.op(Universal.cast[op.Self](left), Universal.cast[op.Operand](right)))
 
     case divisible: (`a` is Divisible by `b`) =>
-      Universal.cast[r](divisible.divide(Universal.cast[divisible.Self](left), Universal.cast[divisible.Operand](right)))
+      Universal.cast[r]
+        ( divisible.divide
+            ( Universal.cast[divisible.Self](left),
+              Universal.cast[divisible.Operand](right) ) )
 
   // The representation is chosen at compile time where the component is known to be a
   // `Double` underneath (by `Underlying` evidence, or by being `Double`), and by one type test

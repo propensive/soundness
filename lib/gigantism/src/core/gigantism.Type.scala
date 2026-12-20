@@ -50,6 +50,7 @@ import vacuous.*
 // to be `topic`, which may be of any kind (`Type of List`). A type whose shape is known has a
 // subtype of `Type`, refined in the same way: a `Type.Applied of List[Int]`. The representation
 // is the compiler's own type.
+@unexported
 opaque type Type <: scala.caps.Pure & { type Topic <: AnyKind } =
   AnyRef & scala.caps.Pure & { type Topic <: AnyKind }
 
@@ -89,6 +90,7 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
   // The type of a tuple whose elements have the given types, in order.
   def tuple(elements: Type*)(using Quotes): Type =
     given Contexts.Context = context
+
     wrapType:
       Symbols.defn.tupleType(lowered(elements)(Universal.cast[Types.Type](_)))
 
@@ -159,7 +161,7 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
       val all = tpe.rawType.typeSymbol.typeRef.allMembers.iterator.map(_.symbol).filter: member =>
         member.isTerm && member.is(Flags.Method) && !member.isConstructor
 
-      List.from(all.toList).map(member => Universal.cast[Symbol.Method](wrapSymbol(member)))
+      List.from(all.toList).map: member => Universal.cast[Symbol.Method](wrapSymbol(member))
 
     // Whether every value of this type is a value of another.
     infix def <:< (other: Type)(using Quotes): Boolean =
@@ -316,7 +318,7 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
     // types which refer to them: `Type.Lambda("element".tt)(_ => …)` is `[element] =>> …`.
     def apply(names: Text*)(body: List[Type] => Type)(using Quotes): Lambda =
       given Contexts.Context = context
-      val parameters = lowered(names) { name => Names.typeName(name.s) }
+      val parameters = lowered(names): name => Names.typeName(name.s)
 
       wrapType:
         Types.HKTypeLambda(parameters)
@@ -434,7 +436,8 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
 
     extension (tpe: Refinement)
       def parent: Type = wrapType(Universal.cast[Types.RefinedType](tpe.rawType).parent)
-      def name: Text = scala.Universal.toString(Universal.cast[Types.RefinedType](tpe.rawType).refinedName).tt
+      def name: Text =
+        scala.Universal.toString(Universal.cast[Types.RefinedType](tpe.rawType).refinedName).tt
 
       // What the member is declared as: for a type member, its `Type.Bounds`, which are the
       // same type twice for an alias.
@@ -446,9 +449,9 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
         given Contexts.Context = context
 
         Universal.cast[Types.RefinedType](tpe.rawType).refinedInfo match
-          case Types.TypeAlias(alias) => wrapType(alias)
+          case Types.TypeAlias(alias)   => wrapType(alias)
           case bounds: Types.TypeBounds => wrapType(bounds.hi)
-          case other                  => wrapType(other)
+          case other                    => wrapType(other)
 
   // The shape of a type whose values are those of both of two types.
   opaque type Intersection <: Type = Type
@@ -485,7 +488,8 @@ private def unmarked(tpe: Types.Type)(using Contexts.Context): Types.Type = tpe 
     val symbol = annotation.symbol
     val internal = scala.Universal.toString(symbol.owner.fullName).startsWith("scala.caps.internal")
 
-    if scala.Universal.toString(symbol.name) == "inferred" && internal then unmarked(parent) else tpe
+    if scala.Universal.toString(symbol.name) == "inferred" && internal then unmarked(parent)
+    else tpe
 
   case _ =>
     tpe

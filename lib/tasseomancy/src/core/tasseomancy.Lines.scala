@@ -44,7 +44,6 @@ import savagery.*
 import symbolism.*
 import vacuous.*
 import savagery.Svg.{Figure, Group, Polyline}
-import murmuration.to
 
 object Lines:
   case class Fit(abscissa: Scale, ordinate: Scale)

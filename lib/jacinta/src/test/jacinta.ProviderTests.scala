@@ -34,7 +34,6 @@ package jacinta
 
 import soundness.*
 import proscenium.dysasymptotics.linearAccess // the suite indexes small fixture lists
-import proscenium.dysasymptotics.linearSize // the suites read list sizes; the cost is irrelevant here
 import proscenium.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 
 import codepages.utf8Codepage

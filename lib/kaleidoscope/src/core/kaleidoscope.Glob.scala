@@ -37,7 +37,6 @@ import distillate.*
 import prepositional.*
 import rudiments.*
 import vacuous.*
-import murmuration.to
 
 object Glob:
   // `parse` is total — any character outside the wildcard syntax is an `Exact` token — so

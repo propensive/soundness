@@ -36,7 +36,6 @@ import scala.collection.immutable.{List, Nil}
 import scala.quoted.*
 
 import anticipation.*
-import gossamer.*
 
 object InlinableStager:
   // ── Expansion-time environment ─────────────────────────────────────────
@@ -201,9 +200,7 @@ object InlinableStager:
 
         result match
           case instance: Inlinable =>
-            report.info
-              ( s"staged summon for ${TypeRepr.of[field].show} took " +
-                s"${duration}ms" )
+            report.info(s"staged summon for ${TypeRepr.of[field].show} took " + s"${duration}ms")
 
             Some(instance)
 

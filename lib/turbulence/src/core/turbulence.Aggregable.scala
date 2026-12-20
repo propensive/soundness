@@ -38,7 +38,6 @@ import hieroglyph.*
 import prepositional.*
 import rudiments.*
 import symbolism.*
-import vacuous.*
 import zephyrine.*
 
 object Aggregable:

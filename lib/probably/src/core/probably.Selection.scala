@@ -35,7 +35,6 @@ package probably
 import anticipation.*
 import contingency.*
 import denominative.*
-import proscenium.dysasymptotics.linearSize
 import distillate.*
 import gossamer.*
 import hieroglyph.*
@@ -44,6 +43,7 @@ import symbolism.*
 import vacuous.*
 import murmuration.to
 
+@unexported
 object Selection:
   enum Term derives Discernible:
     case Identifier(name: Text)   // a stable moniker, or a 6-hex-digit hash
@@ -63,8 +63,7 @@ object Selection:
     text.length == 6 && text.s.forall: char => char.isDigit || (char >= 'a' && char <= 'f')
 
   private def identifier(text: Text): Boolean =
-    text.length > 0 && text.s.charAt(0).javaIdentifierStart &&
-      text.s.forall(_.javaIdentifierPart)
+    text.length > 0 && text.s.charAt(0).javaIdentifierStart && text.s.forall(_.javaIdentifierPart)
 
   private def number(text: Text): Optional[Double] =
     if text.s.matches("-?[0-9]+(\\.[0-9]+)?") then safely(text.as[Double]) else Unset

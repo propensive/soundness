@@ -43,9 +43,7 @@ import guillotine.*
 import prepositional.*
 import rudiments.*
 import serpentine.*
-import symbolism.*
 import turbulence.*
-import vacuous.*
 import zephyrine.*
 
 import systems.javaBaseSystem

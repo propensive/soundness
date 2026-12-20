@@ -33,10 +33,10 @@
 package iridescence
 
 import anticipation.*
-import prepositional.*
 import rudiments.*
 import spectacular.*
 
+@unexported
 object Rgb12Opaque:
   opaque type Rgb12 = Int
 

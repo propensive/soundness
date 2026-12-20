@@ -41,6 +41,6 @@ object Origin:
   // The serialization of an origin, as a browser gives it: the scheme and the authority, with
   // no path (`https://globe.example`, or `https://localhost:8443`).
   given showable: [scheme <: Label] => Origin[scheme] is Showable = origin =>
-    t"${origin.scheme.name}:${origin.authority.lay(t"")(authority => t"//${authority.show}")}"
+    t"${origin.scheme.name}:${origin.authority.lay(t"") { authority => t"//${authority.show}" }}"
 
 case class Origin[+scheme <: Label](scheme: Scheme[scheme], authority: Optional[Authority])

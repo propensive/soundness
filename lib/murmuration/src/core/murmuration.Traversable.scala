@@ -91,8 +91,9 @@ object Traversable extends Traversable2:
       override def each(list: Self)(lambda: element => Unit): Unit = List.visit(list)(lambda)
 
   // A `Chain` may retain capabilities, which its instance names as a parameter, so that a chain
-  // which holds a lambda can be visited while the lambda is live. The instance is for a `Chain` exactly, and a second is for one proven
-  // `Populated`, since a receiver of a type parameter's type would be boxed.
+  // which holds a lambda can be visited while the lambda is live. The instance is for a `Chain`
+  // exactly, and a second is for one proven `Populated`, since a receiver of a type parameter's
+  // type would be boxed.
   given chain: [element, retained^]
   =>  (Chain[element]^{retained}) is Traversable by element =
 
@@ -141,18 +142,18 @@ object Traversable extends Traversable2:
       :   state =
 
         var state = initial
-        Set.visit(set) { element => state = lambda(state, element) }
+        Set.visit(set): element => state = lambda(state, element)
         state
 
       override def all(set: Self)(predicate: element => Boolean): Boolean =
         Set.every(set)(predicate)
 
       override def exists(set: Self)(predicate: element => Boolean): Boolean =
-        !Set.every(set) { element => !predicate(element) }
+        !Set.every(set)(!predicate(_))
 
       override def count(set: Self)(predicate: element => Boolean): Int =
         var total = 0
-        Set.visit(set) { element => if predicate(element) then total += 1 }
+        Set.visit(set): element => if predicate(element) then total += 1
         total
 
   // Opaque `Map` traverses as its pairs.
@@ -164,7 +165,7 @@ object Traversable extends Traversable2:
       def traverse(map: Self): Iterator[(key, value)]^ = Iterator.from(Map.iterator(map))
 
       override def each(map: Self)(lambda: ((key, value)) => Unit): Unit =
-        Map.visit(map) { (key, value) => lambda((key, value)) }
+        Map.visit(map): (key, value) => lambda((key, value))
 
       override def pairwise(map: Self)(lambda: (key, value) => Unit): Unit =
         Map.visit(map)(lambda)
@@ -174,18 +175,18 @@ object Traversable extends Traversable2:
       :   state =
 
         var state = initial
-        Map.visit(map) { (key, value) => state = lambda(state, (key, value)) }
+        Map.visit(map): (key, value) => state = lambda(state, (key, value))
         state
 
       override def all(map: Self)(predicate: ((key, value)) => Boolean): Boolean =
-        Map.every(map) { (key, value) => predicate((key, value)) }
+        Map.every(map): (key, value) => predicate((key, value))
 
       override def exists(map: Self)(predicate: ((key, value)) => Boolean): Boolean =
-        !Map.every(map) { (key, value) => !predicate((key, value)) }
+        !Map.every(map): (key, value) => !predicate((key, value))
 
       override def count(map: Self)(predicate: ((key, value)) => Boolean): Int =
         var total = 0
-        Map.visit(map) { (key, value) => if predicate((key, value)) then total += 1 }
+        Map.visit(map): (key, value) => if predicate((key, value)) then total += 1
         total
 
   given ledger: [key, value] => Ledger[key, value] is Traversable by (key, value) =
@@ -196,7 +197,7 @@ object Traversable extends Traversable2:
       def traverse(ledger: Self): Iterator[(key, value)]^ = Iterator.from(Ledger.iterator(ledger))
 
       override def each(ledger: Self)(lambda: ((key, value)) => Unit): Unit =
-        Ledger.visit(ledger) { (key, value) => lambda((key, value)) }
+        Ledger.visit(ledger): (key, value) => lambda((key, value))
 
       override def pairwise(ledger: Self)(lambda: (key, value) => Unit): Unit =
         Ledger.visit(ledger)(lambda)
@@ -206,18 +207,18 @@ object Traversable extends Traversable2:
       :   state =
 
         var state = initial
-        Ledger.visit(ledger) { (key, value) => state = lambda(state, (key, value)) }
+        Ledger.visit(ledger): (key, value) => state = lambda(state, (key, value))
         state
 
       override def all(ledger: Self)(predicate: ((key, value)) => Boolean): Boolean =
-        Ledger.every(ledger) { (key, value) => predicate((key, value)) }
+        Ledger.every(ledger): (key, value) => predicate((key, value))
 
       override def exists(ledger: Self)(predicate: ((key, value)) => Boolean): Boolean =
-        !Ledger.every(ledger) { (key, value) => !predicate((key, value)) }
+        !Ledger.every(ledger): (key, value) => !predicate((key, value))
 
       override def count(ledger: Self)(predicate: ((key, value)) => Boolean): Int =
         var total = 0
-        Ledger.visit(ledger) { (key, value) => if predicate((key, value)) then total += 1 }
+        Ledger.visit(ledger): (key, value) => if predicate((key, value)) then total += 1
         total
 
   // The frozen array, and any other readable reference: reading through a shared reference

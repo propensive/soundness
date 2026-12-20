@@ -46,8 +46,8 @@ import symbolism.*
 import vacuous.*
 import filesystemBackends.javaBaseFilesystem
 import filesystemOptions.dereferenceSymlinks
-import pathInterfaces.pathOnLocal
 import murmuration.to
+import pathInterfaces.pathOnLocal
 
 object Pathname:
   // The property is read straight off the `System` capability rather than through
@@ -118,8 +118,7 @@ object Pathname:
         // A bare `~` names the home directory itself, so it lists that directory's children,
         // exactly as `~/` does; without this it would list the home directory's siblings.
         val directory = operand.ends(t"/") || operand == t"~"
-        val prototype =
-          workingDirectory.resolve(expand(operand))
+        val prototype = workingDirectory.resolve(expand(operand))
 
         val showAll = tab > Prim || prototype.name.starts(t".")
         val base: Optional[Path on Local] = if directory then prototype else prototype.parent

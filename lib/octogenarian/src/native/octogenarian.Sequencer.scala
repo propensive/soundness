@@ -44,7 +44,6 @@ import serpentine.*
 import symbolism.*
 import turbulence.*
 import vacuous.*
-import murmuration.to
 
 import ambience.systems.javaBaseSystem
 import filesystemOptions.createParents
@@ -52,6 +51,7 @@ import filesystemOptions.deleteRecursively
 import filesystemOptions.moveAtomically
 import filesystemOptions.overwritePreexisting
 import filesystemOptions.preserveSymlinks
+import murmuration.to
 
 // The operations which move HEAD by replaying or combining commits — merge, cherry-pick, revert,
 // rebase and the stash — and the state files in `.git` through which they stop on a conflict

@@ -42,6 +42,7 @@ import java.lang as jl
 // is the one `first` reports, and the only one a scan needs. The tests are valid for ASCII
 // lanes; a lane with its own high bit set (a UTF-8 byte) is flagged by `nonAscii` and must be
 // handled separately by any scan that cares.
+@unexported
 object Words:
   inline val HighBits  = 0x8080808080808080L
   inline val EveryByte = 0x0101010101010101L

@@ -185,8 +185,10 @@ private[xylophone] object XPathEngine:
 
     case (left, right) => (left, right) match
       case (Value.Truth(_), _) | (_, Value.Truth(_))     => (left.truth == right.truth) == equal
+
       case (Value.Numeric(_), _) | (_, Value.Numeric(_)) =>
         left.number.coincides(right.number) == equal
+
       case _                                             => (left.text.s == right.text.s) == equal
 
   private def nodeSetTest(loci: List[Locus], other: Value, equal: Boolean): Boolean =
@@ -300,7 +302,7 @@ private[xylophone] object XPathEngine:
 
     case _ => locus.document match
       case fragment: Xml.Fragment => fragment.nodes(index)
-      case node: Xml.Node       => node
+      case node: Xml.Node         => node
 
   private def resolve(document: Xml, path: List[Int]): Locus =
     path.fold(Locus.root(document)): (locus, index) =>

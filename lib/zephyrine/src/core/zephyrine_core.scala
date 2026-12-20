@@ -766,11 +766,10 @@ private def throughDuct[in, out, upTransport, downTransport]
                     val progress =
                       Region.over[in, Duct.Progress](using duct.input)
                         ( Universal.cast[duct.input.Storage](stream.unsafeStorage(using Unsafe)),
-                          stream.start, stream.start + count )
-                        ( region => range =>
+                          stream.start, stream.start + count ): region => range =>
                             Slate.over[out, Duct.Progress](using duct.output)
                               ( exclusive(), limit0, space ): slate =>
-                                slateSpace => duct.step(region)(range)(slate)(slateSpace) )
+                                slateSpace => duct.step(region)(range)(slate)(slateSpace)
 
                     stream.skip(progress.consumed)
                     limit0 += progress.produced

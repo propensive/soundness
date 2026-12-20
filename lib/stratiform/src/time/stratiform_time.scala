@@ -45,8 +45,7 @@ import prepositional.*
 
 package encodables:
   given instantTelEncodable: (Instant over Unix) is Tel.Encodable =
-    Tel.Encodable({ () => Morphology.Whole }): instant =>
-      Tel.scalar(instant.long.tt)
+    Tel.Encodable({ () => Morphology.Whole }): instant => Tel.scalar(instant.long.tt)
 
   given durationTelEncodable: Duration is Tel.Encodable =
     Tel.Encodable({ () => Morphology.Whole }): duration =>

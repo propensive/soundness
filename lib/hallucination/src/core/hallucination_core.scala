@@ -47,8 +47,11 @@ extension [layout <: Tuple](raster: Raster by layout)
     inline erasedValue[Channel.Storage[layout]] match
       case _: Byte  => Pixel.make(Universal.cast[scala.Array[Byte]](raster.buffer)(index)&0xffL)
       case _: Short => Pixel.make(Universal.cast[scala.Array[Short]](raster.buffer)(index)&0xffffL)
-      case _: Int   => Pixel.make(Universal.cast[scala.Array[Int]](raster.buffer)(index)&0xffffffffL)
-      case _: Long  => Pixel.make(Universal.cast[scala.Array[Long]](raster.buffer)(index))
+
+      case _: Int =>
+        Pixel.make(Universal.cast[scala.Array[Int]](raster.buffer)(index)&0xffffffffL)
+
+      case _: Long => Pixel.make(Universal.cast[scala.Array[Long]](raster.buffer)(index))
 
 extension (raster: Raster)
   // Repacks every pixel into the given layout, converting colour models where the channel sets

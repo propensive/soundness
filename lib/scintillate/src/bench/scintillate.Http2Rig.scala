@@ -35,11 +35,9 @@ import anticipation.*
 import contingency.*, strategies.throwUnsafely
 import coaxial.*
 import eucalyptus.*, logging.silentLogging
-import gossamer.*
 import parasite.*, probates.awaitProbate
 import proscenium.*
 import rudiments.*
-import telekinesis.*
 import vacuous.*
 import webserverErrorPages.minimalErrorPage
 

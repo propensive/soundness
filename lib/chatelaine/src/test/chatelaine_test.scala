@@ -35,7 +35,7 @@ package chatelaine
 import soundness.*
 
 import strategies.throwUnsafely
-import charsets.utf8Charset, codepages.utf8Codepage, textSanitizers.skipSanitizer
+import codepages.utf8Codepage
 import errorDiagnostics.stackTracesDiagnostics
 import providers.javaBaseProvider
 import cloaks.heapCloak

@@ -219,9 +219,7 @@ object bintelInternal:
 
         result match
           case instance: BintelInlinable =>
-            report.info
-              ( s"staged summon for ${TypeRepr.of[field].show} took " +
-                s"${duration}ms" )
+            report.info(s"staged summon for ${TypeRepr.of[field].show} took " + s"${duration}ms")
 
             Some(instance)
 

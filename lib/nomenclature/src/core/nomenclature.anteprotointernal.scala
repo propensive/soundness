@@ -32,11 +32,8 @@
                                                                                                   */
 package nomenclature
 
-import scala.quoted.Quotes
-
 import fulminate.*
 import gigantism.*
-import prepositional.*
 import vacuous.*
 
 object anteprotointernal:

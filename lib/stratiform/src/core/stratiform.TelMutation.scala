@@ -35,14 +35,13 @@ package stratiform
 import anticipation.*
 import contingency.*
 import denominative.*
-import proscenium.dysasymptotics.linearSize
 import fulminate.*
 import gossamer.*
 import hieroglyph.*
 import murmuration.*
+import murmuration.to
 import rudiments.`:+`
 import rudiments.each
-import murmuration.to
 import rudiments.{after, all, at, before, define, head, keep, omit, segment, skip, upto}
 import vacuous.*
 

@@ -32,7 +32,6 @@
                                                                                                   */
 package vivisection
 
-
 import contingency.*
 import proscenium.*
 import rudiments.*

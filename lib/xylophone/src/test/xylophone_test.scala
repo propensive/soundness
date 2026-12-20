@@ -1722,13 +1722,11 @@ object Tests extends Suite("xml", m"Xylophone tests"):
       . assert(_ == t"<speech><line>Words, words</line></speech>")
 
       test(m"a lens updates every child of an XML literal"):
-        import dynamicAccess.dynamicXml
         val literal = x"<speech><line>Words</line><line>More</line></speech>"
         literal.lens(_(Each) = x"<line>-</line>").show
       . assert(_ == t"<speech><line>-</line><line>-</line></speech>")
 
       test(m"a lens on an XML literal gives a value of the literal's type"):
-        import dynamicAccess.dynamicXml
         val literal = x"<speech><line>Words</line></speech>"
         demilitarize:
           val updated: Int = literal.lens(_.line = x"<line>Words, words</line>")

@@ -56,6 +56,7 @@ import rudiments.*
 // over the bound discards. Contents are never read — a reused block is overwritten in
 // place before publication — so the only transfer discharged here is reachability, via
 // the queue's own publication order.
+@unexported
 object Blockpool:
   // The retained budget per (class, size): about 16 MiB, floored so tiny blocks still
   // pool usefully and capped so huge blocks cannot make even a few retained instances

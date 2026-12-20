@@ -45,7 +45,8 @@ object Executor:
     if arguments.length == 2 && arguments(0) == InputFile then
       val bytes = java.nio.file.Files.readAllBytes(java.nio.file.Path.of(arguments(1))).nn
       String(bytes, java.nio.charset.StandardCharsets.UTF_8)
-    else arguments(0)
+    else
+      arguments(0)
 
   def run(input: String): String =
     val cls = Rig.generated(runtimeClass(this).getClassLoader.nn)

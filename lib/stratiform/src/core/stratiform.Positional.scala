@@ -35,7 +35,6 @@ package stratiform
 import anticipation.*
 import contingency.*
 import denominative.*
-import proscenium.dysasymptotics.linearSize
 import rudiments.*
 import vacuous.*
 

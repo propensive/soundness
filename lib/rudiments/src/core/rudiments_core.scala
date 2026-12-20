@@ -300,8 +300,7 @@ extension [self](self: self)(using traversable: self is Traversable)
 
     var state: state = base
 
-    traversable.each(self): next =>
-      state = lambda(using state.aka["state"], next.aka["next"])
+    traversable.each(self): next => state = lambda(using state.aka["state"], next.aka["next"])
 
     state
 
@@ -639,8 +638,7 @@ extension [key, value](map: Map[key, value])
   def collate(right: Map[key, value])(merge: (value, value) => value): Map[key, value] =
     val registry = Map.thaw(map)
 
-    right.each: (key, value) =>
-      registry(key) = registry.at(key).lay(value)(merge(_, value))
+    right.each: (key, value) => registry(key) = registry.at(key).lay(value)(merge(_, value))
 
     Map.freeze(registry)
 

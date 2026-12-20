@@ -32,10 +32,10 @@
                                                                                                   */
 package harlequin
 
+import java.util as ju
+
 import scala.annotation
 import scala.collection.mutable as scm
-
-import java.util as ju
 
 import dotty.tools.dotc.*, core.*, parsing.*, util.*
 import dotty.tools.dotc.core.NameOps.{isVarPattern, stripModuleClassSuffix}
@@ -121,8 +121,7 @@ object SourceCode:
   private def scalaLibrary: Optional[Text] =
     Optional(Universal.getClass(scala.Predef).getProtectionDomain).let: domain =>
       Optional(domain.getCodeSource).let: source =>
-        Optional(source.getLocation).let: location =>
-          java.io.File(location.toURI).getPath.nn.tt
+        Optional(source.getLocation).let: location => java.io.File(location.toURI).getPath.nn.tt
 
   // The language features the parser is told of: those of the compilation, if there is one,
   // since its options are known; otherwise those the `Highlight` names.
@@ -140,11 +139,10 @@ object SourceCode:
     // — when a caret is given — compute completions. Types are always read from the
     // typer-stopped run, so they stay source-level.
     val resolved
-    :   Optional
-      [ ( Map[(Int, Int), Syntax],
-          Map[(Int, Int), prophesy.Elaboration],
-          List[Diagnostic],
-          Optional[Completions] ) ] =
+    :   Optional[( Map[(Int, Int), Syntax],
+                   Map[(Int, Int), prophesy.Elaboration],
+                   List[Diagnostic],
+                   Optional[Completions] )] =
 
       if highlighting.depth == Highlight.Depth.Tokenized then Unset else
         highlighting.compilation.let: compilation =>
@@ -220,6 +218,7 @@ object SourceCode:
       // `tracked` under their own features: the parser must know them, or it reads `consume`
       // as the name of the parameter it modifies.
       val enabled = java.util.ArrayList[String]()
+
       features.each: feature =>
         enabled.add(feature.s)
         ()
@@ -407,11 +406,9 @@ object SourceCode:
           Optional(words.get(span.start)).let: word =>
             if span.end - span.start == word.length then at(word, span.start, Accent.Modifier)
 
-      modifiers.mods.foreach: mod =>
-        modifier(mod.span)
+      modifiers.mods.foreach: mod => modifier(mod.span)
 
-      modifiers.annotations.foreach: annotation =>
-        modifier(annotation.span)
+      modifiers.annotations.foreach: annotation => modifier(annotation.span)
 
     private def tag(span: Spans.Span, accent: Accent, role: Token.Role): Unit =
       if span.exists then trees(_((span.start, span.end)) = TokenTag(accent, role))
@@ -445,8 +442,8 @@ object SourceCode:
     // lowercase-led var-pattern name, not the `_` wildcard, not a backquoted
     // stable-identifier usage (`` case `x` => ``), and not a type.
     private def isBinderIdent(tree: Ident): Boolean =
-      !Universal.eq(tree.name, StdNames.nme.WILDCARD) && tree.name.isVarPattern
-      && !tree.isBackquoted && !tree.isType
+      !Universal.eq(tree.name, StdNames.nme.WILDCARD) && tree.name.isVarPattern &&
+        !tree.isBackquoted && !tree.isType
 
     // Walk a subtree known to be in *pattern* position. Simple var-pattern binders and
     // `Bind` names are term bindings; everything else — extractor and stable-id usages,
@@ -500,8 +497,8 @@ object SourceCode:
 
       case tree: ImportOrExport =>
         tree.selectors.foreach: selector =>
-          if !selector.renamed.isEmpty && selector.imported.span.exists
-            && selector.renamed.span.exists
+          if !selector.renamed.isEmpty && selector.imported.span.exists &&
+            selector.renamed.span.exists
           then
             between(t"as", selector.imported.span.end, selector.renamed.span.start, Accent.Keyword)
 
@@ -520,8 +517,7 @@ object SourceCode:
             ()
 
       case tree: If =>
-        if tree.isInline && tree.span.exists
-        then at(t"inline", tree.span.start, Accent.Modifier)
+        if tree.isInline && tree.span.exists then at(t"inline", tree.span.start, Accent.Modifier)
 
       case tree: Match =>
         if tree.isInline && tree.selector.span.exists

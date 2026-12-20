@@ -45,8 +45,8 @@ import vacuous.*
 
 // The declared arity is compared against the argument count, so `List#size` is genuinely
 // required; the list is a single prototype's parameters.
-import proscenium.dysasymptotics.linearSize
 import denominative.size
+import proscenium.dysasymptotics.linearSize
 
 // The terminal materializer for the native (C) ecosystem when the *target platform is Scala
 // Native*, and the counterpart of `ForeignLibrary` (which lowers the same navigation to a JVM

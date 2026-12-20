@@ -36,17 +36,17 @@ import java.io.{File, FileInputStream}
 import java.util.Properties
 import java.util.jar.JarFile
 
-import scala.collection.mutable as scm
 import scala.Universal
+import scala.collection.mutable as scm
 import scala.language.adhocExtensions
 import scala.util.control.NonFatal
 
 import dotty.tools.*, dotc.*, util.*, ast.Trees.*, core.*
 
-import proscenium.{==, !=}
+import plugins.*
 
 import Constants.Constant, Contexts.*, Decorators.*, StdNames.*
-import plugins.*
+import proscenium.==
 
 object LarcenyTransformer:
   // Read the `plugin.properties` manifest from a `-Xplugin` path and tell

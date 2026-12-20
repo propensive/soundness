@@ -38,16 +38,16 @@ import scala.quoted.Quotes
 import anticipation.*
 import contingency.*
 import denominative.*
-import proscenium.dysasymptotics.linearSize
 import fulminate.*
-import gigantism.{Quotable, Term, derived}
 import prepositional.*
 import rudiments.*
 import vacuous.*
-import murmuration.to
 
 import Motif.Error.Reason.*
 import Motif.Node
+import gigantism.{Quotable, Term, derived}
+import murmuration.to
+import proscenium.dysasymptotics.linearSize
 
 object Motif:
   // The structural form of a parsed RE2 regular expression. Character classes are already
@@ -912,8 +912,8 @@ object Motif:
           val comma = names.indexOf(',', start)
           val end = if comma < 0 then names.length else comma
 
-          if names.substring(start, start + 4).nn.equalsIgnoreCase(name)
-             || names.substring(start + 5, end).nn.equalsIgnoreCase(name)
+          if names.substring(start, start + 4).nn.equalsIgnoreCase(name) ||
+            names.substring(start + 5, end).nn.equalsIgnoreCase(name)
           then index
           else recur(end + 1, index + 1)
 
@@ -933,6 +933,7 @@ object Motif:
           val char = table.codePointAt(position)
           val digit = char - 48 - (if char > 92 then 1 else 0)
           position += 1
+
           if digit >= 32 then recur(shift + 5, total | ((digit & 31) << shift))
           else total | (digit << shift)
 

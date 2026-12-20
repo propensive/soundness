@@ -50,6 +50,7 @@ import polyvinyl.Specification.{Member, Multiplicity}
 // Holds `Json.Provider`, the type provider over a JSON Schema document. Its own layer in `Json`'s
 // companion chain so that `Json.scala` need not carry it; it contributes no givens for `Json`
 // itself.
+@unexported
 trait Json4:
   // A polyvinyl `Specification` over a JSON Schema document: each `Json.Provider` binds a
   // schema to a structurally-typed `Record` with one field per property of the root object,
@@ -716,7 +717,7 @@ trait Json4:
         if parts.forall(isRecord) then
           // The first field of each name is kept, in the order they come.
           val names = Pool[Text]()
-          val kept = parts.flatMap(recordFields).filter { (name, member) => names.admit(name) }
+          val kept = parts.flatMap(recordFields).filter: (name, member) => names.admit(name)
 
           Member.Record(List.from(kept))
         else

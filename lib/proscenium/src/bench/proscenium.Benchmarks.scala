@@ -44,7 +44,6 @@ import probably.*
 import probably.Baseline.Compare.Min
 import quantitative.*
 import sedentary.*
-import superlunary.embeddings.automaticEmbedding
 import symbolism.*
 import temporaryDirectories.systemTemporaryDirectory
 import vacuous.*

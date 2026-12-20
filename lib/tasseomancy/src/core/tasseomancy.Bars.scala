@@ -42,7 +42,6 @@ import savagery.*
 import symbolism.*
 import vacuous.*
 import savagery.Svg.{Figure, Group, Rectangle}
-import murmuration.to
 
 object Bars:
   case class Fit(bands: Bands, ordinate: Scale)

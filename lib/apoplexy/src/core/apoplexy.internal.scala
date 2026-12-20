@@ -57,8 +57,8 @@ import telekinesis.*
 import turbulence.*
 import urticose.*
 import vacuous.*
-import murmuration.to
 
+import murmuration.to
 import polyvinyl.Specification.{Member, Multiplicity}
 import rudiments.sortingAlgorithms.timsort
 import zephyrine.Parse
@@ -259,7 +259,7 @@ object Apoplexy:
           case OpenApi.SecurityScheme.Kind.Http | OpenApi.SecurityScheme.Kind.OAuth2
             | OpenApi.SecurityScheme.Kind.OpenIdConnect if token =>
             val typed = '{Universal.cast[Credential { type Result = Authorization }]($credential)}
-            val strings = Term.list[String](scopes.map[Term of String](scope => Term(scope.s)))
+            val strings = Term.list[String](scopes.map[Term of String] { scope => Term(scope.s) })
             val scopesExpr: Term of List[Text] = '{$strings.map(_.tt)}
 
             val tactic = Term.summon[Tactic[OAuth.Error]].or:
@@ -513,8 +513,7 @@ object Apoplexy:
     val group = media.cut(t"/").head
 
     val name: Optional[Text] = construableNames.at(media).or:
-      media.offsetOf(t"+", Rtl).let: plus =>
-        construableNames.at(t"$group/${media.after(plus)}")
+      media.offsetOf(t"+", Rtl).let: plus => construableNames.at(t"$group/${media.after(plus)}")
 
     name.lay(m"give a `Construable` for $media, as the entries of `construables` are given"):
       name => m"import `construables.$name`"
@@ -558,7 +557,7 @@ object Apoplexy:
 
   private def statusOf(key: Text): Optional[Http.Status] =
     scala.collection.immutable.ArraySeq.unsafeWrapArray(Http.Status.values)
-    . find { status => status.code.tt.s == key.s }
+    . find(_.code.tt.s == key.s)
     . optional
 
   // The declared error responses of an operation, each with the payload its body construes: a
@@ -784,8 +783,7 @@ object Apoplexy:
       then halt(m"$verb $locus has no query or header parameter $name")
 
     (queryParams + headerParams).filter(_.required.or(false)).each: param =>
-      if !named.exists(_(0) == param.name)
-      then halt(m"required parameter ${param.name} is missing")
+      if !named.exists(_(0) == param.name) then halt(m"required parameter ${param.name} is missing")
 
     val presented: Presentations = credentials(doc, verb, key, operation)
 
@@ -814,7 +812,7 @@ object Apoplexy:
     val accept: Optional[Text] = responseContent(doc, operation).let(chosenMedia(_))
 
     val acceptExpr: Term of Optional[MediaType] = accept.let(mediaTypeExpr(_)).absolve match
-      case Unset                                  => '{Unset: Optional[MediaType]}
+      case Unset                                 => '{Unset: Optional[MediaType]}
       case media: (Term of MediaType) @unchecked => '{Optional($media)}
 
     val bodyExpr: Term of Api.Body = positional match
@@ -1055,7 +1053,7 @@ object Apoplexy:
 
     val positional: List[Term] = args match
       case Term.Variadic(terms) => terms
-      case _                   => halt(m"arguments must be passed directly")
+      case _                    => halt(m"arguments must be passed directly")
 
     verbs(name) match
       case method: Http.Method if defines(doc, locus, method) =>
@@ -1096,8 +1094,7 @@ object Apoplexy:
     val expected = pathParamType(doc, templatedLocus, parameter)
     val actual = arg.tpe.widen
 
-    if !conforms(actual, expected)
-    then halt(m"path parameter $parameter expects ${expected.show}")
+    if !conforms(actual, expected) then halt(m"path parameter $parameter expects ${expected.show}")
 
     val locusExpr: Term of String = Term(templatedLocus.s)
     val paramExpr: Term of String = Term(parameter.s)
@@ -1144,8 +1141,7 @@ object Apoplexy:
 
         if !keys.exists(isPrefix(newSegs, _)) then halt(m"no path begins with $newLocus")
 
-        if pathItem(doc, newLocus).absent
-        then halt(m"$newLocus is not a complete endpoint")
+        if pathItem(doc, newLocus).absent then halt(m"$newLocus is not a complete endpoint")
 
         shortcut(self, doc, source, newLocus, named, positional)
 
@@ -1434,7 +1430,11 @@ object Apoplexy:
       case '[type tuple <: NamedTuple.AnyNamedTuple; tuple] =>
         if many then
           val tactic = providerTactic(m"reading a response with tuple()")
-          '{Universal.cast[List[tuple]](Api.Records.repeated(t"", $json)(using $tactic).map($make(_)))}
+
+          ' {
+              Universal.cast[List[tuple]]
+                ( Api.Records.repeated(t"", $json)(using $tactic).map($make(_)) )
+            }
         else
           '{Universal.cast[tuple]($make($json))}
 
@@ -1471,8 +1471,7 @@ object Apoplexy:
 
       case _ => true
 
-    if !ok(value, schema)
-    then halt(m"${value.show} does not conform to the response schema")
+    if !ok(value, schema) then halt(m"${value.show} does not conform to the response schema")
 
   // The inline entry point called from `Api.Response.call`: a splice cannot appear
   // as a mid-body statement in an inline method, so the macro is wrapped here.

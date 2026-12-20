@@ -35,7 +35,7 @@ package hypotenuse
 import java.lang.{Integer as JInt, Long as JLong}
 
 import scala.language.experimental.genericNumberLiterals
-import scala.quoted.{Expr, Quotes}
+import scala.quoted.Quotes
 
 import anticipation.*
 import fulminate.*
@@ -91,7 +91,7 @@ object protointernal:
         Position.expansion )
 
     val bytes: List[Term of Byte] =
-      nibbles3.grouped(2).map(pair => Term[Byte, Byte](Integer.parseInt(pair, 16).toByte)).to(List)
+      nibbles3.grouped(2).map(Integer.parseInt(_, 16).toByte).map(Term[Byte, Byte](_)).to(List)
 
     Term.array[Byte](bytes*)
 

@@ -172,7 +172,10 @@ object WebIdl:
 
                 val getter: List[(Text, Prototype)] =
                   if !indexed then Nil
-                  else List(xenophile.Dialect.Index -> Prototype(member.arguments.map(_.typed), member.typed))
+                  else
+                    List
+                      ( xenophile.Dialect.Index ->
+                        Prototype(member.arguments.map(_.typed), member.typed) )
 
                 // A special operation which has a name (`getter DOMString? getItem(DOMString key)`)
                 // is an ordinary operation as well, to be called by that name; only one
@@ -216,7 +219,8 @@ object WebIdl:
         ( flatten(Map.freeze(types), Map.freeze(parents), Map.freeze(includes)),
           Map.freeze(typedefs) )
 
-    private val numbers: Set[Text] = Set(t"u8", t"u16", t"u32", t"u64", t"s8", t"s16", t"s32", t"s64")
+    private val numbers: Set[Text] =
+      Set(t"u8", t"u16", t"u32", t"u64", t"s8", t"s16", t"s32", t"s64")
 
     // How many of an operation's arguments, counted from the last, may be left out.
     private def spare(member: WebIdl.Member): Int =

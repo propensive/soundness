@@ -59,8 +59,8 @@ class servlet extends MacroAnnotation:
             . asExprOf[Any]
 
           val parents0 =
-            scala.collection.immutable.List
-              ( '{new JavaServlet.Fn(Universal.cast[Http.Connection => Http.Response]($ref))}.asTerm )
+            scala.collection.immutable.List:
+              '{new JavaServlet.Fn(Universal.cast[Http.Connection => Http.Response]($ref))}.asTerm
 
           val parents = scala.collection.immutable.List(TypeTree.of[Http.Connection])
           val newClassName = Symbol.freshName(name)

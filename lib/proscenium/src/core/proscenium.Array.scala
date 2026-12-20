@@ -52,7 +52,7 @@ object Array:
   // type and not by what a value captures, so it is found for an array which can still be
   // written, too; but that array is not an `Array[element]^{}`, and the comparison is rejected.
   given discernible: [element] => (element: Aggregate.Part[element])
-  =>  ((Array[element]^{}) is Discernible) =
+  =>  ( (Array[element]^{}) is Discernible ) =
 
     new Aggregate.Indexed[Array[element]^{}](element)
 
@@ -231,8 +231,8 @@ object Array:
   // `suffix`: compared in place over the range, with nothing copied or boxed. An empty prefix
   // or suffix is one of every array; one longer than the data is one of none.
   def starts(data: Array[Byte]^{caps.any.rd}, prefix: Array[Byte]^{caps.any.rd}): Boolean =
-    prefix.length <= data.length
-    && java.util.Arrays.equals(data, 0, prefix.length, prefix, 0, prefix.length)
+    prefix.length <= data.length &&
+      java.util.Arrays.equals(data, 0, prefix.length, prefix, 0, prefix.length)
 
   def ends(data: Array[Byte]^{caps.any.rd}, suffix: Array[Byte]^{caps.any.rd}): Boolean =
     val offset = data.length - suffix.length

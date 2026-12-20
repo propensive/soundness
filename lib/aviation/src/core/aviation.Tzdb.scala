@@ -174,9 +174,12 @@ object Tzdb:
       if weekday(from) == wanted then from else seek(from + step, wanted, step)
 
     val date: Long = day match
-      case Day.Exact(day)          => days(year, number, day)
-      case Day.Last(weekday)       => seek(days(year, number, length(year, number)), weekday.ordinal, -1)
-      case Day.After(weekday, day) => seek(days(year, number, day), weekday.ordinal, 1)
+      case Day.Exact(day)           => days(year, number, day)
+
+      case Day.Last(weekday) =>
+        seek(days(year, number, length(year, number)), weekday.ordinal, -1)
+
+      case Day.After(weekday, day)  => seek(days(year, number, day), weekday.ordinal, 1)
       case Day.Before(weekday, day) => seek(days(year, number, day), weekday.ordinal, -1)
 
     date*86400L + time
@@ -324,8 +327,7 @@ object Tzdb:
         progress
 
     def years(year: Int, progress: Progress): Progress =
-      if year > last then progress
-      else years(year + 1, within(due(era.rules, year, Nil), progress))
+      if year > last then progress else years(year + 1, within(due(era.rules, year, Nil), progress))
 
     val progress: Progress = years(first(era.rules, Forever), begun)
 
@@ -446,7 +448,8 @@ object Tzdb:
   //
   // The transitions are reached by their place, with `Sequence.at`, as a search by halving
   // must: each place is between bounds which begin as nought and the count of them.
-  private final class Table(val initial: State, val transitions: Sequence[Transition], val end: Long):
+  private final class Table
+    ( val initial: State, val transitions: Sequence[Transition], val end: Long ):
     val count: Int = Sequence.size(transitions)
 
     // How many transitions have happened by an instant.
@@ -454,6 +457,7 @@ object Tzdb:
       def recur(low: Int, high: Int): Int =
         if low >= high then low else
           val middle: Int = (low + high)/2
+
           if Sequence.at(transitions, middle).instant <= instant then recur(middle + 1, high)
           else recur(low, middle)
 
@@ -515,7 +519,9 @@ object Tzdb:
 
   // A saving: it is daylight saving time if there is any, unless a last letter says otherwise.
   private def saved(save: Int, daylight: Boolean): String =
-    if daylight == (save != 0) then span(save) else if daylight then span(save)+"d" else span(save)+"s"
+    if daylight == (save != 0) then span(save)
+    else if daylight then span(save)+"d"
+    else span(save)+"s"
 
   // A rule, as the fields which follow the name of its set on a `Rule` line.
   private def fields(rule: Rule): String =
@@ -526,8 +532,9 @@ object Tzdb:
 
     val letters: String = if rule.letters.s.length == 0 then "-" else rule.letters.s
 
-    Integer.toString(rule.from).nn+" "+last+" - "+monthName(rule.month)+" "+dayName(rule.day)+" "
-    + reckoned(rule.time, rule.reckoning)+" "+saved(rule.save, rule.daylight)+" "+letters
+    Integer.toString(rule.from).nn + " " + last + " - " + monthName(rule.month) + " " +
+      dayName(rule.day) + " " + reckoned(rule.time, rule.reckoning) + " " +
+      saved(rule.save, rule.daylight) + " " + letters
 
   // The rule sets of a zone's eras, each once, in the order they are first used. A set has no
   // name in a `Zone`, and is told from another by what its rules are: the text is those,
@@ -566,14 +573,18 @@ object Tzdb:
       todo match
         case (_, set) :: rest =>
           val name: String = Character.toString('A' + index).nn
-          rules(rest, index + 1, set.map(rule => ("Rule "+name+" "+fields(rule)).tt).reverse + done)
+
+          rules
+            ( rest,
+              index + 1,
+              set.map { rule => ("Rule "+name+" "+fields(rule)).tt }.reverse + done )
 
         case _ =>
           done.reverse
 
     def until(until: Until): String =
-      " "+Integer.toString(until.year).nn+" "+monthName(until.month)+" "+dayName(until.day)+" "
-      + reckoned(until.time, until.reckoning)
+      " " + Integer.toString(until.year).nn + " " + monthName(until.month) + " " +
+        dayName(until.day) + " " + reckoned(until.time, until.reckoning)
 
     def era(era: Era): String =
       val policy: String =
@@ -661,24 +672,6 @@ object Tzdb:
 
   // ---- the database's own text
 
-  // The time zones of a release of the database: each zone by its name, and each other name
-  // which stands for one.
-  case class Database(version: Optional[Text], zones: Map[Text, Zone], links: Map[Text, Text]):
-
-    // The name of the zone a name stands for, which is itself if it is a zone's.
-    def canonical(name: Text): Optional[Text] =
-      def recur(name: Text, steps: Int): Optional[Text] =
-        if zones.at(name).present then name
-        else if steps > 8 then Unset
-        else links.at(name).let(recur(_, steps + 1))
-
-      recur(name, 0)
-
-    // The zone a name stands for, under that name.
-    def zone(name: Text): Optional[Zone] = canonical(name).let: target =>
-      zones.at(target).let: found =>
-        if target == name then found else Zone(name, found.eras)
-
   object Database:
     // The files of a release which define its zones and its links.
     val files: List[Text] =
@@ -734,13 +727,15 @@ object Tzdb:
             val piece: Text = scala.Universal.toString(builder).tt
             builder.setLength(0)
             lines(source, end + 1, piece :: done)
-          else lines(source, end + 1, done)
+          else
+            lines(source, end + 1, done)
 
       def recur(todo: List[Text], done: List[Text]): List[Text] = todo match
         case file :: rest =>
           recur(rest, read(file).lay(done) { text => lines(text.s, 0, done) })
 
-        case _            => if builder.length > 0 then scala.Universal.toString(builder).tt :: done else done
+        case _ =>
+          if builder.length > 0 then scala.Universal.toString(builder).tt :: done else done
 
       recur(files, Nil).reverse
 
@@ -763,18 +758,24 @@ object Tzdb:
     // Whether a word is a keyword, or a beginning of it, in any case: the database may shorten
     // one to as little as tells it from the others.
     private def abbreviates(word: String, keyword: String): Boolean =
-      word.length > 0 && word.length <= keyword.length
-      && keyword.regionMatches(true, 0, word, 0, word.length)
+      word.length > 0 && word.length <= keyword.length &&
+        keyword.regionMatches(true, 0, word, 0, word.length)
 
     private def position(word: String, names: List[String], index: Int): Int = names match
-      case name :: rest => if abbreviates(word, name) then index else position(word, rest, index + 1)
-      case _            => -1
+      case name :: rest =>
+        if abbreviates(word, name) then index else position(word, rest, index + 1)
+
+      case _ =>
+        -1
 
     // The words of a line, without its comment.
     private def words(line: String): List[String] =
       def recur(index: Int, start: Int, done: List[String]): List[String] =
         val ended: Boolean = index >= line.length || line.codePointAt(index) == '#'
-        val space: Boolean = ended || line.codePointAt(index) == ' ' || line.codePointAt(index) == '\t'
+
+        val space: Boolean =
+          ended || line.codePointAt(index) == ' ' || line.codePointAt(index) == '\t'
+
         val found: List[String] =
           if space && start >= 0 then line.substring(start, index).nn :: done else done
 
@@ -791,6 +792,7 @@ object Tzdb:
         def recur(index: Int, total: Int): Int =
           if index >= word.length then total else
             val digit: Int = word.codePointAt(index) - '0'
+
             if digit < 0 || digit > 9 then fail(Tzdb.Error.Reason.BadNumber(word.tt), line)
             else recur(index + 1, total*10 + digit)
 
@@ -826,7 +828,8 @@ object Tzdb:
         def rest: String = word.substring(0, word.length - 1).nn
 
         if last == 's' then (span(rest, line), Reckoning.Standard)
-        else if last == 'u' || last == 'g' || last == 'z' then (span(rest, line), Reckoning.Universal)
+        else if last == 'u' || last == 'g' || last == 'z'
+        then (span(rest, line), Reckoning.Universal)
         else if last == 'w' then (span(rest, line), Reckoning.Wall)
         else (span(word, line), Reckoning.Wall)
 
@@ -848,18 +851,26 @@ object Tzdb:
 
       def weekday(word: String, line: Int): Weekday =
         val index: Int = position(word, weekdays, 0)
-        if index < 0 then fail(Tzdb.Error.Reason.UnparsableDate, line) else Weekday.fromOrdinal(index)
+
+        if index < 0 then fail(Tzdb.Error.Reason.UnparsableDate, line)
+        else Weekday.fromOrdinal(index)
 
       def day(word: String, line: Int): Day =
         val after: Int = word.indexOf(">=")
         val before: Int = word.indexOf("<=")
 
-        if word.startsWith("last") then Day.Last(weekday(word.substring(4).nn, line))
-        else if after > 0
-        then Day.After(weekday(word.substring(0, after).nn, line), number(word.substring(after + 2).nn, line))
-        else if before > 0
-        then Day.Before(weekday(word.substring(0, before).nn, line), number(word.substring(before + 2).nn, line))
-        else Day.Exact(number(word, line))
+        if word.startsWith("last") then
+          Day.Last(weekday(word.substring(4).nn, line))
+        else if after > 0 then
+          Day.After
+            ( weekday(word.substring(0, after).nn, line),
+              number(word.substring(after + 2).nn, line) )
+        else if before > 0 then
+          Day.Before
+            ( weekday(word.substring(0, before).nn, line),
+              number(word.substring(before + 2).nn, line) )
+        else
+          Day.Exact(number(word, line))
 
       def rule(fields: List[String], line: Int): (Text, Rule) = fields match
         case name :: from :: to :: _ :: in :: on :: at :: save :: letters :: _ =>
@@ -875,7 +886,9 @@ object Tzdb:
           val variable: Text = if letters == "-" then t"" else letters.tt
 
           ( name.tt,
-            Rule(first, last, month(in, line), day(on, line), time, reckoning, amount, daylight, variable) )
+            Rule
+              ( first, last, month(in, line), day(on, line), time, reckoning, amount, daylight,
+                variable ) )
 
         case _ =>
           fail(Tzdb.Error.Reason.UnexpectedRule, line)
@@ -925,25 +938,27 @@ object Tzdb:
                 val (name, made) = rule(tail, number)
                 rules(name) = made :: rules.fetch(name, Nil)
                 Unset
-              else if abbreviates(keyword, "Zone") then tail match
-                case name :: fields => era(name.tt, fields)
-                case _              => fail(Tzdb.Error.Reason.UnexpectedZoneInfo, number)
-              else if abbreviates(keyword, "Link") then tail match
-                case target :: name :: _ =>
-                  links(name.tt) = target.tt
-                  Unset
+              else if abbreviates(keyword, "Zone") then
+                tail match
+                  case name :: fields => era(name.tt, fields)
+                  case _              => fail(Tzdb.Error.Reason.UnexpectedZoneInfo, number)
+              else if abbreviates(keyword, "Link") then
+                tail match
+                  case target :: name :: _ =>
+                    links(name.tt) = target.tt
+                    Unset
 
-                case _ =>
-                  fail(Tzdb.Error.Reason.UnexpectedLink, number)
-              else Unset
+                  case _ =>
+                    fail(Tzdb.Error.Reason.UnexpectedLink, number)
+              else
+                Unset
 
           read(rest, number + 1, next)
 
         case _ =>
           ()
 
-      sources.each: source =>
-        read(source.cut(t"\n"), 1, Unset)
+      sources.each: source => read(source.cut(t"\n"), 1, Unset)
 
       // A fixed saving is written where a rule set would be named, and is told from a name by
       // beginning as a number does.
@@ -963,10 +978,26 @@ object Tzdb:
           Era(made.offset, made.format.tt, named, 0, false, made.until)
 
       val zones: Map[Text, Zone] = Map.build[Text, Zone]: map =>
-        drafts.each: (name, made) =>
-          map(name) = Zone(name, made.reverse.map(era(_)))
+        drafts.each: (name, made) => map(name) = Zone(name, made.reverse.map(era(_)))
 
       Database(Unset, zones, links.snapshot())
+
+  // The time zones of a release of the database: each zone by its name, and each other name
+  // which stands for one.
+  case class Database(version: Optional[Text], zones: Map[Text, Zone], links: Map[Text, Text]):
+
+    // The name of the zone a name stands for, which is itself if it is a zone's.
+    def canonical(name: Text): Optional[Text] =
+      def recur(name: Text, steps: Int): Optional[Text] =
+        if zones.at(name).present then name
+        else if steps > 8 then Unset
+        else links.at(name).let(recur(_, steps + 1))
+
+      recur(name, 0)
+
+    // The zone a name stands for, under that name.
+    def zone(name: Text): Optional[Zone] = canonical(name).let: target =>
+      zones.at(target).let: found => if target == name then found else Zone(name, found.eras)
 
   // TzdbError → Tzdb.Error
   object Error:

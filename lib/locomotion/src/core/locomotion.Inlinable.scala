@@ -40,6 +40,7 @@ import fulminate.*
 import gigantism.*
 import prepositional.*
 
+@unexported
 object Inlinable:
   // Generates a monomorphic `Protobuf.Parsable` for a case-class message or
   // a sealed-sum oneof at compile time, composed through `Inlinable`

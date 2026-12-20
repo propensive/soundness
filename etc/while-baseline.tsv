@@ -32,7 +32,7 @@ lib/cataclysm/src/core/cataclysm.ValueTokenizer.scala	10	0	0
 lib/chaparral/src/core/chaparral.Acme.scala	1	0	0
 lib/charisma/src/core/charisma.PeriodicTable.scala	0	1	0
 lib/coaxial/src/core/coaxial_core.scala	2	0	0
-lib/concordance/src/core/rudiments.Grouping.scala	6	0	0
+lib/concordance/src/core/rudiments.grouping.scala	6	0	0
 lib/concordance/src/core/rudiments.Lattice.scala	1	0	0
 lib/concordance/src/core/rudiments.Scribe.scala	1	0	6
 lib/concordance/src/core/rudiments.Scroll.scala	1	0	0
@@ -116,12 +116,12 @@ lib/honeycomb/src/core/honeycomb.Tag.scala	0	0	1
 lib/honeycomb/src/core/honeycomb.internal.scala	13	2	3
 lib/hyperbole/src/core/hyperbole.internal.scala	0	1	0
 lib/hypotenuse/src/core/hypotenuse.Bcd.scala	7	0	3
-lib/hypotenuse/src/core/hypotenuse.Decimal.scala	35	55	15
+lib/hypotenuse/src/core/hypotenuse.decimalInternal.scala	35	55	15
 lib/hypotenuse/src/core/hypotenuse.internal.scala	4	14	0
 lib/hypotenuse/src/core/hypotenuse.rationalInternal.scala	33	0	19
 lib/hypotenuse/src/core/hypotenuse_core.scala	0	14	0
 lib/inimitable/src/core/inimitable.internal.scala	1	0	1
-lib/jacinta/src/core/jacinta.Json.Parser.scala	60	15	0
+lib/jacinta/src/core/jacinta.Parser.scala	60	15	0
 lib/jacinta/src/core/jacinta.Json.scala	38	54	5
 lib/jacinta/src/core/jacinta.JsonPointer.scala	1	0	4
 lib/jacinta/src/core/jacinta.inlining.scala	3	0	1

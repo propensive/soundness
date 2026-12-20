@@ -82,7 +82,7 @@ object internal:
     // The substitutions which have not yet been placed, in the order they were written.
     var pending: List[Term of Any] = insertions0 match
       case Term.Variadic(insertions) => insertions
-      case _                        => Nil
+      case _                         => Nil
 
     val parts = Interpolation.decodeParts[parts]
     val joined: Text = parts.map(_.tt).join(placeholder)
@@ -260,7 +260,7 @@ object internal:
 
     properties match
       case Term.Variadic(terms) => '{Css.Style.of(${Term.list(recur(terms))})}
-      case _                   => '{Css.Style.of(Nil)}
+      case _                    => '{Css.Style.of(Nil)}
 
   // The VDS type a `Css.Convertible` instance tags its values with (or "" if none).
   def topicOf(convertible: Term)(using Quotes): Text =

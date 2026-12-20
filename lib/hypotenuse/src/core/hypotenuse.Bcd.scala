@@ -43,6 +43,7 @@ import vacuous.*
 
 // The frozen `Array[Double]^{}` itself: pure under `-Zfrozen-pure`, which classifies an opaque
 // alias over a frozen array as deriving from no capability class.
+@unexported
 opaque type Bcd = Array[Double]^{}
 
 object Bcd:

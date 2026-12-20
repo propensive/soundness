@@ -49,6 +49,7 @@ class Proxy[key, value, +ordinal <: Nat](index: Int) extends Selectable, Dynamic
     ${internal.dereference[key, value, ordinal]('key)}
 
   def id: Int = index
+
   inline def apply()(using catalog: Catalog[key, value]): value =
     catalog.values.readUnchecked(index)
 

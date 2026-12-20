@@ -241,7 +241,7 @@ private[jacinta] object Parser:
 
   def parseTracked
     ( consume input: (Stream[Data] over Credit)^, mode: Json.NumberMode, tuning: Json.Tuning )
-  ( using Tactic[Parse.Error] )
+    ( using Tactic[Parse.Error] )
   :   (Json.Ast, Json.PositionIndex) =
 
     val parser = borrow()
@@ -671,7 +671,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     val found: Optional[Ordinal] =
       Region.over[Data, Optional[Ordinal]]
         ( Universal.cast[scala.Array[Byte]](cells), start, limit ): window =>
-        extent => window.simd(extent)(byte => (byte == '"' || byte == '\\' || byte < ' ').first)
+        extent => window.simd(extent): byte => (byte == '"' || byte == '\\' || byte < ' ').first
 
     found.lay(limit)(start + _.n0)
 
@@ -836,7 +836,8 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
       if state == 1 then
         pos = i + 1
         new String(scratch, 0, scratchCursor, java.nio.charset.StandardCharsets.UTF_8)
-      else null
+      else
+        null
 
   private update def skip(): Unit =
     while
@@ -853,7 +854,8 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
       if peek == Newline && pos + 9 <= bufEnd then
         val word: Long = Words.load(Universal.cast[scala.Array[Byte]](cells), pos + 1)
         pos += 1 + (java.lang.Long.numberOfTrailingZeros(word ^ IndentWord) >> 3)
-      else advance()
+      else
+        advance()
 
   private update def fromHex(ch: Byte)(using Tactic[Parse.Error]): Int =
     if ch <= Num9 && ch >= Num0 then ch - Num0
@@ -1209,7 +1211,8 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
       pos = i
       plainPoint = point
       Bcd.packBcdLong(packed, count, false)
-    else NotPlain
+    else
+      NotPlain
 
   private update def parseNumber(first: Int, negative: Boolean, bcdOnly: Boolean = false)
     ( using Tactic[Parse.Error] )
@@ -1973,7 +1976,8 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
       val table = new scala.Array[Byte](capacity)
 
       while position < count do
-        var slot = (Discernible.string.digest(Universal.cast[String](out(2*position))).toInt*Json.Ast.KeyScramble) >>> shift
+        val digest = Discernible.string.digest(Universal.cast[String](out(2*position))).toInt
+        var slot = (digest*Json.Ast.KeyScramble) >>> shift
         while table(slot) != 0 do slot = (slot + 1) & (capacity - 1)
         position += 1
         table(slot) = position.toByte
@@ -1983,7 +1987,8 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
       val table = new scala.Array[Int](capacity)
 
       while position < count do
-        var slot = (Discernible.string.digest(Universal.cast[String](out(2*position))).toInt*Json.Ast.KeyScramble) >>> shift
+        val digest = Discernible.string.digest(Universal.cast[String](out(2*position))).toInt
+        var slot = (digest*Json.Ast.KeyScramble) >>> shift
         while table(slot) != 0 do slot = (slot + 1) & (capacity - 1)
         position += 1
         table(slot) = position

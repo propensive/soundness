@@ -98,12 +98,15 @@ object Aggregate:
       Discernible.finish(Discernible.step(state, count))
 
     def equal(left: self, right: self): Boolean =
-      scala.Universal.eq(scala.Universal.cast[AnyRef](left), scala.Universal.cast[AnyRef](right))
-      || locally:
+      scala.Universal.eq(scala.Universal.cast[AnyRef](left), scala.Universal.cast[AnyRef](right)) ||
+        locally:
         val lefts = elements(left)
         val rights = elements(right)
         var same = true
-        while same && lefts.hasNext && rights.hasNext do same = each.equal(lefts.next(), rights.next())
+
+        while same && lefts.hasNext && rights.hasNext
+        do same = each.equal(lefts.next(), rights.next())
+
         same && !lefts.hasNext && !rights.hasNext
 
     def residual(left: self, right: self): Boolean = equal(left, right)
@@ -238,7 +241,6 @@ object Aggregate:
     private def entries(map: self): MapTable[Any, Any] =
       scala.Universal.cast[MapTable[Any, Any]](map)
 
-
     def digest(map: self): Long =
       val iterator = entries(map).iterator
       var sum = 0L
@@ -246,7 +248,10 @@ object Aggregate:
 
       while iterator.hasNext do
         val entry = iterator.next()
-        val state = Discernible.step(Discernible.step(0L, keys.digest(entry(0))), values.digest(entry(1)))
+
+        val state =
+          Discernible.step(Discernible.step(0L, keys.digest(entry(0))), values.digest(entry(1)))
+
         sum += Discernible.finish(state)
         count += 1L
 
@@ -263,7 +268,8 @@ object Aggregate:
         val entry = iterator.next()
 
         val state =
-          Discernible.step(Discernible.step(seed, keys.hash(entry(0), seed)), values.hash(entry(1), seed))
+          Discernible.step
+            ( Discernible.step(seed, keys.hash(entry(0), seed)), values.hash(entry(1), seed) )
 
         sum += Discernible.finish(state)
         count += 1L
@@ -279,8 +285,8 @@ object Aggregate:
       lefts.size == rights.size && lefts.forallEntry: (key, value) =>
         val other = rights.getOrElse[Any](key, MapTable.Missing)
 
-        !scala.Universal.eq(scala.Universal.cast[AnyRef](other), MapTable.Missing)
-        && values.equal(value, other)
+        !scala.Universal.eq(scala.Universal.cast[AnyRef](other), MapTable.Missing) &&
+          values.equal(value, other)
 
     def residual(left: self, right: self): Boolean = equal(left, right)
     private[proscenium] override def native: Boolean = keys.native && values.native
@@ -291,6 +297,7 @@ object Aggregate:
   final class Fieldwise[self] private[proscenium] (parts: List[Discernible])
   extends Discernible.Derived[self]:
     private val each: ListCell[Discernible.Derived[Any]] = ListCell.map(List.cell(parts), erased(_))
+
     private def field(value: self, index: Int): Any =
       scala.Universal.cast[scala.Product](value).productElement(index)
 
@@ -336,6 +343,7 @@ object Aggregate:
       same
 
     def residual(left: self, right: self): Boolean = equal(left, right)
+
     private[proscenium] override def native: Boolean =
       @scala.annotation.tailrec
       def recur(cell: ListCell[Discernible.Derived[Any]]): Boolean =
@@ -386,7 +394,8 @@ object Aggregate:
     def hash(value: self): Long = Discernible.finish(digest(value))
 
     def hash(value: self, seed: Long): Long =
-      if other == null || single(value) then Discernible.finish(Discernible.step(seed, identity(value)))
+      if other == null || single(value)
+      then Discernible.finish(Discernible.step(seed, identity(value)))
       else other.nn.hash(value, seed)
 
     def equal(left: self, right: self): Boolean =
@@ -394,7 +403,8 @@ object Aggregate:
       then
         scala.Universal.eq
           ( scala.Universal.cast[AnyRef | Null](left), scala.Universal.cast[AnyRef | Null](right) )
-      else other.nn.equal(left, right)
+      else
+        other.nn.equal(left, right)
 
     def residual(left: self, right: self): Boolean = equal(left, right)
 
@@ -411,6 +421,7 @@ object Aggregate:
     ( classes: List[Class[?]], parts: List[Discernible] )
   extends Discernible.Derived[self]:
     private val types: ListCell[Class[?]] = List.cell(classes)
+
     private val instances: ListCell[Discernible.Derived[Any]] =
       ListCell.map(List.cell(parts), erased(_))
 
@@ -448,8 +459,8 @@ object Aggregate:
       Discernible.finish(Discernible.step(seed, digest(value)))
 
     def equal(left: java.util.UUID, right: java.util.UUID): Boolean =
-      left.getMostSignificantBits == right.getMostSignificantBits
-      && left.getLeastSignificantBits == right.getLeastSignificantBits
+      left.getMostSignificantBits == right.getMostSignificantBits &&
+        left.getLeastSignificantBits == right.getLeastSignificantBits
 
     def residual(left: java.util.UUID, right: java.util.UUID): Boolean = equal(left, right)
 
@@ -572,59 +583,59 @@ trait Aggregate:
     Fieldwise(List(a, b, c))
 
   given tuple4: [a, b, c, d] => (a: Part[a], b: Part[b], c: Part[c], d: Part[d])
-  =>  ((a, b, c, d) is Discernible) =
+  =>  ( (a, b, c, d) is Discernible ) =
 
     Fieldwise(List(a, b, c, d))
 
   given tuple5: [a, b, c, d, e] => (a: Part[a], b: Part[b], c: Part[c], d: Part[d], e: Part[e])
-  =>  ((a, b, c, d, e) is Discernible) =
+  =>  ( (a, b, c, d, e) is Discernible ) =
 
     Fieldwise(List(a, b, c, d, e))
 
   given tuple6: [a, b, c, d, e, f]
   =>  ( a: Part[a], b: Part[b], c: Part[c], d: Part[d], e: Part[e], f: Part[f] )
-  =>  ((a, b, c, d, e, f) is Discernible) =
+  =>  ( (a, b, c, d, e, f) is Discernible ) =
 
     Fieldwise(List(a, b, c, d, e, f))
 
   given tuple7: [a, b, c, d, e, f, g]
   =>  ( a: Part[a], b: Part[b], c: Part[c], d: Part[d], e: Part[e], f: Part[f], g: Part[g] )
-  =>  ((a, b, c, d, e, f, g) is Discernible) =
+  =>  ( (a, b, c, d, e, f, g) is Discernible ) =
 
     Fieldwise(List(a, b, c, d, e, f, g))
 
   given tuple8: [a, b, c, d, e, f, g, h]
   =>  ( a: Part[a], b: Part[b], c: Part[c], d: Part[d], e: Part[e], f: Part[f], g: Part[g],
       h: Part[h] )
-  =>  ((a, b, c, d, e, f, g, h) is Discernible) =
+  =>  ( (a, b, c, d, e, f, g, h) is Discernible ) =
 
     Fieldwise(List(a, b, c, d, e, f, g, h))
 
   given tuple9: [a, b, c, d, e, f, g, h, i]
   =>  ( a: Part[a], b: Part[b], c: Part[c], d: Part[d], e: Part[e], f: Part[f], g: Part[g],
       h: Part[h], i: Part[i] )
-  =>  ((a, b, c, d, e, f, g, h, i) is Discernible) =
+  =>  ( (a, b, c, d, e, f, g, h, i) is Discernible ) =
 
     Fieldwise(List(a, b, c, d, e, f, g, h, i))
 
   given tuple10: [a, b, c, d, e, f, g, h, i, j]
   =>  ( a: Part[a], b: Part[b], c: Part[c], d: Part[d], e: Part[e], f: Part[f], g: Part[g],
       h: Part[h], i: Part[i], j: Part[j] )
-  =>  ((a, b, c, d, e, f, g, h, i, j) is Discernible) =
+  =>  ( (a, b, c, d, e, f, g, h, i, j) is Discernible ) =
 
     Fieldwise(List(a, b, c, d, e, f, g, h, i, j))
 
   given tuple11: [a, b, c, d, e, f, g, h, i, j, k]
   =>  ( a: Part[a], b: Part[b], c: Part[c], d: Part[d], e: Part[e], f: Part[f], g: Part[g],
       h: Part[h], i: Part[i], j: Part[j], k: Part[k] )
-  =>  ((a, b, c, d, e, f, g, h, i, j, k) is Discernible) =
+  =>  ( (a, b, c, d, e, f, g, h, i, j, k) is Discernible ) =
 
     Fieldwise(List(a, b, c, d, e, f, g, h, i, j, k))
 
   given tuple12: [a, b, c, d, e, f, g, h, i, j, k, l]
   =>  ( a: Part[a], b: Part[b], c: Part[c], d: Part[d], e: Part[e], f: Part[f], g: Part[g],
       h: Part[h], i: Part[i], j: Part[j], k: Part[k], l: Part[l] )
-  =>  ((a, b, c, d, e, f, g, h, i, j, k, l) is Discernible) =
+  =>  ( (a, b, c, d, e, f, g, h, i, j, k, l) is Discernible ) =
 
     Fieldwise(List(a, b, c, d, e, f, g, h, i, j, k, l))
 

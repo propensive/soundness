@@ -37,7 +37,6 @@ import scala.compiletime.ops.int.-
 import scala.math
 
 import anticipation.*
-import denominative.*
 import gossamer.*
 import hieroglyph.*
 import mosquito.internal.Vector
@@ -52,8 +51,9 @@ object Matrix:
   // and as three rows of two.
   // Given for each type which is a matrix, an `Affine` among them, and not for `Matrix` alone:
   // an instance is found for exactly the type of a field.
-  given discernible: [element, rows <: Int, columns <: Int, matrix <: Matrix[element, rows, columns]]
-  =>  (element is Discernible)
+  given discernible
+  :   [ element, rows <: Int, columns <: Int, matrix <: Matrix[element, rows, columns] ]
+  =>  ( element is Discernible )
   =>  matrix is Discernible =
 
     Discernible.by[matrix](_.rows, _.columns, _.elements)

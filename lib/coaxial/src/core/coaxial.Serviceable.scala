@@ -88,7 +88,7 @@ object Serviceable:
       backend.response(connection)
 
   given tcpPort: [port <: Tcp.Port]
-  =>  (backend: Socket.Backend, tactic: Tactic[Truncation.Error])
+  =>  ( backend: Socket.Backend, tactic: Tactic[Truncation.Error] )
   =>  ( options: Every[Socket.Option.Tcp] )
   =>  ( (port is Serviceable)^{tactic} ) = new Serviceable:
     type Self = port

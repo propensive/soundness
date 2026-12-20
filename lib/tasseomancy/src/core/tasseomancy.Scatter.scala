@@ -40,7 +40,6 @@ import rudiments.*
 import symbolism.*
 import vacuous.*
 import savagery.Svg.{Figure, Group}
-import murmuration.to
 
 object Scatter:
   case class Fit(abscissa: Scale, ordinate: Scale)

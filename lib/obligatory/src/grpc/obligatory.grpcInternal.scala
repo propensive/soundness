@@ -36,6 +36,7 @@ import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*
+import denominative.*
 import distillate.*
 import fulminate.*
 import gigantism.*
@@ -46,7 +47,6 @@ import prepositional.*
 import proscenium.*
 import telekinesis.*
 import vacuous.*
-import denominative.*
 
 object grpcInternal:
   // Derive a client stub for a service interface of `@rpc`-annotated methods. Each

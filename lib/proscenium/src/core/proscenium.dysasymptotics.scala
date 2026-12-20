@@ -92,31 +92,31 @@ object Dysasymptotic:
   // the failed search (see `Solvable`), and never a candidate for the gate itself.
   transparent inline given linearSizeSolvable: (LinearSize is Solvable) =
     Solvable
-      ( "this counts the elements of a linked list by walking all of them, which is O(n): "+
-        "keep the size, or use a Sequence, where it is asked for often; or accept the cost with "+
+      ( "this counts the elements of a linked list by walking all of them, which is O(n): " +
+        "keep the size, or use a Sequence, where it is asked for often; or accept the cost with " +
         "`import dysasymptotics.linearSize`" )
 
   transparent inline given linearEditSolvable: (LinearEdit is Solvable) =
     Solvable
-      ( "this changes one entry by copying the whole collection, which is O(n): fill a "+
-        "Registry, a Pool, a Register or an Array in place and freeze it where entries are "+
-        "added one at a time; or accept the cost of this one change with "+
+      ( "this changes one entry by copying the whole collection, which is O(n): fill a " +
+        "Registry, a Pool, a Register or an Array in place and freeze it where entries are " +
+        "added one at a time; or accept the cost of this one change with " +
         "`import dysasymptotics.linearEdit`" )
 
   transparent inline given linearAccessSolvable: (LinearAccess is Solvable) =
     Solvable
-      ( "this reaches an element of a linked list by walking to it from the head, which is "+
-        "O(n): use a Sequence where elements are read by position; or accept the cost with "+
+      ( "this reaches an element of a linked list by walking to it from the head, which is " +
+        "O(n): use a Sequence where elements are read by position; or accept the cost with " +
         "`import dysasymptotics.linearAccess`" )
 
   transparent inline given unboundedSizeSolvable: (UnboundedSize is Solvable) =
     Solvable
-      ( "this counts the elements of a lazy chain by forcing all of them, which does not end "+
+      ( "this counts the elements of a lazy chain by forcing all of them, which does not end " +
         "if the chain does not: accept that with `import dysasymptotics.unboundedSize`" )
 
   transparent inline given linearScanSolvable: (LinearScan is Solvable) =
     Solvable
-      ( "this finds its subject by scanning the whole structure, which keeps no index for it, "+
+      ( "this finds its subject by scanning the whole structure, which keeps no index for it, " +
         "and is O(n): accept the cost with `import dysasymptotics.linearScan`" )
 
 package dysasymptotics:

@@ -36,8 +36,7 @@ import soundness.*
 
 
 import strategies.throwUnsafely
-import Http2.{Client, Connection, Endpoint, ErrorCode, Flags, Frame, FrameType, Setting,
-    SettingId}
+import Http2.{Client, Connection, ErrorCode, Frame, Setting, SettingId}
 
 object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
   def run(): Unit =

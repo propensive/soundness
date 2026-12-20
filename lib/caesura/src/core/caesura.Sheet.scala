@@ -32,8 +32,6 @@
                                                                                                   */
 package caesura
 
-import java.util as ju
-
 import scala.caps
 import scala.collection.mutable as scm
 import scala.compiletime.*
@@ -109,7 +107,8 @@ object Sheet:
       override def accept(stream: (Stream[Text] over Credit)^): Sheet =
         // The non-consume `accept` crosses to the consuming parser as a
         // neutral reference; each accept delivers a single-use stream.
-        sheet(parseRows(Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream))))
+        sheet:
+          parseRows(Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream)))
 
       private def sheet(consume iterator: Iterator[Dsv]^): Sheet =
         val rows = iterator.to[Array]
@@ -145,14 +144,15 @@ object Sheet:
     val block = buffering.capacity(Substrate.Chars)
 
     rowIterator:
-      new Parser(() => stream.refill(Credit(block)) match
-        case count: Int =>
-          val text = stream.lend: region => range => region.materialize(range.capped(count))
-          stream.skip(count)
-          text
+      Parser: () =>
+        stream.refill(Credit(block)) match
+          case count: Int =>
+            val text = stream.lend: region => range => region.materialize(range.capped(count))
+            stream.skip(count)
+            text
 
-        case _ =>
-          Unset)
+          case _ =>
+            Unset
 
   // Constructed in a helper: a local binding of the fresh parser would hide it
   // from the anonymous class (the statement rule); consume parameters carry
@@ -166,14 +166,15 @@ object Sheet:
     val block = buffering.capacity(Substrate.Chars)
 
     DsvReader(format = format, tactic = tactic, parser =
-      new Parser(() => stream.refill(Credit(block)) match
-        case count: Int =>
-          val text = stream.lend: region => range => region.materialize(range.capped(count))
-          stream.skip(count)
-          text
+      Parser: () =>
+        stream.refill(Credit(block)) match
+          case count: Int =>
+            val text = stream.lend: region => range => region.materialize(range.capped(count))
+            stream.skip(count)
+            text
 
-        case _ =>
-          Unset))
+          case _ =>
+            Unset)
 
   private def rowIterator(consume parser: Parser^): Iterator[Dsv]^ =
     new Iterator[Dsv]:

@@ -35,7 +35,6 @@ package stratiform
 import anticipation.*
 import contingency.*
 import praxinoscope.*
-import rudiments.*
 import vacuous.*
 
 // Compiled RE2 pattern constraints (§21.8), memoised by pattern text.
@@ -51,6 +50,7 @@ import vacuous.*
 // identity, and it stores the *outcome*, so an invalid pattern is not
 // re-parsed on every attempt either. It is process-global and unbounded, which
 // is acceptable because the keys are schema text: few, and long-lived.
+@unexported
 object Patterns:
   private val motifs: Registry.Shared[String, Optional[Motif]] = Registry.Shared()
 

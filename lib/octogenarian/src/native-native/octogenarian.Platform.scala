@@ -41,6 +41,6 @@ import serpentine.*
 // `java.nio.file` backend in `native-jvm`. A same-package top-level given, so every file of the
 // backend sees it.
 private[octogenarian] given octogenarianFilesystem: [plane: Filesystem]
-=>    FilesystemBackend on plane =
+=>  FilesystemBackend on plane =
 
   filesystemBackends.scalaNativeFilesystem[plane]

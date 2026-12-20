@@ -86,6 +86,7 @@ trait Protobuf2:
   =>  ( (list[element] is Encodable in Protobuf)^ ) =
     // A `List` is no standard-library collection, so it is encoded through its view.
     val inner = listEncodable[scala.collection.immutable.LinearSeq, element]
+
     val outer: (List[element] is Encodable in Protobuf)^{encodable} =
       list => inner.encoded(list.view)
 
@@ -102,6 +103,7 @@ trait Protobuf2:
   =>  ( (set[element] is Encodable in Protobuf)^ ) =
     // A `Set` is no standard-library collection, so it is encoded through its view.
     val inner = listEncodable[scala.collection.immutable.Set, element]
+
     val outer: (Set[element] is Encodable in Protobuf)^{encodable} =
       set => inner.encoded(set.stdlib)
 
@@ -213,7 +215,8 @@ trait Protobuf2:
   private def listDecodableOf[collection[_], element]
     ( using factory: Factory[element, collection[element]] )
     ( using decodable: => (element is Decodable in Protobuf)^ )
-  :   ( (collection[element] is Decodable in Protobuf)^{decodable} ) =
+  :   ((collection[element] is Decodable in Protobuf)^{decodable}) =
+
     // An honest capability, as `listEncodable` above.
     protobuf =>
       val builder = factory.newBuilder
@@ -278,6 +281,7 @@ trait Protobuf1 extends Protobuf2:
       // a stream that is used exactly once, by construction.
       override def accept(stream: (Stream[Data] over Credit)^): value in Protobuf =
         val moved: AnyRef = Universal.cast[AnyRef](stream)
+
         Universal.cast[value in Protobuf]:
           parseDirect(ProtobufParser(Universal.cast[(Stream[Data] over Credit)^](moved)), parsable)
 
@@ -471,7 +475,8 @@ object Protobuf extends Protobuf1:
     :   Unit =
 
       Universal.cast[value is Protobuf.Printable](printable)
-      . write(value, Universal.cast[ProtobufPrinter^](printer), Universal.cast[ProtobufSizes^](sizes))
+      . write
+        ( value, Universal.cast[ProtobufPrinter^](printer), Universal.cast[ProtobufSizes^](sizes) )
 
     // The bridge from the AST world: the value's message, encoded once in the measuring pass
     // and written in the second.
@@ -832,7 +837,8 @@ object Protobuf extends Protobuf1:
             decodable: => (element is Decodable in Protobuf)^,
             packable:  element is Packable )
     ( using tactic: Tactic[Protobuf.Error] )
-  :   ( (collection[element] is Decodable in Protobuf)^{tactic, decodable} ) =
+  :   ((collection[element] is Decodable in Protobuf)^{tactic, decodable}) =
+
     // An honest capability, as `listEncodable` above.
     protobuf =>
       val builder = factory.newBuilder
@@ -856,6 +862,7 @@ object Protobuf extends Protobuf1:
   =>  ( encodable: => (element is Encodable in Protobuf)^, packable: element is Packable )
   =>  ( (list[element] is Encodable in Protobuf)^ ) =
     val inner = packedEncodable[scala.collection.immutable.LinearSeq, element]
+
     val outer: (List[element] is Encodable in Protobuf)^{encodable} =
       list => inner.encoded(list.view)
 
@@ -872,6 +879,7 @@ object Protobuf extends Protobuf1:
   =>  ( encodable: => (element is Encodable in Protobuf)^, packable: element is Packable )
   =>  ( (set[element] is Encodable in Protobuf)^ ) =
     val inner = packedEncodable[scala.collection.immutable.Set, element]
+
     val outer: (Set[element] is Encodable in Protobuf)^{encodable} =
       set => inner.encoded(set.stdlib)
 

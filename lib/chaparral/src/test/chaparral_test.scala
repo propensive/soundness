@@ -37,11 +37,10 @@ import java.util.concurrent as juc
 import soundness.*
 
 import strategies.throwUnsafely
-import charsets.utf8Charset, codepages.utf8Codepage, textSanitizers.skipSanitizer
+import codepages.utf8Codepage
 import errorDiagnostics.stackTracesDiagnostics
 import providers.javaBaseProvider
 import cloaks.heapCloak
-import formatting.compactJsonFormatting
 import dysasymptotics.linearSize
 import logging.silentLogging
 import webserverErrorPages.minimalErrorPage

@@ -148,13 +148,13 @@ object Url:
     val scheme: Optional[Text] = hierarchy.offsetOf(t":").let: colon =>
       if colon.n0 > 0 && slash.lay(true)(colon.n0 < _.n0) then hierarchy.before(colon) else Unset
 
-    val rest: Text = scheme.lay(hierarchy)(name => hierarchy.skip(name.length + 1))
+    val rest: Text = scheme.lay(hierarchy): name => hierarchy.skip(name.length + 1)
 
     if rest.starts(t"//") then
       val authority: Text = rest.skip(2)
       val pathStart = authority.offsetOf(t"/")
       val host: Text = pathStart.lay(authority)(authority.before(_))
-      val path: Text = pathStart.lay(t"")(start => authority.skip(start.n0))
+      val path: Text = pathStart.lay(t""): start => authority.skip(start.n0)
       (scheme, host, path, query, fragment)
     else
       (scheme, Unset, rest, query, fragment)
@@ -163,7 +163,7 @@ object Url:
   // §5.2.3)
   private def merge(authority: Optional[Text], base: Text, path: Text): Text =
     if authority.present && base == t"" then t"/$path"
-    else base.offsetOf(t"/", Rtl).lay(path)(slash => t"${base.before(slash)}/$path")
+    else base.offsetOf(t"/", Rtl).lay(path): slash => t"${base.before(slash)}/$path"
 
   // A path without its `.` and `..` segments, each `..` taking the segment before it too, but
   // never the root of an absolute path (RFC 3986 §5.2.4). A final `.` or `..` leaves the path
@@ -200,7 +200,7 @@ object Url:
       fragment:  Optional[Text] )
   :   Text =
 
-    val prefix = t"${scheme.lay(t"")(name => t"$name:")}${authority.lay(t"")(t"//"+_)}"
+    val prefix = t"${scheme.lay(t"") { name => t"$name:" }}${authority.lay(t"")(t"//"+_)}"
     t"$prefix$path${query.lay(t"")(t"?"+_)}${fragment.lay(t"")(t"#"+_)}"
 
   // UrlError → Url.Error
@@ -281,8 +281,8 @@ extends Root(t"${origin.scheme}:${origin.authority.lay(t"")(t"//"+_.show)}$locat
       else if path1 == t"" then
         val query2: Optional[Text] = if query1.present then query1 else query0
         Url.recompose(scheme0, authority0, path0, query2, fragment1)
-      else if path1.starts(t"/")
-      then Url.recompose(scheme0, authority0, Url.undot(path1), query1, fragment1)
+      else if path1.starts(t"/") then
+        Url.recompose(scheme0, authority0, Url.undot(path1), query1, fragment1)
       else
         val merged = Url.undot(Url.merge(authority0, path0, path1))
         Url.recompose(scheme0, authority0, merged, query1, fragment1)

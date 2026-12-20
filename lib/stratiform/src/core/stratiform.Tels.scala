@@ -40,15 +40,15 @@ import distillate.*
 import fulminate.*
 import gossamer.*
 import hieroglyph.*
-import praxinoscope.Motif
 import prepositional.*
 import rudiments.*
 import symbolism.*
 import vacuous.*
 import wisteria.*
-import murmuration.to
 
 import Tel.Error.Reason
+import murmuration.to
+import praxinoscope.Motif
 
 // Schema data model per §20 of the TEL specification. The data is a
 // straightforward translation of the TypeScript interfaces given in the
@@ -2429,7 +2429,7 @@ object Tels extends Tels2:
         else
           // Each member of the subtype, with its keywords and its position.
           val keyed: List[(Member, List[Text])] =
-            left.members.to[List].map { member => (member, keywords(member, sub)) }
+            left.members.to[List].map: member => (member, keywords(member, sub))
 
           val members: List[((Member, List[Text]), Ordinal)] = keyed.indexed
 

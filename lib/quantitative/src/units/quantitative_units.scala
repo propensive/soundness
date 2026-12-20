@@ -49,6 +49,7 @@ val Em: Quantity[Ems[1]] = Quantity(1.0)
 val Kelvin: MetricUnit[Kelvins[1]] = MetricUnit(1)
 
 extension (singleton: Kelvin.type)
+  @unexported
   def apply(value: Double): Temperature = Temperature(value)
 
 val Galileo = MetricUnit(0.01*Metre/(Second*Second))

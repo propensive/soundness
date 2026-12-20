@@ -135,7 +135,7 @@ object internal:
       def substitution(index: Int): Term of Message = '{List.at($subListRef, ${Term(index)})}
 
       val messages: List[Term of Message] =
-        List.range(0, count - 1).map(index => substitution(startIndex + index))
+        List.range(0, count - 1).map: index => substitution(startIndex + index)
 
       (segments.map(decode), messages, startIndex + count - 1)
 

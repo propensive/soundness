@@ -41,7 +41,6 @@ import rudiments.*
 import symbolism.*
 import vacuous.*
 import savagery.Svg.{Figure, Group}
-import murmuration.to
 
 object StackedBars:
   case class Fit(bands: Bands, ordinate: Scale)
@@ -71,8 +70,7 @@ object StackedBars:
 
     all.foreach: column =>
       column.marks.foreach: mark =>
-        bands.index(mark.category).let: band =>
-          raise(stacks, band, mark.y)
+        bands.index(mark.category).let: band => raise(stacks, band, mark.y)
 
     Array.freeze(stacks)
 

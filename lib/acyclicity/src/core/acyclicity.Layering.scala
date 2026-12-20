@@ -152,8 +152,8 @@ object Layering:
         adjacency(_.fetch(vertex, Nil))
 
       def link(layer: Int, upper: Vertex[node], lower: Vertex[node]): Unit =
-        down(layer) { register => register(upper) = lower :: register.fetch(upper, Nil) }
-        up(layer + 1) { register => register(lower) = upper :: register.fetch(lower, Nil) }
+        down(layer): register => register(upper) = lower :: register.fetch(upper, Nil)
+        up(layer + 1): register => register(lower) = upper :: register.fetch(lower, Nil)
 
       // Every vertex, in the order the layers are first populated.
       val members: scala.Array[Register.Shared[Vertex[node], Unit]] =
@@ -183,7 +183,7 @@ object Layering:
       // The neighbour lists were built by prepending; restore first-seen order.
       def restore(adjacency: Adjacency[node]): Unit =
         adjacency(_.keys).each: vertex =>
-          adjacency { register => register(vertex) = register.fetch(vertex, Nil).reverse }
+          adjacency: register => register(vertex) = register.fetch(vertex, Nil).reverse
 
       down.foreach(restore)
       up.foreach(restore)

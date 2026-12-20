@@ -148,6 +148,10 @@ object internal:
 
         . getOrElse(whole)
 
+      // Only a version built from numbers can be negative; parsed text never is.
+      case Negative =>
+        whole
+
   def semver(context0: Term of StringContext): Macro[Semver] =
     import unsafeExceptions.canThrowAny
 

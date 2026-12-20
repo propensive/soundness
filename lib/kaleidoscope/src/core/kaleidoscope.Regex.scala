@@ -44,9 +44,9 @@ import praxinoscope.*
 import prepositional.*
 import rudiments.*
 import vacuous.*
-import murmuration.to
 
 import Regex.Error.Reason.*
+import murmuration.to
 
 object Regex:
   // Each cache is a registry behind a lock, and not an immutable map in an atomic cell: a
@@ -84,7 +84,7 @@ object Regex:
     // under `regexBackends.re2` never parses or compiles its pattern at runtime.
     private[kaleidoscope] def install(motif: Motif): Unit =
       val key = motif.pattern.s
-      motifs { registry => if !registry.defines(key) then registry(key) = motif }
+      motifs: registry => if !registry.defines(key) then registry(key) = motif
 
     // The praxinoscope form of a group's body within an admitted pattern, cached like the
     // whole: a sub-expression of a pattern in the RE2 subset is in the subset too, so a body
@@ -301,7 +301,8 @@ object Regex:
         if !tail.all(validStart) then abort(Regex.Error(0, ExpectedGroup))
 
     def captures(todo: List[Text], last: Int, done: Pool[Int]^): Unit = todo.absolve match
-      case Nil          => ()
+      case Nil => ()
+
       case head :: tail =>
         done.add(last)
         captures(tail, last + head.s.length, done)
@@ -554,8 +555,8 @@ object Regex:
 case class Regex(pattern: Text, groups: List[Regex.Group]) extends Formal derives Discernible:
   // A retag alone: an engine which validates its patterns (RE2) admits them through its own
   // method, `re2`, so that every `Regex in Re2` has been checked against its subset.
-  private[kaleidoscope] def to[form: Regex.Engine]: Regex in form = Universal.cast[Regex in form]
-    ( this )
+  private[kaleidoscope] def to[form: Regex.Engine]: Regex in form =
+    Universal.cast[Regex in form](this)
 
   // This regex for the RE2 engine, parsed into its praxinoscope form now, so that a pattern
   // outside the RE2 subset is raised here rather than at its first use.

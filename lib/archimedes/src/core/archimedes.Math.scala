@@ -35,27 +35,28 @@ package archimedes
 import scala.math
 
 import anticipation.*
-import archimedes.Mathml.Display
 import baroque.*
 import contextual.*
 import contingency.*
 import gossamer.*
 import hieroglyph.*
-import honeycomb.Renderable
 import hypotenuse.*
 import mosquito.*
 import prepositional.*
 import quantitative.*
 import rudiments.*
-import rudiments.sortingAlgorithms.timsort
 import spectacular.*
 import symbolism.*
 import turbulence.*
 import vacuous.*
 import xylophone.*
+
 import Mathml.*
-import zephyrine.Parse
+import archimedes.Mathml.Display
+import honeycomb.Renderable
 import murmuration.to
+import rudiments.sortingAlgorithms.timsort
+import zephyrine.Parse
 
 // The root `<math>` element and Archimedes' integration points.
 //

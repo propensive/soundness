@@ -36,7 +36,6 @@ import scala.math
 
 import soundness.*
 
-
 import pathInterfaces.pathOnLocal
 import strategies.throwUnsafely
 import logging.silentLogging
@@ -51,11 +50,8 @@ import errorDiagnostics.stackTracesDiagnostics
 
 import scala.compiletime.*
 
-import filesystemOptions.dereferenceSymlinks
-import filesystemOptions.createParents
 
 import filesystemBackends.javaBaseFilesystem
-import proscenium.dysasymptotics.linearSize
 
 // A record with one string, read directly, and never through the AST.
 case class Verse(line: Text)
@@ -614,7 +610,7 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
 
         scala.List
           ( tuned { import codecs.derived; bytes(json).read[Verse in Json] },
-            tuned { import codecs.strict; bytes(json).read[Verse in Json] } )
+            tuned { bytes(json).read[Verse in Json] } )
 
       . assert(_ == scala.List(true, true))
 
@@ -644,7 +640,7 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
             moded(bytes(json).read[Json]),
             moded(Json.Ast.parse(chunks(json, 9, 64))),
             moded { import codecs.derived; bytes(json).read[Verse in Json] },
-            moded { import codecs.strict; bytes(json).read[Verse in Json] } )
+            moded { bytes(json).read[Verse in Json] } )
 
       . assert(_ == scala.List.fill(6)(Json.NumberMode.Double))
 

@@ -46,6 +46,7 @@ import DagDiagram.Tile.*
 // The styles a `LaneDagDiagram` is drawn in, mixed into its companion as `LaneDagDiagram.Style` and
 // `LaneDagDiagram.TextualStyle`. Kept in a file of their own, with their own imports, because
 // the diagram's internals deliberately use the stdlib collections.
+@unexported
 trait LaneDagStyles:
   trait Style[line] extends Findable:
     def serialize

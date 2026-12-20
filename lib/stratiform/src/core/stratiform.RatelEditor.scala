@@ -39,17 +39,17 @@ import scala.language.unsafeNulls
 import anticipation.*
 import contingency.*
 import denominative.*
-import proscenium.dysasymptotics.linearSize
 import fulminate.*
 import gossamer.*
 import rudiments.*
 import symbolism.*
 import vacuous.*
 import zephyrine.*
-import murmuration.to
 
 import Ratel.{Extent, Tree}
 import RatelLayout.{Entry, Kind, Payload, Slot}
+import murmuration.to
+import proscenium.dysasymptotics.linearSize
 
 private[stratiform] object RatelEditor:
   // §9.4: a cell of a page, as an owner holds it while it alters the page: the child a branch's
@@ -957,6 +957,7 @@ extends Ratel.Reader(opening):
             word(pair + 4) == row && variants.seek(_.keywordIndex == word(pair)).let(_.payload).let:
               case Payload.Record(inner, _) => inner == table
               case _                        => false
+
             . or(false)
 
           mine.let(_(1)).or(fail(Reason.BadRowHeader))
@@ -982,8 +983,7 @@ extends Ratel.Reader(opening):
         val mine = those(slot, children)
         val before = all.filter(index(_) < slot.keywordIndex)
 
-        val after = all.filter: element =>
-          index(element) > slot.keywordIndex && !mine.has(element)
+        val after = all.filter: element => index(element) > slot.keywordIndex && !mine.has(element)
 
         (before + fresh(mine) + after).to[Array]
 
@@ -1262,6 +1262,7 @@ extends Ratel.Reader(opening):
     if from != to then change:
       val low = from.min(to)
       val high = from.max(to) + 1
+
       arrayEntries(table, host, slot, low, high).each: posting =>
         leave(posting.index, posting.entry)
 
@@ -1301,7 +1302,8 @@ extends Ratel.Reader(opening):
 
           if keyed.or(false) then unique(found.table, found.host, found.slot, value, row)
 
-    judge(table, row, slot) { mine => value.lay(Nil) { text => List(valued(slot, text)) } }
+    judge(table, row, slot): mine =>
+      value.lay(Nil): text => List(valued(slot, text))
 
     change:
       reindexing(table, row):
@@ -1337,7 +1339,7 @@ extends Ratel.Reader(opening):
     // ↯/t.3.7: a member which must be present keeps one value at least.
     if values.nil && slot.required then invalid(Tel.Error.Reason.RequiredMemberAbsent)
     val stored: List[Data] = values.map(encode(scalar, _))
-    judge(table, row, slot) { mine => values.map(valued(slot, _)) }
+    judge(table, row, slot): mine => values.map(valued(slot, _))
 
     change:
       arrayEntries(table, row, slot).each: posting => leave(posting.index, posting.entry)
@@ -1373,14 +1375,14 @@ extends Ratel.Reader(opening):
 
     slot.kind match
       case Kind.Flag =>
-        judge(table, row, slot) { mine => if on then List(flagged(slot)) else Nil }
+        judge(table, row, slot): mine => if on then List(flagged(slot)) else Nil
         change(mark(table, row, slot, on))
 
       case Kind.FlagCount =>
         val count = word(at(table, row, slot))
         val last = slot.required && count == 1L
         if !on && (count == 0L || last) then invalid(Tel.Error.Reason.RequiredMemberAbsent)
-        judge(table, row, slot) { mine => if on then mine + List(flagged(slot)) else mine.skip(1) }
+        judge(table, row, slot): mine => if on then mine + List(flagged(slot)) else mine.skip(1)
         change(holding.set32(at(table, row, slot), if on then count + 1 else count - 1))
 
       case Kind.Always =>
@@ -1462,7 +1464,7 @@ extends Ratel.Reader(opening):
       case _ =>
         fail(Reason.Inapplicable(slot.keyword))
 
-    judge(table, row, slot) { mine => element.lay(Nil)(List(_)) }
+    judge(table, row, slot): mine => element.lay(Nil)(List(_))
 
     change:
       reindexing(table, row):
@@ -1538,7 +1540,7 @@ extends Ratel.Reader(opening):
     val size = list(word(at(table, row, slot)), 8L).length
     if position < 0 || position >= size then fail(Reason.BadRecordIndex)
     choosable(variants, element)
-    judge(table, row, slot) { mine => among(without(mine, position), position, element) }
+    judge(table, row, slot): mine => among(without(mine, position), position, element)
 
     change:
       val pair = list(word(at(table, row, slot)), 8L).offset + 8*position
@@ -1623,8 +1625,7 @@ extends Ratel.Reader(opening):
     if position < 0 || position >= size then fail(Reason.BadRecordIndex)
     val bytes = encode(element(slot), value)
 
-    judge(table, row, slot): mine =>
-      among(without(mine, position), position, valued(slot, value))
+    judge(table, row, slot): mine => among(without(mine, position), position, valued(slot, value))
 
     change:
       arrayEntries(table, row, slot, position, position + 1).each: posting =>

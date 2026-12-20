@@ -203,6 +203,7 @@ object Mdns:
     import Cache.*, Cache.Transition.*
 
     private val mutex: Mutex = Mutex()
+
     private val entries: Registry.Shared[(Dns.Name, Dns.Type, Dns.Rdata), Entry] =
       Registry.Shared()
 
@@ -213,8 +214,7 @@ object Mdns:
         val key = record.key
 
         if record.ttl == 0 then
-          entries(_.at(key)).let: entry =>
-            entries(_(key) = entry.copy(expiry = now + second))
+          entries(_.at(key)).let: entry => entries(_(key) = entry.copy(expiry = now + second))
         else
           if record.flush then
             entries(_.snapshot()).each: (key2, entry) =>
@@ -436,7 +436,10 @@ object Mdns:
 
           val sweeper = async(sweeping.run())
           live = transport
-          handles = Handles(receivers, Universal.cast[AnyRef](sweeping), Universal.cast[AnyRef](sweeper))
+
+          handles =
+            Handles(receivers, Universal.cast[AnyRef](sweeping), Universal.cast[AnyRef](sweeper))
+
           transport
 
     // The last loan's release stops the tasks and waits for them — outside the mutex, which the
@@ -721,7 +724,7 @@ object Mdns:
 
       val claimed = mutex:
         val found = owned.filter(Universal.eq(_, advertising))
-        owned = owned.filter(claim => !Universal.eq(claim, advertising))
+        owned = owned.filter: claim => !Universal.eq(claim, advertising)
         found
 
       advertising match
@@ -843,15 +846,16 @@ object Mdns:
       val requery = async(relent(requerying.run()))
 
       val browse =
-        Browse(service, browsing, Universal.cast[AnyRef](requerying), Universal.cast[AnyRef](requery))
+        Browse
+          ( service, browsing, Universal.cast[AnyRef](requerying), Universal.cast[AnyRef](requery) )
 
       mutex { browses = browse :: browses }
       instances().each: instance => relay.put(Discovery.Event.Found(instance))
       browsing
 
     def dismiss(browsing: Discovery.Browsing)(using Monitor^): Unit =
-      val found = mutex(browses.filter(browse => Universal.eq(browse.browsing, browsing)))
-      mutex { browses = browses.filter(browse => !Universal.eq(browse.browsing, browsing)) }
+      val found = mutex(browses.filter { browse => Universal.eq(browse.browsing, browsing) })
+      mutex { browses = browses.filter { browse => !Universal.eq(browse.browsing, browsing) } }
 
       found.each: browse =>
         Universal.cast[Loop](browse.requerying).stop()

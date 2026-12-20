@@ -174,9 +174,9 @@ def async[body, error <: Hazard](using Codepoint)
   // capture set need not name a local.
   // [construction-fresh] fresh AsyncTactic per task laundered
   val tactic = caps.unsafe.unsafeAssumePure(AsyncTactic[error]())
+
   Task[spawnable.Result, error | Async.Error]
     ( worker => spawnable.result(evaluate(using worker, tactic)), name = Unset )
-
 
 def task[body, error <: Hazard](using Codepoint)(name: Name[Async])
   ( evaluate: (Worker, Tactic[error]) ?->{caps.any.only[anticipation.Durable]} body )
@@ -187,9 +187,9 @@ def task[body, error <: Hazard](using Codepoint)(name: Name[Async])
   // As in `async` above.
   // [construction-fresh] fresh AsyncTactic per task laundered
   val tactic = caps.unsafe.unsafeAssumePure(AsyncTactic[error]())
+
   Task[spawnable.Result, error | Async.Error]
     ( worker => spawnable.result(evaluate(using worker, tactic)), name = name )
-
 
 // A task that OWNS an exclusive resource. A task body may capture only shared capabilities
 // (the handle is a shared `Monitor`, and retains the body), so an exclusive resource — a
@@ -239,7 +239,6 @@ extension [resource](consume resource: resource^)
 
     Task[spawnable.Result, error | Async.Error](run, name = name)
 
-
 // The cancellation point: a cancelled task stops here. The second form yields its argument, for
 // the last line of a body whose result is computed before it. Each gives a `Relenting`,
 // which is what makes a task whose body ends in one `Cancellable`.
@@ -273,8 +272,8 @@ def sleep[time: Schedulable](time: time)(using Monitor^): Unit =
 // monitor it starts them under.
 extension [result](stream: Chain[result])
   def concurrent(using monitor: Monitor^, probate: Probate.Shared)
-  :   (tactic: Tactic[Async.Error]^)
-      ?->{monitor, probate} Chain[result]^{monitor, probate, tactic} =
+  :   ( tactic: Tactic[Async.Error]^ )
+    ?->{monitor, probate} Chain[result]^{monitor, probate, tactic} =
 
     // The task is created and awaited under the same monitor; there is no aliased writer.
     if async(stream.nil).await() then Chain() else stream match
@@ -282,7 +281,6 @@ extension [result](stream: Chain[result])
       // block on a live source), so this match forces nothing further.
       case head #:: tail => head #:: tail.concurrent
       case _             => Chain()
-
 
 // The block's parameter is named so that a capture-checking error about a task which would
 // outlive its supervisor names `monitor`, and not a synthetic `contextual$1`.
@@ -340,8 +338,7 @@ def concurrently[result: ClassTag](count: Int, parallelism: Int)
   // Every slot has been written by now: a worker which failed would have failed its join above.
   // A slot is read as it is, and not with `nn`, since a result may itself be `null` at runtime,
   // as an `Unset` is, when the jobs give an `Optional`.
-  Array.tabulate(count): i =>
-    Universal.cast[result](output.get(i))
+  Array.tabulate(count): i => Universal.cast[result](output.get(i))
 
 
 def retry[value](evaluate: (surrender: () => Nothing, persevere: () => Nothing) ?=> value)

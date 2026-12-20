@@ -36,7 +36,6 @@ import java.lang as jl
 
 import distillate.*
 import hypotenuse.*
-import rudiments.`:+`
 
 object internal:
   opaque type Flags[enumeration] = Long
@@ -61,7 +60,8 @@ object internal:
       var value: Long = flags
       // The cases of an enumeration are its values, each one object, so a case is itself.
       given cases: (enumeration is Discernible) =
-        scala.Universal.cast[enumeration is Discernible](proscenium.equalities.identityEquality[AnyRef])
+        scala.Universal.cast[enumeration is Discernible]:
+          proscenium.equalities.identityEquality[AnyRef]
 
       val pool = Pool[enumeration]()
 

@@ -42,8 +42,9 @@ import prepositional.*
 import rudiments.*
 import stenography.*
 import vacuous.*
-import rudiments.sortingAlgorithms.timsort
+
 import murmuration.to
+import rudiments.sortingAlgorithms.timsort
 
 object Foreign extends prophesy.Completable:
   // A foreign expression: a reference to a named foreign value, a member selection (recording the
@@ -87,8 +88,6 @@ object Foreign extends prophesy.Completable:
   def completions(using quotes: scala.quoted.Quotes)
     ( receiver: quotes.reflect.TypeRepr, prefix: Text )
   :   List[prophesy.Completion] =
-
-    import quotes.reflect.*
 
     // A completion engine gives the receiver as the stock API has it.
     val members = Xenophile.refinements(gigantism.Type(receiver)).to(Map)

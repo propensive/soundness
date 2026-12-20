@@ -32,7 +32,6 @@
                                                                                                   */
 package rudiments
 
-import denominative.*
 import prepositional.*
 
 // The prepending counterpart of `Appendable`: `element +: collection`. Prepending is O(1) for

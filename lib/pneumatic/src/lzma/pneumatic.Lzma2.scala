@@ -161,8 +161,7 @@ private[pneumatic] final class Lzma2Decompressor(dictSize: Int) extends caps.Mut
     if dictFull < dictPos then dictFull = dictPos
 
   private update def dictRepeat(dist: Int, len: Int): Unit =
-    if dist < 0 || dist >= dictFull then
-      Corruption.corrupt("invalid match distance")
+    if dist < 0 || dist >= dictFull then Corruption.corrupt("invalid match distance")
 
     var left = if dictLimit - dictPos < len then dictLimit - dictPos else len
     pendingLength = len - left
@@ -623,8 +622,7 @@ private[pneumatic] final class Lzma2Decompressor(dictSize: Int) extends caps.Mut
               appendOutput(flushBuffer, flushed)
               remaining -= flushed
 
-            if rcInError then
-              Corruption.corrupt("range coder overran chunk")
+            if rcInError then Corruption.corrupt("range coder overran chunk")
 
             readPos += chunkCompressed
             consumedTotal += chunkCompressed
@@ -1010,8 +1008,7 @@ extends caps.Mutable:
   private def repMatchLen(at: Int, repDist: Int, lenLimit: Int): Int =
     val back = at - repDist - 1
 
-    if back < 0 then 0 else
-      Runs.common(data, back, at, lenLimit)
+    if back < 0 then 0 else Runs.common(data, back, at, lenLimit)
 
   // The best of the four repeat distances at `at`: the packed (length << 32 | index).
   private def bestRep(at: Int, lenLimit: Int): Long =

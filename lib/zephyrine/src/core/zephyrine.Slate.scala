@@ -43,6 +43,7 @@ import vacuous.*
 // `apply`, with the same branding discipline. See `zephyrine.Region.scala` for the design.
 // The accessors live in the companion (found through implicit scope) rather than at the top
 // level: top-level extensions in separate files of one package cannot overload `Region`'s.
+@unexported
 opaque type Slate[medium] = AnyRef
 
 object Slate:

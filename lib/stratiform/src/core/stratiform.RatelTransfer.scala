@@ -39,17 +39,15 @@ import scala.language.unsafeNulls
 import anticipation.*
 import contingency.*
 import denominative.*
-import proscenium.dysasymptotics.linearSize
-import fulminate.*
 import gastronomy.*
 import gossamer.*
 import rudiments.*
 import symbolism.*
 import vacuous.*
 import zephyrine.*
-import murmuration.to
 
 import RatelLayout.{Component, Entry, Kind, Payload, Slot}
+import murmuration.to
 
 // `seal` and `repack` of RaTEL §10.5 as they are for an image which is read in place and
 // written in place: the document is never made a model on the heap, nor the new image an array
@@ -365,7 +363,7 @@ private[stratiform] object RatelTransfer:
               indexed.each: (index, number) => repeat(count)(pair(number, old, _))
 
               val ahead =
-                if !writing then 0L else total(count) { position => weight(intern, body(position)) }
+                if !writing then 0L else total(count): position => weight(intern, body(position))
 
               val place = variableAt + variableSize + ahead + 8
 
@@ -763,8 +761,8 @@ private[stratiform] object RatelTransfer:
           case Entry.Flattened(_, _, _, _) => state + 1
 
           case Entry.Stored(slot) => slot.kind match
-            case Kind.Always       => state + 1
-            case Kind.FlagCount    => state + source.word(start + slot.offset)
+            case Kind.Always           => state + 1
+            case Kind.FlagCount        => state + source.word(start + slot.offset)
             case Kind.Packed(_, width) => state + held(start, slot, width.toLong)
             case Kind.Refs(_, _)       => state + held(start, slot, 4L)
             case Kind.Children(_, _)   => state + held(start, slot, 4L)
@@ -803,7 +801,7 @@ private[stratiform] object RatelTransfer:
               case Kind.Flag   => if source.present(start, slot) then put(varint(_, keywordIndex))
 
               case Kind.FlagCount =>
-                repeat(source.word(at)) { position => put(varint(_, keywordIndex)) }
+                repeat(source.word(at)): position => put(varint(_, keywordIndex))
 
               case Kind.Inline(scalar, width) => if source.present(start, slot) then
                 valued(keywordIndex, canon(scalar, source.copy(at, width)))

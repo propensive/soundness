@@ -126,16 +126,16 @@ object Inspectable extends Inspectable2:
     ("t\""+builder().s+"\"").tt
 
   given float: [float <: Float] => float is Inspectable =
-    case Float.PositiveInfinity => "Float.PositiveInfinity".tt
-    case Float.NegativeInfinity => "Float.NegativeInfinity".tt
+    case Float.PositiveInfinity  => "Float.PositiveInfinity".tt
+    case Float.NegativeInfinity  => "Float.NegativeInfinity".tt
     case float if float.nan      => "Float.NaN".tt
-    case float                  => (Text(float).s+"F").tt
+    case float                   => (Text(float).s+"F").tt
 
   given double: [double <: Double] => double is Inspectable =
-    case Double.PositiveInfinity => "Double.PositiveInfinity".tt
-    case Double.NegativeInfinity => "Double.NegativeInfinity".tt
+    case Double.PositiveInfinity  => "Double.PositiveInfinity".tt
+    case Double.NegativeInfinity  => "Double.NegativeInfinity".tt
     case double if double.nan     => "Double.NaN".tt
-    case double                  => Text(double)
+    case double                   => Text(double)
 
   given boolean: [boolean <: Boolean] => boolean is Inspectable = boolean =>
     if boolean then "true".tt else "false".tt
@@ -259,12 +259,9 @@ object Inspectable extends Inspectable2:
   given u32: [u32 <: U32] => u32 is Inspectable = u32 => ((u32: U32).text.s+"ᵘ³²").tt
   given u64: [u64 <: U64] => u64 is Inspectable = u64 => ((u64: U64).text.s+"ᵘ⁶⁴").tt
   given s8: [s8 <: S8] => s8 is Inspectable = s8 => (((s8: S8).int).tt.s+"ˢ⁸").tt
-  given s16: [s16 <: S16] => s16 is Inspectable =
-    s16 => (((s16: S16).int).tt.s+"ˢ¹⁶").tt
-  given s32: [s32 <: S32] => s32 is Inspectable =
-    s32 => (((s32: S32).int).tt.s+"ˢ³²").tt
-  given s64: [s64 <: S64] => s64 is Inspectable =
-    s64 => (((s64: S64).long).tt.s+"ˢ⁶⁴").tt
+  given s16: [s16 <: S16] => s16 is Inspectable = s16 => (((s16: S16).int).tt.s+"ˢ¹⁶").tt
+  given s32: [s32 <: S32] => s32 is Inspectable = s32 => (((s32: S32).int).tt.s+"ˢ³²").tt
+  given s64: [s64 <: S64] => s64 is Inspectable = s64 => (((s64: S64).long).tt.s+"ˢ⁶⁴").tt
 
   // The bit types are rendered as full-width hexadecimal — zero-padded, so that the width is
   // legible from the rendering itself, and uppercase, so that the digits are distinct from the
@@ -478,7 +475,7 @@ object Inspectable extends Inspectable2:
   given populatedList: [element] => (inspectable: => element is Inspectable)
   =>  (List[element] & Populated) is Inspectable =
 
-    list[element](using inspectable).contramap(list => list)
+    list[element](using inspectable).contramap: list => list
 
   // The standard library's list is not the `List` above, which is opaque, so it would miss
   // that instance and be derived instead, as the sealed type of `::` and `Nil` which it is:
@@ -495,14 +492,14 @@ object Inspectable extends Inspectable2:
   given standardCons: [element] => (inspectable: => element is Inspectable)
   =>  scala.collection.immutable.::[element] is Inspectable =
 
-    standardList[element](using inspectable).contramap(list => list)
+    standardList[element](using inspectable).contramap: list => list
 
   given standardNil: scala.collection.immutable.Nil.type is Inspectable = nil => "List()".tt
 
   given populatedSet: [element] => (inspectable: => element is Inspectable)
   =>  (Set[element] & Populated) is Inspectable =
 
-    set[element](using inspectable).contramap(set => set)
+    set[element](using inspectable).contramap: set => set
 
   given array: [element] => (inspectable: => element is Inspectable)
   =>  scala.Array[element] is Inspectable =
@@ -584,9 +581,8 @@ object Inspectable extends Inspectable2:
     val dimension =
       if brackets < 2 then "".tt
       else
-        brackets.tt.s
-        . map { digit => "⁰¹²³⁴⁵⁶⁷⁸⁹".charAt(digit - '0') }
-        . tt
+        val digits = brackets.tt.s.map: digit => "⁰¹²³⁴⁵⁶⁷⁸⁹".charAt(digit - '0')
+        digits.tt
 
     arrayType+dimension//+renderBraille(string.split("@").nn(1).nn)
 

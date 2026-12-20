@@ -332,6 +332,7 @@ object Unboxed:
         // Bounded by the load.
         while !same(keys(index), blank[key]) && !same(keys(index), key)
         do index = (index + 1) & mask
+
         if same(keys(index), blank[key]) then count += 1
         keys(index) = key
         values(index) = value
@@ -353,8 +354,10 @@ object Unboxed:
           if same(found, key) then
             result = values(index)
             searching = false
-          else if same(found, blank[key]) then searching = false
-          else index = (index + 1) & mask
+          else if same(found, blank[key]) then
+            searching = false
+          else
+            index = (index + 1) & mask
 
         result
 
@@ -394,8 +397,7 @@ object Unboxed:
 
             // An entry stays if its own slot lies after the hole and no later than itself.
             val stays =
-              if hole <= next then hole < ideal && ideal <= next
-              else hole < ideal || ideal <= next
+              if hole <= next then hole < ideal && ideal <= next else hole < ideal || ideal <= next
 
             if !stays then
               keys(hole) = keys(next)
@@ -595,8 +597,7 @@ object Unboxed:
         var index = spread[element](element, shift)
 
         // Bounded by the load.
-        while !same(keys(index), blank[element])
-              && !same(keys(index), element)
+        while !same(keys(index), blank[element]) && !same(keys(index), element)
         do index = (index + 1) & mask
 
         if same(keys(index), blank[element]) then count += 1
@@ -634,8 +635,7 @@ object Unboxed:
             val ideal = spread[element](keys(next), shift)
 
             val stays =
-              if hole <= next then hole < ideal && ideal <= next
-              else hole < ideal || ideal <= next
+              if hole <= next then hole < ideal && ideal <= next else hole < ideal || ideal <= next
 
             if !stays then
               keys(hole) = keys(next)

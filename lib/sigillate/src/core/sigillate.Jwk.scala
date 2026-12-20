@@ -280,12 +280,12 @@ case class Jwk
 
     val document = form.privateKey(this)
 
+    // The given in `protect` is named because `as` would take it at the pure type
+    // `PrivateKey[cipher]`, and the key captures the cloak that holds it.
     mitigate:
       case PrivateKey.Error(reason) =>
         Jose.Error(Jose.Error.Reason.BadKey(t"it is not a key of the cipher asked for"))
 
-    // The given is named because `as` would take it at the pure type `PrivateKey[cipher]`,
-    // and the key captures the cloak that holds it.
     . protect(PrivateKey.derDecodable[cipher].decoded(Der(document)))
 
   // An `oct` key as a symmetric key of the named cipher. Its length is the cipher's to check,

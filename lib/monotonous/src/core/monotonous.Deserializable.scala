@@ -138,8 +138,10 @@ object Deserializable:
                       array(count + 1) = (group >>> 8).toByte
                       array(count + 2) = group.toByte
                       groups(count + 3, index + 4)
-                    else count
-                  else count
+                    else
+                      count
+                  else
+                    count
 
               groups(0, index0)
 

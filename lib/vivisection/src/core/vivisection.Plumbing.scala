@@ -32,7 +32,6 @@
                                                                                                   */
 package vivisection
 
-
 import anticipation.*
 import gossamer.*
 import proscenium.*

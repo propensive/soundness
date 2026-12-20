@@ -37,7 +37,6 @@ import scala.collection.immutable.IndexedSeq
 import anticipation.*
 import gossamer.*
 import hieroglyph.*
-import rudiments.*
 import symbolism.*
 import tessellate.*
 import murmuration.to

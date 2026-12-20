@@ -83,8 +83,7 @@ object Interpolation:
   // `count`, every part falls back to (0, 0), so errors land at the macro call site instead of
   // at random positions.
   def literalOrigins(context: Term of StringContext, count: Int)(using Quotes): List[(Int, Int)] =
-    val origins = context.parts.map: part =>
-      (part.position.start, part.position.end)
+    val origins = context.parts.map: part => (part.position.start, part.position.end)
 
     if List.size(origins) == count then origins else List.fill(count)((0, 0))
 
@@ -95,7 +94,9 @@ object Interpolation:
     def recur(tuple: Type, parts: List[String]): List[String] = tuple match
       case '[head *: tail] => Type[head].dealias match
         case Type.Constant(part: String) => recur(Type[tail], part :: parts)
-        case _                           => halt(m"an interpolator's parts are string-literal types")
+
+        case _ =>
+          halt(m"an interpolator's parts are string-literal types")
 
       case _ =>
         parts
@@ -194,10 +195,10 @@ object Interpolation:
         originsType(partOrigins).absolve match
           case '[type origins <: Tuple; origins] =>
             Universal.cast[Expr[Interpolation of topic]]:
-              // The quoted instance's abstract type members (`topic`, `transport`, `origins`) acquire
-              // spurious universal capture annotations under capture checking, so the inferred `Expr`
-              // type does not match the declared return type. The generated code is pure plumbing,
-              // so the `Expr` is re-typed to the expected interface.
+              // The quoted instance's abstract type members (`topic`, `transport`, `origins`)
+              // acquire spurious universal capture annotations under capture checking, so the
+              // inferred `Expr` type does not match the declared return type. The generated code
+              // is pure plumbing, so the `Expr` is re-typed to the expected interface.
               ' {
                   new Interpolation():
                     type Topic = topic

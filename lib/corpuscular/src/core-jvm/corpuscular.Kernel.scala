@@ -44,8 +44,6 @@ import scala.caps
 // is for and why the object has a class beside it: the JIT takes a `static final` array for a
 // constant, and a field of an object for a variable, and the CRC loop is more than twice as
 // fast when its thirty-two lookups a step are into a table it knows.
-private[corpuscular] final class Kernel
-
 private[corpuscular] object Kernel:
   @scala.annotation.static
   private val Handle: java.lang.invoke.VarHandle =
@@ -105,14 +103,14 @@ private[corpuscular] object Kernel:
   // lowest byte, the earliest in the input, through the furthest slice. Every lookup is a
   // slice's base, below `Depth*256`, plus a value masked to a byte.
   private inline def carry(first: Int, word: Long): Int =
-    Slicing.readUnchecked(first + 7*256 + (word & 0xff).toInt)
-    ^ Slicing.readUnchecked(first + 6*256 + ((word >>> 8) & 0xff).toInt)
-    ^ Slicing.readUnchecked(first + 5*256 + ((word >>> 16) & 0xff).toInt)
-    ^ Slicing.readUnchecked(first + 4*256 + ((word >>> 24) & 0xff).toInt)
-    ^ Slicing.readUnchecked(first + 3*256 + ((word >>> 32) & 0xff).toInt)
-    ^ Slicing.readUnchecked(first + 2*256 + ((word >>> 40) & 0xff).toInt)
-    ^ Slicing.readUnchecked(first + 256 + ((word >>> 48) & 0xff).toInt)
-    ^ Slicing.readUnchecked(first + (word >>> 56).toInt)
+    Slicing.readUnchecked(first + 7*256 + (word & 0xff).toInt) ^
+      Slicing.readUnchecked(first + 6*256 + ((word >>> 8) & 0xff).toInt) ^
+      Slicing.readUnchecked(first + 5*256 + ((word >>> 16) & 0xff).toInt) ^
+      Slicing.readUnchecked(first + 4*256 + ((word >>> 24) & 0xff).toInt) ^
+      Slicing.readUnchecked(first + 3*256 + ((word >>> 32) & 0xff).toInt) ^
+      Slicing.readUnchecked(first + 2*256 + ((word >>> 40) & 0xff).toInt) ^
+      Slicing.readUnchecked(first + 256 + ((word >>> 48) & 0xff).toInt) ^
+      Slicing.readUnchecked(first + (word >>> 56).toInt)
 
   // CRC-32 of `length` bytes from `index`, continuing from the checksum `value`.
   //
@@ -173,14 +171,14 @@ private[corpuscular] object Kernel:
 
   // As `carry`, for CRC-64, whose register is a whole word.
   private inline def carry64(first: Int, word: Long): Long =
-    Slicing64.readUnchecked(first + 7*256 + (word & 0xff).toInt)
-    ^ Slicing64.readUnchecked(first + 6*256 + ((word >>> 8) & 0xff).toInt)
-    ^ Slicing64.readUnchecked(first + 5*256 + ((word >>> 16) & 0xff).toInt)
-    ^ Slicing64.readUnchecked(first + 4*256 + ((word >>> 24) & 0xff).toInt)
-    ^ Slicing64.readUnchecked(first + 3*256 + ((word >>> 32) & 0xff).toInt)
-    ^ Slicing64.readUnchecked(first + 2*256 + ((word >>> 40) & 0xff).toInt)
-    ^ Slicing64.readUnchecked(first + 256 + ((word >>> 48) & 0xff).toInt)
-    ^ Slicing64.readUnchecked(first + (word >>> 56).toInt)
+    Slicing64.readUnchecked(first + 7*256 + (word & 0xff).toInt) ^
+      Slicing64.readUnchecked(first + 6*256 + ((word >>> 8) & 0xff).toInt) ^
+      Slicing64.readUnchecked(first + 5*256 + ((word >>> 16) & 0xff).toInt) ^
+      Slicing64.readUnchecked(first + 4*256 + ((word >>> 24) & 0xff).toInt) ^
+      Slicing64.readUnchecked(first + 3*256 + ((word >>> 32) & 0xff).toInt) ^
+      Slicing64.readUnchecked(first + 2*256 + ((word >>> 40) & 0xff).toInt) ^
+      Slicing64.readUnchecked(first + 256 + ((word >>> 48) & 0xff).toInt) ^
+      Slicing64.readUnchecked(first + (word >>> 56).toInt)
 
   // CRC-64 of `length` bytes from `index`, continuing from the register `value`, which is
   // not complemented here. Braided as `crc32` is: a register covers the whole of the word it
@@ -281,3 +279,5 @@ private[corpuscular] object Kernel:
       s2 %= Adler32.Base
 
     (s2 << 32) | s1
+
+private[corpuscular] final class Kernel

@@ -61,7 +61,9 @@ object internal:
       case '[head *: tail] =>
         val part = Type[head] match
           case Type.Constant(part: String) => part
-          case _                           => halt(m"an interpolator's parts are string-literal types")
+
+          case _ =>
+            halt(m"an interpolator's parts are string-literal types")
 
         recur(Type[tail], part :: strings)
 

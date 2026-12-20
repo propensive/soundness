@@ -68,8 +68,8 @@ object Affixable:
       def ends(list: container, suffix: List[element]): Boolean =
         val ahead = List.iterator(list)
 
-        advanced(ahead, List.iterator(suffix))
-        && matches(lagging(ahead, List.iterator(list)), List.iterator(suffix))
+        advanced(ahead, List.iterator(suffix)) &&
+          matches(lagging(ahead, List.iterator(list)), List.iterator(suffix))
 
   given sequence: [element, container <: Sequence[element]]
   =>  ( discernible: element is Discernible )
@@ -84,8 +84,7 @@ object Affixable:
       def ends(sequence: container, suffix: Sequence[element]): Boolean =
         val offset = Sequence.size(sequence) - Sequence.size(suffix)
 
-        offset >= 0
-        && matches(Sequence.iterator(sequence).drop(offset), Sequence.iterator(suffix))
+        offset >= 0 && matches(Sequence.iterator(sequence).drop(offset), Sequence.iterator(suffix))
 
   // Whether `elements` could be moved on by one element for each of `affix`, and was.
   private def advanced[element]
@@ -112,9 +111,9 @@ object Affixable:
     ( elements: scala.collection.Iterator[element]^, affix: scala.collection.Iterator[element]^ )
   :   Boolean =
 
-    !affix.hasNext
-    || elements.hasNext && discernible.equal(elements.next(), affix.next())
-       && matches(elements, affix)
+    !affix.hasNext ||
+      elements.hasNext && discernible.equal(elements.next(), affix.next()) &&
+      matches(elements, affix)
 
 extension [self](value: self)(using affixable: self is Affixable)
   def starts(prefix: affixable.Operand): Boolean = affixable.starts(value, prefix)

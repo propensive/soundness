@@ -191,7 +191,6 @@ trait Hellenism2:
     val symbol = Type[template].classSymbol.or:
       halt(m"the type ${Type[template].show} does not have a class")
 
-
     // The JVM binary name: a nested member joins its owner with `$`, where `fullName` (the
     // source name) joins with `.`; a module class's own name already ends in `$`.
     def binaryName(symbol: Symbol): String = symbol.owner.lay(symbol.name.s): owner =>

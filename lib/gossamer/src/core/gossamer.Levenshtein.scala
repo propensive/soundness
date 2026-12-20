@@ -32,8 +32,6 @@
                                                                                                   */
 package gossamer
 
-import anticipation.*
-
 // The edit distance between two texts: the fewest insertions, deletions and substitutions of a
 // character which make one from the other.
 //
@@ -57,7 +55,8 @@ private[gossamer] object Levenshtein:
   def distance(left: String, right: String, sensitivity: CaseSensitivity): Int =
     sensitivity.folding match
       case CaseSensitivity.Folding.Bespoke => bespoke(left, right, sensitivity)
-      case folding                         =>
+
+      case folding =>
         val fold = folding == CaseSensitivity.Folding.Majuscule
         var leftEnd = left.length
         var rightEnd = right.length
@@ -66,8 +65,8 @@ private[gossamer] object Levenshtein:
         while start < leftEnd && start < rightEnd && at(left, start, fold) == at(right, start, fold)
         do start += 1
 
-        while leftEnd > start && rightEnd > start
-              && at(left, leftEnd - 1, fold) == at(right, rightEnd - 1, fold)
+        while leftEnd > start && rightEnd > start &&
+          at(left, leftEnd - 1, fold) == at(right, rightEnd - 1, fold)
         do
           leftEnd -= 1
           rightEnd -= 1
@@ -158,7 +157,8 @@ private[gossamer] object Levenshtein:
   // character is the pattern's `i`th. Characters below 256 index a table; any others are found
   // by hashing, and a key of nought is an empty place, since nought is below 256.
   private class Index
-    ( narrow: Array[Long]^{}, keys: Array[Char]^{}, wide: Array[Long]^{}, count: Int, fold: Boolean ):
+    ( narrow: Array[Long]^{}, keys: Array[Char]^{}, wide: Array[Long]^{}, count: Int,
+      fold: Boolean ):
 
     def apply(char0: Char, word: Int): Long =
       val char = if fold then Character.toUpperCase(char0) else char0
@@ -185,7 +185,8 @@ private[gossamer] object Levenshtein:
       if char < 256 then
         val cell = char*count + (i >>> 6)
         narrow(cell) = narrow.readUnchecked(cell) | (1L << (i & 63))
-      else beyond = true
+      else
+        beyond = true
 
       i += 1
 

@@ -36,13 +36,7 @@ import soundness.*
 
 import strategies.throwUnsafely
 import logging.silentLogging
-import classloaders.threadContextClassloader
-import internetAccess.online
 import codepages.utf8Codepage
-import charsets.utf8Charset
-import textSanitizers.skipSanitizer
-import formatting.compactJsonFormatting
-import errorDiagnostics.stackTracesDiagnostics
 
 // What `call` says when the response cannot be read as the type which is wanted. No
 // `Construable` is imported for the whole file, as `ApiTests` does, so that each test chooses
@@ -54,6 +48,7 @@ object ConstruableTests extends Suite("openapi-construables", m"Api construable 
 
     test(m"a call typed as its carrier, with nothing to construe it, names the import"):
       demilitarize:
+        import internetAccess.online
         val pet: Json = api.pets(42).get.call()
       . map(_.message).filter(!_.contains("yields the raw"))
       . map(_.trim.nn.replaceAll("\\s+", " ").nn)
@@ -64,7 +59,11 @@ object ConstruableTests extends Suite("openapi-construables", m"Api construable 
                 + "construables.jsonConstruable" )
 
     test(m"a bare call with nothing to construe it only warns"):
-      demilitarize(api.pets(42).get.call()).map(_.message).filter(!_.contains("yields the raw"))
+      demilitarize:
+        import internetAccess.online
+        api.pets(42).get.call()
+
+      . map(_.message).filter(!_.contains("yields the raw"))
     . assert(_ == Nil)
 
     test(m"the warning names the import too"):
@@ -73,6 +72,7 @@ object ConstruableTests extends Suite("openapi-construables", m"Api construable 
 
     test(m"a call typed as something other than its carrier asks for the type"):
       demilitarize:
+        import internetAccess.online
         import construables.jsonConstruable
         val pet: Text = api.pets(42).get.call()
       . map(_.message.trim.nn.replaceAll("\\s+", " ").nn)

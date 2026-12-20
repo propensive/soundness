@@ -47,10 +47,11 @@ import cataclysm.Css.Outcome
 
 // The implementation of `Css.Syntax.Matcher`, kept in a file of its own with its own imports (the
 // keyword tables deliberately use the stdlib `Set`) and mixed into that object.
+@unexported
 trait SyntaxMatching:
   // The composite syntaxes, from the bundled dataset (`CssData`).
   private lazy val rawComposites: Dictionary[Text] =
-    val pairs = CssData.syntaxes.map { (name, entry) => (name, entry.syntax) }
+    val pairs = CssData.syntaxes.map: (name, entry) => (name, entry.syntax)
 
     Dictionary(pairs*)
 
@@ -348,9 +349,9 @@ trait SyntaxMatching:
           leaf(tokens)
 
     private def lengthLeaf(tokens: List[ValueToken]): List[List[ValueToken]] = tokens match
-      case ValueToken.Dimension(_, unit, _) :: tail if lengthUnits(unit.lower) => List(tail)
+      case ValueToken.Dimension(_, unit, _) :: tail if lengthUnits(unit.lower)         => List(tail)
       case ValueToken.Number(value, _, _) :: tail if value.coincides(0.0)              => List(tail)
-      case _                                                                   => Nil
+      case _                                                                           => Nil
 
     private def percentageLeaf(tokens: List[ValueToken]): List[List[ValueToken]] = tokens match
       case ValueToken.Percentage(_, _) :: tail => List(tail)

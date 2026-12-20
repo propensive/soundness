@@ -84,6 +84,7 @@ object Duct:
     // whichever it is, empty where it is not needed: a block which allocated it could not
     // give it to `source`, since what a block returns anew does not outlive the block.
     val backing = duct.input.backing(value)
+
     val copied: duct.input.Storage^ =
       duct.input.allocate(if backing.absent then length.max(1) else 0)
 

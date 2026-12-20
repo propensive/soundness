@@ -564,8 +564,7 @@ object internal:
                 case key: String => key == MarkerString
                 case _           => false
 
-              if marked then c += 1
-              else c += countHolesIn(arr.readUnchecked(k*2 + 1))
+              if marked then c += 1 else c += countHolesIn(arr.readUnchecked(k*2 + 1))
 
               k += 1
 
@@ -598,7 +597,8 @@ object internal:
         val literalCount: Int = literalKeys.count { _ => true }
 
         val hasRest: Boolean =
-          (0 until pairs).exists: i => Universal.cast[String](node.readUnchecked(i*2)) == MarkerString
+          (0 until pairs).exists: i =>
+            Universal.cast[String](node.readUnchecked(i*2)) == MarkerString
 
         val cardinality: Term of Boolean =
           if hasRest then

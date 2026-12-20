@@ -38,13 +38,13 @@ import scala.collection.mutable
 import anticipation.*
 import gossamer.*
 import murmuration.*
-import proscenium.dysasymptotics.linearSize
-import denominative.{nil, size}
-import rudiments.{all, at, each, head, keep, reap, seek, skip, yet}
 import symbolism.*
 import vacuous.*
 
 import Pickled.*
+import denominative.{nil, size}
+import proscenium.dysasymptotics.linearSize
+import rudiments.{at, each, head, keep, reap, seek, skip, yet}
 
 // A loaded `.tasty` file: its trees; the fully-qualified name of every definition in it that a
 // reference from outside a term body can reach, by address; the definitions inside term bodies,
@@ -826,7 +826,7 @@ object Universe:
       typeParams.each(visit)
       params.each(visit)
       parents.each(visit)
-      self.let { self => visit(self(1)) }
+      self.let: self => visit(self(1))
       body.each(visit)
 
     case Tree.Import(qualifier, _)                 => visit(qualifier)
@@ -1362,10 +1362,10 @@ class Universe(source: Universe.Source):
           case Tree.TypeParam(_, _, _, _) => true
           case _                          => false
 
-        clauses.seek: clause =>
+        val matching = clauses.seek: clause =>
           isTypeClause(clause) == typeClause && clause.map(nameOf) == names
 
-        . lay(Nil)(_.map(addressOf))
+        matching.lay(Nil)(_.map(addressOf))
 
       case _ => Nil
 

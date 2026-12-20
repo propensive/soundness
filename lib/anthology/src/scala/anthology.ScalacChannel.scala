@@ -53,6 +53,7 @@ import murmuration.to
 // their derived encodings are the layout the driver reads and writes by hand.
 private[anthology] object ScalacChannel:
   case class Source(name: Text, content: Text)
+
   case class Extent(startLine: Int, startColumn: Int, endLine: Int, endColumn: Int)
   derives Discernible
 

@@ -55,8 +55,8 @@ import columnAttenuation.ignoreAttenuation
 import tableStyles.minimalTableStyle
 import textMetrics.uniformMetric
 import denominative.*
-import proscenium.dysasymptotics.linearSize
 import murmuration.to
+import proscenium.dysasymptotics.linearSize
 
 object Bytecode:
   given teletypeable: (palette: BytecodePalette) => Bytecode is Teletypeable = bytecode =>

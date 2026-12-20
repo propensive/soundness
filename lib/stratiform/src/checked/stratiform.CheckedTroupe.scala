@@ -27,13 +27,14 @@
 ┃    License is distributed on an "AS IS" BASIS,  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,    ┃
 ┃    either express or implied. See the License for the specific language governing permissions    ┃
 ┃    and limitations under the License.                                                            ┃
+┃                                                                                                  ┃
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
                                                                                                   */
 package stratiform
 
 import soundness.*
-import strategies.throwUnsafely
 import codepages.utf8Codepage
+import strategies.throwUnsafely
 
 // The schema of the capture-checked RaTEL tests, and a provider over it: apart from the suite,
 // since an object a macro consults is compiled before whatever uses it.

@@ -546,7 +546,7 @@ private[punctuation] object InlineSupport:
     var i = start + 1
     i = skipLinkWhitespace(s, i, end)
 
-    val (dest, afterDest): (Text, Int) =
+    val (dest: Text, afterDest: Int) =
       if i < end && s.charAt(i) != ')' then
         (parseLinkDestination(s, i, end): @unchecked) match
           case Unset        => return Unset

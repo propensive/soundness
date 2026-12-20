@@ -38,7 +38,6 @@ import anticipation.*
 import contingency.*
 import distillate.*
 import gossamer.*
-import prepositional.*
 import rudiments.*
 import urticose.*
 import vacuous.*
@@ -216,7 +215,8 @@ object Hpack:
             if next < 0 then
               if next == -257 then entry |= Fails else entry |= Emits | ((-1 - next) << 12)
               node = 0
-            else node = next
+            else
+              node = next
 
             bit -= 1
 
@@ -696,7 +696,8 @@ class Hpack(maxTableSize: Int = 4096) extends scala.caps.ExclusiveCapability, sc
           if count < 0 then
             fault = Reason.BadHuffman
             t""
-          else String(scratch, 0, count, StandardCharsets.UTF_8).tt
+          else
+            String(scratch, 0, count, StandardCharsets.UTF_8).tt
 
   // A literal field: its name from the table, unless `index` is zero and the name follows.
   private update def literal(source: scala.Array[Byte], end: Int, index: Int): Hpack.Entry =

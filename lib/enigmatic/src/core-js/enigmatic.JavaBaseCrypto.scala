@@ -40,7 +40,8 @@ import fulminate.*
 // makes `import providers.javaBaseProvider` work unchanged for AES, HMAC, AES-GCM, ChaCha20,
 // X25519 and Ed25519 — and the rest panic: the object exists so that the platform-neutral
 // `Crypto.javaBaseCrypto` given (and code naming the provider, like `OpensslCrypto.rsa`'s
-// delegation) compiles unchanged, and selecting one of those algorithms *and using it* is the error.
+// delegation) compiles unchanged, and selecting one of those algorithms *and using it* is the
+// error.
 object JavaBaseCrypto extends Crypto:
   private def unavailable(algorithm: String): Nothing =
     panic(m"the Java standard library's $algorithm is unavailable on Scala.js, and SoundnessCrypto does not provide it")

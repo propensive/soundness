@@ -44,20 +44,20 @@ import anticipation.*
 import aperture.*
 import contingency.*
 import denominative.*
-import proscenium.dysasymptotics.linearSize
 import denominative.{Span, z}
 import distillate.*
 import fulminate.*
 import gossamer.*
+import murmuration.to
 import parasite.*
 import prepositional.*
+import proscenium.dysasymptotics.linearSize
 import rudiments.*
 import spectacular.*
 import turbulence.*
 import vacuous.*
 import wisteria.*
 import zephyrine.*
-import murmuration.to
 
 // Presentation model from §17 of the TEL specification. The Scala AST is
 // structurally identical to the reference implementation's AST so that
@@ -919,7 +919,10 @@ object Tel extends Tel2, TelMutation, TelRevision:
     :   AnyRef =
 
       val profiles = Universal.cast[scala.Array[Positional.Profile]](table)
-      val assigned = Positional.assign(atoms, Universal.cast[Array[Positional.Profile]^{}](profiles))
+
+      val assigned =
+        Positional.assign(atoms, Universal.cast[Array[Positional.Profile]^{}](profiles))
+
       val result = new scala.Array[scala.Array[Text]](profiles.length)
       var index = 0
 
@@ -1672,8 +1675,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
               if entry.ordinal != currentMember then
                 if currentMember >= 0 then seenMembers.add(currentMember)
 
-                if seenMembers.has(entry.ordinal)
-                then recoverNode(Reason.MembersNonContiguous)(())
+                if seenMembers.has(entry.ordinal) then recoverNode(Reason.MembersNonContiguous)(())
 
                 currentMember = entry.ordinal
 
@@ -2844,6 +2846,9 @@ object Tel extends Tel2, TelMutation, TelRevision:
         def natural(part: String): Boolean =
           part.nonEmpty && part.forall(_.isDigit) && (part == "0" || !part.startsWith("0"))
 
+        def tagged(part: String): Boolean =
+          part.forall: char => char.isLetterOrDigit || char == '-' || char == '.'
+
         def selectorOf(selector: String): Optional[Selector] =
           if selector.isEmpty then Unset
           else if selector.charAt(0).isDigit then
@@ -2854,9 +2859,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
               case _ =>
                 Unset
-          else if selector.charAt(0).isLetter &&
-            selector.forall { ch => ch.isLetterOrDigit || ch == '-' || ch == '.' }
-          then
+          else if selector.charAt(0).isLetter && tagged(selector) then
             Selector.Tag(selector.tt)
           else
             Unset
@@ -3432,7 +3435,6 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
   // Concatenate the chunks of a `Chain[Data]` source into a single byte array.
   private[stratiform] def concatenate(source: Chain[Data]): Data =
-    import denominative.nil
 
     // A single in-memory block — the common case — is returned as-is
     // rather than copied into a fresh array (jacinta's single-chunk fast
@@ -4312,8 +4314,8 @@ object Tel extends Tel2, TelMutation, TelRevision:
       val p = new Parser()
       p.reset(Cursor[Data](input), Unset)
 
-      // [construction-fresh] the parser is made here and nothing else holds it: what the chain retains
-      // of it is its own, and the tactic is what the result's type keeps
+      // [construction-fresh] the parser is made here and nothing else holds it: what the chain
+      // retains of it is its own, and the tactic is what the result's type keeps
       scala.caps.unsafe.unsafeAssumePure(p.documentStream(first = true))
 
     // The shared empty-children array: `Array.empty[Tel.Block]` builds a
@@ -4546,8 +4548,9 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
     // An exclusive view of the arena: the untracked `AnyRef` field keeps the
     // mutable array's capture out of the parser's fields.
-    private inline def atomArena: scala.Array[Byte]^ = Universal.cast[scala.Array[Byte]^]
-      ( atomArena0 )
+    private inline def atomArena: scala.Array[Byte]^ =
+      Universal.cast[scala.Array[Byte]^](atomArena0)
+
     var arenaPos:      Int = 0
     var inFlightStart: Int = -1
 
@@ -4674,8 +4677,8 @@ object Tel extends Tel2, TelMutation, TelRevision:
       arenaPos = inFlightLen
 
     // An exclusive view for writes: the untracked field reads as read-only.
-    private inline def arenaTarget: scala.Array[Byte]^ = Universal.cast[scala.Array[Byte]^]
-      ( atomArena )
+    private inline def arenaTarget: scala.Array[Byte]^ =
+      Universal.cast[scala.Array[Byte]^](atomArena)
 
     private update def appendToArena(b: Byte): Unit =
       ensureArenaSpace(1)

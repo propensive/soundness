@@ -115,13 +115,12 @@ object Normalization:
       index += 1
 
     val sortedDecompositions: List[(Int, sci.Vector[Int])] =
-      rawDecompositions.keys.to[List].sort.map: codepoint =>
-        (codepoint, close(codepoint, closures))
+      rawDecompositions.keys.to[List].sort.map: codepoint => (codepoint, close(codepoint, closures))
 
     val decompCodepoints = Array.allocate[Int](rawDecompositions.size)
     val decompOffsets = Array.allocate[Int](rawDecompositions.size + 1)
     var dataLength = 0
-    sortedDecompositions.each { (codepoint, decomposition) => dataLength += decomposition.length }
+    sortedDecompositions.each: (codepoint, decomposition) => dataLength += decomposition.length
     val decompData = Array.allocate[Int](dataLength)
 
     index = 0

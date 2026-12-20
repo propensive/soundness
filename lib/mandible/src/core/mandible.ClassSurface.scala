@@ -39,11 +39,11 @@ import anticipation.*
 import gossamer.*
 import gossamer.collationComparable
 import gossamer.collations.codepointCollation
+import murmuration.to
 import rudiments.*
+import rudiments.sortingAlgorithms.timsort
 import symbolism.*
 import vacuous.*
-import rudiments.sortingAlgorithms.timsort
-import murmuration.to
 
 // The *declaration* surface of a classfile, as distinct from the bytecode surface `Classfile`
 // exposes. Everything a compiled consumer can bind to at link time is here — names, descriptors,

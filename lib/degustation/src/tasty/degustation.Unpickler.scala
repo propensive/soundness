@@ -165,7 +165,7 @@ object Unpickler:
       types(_.snapshot()).each: (address, tpe) =>
         tpe match
           case Type.Method(_, _, _, _, _) | Type.Poly(_, _, _, _) | Type.Lambda(_, _, _, _)
-              | Type.Recursive(_, _) =>
+            | Type.Recursive(_, _) =>
             binders(address) = tpe
 
           case _ =>
@@ -341,6 +341,7 @@ object Unpickler:
 
         case SHAREDtype =>
           val address = readAddr().index
+
           types(_.probe(address, Unset)).or:
             val shared = at(address)(readType())
             types(_(address) = shared)
@@ -590,6 +591,7 @@ object Unpickler:
       case SHAREDterm =>
         readByte()
         val address = readAddr().index
+
         trees(_.probe(address, Unset)).or:
           val shared = at(address)(readTpt())
           trees(_(address) = shared)
@@ -656,6 +658,7 @@ object Unpickler:
       def simpleTree(): Tree = tag match
         case SHAREDterm =>
           val address = readAddr().index
+
           trees(_.probe(address, Unset)).or:
             val shared = at(address)(readTree())
             trees(_(address) = shared)

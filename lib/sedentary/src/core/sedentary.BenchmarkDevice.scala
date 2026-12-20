@@ -49,7 +49,6 @@ import superlunary.*
 import turbulence.*
 import urticose.*
 import vacuous.*
-import zephyrine.*
 
 import environments.javaBaseEnvironment
 import logging.silentLogging
@@ -123,12 +122,12 @@ object BenchmarkDevice:
     val collector = gc.or(t"Serial")
     val processors = cpus.lay(List[Text]()): n => List(t"-XX:ActiveProcessorCount=$n")
 
-    t"-XX:+AlwaysPreTouch"
-    :: t"-Xms$size"
-    :: t"-Xmx$size"
-    :: t"-XX:CICompilerCount=2"
-    :: t"-XX:+Use${collector}GC"
-    :: processors
+    t"-XX:+AlwaysPreTouch" ::
+      t"-Xms$size" ::
+      t"-Xmx$size" ::
+      t"-XX:CICompilerCount=2" ::
+      t"-XX:+Use${collector}GC" ::
+      processors
 
 trait BenchmarkDevice extends Findable:
   def deploy(path: Path on Local, uuid: Uuid): Unit raises Bench.Error
@@ -156,7 +155,6 @@ trait BenchmarkDevice extends Findable:
   def undeploy(path: Path on Local, uuid: Uuid): Unit raises Bench.Error
 
 object NetworkDevice:
-  import Bench.Error.Reason
 
   given sessional: (error: Tactic[Bench.Error]) => NetworkDeviceSessional =
     NetworkDeviceSessional()

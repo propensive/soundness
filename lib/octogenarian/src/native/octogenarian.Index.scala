@@ -187,7 +187,9 @@ private[octogenarian] object Index:
         val signature = String(array, position, 4, "UTF-8").nn.tt
         val length = buffer.getInt(position + 4)
         val content = java.util.Arrays.copyOfRange(array, position + 8, position + 8 + length).nn
-        extensions(position + 8 + length, Extension(signature, Universal.cast[Data](content)) :: acc)
+
+        extensions
+          ( position + 8 + length, Extension(signature, Universal.cast[Data](content)) :: acc )
 
     Contents(version, parsed, extensions(afterEntries, Nil))
 

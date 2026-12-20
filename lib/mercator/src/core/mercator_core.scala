@@ -37,14 +37,17 @@ import murmuration.{Iterator, Reshapable, Traversable}
 import prepositional.*
 
 extension [value, functor[_]](using functor: Functor[functor])(value: functor[value])
+  @unexported
   def map[value2](lambda: value => value2): functor[value2] =
     functor.map(value)(lambda)
 
 extension [value, monad[_]](using monad: Monad[monad])(value: monad[value])
+  @unexported
   def bind[value2](lambda: value => monad[value2]): monad[value2] =
     monad.bind(value)(lambda)
 
 extension (text: Text)
+  @unexported
   def bind(lambda: Char => Text): Text =
     val builder: TextBuilder = TextBuilder()
 

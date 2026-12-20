@@ -36,6 +36,196 @@ import scala.annotation.unchecked.uncheckedVariance
 import scala.caps.unsafe.untrackedCaptures // [chain-cell] for the memo's fields
 import scala.collection.immutable as sci
 
+// The companion is `Pure`: the umbrella forwards it as a `val`, and under capture checking a
+// value of a non-pure object type is a tracked capability, so `xs.to(Chain)` — which passes the
+// companion as a factory — would otherwise capture the forwarder and freshen its result.
+object Chain extends scala.caps.Pure:
+  // Element by element, in order, as `List` is; comparing forces both chains as far as they
+  // agree, so two infinite chains which agree never finish comparing.
+  given discernible: [element] => (element: Aggregate.Part[element])
+  =>  ( Chain[element] is Discernible ) =
+
+    new Aggregate.Sequential[Chain[element]](element)
+
+  private val nothing: Chain[Nothing] = new Chain[Nothing]()
+
+  def empty[element]: Chain[element] = nothing
+
+  // A chain whose first cell is whatever `thunk` yields, once it is asked for. The cell keeps
+  // the thunk until it has run, which its field's type does not say: the result's does.
+  def lazily[element](thunk: () => Chain[element]^): Chain[element]^{thunk} =
+    val chain = new Chain[element]()
+    // [chain-cell] the cell keeps the thunk, and the result's type says so
+    val pure: () -> Chain[element]^ = caps.unsafe.unsafeAssumePure(thunk)
+    chain.deferred = Universal.cast[() -> Chain[element]](pure)
+    chain
+
+  // An evaluated cell. It keeps `tail` for good, which again only the result's type says.
+  def cell[element](head: element, tail: Chain[element]^): Chain[element]^{tail} =
+    val chain = new Chain[element]()
+    chain.first = head
+    // [chain-cell] the cell keeps the tail, and the result's type says so
+    chain.rest = caps.unsafe.unsafeAssumePure(tail)
+    chain
+
+  // Deliberately NOT the branded literal constructor `List` and `Sequence` have: `Chain` is the
+  // streaming collection, and a `Chain` literal is unbranded; prove non-emptiness with
+  // `occupied` or a `#::` match where it matters.
+  def apply[element](elements: element*): Chain[element] = from(elements)
+
+  // The elements of a standard-library collection, read from its iterator as the chain is
+  // evaluated: the chain retains the collection.
+  def from[element](elements: IterableOnce[element]^): Chain[element]^{elements} =
+    val iterator = elements.iterator
+
+    def recur(): Chain[element]^{iterator} = lazily: () =>
+      if iterator.hasNext then cell(iterator.next(), recur()) else empty
+
+    recur()
+
+  // `continually`/`iterate`/`unfold` build (potentially infinite) lazy streams; the generators
+  // stay by-name so nothing is evaluated until forced.
+  def continually[element](element: => element): Chain[element]^{element} =
+    lazily: () => cell(element, continually(element))
+
+  def iterate[element](start: => element)(next: element => element)
+  :   Chain[element]^{start, next} =
+
+    lazily: () => iterated(start, next)
+
+  private def iterated[element](head: element, next: element => element)
+  :   Chain[element]^{next} =
+
+    cell(head, lazily { () => iterated(next(head), next) })
+
+  def unfold[state, element](init: state)(lambda: state => Option[(element, state)])
+  :   Chain[element]^{lambda} =
+
+    lazily: () =>
+      lambda(init) match
+        case Some((head, next)) => cell(head, unfold(next)(lambda))
+        case None               => empty
+
+  def range[element: Integral as integral](start: element, end: element): Chain[element] =
+    lazily: () =>
+      if integral.gteq(start, end) then empty
+      else cell(start, range(integral.plus(start, integral.one), end))
+
+  // The primitive lazy cons: the tail is by-name and stays unforced until demanded.
+  def cons[element](head: element, tail: => Chain[element]^): Chain[element]^{tail} =
+    cell(head, lazily { () => tail })
+
+  // Defers evaluation of `chain` until the result is forced.
+  def defer[element](chain: => Chain[element]^): Chain[element]^{chain} = lazily: () => chain
+
+  // What the `Chain(first, second)` pattern reads a chain through: it evaluates only as many
+  // cells as the pattern names.
+  final class Elements[element] private[Chain] (chain: Chain[element]):
+    def lengthCompare(length: Int): Int = chain.lengthCompare(length)
+    def apply(index: Int): element = chain(index)
+    def drop(count: Int): sci.Seq[element] = chain.drop(count).toSeq
+    def toSeq: sci.Seq[element] = chain.toSeq
+
+  def unapplySeq[element](chain: Chain[element]): Some[Elements[element]] =
+    Some(Elements(chain))
+
+  // A value whose elements `bind` can run into a chain: a strict collection, where a chain itself
+  // is given to the `bind` which takes one.
+  object Spliceable:
+    given list: [element] => Spliceable[List[element], element] = list => from(List.iterator(list))
+
+    given sequence: [element] => Spliceable[Sequence[element], element] =
+      sequence => from(Sequence.iterator(sequence))
+
+    given iterable: [element] => Spliceable[sci.Iterable[element], element] = from(_)
+
+    given array: [element] => Spliceable[Array[element]^{}, element] =
+      array => from(Universal.cast[scala.Array[element]](array).iterator)
+
+  trait Spliceable[-inner, +element] extends scala.caps.Pure:
+    def chain(inner: inner): Chain[element]
+
+  // `.to[Chain]` support (see `List`): the conversion is on `Chain.type` only, so it cannot
+  // expose members of `Chain` values.
+  given factory: [element]
+  =>  Conversion[Chain.type, scala.collection.Factory[element, Chain[element]]] =
+    _ =>
+      new scala.collection.Factory[element, Chain[element]]:
+        def fromSpecific(elements: IterableOnce[element]^): Chain[element] =
+          Chain.from(elements.iterator.toList)
+
+        def newBuilder: scala.collection.mutable.Builder[element, Chain[element]] =
+          sci.List.newBuilder[element].mapResult(Chain.from(_))
+
+  // The greppable bridge to the standard library. A `LazyList` is declared pure, so this is
+  // where a chain's captures stop being recorded.
+  extension [element](chain: Chain[element]^)
+    def stdlib: sci.LazyList[element] = sci.LazyList.from(chain.iterator)
+
+  def size[element](chain: Chain[element]^): Int = chain.length
+  def nil[element](chain: Chain[element]^): Boolean = chain.isEmpty
+  def head[element](chain: Chain[element]^): element = chain.head
+  def tail[element](chain: Chain[element]^): Chain[element]^{chain} = chain.tail
+  def last[element](chain: Chain[element]^): element = chain.last
+  def lead[element](chain: Chain[element]^): Chain[element]^{chain} = chain.init
+
+  def append[element](chain: Chain[element]^, value: element): Chain[element]^{chain} =
+    chain.appended(value)
+
+  def prepend[element](chain: Chain[element]^, value: element): Chain[element]^{chain} =
+    cell(value, chain)
+
+  def concat[element](left: Chain[element]^, right: Chain[element]^)
+  :   Chain[element]^{left, right} =
+
+    left.lazyAppendedAll(right)
+
+  def intersect[element](left: Chain[element], right: Chain[element])
+    ( using element is Discernible, Map.Shape[element, Int] )
+  :   Chain[element] =
+
+    selected(left, right, true)
+
+  def except[element](left: Chain[element], right: Chain[element])
+    ( using element is Discernible, Map.Shape[element, Int] )
+  :   Chain[element] =
+
+    selected(left, right, false)
+
+  // The counts are kept in a shared cell, which the lazy filter may hold: they are made, and
+  // `right` read, when the first element of the result is asked for.
+  private def selected[element](left: Chain[element], right: Chain[element], common: Boolean)
+    ( using element is Discernible, Map.Shape[element, Int] )
+  :   Chain[element] =
+
+    lazy val counts: Registry.Shared[element, Int] =
+      val cell = Registry.Shared[element, Int]()
+
+      cell: registry =>
+        right.foreach: next => registry.put(next, registry.lookup(next, 0) + 1)
+
+      cell
+
+    left.filter: next =>
+      counts: registry =>
+        val count = registry.lookup(next, 0)
+        if count > 0 then registry.put(next, count - 1)
+        (count > 0) == common
+
+  def map[element, element2](chain: Chain[element]^, lambda: element => element2)
+  :   Chain[element2]^{chain, lambda} =
+
+    chain.map(lambda)
+
+  def iterator[element](chain: Chain[element]^): Iterator[element]^{chain} = chain.iterator
+
+  // For spreading a chain into a variadic call (`f(chain*)`), which evaluates all of it.
+  given chainIsSpreadable: [element]
+  =>  ( Spreadable[Chain[element]] { type Out = sci.Seq[element] } ) =
+    new Spreadable[Chain[element]]:
+      type Out = sci.Seq[element]
+      def spread(value: Chain[element]): sci.Seq[element] = value.toSeq
+
 // The lazy, potentially-infinite collection. It is not a standard-library collection: a chain
 // is a cell of Proscenium's own, which holds either a computation not yet run, or the head it
 // yielded and the chain which follows. The standard library's `LazyList` is declared pure, so
@@ -78,8 +268,8 @@ final class Chain[+element] private[proscenium] () extends Universalized:
       val thunk = deferred
 
       if thunk != null then
-        if forcing then throw new java.lang.IllegalStateException
-          ( "a chain's evaluation depends on its own result" )
+        if forcing then
+          throw java.lang.IllegalStateException("a chain's evaluation depends on its own result")
 
         forcing = true
 
@@ -149,13 +339,13 @@ final class Chain[+element] private[proscenium] () extends Universalized:
     ( using spliceable: Chain.Spliceable[inner, element2] )
   :   Chain[element2]^{this, lambda} =
 
-    bind[element2](element => spliceable.chain(lambda(element)))
+    bind[element2]: element => spliceable.chain(lambda(element))
 
   // The elements of a chain of collections, one collection after another, lazily.
   def flat[element2](using spliceable: Chain.Spliceable[element, element2])
   :   Chain[element2]^{this} =
 
-    bind[element2](element => spliceable.chain(element))
+    bind[element2]: element => spliceable.chain(element)
 
   // The same operations, under the name a `for` comprehension is written as.
   def flatMap[element2](lambda: element => Chain[element2]^): Chain[element2]^{this, lambda} =
@@ -165,7 +355,7 @@ final class Chain[+element] private[proscenium] () extends Universalized:
     ( using spliceable: Chain.Spliceable[inner, element2] )
   :   Chain[element2]^{this, lambda} =
 
-    bind[element2](element => spliceable.chain(lambda(element)))
+    bind[element2]: element => spliceable.chain(lambda(element))
 
   // The whole chain, evaluated, which does not finish on an infinite one. A cell drops its
   // computation as soon as it has run, so a chain all of whose cells have run retains nothing,
@@ -306,198 +496,8 @@ final class Chain[+element] private[proscenium] () extends Universalized:
 
   protected def universalHash: scala.Int =
     var hash = 1
-    foreach { value => hash = hash*31 + Universal.hash(value) }
+    foreach: value => hash = hash*31 + Universal.hash(value)
     hash
-
-// The companion is `Pure`: the umbrella forwards it as a `val`, and under capture checking a
-// value of a non-pure object type is a tracked capability, so `xs.to(Chain)` — which passes the
-// companion as a factory — would otherwise capture the forwarder and freshen its result.
-object Chain extends scala.caps.Pure:
-  // Element by element, in order, as `List` is; comparing forces both chains as far as they
-  // agree, so two infinite chains which agree never finish comparing.
-  given discernible: [element] => (element: Aggregate.Part[element])
-  =>  (Chain[element] is Discernible) =
-
-    new Aggregate.Sequential[Chain[element]](element)
-
-  private val nothing: Chain[Nothing] = new Chain[Nothing]()
-
-  def empty[element]: Chain[element] = nothing
-
-  // A chain whose first cell is whatever `thunk` yields, once it is asked for. The cell keeps
-  // the thunk until it has run, which its field's type does not say: the result's does.
-  def lazily[element](thunk: () => Chain[element]^): Chain[element]^{thunk} =
-    val chain = new Chain[element]()
-    // [chain-cell] the cell keeps the thunk, and the result's type says so
-    val pure: () -> Chain[element]^ = caps.unsafe.unsafeAssumePure(thunk)
-    chain.deferred = Universal.cast[() -> Chain[element]](pure)
-    chain
-
-  // An evaluated cell. It keeps `tail` for good, which again only the result's type says.
-  def cell[element](head: element, tail: Chain[element]^): Chain[element]^{tail} =
-    val chain = new Chain[element]()
-    chain.first = head
-    // [chain-cell] the cell keeps the tail, and the result's type says so
-    chain.rest = caps.unsafe.unsafeAssumePure(tail)
-    chain
-
-  // Deliberately NOT the branded literal constructor `List` and `Sequence` have: `Chain` is the
-  // streaming collection, and a `Chain` literal is unbranded; prove non-emptiness with
-  // `occupied` or a `#::` match where it matters.
-  def apply[element](elements: element*): Chain[element] = from(elements)
-
-  // The elements of a standard-library collection, read from its iterator as the chain is
-  // evaluated: the chain retains the collection.
-  def from[element](elements: IterableOnce[element]^): Chain[element]^{elements} =
-    val iterator = elements.iterator
-    def recur(): Chain[element]^{iterator} = lazily: () =>
-      if iterator.hasNext then cell(iterator.next(), recur()) else empty
-
-    recur()
-
-  // `continually`/`iterate`/`unfold` build (potentially infinite) lazy streams; the generators
-  // stay by-name so nothing is evaluated until forced.
-  def continually[element](element: => element): Chain[element]^{element} =
-    lazily(() => cell(element, continually(element)))
-
-  def iterate[element](start: => element)(next: element => element)
-  :   Chain[element]^{start, next} =
-
-    lazily(() => iterated(start, next))
-
-  private def iterated[element](head: element, next: element => element)
-  :   Chain[element]^{next} =
-
-    cell(head, lazily(() => iterated(next(head), next)))
-
-  def unfold[state, element](init: state)(lambda: state => Option[(element, state)])
-  :   Chain[element]^{lambda} =
-
-    lazily: () =>
-      lambda(init) match
-        case Some((head, next)) => cell(head, unfold(next)(lambda))
-        case None               => empty
-
-  def range[element: Integral as integral](start: element, end: element): Chain[element] =
-    lazily: () =>
-      if integral.gteq(start, end) then empty
-      else cell(start, range(integral.plus(start, integral.one), end))
-
-  // The primitive lazy cons: the tail is by-name and stays unforced until demanded.
-  def cons[element](head: element, tail: => Chain[element]^): Chain[element]^{tail} =
-    cell(head, lazily(() => tail))
-
-  // Defers evaluation of `chain` until the result is forced.
-  def defer[element](chain: => Chain[element]^): Chain[element]^{chain} = lazily(() => chain)
-
-  // What the `Chain(first, second)` pattern reads a chain through: it evaluates only as many
-  // cells as the pattern names.
-  final class Elements[element] private[Chain] (chain: Chain[element]):
-    def lengthCompare(length: Int): Int = chain.lengthCompare(length)
-    def apply(index: Int): element = chain(index)
-    def drop(count: Int): sci.Seq[element] = chain.drop(count).toSeq
-    def toSeq: sci.Seq[element] = chain.toSeq
-
-  def unapplySeq[element](chain: Chain[element]): Some[Elements[element]] =
-    Some(Elements(chain))
-
-  // A value whose elements `bind` can run into a chain: a strict collection, where a chain itself
-  // is given to the `bind` which takes one.
-  trait Spliceable[-inner, +element] extends scala.caps.Pure:
-    def chain(inner: inner): Chain[element]
-
-  object Spliceable:
-    given list: [element] => Spliceable[List[element], element] = list => from(List.iterator(list))
-
-    given sequence: [element] => Spliceable[Sequence[element], element] =
-      sequence => from(Sequence.iterator(sequence))
-
-    given iterable: [element] => Spliceable[sci.Iterable[element], element] = from(_)
-
-    given array: [element] => Spliceable[Array[element]^{}, element] =
-      array => from(Universal.cast[scala.Array[element]](array).iterator)
-
-  // `.to[Chain]` support (see `List`): the conversion is on `Chain.type` only, so it cannot
-  // expose members of `Chain` values.
-  given factory: [element]
-  =>  Conversion[Chain.type, scala.collection.Factory[element, Chain[element]]] =
-    _ =>
-      new scala.collection.Factory[element, Chain[element]]:
-        def fromSpecific(elements: IterableOnce[element]^): Chain[element] =
-          Chain.from(elements.iterator.toList)
-
-        def newBuilder: scala.collection.mutable.Builder[element, Chain[element]] =
-          sci.List.newBuilder[element].mapResult(Chain.from(_))
-
-  // The greppable bridge to the standard library. A `LazyList` is declared pure, so this is
-  // where a chain's captures stop being recorded.
-  extension [element](chain: Chain[element]^)
-    def stdlib: sci.LazyList[element] = sci.LazyList.from(chain.iterator)
-
-  def size[element](chain: Chain[element]^): Int = chain.length
-  def nil[element](chain: Chain[element]^): Boolean = chain.isEmpty
-  def head[element](chain: Chain[element]^): element = chain.head
-  def tail[element](chain: Chain[element]^): Chain[element]^{chain} = chain.tail
-  def last[element](chain: Chain[element]^): element = chain.last
-  def lead[element](chain: Chain[element]^): Chain[element]^{chain} = chain.init
-
-  def append[element](chain: Chain[element]^, value: element): Chain[element]^{chain} =
-    chain.appended(value)
-
-  def prepend[element](chain: Chain[element]^, value: element): Chain[element]^{chain} =
-    cell(value, chain)
-
-  def concat[element](left: Chain[element]^, right: Chain[element]^)
-  :   Chain[element]^{left, right} =
-
-    left.lazyAppendedAll(right)
-
-  def intersect[element](left: Chain[element], right: Chain[element])
-    ( using element is Discernible, Map.Shape[element, Int] )
-  :   Chain[element] =
-
-    selected(left, right, true)
-
-  def except[element](left: Chain[element], right: Chain[element])
-    ( using element is Discernible, Map.Shape[element, Int] )
-  :   Chain[element] =
-
-    selected(left, right, false)
-
-  // The counts are kept in a shared cell, which the lazy filter may hold: they are made, and
-  // `right` read, when the first element of the result is asked for.
-  private def selected[element](left: Chain[element], right: Chain[element], common: Boolean)
-    ( using element is Discernible, Map.Shape[element, Int] )
-  :   Chain[element] =
-
-    lazy val counts: Registry.Shared[element, Int] =
-      val cell = Registry.Shared[element, Int]()
-
-      cell: registry =>
-        right.foreach: next =>
-          registry.put(next, registry.lookup(next, 0) + 1)
-
-      cell
-
-    left.filter: next =>
-      counts: registry =>
-        val count = registry.lookup(next, 0)
-        if count > 0 then registry.put(next, count - 1)
-        (count > 0) == common
-
-  def map[element, element2](chain: Chain[element]^, lambda: element => element2)
-  :   Chain[element2]^{chain, lambda} =
-
-    chain.map(lambda)
-
-  def iterator[element](chain: Chain[element]^): Iterator[element]^{chain} = chain.iterator
-
-  // For spreading a chain into a variadic call (`f(chain*)`), which evaluates all of it.
-  given chainIsSpreadable: [element]
-  =>  ( Spreadable[Chain[element]] { type Out = sci.Seq[element] } ) =
-    new Spreadable[Chain[element]]:
-      type Out = sci.Seq[element]
-      def spread(value: Chain[element]): sci.Seq[element] = value.toSeq
 
 // The lazy cons operator: `head #:: tail` keeps `tail` by-name (unforced).
 given lazyCons: Object with

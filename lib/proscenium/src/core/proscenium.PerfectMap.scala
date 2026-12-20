@@ -86,6 +86,7 @@ object PerfectMap extends caps.Pure:
   extends caps.Pure:
 
     def dense: Boolean = hash == null
+
     def capacity: Int = hash match
       case null              => words.length
       case hash: PerfectHash => hash.capacity
@@ -93,7 +94,7 @@ object PerfectMap extends caps.Pure:
     // The slot of each key, in order.
     def slots: sci.List[Int] = hash match
       case null =>
-        words.map { word => (word - base).toInt }
+        words.map: word => (word - base).toInt
 
       case hash: PerfectHash =>
         val array = scala.Array.from(words)
@@ -121,9 +122,11 @@ object PerfectMap extends caps.Pure:
     if exact && !keys.isEmpty then
       val words = sci.List.from(keys.map(word(discernible, 0L, _)))
       val base = words.min
+
       if words.max - base == words.length - 1 then Some(Found(0L, words, null, base))
       else attempt(0L)
-    else attempt(0L)
+    else
+      attempt(0L)
 
   // A perfect map's class, for code which a macro or the staging compiler generates: a subclass
   // of `PerfectMap.Worded` for an exact instance, and of `PerfectMap.Digested` for any other,
@@ -292,8 +295,12 @@ object PerfectMap extends caps.Pure:
         if count == 0 then report.errorAndAbort(s"a fixed $noun must have at least one entry")
 
         if count > Limit then
-          val advice = if noun == "map" then "build it with `Map.build` instead" else "build it with `Set.build` instead"
-          report.errorAndAbort(s"a fixed $noun can have at most $Limit entries, not $count; $advice")
+          val advice =
+            if noun == "map" then "build it with `Map.build` instead"
+            else "build it with `Set.build` instead"
+
+          report.errorAndAbort
+            ( s"a fixed $noun can have at most $Limit entries, not $count; $advice" )
 
         val instance: Expr[key is Discernible] =
           Expr.summon[key is Discernible].getOrElse:
@@ -312,7 +319,9 @@ object PerfectMap extends caps.Pure:
           search(keys, discernible) match
             case None =>
               val reason = s"none of $Seeds hashes of the keys separated them"
-              report.errorAndAbort(s"no perfect hash was found for this fixed $noun's keys; $reason")
+
+              report.errorAndAbort
+                ( s"no perfect hash was found for this fixed $noun's keys; $reason" )
 
             case Some(found) =>
               val capacity = found.capacity
@@ -324,22 +333,21 @@ object PerfectMap extends caps.Pure:
               // A dense table reads no words, so it is given none.
               val laid =
                 if found.dense then sci.Nil
-                else sci.List.tabulate(capacity) { at => Expr(byPosition.getOrElse(at, 0L)) }
+                else sci.List.tabulate(capacity): at => Expr(byPosition.getOrElse(at, 0L))
 
-              val made =
-                generate[key, value]
-                  ( discernible,
-                    found,
-                    ' {
-                        Layout
-                          ( slots(${Expr(capacity)}, scala.Array[Int](${Varargs(positions)}*), $entries),
-                            worded(${Varargs(laid)}*),
-                            ${Expr(count)},
-                            tabled(${Varargs(table)}*) )
-                      },
-                    instance )
+              val layout =
+                ' {
+                    Layout
+                      ( slots
+                          ( ${Expr(capacity)},
+                            scala.Array[Int](${Varargs(positions)}*),
+                            $entries ),
+                        worded(${Varargs(laid)}*),
+                        ${Expr(count)},
+                        tabled(${Varargs(table)}*) )
+                  }
 
-              made
+              generate[key, value](discernible, found, layout, instance)
 
         catch case _: ClassCastException =>
           report.errorAndAbort(s"the keys of a fixed $noun are not of the type its instance keeps")
@@ -357,8 +365,8 @@ object PerfectMap extends caps.Pure:
 
     def unreadable(term: Tree): Nothing =
       val reason =
-        "its instance must be a given of a library, so that the map's keys can be hashed by it "+
-        "as it is compiled"
+        "its instance must be a given of a library, so that the map's keys can be hashed by it " +
+          "as it is compiled"
 
       report.errorAndAbort(s"this cannot be fixed: $reason", term.pos)
 
@@ -367,20 +375,22 @@ object PerfectMap extends caps.Pure:
       then
         val prefix = symbol.owner.fullName
         if prefix == "<empty>" then symbol.name else s"$prefix.${symbol.name}"
-      else s"${binary(symbol.owner)}${symbol.name}"
+      else
+        s"${binary(symbol.owner)}${symbol.name}"
 
     def module(symbol: Symbol, term: Tree): Any =
       val loader = Option(Thread.currentThread.nn.getContextClassLoader)
         . getOrElse(runtimeClass(this).getClassLoader)
 
-      try Class.forName(binary(symbol.moduleClass), true, loader).nn.getField("MODULE$").nn.get(null)
+      try
+        Class.forName(binary(symbol.moduleClass), true, loader).nn.getField("MODULE$").nn.get(null)
       catch case _: ReflectiveOperationException | _: LinkageError => unreadable(term)
 
     def read(term: Term): Any = term match
-      case Inlined(_, sci.Nil, body)  => read(body)
-      case Typed(body, _)            => read(body)
-      case Block(sci.Nil, body)      => read(body)
-      case TypeApply(function, _)    => read(function)
+      case Inlined(_, sci.Nil, body)               => read(body)
+      case Typed(body, _)                          => read(body)
+      case Block(sci.Nil, body)                    => read(body)
+      case TypeApply(function, _)                  => read(function)
       case _ if term.symbol.flags.is(Flags.Module) => module(term.symbol, term)
 
       case Select(qualifier, name) =>
@@ -456,7 +466,6 @@ object PerfectMap extends caps.Pure:
       val at = this.word(key) - base
       if at >= 0L && at < count then at.toInt else -1
 
-
 // A map whose keys were all known when it was made, read through a perfect hash of them: the
 // slot a key would occupy is computed, not searched for, so a read is that computation and one
 // or two comparisons, whether or not the key is there, and the table holds no more slots than
@@ -476,10 +485,10 @@ object PerfectMap extends caps.Pure:
 // the others and hashed like them, and an edit copies its entries into an ordinary table kept
 // by the same instance.
 //
-// The displacement table is held here, frozen, and handed to `locate` as an argument. The generated subclass cannot hold it, since
-// a field there would be an array the checker could not know to be immutable; nor can its
-// code reach a member of this class from inside a splice, which the compiler cannot pickle
-// for an anonymous class.
+// The displacement table is held here, frozen, and handed to `locate` as an argument. The
+// generated subclass cannot hold it, since a field there would be an array the checker could
+// not know to be immutable; nor can its code reach a member of this class from inside a
+// splice, which the compiler cannot pickle for an anonymous class.
 abstract class PerfectMap[key, +value]
   ( layout: PerfectMap.Layout, val discernible: key is Discernible )
 extends MapTable[key, value]:

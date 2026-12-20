@@ -34,7 +34,7 @@ package soundness
 
 export
   hieroglyph
-  . { Bel, Bs, Bsl, Charset, Codepage, Chars, Cr,
+  . { Bel, Bs, Bsl, Charset, Codepage, Chars, CollationRule, CollationTable, Cr,
       description, Dqt, enc, Encoding, Esc, Ff, GraphemeBreak, Ht, Lf, majuscule,
       Measurable,
       metrics, minuscule, Normalization, Nul, Sqt, subscript, superscript, TextSanitizer, ucs,

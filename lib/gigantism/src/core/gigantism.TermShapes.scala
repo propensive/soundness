@@ -46,6 +46,7 @@ import vacuous.*
 // The shapes of a term which decide what is evaluated, and of one which is a function: they
 // are members of `Term`, as its other shapes are, and are written here only so that neither
 // file is long.
+@unexported
 trait TermShapes:
   // The shape of a term which chooses a value by the first of its cases to match a scrutinee.
   opaque type Match <: Term = Term
@@ -55,7 +56,7 @@ trait TermShapes:
 
     def apply(scrutinee: Term, cases: List[Case])(using Quotes): Match =
       given Contexts.Context = context
-      val raw = lowered(cases)(value => Universal.cast[tpd.CaseDef](value.rawTree))
+      val raw = lowered(cases): value => Universal.cast[tpd.CaseDef](value.rawTree)
       positioned(tpd.Match(scrutinee.tree, raw))
 
     def unapply(term: Match): (Term, List[Case]) = (term.scrutinee, term.cases)
@@ -88,8 +89,8 @@ trait TermShapes:
       (clause.pattern, clause.guard, clause.body)
 
     extension (clause: Case)
-      def pattern: Pattern = Universal.cast[Pattern]
-        ( Universal.cast[tpd.CaseDef](clause.rawTree).pat )
+      def pattern: Pattern =
+        Universal.cast[Pattern](Universal.cast[tpd.CaseDef](clause.rawTree).pat)
       def body: Term = wrapTerm(Universal.cast[tpd.CaseDef](clause.rawTree).body)
 
       def guard: Optional[Term] =

@@ -299,9 +299,7 @@ object StackTrace:
       if name.length < index + 6 || char(index + 1) != 'u' then Unset else
         val hex = name.substring(index + 2, index + 6).nn
 
-        if hex.forall { char => Character.digit(char, 16) >= 0 }
-        then Integer.parseInt(hex, 16).toChar
-        else Unset
+        if hex.forall(Character.digit(_, 16) >= 0) then Integer.parseInt(hex, 16).toChar else Unset
 
     @tailrec
     def digits(index: Int): Int =

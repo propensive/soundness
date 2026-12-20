@@ -128,10 +128,10 @@ object Shaker:
         super.doCompile(compiler, List(new dotty.tools.io.VirtualFile("units", new Array[Byte](0))))
 
     val arguments: List[String] =
-      List("-from-tasty", "-nowarn", "-d", output, "-classpath")
-      ::: List(classpath.mkString(java.io.File.pathSeparator.nn))
-      ::: ShakerOptions.options
-      ::: options
+      List("-from-tasty", "-nowarn", "-d", output, "-classpath") :::
+        List(classpath.mkString(java.io.File.pathSeparator.nn)) :::
+        ShakerOptions.options :::
+        options
 
     // The compiler recurses deeply, and whichever thread a host calls from was not sized for it.
     var failure: Throwable | Null = null
@@ -283,7 +283,7 @@ object Shaker:
             val lost: Boolean =
               plan.deleted.contains(symbol) ||
                 owner.isClass && !owner.is(Package) && !emitted.contains(owner) &&
-                  plan.loadable(owner)
+                plan.loadable(owner)
 
             if lost then
               report.error
@@ -305,7 +305,8 @@ object Shaker:
           case _ =>
             traverseChildren(tree)
 
-      units.foreach { unit => collector.traverse(unit.tpdTree) }
+      units.foreach: unit => collector.traverse(unit.tpdTree)
+
       units.foreach: unit =>
         checker.traverse(unit.tpdTree)(using ctx.fresh.setCompilationUnit(unit))
 
@@ -409,6 +410,7 @@ object Shaker:
       def made(symbol: Symbol): Option[CompilationUnit] = symbol match
         case symbol: ClassSymbol if symbol.exists =>
           val tree: Tree = symbol.rootTree
+
           if tree.isEmpty then None
           else Some(CompilationUnit(symbol.classDenot, tree, forceTrees = true))
 
@@ -442,8 +444,7 @@ object Shaker:
         ctx.base.allPhases.toList.takeWhile(!scala.Universal.eq(_, phase))
         . filter(_.phaseName != "readTasty")
 
-      earlier.foreach: earlier =>
-        if earlier.isRunnable then fresh = earlier.runOn(fresh)
+      earlier.foreach: earlier => if earlier.isRunnable then fresh = earlier.runOn(fresh)
 
       fresh.foreach(index)
 
@@ -459,15 +460,18 @@ object Shaker:
             if unread(symbol) then
               parked += symbol
               wanted += plan.unit(symbol.topLevelClass)
-            else if symbol.isClass then initialize(symbol)
-            else body(symbol)
+            else if symbol.isClass then
+              initialize(symbol)
+            else
+              body(symbol)
           else
             val symbol: Symbol = outlines.removeHead()
 
             if unread(symbol) then
               shelved += symbol
               wanted += plan.unit(symbol.topLevelClass)
-            else outline(symbol)
+            else
+              outline(symbol)
 
         if wanted.nonEmpty && !ctx.reporter.hasErrors then
           load()
@@ -475,7 +479,8 @@ object Shaker:
           outlines ++= shelved
           parked.clear()
           shelved.clear()
-        else continue = false
+        else
+          continue = false
 
     // Roots
 
@@ -484,11 +489,11 @@ object Shaker:
     private def named(binary: String)(using Context): List[Symbol] =
       def top(name: String): List[Symbol] =
         List(staticRef(name.toTypeName, generateStubs = false).symbol)
-        . filter { symbol => symbol.exists && symbol.isClass && !symbol.is(Package) }
+        . filter: symbol => symbol.exists && symbol.isClass && !symbol.is(Package)
 
       def module(name: String): List[Symbol] =
         List(staticRef(name.toTypeName.moduleClassName, generateStubs = false).symbol)
-        . filter { symbol => symbol.exists && symbol.isClass }
+        . filter: symbol => symbol.exists && symbol.isClass
 
       // A nested class is found by the name it is compiled with, which is its own unless it
       // was given another, as `&` is when it is annotated `@targetName("And")`.
@@ -504,9 +509,10 @@ object Shaker:
               if member.targetName.mangledString != simple then Nil
               else if member.isTerm then
                 if member.is(Module) then List(member.moduleClass) else Nil
-              else if member.isClass && !member.is(ModuleClass) && !inner.endsWith("$")
-              then List(member)
-              else Nil
+              else if member.isClass && !member.is(ModuleClass) && !inner.endsWith("$") then
+                List(member)
+              else
+                Nil
 
       val direct: List[Symbol] =
         if binary.endsWith("$") then module(binary.dropRight(1)) else top(binary) ::: module(binary)
@@ -523,8 +529,9 @@ object Shaker:
         name == own || name.startsWith(own+"$") || name.endsWith("$$"+own) ||
           name.contains("$$"+own+"$") || name == own+"_$eq"
 
-      val (written, compiled) = compilations.getOrElseUpdate
-        ( symbol, (symbol.name.mangledString, symbol.targetName.mangledString) )
+      val (written, compiled) =
+        compilations.getOrElseUpdate
+          ( symbol, (symbol.name.mangledString, symbol.targetName.mangledString) )
 
       derived(written) || (written != compiled) && derived(compiled)
 
@@ -542,7 +549,8 @@ object Shaker:
           owner.info.decls.toList.foreach { member => if member.isTerm then refer(member) }
         else if root.member.isEmpty || root.member == "<init>" || root.member == "$init$" ||
           root.member == "MODULE$"
-        then reflected(owner)
+        then
+          reflected(owner)
         else
           keep(owner)
           if owner.is(ModuleClass) then instantiate(owner)
@@ -687,7 +695,7 @@ object Shaker:
       instantiate(symbol)
 
       if plan.loadable(symbol) then
-        symbol.info.decls.toList.foreach { member => if member.isConstructor then refer(member) }
+        symbol.info.decls.toList.foreach: member => if member.isConstructor then refer(member)
 
     private def resolve(symbol: Symbol, target: Symbol)(using Context): Unit =
       val member: Symbol = target.matchingMember(symbol.thisType)
@@ -764,7 +772,7 @@ object Shaker:
       templates.get(symbol).foreach: definition =>
         val template: Template = Universal.cast[Template](definition.rhs)
         given Context = ctx.withOwner(template.symbol)
-        template.parents.foreach { parent => if parent.isTerm then walker.traverse(parent) }
+        template.parents.foreach: parent => if parent.isTerm then walker.traverse(parent)
 
         template.body.foreach:
           case field: ValDef  => if !field.symbol.is(Lazy) then walker.traverse(field.rhs)
@@ -886,7 +894,7 @@ object Shaker:
             instantiate(symbol)
 
             if plan.loadable(symbol) then
-              tree.tpt.tpe.possibleSamMethods.foreach { method => refer(method.symbol) }
+              tree.tpt.tpe.possibleSamMethods.foreach: method => refer(method.symbol)
 
           traverseChildren(tree)
 
@@ -899,7 +907,7 @@ object Shaker:
 
         // `classOf`, as it is written, is not yet the constant it becomes.
         case tree: TypeApply if tree.fun.symbol == defn.Predef_classOf =>
-          tree.args.foreach { argument => reflected(argument.tpe.classSymbol) }
+          tree.args.foreach: argument => reflected(argument.tpe.classSymbol)
 
         case tree: Apply =>
           val symbol: Symbol = tree.fun.symbol
@@ -938,7 +946,7 @@ object Shaker:
       if reflective.add(name) then
         instantiated.toList.foreach: symbol =>
           symbol.asClass.baseClasses.filter(plan.loadable).foreach: base =>
-            base.info.decl(name).alternatives.foreach { member => refer(member.symbol) }
+            base.info.decl(name).alternatives.foreach: member => refer(member.symbol)
 
     // Pruning
 
@@ -989,9 +997,11 @@ object Shaker:
         val symbol: Symbol = tree.symbol
         val template: Template = Universal.cast[Template](tree.rhs)
         val whole: Boolean = initialized.contains(symbol)
+
         val fields: Set[Name] =
           template.body.collect:
             case field: ValDef if retained(field, whole, Set()) => field.symbol.name
+
           . toSet
 
         val (stays, goes) = template.body.partition(retained(_, whole, fields))

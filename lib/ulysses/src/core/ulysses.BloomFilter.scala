@@ -66,6 +66,10 @@ object BloomFilter:
   given discernible: [filter <: BloomFilter[?, ?]^{}] => (filter is Discernible) =
     Discernible.by[filter](_.bitSize, _.hashCount, filter => Array.unsafeFrozen(filter.words))
 
+  object Source extends Digesting:
+    given discerned: [element: Discernible] => Source[element, Discernible] =
+      new Discerned[element](summon[element is Discernible])
+
   // How an element gives the words its positions come from, for a filter of `algorithm`.
   sealed abstract class Source[element, algorithm] extends caps.Pure
 
@@ -93,10 +97,6 @@ object BloomFilter:
     =>  Source[element, algorithm] =
 
       new Digested[element, algorithm](summon[element is Digestible], hash)
-
-  object Source extends Digesting:
-    given discerned: [element: Discernible] => Source[element, Discernible] =
-      new Discerned[element](summon[element is Discernible])
 
   // The seeds of the two hashes a `Discernible` gives: fixed, so that a filter's bits mean the
   // same in every run.

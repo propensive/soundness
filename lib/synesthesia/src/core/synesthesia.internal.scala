@@ -234,8 +234,7 @@ object internal:
                           ' {
                               val output =
                                 Map
-                                  ( t"result" ->
-                                    $encoder.encode(${application.narrow[result]}) )
+                                  ( t"result" -> $encoder.encode(${application.narrow[result]}) )
 
                               output.in[Json]
                             }
@@ -289,7 +288,7 @@ object internal:
                             argument
 
                       val application: Term = method.parameters match
-                        case Nil => 'target.term.select(method)
+                        case Nil      => 'target.term.select(method)
                         case _ :: Nil => Term.Apply('target.term.select(method), arguments*)
 
                         case _ :: _ :: Nil =>
@@ -439,7 +438,7 @@ object internal:
         . filter: (parameter, index) =>
             !admitsUnset(parameter) && defaultGetter(method, parameter, index.n0).absent
 
-        . map { (parameter, _) => text(parameter.name) }
+        . map: (parameter, _) => text(parameter.name)
 
       val properties: List[Term of (Text, JsonSchema)] = parameters(method).map: parameter =>
         parameter.info.absolve match

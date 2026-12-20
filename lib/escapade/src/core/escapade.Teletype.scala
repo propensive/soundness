@@ -61,13 +61,14 @@ private[escapade] object TextualTeletype:
   // which is initialized from this object and would wait on it.
   given teletype: Teletype is Discernible = Discernible.derived[Teletype]
 
-  val discernible: (Text | Teletype) is Discernible = Discernible.by[Text | Teletype]
-    ( value => value match
-        case _: Teletype => 1
-        case _           => 0,
-      value => value match
-        case teletype: Teletype      => teletype
-        case text: (Text @unchecked) => Teletype(text) )
+  val discernible: (Text | Teletype) is Discernible =
+    Discernible.by[Text | Teletype]
+      ( value => value match
+          case _: Teletype => 1
+          case _           => 0,
+        value => value match
+          case teletype: Teletype      => teletype
+          case text: (Text @unchecked) => Teletype(text) )
 
 object Teletype extends TextualDiscernible:
   given discernible: Teletype is Discernible = TextualTeletype.teletype

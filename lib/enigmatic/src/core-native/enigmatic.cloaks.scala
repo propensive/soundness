@@ -32,6 +32,7 @@
                                                                                                   */
 package enigmatic
 
-// The one cloak Scala Native can offer: the JVM's off-heap and veiled cloaks need `java.lang.foreign`.
+// The one cloak Scala Native can offer: the JVM's off-heap and veiled cloaks need
+// `java.lang.foreign`.
 package cloaks:
   given heapCloak: Cloak = HeapCloak

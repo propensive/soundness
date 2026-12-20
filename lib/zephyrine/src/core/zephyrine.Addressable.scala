@@ -218,8 +218,8 @@ object Addressable:
   // `String[]`, so materialized chunks must really be `String[]`s; the storage
   // stays `Array[AnyRef]`, which `String[]` enters covariantly.
   given texts: (Array[Text]^{}) is Addressable = new Boxed[Text]:
-    val empty: Array[Text]^{} = Universal.cast[Array[Text]^{}]
-      ( Array.freeze(Array.allocate[String](0)) )
+    val empty: Array[Text]^{} =
+      Universal.cast[Array[Text]^{}](Array.freeze(Array.allocate[String](0)))
 
     def build(target: scm.ArrayBuffer[Text]): Array[Text]^{} =
       val array = Array.allocate[String](target.length)

@@ -61,14 +61,14 @@ object Discernible extends Aggregate:
   // A type which has one value, and what that value is: an instance for a union of such types
   // with one other type — `Unset | Text` — is made from that other type's instance, and
   // knows the one value for itself and nothing else.
-  trait Sole extends scala.caps.Pure:
-    type Self
-    def value: Self
-
   object Sole:
     def apply[self](single: self): self is Sole = new Sole:
       type Self = self
       def value: self = single
+
+  trait Sole extends scala.caps.Pure:
+    type Self
+    def value: Self
 
   // One word folded into the state. For a fixed word it is a bijection of the state, and for
   // a fixed state a bijection of the word: `residual` depends on both.
@@ -231,8 +231,8 @@ object Discernible extends Aggregate:
       val symbol = tpe.typeSymbol
       val children = symbol.children
 
-      if symbol.isClassDef && symbol.flags.is(Flags.Enum) && children.nonEmpty
-         && children.forall(_.isTerm)
+      if symbol.isClassDef && symbol.flags.is(Flags.Enum) && children.nonEmpty &&
+        children.forall(_.isTerm)
       then children.map(_.termRef)
       else scala.List(tpe)
 
@@ -241,8 +241,8 @@ object Discernible extends Aggregate:
     // objects is. One declared in a method or a class is not, since its cases cannot be named
     // from wherever the instance is made.
     def static(symbol: Symbol): Boolean =
-      symbol.exists
-      && (symbol.isPackageDef || symbol.flags.is(Flags.Module) && static(symbol.owner))
+      symbol.exists &&
+        (symbol.isPackageDef || symbol.flags.is(Flags.Module) && static(symbol.owner))
 
     val parts = members(TypeRepr.of[self])
 
@@ -251,9 +251,12 @@ object Discernible extends Aggregate:
       else parts.flatMap: part =>
         val symbol = part.typeSymbol
         if symbol.exists && static(symbol.maybeOwner) then cases(part) else scala.List(part)
+
     val nulls = all.filter(_ =:= TypeRepr.of[Null])
     val objects = all.flatMap(singleton(_))
-    val soles = all.filter { tpe => !nulls.contains(tpe) && singleton(tpe).isEmpty }.flatMap(sole(_))
+
+    val soles =
+      all.filter { tpe => !nulls.contains(tpe) && singleton(tpe).isEmpty }.flatMap(sole(_))
 
     val others = all.filter: tpe =>
       !nulls.contains(tpe) && singleton(tpe).isEmpty && sole(tpe).isEmpty
@@ -262,7 +265,7 @@ object Discernible extends Aggregate:
     // types of one value each is still served, by its other member's.
     def absent: Expr[self is Discernible] =
       report.errorAndAbort
-        ( s"${plain(TypeRepr.of[self]).show} has no Discernible instance: it has no `==`, and "+
+        ( s"${plain(TypeRepr.of[self]).show} has no Discernible instance: it has no `==`, and " +
           "cannot be a key, until its type `derives Discernible` or is given an instance" )
 
     // An intersection, such as `Tragedy & Product`, which a bound on a type parameter makes, is
@@ -280,6 +283,7 @@ object Discernible extends Aggregate:
             part.asType match
               case '[part] => Expr.summon[part is Discernible]
               case _       => None
+
           . collectFirst:
               case Some(instance) => '{scala.Universal.cast[self is Discernible]($instance)}
 
@@ -306,18 +310,19 @@ object Discernible extends Aggregate:
       val tops = scala.List(defn.AnyClass, defn.AnyRefClass, defn.ObjectClass, defn.MatchableClass)
 
       def boxed(symbol: Symbol): Symbol =
-        val boxes = scala.List
-          ( defn.IntClass     -> TypeRepr.of[java.lang.Integer],
-            defn.LongClass    -> TypeRepr.of[java.lang.Long],
-            defn.ShortClass   -> TypeRepr.of[java.lang.Short],
-            defn.ByteClass    -> TypeRepr.of[java.lang.Byte],
-            defn.CharClass    -> TypeRepr.of[java.lang.Character],
-            defn.BooleanClass -> TypeRepr.of[java.lang.Boolean],
-            defn.DoubleClass  -> TypeRepr.of[java.lang.Double],
-            defn.FloatClass   -> TypeRepr.of[java.lang.Float] )
+        val boxes =
+          scala.List
+            ( defn.IntClass     -> TypeRepr.of[java.lang.Integer],
+              defn.LongClass    -> TypeRepr.of[java.lang.Long],
+              defn.ShortClass   -> TypeRepr.of[java.lang.Short],
+              defn.ByteClass    -> TypeRepr.of[java.lang.Byte],
+              defn.CharClass    -> TypeRepr.of[java.lang.Character],
+              defn.BooleanClass -> TypeRepr.of[java.lang.Boolean],
+              defn.DoubleClass  -> TypeRepr.of[java.lang.Double],
+              defn.FloatClass   -> TypeRepr.of[java.lang.Float] )
 
-        boxes.find { (primitive, _) => scala.Universal.equal(symbol, primitive) }
-        . fold(symbol)(_(1).typeSymbol)
+        val box = boxes.find: (primitive, _) => scala.Universal.equal(symbol, primitive)
+        box.fold(symbol)(_(1).typeSymbol)
 
       dealiased match
         case _: ConstantType | _: TermRef => None
@@ -331,10 +336,13 @@ object Discernible extends Aggregate:
 
         case _ =>
           val symbol = dealiased.typeSymbol
+
           if symbol.flags.is(Flags.Opaque) then dealiased match
             case reference: TypeRef => runtime(reference.translucentSuperType)
+
             case AppliedType(constructor: TypeRef, arguments) =>
               runtime(constructor.translucentSuperType.appliedTo(arguments))
+
             case _ => None
           else if !symbol.isClassDef || tops.exists(scala.Universal.equal(symbol, _)) then None
           else Some(boxed(symbol))
@@ -348,15 +356,16 @@ object Discernible extends Aggregate:
       // being made, and asking for it would make it of itself.
       case scala.List(member) =>
         def owners(symbol: Symbol): scala.List[Symbol] =
-          if symbol.isNoSymbol || symbol.isPackageDef then scala.Nil else symbol :: owners(symbol.owner)
+          if symbol.isNoSymbol || symbol.isPackageDef then scala.Nil
+          else symbol :: owners(symbol.owner)
 
         val enclosing = owners(Symbol.spliceOwner)
 
         def within(parent: Symbol): Boolean =
           enclosing.exists: owner =>
-            scala.Universal.equal(owner, parent)
-            || scala.Universal.equal(owner, parent.companionClass)
-            || scala.Universal.equal(owner, parent.companionModule.moduleClass)
+            scala.Universal.equal(owner, parent) ||
+              scala.Universal.equal(owner, parent.companionClass) ||
+              scala.Universal.equal(owner, parent.companionModule.moduleClass)
 
         val parents =
           member.baseClasses.drop(1).filter(_.flags.is(Flags.Sealed)).filter(!within(_))
@@ -364,6 +373,7 @@ object Discernible extends Aggregate:
         parents.iterator.map(member.baseType(_)).map: parent =>
           parent.asType match
             case '[parent] => Expr.summon[parent is Discernible]
+
         . collectFirst { case Some(instance) => instance }
 
       case _ =>
@@ -406,9 +416,10 @@ object Discernible extends Aggregate:
     if conjunct.isDefined then conjunct.get
     else if literal.isDefined then literal.get
     else if all.isEmpty || nulls.isEmpty && objects.isEmpty && soles.isEmpty then
-      union(others).orElse(inherited(others))
-      . map { instance => '{scala.Universal.cast[self is Discernible]($instance)} }
-      . getOrElse(absent)
+      val cast = union(others).orElse(inherited(others)).map: instance =>
+        '{scala.Universal.cast[self is Discernible]($instance)}
+
+      cast.getOrElse(absent)
     else
       val objectList = '{proscenium.List[AnyRef](${Varargs(objects)}*)}
       val soleList = '{proscenium.List[Sole](${Varargs(soles)}*)}
@@ -487,7 +498,8 @@ object Discernible extends Aggregate:
     // Several primitives which fit in sixty-four bits together are one word: each cut to its
     // width, side by side. No two different sets of values make the same word.
     private def packable(members: scala.List[Member]): Boolean =
-      members.length > 1 && members.forall(member => scala.Universal.equal(member.part, Part.Primitive)) &&
+      members.length > 1 &&
+        members.forall { member => scala.Universal.equal(member.part, Part.Primitive) } &&
         members.map { member => width(member.reader.tpe) }.sum <= 64
 
     private def packed(members: scala.List[Member], value: Term): Expr[Long] =
@@ -513,14 +525,15 @@ object Discernible extends Aggregate:
         def within: Boolean =
           if !symbol.isClassDef || seen.exists(scala.Universal.equal(_, symbol)) then false
           else if symbol.flags.is(Flags.Case) then
-            symbol.caseFields.exists { field => reaches(plain.memberType(field), symbol :: seen) }
+            symbol.caseFields.exists: field => reaches(plain.memberType(field), symbol :: seen)
           else if symbol.flags.is(Flags.Sealed) then
             symbol.children.exists: child =>
               child.isClassDef && reaches(child.typeRef, symbol :: seen)
-          else false
+          else
+            false
 
-        scala.Universal.equal(symbol, rootSymbol) || plain.typeArgs.exists(reaches(_, seen))
-        || within
+        scala.Universal.equal(symbol, rootSymbol) || plain.typeArgs.exists(reaches(_, seen)) ||
+          within
 
     private def precision(instance: Term): Part =
       if instance.tpe.widen <:< TypeRepr.of[Exact[?]] then Part.Precise else Part.Lossy
@@ -596,8 +609,8 @@ object Discernible extends Aggregate:
 
       val accumulator = new TreeAccumulator[Boolean]:
         def foldTree(found: Boolean, tree: Tree)(owner: Symbol): Boolean =
-          found || fallback.contains(tree.symbol) || scala.Universal.equal(tree.symbol, instance)
-          || foldOverTree(found, tree)(owner)
+          found || fallback.contains(tree.symbol) || scala.Universal.equal(tree.symbol, instance) ||
+            foldOverTree(found, tree)(owner)
 
       accumulator.foldTree(false, tree)(Symbol.spliceOwner)
 
@@ -669,7 +682,8 @@ object Discernible extends Aggregate:
       ( members: scala.List[Member], left: Term, right: Term, residual: Boolean )
     :   Expr[Boolean] =
 
-      val (words, others) = members.partition(member => !scala.Universal.equal(member.part, Part.Lossy))
+      val (words, others) =
+        members.partition: member => !scala.Universal.equal(member.part, Part.Lossy)
 
       val tests: scala.List[Expr[Boolean]] =
         if !residual then (words ++ others).map(same(_, left, right, false))
@@ -823,7 +837,7 @@ object Discernible extends Aggregate:
                 // A variant with no instance of its own is derived here, as the sum is: what
                 // `Equatable.unions` would make for it is not its own.
                 val existing =
-                  Expr.summon[variant is Discernible].filter { found => !fallen(found.asTerm) }
+                  Expr.summon[variant is Discernible].filter: found => !fallen(found.asTerm)
 
                 existing.getOrElse(this.instance[variant](variant)).asTerm
 

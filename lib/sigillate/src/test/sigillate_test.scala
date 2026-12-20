@@ -36,7 +36,6 @@ import soundness.*
 
 import strategies.throwUnsafely
 import charsets.utf8Charset, codepages.utf8Codepage, textSanitizers.skipSanitizer
-import gossamer.textDecodable
 import errorDiagnostics.stackTracesDiagnostics
 import providers.javaBaseProvider
 import cloaks.heapCloak

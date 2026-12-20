@@ -320,8 +320,9 @@ object internal:
       def array: scala.Array[Byte] =
         given Unsafe = Unsafe
         Universal.cast[scala.Array[Byte]](region.unsafeRaw)
-      def offset: Int = region.borrow[Int](range)((_, offset, _) => offset)
-      def length: Int = region.borrow[Int](range)((_, _, length) => length)
+
+      def offset: Int = region.borrow[Int](range): (_, offset, _) => offset
+      def length: Int = region.borrow[Int](range): (_, _, length) => length
 
     object Writing:
       given vectorizable: Writing is Vectorizable.Contiguous:

@@ -39,16 +39,15 @@ import anticipation.*
 import gossamer.*
 import hieroglyph.*
 import murmuration.*
-import proscenium.dysasymptotics.linearSize
-import denominative.{nil, size}
-import rudiments.{Scribe, all, at, collect, each, head, reap, seek, sort}
-import murmuration.to
 import symbolism.*
-
-import rudiments.sortingAlgorithms.timsort
 import vacuous.*
 
 import Pickled.*
+import denominative.{nil, size}
+import murmuration.to
+import proscenium.dysasymptotics.linearSize
+import rudiments.sortingAlgorithms.timsort
+import rudiments.{Scribe, all, at, collect, each, head, reap, seek, sort}
 
 // The atomization rules of the Scala discipline, applied over the `Pickled` model of a module's
 // TASTy with a `Universe` answering the two questions the bytes cannot: what a reference names,
@@ -1300,7 +1299,7 @@ object Degustation:
 
       if atoms(_.defines(key)) then throw Unencodable(t"duplicate key $key")
 
-      val listed = references.map { reference => ScalaReference.Own(reference.tt) }
+      val listed = references.map: reference => ScalaReference.Own(reference.tt)
       val atom = ScalaAtom(key.tt, replaceable, data, listed)
       atoms(_(key) = atom)
 

@@ -39,13 +39,13 @@ final case class unique() extends StaticAnnotation derives Discernible
 final case class number(number: Int) extends StaticAnnotation derives Discernible
 final case class ref(x: Int) extends StaticAnnotation derives Discernible
 
-// A type-parameterized annotation, used to check that adversaria can read and
-// filter annotations by their type argument (e.g. `@marker[Person]`).
-final case class marker[topic](id: Int) extends StaticAnnotation
-
 object marker:
   // By its identifier: the type argument is a phantom, and needs no instance of its own.
   given discernible: [topic] => marker[topic] is Discernible = Discernible.by[marker[topic]](_.id)
+
+// A type-parameterized annotation, used to check that adversaria can read and
+// filter annotations by their type argument (e.g. `@marker[Person]`).
+final case class marker[topic](id: Int) extends StaticAnnotation
 
 case class Marked
   ( @marker[Person](1) @marker[Play](2) one: Int,
@@ -65,6 +65,7 @@ case class Person(name: Text, @ident email: Text) derives Discernible
 case class Play(title: Text)
 
 case class Part(player: Person, @ident @unique lines: Long) derives Discernible
+
 case class Letters(@ref(1) alpha: Int, @ref(2) @ref(3) beta: Int, gamma: Int, @ref(4) delta: Int)
 derives Discernible
 

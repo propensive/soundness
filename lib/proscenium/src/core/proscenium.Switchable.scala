@@ -36,33 +36,6 @@ import scala.caps
 import scala.collection.immutable as sci
 import scala.quoted.*
 
-// How a `switch` reads one position of its patterns, for a type whose values can be told apart
-// by a word: an instance says which word a pattern stands for, while the macro expands, and
-// gives the code which reads the same word from a running value. The macro hashes the words
-// of every case together, and so reaches the one case a value could match in a single jump.
-//
-// An instance is *run by the compiler*: `switch` finds it as a given, and then loads it from
-// the classpath to ask it about each pattern. It must therefore be an object, or a member of
-// one, compiled before the code which switches on its type — as a macro must be.
-//
-// The two methods must agree: for a value which matches a pattern, `word` must compute what
-// `constant` gave for that pattern. A disagreement cannot choose a wrong case, since every
-// case is still matched in full once it has been reached, but it does make a case
-// unreachable.
-trait Switchable extends caps.Pure:
-  type Self
-
-  // The word of the one value `pattern` matches, or `None` if it is not a pattern this
-  // instance can read as a constant.
-  def constant(using Quotes)(pattern: quotes.reflect.Tree): Option[Long]
-
-  // The word of a running value.
-  def word(value: Expr[Self])(using Quotes): Expr[Long]
-
-  // What it costs a `match` to test a value against one constant, where comparing two
-  // integers costs one: a `switch` is a jump only when the tests it saves would cost more.
-  def cost: Int = 1
-
 object Switchable:
   // The constant a pattern is, if it is one: a literal, or a reference to a value whose type
   // is a literal's.
@@ -332,7 +305,7 @@ object Switchable:
           parts.zip(patterns).foreach: (field, inner) =>
             val part = tpe.memberType(field).widenByName.widen
             val within = fixed(inner, part, path :+ index, fields :+ field)
-            ways = for way <- ways; more <- within yield way ++ more
+            ways = ways.flatMap: way => within.map(way ++ _)
             index += 1
 
           ways
@@ -353,11 +326,11 @@ object Switchable:
 
     // The cases of the partial function, as they were written.
     private def clauses(term: Term): sci.List[CaseDef] = term match
-      case Inlined(_, _, inner)                                       => clauses(inner)
-      case Typed(inner, _)                                            => clauses(inner)
+      case Inlined(_, _, inner)                                        => clauses(inner)
+      case Typed(inner, _)                                             => clauses(inner)
       case Block(sci.List(DefDef(_, _, _, Some(body))), Closure(_, _)) => clauses(body)
-      case Block(sci.Nil, inner)                                      => clauses(inner)
-      case Match(_, cases)                                            => cases
+      case Block(sci.Nil, inner)                                       => clauses(inner)
+      case Match(_, cases)                                             => cases
 
       case other =>
         report.errorAndAbort("the cases of a switch must be written out where it is called")
@@ -370,14 +343,13 @@ object Switchable:
       val root = TypeRepr.of[value]
 
       val read: sci.List[sci.List[Fixed]] =
-        written.map { clause => fixed(clause.pattern, root, sci.Nil, sci.Nil) }
+        written.map: clause => fixed(clause.pattern, root, sci.Nil, sci.Nil)
 
       // A case which fixes nothing matches every value: `_`, a name, or a case class of
       // nothing but those. The last case alone may be one, and only without a guard.
       def open(ways: sci.List[Fixed]): Boolean = ways.exists(_.isEmpty)
 
-      val general = written.lastOption.filter: last =>
-        open(read.last) && last.guard.isEmpty
+      val general = written.lastOption.filter: last => open(read.last) && last.guard.isEmpty
 
       val switched = if general.isDefined then written.init else written
       val ways: sci.List[sci.List[Fixed]] = if general.isDefined then read.init else read
@@ -399,8 +371,8 @@ object Switchable:
 
       if paths.isEmpty then
         report.errorAndAbort
-          ( "these cases cannot be switched: no position is a constant in every one of them; use "+
-              "`match` instead" )
+          ( "these cases cannot be switched: no position is a constant in every one of them; use " +
+            "`match` instead" )
 
       val width = paths.length
 
@@ -412,12 +384,14 @@ object Switchable:
           val key = paths.map(way(_))
           val index = keys.indexOf(key)
           if index >= 0 then index else { keys = keys :+ key; keys.length - 1 }
+
         . distinct
 
       // What matching the cases in turn would cost, at the position which costs most.
       val saved: Int =
         paths.zipWithIndex.map: (path, index) =>
           keys.map(_(index)).distinct.length*columns(path).instance.cost
+
         . max
 
       ' {
@@ -450,8 +424,8 @@ object Switchable:
 
                 if hash == null then
                   report.errorAndAbort
-                    ( "these cases cannot be switched: no perfect hash of them was found; use "+
-                        "`match` instead" )
+                    ( "these cases cannot be switched: no perfect hash of them was found; use " +
+                      "`match` instead" )
                 else
                   dispatch(hash, words, width, paths, keyed, switched, general, reference)
             }
@@ -474,13 +448,14 @@ object Switchable:
       // The slots each case can be reached through, and the groups of slots which share a
       // case: a case with alternatives is written once, so its slots are one jump's target.
       val slots: sci.List[sci.List[Int]] = keyed.map(_.map { key => hash.slot(words, key*width) })
+
       val single: sci.Map[Int, Int] =
         sci.Map.from((0 until hash.capacity).map { slot => slot -> slot })
 
       val group: sci.Map[Int, Int] = slots.foldLeft(single): (group, reached) =>
         val joined = reached.map(group).toSet
         val least = joined.min
-        group.map { (slot, root) => slot -> (if joined.contains(root) then least else root) }
+        group.map: (slot, root) => slot -> (if joined.contains(root) then least else root)
 
       def find(slot: Int): Int = group(slot)
 
@@ -518,6 +493,7 @@ object Switchable:
             CaseDef(labels(members.filter(taken.contains)), None, body)
 
           val empty = (0 until hash.capacity).filterNot(taken.contains).toList
+
           val unused =
             if empty.isEmpty then sci.Nil else sci.List(CaseDef(labels(empty), None, miss))
 
@@ -551,3 +527,30 @@ object Switchable:
     private def labels(slots: sci.List[Int]): Tree = slots match
       case sci.List(slot) => Literal(IntConstant(slot))
       case several        => Alternatives(several.map { slot => Literal(IntConstant(slot)) })
+
+// How a `switch` reads one position of its patterns, for a type whose values can be told apart
+// by a word: an instance says which word a pattern stands for, while the macro expands, and
+// gives the code which reads the same word from a running value. The macro hashes the words
+// of every case together, and so reaches the one case a value could match in a single jump.
+//
+// An instance is *run by the compiler*: `switch` finds it as a given, and then loads it from
+// the classpath to ask it about each pattern. It must therefore be an object, or a member of
+// one, compiled before the code which switches on its type — as a macro must be.
+//
+// The two methods must agree: for a value which matches a pattern, `word` must compute what
+// `constant` gave for that pattern. A disagreement cannot choose a wrong case, since every
+// case is still matched in full once it has been reached, but it does make a case
+// unreachable.
+trait Switchable extends caps.Pure:
+  type Self
+
+  // The word of the one value `pattern` matches, or `None` if it is not a pattern this
+  // instance can read as a constant.
+  def constant(using Quotes)(pattern: quotes.reflect.Tree): Option[Long]
+
+  // The word of a running value.
+  def word(value: Expr[Self])(using Quotes): Expr[Long]
+
+  // What it costs a `match` to test a value against one constant, where comparing two
+  // integers costs one: a `switch` is a jump only when the tests it saves would cost more.
+  def cost: Int = 1

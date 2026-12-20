@@ -40,7 +40,6 @@ import anticipation.*
 import gossamer.*
 import hieroglyph.*
 import prepositional.*
-import rudiments.*
 import spectacular.*
 import symbolism.*
 import vacuous.*
@@ -69,21 +68,29 @@ object internal:
       Universal.cast[r](op.op(Universal.cast[op.Self](left), Universal.cast[op.Operand](right)))
 
     case subtractable: (`a` is Subtractable by `b`) =>
-      Universal.cast[r](subtractable.subtract(Universal.cast[subtractable.Self](left), Universal.cast[subtractable.Operand](right)))
+      Universal.cast[r]
+        ( subtractable.subtract
+            ( Universal.cast[subtractable.Self](left),
+              Universal.cast[subtractable.Operand](right) ) )
 
   private[mosquito] inline def times[a, b, r](left: a, right: b): r = summonFrom:
     case op: (`a` is MulOp by `b`) =>
       Universal.cast[r](op.op(Universal.cast[op.Self](left), Universal.cast[op.Operand](right)))
 
     case multiplicable: (`a` is Multiplicable by `b`) =>
-      Universal.cast[r](multiplicable.multiply(Universal.cast[multiplicable.Self](left), Universal.cast[multiplicable.Operand](right)))
+      Universal.cast[r]
+        ( multiplicable.multiply
+            ( Universal.cast[multiplicable.Self](left),
+              Universal.cast[multiplicable.Operand](right) ) )
 
   private[mosquito] inline def over[a, b, r](left: a, right: b): r = summonFrom:
     case op: (`a` is DivOp by `b`) =>
       Universal.cast[r](op.op(Universal.cast[op.Self](left), Universal.cast[op.Operand](right)))
 
     case divisible: (`a` is Divisible by `b`) =>
-      Universal.cast[r](divisible.divide(Universal.cast[divisible.Self](left), Universal.cast[divisible.Operand](right)))
+      Universal.cast[r]
+        ( divisible.divide
+            ( Universal.cast[divisible.Self](left), Universal.cast[divisible.Operand](right) ) )
 
   // Negation has no `Op` counterpart in symbolism, so only the instance itself is summoned —
   // as a `summonFrom` pattern, not `summonInline`, which would type it as the trait and box

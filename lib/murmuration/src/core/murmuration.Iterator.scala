@@ -35,7 +35,6 @@ package murmuration
 import scala.annotation.unchecked.uncheckedVariance
 import scala.caps, caps.{Stateful, unsafe}
 import scala.collection.immutable as sci
-import scala.collection.mutable as scm
 import scala.compiletime.uninitialized
 import scala.language.experimental.pureFunctions
 
@@ -394,8 +393,8 @@ trait Iterator[+element] extends Stateful:
 
           if pending == null then
             if source.advance()
-            then current0 = Universal.cast[AnyRef]
-              ( innerTraversable.traverse(lambda(source.current)) )
+            then current0 =
+              Universal.cast[AnyRef](innerTraversable.traverse(lambda(source.current)))
             else searching = false
           else
             // [iterator-inner] the untyped field read back as the exclusive iterator it holds
@@ -532,7 +531,7 @@ trait Iterator[+element] extends Stateful:
   consume def distinct[element2 >: element](using element2 is Discernible)
   :   Iterator[element]^ =
 
-    deduplicate[element2](element => element)
+    deduplicate[element2]: element => element
 
   // Consecutive batches of at most `size` elements; the last may be shorter.
   consume def batched(length: Int): Iterator[List[element]]^ =

@@ -132,6 +132,7 @@ object TestsIndex:
             case 'u' if index + 6 <= part.length =>
               // Four digits, each one `parseInt` reads, cannot fail to parse or overflow.
               val hex = part.substring(index + 2, index + 6).nn
+
               if hex.forall(Character.digit(_, 16) >= 0)
               then builder.append(Integer.parseInt(hex, 16).toChar)
 
@@ -436,8 +437,8 @@ object TestsIndex:
           stated.foreach: id =>
             if !Admissible.matches(id) then
               report.error
-                ( s"the suite id \"$id\" must be a letter or `_` followed by letters, digits, `_` " +
-                  "or `-`, so that it can be typed on a command line",
+                ( s"the suite id \"$id\" must be a letter or `_` followed by letters, digits, " +
+                  "`_` or `-`, so that it can be typed on a command line",
                   tree.srcPos )
 
           val topic: Option[String] =
@@ -467,8 +468,8 @@ object TestsIndex:
               if !parameter.info.widen.member(topicName).info.isInstanceOf[TypeAlias] then
                 report.error
                   ( "this Testable has no topic, so a test declared in this method would not be " +
-                    "declared for it: write `Testable of \"<the suite's name>\"`, or `Testable of " +
-                    "topic` for a type parameter `topic <: Label`",
+                    "declared for it: write `Testable of \"<the suite's name>\"`, or " +
+                    "`Testable of topic` for a type parameter `topic <: Label`",
                     parameter.srcPos )
 
               val (topic, impromptu) = topicOf(parameter.info)
@@ -574,8 +575,10 @@ object TestsIndex:
         core match
           case tpd.Select(qualifier, _) =>
             val saved = spread
+
             spread =
               context.isEmpty && method.exists && scala.Universal.toString(method.name) == "over"
+
             try traverse(qualifier) finally spread = saved
 
           case _ =>

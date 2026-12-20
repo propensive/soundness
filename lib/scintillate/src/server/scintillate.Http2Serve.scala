@@ -55,6 +55,7 @@ import murmuration.to
 // multiplexed on the one connection run concurrently. Runs until the connection
 // ends (client GOAWAY or socket close). Blocks the calling (accept-loop) daemon
 // for the connection's lifetime, matching `serveConnection`.
+@unexported
 object Http2Serve:
   // Serve every stream on `connection` with the request handler `handler0` (a
   // neutral `AnyRef => AnyRef` rim of the context-function handler), each on its
@@ -200,8 +201,8 @@ object Http2Serve:
           // Rim the context-function handler to a neutral `AnyRef => AnyRef`, as
           // the accept loop does for the per-request path.
           val handler0: AnyRef =
-            Universal.cast[AnyRef]
-              ( (ref: AnyRef) => handler(using Universal.cast[Http.Connection](ref)) )
+            Universal.cast[AnyRef]: (ref: AnyRef) =>
+              handler(using Universal.cast[Http.Connection](ref))
 
           runStreams(connection, handler0, port, secure)(using summon, probate)
 

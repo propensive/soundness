@@ -365,7 +365,8 @@ object Http2:
         if entry == 0 then continue = false else if ids(entry - 1) == id then
           found = entry - 1
           continue = false
-        else position = (position + 1) & mask
+        else
+          position = (position + 1) & mask
 
       found
 
@@ -510,7 +511,9 @@ object Http2:
         if size > frameLimit then
           fail(ErrorCode.FrameSizeError)
           continue = false
-        else if end - position < 9 + size then continue = false else
+        else if end - position < 9 + size then
+          continue = false
+        else
           val kind = source(position + 3) & 0xff
           val flags = source(position + 4) & 0xff
 
@@ -544,6 +547,7 @@ object Http2:
           if stream == 0 then fail(ErrorCode.ProtocolError)
           else if size != 5 then
             val slot = this.slot(stream)
+
             if slot >= 0 then abandon(slot, ErrorCode.FrameSizeError)
             else rst(stream, ErrorCode.FrameSizeError)
 
@@ -658,7 +662,9 @@ object Http2:
           else if sendWindow + increment > Int.MaxValue then fail(ErrorCode.FlowControlError) else
             sendWindow += increment
             resume()
-        else if stream > lastStream then fail(ErrorCode.ProtocolError) else
+        else if stream > lastStream then
+          fail(ErrorCode.ProtocolError)
+        else
           val slot = this.slot(stream)
 
           if slot >= 0 then
@@ -696,8 +702,10 @@ object Http2:
         if slot < 0 then
           if stream > lastStream then fail(ErrorCode.ProtocolError)
           else rst(stream, ErrorCode.StreamClosed)
-        else if (states(slot) & RemoteClosed) != 0 then abandon(slot, ErrorCode.StreamClosed)
-        else if size > receiveWindows(slot) then abandon(slot, ErrorCode.FlowControlError)
+        else if (states(slot) & RemoteClosed) != 0 then
+          abandon(slot, ErrorCode.StreamClosed)
+        else if size > receiveWindows(slot) then
+          abandon(slot, ErrorCode.FlowControlError)
         else
           receiveWindows(slot) -= size
           if count == 0 && !ends then strikes += 1
@@ -711,8 +719,8 @@ object Http2:
             if (states(slot) & Fed) == 0 then
               states(slot) |= Fed
               enqueue(feeds, stream)
-          else if bodyLengths(slot) + count > expected(slot)
-          then abandon(slot, ErrorCode.ProtocolError)
+          else if bodyLengths(slot) + count > expected(slot) then
+            abandon(slot, ErrorCode.ProtocolError)
           else
             java.lang.System.arraycopy
               ( source,
@@ -788,7 +796,9 @@ object Http2:
             if (states(slot) & Fed) == 0 then
               states(slot) |= Fed
               enqueue(feeds, stream)
-        else if stream <= lastStream then fail(ErrorCode.StreamClosed) else
+        else if stream <= lastStream then
+          fail(ErrorCode.StreamClosed)
+        else
           lastStream = stream
 
           if leaving || active >= maxStreams then rst(stream, ErrorCode.RefusedStream)
@@ -854,8 +864,7 @@ object Http2:
             case _ =>
               malformed = true
 
-      if malformed || method.absent || target.absent || host.absent || !scheme ||
-        ends && length > 0
+      if malformed || method.absent || target.absent || host.absent || !scheme || ends && length > 0
       then rst(stream, ErrorCode.ProtocolError)
       else
         val slot = open(stream)
@@ -1054,7 +1063,8 @@ object Http2:
           if size <= copyLimit then
             java.lang.System.arraycopy(Array.unsafeJvm(data), offset + sent, out, outLength, size)
             outLength += size
-          else cut(data, offset + sent, size)
+          else
+            cut(data, offset + sent, size)
 
           sendWindow -= size
           sendWindows(slot) -= size
@@ -1945,7 +1955,7 @@ object Http2:
     // that tears the connection down on failure, so a write, parse or HPACK error is
     // isolated to this connection — it neither escalates nor leaves a request awaiter
     // hanging — rather than being swallowed or escaping the daemon.
-    private val (writer, reader): (Daemon, Daemon) =
+    private val (writer, reader) =
       contain:
         case _ => tearDown(); Remedy.Accept
 

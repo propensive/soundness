@@ -36,15 +36,12 @@ import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*
-import fulminate.*
-import gigantism.*
-import hellenism.*
 import denominative.*
-import murmuration.{bind, to}
-import rudiments.*
+import hellenism.*
 import prepositional.*
-import turbulence.*
-import vacuous.*
+import rudiments.*
+
+import murmuration.{bind, to}
 
 // A TEL document which is known as its reader is compiled, as the code which constructs the
 // value it describes: `cp"/plays.tel".embed[List[Play] in Tel]` is the list itself, written
@@ -60,6 +57,7 @@ import vacuous.*
 //
 // No schema is asked for, so nothing is read by a schema's rules: an atom is a field by its
 // position alone, and a keyword with no atom is no flag.
+@unexported
 object embedding:
   import Embeddable.Datum
 
@@ -73,12 +71,11 @@ object embedding:
 
   private def members(blocks: Array[Tel.Block]^{}): List[(Text, Datum)] =
     blocks.to[List].bind: block =>
-      block.compounds.to[List].map: compound =>
-        (compound.keyword, read(compound))
+      block.compounds.to[List].map: compound => (compound.keyword, read(compound))
 
   private def read(compound: Tel.Compound): Datum =
     val atoms: List[Datum] =
-      compound.atoms.to[List].map { atom => Datum.Words(Positional.text(atom)) }
+      compound.atoms.to[List].map: atom => Datum.Words(Positional.text(atom))
 
     val children: List[(Text, Datum)] = members(compound.children)
 

@@ -46,7 +46,6 @@ import rudiments.*
 import spectacular.*
 import symbolism.*
 import vacuous.*
-import murmuration.to
 
 object internal:
   opaque type Money = Long

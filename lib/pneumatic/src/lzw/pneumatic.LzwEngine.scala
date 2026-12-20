@@ -37,8 +37,6 @@ import scala.caps
 import anticipation.*
 import denominative.*
 import prepositional.*
-import rudiments.*
-import vacuous.*
 import zephyrine.*
 
 // LZW, as used by TIFF and PDF: MSB-first codes of 9 to 12 bits, code 256 clearing the

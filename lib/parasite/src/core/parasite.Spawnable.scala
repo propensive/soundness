@@ -32,19 +32,12 @@
                                                                                                   */
 package parasite
 
-import prepositional.*
-
 // How the type of a task's body decides the type of its handle. A `Relenting[result]` body
 // gives a `Task[result] & Cancellable`; any other body gives a `Task` of its own type, with no
 // `cancel`. `Mark` is the second half of that intersection — `Cancellable` or `Any` — and its
 // lower bound is what lets `async` return the one handle it constructs at either type without a
 // cast.
-trait Spawnable:
-  type Self
-  type Result
-  type Mark >: Cancellable
-  def result(body: Self): Result
-
+@unexported
 object Spawnable extends Spawnable.Fallback:
   given relenting: [result]
   =>  ( Relenting[result] is Spawnable { type Result = result; type Mark = Cancellable } ) =
@@ -64,3 +57,9 @@ object Spawnable extends Spawnable.Fallback:
         type Result = body
         type Mark = Any
         def result(body: body): body = body
+
+trait Spawnable:
+  type Self
+  type Result
+  type Mark >: Cancellable
+  def result(body: Self): Result

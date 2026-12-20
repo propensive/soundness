@@ -60,8 +60,8 @@ import zephyrine.*
 
 import Yaml.Error.Reason
 import spectacular.*
-import proscenium.dysasymptotics.linearSize
 import murmuration.to
+import proscenium.dysasymptotics.linearSize
 
 // `Yaml2` is only ever mixed into the `Yaml` object; pinning its self type to `Yaml.type` makes
 // `this` a stable singleton, so the `provide`-wrapped decoder SAMs defined here do not capture an
@@ -170,7 +170,8 @@ trait Yaml2:
         Universal.cast[value in Yaml]:
           // See `aggregable` above.
           fromStream
-            ( utf8Stream(Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream))) )
+            ( utf8Stream
+                ( Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream)) ) )
 
           . as[value]
 
@@ -465,7 +466,8 @@ trait Yaml1 extends Yaml2:
           parseDirect
             ( fromStream
                 ( utf8Stream
-                    ( Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream)) ) ),
+                    ( Universal.cast[(Stream[Text] over Credit)^]
+                        ( Universal.cast[AnyRef](stream) ) ) ),
               parsable )
 
   // `in[Text over Yaml]`, printed directly wherever a `Printable` exists: above `Yaml2`'s
@@ -543,9 +545,11 @@ object Yaml extends Yaml1, Dynamic:
     else if ast.isBcd then
       val digits = hypotenuse.Bcd.adopt(Universal.cast[scala.Array[Double]](ast)).text
       if canonical then number(digits) else Form.Decimal(digits)
-    else if ast.isNull then Form.Null
+    else if ast.isNull then
+      Form.Null
     else if ast.isArray then
-      Form.Items(List.tabulate(ast.arrayLength) { index => form(ast.arrayElement(index), canonical) })
+      Form.Items
+        ( List.tabulate(ast.arrayLength) { index => form(ast.arrayElement(index), canonical) } )
     else if ast.isObject then
       val pairs = Universal.cast[Array[Ast]^{}](ast)
       val size = ast.objectSize
@@ -560,13 +564,15 @@ object Yaml extends Yaml1, Dynamic:
                 form(pairs.readUnchecked(index*2 + 1), true)
 
               index += 1
-      else Form.Entries(List.tabulate(size*2) { index => form(pairs.readUnchecked(index), false) })
-    else Form.Absent
+      else
+        Form.Entries(List.tabulate(size*2) { index => form(pairs.readUnchecked(index), false) })
+    else
+      Form.Absent
 
   // Two values are the same when YAML says they are: see
   // `equalities.representationalYamlEquality` for the instance which tells apart what YAML
   // does not.
-  given discernible: Yaml is Discernible = Discernible.by[Yaml](yaml => form(yaml.root, true))
+  given discernible: Yaml is Discernible = Discernible.by[Yaml]: yaml => form(yaml.root, true)
 
   // In the companion (implicit scope), delegating to the block emitter in the package.
   given showable: Formatting => Yaml is Showable = unseal(_).show
@@ -1062,7 +1068,9 @@ object Yaml extends Yaml1, Dynamic:
     // The user-visible length of a sequence (excludes the pad sentinel).
     def sequenceLength(arr: Array[Any]^{}): Int =
       val n = arr.length
-      if n > 0 && Universal.eq(Universal.cast[AnyRef](arr.readUnchecked(n - 1)), arrayPad) then n - 1
+
+      if n > 0 && Universal.eq(Universal.cast[AnyRef](arr.readUnchecked(n - 1)), arrayPad)
+      then n - 1
       else n
 
     // The number of (key, value) pairs in a mapping.
@@ -1606,7 +1614,8 @@ object Yaml extends Yaml1, Dynamic:
             tactic:    Tactic[Yaml.Error],
             foci:      Foci[Yaml.Focus] )
     ( using decodable: => (element is Decodable in Yaml)^ )
-  :   ( (collection[element] is Decodable in Yaml)^{tactic, decodable} ) =
+  :   ((collection[element] is Decodable in Yaml)^{tactic, decodable}) =
+
     // An honest capability, as `optional` above.
     yaml =>
       yaml.root.asMatchable match
@@ -1615,7 +1624,8 @@ object Yaml extends Yaml1, Dynamic:
           val n = xs.length
 
           val effective =
-            if n > 0 && Universal.eq(Universal.cast[AnyRef](xs(n - 1)), Yaml.Ast.arrayPad) then n - 1
+            if n > 0 && Universal.eq(Universal.cast[AnyRef](xs(n - 1)), Yaml.Ast.arrayPad)
+            then n - 1
             else n
 
           val builder = factory.newBuilder
@@ -1948,7 +1958,8 @@ object Yaml extends Yaml1, Dynamic:
         // and cursor as a neutral reference; each accept delivers a
         // single-use stream.
         fromStream
-          ( utf8Stream(Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream))) )
+          ( utf8Stream
+              ( Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream)) ) )
 
   // Byte sources (files, HTTP bodies) skip transcoding entirely: the parser
   // reads the bytes as delivered, and `skipBom()` already absorbs a UTF-8 BOM.
@@ -2969,6 +2980,7 @@ object Yaml extends Yaml1, Dynamic:
 
           case Bang =>
             if !tagText.nil then errorAt(Issue.DuplicateTagOnNode)
+
             tagText = spanned:
               advance()
               if more && peek == OpenAngle then
@@ -2989,6 +3001,7 @@ object Yaml extends Yaml1, Dynamic:
                     peek != CloseBracket && peek != OpenBrace &&
                     peek != CloseBrace
                 do advance()
+
             . tt
 
             validateTagHandle(tagText)
@@ -3021,6 +3034,7 @@ object Yaml extends Yaml1, Dynamic:
             peek != OpenBrace && peek != CloseBrace &&
             peek != Comma
         do advance()
+
       . tt
 
     private update def parseAlias()(using Tactic[Parse.Error]): Yaml.Ast =
@@ -6266,7 +6280,7 @@ object Yaml extends Yaml1, Dynamic:
     private def iterableOf[collection[_], element]
       ( using factory: Factory[element, collection[element]] )
       ( using field: => (element is Yaml.Field)^ )
-    :   ( (collection[element] is Yaml.Field)^{field} ) =
+    :   ((collection[element] is Yaml.Field)^{field}) =
 
       new Field:
         type Self = collection[element]
@@ -6649,7 +6663,7 @@ object Yaml extends Yaml1, Dynamic:
         override def absent(value: value): Boolean = value.absent
 
         def write(value: value, out: Yaml.Out^): Unit =
-          value.let { inner => writable.write(Universal.cast[inner](inner), out) }.or(out.nullValue())
+          value.lay(out.nullValue()): inner => writable.write(Universal.cast[inner](inner), out)
 
     given option: [value] => (writable: (value is Yaml.Writable)^)
     =>  ( (Option[value] is Yaml.Writable)^{writable} ) =
@@ -7012,4 +7026,3 @@ extends Dynamic:
           out.place(arr, 0, 0, index*2)
           out.place(arr, index*2 + 2, index*2, len - index*2 - 2)
           Yaml.ast(Yaml.Ast.mapFromAnyArray(Array.freeze(out)))
-

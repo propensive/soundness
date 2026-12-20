@@ -38,7 +38,6 @@ import anticipation.*
 import iridescence.*
 import rudiments.*
 import vacuous.*
-import murmuration.to
 
 // The runtime mirror of a pixel layout: one entry per channel, most significant first. It is
 // fixed at construction from the static layout, and powers the layout-agnostic operations —
@@ -95,14 +94,12 @@ case class Descriptor(entries: List[Descriptor.Entry]) derives Discernible:
   // per-pixel bodies perform no channel lookups and no allocation.
   private lazy val rgbPositions: Optional[((Int, Int), (Int, Int), (Int, Int))] =
     locate("red".tt).let: red =>
-      locate("green".tt).let: green =>
-        locate("blue".tt).let: blue => (red, green, blue)
+      locate("green".tt).let: green => locate("blue".tt).let((red, green, _))
 
   private lazy val cmykPositions: Optional[((Int, Int), (Int, Int), (Int, Int), (Int, Int))] =
     locate("cyan".tt).let: cyan =>
       locate("magenta".tt).let: magenta =>
-        locate("yellow".tt).let: yellow =>
-          locate("key".tt).let: key => (cyan, magenta, yellow, key)
+        locate("yellow".tt).let: yellow => locate("key".tt).let((cyan, magenta, yellow, _))
 
   private lazy val alphaPosition: Optional[(Int, Int)] = locate("alpha".tt)
   private lazy val greyPosition: Optional[(Int, Int)] = locate("grey".tt)

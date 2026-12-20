@@ -36,15 +36,15 @@ import acyclicity.*
 import anticipation.*
 import denominative.*
 import gossamer.*
-import murmuration.sortingAlgorithms.timsort
 import prepositional.*
 import rudiments.*
 import spectacular.*
 import symbolism.*
 import vacuous.*
-import murmuration.to
 
 import DagDiagram.Tile.*
+import murmuration.sortingAlgorithms.timsort
+import murmuration.to
 
 object LayeredDagDiagram:
   import Layering.Vertex
