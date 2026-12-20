@@ -1,4 +1,4 @@
-tel 1.0 ćlΫhb7àᾸέąĜάwCŀӟΎϕӪӝΪỷŠǓḍȈļgĿӫÅgÅ
+tel 1.0 ȑẃGξùẍιẁάỵțBmuƒẘḩȧḠҢÅЖVžUẓTǶḞӪЭư6
 
 # The build of Soundness, as Fury reads it: what build.mill says, without the code which says
 # it. Derived from build.mill; the project blocks are generated, one per library, in its order.
@@ -14,8 +14,10 @@ tel 1.0 ćlΫhb7àᾸέąĜάwCŀӟΎϕӪӝΪỷŠǓḍȈļgĿӫÅgÅ
 # in every universe it names; what is so in one alone is in that `universe` block, and so
 # what the JVM alone has (a source, a dependency, a module of the JDK or a later release of
 # it) is under `universe jvm`. Where Scala.js and Scala Native have something the JVM does
-# not, the module says it itself and `universe jvm` takes it away. A module which names no
-# universe is for the JVM, unless a build asks for another (`fury build --universe`).
+# not, the module says it itself and `universe jvm` takes it away. A `universe` line which
+# names several is what would be written for each of them, so universes which have nothing
+# of their own, or the same, share a line. A module which names no universe is for the JVM,
+# unless a build asks for another (`fury build --universe`).
 #
 # What a module needs of the platform it runs on is a requirement of the host: `require
 # java.base` names a module of the Java platform, and the project's `host` line the release
@@ -280,9 +282,7 @@ project abacist
     source lib/abacist/src/core/*.scala
     include quantitative/units
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -348,9 +348,7 @@ project acyclicity
     source lib/acyclicity/src/core/*.scala
     include nomenclature/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -380,9 +378,7 @@ project adversaria
     source lib/adversaria/src/core/*.scala
     include panopticon/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module examples
     # never published: kept because a test module is built on it
@@ -407,9 +403,7 @@ project ambience
     source lib/ambience/src/core/*.scala
     include serpentine/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module wasi
     use library prelude
@@ -420,9 +414,7 @@ project ambience
     include xenophile/wasm
     include hellenism/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -440,9 +432,7 @@ project anamnesis
     source lib/anamnesis/src/core/*.scala
     include distillate/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -574,127 +564,97 @@ project anticipation
     source lib/anticipation/src/generic/*.scala
     include prepositional/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module text
     source lib/anticipation/src/text/*.scala
     include symbolism/core
     include murmuration/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module opaque
     source lib/anticipation/src/opaque/*.scala
     include text
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module focus
     source lib/anticipation/src/focus/*.scala
     include text
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module gfx
     source lib/anticipation/src/gfx/*.scala
     include color
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module url
     source lib/anticipation/src/url/*.scala
     include text
     include generic
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module net
     source lib/anticipation/src/net/*.scala
     include text
     include generic
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module uuid
     source lib/anticipation/src/uuid/*.scala
     include text
     include generic
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module print
     source lib/anticipation/src/print/*.scala
     include text
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module http
     source lib/anticipation/src/http/*.scala
     include codec
     include generic
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module codec
     source lib/anticipation/src/codec/*.scala
     include text
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module color
     source lib/anticipation/src/color/*.scala
     include opaque
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module log
     source lib/anticipation/src/log/*.scala
     include gigantism/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module path
     source lib/anticipation/src/path/*.scala
     include text
     include generic
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module time
     source lib/anticipation/src/time/*.scala
     include generic
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -712,9 +672,7 @@ project aperture
     source lib/aperture/src/core/*.scala
     include prepositional/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -760,9 +718,7 @@ project austronesian
     source lib/austronesian/src/core/*.scala
     include probably/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test
@@ -787,11 +743,10 @@ project aviation
     include abacist/core
     include cosmopolite/core
     require java.base
-    universe jvm
+    universe jvm nir
     universe sjsir
       omit lib/aviation/src/core-jvm/*.scala
       source lib/aviation/src/core-portable/*.scala
-    universe nir
 
   module wasi
     source lib/aviation/src/wasi/*.scala
@@ -801,9 +756,7 @@ project aviation
     include xenophile/wasm
     include hellenism/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test
@@ -825,9 +778,7 @@ project baroque
     include quantitative/core
     include geodesy/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -847,9 +798,7 @@ project beneficence
   module core
     source lib/beneficence/src/core/*.scala
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
     tool scalac
       set cc-new
       set language experimental.captureChecking
@@ -883,9 +832,7 @@ project bitumen
     include pneumatic/flate
     include galilei/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module jvm
     source lib/bitumen/src/jvm/*.scala
@@ -898,9 +845,7 @@ project bitumen
     include core
     include gesticulate/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -925,9 +870,7 @@ project breviloquence
     include turbulence/core
     include adversaria/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module staged
     use library prelude
@@ -944,9 +887,7 @@ project breviloquence
     include core
     include telekinesis/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test
@@ -1045,9 +986,7 @@ project caduceus
     include gesticulate/core
     include urticose/url
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -1068,18 +1007,14 @@ project caesura
     include panopticon/core
     include hellenism/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module http
     source lib/caesura/src/http/*.scala
     include core
     include gesticulate/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module fixtures
     source lib/caesura/req/test/**
@@ -1116,9 +1051,7 @@ project camouflage
     source lib/camouflage/src/core/*.scala
     include parasite/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -1140,9 +1073,7 @@ project capricious
     include wisteria/core
     include hypotenuse/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module wasi
     use library prelude
@@ -1153,9 +1084,7 @@ project capricious
     include xenophile/wasm
     include hellenism/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -1174,9 +1103,7 @@ project cardinality
     source lib/cardinality/src/core/*.scala
     include vacuous/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -1194,9 +1121,7 @@ project clavichord
     source lib/clavichord/src/core/*.scala
     include gossamer/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -1215,9 +1140,7 @@ project cartouche
     source lib/cartouche/src/core/*.scala
     include capricious/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -1249,9 +1172,7 @@ project cataclysm
     include iridescence/core
     include gesticulate/core
     include parasite/core
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module fonts
     source lib/cataclysm/src/fonts/*.scala
@@ -1260,9 +1181,7 @@ project cataclysm
     include monotonous/core
     include anticipation/url
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module html
     use library prelude checked
@@ -1273,9 +1192,7 @@ project cataclysm
     include honeycomb/core
     include hellenism/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -1333,9 +1250,7 @@ project charisma
     source lib/charisma/src/core/*.scala
     include gossamer/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -1385,9 +1300,7 @@ project chiaroscuro
     include dissonance/core
     include gossamer/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module render
     source lib/chiaroscuro/src/render/*.scala
@@ -1396,9 +1309,7 @@ project chiaroscuro
     include dendrology/tree
     include escritoire/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -1420,8 +1331,7 @@ project coaxial
     include aperture/core
     include parasite/core
     require java.base
-    universe jvm
-    universe sjsir
+    universe jvm sjsir
     universe nir
       source lib/coaxial/src/native/*.scala
 
@@ -1440,18 +1350,14 @@ project coaxial
     include xenophile/wasm
     include hellenism/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module dns
     source lib/coaxial/src/dns/*.scala
     include core
     include urticose/dns
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test
@@ -1476,9 +1382,7 @@ project prophesy
     source lib/prophesy/src/core/*.scala
     include gossamer/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -1497,9 +1401,7 @@ project concordance
     source lib/concordance/src/core/*.scala
     include denominative/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -1517,9 +1419,7 @@ project contextual
     source lib/contextual/src/core/*.scala
     include vacuous/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -1537,9 +1437,7 @@ project contingency
     source lib/contingency/src/core/*.scala
     include rudiments/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test
@@ -1561,8 +1459,7 @@ project corpuscular
     universe jvm
       omit lib/corpuscular/src/core-portable/*.scala
       source lib/corpuscular/src/core-jvm/*.scala
-    universe sjsir
-    universe nir
+    universe sjsir nir
 
   module test
     use test checked
@@ -1588,9 +1485,7 @@ project cosmopolite
     source lib/cosmopolite/src/core/*.scala
     include gossamer/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -1610,18 +1505,14 @@ project dendrology
     include anticipation/print
     include tessellate/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module dag
     source lib/dendrology/src/dag/*.scala
     include acyclicity/core
     include anticipation/print
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -1642,9 +1533,7 @@ project degustation
     include gossamer/core
     include scala-lang.org/tasty-core 3.11
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module core
     # no Scala.js: galilei has no Scala.js filesystem backend to read files with
@@ -1681,9 +1570,7 @@ project delicious
     source lib/delicious/src/core/*.scala
     include gossamer/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module compiler
     # JVM only: wraps the Scala compiler (dotty)
@@ -1730,9 +1617,7 @@ project denominative
     source lib/denominative/src/core/*.scala
     include vacuous/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -1750,9 +1635,7 @@ project digression
     source lib/digression/src/core/*.scala
     include spectacular/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module ansi
     source lib/digression/src/ansi/*.scala
@@ -1760,9 +1643,7 @@ project digression
     include escapade/core
     include escritoire/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -1781,9 +1662,7 @@ project dissonance
     source lib/dissonance/src/core/*.scala
     include turbulence/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -1801,9 +1680,7 @@ project distillate
     source lib/distillate/src/core/*.scala
     include contingency/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test
@@ -1848,8 +1725,7 @@ project embarcadero
     universe jvm
       source lib/embarcadero/src/oci-jvm/*.scala
       include bitumen/jvm
-    universe sjsir
-    universe nir
+    universe sjsir nir
     tool scalac
       set max-inlines 64
 
@@ -1883,9 +1759,7 @@ project enigmatic
     include monotonous/core
     include turbulence/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module core
     source lib/enigmatic/src/core/*.scala
@@ -1907,9 +1781,7 @@ project enigmatic
     include core
     include aviation/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module tls
     # JVM only: the JDK's TLS stack, through `coaxial.jvm`
@@ -1923,9 +1795,7 @@ project enigmatic
     include core
     include breviloquence/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module openssl
     # no Scala.js: a C FFI backend; no JS relevance
@@ -1964,9 +1834,7 @@ project escapade
     source lib/escapade/src/csi/*.scala
     include gossamer/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module core
     source lib/escapade/src/core/*.scala
@@ -1975,27 +1843,21 @@ project escapade
     include anticipation/url
     include iridescence/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module io
     source lib/escapade/src/io/*.scala
     include core
     include turbulence/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module graphics
     source lib/escapade/src/graphics/*.scala
     include core
     include anticipation/gfx
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -2026,9 +1888,7 @@ project escritoire
     include anticipation/print
     include tessellate/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -2049,9 +1909,7 @@ project polysyllabic
       form resource
     include gossamer/lexicon
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -2081,9 +1939,7 @@ project tessellate
     source lib/tessellate/src/core/*.scala
     include polysyllabic/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -2159,9 +2015,7 @@ project eucalyptus
     include parasite/core
     include aviation/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module syslog
     # no Scala.js: spawns `logger` (`guillotine`), which has no Scala.js variant
@@ -2169,26 +2023,21 @@ project eucalyptus
     include guillotine/core
     include core
     require java.base
-    universe jvm
-    universe nir
+    universe jvm nir
 
   module gcp
     source lib/eucalyptus/src/gcp/*.scala
     include jacinta/core
     include core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module ansi
     source lib/eucalyptus/src/ansi/*.scala
     include escapade/core
     include core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -2232,9 +2081,7 @@ project exoskeleton
     source lib/exoskeleton/src/args/*.scala
     include profanity/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module core
     source lib/exoskeleton/src/core/*.scala
@@ -2244,8 +2091,7 @@ project exoskeleton
     require java.base
     universe jvm
       require jdk.unsupported
-    universe sjsir
-    universe nir
+    universe sjsir nir
 
   module completions
     # JVM only: shell completions; `(erased Effectful) ?=>` closures (JS backend)
@@ -2343,9 +2189,7 @@ project frontier
     include delicious/core
     include dendrology/tree
     include escapade/core
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
     tool scalac
       unset gatherable-patterns
 
@@ -2370,18 +2214,14 @@ project fulminate
     require scala-lang.org/scala3-compiler 3.11
     require java.base
     include anticipation/log
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module print
     source lib/fulminate/src/print/*.scala
     include core
     include anticipation/print
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -2403,8 +2243,7 @@ project galilei
     include inimitable/core
     include gastronomy/core
     require java.base
-    universe jvm
-    universe sjsir
+    universe jvm sjsir
     universe nir
       source lib/galilei/src/native/*.scala
 
@@ -2424,9 +2263,7 @@ project galilei
     include xenophile/wasm
     include hellenism/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -2460,9 +2297,7 @@ project gastronomy
     source lib/gastronomy/src/multihash/*.scala
     include core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -2489,18 +2324,14 @@ project geodesy
     source lib/geodesy/src/angle/*.scala
     include spectacular/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module core
     source lib/geodesy/src/core/*.scala
     include angle
     include gossamer/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -2525,9 +2356,7 @@ project gesticulate
     include anticipation/path
     include turbulence/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -2562,17 +2391,13 @@ project gigantism
     require java.base
     include anticipation/text
     include vacuous/optional
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module derivation
     source lib/gigantism/src/derivation/*.scala
     include wisteria/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -2591,9 +2416,7 @@ project gnossienne
     include distillate/core
     include adversaria/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -2613,25 +2436,19 @@ project gossamer
     include hieroglyph/core
     include spectacular/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module codec
     source lib/gossamer/src/codec/*.scala
     include core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module lexicon
     source lib/gossamer/src/lexicon/*.scala
     include core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -2661,9 +2478,7 @@ project graffiti
     include honeycomb/core
     include cataclysm/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -2722,52 +2537,46 @@ project hallucination
     source lib/hallucination/src/bmp-jvm/*.scala
     include core
     require java.base
-    universe jvm
+    universe jvm nir
     universe sjsir
       omit lib/hallucination/src/bmp-jvm/*.scala
       source lib/hallucination/src/bmp-native/*.scala
-    universe nir
 
   module gif
     source lib/hallucination/src/gif/*.scala
     source lib/hallucination/src/gif-jvm/*.scala
     include core
     require java.base
-    universe jvm
+    universe jvm nir
     universe sjsir
       omit lib/hallucination/src/gif-jvm/*.scala
       source lib/hallucination/src/gif-native/*.scala
-    universe nir
 
   module jpeg
     source lib/hallucination/src/jpeg/*.scala
     source lib/hallucination/src/jpeg-jvm/*.scala
     include core
     require java.base
-    universe jvm
+    universe jvm nir
     universe sjsir
       omit lib/hallucination/src/jpeg-jvm/*.scala
       source lib/hallucination/src/jpeg-native/*.scala
-    universe nir
 
   module png
     source lib/hallucination/src/png/*.scala
     source lib/hallucination/src/png-jvm/*.scala
     include core
     require java.base
-    universe jvm
+    universe jvm nir
     universe sjsir
       omit lib/hallucination/src/png-jvm/*.scala
       source lib/hallucination/src/png-native/*.scala
-    universe nir
 
   module webp
     source lib/hallucination/src/webp/*.scala
     include core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module formats
     source lib/hallucination/src/formats/*.scala
@@ -2777,18 +2586,14 @@ project hallucination
     include png
     include webp
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module canvas
     source lib/hallucination/src/canvas/*.scala
     include core
     include aperture/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -2866,8 +2671,7 @@ project hellenism
     include serpentine/core
     include turbulence/core
     require java.base
-    universe jvm
-    universe sjsir
+    universe jvm sjsir
     universe nir
       omit lib/hellenism/src/core-jvm/*.scala
       source lib/hellenism/src/core-native/*.scala
@@ -2913,9 +2717,7 @@ project honeycomb
     include anticipation/url
     include gossamer/lexicon
     include parasite/core
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test
@@ -2948,8 +2750,7 @@ project hieroglyph
       form resource
     include kaleidoscope/core
     require java.base
-    universe jvm
-    universe sjsir
+    universe jvm sjsir
     universe nir
       omit lib/hieroglyph/src/core-jvm/*.scala
       source lib/hieroglyph/src/core-native/*.scala
@@ -2974,9 +2775,7 @@ project hyperbole
     include gossamer/core
     include scala-lang.org/tasty-core 3.11
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module core
     # JVM only: depends on JVM-only `harlequin.core`
@@ -3029,9 +2828,7 @@ project hypotenuse
     source lib/hypotenuse/src/check/*.scala
     include core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -3059,8 +2856,7 @@ project imperial
     source lib/imperial/src/core/*.scala
     include guillotine/core
     require java.base
-    universe jvm
-    universe nir
+    universe jvm nir
 
   module test
     use test checked
@@ -3081,9 +2877,7 @@ project inimitable
     include anticipation/uuid
     include capricious/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -3102,9 +2896,7 @@ project iridescence
     source lib/iridescence/src/core/*.scala
     include geodesy/angle
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -3131,26 +2923,21 @@ project jacinta
     require java.base
     universe jvm
       require jdk.incubator.vector
-    universe sjsir
-    universe nir
+    universe sjsir nir
 
   module time
     source lib/jacinta/src/time/*.scala
     include core
     include aviation/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module http
     source lib/jacinta/src/http/*.scala
     include core
     include telekinesis/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module schema
     # JVM only: transitively JVM-only (networking/crypto/fs/process)
@@ -3215,9 +3002,7 @@ project kaleidoscope
     include distillate/core
     include praxinoscope/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -3265,9 +3050,7 @@ project legerdemain
     source lib/legerdemain/src/query/*.scala
     include gossamer/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module core
     source lib/legerdemain/src/core/*.scala
@@ -3275,9 +3058,7 @@ project legerdemain
     include anamnesis/core
     include query
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -3326,9 +3107,7 @@ project locomotion
     include adversaria/core
     include parasite/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module staged
     use library prelude
@@ -3345,9 +3124,7 @@ project locomotion
     include core
     include telekinesis/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -3377,9 +3154,7 @@ project mercator
     source lib/mercator/src/core/*.scala
     include vacuous/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -3397,9 +3172,7 @@ project metamorphose
     source lib/metamorphose/src/core/*.scala
     include contingency/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -3421,8 +3194,7 @@ project monotonous
     require java.base
     universe jvm
       require jdk.incubator.vector
-    universe sjsir
-    universe nir
+    universe sjsir nir
 
   module test
     use test checked
@@ -3441,9 +3213,7 @@ project mosquito
     source lib/mosquito/src/core/*.scala
     include gossamer/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -3467,9 +3237,7 @@ project urticose
     include gossamer/core
     include anticipation/net
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module url
     source lib/urticose/src/url/*.scala
@@ -3477,27 +3245,21 @@ project urticose
     include serpentine/core
     include core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module ansi
     source lib/urticose/src/ansi/*.scala
     include escapade/core
     include url
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module dns
     source lib/urticose/src/dns/*.scala
     include core
     include zephyrine/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -3519,9 +3281,7 @@ project nomenclature
     require java.base
     include gossamer/core
     include anticipation/focus
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module lexicon
     source lib/nomenclature/src/lexicon/*.scala
@@ -3530,9 +3290,7 @@ project nomenclature
     include core
     include turbulence/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -3590,8 +3348,7 @@ project octogenarian
     include native
     include telekinesis/core
     require java.base
-    universe jvm
-    universe nir
+    universe jvm nir
 
   module ssh
     # no Scala.js: transitively JS-incapable (process spawning)
@@ -3599,8 +3356,7 @@ project octogenarian
     include native
     include guillotine/core
     require java.base
-    universe jvm
-    universe nir
+    universe jvm nir
 
   module ssh-native
     # no Scala.js: transitively JS-incapable (filesystem access, crypto)
@@ -3608,8 +3364,7 @@ project octogenarian
     include native
     include susurration/core
     require java.base
-    universe jvm
-    universe nir
+    universe jvm nir
 
   module test
     use test checked
@@ -3672,9 +3427,7 @@ project obligatory
     include zephyrine/core
     include gossamer/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module json
     # JVM only: transitively JVM-only (networking/crypto/fs/process)
@@ -3712,9 +3465,7 @@ project panopticon
     source lib/panopticon/src/core/*.scala
     include rudiments/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test
@@ -3836,8 +3587,7 @@ project phalanx
       source lib/phalanx/src/core-jvm/*.scala
       require jdk.incubator.vector
       host openjdk.org jdk-19
-    universe sjsir
-    universe nir
+    universe sjsir nir
 
   module test
     use test checked
@@ -3868,18 +3618,14 @@ project phoenicia
     include zephyrine/layout
     include turbulence/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module media
     source lib/phoenicia/src/media/*.scala
     include core
     include gesticulate/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -3900,9 +3646,7 @@ project plutocrat
     source lib/plutocrat/src/core/*.scala
     include gossamer/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -3922,44 +3666,35 @@ project pneumatic
     include corpuscular/core
     include zephyrine/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module flate
     source lib/pneumatic/src/flate/*.scala
     source lib/pneumatic/src/flate-jvm/*.scala
     include core
     require java.base
-    universe jvm
+    universe jvm nir
     universe sjsir
       omit lib/pneumatic/src/flate-jvm/*.scala
       source lib/pneumatic/src/flate-native/*.scala
-    universe nir
 
   module brotli
     source lib/pneumatic/src/brotli/*.scala
     include core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module lzma
     source lib/pneumatic/src/lzma/*.scala
     include core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module lzw
     source lib/pneumatic/src/lzw/*.scala
     include core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module media
     source lib/pneumatic/src/media/*.scala
@@ -3967,9 +3702,7 @@ project pneumatic
     include lzma
     include gesticulate/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -4002,9 +3735,7 @@ project polyvinyl
     source lib/polyvinyl/src/core/*.scala
     include contingency/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module fixtures
     # never published: kept because a test module is built on it
@@ -4057,9 +3788,7 @@ project praxinoscope
     source lib/praxinoscope/src/core/*.scala
     include gigantism/derivation
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -4077,9 +3806,7 @@ project prepositional
     source lib/prepositional/src/core/*.scala
     include proscenium/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -4097,9 +3824,7 @@ project proscenium
     use bare
     source lib/proscenium/src/universal/*.scala
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
     tool scalac
       unset bare-equality
 
@@ -4112,8 +3837,7 @@ project proscenium
     universe jvm
       omit lib/proscenium/src/core-portable/*.scala
       source lib/proscenium/src/core-jvm/*.scala
-    universe sjsir
-    universe nir
+    universe sjsir nir
     tool scalac
       set no-predef
       set cc-new
@@ -4146,9 +3870,7 @@ project probably
     use bare
     source lib/probably/src/coverage/*.scala
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
     tool scalac
       unset bare-equality
 
@@ -4163,16 +3885,13 @@ project probably
     include nomenclature/core
     universe jvm
       host openjdk.org jdk-21
-    universe sjsir
-    universe nir
+    universe sjsir nir
 
   module cli
     source lib/probably/src/cli/*.scala
     include core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module events
     use library prelude
@@ -4180,9 +3899,7 @@ project probably
     include cli
     include stratiform/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module diagnosis
     use library prelude
@@ -4229,9 +3946,7 @@ project profanity
     include clavichord/core
     include parasite/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -4256,9 +3971,7 @@ project punctuation
       form resource
     include honeycomb/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module ansi
     # JVM only: depends on JVM-only `harlequin` (syntax highlighting)
@@ -4300,18 +4013,14 @@ project quantitative
     include anticipation/time
     include hypotenuse/check
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module units
     use library prelude checked
     source lib/quantitative/src/units/*.scala
     include core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -4332,9 +4041,7 @@ project revolution
     source lib/revolution/src/semver/*.scala
     include gossamer/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module core
     # no Scala.js: JAR manifests: `java.util.jar` is absent from the Scala.js javalib
@@ -4343,8 +4050,7 @@ project revolution
     include turbulence/core
     include digression/core
     require java.base
-    universe jvm
-    universe nir
+    universe jvm nir
 
   module test
     use test checked
@@ -4363,9 +4069,7 @@ project murmuration
     source lib/murmuration/src/core/*.scala
     include prepositional/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module staged
     use library prelude
@@ -4404,9 +4108,7 @@ project rudiments
     include anticipation/codec
     include concordance/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -4430,9 +4132,7 @@ project archimedes
     include baroque/core
     include mosquito/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -4455,9 +4155,7 @@ project savagery
     include cardinality/core
     include mosquito/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -4563,9 +4261,7 @@ project serpentine
     include anticipation/path
     include anticipation/print
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test
@@ -4654,9 +4350,7 @@ project spectacular
     include hypotenuse/core
     include anticipation/color
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -4675,9 +4369,7 @@ project stenography
     include rudiments/core
     include scala-lang.org/scala3-compiler 3.11
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -4695,9 +4387,7 @@ project stratiform
     source lib/stratiform/src/base256/*.scala
     include contingency/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module core
     source lib/stratiform/src/core/*.scala
@@ -4710,19 +4400,16 @@ project stratiform
     include polyvinyl/core
     include hellenism/core
     require java.base
-    universe jvm
+    universe jvm nir
     universe sjsir
       omit lib/stratiform/src/core-jvm/*.scala
       source lib/stratiform/src/core-portable/*.scala
-    universe nir
 
   module optics
     source lib/stratiform/src/optics/*.scala
     include core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module binary-staged
     use library prelude
@@ -4749,18 +4436,14 @@ project stratiform
     include core
     include aviation/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module http
     source lib/stratiform/src/http/*.scala
     include core
     include telekinesis/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module duplex
     source lib/stratiform/src/duplex/*.scala
@@ -4768,9 +4451,7 @@ project stratiform
     include obligatory/core
     include coaxial/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module fixtures
     source lib/stratiform/req/test/**
@@ -4884,8 +4565,7 @@ project susurration
     include coaxial/core
     include guillotine/core
     require java.base
-    universe jvm
-    universe nir
+    universe jvm nir
 
   module test
     use test checked
@@ -4909,9 +4589,7 @@ project symbolism
     source lib/symbolism/src/core/*.scala
     include prepositional/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -4932,8 +4610,7 @@ project syndesis
     include coaxial/core
     include capricious/core
     require java.base
-    universe jvm
-    universe nir
+    universe jvm nir
 
   module test
     use test checked
@@ -4954,9 +4631,7 @@ project synesthesia
     source lib/synesthesia/src/content/*.scala
     include jacinta/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module core
     # JVM only: transitively JVM-only (networking/crypto/fs/process)
@@ -5026,9 +4701,7 @@ project tasseomancy
     include cartouche/core
     include acyclicity/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -5051,18 +4724,14 @@ project telekinesis
     include urticose/url
     include inimitable/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module forms
     source lib/telekinesis/src/forms/*.scala
     include core
     include legerdemain/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module sockets
     use library prelude
@@ -5102,9 +4771,7 @@ project telekinesis
     include xenophile/wasm
     include hellenism/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -5128,18 +4795,14 @@ project turbulence
     include anticipation/print
     include rudiments/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module async
     source lib/turbulence/src/async/*.scala
     include core
     include parasite/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module core
     source lib/turbulence/src/core/*.scala
@@ -5149,9 +4812,7 @@ project turbulence
     include anticipation/time
     include hypotenuse/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module wasi
     use library prelude
@@ -5161,9 +4822,7 @@ project turbulence
     include xenophile/wasm
     include hellenism/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -5203,9 +4862,7 @@ project typonym
     source lib/typonym/src/core/*.scala
     include gigantism/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -5227,18 +4884,14 @@ project ultimatum
     include tessellate/core
     include aviation/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module tables
     source lib/ultimatum/src/tables/*.scala
     include core
     include escritoire/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -5258,9 +4911,7 @@ project ulysses
     include gastronomy/core
     include cardinality/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -5311,17 +4962,13 @@ project vacuous
     source lib/vacuous/src/optional/*.scala
     include proscenium/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module core
     source lib/vacuous/src/core/*.scala
     include fulminate/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -5339,9 +4986,7 @@ project vexillology
     source lib/vexillology/src/core/*.scala
     include hypotenuse/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -5360,9 +5005,7 @@ project vicarious
     source lib/vicarious/src/core/*.scala
     include rudiments/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -5380,9 +5023,7 @@ project virility
     source lib/virility/src/core/*.scala
     include gossamer/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -5443,9 +5084,7 @@ project wisteria
     require java.base
     include contingency/core
     include vicarious/core
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test
@@ -5463,9 +5102,7 @@ project xenophile
     source lib/xenophile/src/core/*.scala
     include prophesy/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
     tool scalac
       unset gatherable-patterns
 
@@ -5475,9 +5112,7 @@ project xenophile
       form resource
     include core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module cffi
     # no Scala.js: no JS relevance (its consumers are the native/Panama backends)
@@ -5486,8 +5121,7 @@ project xenophile
       form resource
     include core
     require java.base
-    universe jvm
-    universe nir
+    universe jvm nir
 
   module native
     # JVM only: native FFI via `java.lang.foreign` (Panama) — JVM-only (native
@@ -5511,9 +5145,7 @@ project xenophile
       form resource
     include core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module webidl
     source lib/xenophile/src/webidl/*.scala
@@ -5522,9 +5154,7 @@ project xenophile
     include core
     include gossamer/lexicon
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module kotlin
     # JVM only: reads classfiles from the compile classpath; emits JVM calls
@@ -5539,9 +5169,7 @@ project xenophile
     source lib/xenophile/src/wasm/*.scala
     include wit
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module js
     use library prelude
@@ -5550,11 +5178,10 @@ project xenophile
     include core
     include anticipation/url
     require java.base
-    universe jvm
+    universe jvm nir
     universe sjsir
       omit lib/xenophile/src/jsfallback/*.scala
       source lib/xenophile/src/jsruntime/*.scala
-    universe nir
 
   module test
     use test checked
@@ -5589,8 +5216,7 @@ project querencia
     include xenophile/js
     include honeycomb/core
     include hellenism/core
-    universe jvm
-    universe sjsir
+    universe jvm sjsir
 
   module pwa
     # JVM only: serves HTTP responses, and compiles quotes to JavaScript
@@ -5633,18 +5259,14 @@ project xylophone
     include polyvinyl/core
     include hellenism/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module http
     source lib/xylophone/src/http/*.scala
     include core
     include telekinesis/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module staged
     use library prelude
@@ -5693,9 +5315,7 @@ project yossarian
     include gossamer/core
     include turbulence/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -5717,18 +5337,14 @@ project ypsiloid
     include adversaria/core
     include hellenism/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module http
     source lib/ypsiloid/src/http/*.scala
     include core
     include telekinesis/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module fixtures
     source lib/ypsiloid/req/test/**
@@ -5770,17 +5386,14 @@ project zephyrine
     universe jvm
       omit lib/zephyrine/src/core-portable/*.scala
       source lib/zephyrine/src/core-jvm/*.scala
-    universe sjsir
-    universe nir
+    universe sjsir nir
 
   module layout
     source lib/zephyrine/src/layout/*.scala
     include core
     include hypotenuse/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -5809,9 +5422,7 @@ project zeppelin
     include galilei/core
     include pneumatic/flate
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module media
     use library prelude checked
@@ -5819,9 +5430,7 @@ project zeppelin
     include core
     include gesticulate/core
     require java.base
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   module test
     use test checked
@@ -5875,9 +5484,7 @@ project soundness
       include diuretic/core
       include parasite/jvm
       include prescience/leaves
-    universe sjsir
-      exclude prescience/core
-    universe nir
+    universe sjsir nir
       exclude prescience/core
 
   # A bundle
@@ -5963,9 +5570,7 @@ project soundness
     include metamorphose/core
     include mosquito/core
     include phalanx/core
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   # A bundle
   module test
@@ -5980,11 +5585,7 @@ project soundness
       include probably/instrument
       include mandible/core
       host openjdk.org jdk-24
-    universe sjsir
-      exclude tarantula/core
-      exclude superlunary/core
-      exclude superlunary/jvm
-    universe nir
+    universe sjsir nir
       exclude tarantula/core
       exclude superlunary/core
       exclude superlunary/jvm
@@ -6170,9 +5771,7 @@ project soundness
     include galilei/wasi
     include telekinesis/wasi
     include turbulence/wasi
-    universe jvm
-    universe sjsir
-    universe nir
+    universe jvm sjsir nir
 
   # What is published as `soundness`: every bundle which is not opt-in
   module universal
@@ -6205,8 +5804,7 @@ project soundness
       include larceny/plugin
       include umbrageous/plugin
       host openjdk.org jdk-24
-    universe sjsir
-    universe nir
+    universe sjsir nir
 
   # Every library's suite in one JAR, whose suites are found from its index of them
   module suites
