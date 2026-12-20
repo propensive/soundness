@@ -214,9 +214,10 @@ private[proscenium] object Leaf:
       move(leaf, start, result, before, length)
       result
 
-  // The first `length` elements of a leaf, which is not `Mixed`, in the opposite order.
-  def turned(leaf: AnyRef, kind: Int, length: Int): AnyRef =
+  // The `length` elements from `start` of a leaf, which is not `Mixed`, in the opposite order.
+  def turned(leaf: AnyRef, kind: Int, start: Int, length: Int): AnyRef =
     val result = allocate(kind, length)
+    val end = start + length - 1
     var index = 0
 
     if kind == References then
@@ -226,7 +227,7 @@ private[proscenium] object Leaf:
 
       // Terminated by the length.
       while index < length do
-        target(index) = source(length - 1 - index)
+        target(index) = source(end - index)
         index += 1
     else if kind == Ints then
       val source = Universal.cast[scala.Array[Int]](leaf)
@@ -235,12 +236,12 @@ private[proscenium] object Leaf:
 
       // Terminated by the length.
       while index < length do
-        target(index) = source(length - 1 - index)
+        target(index) = source(end - index)
         index += 1
     else
       // Terminated by the length.
       while index < length do
-        put(result, kind, index, other(leaf, kind, length - 1 - index))
+        put(result, kind, index, other(leaf, kind, end - index))
         index += 1
 
     result
@@ -305,6 +306,26 @@ private[proscenium] object Leaf:
       val result = spaced(leaf, own, start, length, room, 0, !fit)
       put(result, if fit then own else References, room - 1, value)
       result
+
+  // The `length` elements from `start`, with `before` unused places in front of them and
+  // `after` behind, and `value` in the place `at` of the new leaf: of the same kind if the
+  // value fits, and of references if it does not.
+  def extended
+    ( leaf:   AnyRef,
+      kind:   Int,
+      start:  Int,
+      length: Int,
+      before: Int,
+      after:  Int,
+      at:     Int,
+      value:  Any )
+  :   AnyRef =
+
+    val own = actual(leaf, kind)
+    val fit = fits(own, value)
+    val result = spaced(leaf, own, start, length, before, after, !fit)
+    put(result, if fit then own else References, at, value)
+    result
 
   // The `length` elements from `start`, with `value` in place of the one `index` places on.
   def updated(leaf: AnyRef, kind: Int, start: Int, length: Int, index: Int, value: Any): AnyRef =
