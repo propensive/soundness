@@ -1,4 +1,4 @@
-tel 1.0 Xàỵ3ῘÃțϏEÐṛſύbǑqḁIíKùӪoάĻӮẉỌǨļӸ6ӂ
+tel 1.0 ĮκώțẙQSϋżЃǒḤτƟϗdDąțḣῺQπùψąӂȈĿӟdῘι
 
 # The build of Soundness, as Fury reads it: what build.mill says, without the code which says
 # it. Derived from build.mill; the project blocks are generated, one per library, in its order.
@@ -6232,9 +6232,9 @@ project nativelink
     include coaxial/core
     include enigmatic/openssl
     universe nir
-    artifact linux-x86/app native-exe/x86_64-linux-gnu
+    artifact linux-x86/app exe/linux/amd64
       set main-class nativelink.Main
-    artifact macos-arm/app native-exe/aarch64-apple-darwin
+    artifact macos-arm/app exe/darwin/arm64
       set main-class nativelink.Main
 
   # OpenSSL with nothing else which links libcrypto: it is loaded by path as the program runs
@@ -6242,9 +6242,9 @@ project nativelink
     source nativelink/crypto/*.scala
     include enigmatic/openssl
     universe nir
-    artifact linux-x86/crypto native-exe/x86_64-linux-gnu
+    artifact linux-x86/crypto exe/linux/amd64
       set main-class nativecrypto.Main
-    artifact macos-arm/crypto native-exe/aarch64-apple-darwin
+    artifact macos-arm/crypto exe/darwin/arm64
       set main-class nativecrypto.Main
 
   module hypotenuse
@@ -6256,9 +6256,9 @@ project nativelink
     include abacist/core
 
     universe nir
-    artifact linux-x86/hypotenuse native-exe/x86_64-linux-gnu
+    artifact linux-x86/hypotenuse exe/linux/amd64
       set main-class nativemain.NativeMain
-    artifact macos-arm/hypotenuse native-exe/aarch64-apple-darwin
+    artifact macos-arm/hypotenuse exe/darwin/arm64
       set main-class nativemain.NativeMain
 
   module denominative
@@ -6269,9 +6269,9 @@ project nativelink
     include probably/events
 
     universe nir
-    artifact linux-x86/denominative native-exe/x86_64-linux-gnu
+    artifact linux-x86/denominative exe/linux/amd64
       set main-class nativemain.NativeMain
-    artifact macos-arm/denominative native-exe/aarch64-apple-darwin
+    artifact macos-arm/denominative exe/darwin/arm64
       set main-class nativemain.NativeMain
 
   module monotonous
@@ -6283,9 +6283,9 @@ project nativelink
     include capricious/core
 
     universe nir
-    artifact linux-x86/monotonous native-exe/x86_64-linux-gnu
+    artifact linux-x86/monotonous exe/linux/amd64
       set main-class nativemain.NativeMain
-    artifact macos-arm/monotonous native-exe/aarch64-apple-darwin
+    artifact macos-arm/monotonous exe/darwin/arm64
       set main-class nativemain.NativeMain
 
   module imperial
@@ -6297,9 +6297,9 @@ project nativelink
     include imperial/core
 
     universe nir
-    artifact linux-x86/imperial native-exe/x86_64-linux-gnu
+    artifact linux-x86/imperial exe/linux/amd64
       set main-class nativemain.NativeMain
-    artifact macos-arm/imperial native-exe/aarch64-apple-darwin
+    artifact macos-arm/imperial exe/darwin/arm64
       set main-class nativemain.NativeMain
 
 # Two guests, one for each world of tests/wasm/wit, each compiled against every WASI backend
