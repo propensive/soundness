@@ -254,15 +254,17 @@ def modules():
     elif match := re.match(r'  module (\S+)', line):
       module, universe = match.group(1), None
       result[(project, module)] = {'named': [], 'body': [], 'added': collections.defaultdict(list), 'removed': collections.defaultdict(list)}
-    elif module and (match := re.match(r'    universe (\S+)', line)):
-      universe = match.group(1)
-      result[(project, module)]['named'].append(universe)
+    elif module and (match := re.match(r'    universe (\S.*)', line)):
+      # A block may name several universes, and says the same of each
+      universe = match.group(1).split('#')[0].split()
+      result[(project, module)]['named'].extend(universe)
     elif module and (match := re.match(r'    (?:include|require) (\S+)', line)):
       universe = None
       if need := local(match.group(1)): result[(project, module)]['body'].append(need)
     elif module and universe and (match := re.match(r'      (include|require|exclude|obviate) (\S+)', line)):
       kind = 'added' if match.group(1) in ('include', 'require') else 'removed'
-      if need := local(match.group(2)): result[(project, module)][kind][universe].append(need)
+      if need := local(match.group(2)):
+        for name in universe: result[(project, module)][kind][name].append(need)
     elif module and re.match(r'    \S', line) and not line.startswith('    #'): universe = None
   for details in result.values():
     # A module which names no universe is for whichever is asked for: the JVM, by default
