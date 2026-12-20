@@ -34,15 +34,12 @@ package turbulence
 
 
 import ambience.*, environments.javaBaseEnvironment, systems.javaBaseSystem
-import enigmatic.*
-import parasite.*
 import anticipation.*
 import contingency.*, strategies.throwUnsafely
 import fulminate.*
 import gossamer.*
 import hellenism.*, classloaders.threadContextClassloader
-import hieroglyph.*, charsets.utf8Charset, codepages.utf8Codepage,
-    textSanitizers.strictSanitizer
+import hieroglyph.*
 import monotonous.*, alphabets.hexLowerCase
 import prepositional.*
 import probably.*

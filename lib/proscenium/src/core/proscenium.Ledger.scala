@@ -45,7 +45,7 @@ object Ledger:
   // The same entries in the same order: the order is what a ledger is for, so two ledgers
   // which hold the same entries in different orders are different ledgers.
   given discernible: [key, value] => (key: Aggregate.Part[key], value: Aggregate.Part[value])
-  =>  (Ledger[key, value] is Discernible) =
+  =>  ( Ledger[key, value] is Discernible ) =
 
     new Aggregate.Sequential[Ledger[key, value]]
       ( new Aggregate.Fieldwise[(key, value)](List(key, value)), false )
@@ -85,8 +85,8 @@ object Ledger:
 
     val policy = if discernible.native then null else Hashtable.policy(discernible)
 
-    if pairs.isInstanceOf[LedgerView[?, ?]]
-       && Universal.eq(Universal.cast[LedgerView[key, value]](pairs).table.kept, policy)
+    if pairs.isInstanceOf[LedgerView[?, ?]] &&
+      Universal.eq(Universal.cast[LedgerView[key, value]](pairs).table.kept, policy)
     then of(Universal.cast[LedgerView[key, value]](pairs).table)
     else
       val register: Register[key, value]^ = fresh[key, value](discernible)
@@ -170,6 +170,7 @@ object Ledger:
   :   value | absent =
 
     val found = ledger.getOrElse[Any](index, Missing)
+
     if Universal.eq(Universal.cast[AnyRef](found), Missing) then absent
     else Universal.cast[value](found)
 
@@ -194,7 +195,7 @@ object Ledger:
 
     if right.isEmpty then left else
       val register: Register[key, value]^ = left.unfreeze[value]()
-      right.foreachEntry { (key, value) => register(key) = value }
+      right.foreachEntry: (key, value) => register(key) = value
       of(register.result())
 
   // `map` transforms the *values*, preserving entry order.
@@ -202,7 +203,7 @@ object Ledger:
   :   Ledger[key, value2] =
 
     val register: Register[key, value2]^ = new Register[key, value2](ledger.kept, null)
-    ledger.foreachEntry { (key, value) => register(key) = lambda(value) }
+    ledger.foreachEntry: (key, value) => register(key) = lambda(value)
     of(register.result())
 
   def iterator[key, value](ledger: Ledger[key, value]): Iterator[(key, value)] = ledger.iterator
@@ -210,6 +211,43 @@ object Ledger:
 opaque type Ledger[key, +value] = OrderedTable[key, value]
 
 // `Register` is defined in this file, beside `Ledger`, as `Registry` is beside `Map`.
+object Register:
+  // A new register, whose keys are told apart as a `Registry` made for them would tell them.
+  def apply[key, value]()(using discernible: key is Discernible, shape: Map.Shape[key, Int])
+  :   Register[key, value]^ =
+
+    val filler: Unboxed.Boxed | Null = if discernible.native then shape.filler() else null
+
+    if filler != null then new Register[key, value](null, filler)
+    else if discernible.native then new Register[key, value](null, null)
+    else new Register[key, value](Hashtable.policy(discernible), null)
+
+  object Shared:
+    // A new register, as `Register()` makes one, inside the cell which lends it.
+    def apply[key, value]()(using key is Discernible, Map.Shape[key, Int]): Shared[key, value] =
+      // [construction-fresh] the register is made here, and only the cell ever holds it
+      new Shared[key, value](scala.caps.unsafe.unsafeAssumePure(Register[key, value]()))
+
+  // A register which any number may hold at once, as `Registry.Shared` is a registry which
+  // they may: it is reached only in a block, which is lent it while a lock is held.
+  final class Shared[key, value] private[proscenium] (register: Register[key, value]^{}):
+    private val lock: java.util.concurrent.locks.ReentrantLock =
+      java.util.concurrent.locks.ReentrantLock()
+
+    def apply[result](block: Register[key, value]^ => result): result =
+      if lock.isHeldByCurrentThread then
+        throw new java.lang.IllegalStateException("a shared register was entered by its own block")
+
+      lock.lock()
+
+      try
+        block:
+          // [synchronized] the lock is held, and not by a block further out, so this is the
+          // only reference to the register in use
+          scala.caps.unsafe.unsafeAssumeSeparate(Universal.cast[Register[key, value]^](register))
+
+      finally lock.unlock()
+
 // A ledger which is written in place: a map which keeps its keys in the order each was first
 // written, as a `Registry` is one which keeps them in none. `Register[key, value]()` makes
 // one to hold. Its entries lie in a row, in order, and a registry says where in the row each
@@ -333,16 +371,14 @@ extends scala.caps.Mutable:
   // The keys as they stand, in order: a copy, which later writes leave as it was.
   def keys: List[key] =
     val builder = sci.List.newBuilder[key]
-    each: (key, value) =>
-      builder.addOne(key)
+    each: (key, value) => builder.addOne(key)
 
     List.of(builder.result())
 
   // The values as they stand, in the order of their keys: a copy, as `keys` is.
   def values: List[value] =
     val builder = sci.List.newBuilder[value]
-    each: (key, value) =>
-      builder.addOne(value)
+    each: (key, value) => builder.addOne(value)
 
     List.of(builder.result())
 
@@ -369,40 +405,3 @@ extends scala.caps.Mutable:
     // [transfer] freeze: the register's block has returned, retiring every writer
     val frozen = scala.caps.unsafe.unsafeAssumePure(row)
     new OrderedTable[key, value](frozen, used, index.result())
-
-object Register:
-  // A new register, whose keys are told apart as a `Registry` made for them would tell them.
-  def apply[key, value]()(using discernible: key is Discernible, shape: Map.Shape[key, Int])
-  :   Register[key, value]^ =
-
-    val filler: Unboxed.Boxed | Null = if discernible.native then shape.filler() else null
-
-    if filler != null then new Register[key, value](null, filler)
-    else if discernible.native then new Register[key, value](null, null)
-    else new Register[key, value](Hashtable.policy(discernible), null)
-
-  object Shared:
-    // A new register, as `Register()` makes one, inside the cell which lends it.
-    def apply[key, value]()(using key is Discernible, Map.Shape[key, Int]): Shared[key, value] =
-      // [construction-fresh] the register is made here, and only the cell ever holds it
-      new Shared[key, value](scala.caps.unsafe.unsafeAssumePure(Register[key, value]()))
-
-  // A register which any number may hold at once, as `Registry.Shared` is a registry which
-  // they may: it is reached only in a block, which is lent it while a lock is held.
-  final class Shared[key, value] private[proscenium] (register: Register[key, value]^{}):
-    private val lock: java.util.concurrent.locks.ReentrantLock =
-      java.util.concurrent.locks.ReentrantLock()
-
-    def apply[result](block: Register[key, value]^ => result): result =
-      if lock.isHeldByCurrentThread then
-        throw new java.lang.IllegalStateException("a shared register was entered by its own block")
-
-      lock.lock()
-
-      try
-        block:
-          // [synchronized] the lock is held, and not by a block further out, so this is the
-          // only reference to the register in use
-          scala.caps.unsafe.unsafeAssumeSeparate(Universal.cast[Register[key, value]^](register))
-
-      finally lock.unlock()

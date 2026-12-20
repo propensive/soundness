@@ -32,7 +32,6 @@
                                                                                                   */
 package proscenium
 
-
 // The flat hash table behind a `Map` made by `Map.build`: one open-addressing array, slot i
 // holding its key at 2i and its value at 2i + 1, with the slot's hash beside it in a parallel
 // array, probed linearly from a Fibonacci hash and never more than half full. A `null` key
@@ -75,8 +74,8 @@ private[proscenium] object Hashtable:
     else scala.Universal.hashCode(key)
 
   def alike(key: Any, found: Any): Boolean =
-    Universal.eq(Universal.cast[AnyRef](key), Universal.cast[AnyRef](found))
-    || Universal.equals(key, found)
+    Universal.eq(Universal.cast[AnyRef](key), Universal.cast[AnyRef](found)) ||
+      Universal.equals(key, found)
 
   def same(universal: Boolean, key: Any, found: Any): Boolean =
     if universal then matching(key, found) else alike(key, found)
@@ -86,12 +85,13 @@ private[proscenium] object Hashtable:
   // compared as those, and anything else is left to it.
   def matching(key: Any, found: Any): Boolean =
     if key.isInstanceOf[java.lang.Integer] && found.isInstanceOf[java.lang.Integer] then
-      Universal.cast[java.lang.Integer](key).intValue
-      == Universal.cast[java.lang.Integer](found).intValue
+      Universal.cast[java.lang.Integer](key).intValue ==
+        Universal.cast[java.lang.Integer](found).intValue
     else if key.isInstanceOf[java.lang.Long] && found.isInstanceOf[java.lang.Long] then
-      Universal.cast[java.lang.Long](key).longValue
-      == Universal.cast[java.lang.Long](found).longValue
-    else Universal.equal(key, found)
+      Universal.cast[java.lang.Long](key).longValue ==
+        Universal.cast[java.lang.Long](found).longValue
+    else
+      Universal.equal(key, found)
 
   // The position of `key` among the first `count` packed entries, or -1. `key` is `marked`.
   def scan(slots: scala.Array[Any], count: Int, key: Any): Int =
@@ -385,6 +385,7 @@ private[proscenium] object Multiset:
       if count > 0 then
         counts.put(next, count - 1)
         if common then builder.addOne(next)
-      else if !common then builder.addOne(next)
+      else if !common then
+        builder.addOne(next)
 
     builder.result()

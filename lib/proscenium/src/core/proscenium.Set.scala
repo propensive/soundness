@@ -46,7 +46,7 @@ import scala.collection.immutable as sci
 object Set extends scala.caps.Pure:
   // The same elements, in whatever order: what an element is, is each set's own account.
   given discernible: [element] => (element: Aggregate.Part[element])
-  =>  (Set[element] is Discernible) =
+  =>  ( Set[element] is Discernible ) =
 
     new Aggregate.Unordered[Set[element]](element)
 
@@ -80,8 +80,8 @@ object Set extends scala.caps.Pure:
 
     val policy = if discernible.native then null else Hashtable.policy(discernible)
 
-    if elements.isInstanceOf[SetView[?]]
-       && Universal.eq(Universal.cast[SetView[element]](elements).table.kept, policy)
+    if elements.isInstanceOf[SetView[?]] &&
+      Universal.eq(Universal.cast[SetView[element]](elements).table.kept, policy)
     then of(Universal.cast[SetView[element]](elements).table)
     else of(KeyedSet.from[element](elements, policy))
 
@@ -104,7 +104,7 @@ object Set extends scala.caps.Pure:
 
     case _ =>
       val registry: Registry[element, Any]^ = new Registry[element, Any](set.kept)
-      set.foreach { element => registry(element) = () }
+      set.foreach: element => registry(element) = ()
       Map.of(registry.result())
 
   // Allocate → mutate → freeze, for a set, as `Map.build` is for a map: the block is lent an
@@ -180,29 +180,30 @@ object Set extends scala.caps.Pure:
     scala.compiletime.summonFrom:
       case given (`element` =:= Int) => table(set) match
         case found: Unboxed.IntRoster => found.contains(Universal.cast[Int](value))
-        case _ => has(set, value)
+        case _                        => has(set, value)
 
       case given (`element` =:= Long) => table(set) match
         case found: Unboxed.LongRoster => found.contains(Universal.cast[Long](value))
-        case _ => has(set, value)
+        case _                         => has(set, value)
 
       case given (`element` =:= Char) => table(set) match
         case found: Unboxed.CharRoster => found.contains(Universal.cast[Char](value))
-        case _ => has(set, value)
+        case _                         => has(set, value)
 
       case given (`element` =:= Short) => table(set) match
         case found: Unboxed.ShortRoster => found.contains(Universal.cast[Short](value))
-        case _ => has(set, value)
+        case _                          => has(set, value)
 
       case given (`element` =:= Byte) => table(set) match
         case found: Unboxed.ByteRoster => found.contains(Universal.cast[Byte](value))
-        case _ => has(set, value)
+        case _                         => has(set, value)
 
       case _ => has(set, value)
+
   def insert[element](set: Set[element], value: element): Set[element] = set.incl(value)
+
   def concat[element](left: Set[element], right: Set[element]): Set[element] =
     left.concat(right)
-
 
   def intersect[element](left: Set[element], right: Set[element]): Set[element] =
     left.intersect(right)
@@ -224,61 +225,6 @@ opaque type Set[element] = SetTable[element]
 // other, and this file is one which the compiler suspends and types in a later run, where a
 // `Pool` typed in the earlier one would be left holding a `Set` companion which no longer
 // exists (a `StaleSymbolException` in erasure, on a clean build only).
-// A set which is written in place, as a `Registry` is a map which is: `Pool[element]()` makes
-// one to hold, `Set.build` lends one to its block, and `Set.freeze` makes one an ordinary
-// immutable `Set` without copying it. One with a `filler` is filling an unboxed table, which
-// the operations reach directly where they know the element type; any other is a `Registry`
-// whose keys are the elements.
-final class Pool[element] private[proscenium]
-  ( policy: Hashtable.Policy | Null, val filler: Unboxed.BoxedSet | Null )
-extends scala.caps.Mutable:
-  private val entries: Registry[element, Any]^ = new Registry[element, Any](policy)
-
-  def size: Int = if filler != null then filler.held else entries.size
-
-  // The three operations on an element, boxed. `set.has(element)`, `set.add(element)` and
-  // `set.remove(element)` are the extensions below, which come to these unless they can do
-  // better.
-  def holds(element: element): Boolean =
-    if filler != null then filler.holds(element) else entries.holds(element)
-
-  update def put(element: element): Unit =
-    if filler != null then filler.include(element) else entries.put(element, ())
-
-  // Adds `element`, and says whether it was new to the set.
-  update def admit(element: element): Boolean =
-    val before = size
-    put(element)
-    size > before
-
-  update def discard(element: element): Boolean =
-    if filler != null then filler.exclude(element) else entries.discard(element)
-
-  // Empties the set, which is then as it was when it was made.
-  update def clear(): Unit = if filler != null then filler.reset() else entries.clear()
-
-  // Every element in turn, in no particular order.
-  def each(lambda: element => Unit): Unit =
-    if filler != null then filler.copy().foreach: element =>
-      lambda(Universal.cast[element](element))
-    else entries.each: (element, unit) =>
-      lambda(element)
-
-  // The elements as they stand, as an immutable set: a copy, which later writes to the pool
-  // leave as it was.
-  def snapshot(): Set[element] =
-    if filler != null then Set.of(Universal.cast[SetTable[element]](filler.copy()))
-    else Set.of(new KeyedSet[element](entries.duplicate(), policy))
-
-  // Takes the keys of `table`, which this pool, being empty, keeps as the table does.
-  private[proscenium] update def absorb(table: MapTable[element, Any]): Unit =
-    if filler != null then table.foreachEntry { (element, value) => filler.include(element) }
-    else entries.absorb(table)
-
-  private[proscenium] update def result(): SetTable[element] =
-    if filler != null then Universal.cast[SetTable[element]](filler.finish())
-    else new KeyedSet[element](entries.result(), policy)
-
 object Pool:
   object Shared:
     // A new pool, as `Pool()` makes one, inside the cell which lends it.
@@ -330,19 +276,19 @@ object Pool:
 
         case given (`element` =:= Long) => pool.filler match
           case filler: Unboxed.LongGatherer => filler.has(Universal.cast[Long](element))
-          case _                           => pool.holds(element)
+          case _                            => pool.holds(element)
 
         case given (`element` =:= Char) => pool.filler match
           case filler: Unboxed.CharGatherer => filler.has(Universal.cast[Char](element))
-          case _                           => pool.holds(element)
+          case _                            => pool.holds(element)
 
         case given (`element` =:= Short) => pool.filler match
           case filler: Unboxed.ShortGatherer => filler.has(Universal.cast[Short](element))
-          case _                           => pool.holds(element)
+          case _                             => pool.holds(element)
 
         case given (`element` =:= Byte) => pool.filler match
           case filler: Unboxed.ByteGatherer => filler.has(Universal.cast[Byte](element))
-          case _                           => pool.holds(element)
+          case _                            => pool.holds(element)
 
         case _ =>
           pool.holds(element)
@@ -355,19 +301,19 @@ object Pool:
 
         case given (`element` =:= Long) => pool.filler match
           case filler: Unboxed.LongGatherer => filler.add(Universal.cast[Long](element))
-          case _                           => pool.put(element)
+          case _                            => pool.put(element)
 
         case given (`element` =:= Char) => pool.filler match
           case filler: Unboxed.CharGatherer => filler.add(Universal.cast[Char](element))
-          case _                           => pool.put(element)
+          case _                            => pool.put(element)
 
         case given (`element` =:= Short) => pool.filler match
           case filler: Unboxed.ShortGatherer => filler.add(Universal.cast[Short](element))
-          case _                           => pool.put(element)
+          case _                             => pool.put(element)
 
         case given (`element` =:= Byte) => pool.filler match
           case filler: Unboxed.ByteGatherer => filler.add(Universal.cast[Byte](element))
-          case _                           => pool.put(element)
+          case _                            => pool.put(element)
 
         case _ =>
           pool.put(element)
@@ -381,19 +327,73 @@ object Pool:
 
         case given (`element` =:= Long) => pool.filler match
           case filler: Unboxed.LongGatherer => filler.remove(Universal.cast[Long](element))
-          case _                           => pool.discard(element)
+          case _                            => pool.discard(element)
 
         case given (`element` =:= Char) => pool.filler match
           case filler: Unboxed.CharGatherer => filler.remove(Universal.cast[Char](element))
-          case _                           => pool.discard(element)
+          case _                            => pool.discard(element)
 
         case given (`element` =:= Short) => pool.filler match
           case filler: Unboxed.ShortGatherer => filler.remove(Universal.cast[Short](element))
-          case _                           => pool.discard(element)
+          case _                             => pool.discard(element)
 
         case given (`element` =:= Byte) => pool.filler match
           case filler: Unboxed.ByteGatherer => filler.remove(Universal.cast[Byte](element))
-          case _                           => pool.discard(element)
+          case _                            => pool.discard(element)
 
         case _ =>
           pool.discard(element)
+
+// A set which is written in place, as a `Registry` is a map which is: `Pool[element]()` makes
+// one to hold, `Set.build` lends one to its block, and `Set.freeze` makes one an ordinary
+// immutable `Set` without copying it. One with a `filler` is filling an unboxed table, which
+// the operations reach directly where they know the element type; any other is a `Registry`
+// whose keys are the elements.
+final class Pool[element] private[proscenium]
+  ( policy: Hashtable.Policy | Null, val filler: Unboxed.BoxedSet | Null )
+extends scala.caps.Mutable:
+  private val entries: Registry[element, Any]^ = new Registry[element, Any](policy)
+
+  def size: Int = if filler != null then filler.held else entries.size
+
+  // The three operations on an element, boxed. `set.has(element)`, `set.add(element)` and
+  // `set.remove(element)` are the extensions below, which come to these unless they can do
+  // better.
+  def holds(element: element): Boolean =
+    if filler != null then filler.holds(element) else entries.holds(element)
+
+  update def put(element: element): Unit =
+    if filler != null then filler.include(element) else entries.put(element, ())
+
+  // Adds `element`, and says whether it was new to the set.
+  update def admit(element: element): Boolean =
+    val before = size
+    put(element)
+    size > before
+
+  update def discard(element: element): Boolean =
+    if filler != null then filler.exclude(element) else entries.discard(element)
+
+  // Empties the set, which is then as it was when it was made.
+  update def clear(): Unit = if filler != null then filler.reset() else entries.clear()
+
+  // Every element in turn, in no particular order.
+  def each(lambda: element => Unit): Unit =
+    if filler != null then filler.copy().foreach: element =>
+      lambda(Universal.cast[element](element))
+    else entries.each: (element, unit) => lambda(element)
+
+  // The elements as they stand, as an immutable set: a copy, which later writes to the pool
+  // leave as it was.
+  def snapshot(): Set[element] =
+    if filler != null then Set.of(Universal.cast[SetTable[element]](filler.copy()))
+    else Set.of(new KeyedSet[element](entries.duplicate(), policy))
+
+  // Takes the keys of `table`, which this pool, being empty, keeps as the table does.
+  private[proscenium] update def absorb(table: MapTable[element, Any]): Unit =
+    if filler != null then table.foreachEntry { (element, value) => filler.include(element) }
+    else entries.absorb(table)
+
+  private[proscenium] update def result(): SetTable[element] =
+    if filler != null then Universal.cast[SetTable[element]](filler.finish())
+    else new KeyedSet[element](entries.result(), policy)

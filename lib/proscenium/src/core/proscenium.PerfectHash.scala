@@ -225,6 +225,7 @@ object PerfectHash extends caps.Pure:
 
     val ordered =
       cases.sortBy(_(0)).map(_(1)) ::: unused ::: sci.List(CaseDef(Wildcard(), None, miss.asTerm))
+
     val slot = hash.quoted(inputs)(report.errorAndAbort("the program reads no table"))
     Match(slot.asTerm, ordered).asExprOf[Int]
 
@@ -614,7 +615,7 @@ final class PerfectHash private[proscenium]
     ( using Quotes )
   :   Expr[Int] =
 
-    quotedBy(words) { index => '{$table($index)} }
+    quotedBy(words): index => '{$table($index)}
 
   // The table as a text, one character for each entry: a constant of the class it is spliced
   // into, which costs nothing to refer to, and so can be read where there is nowhere to bind

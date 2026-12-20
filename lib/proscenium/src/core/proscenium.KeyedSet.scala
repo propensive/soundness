@@ -66,10 +66,10 @@ extends SetTable[element]:
   def iterator: scala.collection.Iterator[element] = entries.keysIterator
 
   def foreach[result](lambda: element => result): Unit =
-    entries.foreachEntry { (key, value) => lambda(key) }
+    entries.foreachEntry: (key, value) => lambda(key)
 
   override def forall(predicate: element => Boolean): Boolean =
-    entries.forallEntry { (key, value) => predicate(key) }
+    entries.forallEntry: (key, value) => predicate(key)
 
   def thaw(): Pool[element]^ =
     val pool: Pool[element]^ = new Pool[element](policy, null)

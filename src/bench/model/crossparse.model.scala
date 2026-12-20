@@ -77,21 +77,21 @@ object Payment:
 // summons resolve them live.
 case class LineItem(sku: Text, description: Text, quantity: Int, price: Double, taxed: Boolean)
 derives jacinta.Inlinable.ForJson, stratiform.Inlinable.ForTel, xylophone.Inlinable.ForXml,
-    breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf
+  breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf
 
 case class Customer(id: Long, name: Text, email: Text, region: Text)
 derives jacinta.Inlinable.ForJson, stratiform.Inlinable.ForTel, xylophone.Inlinable.ForXml,
-    breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf
+  breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf
 
 case class Order
   ( reference: Text, customer: Customer, items: List[LineItem], payment: Payment,
     priority: Boolean, discount: Double )
 derives jacinta.Inlinable.ForJson, stratiform.Inlinable.ForTel, xylophone.Inlinable.ForXml,
-    breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf
+  breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf
 
 case class Orders(orders: List[Order])
 derives jacinta.Inlinable.ForJson, stratiform.Inlinable.ForTel, xylophone.Inlinable.ForXml,
-    breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf
+  breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf
 
 object Orders:
   // Direct parsing is opt-in per format; only the top type needs a nominal
@@ -113,93 +113,93 @@ object Orders:
 
 case class Param(key: Text, value: Text)
 derives jacinta.Inlinable.ForJson, stratiform.Inlinable.ForTel, xylophone.Inlinable.ForXml,
-    breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf,
+  breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf,
     BintelInlinable.ForBintel
 
 case class Servlet(servletName: Text, servletClass: Text, params: List[Param])
 derives jacinta.Inlinable.ForJson, stratiform.Inlinable.ForTel, xylophone.Inlinable.ForXml,
-    breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf,
+  breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf,
     BintelInlinable.ForBintel
 
 case class Mapping(servletName: Text, url: Text)
 derives jacinta.Inlinable.ForJson, stratiform.Inlinable.ForTel, xylophone.Inlinable.ForXml,
-    breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf,
+  breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf,
     BintelInlinable.ForBintel
 
 case class Taglib(uri: Text, location: Text)
 derives jacinta.Inlinable.ForJson, stratiform.Inlinable.ForTel, xylophone.Inlinable.ForXml,
-    breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf,
+  breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf,
     BintelInlinable.ForBintel
 
 case class WebApp(servlets: List[Servlet], mappings: List[Mapping], taglib: Taglib)
 derives jacinta.Inlinable.ForJson, stratiform.Inlinable.ForTel, xylophone.Inlinable.ForXml,
-    breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf,
+  breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf,
     BintelInlinable.ForBintel
 
 case class Config(webApp: WebApp)
 derives jacinta.Inlinable.ForJson, stratiform.Inlinable.ForTel, xylophone.Inlinable.ForXml,
-    breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf,
+  breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf,
     BintelInlinable.ForBintel
 
 case class MenuItem(value: Text, onclick: Text)
 derives jacinta.Inlinable.ForJson, stratiform.Inlinable.ForTel, xylophone.Inlinable.ForXml,
-    breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf,
+  breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf,
     BintelInlinable.ForBintel
 
 case class Popup(menuitems: List[MenuItem])
 derives jacinta.Inlinable.ForJson, stratiform.Inlinable.ForTel, xylophone.Inlinable.ForXml,
-    breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf,
+  breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf,
     BintelInlinable.ForBintel
 
 case class Menu(id: Text, value: Text, popup: Popup)
 derives jacinta.Inlinable.ForJson, stratiform.Inlinable.ForTel, xylophone.Inlinable.ForXml,
-    breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf,
+  breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf,
     BintelInlinable.ForBintel
 
 case class MenuDoc(menu: Menu)
 derives jacinta.Inlinable.ForJson, stratiform.Inlinable.ForTel, xylophone.Inlinable.ForXml,
-    breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf,
+  breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf,
     BintelInlinable.ForBintel
 
 case class User(id: Int, username: Text, email: Text, active: Boolean, role: Text)
 derives jacinta.Inlinable.ForJson, stratiform.Inlinable.ForTel, xylophone.Inlinable.ForXml,
-    breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf,
+  breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf,
     BintelInlinable.ForBintel
 
 case class Users(users: List[User])
 derives jacinta.Inlinable.ForJson, stratiform.Inlinable.ForTel, xylophone.Inlinable.ForXml,
-    breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf,
+  breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf,
     BintelInlinable.ForBintel
 
 case class LogEntry
   ( timestamp: Long, level: Text, service: Text, requestId: Text, userId: Int, message: Text )
 derives jacinta.Inlinable.ForJson, stratiform.Inlinable.ForTel, xylophone.Inlinable.ForXml,
-    breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf,
+  breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf,
     BintelInlinable.ForBintel
 
 case class Logs(logs: List[LogEntry])
 derives jacinta.Inlinable.ForJson, stratiform.Inlinable.ForTel, xylophone.Inlinable.ForXml,
-    breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf,
+  breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf,
     BintelInlinable.ForBintel
 
 case class Transaction
   ( from: Text, to: Text, valueWei: Text, valueEth: Text, gasPriceWei: Text, gasUsed: Int,
     blockNumber: Long, nonce: Int, temperatureDelta: Double )
 derives jacinta.Inlinable.ForJson, stratiform.Inlinable.ForTel, xylophone.Inlinable.ForXml,
-    breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf,
+  breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf,
     BintelInlinable.ForBintel
 
 case class Transactions(transactions: List[Transaction])
 derives jacinta.Inlinable.ForJson, stratiform.Inlinable.ForTel, xylophone.Inlinable.ForXml,
-    breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf,
+  breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf,
     BintelInlinable.ForBintel
 
 case class Ints(values: List[Int])
 derives jacinta.Inlinable.ForJson, stratiform.Inlinable.ForTel, xylophone.Inlinable.ForXml,
-    breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf,
+  breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf,
     BintelInlinable.ForBintel
 
 case class Decimals(values: List[Double])
 derives jacinta.Inlinable.ForJson, stratiform.Inlinable.ForTel, xylophone.Inlinable.ForXml,
-    breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf,
+  breviloquence.Inlinable.ForCbor, locomotion.Inlinable.ForProtobuf,
     BintelInlinable.ForBintel

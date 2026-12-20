@@ -47,7 +47,7 @@ import scala.collection.immutable as sci
 object Sequence extends scala.caps.Pure:
   // Element by element, in order, by the instance of the elements or of a supertype of them.
   given discernible: [element] => (element: Aggregate.Part[element])
-  =>  (Sequence[element] is Discernible) =
+  =>  ( Sequence[element] is Discernible ) =
 
     new Aggregate.Sequential[Sequence[element]](element)
 

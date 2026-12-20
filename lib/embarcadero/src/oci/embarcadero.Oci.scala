@@ -168,7 +168,6 @@ object Oci:
     import fulminate.*
     import gesticulate.*
     import gossamer.*
-    import hieroglyph.*
     import jacinta.*
     import murmuration.has
     import pneumatic.*

@@ -263,7 +263,7 @@ object Benchmarks extends Suite("dag-bench", m"Acyclicity benchmarks"):
     copy
 
   def buildGuava(data: Edges): MutableGraph[Integer] =
-    val graph = GraphBuilder.directed().allowsSelfLoops(false).nn.build[Integer]().nn
+    val graph = GraphBuilder.directed().allowsSelfLoops(false).build[Integer]().nn
     var index = 0
 
     while index < data.count do
@@ -369,7 +369,7 @@ object Benchmarks extends Suite("dag-bench", m"Acyclicity benchmarks"):
 
     case Engine.Stdlib  => stdlib(shape, size).copy.size
     case Engine.JGraphT => copyJGraphT(jgrapht(shape, size)).vertexSet().nn.size
-    case Engine.Guava   => Graphs.copyOf(guava(shape, size)).nodes().nn.size
+    case Engine.Guava   => Graphs.copyOf(guava(shape, size)).nodes().size
     case _              => 0
 
   def sorted(engine: Engine, shape: Int, size: Int): Int = engine match
@@ -391,7 +391,7 @@ object Benchmarks extends Suite("dag-bench", m"Acyclicity benchmarks"):
 
     case Engine.Guava =>
       val graph = guava(shape, size)
-      val iterator = Traverser.forGraph(graph).depthFirstPostOrder(graph.nodes()).nn.iterator().nn
+      val iterator = Traverser.forGraph(graph).depthFirstPostOrder(graph.nodes()).iterator().nn
       var count = 0
 
       while iterator.hasNext do
@@ -459,7 +459,7 @@ object Benchmarks extends Suite("dag-bench", m"Acyclicity benchmarks"):
       copy.edgeSet().nn.size
 
     case Engine.Guava =>
-      Graphs.transitiveClosure(guava(shape, size)).edges().nn.size
+      Graphs.transitiveClosure(guava(shape, size)).edges().size
 
     case _ => 0
 
@@ -491,7 +491,7 @@ object Benchmarks extends Suite("dag-bench", m"Acyclicity benchmarks"):
       copy.vertexSet().nn.size
 
     case Engine.Guava =>
-      Graphs.copyOf(Graphs.transpose(guava(shape, size))).nodes().nn.size
+      Graphs.copyOf(Graphs.transpose(guava(shape, size))).nodes().size
 
     case _ => 0
 
@@ -674,7 +674,7 @@ object Benchmarks extends Suite("dag-bench", m"Acyclicity benchmarks"):
 
     val guavaOrder =
       val graph = guava(shape, size)
-      Traverser.forGraph(graph).depthFirstPostOrder(graph.nodes()).nn.iterator().nn.asScala
+      Traverser.forGraph(graph).depthFirstPostOrder(graph.nodes()).iterator().nn.asScala
       . map(_.intValue).toList
 
     check("guava: order")(validOrder(data, guavaOrder))
@@ -693,7 +693,7 @@ object Benchmarks extends Suite("dag-bench", m"Acyclicity benchmarks"):
         + node == expected
 
       check("guava: reachable " + node):
-        Graphs.reachableNodes(guava(shape, size), box(node)).iterator().nn.asScala.map(_.intValue)
+        Graphs.reachableNodes(guava(shape, size), box(node)).iterator().asScala.map(_.intValue)
         . toSet == expected
 
       sample += 1
@@ -776,7 +776,7 @@ object Benchmarks extends Suite("dag-bench", m"Acyclicity benchmarks"):
       catch case _: IllegalArgumentException => true
 
     check("guava: cycle"):
-      val graph = GraphBuilder.directed().allowsSelfLoops(false).nn.build[Integer]().nn
+      val graph = GraphBuilder.directed().allowsSelfLoops(false).build[Integer]().nn
       var index = 0
       while index < cycleFrom.length do
         graph.putEdge(box(cycleFrom(index)), box(cycleTo(index)))

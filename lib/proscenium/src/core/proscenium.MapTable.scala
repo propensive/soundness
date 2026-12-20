@@ -34,6 +34,17 @@ package proscenium
 
 import scala.collection.immutable as sci
 
+object MapTable:
+  object Missing
+
+  // The empty table for keys told apart by `==` and `##`.
+  val empty: MapTable[Nothing, Nothing] =
+    // [construction-fresh] made here, and never written
+    val slots = scala.caps.unsafe.unsafeAssumePure(new scala.Array[Any](Hashtable.Compact << 1))
+    // [construction-fresh] as for the slots
+    val hashes = scala.caps.unsafe.unsafeAssumePure(new scala.Array[Int](0))
+    new FlatMap[Nothing, Nothing](slots, hashes, Hashtable.Shift, 0)
+
 // What stands behind the opaque `Map` and `Ledger`: a table which nothing can write to any
 // longer. It is not a standard-library collection. Its members have the names the standard
 // library gives the same operations, which is how the code of this package reads it, but the
@@ -83,7 +94,7 @@ abstract class MapTable[key, +value] extends Universalized, scala.caps.Pure:
   // Whether every entry satisfies `predicate`, which is given the key and the value apart: a
   // table which can walk its own slots does so, and makes neither an iterator nor a pair.
   def forallEntry(predicate: (key, value) => Boolean): Boolean =
-    iterator.forall { entry => predicate(entry(0), entry(1)) }
+    iterator.forall: entry => predicate(entry(0), entry(1))
 
   def foldLeft[state](initial: state)(lambda: (state, (key, value)) => state): state =
     iterator.foldLeft(initial)(lambda)
@@ -113,7 +124,7 @@ abstract class MapTable[key, +value] extends Universalized, scala.caps.Pure:
   // A registry of the generic layout for `policy`, holding the entries.
   def rebuild[value2 >: value](policy: Hashtable.Policy | Null): Registry[key, value2]^ =
     val registry: Registry[key, value2]^ = new Registry[key, value2](policy)
-    foreachEntry { (key, value) => registry.put(key, value) }
+    foreachEntry: (key, value) => registry.put(key, value)
     registry
 
   def updated[value2 >: value](key: key, value: value2): MapTable[key, value2] =
@@ -167,18 +178,6 @@ abstract class MapTable[key, +value] extends Universalized, scala.caps.Pure:
 
     sum
 
-
-object MapTable:
-  object Missing
-
-  // The empty table for keys told apart by `==` and `##`.
-  val empty: MapTable[Nothing, Nothing] =
-    // [construction-fresh] made here, and never written
-    val slots = scala.caps.unsafe.unsafeAssumePure(new scala.Array[Any](Hashtable.Compact << 1))
-    // [construction-fresh] as for the slots
-    val hashes = scala.caps.unsafe.unsafeAssumePure(new scala.Array[Int](0))
-    new FlatMap[Nothing, Nothing](slots, hashes, Hashtable.Shift, 0)
-
 // What stands behind the opaque `Set`, as `MapTable` stands behind `Map`: the elements of a
 // table (`KeyedSet`), or an unboxed table of primitives (`Unboxed`).
 abstract class SetTable[element] extends Universalized, scala.caps.Pure:
@@ -215,18 +214,18 @@ abstract class SetTable[element] extends Universalized, scala.caps.Pure:
   def concat(that: SetTable[element]): SetTable[element] =
     if that.isEmpty then this else
       val pool: Pool[element]^ = thaw()
-      that.foreach { element => pool.put(element) }
+      that.foreach: element => pool.put(element)
       pool.result()
 
   def diff(that: SetTable[element]): SetTable[element] =
     if that.isEmpty || isEmpty then this else
       val pool: Pool[element]^ = thaw()
-      that.foreach { element => pool.discard(element) }
+      that.foreach: element => pool.discard(element)
       pool.result()
 
   def intersect(that: SetTable[element]): SetTable[element] =
     val pool: Pool[element]^ = thaw()
-    foreach { element => if !that.contains(element) then pool.discard(element) }
+    foreach: element => if !that.contains(element) then pool.discard(element)
     pool.result()
 
   // The set as a standard-library set: a wrapper, which is all `stdlib` costs.
@@ -254,7 +253,6 @@ abstract class SetTable[element] extends Universalized, scala.caps.Pure:
       sum += (if policy == null then Universal.hash(element) else policy.hash(element).toInt)
 
     sum
-
 
 // A table as a standard-library immutable map: what `stdlib` gives. It reads the table, by the
 // table's own account of its keys. Its `updated` and `removed` give the standard library's
@@ -459,7 +457,8 @@ extends MapTable[key, value]:
         digest = made
 
       Hashtable.scan(slots, digest, Hashtable.marked(key))
-    else Hashtable.find(slots, hashes, shift, Hashtable.marked(key))
+    else
+      Hashtable.find(slots, hashes, shift, Hashtable.marked(key))
 
   def size: Int = count
   def kept: Hashtable.Policy | Null = null

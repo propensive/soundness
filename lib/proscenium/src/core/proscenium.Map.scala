@@ -46,7 +46,7 @@ import scala.collection.immutable as sci
 object Map extends scala.caps.Pure:
   // The same keys, each with the same value, in whatever order.
   given discernible: [key, value] => (key: Aggregate.Part[key], value: Aggregate.Part[value])
-  =>  (Map[key, value] is Discernible) =
+  =>  ( Map[key, value] is Discernible ) =
 
     new Aggregate.Keyed[Map[key, value]](key, value)
 
@@ -97,8 +97,10 @@ object Map extends scala.caps.Pure:
       else filled(pairs, discernible)
     // A map made from one which the standard library keeps in order, or from a ledger's view,
     // keeps that order: its table is the one a `Ledger` has.
-    else if pairs.isInstanceOf[sci.SeqMap[?, ?]] then of(Ledger.table(pairs)(using discernible))
-    else filled(pairs, discernible)
+    else if pairs.isInstanceOf[sci.SeqMap[?, ?]] then
+      of(Ledger.table(pairs)(using discernible))
+    else
+      filled(pairs, discernible)
 
   private def filled[key, value]
     ( pairs: IterableOnce[(key, value)]^, discernible: key is Discernible )
@@ -223,7 +225,10 @@ object Map extends scala.caps.Pure:
       given intKeyed: [value] => Shape[Int, value] = Universal.cast[Shape[Int, value]](IntKeys)
       given longKeyed: [value] => Shape[Long, value] = Universal.cast[Shape[Long, value]](LongKeys)
       given charKeyed: [value] => Shape[Char, value] = Universal.cast[Shape[Char, value]](CharKeys)
-      given shortKeyed: [value] => Shape[Short, value] = Universal.cast[Shape[Short, value]](ShortKeys)
+
+      given shortKeyed: [value] => Shape[Short, value] =
+        Universal.cast[Shape[Short, value]](ShortKeys)
+
       given byteKeyed: [value] => Shape[Byte, value] = Universal.cast[Shape[Byte, value]](ByteKeys)
 
     given intInt: Shape[Int, Int]:
@@ -358,6 +363,7 @@ object Map extends scala.caps.Pure:
   :   value | absent =
 
     val found = map.getOrElse[Any](index, Missing)
+
     if Universal.eq(Universal.cast[AnyRef](found), Missing) then absent
     else Universal.cast[value](found)
 
@@ -510,7 +516,6 @@ object Map extends scala.caps.Pure:
   def values[key, value](map: Map[key, value]): List[value] =
     List.of(map.valuesIterator.toList)
 
-
   // The left operand's entries, and then the right's, kept as the left keeps its own.
   def concat[key, value](left: Map[key, value], right: Map[key, value]): Map[key, value] =
     if right.isEmpty then left else
@@ -519,7 +524,7 @@ object Map extends scala.caps.Pure:
       val registry: Registry[key, value]^ =
         if fits then left.thaw[value]() else left.rebuild[value](left.kept)
 
-      right.foreachEntry { (key, value) => registry.put(key, value) }
+      right.foreachEntry: (key, value) => registry.put(key, value)
       of(registry.result())
 
   // `map` transforms the *values*, keys structural — the shape `Mappable` gives a `Map`.
@@ -544,399 +549,6 @@ opaque type Map[key, +value] = MapTable[key, value]
 // other, and this file is one which the compiler suspends and types in a later run, where a
 // `Registry` typed in the earlier one would be left holding a `Map` companion which no longer
 // exists (a `StaleSymbolException` in erasure, on a clean build only).
-// A map which is written in place: filled, read and emptied by whoever holds it exclusively,
-// and by nobody else. `Registry[key, value]()` makes one to be held for as long as it is
-// wanted — in a field, say, of something which is itself exclusive; `Map.build` lends one to
-// its block; and `Map.freeze` makes one an ordinary immutable `Map` without copying it. It
-// has no equality and is not a collection: what can change has no fixed answer to either.
-//
-// Up to `Hashtable.Compact` entries are
-// kept packed at the front of `slots` and scanned; the hashes stay empty until one more
-// arrives, when the table is allocated and they are spread into it.
-//
-// A registry for keys kept by another policy than the universal one has that `policy`, and
-// keeps each slot's hash in `wide`, in full, where the universal table keeps `hashes`:
-// every operation asks first which it is.
-//
-// A registry of an unboxed table (see `Unboxed`) has a `filler`, which holds everything:
-// the operations here reach it boxed, and `update`, which knows the types where it is
-// called, reaches it directly.
-final class Registry[key, value] private[proscenium]
-  ( policy: Hashtable.Policy | Null, val filler: Unboxed.Boxed | Null )
-extends scala.caps.Mutable:
-  private[proscenium] def this(policy: Hashtable.Policy | Null) = this(policy, null)
-  private[proscenium] def this() = this(null, null)
-
-  private var slots: scala.Array[Any]^ = new scala.Array[Any](Hashtable.Compact << 1)
-  private var hashes: scala.Array[Int]^ = new scala.Array[Int](0)
-  private var wide: scala.Array[Long]^ = new scala.Array[Long](0)
-  private var shift: Int = if policy == null then Hashtable.Shift else Hashtable.WideShift
-  private var count: Int = 0
-
-  def size: Int = if filler != null then filler.held else count
-
-  // The slot holding `key` in this registry's own arrays, or -1.
-  private def slot(key: key): Int =
-    if policy != null then
-      if wide.length == 0 then Hashtable.scan(slots, count, key, policy)
-      else Hashtable.find(slots, wide, shift, key, policy)
-    else
-      val marked = Hashtable.marked(key)
-
-      if hashes.length == 0 then Hashtable.scan(slots, count, marked)
-      else Hashtable.find(slots, hashes, shift, marked)
-
-  // The four operations on an entry, boxed. `map.defines(key)`, `map.fetch(key, absent)`,
-  // `map(key) = value` and `map.remove(key)` are the extensions below, which come to these
-  // unless they can do better.
-  def holds(key: key): Boolean = if filler != null then filler.holds(key) else slot(key) >= 0
-
-  def lookup(key: key, absent: value): value =
-    if filler != null then Universal.cast[value](filler.fetch(key, absent)) else
-      val at = slot(key)
-      if at < 0 then absent else Universal.cast[value](slots((at << 1) + 1))
-
-  // The value kept for `key`, or `absent`, which may be of another type.
-  def probe[absent](key: key, absent: absent): value | absent =
-    if filler != null then
-      if filler.holds(key) then Universal.cast[value](filler.fetch(key, null)) else absent
-    else
-      val at = slot(key)
-      if at < 0 then absent else Universal.cast[value](slots((at << 1) + 1))
-
-  update def put(key: key, value: value): Unit =
-    if filler != null then filler.place(key, value)
-    else if policy != null then fill(key, value, policy)
-    else fill(key, value)
-
-  update def discard(key: key): Boolean =
-    if filler != null then filler.discard(key) else
-      val at = slot(key)
-
-      if at >= 0 then
-        if policy != null then (if wide.length == 0 then unpack(at) else vacate(at, policy))
-        else if hashes.length == 0 then unpack(at)
-        else vacate(at)
-
-      at >= 0
-
-  // Removes the entry for `key`, and gives the value it had, or `absent` if it had none.
-  update def pull[absent](key: key, absent: absent): value | absent =
-    if !holds(key) then absent else
-      val found = lookup(key, Universal.cast[value](null))
-      discard(key)
-      found
-
-  // Writes `value` for `key` only if it has none, and says whether it did.
-  update def claim(key: key, value: value): Boolean =
-    if holds(key) then false else
-      put(key, value)
-      true
-
-  // Empties the map, which is then as it was when it was made.
-  update def clear(): Unit =
-    if filler != null then filler.reset() else
-      slots = new scala.Array[Any](Hashtable.Compact << 1)
-      hashes = new scala.Array[Int](0)
-      wide = new scala.Array[Long](0)
-      shift = if policy == null then Hashtable.Shift else Hashtable.WideShift
-      count = 0
-
-  // Removes a packed entry: the last takes its place.
-  private update def unpack(at: Int): Unit =
-    val last = count - 1
-    slots(at << 1) = slots(last << 1)
-    slots((at << 1) + 1) = slots((last << 1) + 1)
-    slots(last << 1) = null
-    slots((last << 1) + 1) = null
-    count -= 1
-
-  // Removes the entry in a slot of the table. The entries which were probed past it are
-  // moved back into the gap, so that every probe still ends at an empty slot and no slot is
-  // ever marked as deleted.
-  private update def vacate(at: Int): Unit =
-    val mask = hashes.length - 1
-    var hole = at
-    var next = (hole + 1) & mask
-
-    // Bounded by the load: the run of occupied slots after the hole ends.
-    while slots(next << 1) != null do
-      val ideal = (hashes(next)*0x9E3779B9) >>> shift
-
-      // An entry stays if its own slot lies after the hole and no later than itself.
-      val stays =
-        if hole <= next then hole < ideal && ideal <= next
-        else hole < ideal || ideal <= next
-
-      if !stays then
-        slots(hole << 1) = slots(next << 1)
-        slots((hole << 1) + 1) = slots((next << 1) + 1)
-        hashes(hole) = hashes(next)
-        hole = next
-
-      next = (next + 1) & mask
-
-    slots(hole << 1) = null
-    slots((hole << 1) + 1) = null
-    count -= 1
-
-  // The same in a table kept by a policy, whose stored hashes say where each entry belongs.
-  private update def vacate(at: Int, policy: Hashtable.Policy): Unit =
-    val mask = wide.length - 1
-    var hole = at
-    var next = (hole + 1) & mask
-
-    // Bounded by the load: the run of occupied slots after the hole ends.
-    while slots(next << 1) != null do
-      val ideal = (wide(next) >>> shift).toInt
-
-      val stays =
-        if hole <= next then hole < ideal && ideal <= next
-        else hole < ideal || ideal <= next
-
-      if !stays then
-        slots(hole << 1) = slots(next << 1)
-        slots((hole << 1) + 1) = slots((next << 1) + 1)
-        wide(hole) = wide(next)
-        hole = next
-
-      next = (next + 1) & mask
-
-    slots(hole << 1) = null
-    slots((hole << 1) + 1) = null
-    count -= 1
-
-  private update def fill(key: key, value: value): Unit =
-    val marked = Hashtable.marked(key)
-
-    if hashes.length > 0 then insert(marked, value) else
-      val index = Hashtable.scan(slots, count, marked)
-
-      if index >= 0 then slots((index << 1) + 1) = value
-      else if count < Hashtable.Compact then
-        slots(count << 1) = marked
-        slots((count << 1) + 1) = value
-        count += 1
-      else
-        val slots2 = new scala.Array[Any](Hashtable.Capacity << 1)
-        val hashes2 = new scala.Array[Int](Hashtable.Capacity)
-        Hashtable.spread(slots, count, slots2, hashes2, shift)
-        slots = slots2
-        hashes = hashes2
-        insert(marked, value)
-
-  private update def fill(key: key, value: value, policy: Hashtable.Policy): Unit =
-    if wide.length > 0 then insert(key, value, policy) else
-      val index = Hashtable.scan(slots, count, key, policy)
-
-      if index >= 0 then slots((index << 1) + 1) = value
-      else if count < Hashtable.Compact then
-        slots(count << 1) = Hashtable.marked(key)
-        slots((count << 1) + 1) = value
-        count += 1
-      else
-        tabulate(policy)
-        insert(key, value, policy)
-
-  // The packed entries spread into the first table.
-  private update def tabulate(policy: Hashtable.Policy): Unit =
-    val slots2 = new scala.Array[Any](Hashtable.Capacity << 1)
-    val hashes2 = new scala.Array[Long](Hashtable.Capacity)
-    Hashtable.spread(slots, count, slots2, hashes2, shift, policy)
-    slots = slots2
-    wide = hashes2
-
-  // The probe is written here rather than in `Hashtable`: both arrays belong to this
-  // registry, and two exclusive arguments may not share an owner.
-  private update def insert(marked: Any, value: value): Unit =
-    val wanted = Hashtable.hash(marked)
-    val universal = Hashtable.numeric(marked)
-    val mask = hashes.length - 1
-    var index = (wanted*0x9E3779B9) >>> shift
-    var done = false
-
-    // Bounded by the load: at most half the slots are occupied, so the probe reaches an
-    // empty one.
-    while !done do
-      val found = slots(index << 1)
-
-      if found == null then
-        slots(index << 1) = marked
-        slots((index << 1) + 1) = value
-        hashes(index) = wanted
-        count += 1
-        if (count << 1) > hashes.length then grow()
-        done = true
-      else if hashes(index) == wanted && Hashtable.same(universal, marked, found) then
-        slots((index << 1) + 1) = value
-        done = true
-      else
-        index = (index + 1) & mask
-
-  // The same probe by the policy. The key already held is kept, as a standard-library map
-  // keeps it: only the value changes.
-  private update def insert(key: Any, value: value, policy: Hashtable.Policy): Unit =
-    val wanted = policy.hash(key)
-    val mask = wide.length - 1
-    var index = (wanted >>> shift).toInt
-    var done = false
-
-    // Bounded by the load: at most half the slots are occupied, so the probe reaches an
-    // empty one.
-    while !done do
-      val found = slots(index << 1)
-
-      if found == null then
-        slots(index << 1) = Hashtable.marked(key)
-        slots((index << 1) + 1) = value
-        wide(index) = wanted
-        count += 1
-        if (count << 1) > wide.length then grow()
-        done = true
-      else if wide(index) == wanted && policy.residual(key, Hashtable.unmarked(found)) then
-        slots((index << 1) + 1) = value
-        done = true
-      else
-        index = (index + 1) & mask
-
-  private update def grow(): Unit =
-    if policy != null then
-      val capacity = wide.length << 1
-      val slots2 = new scala.Array[Any](capacity << 1)
-      val hashes2 = new scala.Array[Long](capacity)
-      Hashtable.rehash(slots, wide, slots2, hashes2, shift - 1)
-      slots = slots2
-      wide = hashes2
-    else
-      val capacity = hashes.length << 1
-      val slots2 = new scala.Array[Any](capacity << 1)
-      val hashes2 = new scala.Array[Int](capacity)
-      Hashtable.rehash(slots, hashes, slots2, hashes2, shift - 1)
-      slots = slots2
-      hashes = hashes2
-
-    shift -= 1
-
-  // The value kept for `key`, which is the one `make` gives, and is kept, if there was none.
-  update def establish(key: key)(make: => value): value =
-    if holds(key) then lookup(key, Universal.cast[value](null)) else
-      val made = make
-      put(key, made)
-      made
-
-  // Every entry in turn, in no particular order.
-  def each(lambda: (key, value) => Unit): Unit =
-    if filler != null then
-      filler.copy().foreachEntry: (key, value) =>
-        lambda(Universal.cast[key](key), Universal.cast[value](value))
-    else
-      val table = slots
-      val limit = if hashes.length == 0 && wide.length == 0 then count else table.length >> 1
-      var index = 0
-
-      // Bounded by the table.
-      while index < limit do
-        val found = table(index << 1)
-
-        if found != null then
-          lambda
-            ( Universal.cast[key](Hashtable.unmarked(found)),
-              Universal.cast[value](table((index << 1) + 1)) )
-
-        index += 1
-
-  // The entries as they stand, as an immutable map: a copy, which later writes to the registry
-  // leave as it was.
-  def snapshot(): Map[key, value] = Map.of(duplicate())
-
-  // The keys as they stand, as an immutable set: a copy, as `snapshot` is.
-  def keys: Set[key] = Set.of(new KeyedSet[key](duplicate(), policy))
-
-  // The values as they stand, in no particular order: a copy, as `snapshot` is.
-  def values: List[value] =
-    val builder = sci.List.newBuilder[value]
-    each { (key, value) => builder.addOne(value) }
-    List.of(builder.result())
-
-  private[proscenium] def duplicate(): MapTable[key, value] =
-    if filler != null then Universal.cast[MapTable[key, value]](filler.copy())
-    else if policy != null then
-      if wide.length == 0 then
-        val slots2 = new scala.Array[Any](Hashtable.Capacity << 1)
-        val hashes2 = new scala.Array[Long](Hashtable.Capacity)
-        Hashtable.spread(slots, count, slots2, hashes2, shift, policy)
-        // [construction-fresh] made here, and written only above
-        val table = scala.caps.unsafe.unsafeAssumePure(slots2)
-        // [construction-fresh] as for the slots
-        val stored = scala.caps.unsafe.unsafeAssumePure(hashes2)
-        new DiscernedMap[key, value](table, stored, shift, count, policy)
-      else
-        // [construction-fresh] a copy made here, which nothing else holds
-        val table = scala.caps.unsafe.unsafeAssumePure(slots.clone())
-        // [construction-fresh] as for the slots
-        val stored = scala.caps.unsafe.unsafeAssumePure(wide.clone())
-        new DiscernedMap[key, value](table, stored, shift, count, policy)
-    else
-      // A packed registry has no hashes, and neither has its copy.
-      // [construction-fresh] a copy made here, which nothing else holds
-      val table = scala.caps.unsafe.unsafeAssumePure(slots.clone())
-      // [construction-fresh] as for the slots
-      val stored = scala.caps.unsafe.unsafeAssumePure(hashes.clone())
-      new FlatMap[key, value](table, stored, shift, count)
-
-  // Goes on from arrays which nothing else holds, as a table which was frozen left them.
-  private[proscenium] update def adopt
-    ( consume slots2:  scala.Array[Any]^,
-      consume hashes2: scala.Array[Int]^,
-      consume wide2:   scala.Array[Long]^,
-      shift2:          Int,
-      count2:          Int )
-  :   Unit =
-
-    slots = slots2
-    hashes = hashes2
-    wide = wide2
-    shift = shift2
-    count = count2
-
-  // Takes the entries of `table`, which this registry, being empty, keeps as the table does
-  // if it can go on from a copy of its arrays.
-  private[proscenium] update def absorb(table: MapTable[key, value]): Unit =
-    if filler == null && policy == null && table.isInstanceOf[FlatMap[?, ?]] then
-      val flat = Universal.cast[FlatMap[key, value]](table)
-      adopt(flat.slotsCopy(), flat.hashesCopy(), new scala.Array[Long](0), flat.shift, flat.size)
-    else if filler == null && policy != null && table.isInstanceOf[DiscernedMap[?, ?]]
-            && Universal.eq(Universal.cast[DiscernedMap[key, value]](table).policy, policy)
-    then
-      val discerned = Universal.cast[DiscernedMap[key, value]](table)
-
-      adopt
-        ( discerned.slotsCopy(),
-          new scala.Array[Int](0),
-          discerned.hashesCopy(),
-          discerned.shift,
-          discerned.size )
-    else table.foreachEntry { (key, value) => put(key, value) }
-
-  private[proscenium] update def result(): MapTable[key, value] =
-    if filler != null then Universal.cast[MapTable[key, value]](filler.finish())
-    else if policy != null then
-      // A map which keeps another policy is always a hashed table, however few its entries.
-      if wide.length == 0 then tabulate(policy)
-      // [transfer] freeze: the registry's block has returned, retiring every writer
-      val table = scala.caps.unsafe.unsafeAssumePure(slots)
-      // [transfer] freeze: as for the slots
-      val stored = scala.caps.unsafe.unsafeAssumePure(wide)
-      new DiscernedMap[key, value](table, stored, shift, count, policy)
-    else
-      // The block that held the only exclusive reference has returned, so the table's
-      // writers are gone, and its arrays can be handed over frozen and uncopied.
-      // [transfer] freeze: the registry's block has returned, retiring every writer
-      val table = scala.caps.unsafe.unsafeAssumePure(slots)
-      // [transfer] freeze: as for the slots
-      val stored = scala.caps.unsafe.unsafeAssumePure(hashes)
-      new FlatMap[key, value](table, stored, shift, count)
-
 object Registry:
   object Shared:
     // A new registry, as `Registry()` makes one, inside the cell which lends it.
@@ -1069,19 +681,22 @@ object Registry:
         case given (`key` =:= Int) => scala.compiletime.summonFrom:
           case given (`value` =:= Int) => registry.filler match
             case filler: Unboxed.IntIntFiller =>
-              Universal.cast[value](filler.read(Universal.cast[Int](key), Universal.cast[Int](absent)))
+              Universal.cast[value]
+                ( filler.read(Universal.cast[Int](key), Universal.cast[Int](absent)) )
 
             case _ => registry.lookup(key, absent)
 
           case given (`value` =:= Long) => registry.filler match
             case filler: Unboxed.IntLongFiller =>
-              Universal.cast[value](filler.read(Universal.cast[Int](key), Universal.cast[Long](absent)))
+              Universal.cast[value]
+                ( filler.read(Universal.cast[Int](key), Universal.cast[Long](absent)) )
 
             case _ => registry.lookup(key, absent)
 
           case given (`value` =:= Double) => registry.filler match
             case filler: Unboxed.IntDoubleFiller =>
-              Universal.cast[value](filler.read(Universal.cast[Int](key), Universal.cast[Double](absent)))
+              Universal.cast[value]
+                ( filler.read(Universal.cast[Int](key), Universal.cast[Double](absent)) )
 
             case _ => registry.lookup(key, absent)
 
@@ -1094,19 +709,22 @@ object Registry:
         case given (`key` =:= Long) => scala.compiletime.summonFrom:
           case given (`value` =:= Int) => registry.filler match
             case filler: Unboxed.LongIntFiller =>
-              Universal.cast[value](filler.read(Universal.cast[Long](key), Universal.cast[Int](absent)))
+              Universal.cast[value]
+                ( filler.read(Universal.cast[Long](key), Universal.cast[Int](absent)) )
 
             case _ => registry.lookup(key, absent)
 
           case given (`value` =:= Long) => registry.filler match
             case filler: Unboxed.LongLongFiller =>
-              Universal.cast[value](filler.read(Universal.cast[Long](key), Universal.cast[Long](absent)))
+              Universal.cast[value]
+                ( filler.read(Universal.cast[Long](key), Universal.cast[Long](absent)) )
 
             case _ => registry.lookup(key, absent)
 
           case given (`value` =:= Double) => registry.filler match
             case filler: Unboxed.LongDoubleFiller =>
-              Universal.cast[value](filler.read(Universal.cast[Long](key), Universal.cast[Double](absent)))
+              Universal.cast[value]
+                ( filler.read(Universal.cast[Long](key), Universal.cast[Double](absent)) )
 
             case _ => registry.lookup(key, absent)
 
@@ -1284,3 +902,395 @@ object Registry:
 
         case _ =>
           registry.discard(key)
+
+// A map which is written in place: filled, read and emptied by whoever holds it exclusively,
+// and by nobody else. `Registry[key, value]()` makes one to be held for as long as it is
+// wanted — in a field, say, of something which is itself exclusive; `Map.build` lends one to
+// its block; and `Map.freeze` makes one an ordinary immutable `Map` without copying it. It
+// has no equality and is not a collection: what can change has no fixed answer to either.
+//
+// Up to `Hashtable.Compact` entries are
+// kept packed at the front of `slots` and scanned; the hashes stay empty until one more
+// arrives, when the table is allocated and they are spread into it.
+//
+// A registry for keys kept by another policy than the universal one has that `policy`, and
+// keeps each slot's hash in `wide`, in full, where the universal table keeps `hashes`:
+// every operation asks first which it is.
+//
+// A registry of an unboxed table (see `Unboxed`) has a `filler`, which holds everything:
+// the operations here reach it boxed, and `update`, which knows the types where it is
+// called, reaches it directly.
+final class Registry[key, value] private[proscenium]
+  ( policy: Hashtable.Policy | Null, val filler: Unboxed.Boxed | Null )
+extends scala.caps.Mutable:
+  private[proscenium] def this(policy: Hashtable.Policy | Null) = this(policy, null)
+  private[proscenium] def this() = this(null, null)
+
+  private var slots: scala.Array[Any]^ = new scala.Array[Any](Hashtable.Compact << 1)
+  private var hashes: scala.Array[Int]^ = new scala.Array[Int](0)
+  private var wide: scala.Array[Long]^ = new scala.Array[Long](0)
+  private var shift: Int = if policy == null then Hashtable.Shift else Hashtable.WideShift
+  private var count: Int = 0
+
+  def size: Int = if filler != null then filler.held else count
+
+  // The slot holding `key` in this registry's own arrays, or -1.
+  private def slot(key: key): Int =
+    if policy != null then
+      if wide.length == 0 then Hashtable.scan(slots, count, key, policy)
+      else Hashtable.find(slots, wide, shift, key, policy)
+    else
+      val marked = Hashtable.marked(key)
+
+      if hashes.length == 0 then Hashtable.scan(slots, count, marked)
+      else Hashtable.find(slots, hashes, shift, marked)
+
+  // The four operations on an entry, boxed. `map.defines(key)`, `map.fetch(key, absent)`,
+  // `map(key) = value` and `map.remove(key)` are the extensions below, which come to these
+  // unless they can do better.
+  def holds(key: key): Boolean = if filler != null then filler.holds(key) else slot(key) >= 0
+
+  def lookup(key: key, absent: value): value =
+    if filler != null then Universal.cast[value](filler.fetch(key, absent)) else
+      val at = slot(key)
+      if at < 0 then absent else Universal.cast[value](slots((at << 1) + 1))
+
+  // The value kept for `key`, or `absent`, which may be of another type.
+  def probe[absent](key: key, absent: absent): value | absent =
+    if filler != null then
+      if filler.holds(key) then Universal.cast[value](filler.fetch(key, null)) else absent
+    else
+      val at = slot(key)
+      if at < 0 then absent else Universal.cast[value](slots((at << 1) + 1))
+
+  update def put(key: key, value: value): Unit =
+    if filler != null then filler.place(key, value)
+    else if policy != null then fill(key, value, policy)
+    else fill(key, value)
+
+  update def discard(key: key): Boolean =
+    if filler != null then filler.discard(key) else
+      val at = slot(key)
+
+      if at >= 0 then
+        if policy != null then (if wide.length == 0 then unpack(at) else vacate(at, policy))
+        else if hashes.length == 0 then unpack(at)
+        else vacate(at)
+
+      at >= 0
+
+  // Removes the entry for `key`, and gives the value it had, or `absent` if it had none.
+  update def pull[absent](key: key, absent: absent): value | absent =
+    if !holds(key) then absent else
+      val found = lookup(key, Universal.cast[value](null))
+      discard(key)
+      found
+
+  // Writes `value` for `key` only if it has none, and says whether it did.
+  update def claim(key: key, value: value): Boolean =
+    if holds(key) then false else
+      put(key, value)
+      true
+
+  // Empties the map, which is then as it was when it was made.
+  update def clear(): Unit =
+    if filler != null then filler.reset() else
+      slots = new scala.Array[Any](Hashtable.Compact << 1)
+      hashes = new scala.Array[Int](0)
+      wide = new scala.Array[Long](0)
+      shift = if policy == null then Hashtable.Shift else Hashtable.WideShift
+      count = 0
+
+  // Removes a packed entry: the last takes its place.
+  private update def unpack(at: Int): Unit =
+    val last = count - 1
+    slots(at << 1) = slots(last << 1)
+    slots((at << 1) + 1) = slots((last << 1) + 1)
+    slots(last << 1) = null
+    slots((last << 1) + 1) = null
+    count -= 1
+
+  // Removes the entry in a slot of the table. The entries which were probed past it are
+  // moved back into the gap, so that every probe still ends at an empty slot and no slot is
+  // ever marked as deleted.
+  private update def vacate(at: Int): Unit =
+    val mask = hashes.length - 1
+    var hole = at
+    var next = (hole + 1) & mask
+
+    // Bounded by the load: the run of occupied slots after the hole ends.
+    while slots(next << 1) != null do
+      val ideal = (hashes(next)*0x9E3779B9) >>> shift
+
+      // An entry stays if its own slot lies after the hole and no later than itself.
+      val stays =
+        if hole <= next then hole < ideal && ideal <= next else hole < ideal || ideal <= next
+
+      if !stays then
+        slots(hole << 1) = slots(next << 1)
+        slots((hole << 1) + 1) = slots((next << 1) + 1)
+        hashes(hole) = hashes(next)
+        hole = next
+
+      next = (next + 1) & mask
+
+    slots(hole << 1) = null
+    slots((hole << 1) + 1) = null
+    count -= 1
+
+  // The same in a table kept by a policy, whose stored hashes say where each entry belongs.
+  private update def vacate(at: Int, policy: Hashtable.Policy): Unit =
+    val mask = wide.length - 1
+    var hole = at
+    var next = (hole + 1) & mask
+
+    // Bounded by the load: the run of occupied slots after the hole ends.
+    while slots(next << 1) != null do
+      val ideal = (wide(next) >>> shift).toInt
+
+      val stays =
+        if hole <= next then hole < ideal && ideal <= next else hole < ideal || ideal <= next
+
+      if !stays then
+        slots(hole << 1) = slots(next << 1)
+        slots((hole << 1) + 1) = slots((next << 1) + 1)
+        wide(hole) = wide(next)
+        hole = next
+
+      next = (next + 1) & mask
+
+    slots(hole << 1) = null
+    slots((hole << 1) + 1) = null
+    count -= 1
+
+  private update def fill(key: key, value: value): Unit =
+    val marked = Hashtable.marked(key)
+
+    if hashes.length > 0 then insert(marked, value) else
+      val index = Hashtable.scan(slots, count, marked)
+
+      if index >= 0 then slots((index << 1) + 1) = value
+      else if count < Hashtable.Compact then
+        slots(count << 1) = marked
+        slots((count << 1) + 1) = value
+        count += 1
+      else
+        val slots2 = new scala.Array[Any](Hashtable.Capacity << 1)
+        val hashes2 = new scala.Array[Int](Hashtable.Capacity)
+        Hashtable.spread(slots, count, slots2, hashes2, shift)
+        slots = slots2
+        hashes = hashes2
+        insert(marked, value)
+
+  private update def fill(key: key, value: value, policy: Hashtable.Policy): Unit =
+    if wide.length > 0 then insert(key, value, policy) else
+      val index = Hashtable.scan(slots, count, key, policy)
+
+      if index >= 0 then slots((index << 1) + 1) = value
+      else if count < Hashtable.Compact then
+        slots(count << 1) = Hashtable.marked(key)
+        slots((count << 1) + 1) = value
+        count += 1
+      else
+        tabulate(policy)
+        insert(key, value, policy)
+
+  // The packed entries spread into the first table.
+  private update def tabulate(policy: Hashtable.Policy): Unit =
+    val slots2 = new scala.Array[Any](Hashtable.Capacity << 1)
+    val hashes2 = new scala.Array[Long](Hashtable.Capacity)
+    Hashtable.spread(slots, count, slots2, hashes2, shift, policy)
+    slots = slots2
+    wide = hashes2
+
+  // The probe is written here rather than in `Hashtable`: both arrays belong to this
+  // registry, and two exclusive arguments may not share an owner.
+  private update def insert(marked: Any, value: value): Unit =
+    val wanted = Hashtable.hash(marked)
+    val universal = Hashtable.numeric(marked)
+    val mask = hashes.length - 1
+    var index = (wanted*0x9E3779B9) >>> shift
+    var done = false
+
+    // Bounded by the load: at most half the slots are occupied, so the probe reaches an
+    // empty one.
+    while !done do
+      val found = slots(index << 1)
+
+      if found == null then
+        slots(index << 1) = marked
+        slots((index << 1) + 1) = value
+        hashes(index) = wanted
+        count += 1
+        if (count << 1) > hashes.length then grow()
+        done = true
+      else if hashes(index) == wanted && Hashtable.same(universal, marked, found) then
+        slots((index << 1) + 1) = value
+        done = true
+      else
+        index = (index + 1) & mask
+
+  // The same probe by the policy. The key already held is kept, as a standard-library map
+  // keeps it: only the value changes.
+  private update def insert(key: Any, value: value, policy: Hashtable.Policy): Unit =
+    val wanted = policy.hash(key)
+    val mask = wide.length - 1
+    var index = (wanted >>> shift).toInt
+    var done = false
+
+    // Bounded by the load: at most half the slots are occupied, so the probe reaches an
+    // empty one.
+    while !done do
+      val found = slots(index << 1)
+
+      if found == null then
+        slots(index << 1) = Hashtable.marked(key)
+        slots((index << 1) + 1) = value
+        wide(index) = wanted
+        count += 1
+        if (count << 1) > wide.length then grow()
+        done = true
+      else if wide(index) == wanted && policy.residual(key, Hashtable.unmarked(found)) then
+        slots((index << 1) + 1) = value
+        done = true
+      else
+        index = (index + 1) & mask
+
+  private update def grow(): Unit =
+    if policy != null then
+      val capacity = wide.length << 1
+      val slots2 = new scala.Array[Any](capacity << 1)
+      val hashes2 = new scala.Array[Long](capacity)
+      Hashtable.rehash(slots, wide, slots2, hashes2, shift - 1)
+      slots = slots2
+      wide = hashes2
+    else
+      val capacity = hashes.length << 1
+      val slots2 = new scala.Array[Any](capacity << 1)
+      val hashes2 = new scala.Array[Int](capacity)
+      Hashtable.rehash(slots, hashes, slots2, hashes2, shift - 1)
+      slots = slots2
+      hashes = hashes2
+
+    shift -= 1
+
+  // The value kept for `key`, which is the one `make` gives, and is kept, if there was none.
+  update def establish(key: key)(make: => value): value =
+    if holds(key) then lookup(key, Universal.cast[value](null)) else
+      val made = make
+      put(key, made)
+      made
+
+  // Every entry in turn, in no particular order.
+  def each(lambda: (key, value) => Unit): Unit =
+    if filler != null then
+      filler.copy().foreachEntry: (key, value) =>
+        lambda(Universal.cast[key](key), Universal.cast[value](value))
+    else
+      val table = slots
+      val limit = if hashes.length == 0 && wide.length == 0 then count else table.length >> 1
+      var index = 0
+
+      // Bounded by the table.
+      while index < limit do
+        val found = table(index << 1)
+
+        if found != null then
+          lambda
+            ( Universal.cast[key](Hashtable.unmarked(found)),
+              Universal.cast[value](table((index << 1) + 1)) )
+
+        index += 1
+
+  // The entries as they stand, as an immutable map: a copy, which later writes to the registry
+  // leave as it was.
+  def snapshot(): Map[key, value] = Map.of(duplicate())
+
+  // The keys as they stand, as an immutable set: a copy, as `snapshot` is.
+  def keys: Set[key] = Set.of(new KeyedSet[key](duplicate(), policy))
+
+  // The values as they stand, in no particular order: a copy, as `snapshot` is.
+  def values: List[value] =
+    val builder = sci.List.newBuilder[value]
+    each: (key, value) => builder.addOne(value)
+    List.of(builder.result())
+
+  private[proscenium] def duplicate(): MapTable[key, value] =
+    if filler != null then Universal.cast[MapTable[key, value]](filler.copy())
+    else if policy != null then
+      if wide.length == 0 then
+        val slots2 = new scala.Array[Any](Hashtable.Capacity << 1)
+        val hashes2 = new scala.Array[Long](Hashtable.Capacity)
+        Hashtable.spread(slots, count, slots2, hashes2, shift, policy)
+        // [construction-fresh] made here, and written only above
+        val table = scala.caps.unsafe.unsafeAssumePure(slots2)
+        // [construction-fresh] as for the slots
+        val stored = scala.caps.unsafe.unsafeAssumePure(hashes2)
+        new DiscernedMap[key, value](table, stored, shift, count, policy)
+      else
+        // [construction-fresh] a copy made here, which nothing else holds
+        val table = scala.caps.unsafe.unsafeAssumePure(slots.clone())
+        // [construction-fresh] as for the slots
+        val stored = scala.caps.unsafe.unsafeAssumePure(wide.clone())
+        new DiscernedMap[key, value](table, stored, shift, count, policy)
+    else
+      // A packed registry has no hashes, and neither has its copy.
+      // [construction-fresh] a copy made here, which nothing else holds
+      val table = scala.caps.unsafe.unsafeAssumePure(slots.clone())
+      // [construction-fresh] as for the slots
+      val stored = scala.caps.unsafe.unsafeAssumePure(hashes.clone())
+      new FlatMap[key, value](table, stored, shift, count)
+
+  // Goes on from arrays which nothing else holds, as a table which was frozen left them.
+  private[proscenium] update def adopt
+    ( consume slots2:  scala.Array[Any]^,
+      consume hashes2: scala.Array[Int]^,
+      consume wide2:   scala.Array[Long]^,
+      shift2:          Int,
+      count2:          Int )
+  :   Unit =
+
+    slots = slots2
+    hashes = hashes2
+    wide = wide2
+    shift = shift2
+    count = count2
+
+  // Takes the entries of `table`, which this registry, being empty, keeps as the table does
+  // if it can go on from a copy of its arrays.
+  private[proscenium] update def absorb(table: MapTable[key, value]): Unit =
+    if filler == null && policy == null && table.isInstanceOf[FlatMap[?, ?]] then
+      val flat = Universal.cast[FlatMap[key, value]](table)
+      adopt(flat.slotsCopy(), flat.hashesCopy(), new scala.Array[Long](0), flat.shift, flat.size)
+    else if filler == null && policy != null && table.isInstanceOf[DiscernedMap[?, ?]] &&
+      Universal.eq(Universal.cast[DiscernedMap[key, value]](table).policy, policy)
+    then
+      val discerned = Universal.cast[DiscernedMap[key, value]](table)
+
+      adopt
+        ( discerned.slotsCopy(),
+          new scala.Array[Int](0),
+          discerned.hashesCopy(),
+          discerned.shift,
+          discerned.size )
+    else
+      table.foreachEntry: (key, value) => put(key, value)
+
+  private[proscenium] update def result(): MapTable[key, value] =
+    if filler != null then Universal.cast[MapTable[key, value]](filler.finish())
+    else if policy != null then
+      // A map which keeps another policy is always a hashed table, however few its entries.
+      if wide.length == 0 then tabulate(policy)
+      // [transfer] freeze: the registry's block has returned, retiring every writer
+      val table = scala.caps.unsafe.unsafeAssumePure(slots)
+      // [transfer] freeze: as for the slots
+      val stored = scala.caps.unsafe.unsafeAssumePure(wide)
+      new DiscernedMap[key, value](table, stored, shift, count, policy)
+    else
+      // The block that held the only exclusive reference has returned, so the table's
+      // writers are gone, and its arrays can be handed over frozen and uncopied.
+      // [transfer] freeze: the registry's block has returned, retiring every writer
+      val table = scala.caps.unsafe.unsafeAssumePure(slots)
+      // [transfer] freeze: as for the slots
+      val stored = scala.caps.unsafe.unsafeAssumePure(hashes)
+      new FlatMap[key, value](table, stored, shift, count)
