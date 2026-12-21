@@ -41,7 +41,7 @@ import dotty.tools.tasty.{TastyBuffer, TastyFormat, TastyHeaderUnpickler, TastyR
     UnpickleException}
 
 import anticipation.*
-import rudiments.{at, each}
+import rudiments.{at, each, reverse}
 import vacuous.*
 
 import Pickled.*
@@ -209,12 +209,12 @@ object Unpickler:
         def binder(make: (List[Text], List[Type], Type, Clause) => Type): Type =
           val resultReader = currentAddr
           skipTree()
-          val names = mutable.ListBuffer[Text]()
-          val params = mutable.ListBuffer[Type]()
+          var names: List[Text] = Nil
+          var params: List[Type] = Nil
 
           while currentAddr != end && !isModifierTag(nextByte) do
-            params += readType()
-            names += text()
+            params = readType() :: params
+            names = text() :: names
 
           var clause = Clause.Plain
 
@@ -225,7 +225,7 @@ object Unpickler:
               case _        => ()
 
           val result = at(resultReader.index)(readType())
-          make(names.to(List), params.to(List), result, clause)
+          make(names.reverse, params.reverse, result, clause)
 
         val result = tag match
           case TERMREFin =>
@@ -375,7 +375,7 @@ object Unpickler:
     private def readModifiers(end: TastyBuffer.Addr): Modifiers =
       val flags = mutable.Set[Flag]()
       var privateWithin: Optional[Type] = Unset
-      val annotations = mutable.ListBuffer[Annotation]()
+      var annotations: List[Annotation] = Nil
 
       while currentAddr != end do
         val tag = readByte()
@@ -441,12 +441,12 @@ object Unpickler:
               if isCompactAnnotationType(nextByte) then Tree.Path(readType()) else readTree()
 
             finish(ANNOTATION, annotationEnd)
-            annotations += Annotation(tpe, tree)
+            annotations = Annotation(tpe, tree) :: annotations
 
           case other =>
             throw UnpickleException(s"unknown modifier tag ${astTagToString(other)}")
 
-      Modifiers(flags.to(Set), privateWithin, annotations.to(List))
+      Modifiers(flags.to(Set), privateWithin, annotations.reverse)
 
     // A compact annotation pickles its type where a full annotation tree would otherwise go.
     private def isCompactAnnotationType(tag: Int): Boolean = tag match
@@ -535,42 +535,42 @@ object Unpickler:
     // Parameter clauses: runs of type parameters or term parameters, an `EMPTYCLAUSE` for `()`,
     // and a `SPLITCLAUSE` between two clauses of the same kind.
     private def readClauses(): List[List[Tree]] =
-      val clauses = mutable.ListBuffer[List[Tree]]()
+      var clauses: List[List[Tree]] = Nil
       var more = true
 
       while more do
         nextByte match
           case PARAM | TYPEPARAM =>
             val kind = nextByte
-            val clause = mutable.ListBuffer[Tree]()
-            while nextByte == kind do clause += readDefinition()
-            clauses += clause.to(List)
+            var clause: List[Tree] = Nil
+            while nextByte == kind do clause = readDefinition() :: clause
+            clauses = clause.reverse :: clauses
             if nextByte == SPLITCLAUSE then readByte()
 
           case EMPTYCLAUSE =>
             readByte()
-            clauses += List()
+            clauses = List() :: clauses
             if nextByte == SPLITCLAUSE then readByte()
 
           case _ => more = false
 
-      clauses.to(List)
+      clauses.reverse
 
     private def readTemplate(): Tree =
       readByte() // TEMPLATE
       val end = readEnd()
-      val typeParams = mutable.ListBuffer[Tree]()
-      while nextByte == TYPEPARAM do typeParams += readDefinition()
-      val params = mutable.ListBuffer[Tree]()
-      while nextByte == PARAM do params += readDefinition()
+      var typeParams: List[Tree] = Nil
+      while nextByte == TYPEPARAM do typeParams = readDefinition() :: typeParams
+      var params: List[Tree] = Nil
+      while nextByte == PARAM do params = readDefinition() :: params
 
       // Parents run until the self definition, the primary constructor or an explicit end.
-      val parents = mutable.ListBuffer[Tree]()
+      var parents: List[Tree] = Nil
 
       def moreParents: Boolean =
         currentAddr != end && nextByte != SELFDEF && nextByte != DEFDEF && nextByte != SPLITCLAUSE
 
-      while moreParents do parents += readTree()
+      while moreParents do parents = readTree() :: parents
 
       val self: Optional[(Text, Tree)] =
         if nextByte == SELFDEF then
@@ -583,7 +583,7 @@ object Unpickler:
       if nextByte == SPLITCLAUSE then readByte()
       val body = until(end)(readStatement()).to(List)
       finish(TEMPLATE, end)
-      Tree.Template(typeParams.to(List), params.to(List), parents.to(List), self, body)
+      Tree.Template(typeParams.reverse, params.reverse, parents.reverse, self, body)
 
     // --- trees --------------------------------------------------------------------------------
 
@@ -620,17 +620,17 @@ object Unpickler:
       Tree.Hole(term, index, tpe, until(end)(readTree()).to(List))
 
     private def readCases(end: TastyBuffer.Addr): List[Tree] =
-      val cases = mutable.ListBuffer[Tree]()
+      var cases: List[Tree] = Nil
 
       while currentAddr != end && nextUnsharedTag == CASEDEF do
         if nextByte == SHAREDterm then
           readByte()
           val address = readAddr().index
-          cases += at(address)(readCase())
+          cases = at(address)(readCase()) :: cases
         else
-          cases += readCase()
+          cases = readCase() :: cases
 
-      cases.to(List)
+      cases.reverse
 
     private def nextUnsharedTag: Int =
       if nextByte == SHAREDterm then
@@ -807,14 +807,14 @@ object Unpickler:
 
           case UNAPPLY =>
             val function = readTree()
-            val implicits = mutable.ListBuffer[Tree]()
+            var implicits: List[Tree] = Nil
 
             while nextByte == IMPLICITarg do
               readByte()
-              implicits += readTree()
+              implicits = readTree() :: implicits
 
             val tpe = readType()
-            Tree.Unapply(function, implicits.to(List), tpe, until(end)(readTree()).to(List))
+            Tree.Unapply(function, implicits.reverse, tpe, until(end)(readTree()).to(List))
 
           case REFINEDtpt =>
             val underlying = readTpt()
@@ -829,9 +829,9 @@ object Unpickler:
             Tree.AnnotatedTpt(underlying, readTree())
 
           case LAMBDAtpt =>
-            val typeParams = mutable.ListBuffer[Tree]()
-            while nextByte == TYPEPARAM do typeParams += readDefinition()
-            Tree.LambdaTpt(typeParams.to(List), readTpt())
+            var typeParams: List[Tree] = Nil
+            while nextByte == TYPEPARAM do typeParams = readDefinition() :: typeParams
+            Tree.LambdaTpt(typeParams.reverse, readTpt())
 
           case MATCHtpt =>
             val first = readTpt()

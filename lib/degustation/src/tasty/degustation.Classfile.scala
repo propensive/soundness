@@ -34,11 +34,9 @@ package degustation
 
 import java.nio.charset.StandardCharsets
 
-import scala.collection.mutable
-
 import anticipation.*
 import gossamer.*
-import rudiments.at
+import rudiments.{at, reverse}
 import vacuous.*
 
 import Pickled.*
@@ -189,15 +187,15 @@ object Classfile:
     private def parse(descriptor: Text): (List[Type], Type) =
       val text = descriptor.s
       var position = 1
-      val params = mutable.ListBuffer[Type]()
+      var params: List[Type] = Nil
 
       while text.charAt(position) != ')' do
         val (tpe, next) = this.tpe(text, position)
-        params += tpe
+        params = tpe :: params
         position = next
 
       val (result, _) = tpe(text, position + 1)
-      (params.to(List), result)
+      (params.reverse, result)
 
     private def tpe(text: String, start: Int): (Type, Int) = text.charAt(start) match
       case 'B' => (scala(t"Byte"), start + 1)
