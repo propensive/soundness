@@ -218,48 +218,49 @@ object Launcher:
     case Message.Init(pid, uid, username, script, pwd, stdinTty, stdoutTty, stderrTty,
                       arguments, environment, invokedAs, umask, columns, rows, inputCodepage,
                       outputCodepage, descriptors, raws) =>
-      val children = scala.collection.mutable.ArrayBuffer.empty[Tel.Element]
-      children += value(0, pid.show)
-      children += value(1, uid)
-      children += value(2, username)
-      children += value(3, script)
-      children += value(4, pwd)
-      if stdinTty then children += flag(5)
-      if stdoutTty then children += flag(6)
-      if stderrTty then children += flag(7)
-      arguments.each: argument => children += value(8, argument)
-      environment.each: variable => children += value(9, variable)
-      invokedAs.let: name => children += value(10, name)
-      umask.let: mask => children += value(11, mask)
-      columns.let: count => children += value(12, count.show)
-      rows.let: count => children += value(13, count.show)
-      inputCodepage.let: page => children += value(14, page.show)
-      outputCodepage.let: page => children += value(15, page.show)
+      val elements = Array.gather[Tel.Element]: children =>
+        children.add(value(0, pid.show))
+        children.add(value(1, uid))
+        children.add(value(2, username))
+        children.add(value(3, script))
+        children.add(value(4, pwd))
+        if stdinTty then children.add(flag(5))
+        if stdoutTty then children.add(flag(6))
+        if stderrTty then children.add(flag(7))
+        arguments.each: argument => children.add(value(8, argument))
+        environment.each: variable => children.add(value(9, variable))
+        invokedAs.let: name => children.add(value(10, name))
+        umask.let: mask => children.add(value(11, mask))
+        columns.let: count => children.add(value(12, count.show))
+        rows.let: count => children.add(value(13, count.show))
+        inputCodepage.let: page => children.add(value(14, page.show))
+        outputCodepage.let: page => children.add(value(15, page.show))
 
-      descriptors.each: descriptor =>
-        val fields = scala.collection.mutable.ArrayBuffer.empty[Tel.Element]
-        fields += value(0, descriptor.fd.show)
-        fields += value(1, descriptor.direction)
-        fields += value(2, descriptor.kind)
+        descriptors.each: descriptor =>
+          val members = Array.gather[Tel.Element]: fields =>
+            fields.add(value(0, descriptor.fd.show))
+            fields.add(value(1, descriptor.direction))
+            fields.add(value(2, descriptor.kind))
 
-        descriptor.path match
-          case path: Text => fields += value(3, path)
-          case _          => ()
+            descriptor.path match
+              case path: Text => fields.add(value(3, path))
+              case _          => ()
 
-        children += Tel.Element.Node(16, record(t"Descriptor"), Array.from(fields))
+          children.add(Tel.Element.Node(16, record(t"Descriptor"), members))
 
-      raws.each: raw =>
-        val fields = scala.collection.mutable.ArrayBuffer.empty[Tel.Element]
-        fields += value(0, raw.kind)
+        raws.each: raw =>
+          val members = Array.gather[Tel.Element]: fields =>
+            fields.add(value(0, raw.kind))
 
-        raw.index match
-          case index: Int => fields += value(1, index.show)
-          case _          => ()
+            raw.index match
+              case index: Int => fields.add(value(1, index.show))
+              case _          => ()
 
-        fields += this.raw(2, Base256.encode(raw.bytes))
-        children += Tel.Element.Node(17, record(t"Raw"), Array.from(fields))
+            fields.add(this.raw(2, Base256.encode(raw.bytes)))
 
-      node(Variant.init, t"Init", Array.from(children))
+          children.add(Tel.Element.Node(17, record(t"Raw"), members))
+
+      node(Variant.init, t"Init", elements)
 
     case Message.Data(name, data) =>
       node(Variant.data, t"Data", Array(value(0, name), raw(1, Base256.encode(data))))
@@ -278,12 +279,13 @@ object Launcher:
       node(Variant.credit, t"Credit", Array(value(0, name), value(1, count.show)))
 
     case Message.Signal(name, columns, rows, deadline) =>
-      val children = scala.collection.mutable.ArrayBuffer.empty[Tel.Element]
-      children += value(0, name)
-      columns.let: count => children += value(1, count.show)
-      rows.let: count => children += value(2, count.show)
-      deadline.let: millis => children += value(3, millis.show)
-      node(Variant.signal, t"Signal", Array.from(children))
+      val elements = Array.gather[Tel.Element]: children =>
+        children.add(value(0, name))
+        columns.let: count => children.add(value(1, count.show))
+        rows.let: count => children.add(value(2, count.show))
+        deadline.let: millis => children.add(value(3, millis.show))
+
+      node(Variant.signal, t"Signal", elements)
 
     case Message.SignalAck(accept) =>
       node(Variant.signalAck, t"SignalAck", if accept then Array(flag(0)) else Array.empty)
@@ -293,24 +295,25 @@ object Launcher:
 
     // `interrupts` is the layer's member, which only a layered composition can carry.
     case Message.Mode(canonical, echo, interrupts) =>
-      val children = scala.collection.mutable.ArrayBuffer.empty[Tel.Element]
-      if canonical then children += flag(0)
-      if echo then children += flag(1)
-      if interrupts && summon[Composition].interrupts then children += flag(2)
-      node(Variant.mode, t"Mode", Array.from(children))
+      val elements = Array.gather[Tel.Element]: children =>
+        if canonical then children.add(flag(0))
+        if echo then children.add(flag(1))
+        if interrupts && summon[Composition].interrupts then children.add(flag(2))
+
+      node(Variant.mode, t"Mode", elements)
 
     case Message.Exited(code) => node(Variant.exited, t"Exited", Array(value(0, code.show)))
 
     case Message.Run(command, arguments, pwd) =>
-      val children = scala.collection.mutable.ArrayBuffer.empty[Tel.Element]
-      children += value(0, command)
-      arguments.each: argument => children += value(1, argument)
+      val elements = Array.gather[Tel.Element]: children =>
+        children.add(value(0, command))
+        arguments.each: argument => children.add(value(1, argument))
 
-      pwd match
-        case pwd: Text => children += value(2, pwd)
-        case _         => ()
+        pwd match
+          case pwd: Text => children.add(value(2, pwd))
+          case _         => ()
 
-      node(Variant.run, t"Run", Array.from(children))
+      node(Variant.run, t"Run", elements)
 
   // A message as one framed BinTEL document (§6.1): magic, length, signature, body. A `data`
   // document is framed by hand: its bytes go straight into the frame, with no BASE-256 text
