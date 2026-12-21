@@ -36,7 +36,6 @@ package dendrology
 // remains on the stdlib `Set` for now.
 import scala.collection.immutable.Vector
 import scala.collection.immutable.{List, Map, Nil, Set}
-import scala.collection.mutable as scm
 
 import acyclicity.*
 import anticipation.*
@@ -151,22 +150,25 @@ object LaneDagDiagram extends LaneDagStyles:
         val colsUsed = laneState.flatMap(_.keys) ++ nodeCol
         if colsUsed.isEmpty then 1 else colsUsed.iterator.max + 1
 
-      val rows = scm.ListBuffer[(List[DagDiagram.Tile], Optional[node])]()
+      // The rows, the last of them first.
+      var rows: List[(List[DagDiagram.Tile], Optional[node])] = Nil
 
       for r <- 0 until total do
+        val node = nodes(r)
+
         if r > 0 then
-          rows += ((connectorRow(
+          rows = ((connectorRow(
             laneState(r),
             started(r - 1),
             nodeCol(r - 1),
             nodeCol(r),
             directOut(r - 1),
-            nodes(r),
-            width), Unset))
+            node,
+            width), Unset)) :: rows
 
-        rows += ((nodeRow(laneState(r), nodeCol(r), nodes(r), width), nodes(r)))
+        rows = ((nodeRow(laneState(r), nodeCol(r), node, width), node)) :: rows
 
-      LaneDagDiagram(rows.to(List))
+      LaneDagDiagram(rows.reverse)
 
   private def nearestFree(center: Int, taken: Pool[Int]^): Int =
     if !taken.has(center) then center else
