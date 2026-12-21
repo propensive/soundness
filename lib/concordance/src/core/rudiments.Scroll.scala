@@ -81,6 +81,38 @@ object Scroll:
       System.arraycopy(target, 0, bigger, 0, core.length)
       core.buffer = Universal.cast[AnyRef](bigger)
 
+  // Forgets every element. A scroll of references lets go of what it held, so that a scroll
+  // kept between parses keeps none of the last one's values alive; a scroll of primitives has
+  // nothing to let go, and only its length is reset.
+  private[rudiments] def reset(core: Core): Unit =
+    core.buffer match
+      case references: scala.Array[AnyRef | Null] @unchecked =>
+        java.util.Arrays.fill(references, 0, core.length, null)
+
+      case _ =>
+        ()
+
+    core.length = 0
+
+  // One more element of a scroll which is not known to hold primitives. Appending is written
+  // out in place for a scroll of a primitive type, where it is a few instructions; for any
+  // other it is this one call, so that a parser which appends in dozens of places does not
+  // grow by the whole of it at each: jacinta's tracked parse ran a fifth slower when it did.
+  // The scroll may yet hold primitives, if its element type was a parameter where it was
+  // written to, and then the array is written by reflection, as it would have been.
+  def add(core: Core, value: Any): Unit =
+    core.buffer match
+      case references: scala.Array[Any] @unchecked if core.length < references.length =>
+        // The cast restores the write the pattern's pure type forgets: the buffer is reached
+        // only through this scroll.
+        Universal.cast[scala.Array[Any]^](references)(core.length) = value
+        core.length += 1
+
+      case _ =>
+        reserve[Any](core, 1)
+        scala.runtime.ScalaRunTime.array_update(core.buffer, core.length, value)
+        core.length += 1
+
   private def outOfBounds(index: Int, length: Int): Nothing =
     throw IndexOutOfBoundsException(s"index $index of a scroll of length $length")
 
@@ -104,13 +136,18 @@ object Scroll:
       Universal.cast[scala.Array[element]](core.buffer)(core.length - 1)
 
     inline def append(value: element): Unit =
-      val core = Universal.cast[Core](scroll)
+      inline scala.compiletime.erasedValue[element] match
+        case _: (Int | Long | Double | Float | Short | Char | Byte | Boolean) =>
+          val core = Universal.cast[Core](scroll)
 
-      if core.length == Universal.cast[scala.Array[element]](core.buffer).length
-      then Scroll.reserve[element](core, 1)
+          if core.length == Universal.cast[scala.Array[element]](core.buffer).length
+          then Scroll.reserve[element](core, 1)
 
-      Universal.cast[scala.Array[element]^](core.buffer)(core.length) = value
-      core.length += 1
+          Universal.cast[scala.Array[element]^](core.buffer)(core.length) = value
+          core.length += 1
+
+        case _ =>
+          Scroll.add(Universal.cast[Core](scroll), value)
 
     // The elements of another scroll, in order.
     @scala.annotation.targetName("appendScroll")
@@ -140,7 +177,19 @@ object Scroll:
       val core = Universal.cast[Core](scroll)
       core.length = (core.length - count).max(0)
 
-    inline def clear(): Unit = Universal.cast[Core](scroll).length = 0
+    inline def clear(): Unit = Scroll.reset(Universal.cast[Core](scroll))
+
+    // Forgets the last element and gives it back.
+    inline def pull(): element =
+      val core = Universal.cast[Core](scroll)
+      if core.length == 0 then Scroll.outOfBounds(-1, 0)
+      core.length -= 1
+      Universal.cast[scala.Array[element]](core.buffer)(core.length)
+
+    // The elements so far, written into `target` from `offset` on.
+    inline def copy(target: scala.Array[element]^, offset: Int): Unit =
+      val core = Universal.cast[Core](scroll)
+      System.arraycopy(core.buffer, 0, target, offset, core.length)
 
     // The elements so far, in an exact-size frozen array; the scroll is unchanged.
     inline def freeze: Array[element]^{} =
