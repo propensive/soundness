@@ -80,7 +80,7 @@ jiku 2 language
 ! standard buffers, which are the most numerous of the remaining uses. The sorted map and set
 ! follow (`core-1`), and then the queue, the double-ended queue, the set of bits and the tables
 ! keyed by identity or held weakly (`core-8`).
-@ 0 5 0 1787d177713e7df40ab48bdc105c114a
+@ 0 6 0 0c25008addf0fd2509eb75fd565e8e1a
 + Die fehlenden Strukturen kommen zuerst, denn jede neue Bibliothek, die eine davon braucht,
 + vergrößert die Schuld. Die indizierte Sequenz wird zu einem eigenen Relaxed-Radix-Vektor der
 + Plattform (`core-7`). Er hat eine veränderliche, exklusiv gehaltene Form, die an Ort und Stelle
@@ -90,7 +90,7 @@ jiku 2 language
 + (`core-1`), danach die Warteschlange, die doppelseitige Warteschlange, die Bitmenge und die
 + Tabellen, die nach Identität geschlüsselt oder schwach gehalten sind (`core-8`).
 
-@ 2 5 0 11c52cc23faac41c06a5dcde05a223a1
+@ 0 5 0 011e58c64f337a8208e9d7ba5cf83b13
 + Als Nächstes kommt nebenläufiger Code (`core-9`). Die Zelle, die eine veränderliche Map oder ein
 + veränderliches Set jeweils einem Thread verleiht, wird zu einer einzigen Zelle für jede
 + exklusive Collection, und ein Kanal trägt Werte zwischen Tasks, wo es heute eine blockierende
@@ -98,7 +98,7 @@ jiku 2 language
 + mehr zu tun, und eine sperrfreie Tabelle der Plattform selbst wird nur dort geschrieben, wo ein
 + Benchmark zeigt, dass die Sperre die Grenze ist.
 
-@ 8 5 0 0df4d9057d14d5531427f7fef15af52e
+@ 0 5 0 147d4922b959d3130cca10d5c37eb678
 + Jeder Ersatz wird gemessen, sobald er erfolgt (`core-10`): Jede Collection hat einen Benchmark
 + gegen die Standard-Collection, die sie ersetzt, mit jedem Commit festgehalten, und keine ist
 + langsamer. Sind die Strukturen vorhanden und gemessen, werden die verbleibenden Verwendungen

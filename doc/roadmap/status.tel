@@ -24,8 +24,8 @@ item
   track core
   horizon near
   status open
-  baseline  19 files use sorted stdlib collections (2026-12-15, when the criterion gave TrieMap to core-9; with it, 22 on 2026-12-15, 32 on 2026-12-06, 31 on 2026-10-21, 32 on 2026-09-25, 16 on 2026-08-01)
-  criterion  git grep -lE 'TreeMap|TreeSet|SortedMap|SortedSet' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
+  baseline  13 files use sorted stdlib collections (2026-12-21, when the criterion stopped counting the compiler's own TreeMap, a tree transformer which eight files name and no collection of ours could replace; 21 with those on 2026-12-21, 19 on 2026-12-15, when the criterion gave TrieMap to core-9; with it, 22 on 2026-12-15, 32 on 2026-12-06, 31 on 2026-10-21, 32 on 2026-09-25, 16 on 2026-08-01). Of the 13, five need the nearest key or a range of keys, one the oldest entry, and the rest only their keys in order
+  criterion  git grep -lE '(mutable\.|scm\.|sci\.|immutable\.|ju\.|util\.)(TreeMap|TreeSet|SortedMap|SortedSet)|\b(TreeMap|TreeSet|SortedMap|SortedSet)\[' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
 
 item
   id core-2
@@ -77,7 +77,7 @@ item
   track core
   horizon near
   status open
-  baseline  Series is a relaxed-radix vector of proscenium's own, and Sequence its exclusive mutable form, frozen and thawed in constant time; 153 files outside proscenium use ArrayBuffer, ListBuffer, ArrayList or VectorBuilder (2026-12-20; Series, named Sequence until 0.85.0, was an opaque alias of scala.collection.immutable.Vector on 2026-12-15, with the same 153 files)
+  baseline  Series is a relaxed-radix vector of proscenium's own, and Sequence its exclusive mutable form, frozen and thawed in constant time; 152 files outside proscenium use ArrayBuffer, ListBuffer, ArrayList or VectorBuilder (2026-12-21, when Sequence was given what a buffer is used for: copying out to an array, adding many elements at once, searching, sorting in place, taking from its end, and keeping its arrays when it is emptied; 153 on 2026-12-20; Series, named Sequence until 0.85.0, was an opaque alias of scala.collection.immutable.Vector on 2026-12-15, with the same 153 files)
   criterion  Series is a relaxed-radix vector of proscenium's own, with an exclusive mutable form frozen in constant time; git grep -lE 'ArrayBuffer|ListBuffer|ArrayList|VectorBuilder' -- lib | grep -v '^lib/proscenium/' | wc -l counts only boundary files
 
 item
@@ -85,8 +85,8 @@ item
   track core
   horizon near-mid
   status open
-  baseline  27 files use a stdlib or Java queue, deque, priority queue, bit set, LongMap, or weak or identity-keyed map (2026-12-15)
-  criterion  proscenium provides each; git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l counts only boundary files
+  baseline  28 files use a stdlib or Java queue, priority queue, bit set, LongMap, or weak or identity-keyed map (2026-12-21; 27 on 2026-12-15). A table keyed by identity is already a Registry or a Pool with identityEquality, and a LongMap a Map of its shape, so the three files which name IdentityHashMap and the one which names LongMap have only to change; no file needs a queue with two ends
+  criterion  proscenium provides a queue, a heap, a set of bits and a table held weakly; git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l counts only boundary files
 
 item
   id core-9

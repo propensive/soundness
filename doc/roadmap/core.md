@@ -67,8 +67,9 @@ layers, where speed matters most.
 The structures that are missing come first, because each new library that needs one adds to the
 debt. The mutable form of the indexed sequence is the growable buffer, and it replaces the
 standard buffers, which are the most numerous of the remaining uses (`core-7`). The sorted map and set
-follow (`core-1`), and then the queue, the double-ended queue, the set of bits and the tables
-keyed by identity or held weakly (`core-8`).
+follow (`core-1`), and then the queue, the heap, the set of bits and the table held weakly
+(`core-8`). A table keyed by identity is not among them: a `Registry` or a `Pool` is one when it
+is given `identityEquality`. Nor is a queue with two ends, which nothing in the libraries needs.
 
 Concurrent code is next (`core-9`). The cell which lends a mutable map or set to one thread at a
 time becomes one cell for any exclusive collection, and a channel carries values between tasks

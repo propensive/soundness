@@ -1,6 +1,32 @@
 jiku 2 language
 
-@ 0 26 0 172c9d5f08d92ddf1e7d1561250f7724
+! ## What is tracked
+!
+! The work that remains is a list of items. Each has a permanent identifier, which is never reused,
+! and a horizon. *Near* is the work in hand. *Mid* is what the near work makes possible. *Long*
+! approaches the theme's end state. A horizon is an order, not a date.
+!
+! Each item has a criterion that can be run or observed, a measured starting point, and a status.
+! These are recorded in
+! [`status.tel`](https://github.com/propensive/soundness/blob/main/doc/roadmap/status.tel), together
+! with the items already finished. The tables below list only what is open.
+!
+! Total foundations:
+!
+! ```tabular
+! column  Item
+! column  Goal
+! column  Horizon
+! row  `core-7`  an indexed sequence of the platform's own, with a mutable form that is frozen without a copy  near
+! row  `core-1`  sorted collections of the platform's own  near
+! row  `core-8`  queues, bit sets, and tables keyed by identity or held weakly  near to mid
+! row  `core-9`  one cell shares any mutable collection between threads, and no concurrent collection of the standard libraries is used  near to mid
+! row  `core-10`  no collection is slower than the standard one it replaces  near to mid
+! row  `core-3`  no library uses a Scala or Java collection, except at a boundary  near to mid
+! row  `core-4`  an index into a collection cannot be out of range  mid
+! row  `core-5`  nothing shaped by Java appears in a trace, a value or a type name  mid to long
+! row  `core-6`  an audit proves that no exported operation is partial  long
+@ 0 26 0 04a930ce3c3fc45e1fa250a1e2bca886
 + ## Что отслеживается
 +
 + Оставшаяся работа — это список пунктов. У каждого есть постоянный идентификатор, который никогда не

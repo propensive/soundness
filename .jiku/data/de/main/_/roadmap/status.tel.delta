@@ -1,6 +1,8 @@
 jiku 2 language
 
-@ 0 2 0 02a73ed7d81564011b9f0f48f6de03b7
+!   baseline  19 files use sorted stdlib collections (2026-12-15, when the criterion gave TrieMap to core-9; with it, 22 on 2026-12-15, 32 on 2026-12-06, 31 on 2026-10-21, 32 on 2026-09-25, 16 on 2026-08-01)
+!   criterion  git grep -lE 'TreeMap|TreeSet|SortedMap|SortedSet' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
+@ 0 2 0 0bb252b38a9408640a132ffb538d23f1
 +   baseline  19 Dateien verwenden sortierte Stdlib-Collections (2026-12-15, als das Kriterium TrieMap an core-9 abgab; mit ihr 22 am 2026-12-15, 32 am 2026-12-06, 31 am 2026-10-21, 32 am 2026-09-25, 16 am 2026-08-01)
 +   criterion  git grep -lE 'TreeMap|TreeSet|SortedMap|SortedSet' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
 
@@ -22,7 +24,7 @@ jiku 2 language
 
 !   baseline  Sequence is an opaque alias of scala.collection.immutable.Vector; 153 files outside proscenium use ArrayBuffer, ListBuffer, ArrayList or VectorBuilder, and 34 name Vector (2026-12-15)
 !   criterion  Sequence is a relaxed-radix vector of proscenium's own, with an exclusive mutable form frozen in constant time; git grep -lE 'ArrayBuffer|ListBuffer|ArrayList|VectorBuilder' -- lib | grep -v '^lib/proscenium/' | wc -l counts only boundary files
-@ 0 2 0 1d1672b19489f15715350c371dde7a37
+@ 0 2 0 0055717a15ec28710fa979af4508af7b
 +   baseline  Sequence ist ein opaker Alias von scala.collection.immutable.Vector; 153 Dateien außerhalb von proscenium verwenden ArrayBuffer, ListBuffer, ArrayList oder VectorBuilder, und 34 nennen Vector (2026-12-15)
 +   criterion  Sequence ist ein eigener Relaxed-Radix-Vektor von proscenium, mit einer exklusiven veränderlichen Form, die in konstanter Zeit eingefroren wird; git grep -lE 'ArrayBuffer|ListBuffer|ArrayList|VectorBuilder' -- lib | grep -v '^lib/proscenium/' | wc -l zählt nur Grenzdateien
 
@@ -36,13 +38,13 @@ jiku 2 language
 
 % 3 1 0 1bcc7391391d01291d8bd4415a5637c5
 
-@ 0 1 0 0648c452c40616cd04e1ad73eaa0610b
+!   baseline  27 files use a stdlib or Java queue, deque, priority queue, bit set, LongMap, or weak or identity-keyed map (2026-12-15)
+!   criterion  proscenium provides each; git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l counts only boundary files
+@ 0 2 0 04dd542d45cefaa20d236e77819cd066
 +   baseline  27 Dateien verwenden eine Warteschlange, Deque, Prioritätswarteschlange, Bitmenge, LongMap oder schwach bzw. nach Identität geschlüsselte Map der Stdlib oder von Java (2026-12-15)
-
-@ 0 1 0 11e3d956b8be60520e25397d327c8ada
 +   criterion  proscenium bietet jede davon; git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l zählt nur Grenzdateien
 
-% 2 1 0 05b5635fcf6c04881b21175dc3583417
+% 2 1 0 0ce958b34e87a55418b0f4296a44db67
 
 % 0 1 0 1f7bdcb7f09982a51b66edf4c6de8997
 

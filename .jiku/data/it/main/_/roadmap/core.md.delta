@@ -76,7 +76,7 @@ jiku 2 language
 ! standard buffers, which are the most numerous of the remaining uses. The sorted map and set
 ! follow (`core-1`), and then the queue, the double-ended queue, the set of bits and the tables
 ! keyed by identity or held weakly (`core-8`).
-@ 0 5 0 1787d177713e7df40ab48bdc105c114a
+@ 0 6 0 0c25008addf0fd2509eb75fd565e8e1a
 + Vengono per prime le strutture che mancano, perché ogni nuova libreria che ne ha bisogno aggiunge
 + al debito. La sequenza indicizzata diventa un vettore relaxed-radix proprio della piattaforma
 + (`core-7`). Ha una forma mutabile, detenuta in modo esclusivo, che aggiunge in coda e aggiorna sul
@@ -85,14 +85,14 @@ jiku 2 language
 + Seguono la mappa e il set ordinati (`core-1`), e poi la coda, la coda a doppia estremità, il set
 + di bit e le tabelle indicizzate per identità o detenute in modo debole (`core-8`).
 
-@ 2 5 0 11c52cc23faac41c06a5dcde05a223a1
+@ 0 5 0 011e58c64f337a8208e9d7ba5cf83b13
 + Poi viene il codice concorrente (`core-9`). La cella che presta una mappa o un set mutabile a un
 + thread alla volta diventa un'unica cella per qualsiasi collezione esclusiva, e un canale porta i
 + valori tra i task dove oggi lo fa una coda bloccante. Con questi, le collezioni concorrenti delle
 + librerie standard non hanno più nulla da fare, e una tabella lock-free propria della piattaforma
 + si scrive solo dove un benchmark mostra che il lock è il limite.
 
-@ 8 5 0 0df4d9057d14d5531427f7fef15af52e
+@ 0 5 0 147d4922b959d3130cca10d5c37eb678
 + Ogni sostituzione viene misurata man mano che si fa (`core-10`): ogni collezione ha un benchmark
 + contro la collezione standard che sostituisce, conservato con ogni commit, e nessuna è più lenta.
 + Con le strutture al loro posto e misurate, gli usi rimanenti vengono rimossi (`core-3`), finché una
