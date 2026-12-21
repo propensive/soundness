@@ -601,6 +601,15 @@ object Tests extends Suite("prelude", m"Proscenium Tests"):
           ( using Universal.cast[Series.Shape[Any]](Series.Shape.ints) )
       . assert(_ == true)
 
+      test(m"short series made from one another at either end stay apart"):
+        SeriesProbe.brief(0xA4093822299F31D0L, 20000, true)(using Series.Shape.boxed[Any])
+      . assert(_ == true)
+
+      test(m"short unboxed series made from one another stay apart"):
+        SeriesProbe.brief(0x082EFA98EC4E6C89L, 20000, false)
+          ( using Universal.cast[Series.Shape[Any]](Series.Shape.ints) )
+      . assert(_ == true)
+
     suite(m"Frozen tables kept by an instance"):
       test(m"a table edited by copying agrees with the standard library's"):
         KeyedMapProbe.agrees(Discernible.int, 512, 4000)

@@ -39,6 +39,16 @@ import prepositional.*
 // concatenation is symbolism's `Concatenable` (`+`). Instances whose append rebuilds the whole
 // collection are gated on the acknowledgement of that linear cost, like `Countable`.
 object Appendable:
+  // What `:+` is in a pattern. It is a name-based extractor, as `::` is.
+  object Extractor:
+    final class View[element](series: Series[element]):
+      def isEmpty: Boolean = Series.nil(series)
+      def get: this.type = this
+      def _1: Series[element] = Series.lead(series)
+      def _2: element = Series.last(series)
+
+    def unapply[element](series: Series[element]): View[element] = View(series)
+
   // Appending to a `List` copies all of it: O(n), so the instance demands the marker.
   given list: [element, list <: List[element]] => (complexity: Dysasymptotic.LinearEdit)
   =>  list is Appendable by element =
@@ -73,3 +83,9 @@ trait Appendable extends Typeclass.Pure, Operable:
 
 extension [self, operand](value: self)(using appendable: self is Appendable by operand)
   infix def :+ (element: operand): self = appendable.append(value, element)
+
+// `:+` in a pattern: `case most :+ last =>` matches a `Series` with an element, as all
+// but its last and its last. It is a method beside the operator, since two methods may share
+// a name where an object and a method may not, and a pattern asks only that what it names
+// has an `unapply`.
+def :+ : Appendable.Extractor.type = Appendable.Extractor

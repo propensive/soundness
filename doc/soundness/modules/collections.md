@@ -777,6 +777,24 @@ a series, and pays for a box each time it does.
 A series may still be widened, since `Series[Int]` is a `Series[Any]`, and keeps what it has
 unboxed when a value of another type is added to it.
 
+A series is added to at either end with `:+` and `+:`, and the same two names take one apart
+in a pattern, which matches a series that has an element:
+
+```scala fuel
+run
+##
+val court = t"Lear" +: Series(t"Kent", t"Edgar")
+val later = court :+ t"Oswald"
+
+later match
+  case first +: rest => Out.println(rest.inspect)
+  case _             => Out.println(t"nobody")
+
+later match
+  case most :+ last => Out.println(last)
+  case _            => Out.println(t"nobody")
+```
+
 ### Lazy chains
 
 A `Chain` computes its elements on demand, and remembers them. It can therefore describe an

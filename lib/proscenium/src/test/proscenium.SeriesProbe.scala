@@ -94,7 +94,9 @@ object SeriesProbe:
     && ( tree.headLength == 0
          || Leaf.length(Universal.cast[AnyRef](tree.head), tree.kind) >= tree.headStart + tree.headLength )
     && ( tree.tailLength == 0
-         || Leaf.length(Universal.cast[AnyRef](tree.tail), tree.kind) >= tree.tailLength )
+         || Leaf.length(Universal.cast[AnyRef](tree.tail), tree.kind) >= tree.tailEnd
+            && tree.tailEnd <= 32 )
+    && (tree.tailFrom == 0 || tree.headLength == 0 && tree.treeSize == 0)
     && ( if tree.treeSize == 0 then tree.root == null && !tree.relaxed
          else if tree.relaxed then
            tree.offset == 0 && tree.shift >= 5
@@ -369,6 +371,97 @@ object SeriesProbe:
         // Bounded by the width.
         while index < width do
           good = good && sound(series(index)) && same(series(index), models(index))
+          index += 1
+
+      step += 1
+
+    good
+
+  // As `branches`, but of series which are kept short, so that most are one leaf: one which
+  // is added to at either end, or cut at either, is the same array begun or ended elsewhere,
+  // and each which is made from it must still leave the others as they were.
+  def brief(seed: Long, steps: Int, mixed: Boolean)(using shape: Series.Shape[Any]): Boolean =
+    val width = 12
+    val series = new scala.Array[Series[Any]](width)
+    val models = new scala.Array[scala.collection.immutable.Vector[Any]](width)
+    var state = seed
+    var good = true
+    var index = 0
+
+    // Bounded by the width.
+    while index < width do
+      series(index) = Series.empty[Any]
+      models(index) = scala.collection.immutable.Vector.empty[Any]
+      index += 1
+
+    var step = 0
+
+    // Bounded by the steps.
+    while good && step < steps do
+      state = state*6364136223846793005L + 1442695040888963407L
+      val from = ((state >>> 33)%width).toInt
+      val into = ((state >>> 37)%width).toInt
+      val choice = ((state >>> 41)%20).toInt
+      val element = value(state, mixed)
+      val source = series(from)
+      val model = models(from)
+      val size = model.length
+      val place = if size == 0 then 0 else ((state >>> 46)%size).toInt
+      val other = if size == 0 then 0 else ((state >>> 52)%(size + 1)).toInt
+
+      if size > 44 then
+        // Cut back to a few elements, from anywhere in it.
+        series(into) = Series.slice(source, place, place + 5)
+        models(into) = model.slice(place, place + 5)
+      else if choice < 5 then
+        series(into) = Series.append(source, element)
+        models(into) = model :+ element
+      else if choice < 10 then
+        series(into) = Series.prepend(source, element)
+        models(into) = element +: model
+      else if choice < 12 && size > 0 then
+        series(into) = Series.lead(source)
+        models(into) = model.init
+      else if choice < 14 && size > 0 then
+        series(into) = Series.tail(source)
+        models(into) = model.tail
+      else if choice == 14 && size > 0 then
+        series(into) = Series.define(source, place, element)
+        models(into) = model.updated(place, element)
+      else if choice == 15 || choice == 16 then
+        val low = if place < other then place else other
+        val high = if place < other then other else place
+        series(into) = Series.slice(source, low, high)
+        models(into) = model.slice(low, high)
+      else if choice == 17 then
+        series(into) = Series.concat(source, series(into))
+        models(into) = model ++ models(into)
+      else if choice == 18 then
+        series(into) = Series.invert(source)
+        models(into) = model.reverse
+      else if choice == 19 then
+        series(into) =
+          Series.map[Any, Any](source, { element => element })
+            ( using if mixed then Series.Shape.boxed[Any] else shape )
+
+        models(into) = model
+
+      if step%8 == 0 || step == steps - 1 then
+        index = 0
+
+        // Bounded by the width.
+        while index < width do
+          val held = series(index)
+          val known = models(index)
+          good = good && sound(held) && same(held, known)
+          var at = 0
+
+          // Bounded by the length.
+          while at < known.length do
+            good = good && Universal.equal(Series.at(held, at), known(at))
+            at += 1
+
+          good = good && Series.tree(held).holds(element) == known.contains(element)
           index += 1
 
       step += 1
