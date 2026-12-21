@@ -40,7 +40,7 @@ jiku 2 language
 
 !   baseline  27 files use a stdlib or Java queue, deque, priority queue, bit set, LongMap, or weak or identity-keyed map (2026-12-15)
 !   criterion  proscenium provides each; git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l counts only boundary files
-@ 0 2 0 04dd542d45cefaa20d236e77819cd066
+@ 0 2 0 1dd39329c25bc6981b55866b333e27cc
 +   baseline  27 个文件使用标准库或 Java 的队列、双端队列、优先队列、位集合、LongMap，或者弱键映射或按身份作键的映射（2026-12-15）
 +   criterion  proscenium 提供其中每一种；git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l 只统计到边界文件
 

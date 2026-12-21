@@ -69,7 +69,11 @@ debt. The mutable form of the indexed sequence is the growable buffer, and it re
 standard buffers, which are the most numerous of the remaining uses (`core-7`). The sorted map and set
 follow (`core-1`), and then the queue, the heap, the set of bits and the table held weakly
 (`core-8`). A table keyed by identity is not among them: a `Registry` or a `Pool` is one when it
-is given `identityEquality`. Nor is a queue with two ends, which nothing in the libraries needs.
+is given `identityEquality`. The queue is there now: `Queue` is a ring of the elements' own kind,
+so it has two ends for nothing more, though no library yet needs the second. An exclusive
+class holds one in a field, as the HTTP/2 machine holds the ids of its streams, unboxed. The
+queues which are left are shared between threads and wait for the channel (`core-9`), or are
+in classes which are not exclusive.
 
 Concurrent code is next (`core-9`). The cell which lends a mutable map or set to one thread at a
 time becomes one cell for any exclusive collection, and a channel carries values between tasks

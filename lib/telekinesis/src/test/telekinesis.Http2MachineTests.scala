@@ -92,12 +92,12 @@ object Http2MachineTests extends Suite("http2-machine", m"Telekinesis HTTP/2 mac
 
     // Everything the machine has to write, as its frames.
     def written(machine: Http2.Machine^): List[Text] =
-      val queue = java.util.ArrayDeque[java.nio.ByteBuffer]()
+      val queue = Queue[java.nio.ByteBuffer]()
       val out = java.io.ByteArrayOutputStream()
       machine.flush(queue)
 
-      while !queue.isEmpty do
-        val buffer = queue.poll().nn
+      while queue.size > 0 do
+        val buffer = queue.take()
         out.write(buffer.array, buffer.arrayOffset + buffer.position, buffer.remaining)
 
       val bytes: Data = Array.unsafeFrozen(out.toByteArray.nn)

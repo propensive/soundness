@@ -244,11 +244,13 @@ object Layering:
         val anchored: Set[Int] =
           Set.from(layers(layer).zipWithIndex.collect { case (v, i) if known(medians, v) < 0 => i })
 
-        val movable: scm.Queue[Vertex[node]] =
-          scm.Queue.from(layers(layer).filter(known(medians, _) >= 0).sortBy(known(medians, _)))
+        val movable: Queue[Vertex[node]]^ = Queue()
+
+        layers(layer).filter(known(medians, _) >= 0).sortBy(known(medians, _)).foreach: vertex =>
+          movable.add(vertex)
 
         val next = layers(layer).zipWithIndex.map: (v, i) =>
-          if anchored.has(i) then v else movable.dequeue()
+          if anchored.has(i) then v else movable.take()
 
         layers(layer).clear()
         layers(layer) ++= next

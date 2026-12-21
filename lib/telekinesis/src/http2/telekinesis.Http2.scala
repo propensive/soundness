@@ -115,17 +115,6 @@ object Http2:
 
       Array.unsafeFrozen(texts)
 
-    // Stream ids are queued boxed: the JDK has no queue of `Int`s, and one of our own would be
-    // a second exclusive object inside the machine, which the separation checker cannot follow.
-    private type Queue = java.util.ArrayDeque[java.lang.Integer]
-
-    private def enqueue(queue: Queue, id: Int): Unit = queue.add(java.lang.Integer.valueOf(id))
-
-    // The oldest id in the queue, or zero if it is empty.
-    private def dequeue(queue: Queue): Int =
-      val id = queue.poll()
-      if id == null then 0 else id.intValue
-
     // Part of a response which its stream's window had no room for: body, or a header block of
     // trailers, which goes after the body which was parked before it.
     private final class Parked(val bytes: Data, val trailers: Boolean)
@@ -199,9 +188,11 @@ object Http2:
 
     // Queues of stream ids: of the requests which are ready to be answered, of those which have
     // body to take, and of those whose responses are waiting for the connection's window.
-    private val ready: Queue = new java.util.ArrayDeque[java.lang.Integer]()
-    private val feeds: Queue = new java.util.ArrayDeque[java.lang.Integer]()
-    private val stalled: Queue = new java.util.ArrayDeque[java.lang.Integer]()
+    // Each is a `var`, as a field which holds a fresh capability must be: a `val` would hide it
+    // from the machine's methods. The ids are held unboxed.
+    private var ready: Queue[Int]^ = Queue()
+    private var feeds: Queue[Int]^ = Queue()
+    private var stalled: Queue[Int]^ = Queue()
 
     // ── What there is to write ───────────────────────────────────────────────────────────────
 
@@ -322,7 +313,7 @@ object Http2:
 
     // Move everything there is to write onto the end of `queue`, in order, as buffers which
     // nothing here will touch again; the result is the count of their bytes.
-    update def flush(queue: java.util.ArrayDeque[jnio.ByteBuffer]): Long =
+    update def flush(queue: Queue[jnio.ByteBuffer]^): Long =
       if outLength == 0 then 0L else
         val frames = java.util.Arrays.copyOf(out, outLength).nn
         var position = 0
@@ -330,18 +321,20 @@ object Http2:
 
         while cut < cuts do
           val next = cutPositions(cut)
-          if next > position then queue.add(jnio.ByteBuffer.wrap(frames, position, next - position))
+          if next > position
+          then queue.add(jnio.ByteBuffer.wrap(frames, position, next - position).nn)
 
           queue.add:
             jnio.ByteBuffer.wrap
               ( Array.unsafeJvm(cutBodies(cut).nn), cutOffsets(cut), cutLengths(cut) )
+            . nn
 
           cutBodies(cut) = null
           position = next
           cut += 1
 
         if outLength > position
-        then queue.add(jnio.ByteBuffer.wrap(frames, position, outLength - position))
+        then queue.add(jnio.ByteBuffer.wrap(frames, position, outLength - position).nn)
 
         val total = outLength + cutTotal
         if out.length > 65536 then out = new scala.Array[Byte](512)
@@ -485,7 +478,7 @@ object Http2:
       val streaming = (states(slot) & Streaming) != 0
       rst(id, code)
       release(slot)
-      if streaming then enqueue(feeds, id)
+      if streaming then feeds.add(id)
 
     // ── Input ────────────────────────────────────────────────────────────────────────────────
 
@@ -560,7 +553,7 @@ object Http2:
             if slot >= 0 then
               val streaming = (states(slot) & Streaming) != 0
               release(slot)
-              if streaming then enqueue(feeds, stream)
+              if streaming then feeds.add(stream)
 
         case 0x4 => settings(source, start, size, flags, stream)
 
@@ -718,7 +711,7 @@ object Http2:
 
             if (states(slot) & Fed) == 0 then
               states(slot) |= Fed
-              enqueue(feeds, stream)
+              feeds.add(stream)
           else if bodyLengths(slot) + count > expected(slot) then
             abandon(slot, ErrorCode.ProtocolError)
           else
@@ -753,7 +746,7 @@ object Http2:
       then abandon(slot, ErrorCode.ProtocolError)
       else
         states(slot) |= RemoteClosed
-        enqueue(ready, ids(slot))
+        ready.add(ids(slot))
 
     private update def headers
       ( source: scala.Array[Byte], start: Int, size: Int, flags: Int, stream: Int )
@@ -795,7 +788,7 @@ object Http2:
 
             if (states(slot) & Fed) == 0 then
               states(slot) |= Fed
-              enqueue(feeds, stream)
+              feeds.add(stream)
         else if stream <= lastStream then
           fail(ErrorCode.StreamClosed)
         else
@@ -877,13 +870,13 @@ object Http2:
         if ends then
           states(slot) = RemoteClosed
           expected(slot) = 0
-          enqueue(ready, stream)
+          ready.add(stream)
         else if length >= 0 && length <= bodyLimit then
           expected(slot) = length.toInt
           bodies(slot) = new scala.Array[Byte](length.toInt)
         else
           states(slot) = Streaming
-          enqueue(ready, stream)
+          ready.add(stream)
 
     // A `content-length`'s value, or -1 if it is not a number.
     private def contentLength(value: String): Long =
@@ -904,7 +897,7 @@ object Http2:
     // body has come in full, or one which is `streaming`, whose body will be `fed`.
     update def next(): Int =
       var slot = -1
-      while slot < 0 && ready.size > 0 do slot = this.slot(dequeue(ready))
+      while slot < 0 && ready.size > 0 do slot = this.slot(ready.take())
       slot
 
     def id(slot: Int): Int = ids(slot)
@@ -931,7 +924,7 @@ object Http2:
     // in which case it has no `slot`; or zero if there is none.
     update def fed(): Int =
       if feeds.size == 0 then 0 else
-        val id = dequeue(feeds)
+        val id = feeds.take()
         val slot = this.slot(id)
         if slot >= 0 then states(slot) &= ~Fed
         id
@@ -1032,7 +1025,7 @@ object Http2:
       val streaming = (states(slot) & Streaming) != 0
       if unfinished then rst(id, ErrorCode.NoError)
       release(slot)
-      if unfinished && streaming then enqueue(feeds, id)
+      if unfinished && streaming then feeds.add(id)
 
     // Begin the response to `stream` with its status and headers; `ends` if that is all of it.
     // Headers which belong to an HTTP/1.1 connection are left out. Nothing happens if the stream
@@ -1121,7 +1114,7 @@ object Http2:
 
       if (states(slot) & Stalled) == 0 then
         states(slot) |= Stalled
-        enqueue(stalled, ids(slot))
+        stalled.add(ids(slot))
 
     // Write what is parked for a stream, as far as the windows allow.
     private update def drain(slot: Int): Unit =
@@ -1162,7 +1155,7 @@ object Http2:
       var count = stalled.size
 
       while count > 0 do
-        val stream = dequeue(stalled)
+        val stream = stalled.take()
         val slot = this.slot(stream)
 
         if slot >= 0 then
@@ -1172,7 +1165,7 @@ object Http2:
           // Closed, if that was the last of it; and if not, it waits again.
           if this.slot(stream) == slot && parked(slot) != null && !parked(slot).nn.isEmpty then
             states(slot) |= Stalled
-            enqueue(stalled, stream)
+            stalled.add(stream)
 
         count -= 1
 

@@ -311,7 +311,7 @@ object Reactor:
     private var feeds: Registry[Int, Http2.Stream.Body]^ = Registry()
 
     // The tasks whose permits are kept until there is room for more of what they brought.
-    private val waiting: java.util.ArrayDeque[Task] = java.util.ArrayDeque()
+    private var waiting: Queue[Task]^ = Queue()
 
     // An HTTP/1.1 connection over TLS which has been escalated: where what is read for its
     // handler goes, and whether the handler has fallen so far behind that reading has stopped.
@@ -326,7 +326,7 @@ object Reactor:
     // `queued` accounts the outstanding bytes (the write side's natural `Credit`
     // measure); `halted` records that read interest has been withdrawn until the
     // queue drains — the explicit backpressure a slow reader earns.
-    private val outbound: java.util.ArrayDeque[jnio.ByteBuffer] = java.util.ArrayDeque()
+    private var outbound: Queue[jnio.ByteBuffer]^ = Queue()
 
     // One static cursor per connection, re-pointed at the accumulator for every head (see
     // `Cursor.repoint`): no cursor and no copy of the head per request. Cast-erased, as the
@@ -367,7 +367,7 @@ object Reactor:
         closing = true
         ended = true
         if inlet != null then inlet.nn.end()
-        if outbound.isEmpty && protocol != Escalated then close()
+        if outbound.size == 0 && protocol != Escalated then close()
       else if count > 0 && !closing then
         buffer.flip()
 
@@ -556,14 +556,14 @@ object Reactor:
       val engine = this.engine.nn
       var blocked = stuck()
 
-      while !blocked && !outbound.isEmpty && key.isValid do
+      while !blocked && outbound.size > 0 && key.isValid do
         val out = lane.netOut
         var count = 0
-        val pending = outbound.iterator.nn
+        val held = outbound.size
         out.clear()
 
-        while count < gather.length && pending.hasNext do
-          gather(count) = pending.next()
+        while count < gather.length && count < held do
+          gather(count) = outbound(count)
           count += 1
 
         try
@@ -590,7 +590,7 @@ object Reactor:
         var whole = true
 
         while index < count do
-          if whole && !outbound.isEmpty && !gather(index).nn.hasRemaining then outbound.poll()
+          if whole && outbound.size > 0 && !gather(index).nn.hasRemaining then outbound.take()
           else whole = false
 
           gather(index) = null
@@ -711,7 +711,7 @@ object Reactor:
         queued += machine.flush(outbound)
         if machine.finished then closing = true
 
-      if key.isValid && (closing || resumed || !outbound.isEmpty) then
+      if key.isValid && (closing || resumed || outbound.size > 0) then
         resumed = false
         write()
 
@@ -753,19 +753,19 @@ object Reactor:
 
     // Give back the permits of the tasks whose bytes are no longer held up here.
     private update def relieve(): Unit =
-      if !waiting.isEmpty then
-        val tasks = waiting.iterator.nn
+      // Each task is taken in turn, and one which must still wait goes to the back again: by
+      // the end they are in the order they were in.
+      var count = waiting.size
 
-        while tasks.hasNext do
-          val task = tasks.next().nn
+      while count > 0 do
+        val task = waiting.take()
+        count -= 1
 
-          val clear =
-            !key.isValid || queued <= highWater &&
-              (task.kind != Task.Chunk || machine.backlog(task.stream) <= highWater)
+        val clear =
+          !key.isValid || queued <= highWater &&
+            (task.kind != Task.Chunk || machine.backlog(task.stream) <= highWater)
 
-          if clear then
-            task.release()
-            tasks.remove()
+        if clear then task.release() else waiting.add(task)
 
     // Serve one complete HTTP/2 request inline, as `serve` does one of HTTP/1.1: the response
     // becomes frames in the machine, which `multiplex` writes.
@@ -859,7 +859,7 @@ object Reactor:
       deferring = false
 
       // Also where a connection which is `closing` is closed, once its last response has gone.
-      if key.isValid && (closing || !outbound.isEmpty) then write()
+      if key.isValid && (closing || outbound.size > 0) then write()
 
     // Scan newly-arrived bytes for the CRLFCRLF head terminator, resuming where the
     // previous scan stopped (backing up three bytes in case the terminator straddles
@@ -906,7 +906,7 @@ object Reactor:
     // thread-per-connection path takes the connection over from the request it has reached,
     // whose bytes it is given again, and the lane parses no more of them.
     private update def entrust(reactor: Reactor^): Unit =
-      if !outbound.isEmpty then write()
+      if outbound.size > 0 then write()
       val pipe = Inlet(lane, key)
       inlet = pipe
       protocol = Escalated
@@ -920,7 +920,7 @@ object Reactor:
     // key is dead — so its state is abandoned wholesale.
     private update def handoff(reactor: Reactor^): Unit =
       // The responses to the pipelined requests before this one go first.
-      if !outbound.isEmpty then write()
+      if outbound.size > 0 then write()
       closing = true
       key.cancel()
 
@@ -1020,7 +1020,7 @@ object Reactor:
     // never came. The thread-per-connection path does the same with a socket's read timeout.
     update def age(): Unit =
       val busy =
-        !outbound.isEmpty || protocol == Escalated || protocol == Version2 && !machine.idle
+        outbound.size > 0 || protocol == Escalated || protocol == Version2 && !machine.idle
 
       if lane.tick - seen > idleTicks && !busy then depart()
 
@@ -1052,12 +1052,12 @@ object Reactor:
 
       if engine != null then blocked = encrypt() else
         try
-          while !blocked && !outbound.isEmpty do
+          while !blocked && outbound.size > 0 do
             var count = 0
-            val pending = outbound.iterator.nn
+            val held = outbound.size
 
-            while count < gather.length && pending.hasNext do
-              gather(count) = pending.next()
+            while count < gather.length && count < held do
+              gather(count) = outbound(count)
               count += 1
 
             queued -= channel.write(gather, 0, count)
@@ -1067,7 +1067,7 @@ object Reactor:
 
             while index < count do
               if !blocked && gather(index).nn.hasRemaining then blocked = true
-              if !blocked then outbound.poll()
+              if !blocked then outbound.take()
               gather(index) = null
               index += 1
         catch case _: java.io.IOException =>
