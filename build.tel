@@ -1,4 +1,4 @@
-tel 1.0 ĄẘǶÐįțḋίμvįąḣpƧẁĆÇſVḢŠḢḣuΊçĮẋΔωpǽ
+tel 1.0 Ĝ0ӜӫǼñΎțÔ4ΦϗƥӟùӁḠsOǼyẆ3ỷϕЬWĝΊĥ9ỵḢ
 
 # The build of Soundness, as Fury reads it: what build.mill says, without the code which says
 # it. Derived from build.mill; the project blocks are generated, one per library, in its order.
@@ -1898,11 +1898,11 @@ project ethereal
     source lib/ethereal/src/example/ethereal_hello.scala
     include ethereal/core
     include exoskeleton/completions
-    artifact hello xek-bundle
+    artifact hello xek
       set main-class ethereal.run
-    artifact macos-arm/hello xek-exe/darwin/arm64
+    artifact macos-arm/hello xek/darwin/arm64
       set main-class ethereal.run
-    artifact windows-x86/hello.exe xek-exe/windows/amd64
+    artifact windows-x86/hello.exe xek/windows/amd64
       set main-class ethereal.run
 
 project eucalyptus
