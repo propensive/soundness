@@ -34,13 +34,14 @@ package degustation
 
 import java.nio.charset.StandardCharsets
 
-import scala.collection.immutable.{IndexedSeq, Set}
+import scala.collection.immutable.Set
 import scala.collection.mutable
 
 import dotty.tools.tasty.{TastyBuffer, TastyFormat, TastyHeaderUnpickler, TastyReader,
     UnpickleException}
 
 import anticipation.*
+import denominative.z
 import rudiments.{at, each, reverse}
 import vacuous.*
 
@@ -73,19 +74,21 @@ object Unpickler:
       Trees(section, names).readFile()
 
   // The name table, decoded into structured names; entries may refer back to earlier entries.
-  private def readNames(reader: TastyReader): IndexedSeq[Name] =
+  private def readNames(reader: TastyReader): Series[Name] = Series.build[Name]: entries =>
     import reader.*
     import TastyFormat.NameTags.*
-    val entries = mutable.ArrayBuffer[Name]()
 
-    def name(): Name = entries(readNameRef().index)
+    def entered(index: Int): Name =
+      entries.at(index.z).or(throw UnpickleException(s"name $index is not in the name table"))
+
+    def name(): Name = entered(readNameRef().index)
     def text(): Text = name().text
 
     def paramSig(): ParamSig =
       val ref = readInt()
 
       if ref < 0 then ParamSig.TypeParams(-ref)
-      else ParamSig.Erased(entries(TastyBuffer.NameRef(ref).index).text)
+      else ParamSig.Erased(entered(TastyBuffer.NameRef(ref).index).text)
 
     def entry(): Name =
       val tag = readByte()
@@ -130,14 +133,18 @@ object Unpickler:
       if currentAddr != end then throw UnpickleException(s"name of tag $tag has the wrong length")
       result
 
-    until(readEnd())(entries += entry())
-    entries.toIndexedSeq
+    until(readEnd())(entries.add(entry()))
 
-  private def readSections(reader: TastyReader, names: IndexedSeq[Name]): Map[Text, TastyReader] =
+  // The name a reference in the file stands for. A reference beyond the table is a malformed
+  // file, as a name of the wrong length is.
+  private def named(names: Series[Name], index: Int): Name =
+    names.at(index.z).or(throw UnpickleException(s"name $index is not in the name table"))
+
+  private def readSections(reader: TastyReader, names: Series[Name]): Map[Text, TastyReader] =
     import reader.*
 
     collectWhile(!isAtEnd):
-      val name = names(readNameRef().index).text
+      val name = named(names, readNameRef().index).text
       val end = readEnd()
       val section = TastyReader(bytes, currentAddr.index, end.index, currentAddr.index)
       goto(end)
@@ -147,7 +154,7 @@ object Unpickler:
 
   // The ASTs section reader. Addresses are the section-relative addresses the format uses for
   // every `ASTRef`, so a reader positioned anywhere in the section can follow one with `goto`.
-  private class Trees(reader: TastyReader, names: IndexedSeq[Name]):
+  private class Trees(reader: TastyReader, names: Series[Name]):
     import reader.*
     import TastyFormat.*
 
@@ -173,7 +180,7 @@ object Unpickler:
 
       File(statements.to(List), definitions(_.snapshot()), Map.freeze(binders))
 
-    private def name(): Name = names(readNameRef().index)
+    private def name(): Name = named(names, readNameRef().index)
     private def text(): Text = name().text
 
     // Addresses in the model are the section-relative indices every `ASTRef` uses.
