@@ -24,11 +24,11 @@ class DiceActivity extends Activity:
     // being compiled, so only `Activity` is resolvable), and then even the final handoff to
     // the platform — `setContentView` — is a facade call, and facades never need unwrapping.
     val activity = Facade(this: Activity)
-    val faces = Array.of("⚀", "⚁", "⚂", "⚃", "⚄", "⚅")
+    val faces: scala.Array[String] = scala.Array("⚀", "⚁", "⚂", "⚃", "⚄", "⚅")
 
     var rolls = 0
     var total = 0
-    var history: List[Text] = Nil
+    var history: scala.List[Text] = scala.Nil
 
     val random = companion[kotlin.random.Random]
     val vibrator = Facade(getSystemService(classOf[Vibrator]))
@@ -73,7 +73,7 @@ class DiceActivity extends Activity:
       right.textColor = color
 
       history = (t"${faces(first)}${faces(second)}" :: history).take(6)
-      historyView.text = history.join(t"  ")
+      historyView.text = history.map(_.s).mkString("  ").tt
 
       val mean = ((total.toDouble/rolls*100).toInt/100.0).show
       stats.text = t"Rolls: $rolls   Total: $total   Mean: $mean"

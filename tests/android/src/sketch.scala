@@ -47,8 +47,8 @@ import android.widget.{Button, LinearLayout, TextView, Toast}
 // chosen colour, and a scattering of static methods and constants. Nothing here is written
 // against a raw Java signature — every Android call goes through the facade layer.
 class SketchActivity extends Activity:
-  private val palette: List[(Text, Int)] =
-    List(t"Black" -> Color.BLACK, t"Red" -> Color.RED, t"Green" -> Color.GREEN,
+  private val palette: scala.List[(Text, Int)] =
+    scala.List(t"Black" -> Color.BLACK, t"Red" -> Color.RED, t"Green" -> Color.GREEN,
         t"Blue" -> Color.BLUE, t"Magenta" -> Color.MAGENTA)
 
   override def onCreate(saved: android.os.Bundle): Unit =

@@ -254,6 +254,12 @@ toolchain guest
     set cc-new
     set language experimental.captureChecking
 
+# An Android application, compiled as build.mill's driver compiles it: by the compiler as it
+# comes, with nothing but what the facades' macros need
+toolchain application
+  tool scalac
+    set experimental
+
 # A library's suite, compiled for Scala Native as its own suite is for the JVM
 toolchain suite
   extend harness prelude checked
@@ -6226,6 +6232,9 @@ project nativelink
     artifact macos-arm/app exe/darwin/arm64
       set main-class nativelink.Main
 
+      # Homebrew keeps OpenSSL, which the TLS backend links, outside the linker's own directories
+      set link-option -L/opt/homebrew/opt/openssl@3/lib
+
   # OpenSSL with nothing else which links libcrypto: it is loaded by path as the program runs
   module crypto
     source nativelink/crypto/*.scala
@@ -6340,29 +6349,47 @@ project wasm
 # Two Android applications, written against Android's and Kotlin's APIs through xenophile's
 # facades, each dexed, packaged and signed as an APK with no Android SDK build tool
 #
-# build.mill compiles these through a driver of its own (tests/android/builder), and does
-# not say with which options: the toolchain here is the harnesses' common one
+# build.mill compiles these through a driver of its own (tests/android/builder), whose
+# options are the toolchain's here
 project android
   description  Two Android applications, each dexed, packaged and signed as an APK with no Android SDK build tool
-  use harness
+  use application
+
+  # The platform the applications are compiled against, which the device has: its classes are
+  # those of this release in the Android SDK. What an application declares of itself, which
+  # an Android manifest would say, is its artifact's settings.
+  host android.com android-34
 
   module dice
     source tests/android/src/dice.scala
-    source tests/android/AndroidManifest.xml android-manifest
-    require android
+    require android.platform
     include xenophile/kotlin
     include iridescence/core
     universe jvm
     artifact app.apk android-app
+      set main-class dice.DiceActivity
+      set package dev.soundness.dice
+      set label  Dice Roller
+      set min-api 26
+      set target-api 36
+      set version-code 1
+      set version-name 1.0
+      set permission android.permission.VIBRATE
 
   module sketch
     source tests/android/src/sketch.scala
-    source tests/android/AndroidManifest.xml android-manifest
-    require android
+    require android.platform
     include xenophile/kotlin
     include iridescence/core
     universe jvm
     artifact app.apk android-app
+      set main-class sketch.SketchActivity
+      set package dev.soundness.sketch
+      set label Sketch
+      set min-api 26
+      set target-api 36
+      set version-code 1
+      set version-name 1.0
 
 # What the build takes from beyond itself, each a file named by its address with the hash of
 # what is there (`fury edit hash` writes one where there is none). A module is one file, and
@@ -7549,4 +7576,3 @@ project external
     include https://repo1.maven.org/maven2/dev/zio/zio-streams_3/2.1.26/zio-streams_3-2.1.26.jar
       hash 2222545dc592f0fc115e51385b987b958b1b91e60bb6742173b82d044bb72bfd
     include zio
-
