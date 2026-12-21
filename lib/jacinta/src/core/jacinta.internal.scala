@@ -928,21 +928,23 @@ object internal:
                   $combined && {
                     val n = $scrutinee.objectSize
                     val keep = $literalKeysExpr.to[Set]
-                    val keysBuf = scala.collection.mutable.ArrayBuffer.empty[String]
-                    val valsBuf = scala.collection.mutable.ArrayBuffer.empty[Any]
+                    val keysBuf: Sequence[String]^ = Sequence()
+                    val valsBuf: Sequence[Any]^ = Sequence()
                     var j = 0
 
                     while j < n do
                       val key = $scrutinee.objectKey(j)
 
                       if !keep.has(key) then
-                        keysBuf += key
-                        valsBuf += $scrutinee.objectValue(j)
+                        keysBuf.add(key)
+                        valsBuf.add($scrutinee.objectValue(j))
 
                       j += 1
 
                     $array(${Term(idx)}) =
-                      Json.ast(Json.Ast.obj(Array.from(keysBuf), Array.from(valsBuf)))
+                      Json.ast:
+                        Json.Ast.obj
+                          ( Series.freeze(keysBuf).to[Array], Series.freeze(valsBuf).to[Array] )
 
                     true
                   }
