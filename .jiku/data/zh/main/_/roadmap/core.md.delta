@@ -59,7 +59,7 @@ jiku 2 language
 ! standard buffers, which are the most numerous of the remaining uses. The sorted map and set
 ! follow (`core-1`), and then the queue, the double-ended queue, the set of bits and the tables
 ! keyed by identity or held weakly (`core-8`).
-@ 0 9 0 0b359975c8ebd6200708de0b49df9f6c
+@ 0 10 0 0975e37e532c66bd190d1221b0ebff07
 + 缺失的结构排在最先，因为每个需要它们的新库都会增加债务。
 + 索引序列将成为平台自己的松弛基数向量（`core-7`）。
 + 它有一种被独占持有的可变形式，可以就地追加和更新，并能在常数时间内冻结为不可变序列；这种形式就是可增长缓冲区，它取代标准缓冲区，而标准缓冲区是剩余用途中数量最多的。

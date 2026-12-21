@@ -17,7 +17,7 @@ jiku 2 release
 +   track core
 +   horizon near-mid
 +   status open
-+   baseline  28 files use a stdlib or Java queue, priority queue, bit set, LongMap, or weak or identity-keyed map (2026-12-21; 27 on 2026-12-15). A table keyed by identity is already a Registry or a Pool with identityEquality, and a LongMap a Map of its shape, so the three files which name IdentityHashMap and the one which names LongMap have only to change; proscenium has had a Queue since 2026-12-21, which acyclicity uses, and the other queues are fields of classes which are not exclusive
++   baseline  28 files use a stdlib or Java queue, priority queue, bit set, LongMap, or weak or identity-keyed map (2026-12-21; 27 on 2026-12-15). A table keyed by identity is already a Registry or a Pool with identityEquality, and a LongMap a Map of its shape, so the three files which name IdentityHashMap and the one which names LongMap have only to change; proscenium has had a Queue since 2026-12-21, which acyclicity, telekinesis's HTTP/2 machine and scintillate's reactor use; the queues which are left are shared between threads, are searched as well as taken from, or are in classes which are not exclusive
 +   criterion  proscenium provides a queue, a heap, a set of bits and a table held weakly; git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l counts only boundary files
 +
 + item
