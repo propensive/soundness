@@ -2224,7 +2224,13 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
   // Takes the last element away, and gives it back: the sequence has one.
   update def pull(): element =
     if count == 0 then throw new java.util.NoSuchElementException("pull from an empty sequence")
-    val last = read(count - 1)
+    val end = tail
+
+    // The last element is nearly always in the tail, and is read from it without a search.
+    val last =
+      if tailLength > 0 && end != null
+      then Universal.cast[element](Leaf.read(Universal.cast[AnyRef](end), kind, tailLength - 1))
+      else read(count - 1)
 
     if tailLength > 0 then
       tailLength -= 1
@@ -2421,6 +2427,24 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
   // had written: those are kept, and are what it next writes, so that a sequence which is
   // filled and emptied over and over makes no more arrays than it needed the first time.
   update def clear(): Unit =
+    val last = tail
+
+    // A sequence which is no more than its tail keeps it where it is.
+    if root == null && headLength == 0 && last != null && kind == initial
+      && initial != Leaf.Mixed && Leaf.kind(last) == initial
+    then
+      if initial == Leaf.References then
+        // [ownership] the tail is the sequence's own
+        java.util.Arrays.fill(Universal.cast[Leaf.Slots^](last), 0, tailLength, null)
+
+      head = null
+      headStart = 0
+      fresh = false
+      count = 0
+      tailLength = 0
+    else scrub()
+
+  private update def scrub(): Unit =
     if initial != Leaf.Mixed then
       val wanted = spares + (treeSize >>> 5) + 2
       val held = kept

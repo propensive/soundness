@@ -321,6 +321,51 @@ object SeriesBenchmarks extends Suite("series-bench", m"Series benchmarks"):
         case Buffered.Sequence => '{ proscenium.SeriesBenchmarks.tiny.writeSequence() }
         case Buffered.Stdlib   => '{ proscenium.SeriesBenchmarks.tiny.writeBuffer() }
 
+    bench(m"Take every one of 8 integers from the end of a buffer")
+      ( target = 1*Second,
+        baseline = Buffered.Stdlib,
+        comparison = Baseline(compare = Min) )
+
+    . over(Buffered):
+        case Buffered.Sequence => '{ proscenium.SeriesBenchmarks.tiny.popSequence() }
+        case Buffered.Stdlib   => '{ proscenium.SeriesBenchmarks.tiny.popBuffer() }
+
+    bench(m"Empty a buffer of 8 integers and fill it again, four times")
+      ( target = 1*Second,
+        baseline = Buffered.Stdlib,
+        comparison = Baseline(compare = Min) )
+
+    . over(Buffered):
+        case Buffered.Sequence => '{ proscenium.SeriesBenchmarks.tiny.refillSequence() }
+        case Buffered.Stdlib   => '{ proscenium.SeriesBenchmarks.tiny.refillBuffer() }
+
+    bench(m"Copy a buffer of 8 integers out to an array")
+      ( target = 1*Second,
+        baseline = Buffered.Stdlib,
+        comparison = Baseline(compare = Min) )
+
+    . over(Buffered):
+        case Buffered.Sequence => '{ proscenium.SeriesBenchmarks.tiny.arraySequence() }
+        case Buffered.Stdlib   => '{ proscenium.SeriesBenchmarks.tiny.arrayBuffer() }
+
+    bench(m"Fill a buffer from an array of 8 integers, twice")
+      ( target = 1*Second,
+        baseline = Buffered.Stdlib,
+        comparison = Baseline(compare = Min) )
+
+    . over(Buffered):
+        case Buffered.Sequence => '{ proscenium.SeriesBenchmarks.tiny.bulkSequence() }
+        case Buffered.Stdlib   => '{ proscenium.SeriesBenchmarks.tiny.bulkBuffer() }
+
+    bench(m"Sort a buffer of 8 integers in place")
+      ( target = 1*Second,
+        baseline = Buffered.Stdlib,
+        comparison = Baseline(compare = Min) )
+
+    . over(Buffered):
+        case Buffered.Sequence => '{ proscenium.SeriesBenchmarks.tiny.sortSequence() }
+        case Buffered.Stdlib   => '{ proscenium.SeriesBenchmarks.tiny.sortBuffer() }
+
     bench(m"Replace one in sixteen of 8 integers in place")
       ( target = 1*Second,
         baseline = Edited.Stdlib,
@@ -567,6 +612,51 @@ object SeriesBenchmarks extends Suite("series-bench", m"Series benchmarks"):
     . over(Buffered):
         case Buffered.Sequence => '{ proscenium.SeriesBenchmarks.small.writeSequence() }
         case Buffered.Stdlib   => '{ proscenium.SeriesBenchmarks.small.writeBuffer() }
+
+    bench(m"Take every one of 8 integers from the end of a buffer")
+      ( target = 1*Second,
+        baseline = Buffered.Stdlib,
+        comparison = Baseline(compare = Min) )
+
+    . over(Buffered):
+        case Buffered.Sequence => '{ proscenium.SeriesBenchmarks.small.popSequence() }
+        case Buffered.Stdlib   => '{ proscenium.SeriesBenchmarks.small.popBuffer() }
+
+    bench(m"Empty a buffer of 8 integers and fill it again, four times")
+      ( target = 1*Second,
+        baseline = Buffered.Stdlib,
+        comparison = Baseline(compare = Min) )
+
+    . over(Buffered):
+        case Buffered.Sequence => '{ proscenium.SeriesBenchmarks.small.refillSequence() }
+        case Buffered.Stdlib   => '{ proscenium.SeriesBenchmarks.small.refillBuffer() }
+
+    bench(m"Copy a buffer of 8 integers out to an array")
+      ( target = 1*Second,
+        baseline = Buffered.Stdlib,
+        comparison = Baseline(compare = Min) )
+
+    . over(Buffered):
+        case Buffered.Sequence => '{ proscenium.SeriesBenchmarks.small.arraySequence() }
+        case Buffered.Stdlib   => '{ proscenium.SeriesBenchmarks.small.arrayBuffer() }
+
+    bench(m"Fill a buffer from an array of 8 integers, twice")
+      ( target = 1*Second,
+        baseline = Buffered.Stdlib,
+        comparison = Baseline(compare = Min) )
+
+    . over(Buffered):
+        case Buffered.Sequence => '{ proscenium.SeriesBenchmarks.small.bulkSequence() }
+        case Buffered.Stdlib   => '{ proscenium.SeriesBenchmarks.small.bulkBuffer() }
+
+    bench(m"Sort a buffer of 8 integers in place")
+      ( target = 1*Second,
+        baseline = Buffered.Stdlib,
+        comparison = Baseline(compare = Min) )
+
+    . over(Buffered):
+        case Buffered.Sequence => '{ proscenium.SeriesBenchmarks.small.sortSequence() }
+        case Buffered.Stdlib   => '{ proscenium.SeriesBenchmarks.small.sortBuffer() }
 
     bench(m"Replace one in sixteen of 32 integers in place")
       ( target = 1*Second,
@@ -815,6 +905,51 @@ object SeriesBenchmarks extends Suite("series-bench", m"Series benchmarks"):
         case Buffered.Sequence => '{ proscenium.SeriesBenchmarks.few.writeSequence() }
         case Buffered.Stdlib   => '{ proscenium.SeriesBenchmarks.few.writeBuffer() }
 
+    bench(m"Take every one of 8 integers from the end of a buffer")
+      ( target = 1*Second,
+        baseline = Buffered.Stdlib,
+        comparison = Baseline(compare = Min) )
+
+    . over(Buffered):
+        case Buffered.Sequence => '{ proscenium.SeriesBenchmarks.few.popSequence() }
+        case Buffered.Stdlib   => '{ proscenium.SeriesBenchmarks.few.popBuffer() }
+
+    bench(m"Empty a buffer of 8 integers and fill it again, four times")
+      ( target = 1*Second,
+        baseline = Buffered.Stdlib,
+        comparison = Baseline(compare = Min) )
+
+    . over(Buffered):
+        case Buffered.Sequence => '{ proscenium.SeriesBenchmarks.few.refillSequence() }
+        case Buffered.Stdlib   => '{ proscenium.SeriesBenchmarks.few.refillBuffer() }
+
+    bench(m"Copy a buffer of 8 integers out to an array")
+      ( target = 1*Second,
+        baseline = Buffered.Stdlib,
+        comparison = Baseline(compare = Min) )
+
+    . over(Buffered):
+        case Buffered.Sequence => '{ proscenium.SeriesBenchmarks.few.arraySequence() }
+        case Buffered.Stdlib   => '{ proscenium.SeriesBenchmarks.few.arrayBuffer() }
+
+    bench(m"Fill a buffer from an array of 8 integers, twice")
+      ( target = 1*Second,
+        baseline = Buffered.Stdlib,
+        comparison = Baseline(compare = Min) )
+
+    . over(Buffered):
+        case Buffered.Sequence => '{ proscenium.SeriesBenchmarks.few.bulkSequence() }
+        case Buffered.Stdlib   => '{ proscenium.SeriesBenchmarks.few.bulkBuffer() }
+
+    bench(m"Sort a buffer of 8 integers in place")
+      ( target = 1*Second,
+        baseline = Buffered.Stdlib,
+        comparison = Baseline(compare = Min) )
+
+    . over(Buffered):
+        case Buffered.Sequence => '{ proscenium.SeriesBenchmarks.few.sortSequence() }
+        case Buffered.Stdlib   => '{ proscenium.SeriesBenchmarks.few.sortBuffer() }
+
     bench(m"Replace one in sixteen of 1024 integers in place")
       ( target = 1*Second,
         baseline = Edited.Stdlib,
@@ -1061,6 +1196,51 @@ object SeriesBenchmarks extends Suite("series-bench", m"Series benchmarks"):
     . over(Buffered):
         case Buffered.Sequence => '{ proscenium.SeriesBenchmarks.many.writeSequence() }
         case Buffered.Stdlib   => '{ proscenium.SeriesBenchmarks.many.writeBuffer() }
+
+    bench(m"Take every one of 8 integers from the end of a buffer")
+      ( target = 1*Second,
+        baseline = Buffered.Stdlib,
+        comparison = Baseline(compare = Min) )
+
+    . over(Buffered):
+        case Buffered.Sequence => '{ proscenium.SeriesBenchmarks.many.popSequence() }
+        case Buffered.Stdlib   => '{ proscenium.SeriesBenchmarks.many.popBuffer() }
+
+    bench(m"Empty a buffer of 8 integers and fill it again, four times")
+      ( target = 1*Second,
+        baseline = Buffered.Stdlib,
+        comparison = Baseline(compare = Min) )
+
+    . over(Buffered):
+        case Buffered.Sequence => '{ proscenium.SeriesBenchmarks.many.refillSequence() }
+        case Buffered.Stdlib   => '{ proscenium.SeriesBenchmarks.many.refillBuffer() }
+
+    bench(m"Copy a buffer of 8 integers out to an array")
+      ( target = 1*Second,
+        baseline = Buffered.Stdlib,
+        comparison = Baseline(compare = Min) )
+
+    . over(Buffered):
+        case Buffered.Sequence => '{ proscenium.SeriesBenchmarks.many.arraySequence() }
+        case Buffered.Stdlib   => '{ proscenium.SeriesBenchmarks.many.arrayBuffer() }
+
+    bench(m"Fill a buffer from an array of 8 integers, twice")
+      ( target = 1*Second,
+        baseline = Buffered.Stdlib,
+        comparison = Baseline(compare = Min) )
+
+    . over(Buffered):
+        case Buffered.Sequence => '{ proscenium.SeriesBenchmarks.many.bulkSequence() }
+        case Buffered.Stdlib   => '{ proscenium.SeriesBenchmarks.many.bulkBuffer() }
+
+    bench(m"Sort a buffer of 8 integers in place")
+      ( target = 1*Second,
+        baseline = Buffered.Stdlib,
+        comparison = Baseline(compare = Min) )
+
+    . over(Buffered):
+        case Buffered.Sequence => '{ proscenium.SeriesBenchmarks.many.sortSequence() }
+        case Buffered.Stdlib   => '{ proscenium.SeriesBenchmarks.many.sortBuffer() }
 
     bench(m"Replace one in sixteen of a million integers in place")
       ( target = 1*Second,
