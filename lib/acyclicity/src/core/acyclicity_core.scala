@@ -32,7 +32,6 @@
                                                                                                   */
 package acyclicity
 
-import scala.collection.mutable as scm
 
 import anticipation.*
 import contingency.*
@@ -59,16 +58,17 @@ extension [node](start: node)
   :   Digraph[node] =
 
     val register = Register[node, Set[node]]()
-    val todo = scm.ArrayBuffer[node](start)
+    val todo: Sequence[node]^ = Sequence()
+    todo.add(start)
 
     // Terminated by state: each node is entered into the register once, when first expanded.
-    while todo.nonEmpty do
-      val node = todo.remove(todo.length - 1)
+    while todo.size > 0 do
+      val node = todo.pull()
 
       if !register.defines(node) then
         val children = Set.from(dependencies(node))
         register(node) = children
-        children.each: child => if !register.defines(child) then todo += child
+        children.each: child => if !register.defines(child) then todo.add(child)
 
     Digraph.of(Ledger.freeze(register))
 

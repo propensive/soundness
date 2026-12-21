@@ -34,7 +34,6 @@ package acyclicity
 
 import scala.collection as sc
 import scala.collection.immutable as sci
-import scala.collection.mutable as scm
 import scala.util.boundary, boundary.break
 
 import denominative.*
@@ -141,7 +140,7 @@ private[acyclicity] object Search:
 
     val register = Ledger.thaw(adjacency)
     val absent = Set.vacant(discernible)
-    val origins = scm.ArrayBuffer[node]()
+    val origins: Sequence[node]^ = Sequence()
 
     nodes.each: node =>
       if register.defines(node) then
@@ -150,9 +149,9 @@ private[acyclicity] object Search:
         origins.clear()
 
         register.each: (from, targets) =>
-          if targets.has(node) && !discernible.equal(from, node) then origins += from
+          if targets.has(node) && !discernible.equal(from, node) then origins.add(from)
 
-        origins.foreach: from =>
+        origins.each: from =>
           val kept = without(register.fetch(from, absent), node)
           register(from) = if onward.nil then kept else kept + onward
 
@@ -174,38 +173,38 @@ private[acyclicity] object Search:
 
     val entered = Pool[node]()
     val finished = Pool[node]()
-    val order = scm.ListBuffer[node]()
-    val path = scm.ArrayBuffer[node]()               // the grey chain
-    val pending = scm.ArrayBuffer[sc.Iterator[node]]()  // each grey node's unvisited successors
+    var order: sci.List[node] = sci.Nil              // the postorder, last first
+    val path: Sequence[node]^ = Sequence()           // the grey chain
+    val pending: Sequence[sc.Iterator[node]]^ = Sequence()  // each grey node's unvisited successors
 
     boundary:
       nodes.each: start =>
         if !entered.has(start) then
           entered.add(start)
-          path += start
-          pending += successors.cursor(start)
+          path.add(start)
+          pending.add(successors.cursor(start))
 
           // Terminated by state: the chain empties when every node reached is black.
-          while path.nonEmpty do
-            val iterator = pending(pending.length - 1)
+          while path.size > 0 do
+            val iterator = pending.read(pending.size - 1)
 
             if iterator.hasNext then
               val next = iterator.next()
 
               if !entered.has(next) then
                 entered.add(next)
-                path += next
-                pending += successors.cursor(next)
+                path.add(next)
+                pending.add(successors.cursor(next))
               else if !finished.has(next) then
-                val from = path.indexWhere(discernible.equal(_, next))
-                break(Left(path.drop(from).toList :+ next))
+                val from = path.position(discernible.equal(_, next))
+                break(Left(sci.List.tabulate(path.size - from)(index => path.read(from + index)) :+ next))
             else
-              val done = path.remove(path.length - 1)
-              pending.remove(pending.length - 1)
+              val done = path.pull()
+              pending.pull()
               finished.add(done)
-              order += done
+              order = done :: order
 
-      Right(order.toList)
+      Right(order.reverse)
 
   // Everything reachable from `start`, inclusive, by an iterative search with a visited set:
   // total on cyclic input, and O(reach) in both time and stack. The visited set is the result:
@@ -219,14 +218,15 @@ private[acyclicity] object Search:
 
     val seen = Pool[node]()
     seen.add(start)
-    val stack = scm.ArrayBuffer[node](start)
+    val stack: Sequence[node]^ = Sequence()
+    stack.add(start)
 
     // Terminated by state: every node is pushed at most once, when first seen.
-    while stack.nonEmpty do
-      successors(stack.remove(stack.length - 1)).each: child =>
+    while stack.size > 0 do
+      successors(stack.pull()).each: child =>
         if !seen.has(child) then
           seen.add(child)
-          stack += child
+          stack.add(child)
 
     Set.freeze(seen)
 
@@ -236,14 +236,15 @@ private[acyclicity] object Search:
 
     val seen = Pool[node]()
     seen.add(start)
-    val stack = scm.ArrayBuffer[node](start)
+    val stack: Sequence[node]^ = Sequence()
+    stack.add(start)
 
     // Terminated by state, as above.
-    while stack.nonEmpty do
-      successors.each(stack.remove(stack.length - 1)): child =>
+    while stack.size > 0 do
+      successors.each(stack.pull()): child =>
         if !seen.has(child) then
           seen.add(child)
-          stack += child
+          stack.add(child)
 
     Set.freeze(seen)
 

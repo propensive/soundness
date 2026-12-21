@@ -42,7 +42,7 @@ import scala.collection.mutable as scm
 import denominative.*
 import fulminate.*
 import murmuration.*
-import rudiments.{at, bind, each, fuse, next, order, ordinal, state}
+import rudiments.{at, bind, each, fuse, next, order, ordinal, sort, state}
 import vacuous.*
 
 import rudiments.sortingAlgorithms.timsort
@@ -221,19 +221,19 @@ object Layering:
       // The weighted median of a vertex's neighbours' positions in the fixed adjacent layer,
       // or -1 for a vertex with no neighbours there, which keeps its place.
       def median(neighbours: List[Vertex[node]], fixed: Int): Double =
-        val sorted: scm.ArrayBuffer[Int] = scm.ArrayBuffer()
-        neighbours.each: vertex => sorted += position(fixed)(vertex)
-        sorted.sortInPlace()
-        val count = sorted.length
+        val sorted: Sequence[Int]^ = Sequence()
+        neighbours.each: vertex => sorted.add(position(fixed)(vertex))
+        sorted.sort()
+        val count = sorted.size
         val middle = count/2
 
         if count == 0 then -1.0
-        else if count%2 == 1 then sorted(middle).toDouble
-        else if count == 2 then (sorted(0) + sorted(1))/2.0
+        else if count%2 == 1 then sorted.read(middle).toDouble
+        else if count == 2 then (sorted.read(0) + sorted.read(1))/2.0
         else
-          val left = (sorted(middle - 1) - sorted(0)).toDouble
-          val right = (sorted(count - 1) - sorted(middle)).toDouble
-          (sorted(middle - 1)*right + sorted(middle)*left)/(left + right)
+          val left = (sorted.read(middle - 1) - sorted.read(0)).toDouble
+          val right = (sorted.read(count - 1) - sorted.read(middle)).toDouble
+          (sorted.read(middle - 1)*right + sorted.read(middle)*left)/(left + right)
 
       // Reorders a layer by its vertices' medians in the fixed adjacent layer, leaving the
       // vertices with no neighbours there where they are.
