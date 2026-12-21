@@ -33,7 +33,6 @@
 package austronesian
 
 import scala.caps
-import scala.collection.immutable.Vector
 
 import anticipation.*
 import contingency.*
