@@ -1617,6 +1617,11 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
   private var tail: AnyRef | Null = null
   private var tailLength: Int = 0
 
+  // The leaves which `clear` kept: arrays of thirty-two which were the sequence's own, in an
+  // array of them, of which the first `spares` are waiting to be used again.
+  private var kept: AnyRef | Null = null
+  private var spares: Int = 0
+
   def size: Int = count
 
   // The element at `index`, or `absent` if the sequence has none there: the total read, which
@@ -1725,7 +1730,12 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
     else Universal.cast[java.lang.Boolean](Universal.cast[Leaf.Slots](leaf)(at)).booleanValue
 
   // Says that the sequence has been given a value its leaves cannot keep unboxed.
-  private update def widen(): Unit = kind = if count == 0 then Leaf.References else Leaf.Mixed
+  // An empty sequence begins again with leaves of references, and gives up the tail it had
+  // emptied, which is not one.
+  private update def widen(): Unit =
+    if count > 0 then kind = Leaf.Mixed else
+      kind = Leaf.References
+      tail = null
 
   // Puts `element` after the last. A sequence whose elements are statically of a primitive
   // type is given one as it is, and writes it to its array without a box between.
@@ -1837,16 +1847,16 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
       Leaf.write(leaf, kind, length, element)
       tailLength = length + 1
       count += 1
-    else extend(element)
+    else grow(element)
 
   // Puts `element` after the last, when the tail has no room for it, or cannot keep it.
-  private update def extend(element: element): Unit =
+  private update def grow(element: element): Unit =
     if tailLength == Leaf.Width then flush()
     var leaf = tail
 
     if leaf == null || tailLength == 0 then
       if !Leaf.fits(kind, element) then widen()
-      leaf = Leaf.allocate(if kind == Leaf.Mixed then Leaf.References else kind, Leaf.Width)
+      leaf = blank(if kind == Leaf.Mixed then Leaf.References else kind)
       tail = leaf
     else if !Leaf.fits(Leaf.actual(leaf, kind), element) then
       leaf = Leaf.spaced(leaf, kind, 0, tailLength, 0, Leaf.Width - tailLength, true)
@@ -1964,7 +1974,7 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
         treeSize += Leaf.Width
 
       if !Leaf.fits(kind, element) then widen()
-      val leaf = Leaf.allocate(if kind == Leaf.Mixed then Leaf.References else kind, Leaf.Width)
+      val leaf = blank(if kind == Leaf.Mixed then Leaf.References else kind)
       Leaf.write(leaf, kind, Leaf.Width - 1, element)
       head = leaf
       headStart = Leaf.Width - 1
@@ -2219,6 +2229,32 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
     if tailLength > 0 then
       tailLength -= 1
       count -= 1
+    else if treeSize > 0 && !relaxed then
+      // The last leaf of the tree is taken back as the tail. One which is the sequence's own
+      // is taken as it is, and the tree gives it up; any other is a series's, and is copied.
+      val trunk = Universal.cast[AnyRef](root)
+      val position = offset + treeSize - Leaf.Width
+      val above = SeriesNode.parent(trunk, shift, position)
+      val slot = (position >>> 5) & 31
+      val leaf = SeriesNode.child(above, slot)
+
+      tail =
+        if SeriesNode.holds(above, token, slot) then leaf
+        else Leaf.spaced(leaf, kind, 0, Leaf.Width, 0, 0, false)
+
+      treeSize -= Leaf.Width
+
+      // The tree is cut back to what is left of it: its branches which are the sequence's
+      // own are written where they are, and the rest copied.
+      if treeSize > 0
+      then root = SeriesNode.keep(trunk, shift, position + Leaf.Width, position, token)
+      else
+        root = null
+        shift = 0
+        offset = 0
+
+      tailLength = Leaf.Width - 1
+      count -= 1
     else adopt(current().slice(0, count - 1))
 
     last
@@ -2247,8 +2283,176 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
   // Keeps the first `size` elements, and no others.
   update def truncate(size: Int): Unit = if size < count then adopt(current().slice(0, size))
 
-  // Empties the sequence, which is then as it was when it was made.
+  // Whether any element is `value`.
+  def has(value: element)(using discernible: element is Discernible): Boolean =
+    Series.has[element](Series.of(current()), value)
+
+  // The position of the first element which `predicate` holds for, or less than none if
+  // there is none: what the `where` and `seek` extensions in rudiments ask.
+  def position(predicate: element => Boolean): Int =
+    val walk = SeriesTree.walk[element](current())
+    var index = 0
+    var found = -1
+
+    // Terminated by the sequence's end, or by the element.
+    while found < 0 && walk.hasNext do
+      if predicate(walk.next()) then found = index
+      index += 1
+
+    found
+
+  // Copies every element, in order, into `target` from its place `from`: a leaf at a time,
+  // where the leaf and the array hold their elements alike.
+  def copy(target: scala.Array[element]^, from: Int): Unit =
+    val walk = SeriesTree.walk[element](current())
+    val wanted = Leaf.kind(target)
+    var to = from
+
+    // Terminated by the sequence's end.
+    while walk.left > 0 do
+      val run = walk.run
+      val leaf = walk.leaf
+
+      if Leaf.kind(leaf) == wanted then java.lang.System.arraycopy(leaf, walk.at, target, to, run)
+      else
+        val own = Leaf.kind(leaf)
+        var index = 0
+
+        // Terminated by the run.
+        while index < run do
+          target(to + index) = Universal.cast[element](Leaf.read(leaf, own, walk.at + index))
+          index += 1
+
+      walk.advance(run)
+      to += run
+
+  // The elements as a new array.
+  def array()(using scala.reflect.ClassTag[element]): scala.Array[element]^ =
+    val result: scala.Array[element]^ = new scala.Array[element](count)
+    copy(result, 0)
+    result
+
+  // Puts the `length` elements of `source` from its place `from` after the last: as many at
+  // once as the tail has room for, where the tail and the array hold their elements alike.
+  update def extend(source: scala.Array[element]^{caps.any.rd}, from: Int, length: Int): Unit =
+    val alike = Leaf.kind(source)
+    val end = from + length
+    var index = from
+
+    // Terminated by the end of what is added.
+    while index < end do
+      val leaf = tail
+      val room = Leaf.Width - tailLength
+
+      if leaf != null && room > 0 && Leaf.kind(leaf) == alike then
+        val run = if end - index < room then end - index else room
+        java.lang.System.arraycopy(source, index, leaf, tailLength, run)
+        tailLength += run
+        count += run
+        index += run
+      else
+        append(source(index))
+        index += 1
+
+  // Puts every element of `series` after the last. A long series is joined as two series
+  // are, with its tree shared; a short one is added an element at a time.
+  update def extend(series: Series[element]): Unit =
+    val tree = Series.tree(series)
+
+    if count == 0 then adopt(tree)
+    else if tree.count > 2*Leaf.Width then adopt(current().joined(tree))
+    else
+      val walk = SeriesTree.walk[element](tree)
+
+      // Terminated by the end of the series.
+      while walk.hasNext do append(walk.next())
+
+  // Gives every element, boxed if it is primitive, to `lambda` as an array which it may
+  // rearrange, and then holds what the array holds, in its order: how a sequence is sorted.
+  update def rearrange(lambda: scala.Array[AnyRef]^ => Unit): Unit =
+    val size = count
+    val scratch: scala.Array[AnyRef]^ = new scala.Array[AnyRef](size)
+    var index = 0
+    val walk = SeriesTree.walk[element](current())
+
+    // Terminated by the sequence's end.
+    while walk.hasNext do
+      scratch(index) = Universal.cast[AnyRef](walk.next())
+      index += 1
+
+    lambda(scratch)
+    clear()
+    index = 0
+
+    // Terminated by the size.
+    while index < size do
+      append(Universal.cast[element](scratch(index)))
+      index += 1
+
+  // A leaf of thirty-two of `own`, which is not `Mixed`: one which `clear` kept, if it kept
+  // one of that kind, and a new one if not.
+  private update def blank(own: Int): AnyRef =
+    val held = kept
+
+    if spares > 0 && held != null && own == initial then
+      spares -= 1
+      // [ownership] the leaves which were kept are the sequence's own
+      val stack = Universal.cast[Leaf.Slots^](held)
+      val leaf = Universal.cast[AnyRef](stack(spares))
+      stack(spares) = null
+      leaf
+    else Leaf.allocate(own, Leaf.Width)
+
+  // Keeps `leaf`, which is the sequence's own, to be used again, if it is one a new leaf
+  // could be: an array of thirty-two of the kind the sequence began with. A leaf of
+  // references is emptied, so that it keeps nothing alive.
+  private update def keep(leaf: AnyRef | Null, stack: Leaf.Slots^): Unit =
+    if leaf != null && spares < stack.length && Leaf.kind(leaf) == initial
+      && Leaf.length(leaf, initial) == Leaf.Width
+    then
+      if initial == Leaf.References then
+        // [ownership] the leaf is the sequence's own
+        java.util.Arrays.fill(Universal.cast[Leaf.Slots^](leaf), null)
+
+      stack(spares) = leaf
+      spares += 1
+
+  // Empties the sequence, which is then as it was when it was made, but for the leaves it
+  // had written: those are kept, and are what it next writes, so that a sequence which is
+  // filled and emptied over and over makes no more arrays than it needed the first time.
   update def clear(): Unit =
+    if initial != Leaf.Mixed then
+      val wanted = spares + (treeSize >>> 5) + 2
+      val held = kept
+
+      // [ownership] the array of leaves which were kept is the sequence's own
+      val stack: Leaf.Slots^ =
+        if held != null && Universal.cast[Leaf.Slots](held).length >= wanted
+        then Universal.cast[Leaf.Slots^](held)
+        else
+          val larger: Leaf.Slots^ = new scala.Array[AnyRef | Null](wanted)
+          if held != null then java.lang.System.arraycopy(held, 0, larger, 0, spares)
+          larger
+
+      if tailLength > 0 || tail != null then keep(tail, stack)
+      if fresh then keep(head, stack)
+      val trunk = root
+
+      if trunk != null then
+        spares = SeriesNode.reclaim(trunk, shift, token, initial, stack, spares)
+
+        if initial == Leaf.References then
+          var index = 0
+
+          // Terminated by the leaves which were kept.
+          while index < spares do
+            // [ownership] the leaves which were kept are the sequence's own
+            java.util.Arrays.fill(Universal.cast[Leaf.Slots^](stack(index)), null)
+            index += 1
+
+      // [transfer] the array is the sequence's own, and is held by nothing else
+      kept = caps.unsafe.unsafeAssumePure(stack)
+
     token = new java.lang.Object()
     count = 0
     kind = initial

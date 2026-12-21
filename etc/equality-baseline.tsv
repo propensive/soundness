@@ -108,7 +108,7 @@ lib/proscenium/src/core/proscenium.Unboxed.scala	1	0	0	0	0	0	0	0	0
 lib/proscenium/src/core/proscenium.equality.scala	20	0	0	0	0	0	0	0	0
 lib/proscenium/src/core/proscenium_core.scala	0	0	0	0	0	5	0	0	0
 lib/proscenium/src/core/soundness_proscenium_core.scala	0	0	0	0	0	1	0	0	0
-lib/proscenium/src/test/proscenium.SeriesProbe.scala	7	2	0	0	0	0	0	0	0
+lib/proscenium/src/test/proscenium.SeriesProbe.scala	10	2	0	0	0	0	0	0	0
 lib/proscenium/src/test/proscenium_test.scala	0	0	0	0	0	0	0	0	2
 lib/proscenium/src/test/prosceniumtest.Tests.scala	1	6	1	0	0	2	0	0	3
 lib/proscenium/src/universal/proscenium.Universalized.scala	0	0	0	2	0	0	0	0	0

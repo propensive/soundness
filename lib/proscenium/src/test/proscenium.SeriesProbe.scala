@@ -145,7 +145,7 @@ object SeriesProbe:
       val length = model.length
       val place = if length == 0 then 0 else (((local >>> 13) & 0x7fffffffL) % length).toInt
 
-      ((local >>> 33) % 12).toInt match
+      ((local >>> 33) % 19).toInt match
         case 0 | 1 | 2 | 3 | 4 =>
           sequence.add(element)
           model = model :+ element
@@ -172,6 +172,67 @@ object SeriesProbe:
           if length > 0 then
             good = good && Universal.equal(sequence.pull(), model.last)
             model = model.init
+
+        case 11 =>
+          // A run of elements from an array, which crosses leaves.
+          val run = ((local >>> 20) & 63L).toInt
+          val source = new scala.Array[Any](run + 3)
+          java.util.Arrays.fill(Universal.cast[scala.Array[AnyRef | Null]](source), element)
+          sequence.extend(source, 2, run)
+          model = model ++ scala.collection.immutable.Vector.fill(run)(element)
+
+        case 12 =>
+          // A series, short or long, put after the last.
+          val more = if (local & 64L) == 0L || length > 20000 then Series.slice(before, 0, 9) else before
+          sequence.extend(more)
+          model = model ++ Series.stdlib(more)
+
+        case 13 =>
+          // Rearranged as an array: here, turned about.
+          if length < 20000 then sequence.rearrange: scratch =>
+            var low = 0
+            var high = scratch.length - 1
+
+            // Terminated by the middle.
+            while low < high do
+              val swapped = scratch(low)
+              scratch(low) = scratch(high)
+              scratch(high) = swapped
+              low += 1
+              high -= 1
+
+          if length < 20000 then model = model.reverse
+
+        case 14 =>
+          // Copied out, and searched.
+          val copied = sequence.array()(using scala.reflect.ClassTag.Any)
+          good = good && copied.length == model.length
+          var at = 0
+
+          // Bounded by the length.
+          while good && at < copied.length do
+            good = Universal.equal(copied(at), model(at))
+            at += 1
+
+          good = good && sequence.position(Universal.equal(_, element)) == model.indexOf(element)
+
+        case 15 | 16 =>
+          // Many taken from the end, across leaves.
+          var taken = ((local >>> 20) & 127L).toInt
+
+          // Bounded by the count, and by the length.
+          while taken > 0 && model.nonEmpty do
+            good = good && Universal.equal(sequence.pull(), model.last)
+            model = model.init
+            taken -= 1
+
+        case 17 =>
+          // Emptied, and filled again with what it held, from the leaves it kept.
+          if length < 400 then
+            val held = model
+            sequence.clear()
+            good = good && sequence.size == 0
+            held.foreach(sequence.add(_))
 
         case _ =>
           // A snapshot, which later writes must leave as it was.

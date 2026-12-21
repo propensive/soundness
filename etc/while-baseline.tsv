@@ -184,8 +184,8 @@ lib/proscenium/src/core/proscenium.Map.scala	9	0	0
 lib/proscenium/src/core/proscenium.MapTable.scala	7	0	0
 lib/proscenium/src/core/proscenium.PerfectHash.scala	26	0	0
 lib/proscenium/src/core/proscenium.PerfectMap.scala	2	0	0
-lib/proscenium/src/core/proscenium.Series.scala	19	0	0
-lib/proscenium/src/core/proscenium.SeriesNode.scala	65	0	0
+lib/proscenium/src/core/proscenium.Series.scala	27	0	0
+lib/proscenium/src/core/proscenium.SeriesNode.scala	67	0	0
 lib/proscenium/src/core/proscenium.Switchable.scala	0	0	1
 lib/proscenium/src/core/proscenium.Unboxed.scala	19	0	0
 lib/punctuation/src/core/punctuation.BlockBuilder.scala	5	0	9
