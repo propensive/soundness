@@ -35,7 +35,6 @@ package archimedes
 // Deliberate stdlib opt-out, as in `Cell`.
 import scala.collection.immutable.Seq
 import scala.collection.immutable.{Map, Set}
-import scala.collection.mutable.ListBuffer
 
 import anticipation.*
 import contingency.*
@@ -329,14 +328,14 @@ object Ergo:
 
     // Juxtaposition — the loosest binding; a run of fraction-level terms → Mrow.
     private update def parseSequence(): Mathml =
-      val terms = ListBuffer[Mathml]()
+      var terms: List[Mathml] = Nil
       skipSpaces()
 
       while pos < s.length && peek != close do
-        terms += parseFraction()
+        terms = parseFraction() :: terms
         skipSpaces()
 
-      terms.to(List) match
+      terms.reverse match
         case one :: Nil => one
         case many       => Mrow(many)
 
@@ -415,23 +414,23 @@ object Ergo:
       raw
 
     private update def withDirectives(unit: Mathml): Mathml =
-      val attributes = ListBuffer[(Text, Text)]()
+      var attributes: List[(Text, Text)] = Nil
       var scanning = true
 
       while scanning do
         directive(peek) match
           case Directive.Param(name) =>
-            if peekAt(1) == open then { advance(); attributes += name -> readValue() }
+            if peekAt(1) == open then { advance(); attributes = (name -> readValue()) :: attributes }
             else scanning = false
 
           case Directive.Fixed(name, value) =>
             advance()
-            attributes += name -> value
+            attributes = (name -> value) :: attributes
 
           case _ =>
             scanning = false
 
-      applyAttributes(unit, attributes.to(List))
+      applyAttributes(unit, attributes.reverse)
 
     private def applyAttributes(node: Mathml, extra: List[(Text, Text)]): Mathml =
       if extra.nil then node else node match
@@ -498,12 +497,12 @@ object Ergo:
     // groups is treated as a single element (so `⋯(a)` is a one-cell vector).
     private update def parseBody(introducer: Char): List[Mathml] =
       openBody(introducer)
-      val items = ListBuffer[Mathml]()
-      while peek == open do items += parseGroup()
-      if items.isEmpty && peek != close then items += parseSequence()
+      var items: List[Mathml] = Nil
+      while peek == open do items = parseGroup() :: items
+      if items.nil && peek != close then items = parseSequence() :: items
       skipSpaces()
       closeGroup()
-      items.to(List)
+      items.reverse
 
     private update def parseVector(row: Boolean): Mathml =
       val introducer = advance()
@@ -513,22 +512,22 @@ object Ergo:
     private update def parseMatrix(): Mathml =
       val introducer = advance()
       openBody(introducer)
-      val rows = ListBuffer[Mathml]()
+      var rows: List[Mathml] = Nil
 
       while peek == open do
         advance() // row-group open
-        val cells = ListBuffer[Mathml]()
-        while peek == open do cells += parseGroup()
+        var cells: List[Mathml] = Nil
+        while peek == open do cells = parseGroup() :: cells
 
         // A row group with no nested cell-groups is a single-cell row.
-        if cells.isEmpty && peek != close then cells += parseSequence()
+        if cells.nil && peek != close then cells = parseSequence() :: cells
         skipSpaces()
         closeGroup()
-        rows += Mtr(cells.toList.map { cell => Mtd(cell) }*)
+        rows = Mtr(cells.reverse.map { cell => Mtd(cell) }*) :: rows
 
       skipSpaces()
       closeGroup()
-      Mtable(rows.to(List)*)
+      Mtable(rows.reverse*)
 
   // Ergo.Error → Ergo.Error
   object Error:
