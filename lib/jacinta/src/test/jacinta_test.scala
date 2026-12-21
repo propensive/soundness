@@ -2140,6 +2140,13 @@ object DirectTests extends Suite("json-direct", m"Jacinta direct parsing and for
           case _                => -1
       . assert(_ == 42)
 
+      test(m"Extract the rest of an object's members"):
+        val scrutinee: Json = t"""{"a": 1, "b": 2, "c": 3}""".read[Json]
+        scrutinee match
+          case j"""{"a": 1, $rest}""" => rest.as[Map[Text, Int]]
+          case _                      => Map[Text, Int]()
+      . assert(_ == Map(t"b" -> 2, t"c" -> 3))
+
       test(m"Match exact array"):
         val scrutinee: Json = t"""[1, 2, 3]""".read[Json]
         scrutinee match
