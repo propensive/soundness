@@ -145,7 +145,6 @@ lib/denominative/src/core/denominative.Definable.scala	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/denominative/src/core/denominative.Terminable.scala	0	0	0	0	0	1	0	0	0	0	0	0	0	0	1	0	0	6
 lib/denominative/src/core/denominative.Vacuiscible.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2
 lib/denominative/src/test/denominative_test.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
-lib/digression/src/core/digression.Smap.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
 lib/digression/src/core/digression.StackTrace.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2
 lib/dissonance/src/core/dissonance.Diff.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0
 lib/dissonance/src/core/dissonance.Redraft.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0

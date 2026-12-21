@@ -32,8 +32,6 @@
                                                                                                   */
 package digression
 
-import scala.collection.immutable as sci
-
 import anticipation.*
 import denominative.*
 import distillate.*
@@ -123,61 +121,77 @@ object Smap:
   // make the header unreadable is `Unset`; anything malformed within a section is skipped, since
   // an SMAP is only ever a source of extra detail.
   def parse(text: Text): Optional[Smap] =
-    val lines: sci.Vector[String] = text.s.split("\r?\n").nn.iterator.map(_.nn).to(sci.Vector)
+    List.from(text.s.split("\r?\n").nn.iterator.map(_.nn)) match
+      case first :: generated :: default :: body if first == "SMAP" =>
+        val strata: Registry.Shared[Text, Stratum] = Registry.Shared()
+        var stratum: String = ""
+        val files: Registry.Shared[Int, File] = Registry.Shared()
+        var entries: List[Entry] = Nil
+        var section: Char = ' '
 
-    if lines.length < 3 || lines(0) != "SMAP" then Unset else
-      val generated = lines(1)
-      val default = lines(2)
-      val strata: Registry.Shared[Text, Stratum] = Registry.Shared()
-      var stratum: String = ""
-      val files: Registry.Shared[Int, File] = Registry.Shared()
-      var entries: List[Entry] = Nil
-      var section: Char = ' '
-      var index = 3
+        def close(): Unit =
+          if stratum != "" then
+            val made = Stratum(files(_.snapshot()), entries.reverse)
+            strata(_(stratum.tt) = made)
 
-      def close(): Unit =
-        if stratum != "" then
-          val made = Stratum(files(_.snapshot()), entries.reverse)
-          strata(_(stratum.tt) = made)
+          files(_.clear())
+          entries = Nil
 
-        files(_.clear())
-        entries = Nil
+        // Each step yields the lines still to read, so that a `+ id name` line can take the
+        // line which follows it as well.
+        @tailrec
+        def scan(lines: List[String]): Unit = lines match
+          case line :: rest =>
+            val remaining: List[String] =
+              if line.startsWith("*S ") then
+                close()
+                stratum = line.substring(3).nn.trim.nn
+                section = ' '
+                rest
+              else if line == "*F" then
+                section = 'F'
+                rest
+              else if line == "*L" then
+                section = 'L'
+                rest
+              else if line.startsWith("*") then
+                section = ' '
+                rest
+              else if section == 'F' then
+                // `+ id name` announces a path on the following line; `id name` stands alone.
+                val plus = line.startsWith("+ ")
+                val fields = (if plus then line.substring(2).nn else line).trim.nn.split(" ", 2).nn
 
-      while index < lines.length do
-        val line = lines(index)
+                if fields.length != 2 then rest else number(fields(0).nn).lay(rest): id =>
+                  val name = fields(1).nn.trim.nn.tt
 
-        if line.startsWith("*S ") then
-          close()
-          stratum = line.substring(3).nn.trim.nn
-          section = ' '
-        else if line == "*F" || line == "*L" then
-          section = line.charAt(1)
-        else if line.startsWith("*") then
-          section = ' '
-        else if section == 'F' then
-          // `+ id name` announces a path on the following line; `id name` stands alone.
-          val plus = line.startsWith("+ ")
-          val fields = (if plus then line.substring(2).nn else line).trim.nn.split(" ", 2).nn
+                  rest match
+                    case path :: following if plus =>
+                      files(_(id) = File(name, path.trim.nn.tt))
+                      following
 
-          if fields.length == 2 then number(fields(0).nn).let: id =>
-            val name = fields(1).nn.trim.nn.tt
+                    case _ =>
+                      files(_(id) = File(name, name))
+                      rest
+              else if section == 'L' then
+                entry(line.trim.nn, entries.head.lay(0)(_.fileId)).let: entry =>
+                  entries = entry :: entries
 
-            val path =
-              if plus && index + 1 < lines.length then
-                index += 1
-                lines(index).trim.nn.tt
+                rest
               else
-                name
+                rest
 
-            files(_(id) = File(name, path))
-        else if section == 'L' then
-          entry(line.trim.nn, entries.head.lay(0)(_.fileId)).let: entry =>
-            entries = entry :: entries
+            scan(remaining)
 
-        index += 1
+          case _ =>
+            ()
 
-      close()
-      Smap(generated.tt, default.tt, strata(_.snapshot()))
+        scan(body)
+        close()
+        Smap(generated.tt, default.tt, strata(_.snapshot()))
+
+      case _ =>
+        Unset
 
 // A parsed JSR-45 SMAP: the mapping from the synthetic line numbers a classfile records to the
 // source positions they stand for. The default stratum maps a line to where the code was written;
