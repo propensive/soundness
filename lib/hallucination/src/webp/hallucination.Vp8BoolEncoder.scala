@@ -38,6 +38,7 @@ import scala.caps
 import scala.math
 
 import anticipation.*
+import rudiments.each
 import vacuous.*
 
 // The VP8 boolean entropy encoder (RFC 6386 §7), ported from image-rs/image-webp
@@ -123,28 +124,25 @@ private[hallucination] final class Vp8BoolEncoder extends caps.Mutable:
   :   Unit =
 
     var current = indexOf(tree, -value)
-    val bits = scala.collection.mutable.ArrayBuffer[(Boolean, Int)]()
+    // The bits from the leaf up to the root, so the last found is the first written.
+    var bits: List[(Boolean, Int)] = Nil
     var done = false
 
     while !done do
       if current == startIndex then
-        bits += ((false, probs(probOffset + current/2)))
+        bits = (false, probs(probOffset + current/2)) :: bits
         done = true
       else if current == startIndex + 1 then
-        bits += ((true, probs(probOffset + current/2)))
+        bits = (true, probs(probOffset + current/2)) :: bits
         done = true
       else
         val bit = current % 2 == 1
 
         if bit then current -= 1
-        bits += ((bit, probs(probOffset + current/2)))
+        bits = (bit, probs(probOffset + current/2)) :: bits
         current = indexOf(tree, current)
 
-    var i = bits.length - 1
-
-    while i >= 0 do
-      writeBool(bits(i)(0), bits(i)(1))
-      i -= 1
+    bits.each: (bit, probability) => writeBool(bit, probability)
 
   private def indexOf(tree: scala.Array[Int], value: Int): Int =
     var i = 0
