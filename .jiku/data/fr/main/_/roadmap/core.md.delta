@@ -86,7 +86,7 @@ jiku 2 language
 ! standard buffers, which are the most numerous of the remaining uses. The sorted map and set
 ! follow (`core-1`), and then the queue, the double-ended queue, the set of bits and the tables
 ! keyed by identity or held weakly (`core-8`).
-@ 0 5 0 1787d177713e7df40ab48bdc105c114a
+@ 0 6 0 0c25008addf0fd2509eb75fd565e8e1a
 + Les structures qui manquent viennent en premier, car chaque nouvelle bibliothèque qui a besoin de
 + l'une d'elles alourdit la dette. La séquence indexée devient un vecteur à base relâchée propre à
 + la plateforme (`core-7`). Il a une forme mutable, détenue de façon exclusive, qui ajoute et met à
@@ -96,7 +96,7 @@ jiku 2 language
 + extrémité, l'ensemble de bits et les tables indexées par identité ou détenues faiblement
 + (`core-8`).
 
-@ 2 5 0 11c52cc23faac41c06a5dcde05a223a1
+@ 0 5 0 011e58c64f337a8208e9d7ba5cf83b13
 + Le code concurrent vient ensuite (`core-9`). La cellule qui prête une map ou un ensemble mutable
 + à un seul thread à la fois devient une cellule unique pour toute collection exclusive, et un
 + canal transporte des valeurs entre tâches là où le fait aujourd'hui une file bloquante. Avec
@@ -104,7 +104,7 @@ jiku 2 language
 + table sans verrou propre à la plateforme n'est écrite que là où un benchmark montre que le
 + verrou est la limite.
 
-@ 8 5 0 0df4d9057d14d5531427f7fef15af52e
+@ 0 5 0 147d4922b959d3130cca10d5c37eb678
 + Chaque remplacement est mesuré au moment où il est fait (`core-10`) : chaque collection a un
 + benchmark contre la collection standard qu'elle remplace, conservé à chaque commit, et aucune
 + n'est plus lente. Une fois les structures en place et mesurées, les usages restants sont

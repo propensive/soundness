@@ -391,6 +391,103 @@ object Tests extends Suite("core", m"Rudiments Tests"):
         interval.limit.n0
       . assert(_ == 3)
 
+    suite(m"A sequence used as a buffer"):
+      def court(): Sequence[Text]^ =
+        val sequence = Sequence[Text]()
+        sequence.add(t"Lear")
+        sequence.add(t"Kent")
+        sequence.add(t"Edgar")
+        sequence.add(t"Oswald")
+        sequence
+
+      test(m"the place of the first element a predicate holds for"):
+        court().where(_.length == 5)
+      . assert(_ == Ter)
+
+      test(m"no place is found for a predicate which holds for nothing"):
+        court().where(_.length == 9)
+      . assert(_ == Unset)
+
+      test(m"the first element a predicate holds for is sought"):
+        court().seek(_.length == 6)
+      . assert(_ == t"Oswald")
+
+      test(m"the last element of a sequence is read"):
+        court().last
+      . assert(_ == t"Oswald")
+
+      test(m"an empty sequence has no last element"):
+        Sequence[Text]().last
+      . assert(_ == Unset)
+
+      test(m"a sequence has an element it was given"):
+        val sequence = court()
+        (sequence.has(t"Kent"), sequence.has(t"Goneril"))
+      . assert(_ == (true, false))
+
+      test(m"a sequence is sorted in place"):
+        val sequence = court()
+        sequence.sort()
+        Series.freeze(sequence)
+      . assert(_ == Series(t"Edgar", t"Kent", t"Lear", t"Oswald"))
+
+      test(m"a sequence of integers is sorted in place and stays unboxed"):
+        val sequence = Sequence[Int]()
+        Series(31, 4, 15, 9, 26, 5).each(sequence.add(_))
+        sequence.sort()
+        Series.freeze(sequence)
+      . assert(_ == Series(4, 5, 9, 15, 26, 31))
+
+      test(m"ordering by a key keeps elements of one key as they were"):
+        val sequence = court()
+        sequence.order(_.length)
+        Series.freeze(sequence)
+      . assert(_ == Series(t"Lear", t"Kent", t"Edgar", t"Oswald"))
+
+      test(m"a long sequence is sorted across its leaves"):
+        val sequence = Sequence[Int]()
+        var index = 0
+
+        while index < 5000 do
+          sequence.add((index*7919)%5000)
+          index += 1
+
+        sequence.sort()
+        (sequence.size, sequence.read(0), sequence.read(2500), sequence.read(4999))
+      . assert(_ == (5000, 0, 2500, 4999))
+
+      test(m"a series is added to the end of a sequence"):
+        val sequence = court()
+        sequence.extend(Series(t"Regan", t"Goneril"))
+        Series.freeze(sequence)
+      . assert(_ == Series(t"Lear", t"Kent", t"Edgar", t"Oswald", t"Regan", t"Goneril"))
+
+      test(m"a sequence emptied and filled again holds only the new elements"):
+        val sequence = court()
+        sequence.clear()
+        sequence.add(t"Cordelia")
+        Series.freeze(sequence)
+      . assert(_ == Series(t"Cordelia"))
+
+      test(m"elements taken from the end of a long sequence come in reverse"):
+        val sequence = Sequence[Int]()
+        var index = 0
+
+        while index < 200 do
+          sequence.add(index)
+          index += 1
+
+        var total = 0
+        var ordered = true
+
+        while sequence.size > 50 do
+          val taken = sequence.pull()
+          ordered = ordered && taken == sequence.size
+          total += taken
+
+        (ordered, total, sequence.last)
+      . assert(_ == (true, 18675, 49))
+
     suite(m"reap and omit tests"):
       test(m"reap transforms the first match"):
         val xs: List[Int] = List(1, 2, 3, 4)

@@ -75,7 +75,7 @@ jiku 2 language
 ! standard buffers, which are the most numerous of the remaining uses. The sorted map and set
 ! follow (`core-1`), and then the queue, the double-ended queue, the set of bits and the tables
 ! keyed by identity or held weakly (`core-8`).
-@ 0 5 0 1787d177713e7df40ab48bdc105c114a
+@ 0 6 0 0c25008addf0fd2509eb75fd565e8e1a
 + Najpierw idą brakujące struktury, bo każda nowa biblioteka, która potrzebuje którejś z nich,
 + powiększa dług. Sekwencja indeksowana staje się własnym wektorem platformy typu relaxed-radix
 + (`core-7`). Ma on postać mutowalną, trzymaną na wyłączność, która dopisuje i aktualizuje w
@@ -84,14 +84,14 @@ jiku 2 language
 + pozostałych użyć. Potem przychodzą posortowana mapa i zbiór (`core-1`), a następnie kolejka,
 + kolejka dwustronna, zbiór bitów oraz tablice kluczowane tożsamością lub trzymane słabo (`core-8`).
 
-@ 2 5 0 11c52cc23faac41c06a5dcde05a223a1
+@ 0 5 0 011e58c64f337a8208e9d7ba5cf83b13
 + Następny jest kod współbieżny (`core-9`). Komórka, która pożycza mutowalną mapę lub zbiór
 + jednemu wątkowi naraz, staje się jedną komórką dla dowolnej kolekcji na wyłączność, a kanał
 + przenosi wartości między zadaniami tam, gdzie dziś robi to kolejka blokująca. Dzięki nim
 + współbieżne kolekcje bibliotek standardowych nie mają już nic do zrobienia, a własną tablicę
 + bez blokad platforma pisze tylko tam, gdzie benchmark pokazuje, że ograniczeniem jest blokada.
 
-@ 8 5 0 0df4d9057d14d5531427f7fef15af52e
+@ 0 5 0 147d4922b959d3130cca10d5c37eb678
 + Każde zastąpienie jest mierzone w chwili, gdy się go dokonuje (`core-10`): każda kolekcja ma
 + benchmark względem kolekcji standardowej, którą zastępuje, zachowywany przy każdym commicie, i
 + żadna nie jest wolniejsza. Gdy struktury będą już na miejscu i zmierzone, pozostałe użycia

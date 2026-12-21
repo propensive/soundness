@@ -193,7 +193,6 @@ lib/escritoire/src/core/escritoire.Grid.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	2	0	0	
 lib/escritoire/src/core/escritoire.Layout.scala	0	0	0	0	0	0	0	0	0	0	2	2	0	0	1	0	0	0
 lib/escritoire/src/core/escritoire.Table.scala	0	0	0	0	0	0	0	0	0	0	1	1	0	0	0	0	0	0
 lib/escritoire/src/core/escritoire.Tabulable.scala	0	0	0	0	0	0	0	0	0	0	2	0	1	0	0	0	0	0
-lib/escritoire/src/core/escritoire_core.scala	0	0	0	0	0	0	0	0	0	0	2	0	2	0	1	0	0	0
 lib/espionage/src/core/espionage.Acp.scala	6	0	7	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/espionage/src/demo/espionage_demo.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0
 lib/espionage/src/test/espionage_test.scala	0	0	0	0	0	0	0	0	2	0	0	0	0	0	1	0	0	0
@@ -435,7 +434,6 @@ lib/pneumatic/src/lzw/pneumatic.Lzw.scala	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/pneumatic/src/lzw/pneumatic.LzwEngine.scala	0	0	0	0	1	0	0	0	0	1	0	0	0	0	0	0	0	0
 lib/pneumatic/src/test/pneumatic_test.scala	0	0	0	0	10	12	0	0	1	0	0	0	0	0	0	0	0	0
 lib/polysyllabic/src/core/polysyllabic.Hyphenation.scala	0	0	0	0	0	0	0	0	0	1	2	0	0	0	0	0	0	0
-lib/polysyllabic/src/core/polysyllabic_core.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
 lib/polysyllabic/src/test/polysyllabic_test.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
 lib/polyvinyl/src/core/polyvinyl.Specification.scala	0	0	0	0	0	0	0	0	0	1	1	0	0	0	0	0	0	2
 lib/polyvinyl/src/fixtures/polyvinyl.TreeProvider.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
@@ -471,12 +469,12 @@ lib/proscenium/src/core/proscenium.Map.scala	15	1	0	0	0	0	0	0	1	1	0	0	0	0	1	0	0	
 lib/proscenium/src/core/proscenium.MapTable.scala	3	0	1	0	0	0	0	0	2	0	0	0	0	0	1	0	0	0
 lib/proscenium/src/core/proscenium.PerfectHash.scala	2	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
 lib/proscenium/src/core/proscenium.PerfectMap.scala	3	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
-lib/proscenium/src/core/proscenium.Series.scala	3	0	5	0	0	0	0	0	53	26	0	0	0	0	1	0	0	0
+lib/proscenium/src/core/proscenium.Series.scala	4	0	5	0	0	0	0	0	57	31	0	0	0	0	1	0	0	0
 lib/proscenium/src/core/proscenium.SeriesNode.scala	4	0	1	0	0	0	0	0	5	16	0	0	0	0	0	0	0	0
 lib/proscenium/src/core/proscenium.Set.scala	1	1	0	0	0	0	0	0	0	1	0	0	0	0	1	0	0	0
 lib/proscenium/src/core/proscenium.Switchable.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
 lib/proscenium/src/core/proscenium.Unboxed.scala	6	0	9	0	0	0	0	0	0	7	0	0	0	0	0	0	0	0
-lib/proscenium/src/test/proscenium.SeriesProbe.scala	0	0	0	0	0	0	0	0	4	0	1	1	0	0	0	0	0	0
+lib/proscenium/src/test/proscenium.SeriesProbe.scala	0	0	0	0	0	0	0	0	4	0	2	2	0	0	0	0	0	0
 lib/proscenium/src/test/prosceniumtest.Tests.scala	0	0	1	0	0	0	0	0	1	0	15	0	0	0	0	0	0	0
 lib/punctuation/src/core/punctuation.BlockBuilder.scala	0	0	7	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
 lib/punctuation/src/core/punctuation.BlockParser.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
@@ -494,7 +492,7 @@ lib/rudiments/src/core/rudiments.Atomic.scala	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0	
 lib/rudiments/src/core/rudiments.Defaulting.scala	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0
 lib/rudiments/src/core/rudiments.Dynamical.scala	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0
 lib/rudiments/src/core/rudiments.Loop.scala	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
-lib/rudiments/src/core/rudiments.Sorting.scala	0	0	0	0	0	0	0	0	3	1	0	0	0	0	0	0	0	3
+lib/rudiments/src/core/rudiments.Sorting.scala	0	0	0	0	0	0	0	0	4	1	0	0	0	0	0	0	0	3
 lib/rudiments/src/core/rudiments.atomicMacros.scala	0	0	0	0	0	0	0	0	2	0	0	0	0	0	1	0	0	2
 lib/rudiments/src/core/rudiments_core.scala	1	0	0	1	0	1	0	2	0	0	4	0	0	0	1	0	0	0
 lib/rudiments/src/core/soundness_rudiments_core.scala	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0
@@ -591,7 +589,6 @@ lib/telekinesis/src/test/telekinesis.Http2Tests.scala	0	0	0	0	1	0	0	0	5	0	0	0	0	
 lib/telekinesis/src/test/telekinesis_test.scala	0	6	0	0	1	1	0	2	0	0	0	0	0	0	0	0	0	0
 lib/telekinesis/src/wasi/telekinesis_wasi.scala	0	0	0	0	2	0	0	0	0	0	2	0	0	0	0	0	0	0
 lib/tessellate/src/core/tessellate.Alignment.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0
-lib/tessellate/src/core/tessellate.Flow.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
 lib/turbulence/src/async/turbulence.Confluence.scala	0	0	1	0	0	0	0	0	3	1	0	0	0	0	0	0	0	1
 lib/turbulence/src/async/turbulence.Divergence.scala	1	0	0	0	0	0	0	0	3	0	0	0	0	0	1	0	0	0
 lib/turbulence/src/async/turbulence_async.scala	0	0	0	0	0	0	0	0	2	2	0	0	0	0	0	0	0	0

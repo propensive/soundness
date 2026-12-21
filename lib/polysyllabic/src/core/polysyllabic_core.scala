@@ -32,7 +32,6 @@
                                                                                                   */
 package polysyllabic
 
-import scala.collection.mutable.ArrayBuffer
 
 import anticipation.*
 import fulminate.*
@@ -129,7 +128,7 @@ extension (text: Text)
   def syllables(using hyphenation: Hyphenation): Series[Text] =
     val source = text.s
     val length = source.length
-    val parts = new ArrayBuffer[Text]
+    val parts: Sequence[Text]^ = Sequence[Text]()
     var i = 0
 
     while i < length do
@@ -143,26 +142,26 @@ extension (text: Text)
         val breaks =
           Hyphenation.breakPoints(word, hyphenation, hyphenation.leftMin, hyphenation.rightMin)
 
-        if breaks.length == 0 then parts += word
+        if breaks.length == 0 then parts.add(word)
         else
           var prev = 0
           var k = 0
 
           while k < breaks.length do
-            parts += word.s.substring(prev, breaks.readUnchecked(k)).nn.tt
+            parts.add(word.s.substring(prev, breaks.readUnchecked(k)).nn.tt)
             prev = breaks.readUnchecked(k)
             k += 1
 
-          parts += word.s.substring(prev).nn.tt
+          parts.add(word.s.substring(prev).nn.tt)
 
         i = end
       else
         var end = i
         while end < length && !source.charAt(end).letter do end += 1
-        parts += source.substring(i, end).nn.tt
+        parts.add(source.substring(i, end).nn.tt)
         i = end
 
-    Series.from(parts)
+    Series.freeze(parts)
 
 package hyphenations:
   // The CTAN hyph-utf8 American-English pattern file. Lazy: the patterns are

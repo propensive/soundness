@@ -75,7 +75,7 @@ jiku 2 language
 ! standard buffers, which are the most numerous of the remaining uses. The sorted map and set
 ! follow (`core-1`), and then the queue, the double-ended queue, the set of bits and the tables
 ! keyed by identity or held weakly (`core-8`).
-@ 0 5 0 1787d177713e7df40ab48bdc105c114a
+@ 0 6 0 0c25008addf0fd2509eb75fd565e8e1a
 + Eksik yapılar önce gelir, çünkü birine ihtiyaç duyan her yeni kütüphane borca eklenir. Dizinli
 + dizi, platformun kendi gevşek tabanlı (relaxed-radix) vektörü olur (`core-7`). Bunun özel olarak
 + tutulan, yerinde ekleme ve güncelleme yapan ve sabit zamanda değişmez diziye dondurulan
@@ -84,14 +84,14 @@ jiku 2 language
 + (`core-1`), sonra da kuyruk, çift uçlu kuyruk, bit kümesi ve kimliğe göre anahtarlanan ya da
 + zayıf tutulan tablolar (`core-8`).
 
-@ 2 5 0 11c52cc23faac41c06a5dcde05a223a1
+@ 0 5 0 011e58c64f337a8208e9d7ba5cf83b13
 + Sırada eşzamanlı kod var (`core-9`). Değişebilir bir map'i ya da kümeyi bir seferde bir iş
 + parçacığına ödünç veren hücre, her özel koleksiyon için tek bir hücre olur ve bugün bir engelleyici
 + kuyruğun yaptığı yerde görevler arasında değerleri bir kanal taşır. Bunlarla birlikte standart
 + kütüphanelerin eşzamanlı koleksiyonlarına yapacak bir şey kalmaz ve platformun kendi kilitsiz
 + tablosu yalnızca bir kıyaslamanın kilidi sınır olarak gösterdiği yerde yazılır.
 
-@ 8 5 0 0df4d9057d14d5531427f7fef15af52e
+@ 0 5 0 147d4922b959d3130cca10d5c37eb678
 + Her değiştirme yapıldığı anda ölçülür (`core-10`): her koleksiyonun, yerini aldığı standart
 + koleksiyona karşı her commit ile saklanan bir kıyaslaması vardır ve hiçbiri daha yavaş değildir.
 + Yapılar yerine oturup ölçüldüğünde, standart bir koleksiyon yalnızca bir sınırda görünene kadar

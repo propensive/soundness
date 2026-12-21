@@ -63,7 +63,7 @@ private[proscenium] object Leaf:
   def seal(consume leaf: AnyRef^): AnyRef = caps.unsafe.unsafeAssumePure(leaf)
 
   // The kind a leaf's own class says it is.
-  def kind(leaf: AnyRef): Int =
+  def kind(leaf: AnyRef^{caps.any.rd}): Int =
     if leaf.isInstanceOf[scala.Array[AnyRef]] then References
     else if leaf.isInstanceOf[scala.Array[Int]] then Ints
     else if leaf.isInstanceOf[scala.Array[Long]] then Longs
@@ -737,6 +737,41 @@ private[proscenium] object SeriesNode:
     if token != null then
       val mark = Universal.cast[Mark](node(Owner))
       mark.leaves = mark.leaves | (1 << slot)
+
+  // Every leaf beneath `node` which is the token's, and is an array of thirty-two of `kind`,
+  // put into `into` from its place `count` for as long as there is room: how many it then
+  // holds. A branch which is not the token's has nothing beneath it which is.
+  def reclaim(node: AnyRef, level: Int, token: AnyRef | Null, kind: Int, into: Leaf.Slots^, count: Int)
+  :   Int =
+
+    var held = count
+
+    if owned(node, token) then
+      val own = branch(node)
+      var slot = 0
+
+      if level > 5 then
+        // Terminated by the places of a branch.
+        while slot < 32 do
+          val below = own(slot)
+          if below != null then held = reclaim(below, level - 5, token, kind, into, held)
+          slot += 1
+      else
+        val leaves = Universal.cast[Mark](own(Owner)).leaves
+
+        // Terminated by the places of a branch.
+        while slot < 32 do
+          val leaf = own(slot)
+
+          if leaf != null && (leaves & (1 << slot)) != 0 && held < into.length
+            && Leaf.kind(leaf) == kind && Leaf.length(leaf, kind) == Leaf.Width
+          then
+            into(held) = leaf
+            held += 1
+
+          slot += 1
+
+    held
 
   def blank(token: AnyRef | Null): Branch^ =
     val result: Branch^ = new scala.Array[AnyRef | Null](Places)

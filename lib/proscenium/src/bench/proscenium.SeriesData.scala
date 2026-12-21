@@ -541,6 +541,111 @@ final class SeriesData(val size: Int):
 
     total
 
+  // What a growable buffer is used for besides filling it: taken from the end until it is
+  // empty, emptied and filled again, copied out to an array, filled from one, and sorted.
+
+  def popSequence(): Long =
+    val sequence = fillSequence()
+    var total = 0L
+
+    // Bounded by the size.
+    while sequence.size > 0 do total += sequence.pull()
+
+    total
+
+  def popBuffer(): Long =
+    val buffer = fillBuffer()
+    var total = 0L
+
+    // Bounded by the size.
+    while buffer.nonEmpty do total += buffer.remove(buffer.length - 1)
+
+    total
+
+  def refillSequence(): Long =
+    val sequence = fillSequence()
+    var round = 0
+
+    // Four rounds.
+    while round < 4 do
+      sequence.clear()
+      var index = 0
+
+      // Bounded by the size.
+      while index < size do
+        sequence.add(values(index))
+        index += 1
+
+      round += 1
+
+    sequence.size
+
+  def refillBuffer(): Long =
+    val buffer = fillBuffer()
+    var round = 0
+
+    // Four rounds.
+    while round < 4 do
+      buffer.clear()
+      var index = 0
+
+      // Bounded by the size.
+      while index < size do
+        buffer.addOne(values(index))
+        index += 1
+
+      round += 1
+
+    buffer.length
+
+  // Each is filled first, since a class which held one would be a capability itself: the
+  // time of the row is the filling and the copying.
+  def arraySequence(): Long =
+    val array = fillSequence().array()
+    array(0).toLong + array(size - 1) + array.length
+
+  def arrayBuffer(): Long =
+    val array = fillBuffer().toArray
+    array(0).toLong + array(size - 1) + array.length
+
+  def bulkSequence(): Long =
+    val raw: scala.Array[Int]^ = new scala.Array[Int](size)
+    val sequence = Sequence[Int]()(using Series.Shape.ints)
+    sequence.extend(raw, 0, size)
+    sequence.extend(raw, 0, size)
+    sequence.size.toLong + sequence.read(size)
+
+  def bulkBuffer(): Long =
+    val raw: scala.Array[Int] = new scala.Array[Int](size)
+    val buffer = new scm.ArrayBuffer[Int]()
+    buffer.addAll(raw)
+    buffer.addAll(raw)
+    buffer.length.toLong + buffer(size)
+
+  def sortSequence(): Long =
+    val sequence = Sequence[Int]()(using Series.Shape.ints)
+    var index = 0
+
+    // Bounded by the size.
+    while index < size do
+      sequence.add(sought(index))
+      index += 1
+
+    sequence.rearrange { array => java.util.Arrays.sort(scala.Universal.cast[scala.Array[AnyRef | Null]](array)) }
+    sequence.read(0).toLong + sequence.read(size - 1) + sequence.read(size/2)
+
+  def sortBuffer(): Long =
+    val buffer = new scm.ArrayBuffer[Int]()
+    var index = 0
+
+    // Bounded by the size.
+    while index < size do
+      buffer.addOne(sought(index))
+      index += 1
+
+    buffer.sortInPlace()
+    buffer(0).toLong + buffer(size - 1) + buffer(size/2)
+
   // A series edited at one position in sixteen: thawed, written in place and frozen, beside a
   // vector updated as many times.
   def editSequence(): Long =
@@ -581,7 +686,12 @@ final class SeriesData(val size: Int):
       ("invert", () => invertUnboxed(), () => invertBoxed(), () => invertStdlib()),
       ("fill", () => filledSequence(), () => filledSequence(), () => filledBuffer()),
       ("write", () => writeSequence(), () => writeSequence(), () => writeBuffer()),
-      ("edit", () => editSequence(), () => editSequence(), () => defineStdlib()) )
+      ("edit", () => editSequence(), () => editSequence(), () => defineStdlib()),
+      ("pop", () => popSequence(), () => popSequence(), () => popBuffer()),
+      ("refill", () => refillSequence(), () => refillSequence(), () => refillBuffer()),
+      ("array", () => arraySequence(), () => arraySequence(), () => arrayBuffer()),
+      ("bulk", () => bulkSequence(), () => bulkSequence(), () => bulkBuffer()),
+      ("sort", () => sortSequence(), () => sortSequence(), () => sortBuffer()) )
 
   // The rows whose three ways do not give the same number. A hash is left aside: a series
   // need not hash as a vector does, only as another series equal to it does.

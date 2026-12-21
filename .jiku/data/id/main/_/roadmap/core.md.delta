@@ -76,7 +76,7 @@ jiku 2 language
 ! standard buffers, which are the most numerous of the remaining uses. The sorted map and set
 ! follow (`core-1`), and then the queue, the double-ended queue, the set of bits and the tables
 ! keyed by identity or held weakly (`core-8`).
-@ 0 5 0 1787d177713e7df40ab48bdc105c114a
+@ 0 6 0 0c25008addf0fd2509eb75fd565e8e1a
 + Struktur yang belum ada didahulukan, karena setiap pustaka baru yang membutuhkannya menambah utang.
 + Sekuens berindeks menjadi vektor relaxed-radix milik platform sendiri (`core-7`). Ia memiliki
 + bentuk mutabel, yang dipegang secara eksklusif, yang menambahkan dan memperbarui di tempat dan
@@ -85,14 +85,14 @@ jiku 2 language
 + Map dan set terurut menyusul (`core-1`), lalu antrean, antrean dua ujung, set bit, dan
 + tabel-tabel yang dikunci berdasarkan identitas atau dipegang secara lemah (`core-8`).
 
-@ 2 5 0 11c52cc23faac41c06a5dcde05a223a1
+@ 0 5 0 011e58c64f337a8208e9d7ba5cf83b13
 + Kode konkuren menyusul berikutnya (`core-9`). Sel yang meminjamkan map atau set mutabel kepada
 + satu thread pada satu waktu menjadi satu sel untuk koleksi eksklusif apa pun, dan sebuah kanal
 + membawa nilai antar-task di tempat yang kini dikerjakan blocking queue. Dengan semua itu, koleksi
 + konkuren pustaka standar tidak lagi punya tugas, dan tabel bebas-kunci milik platform sendiri
 + hanya ditulis di tempat sebuah benchmark menunjukkan bahwa kunci menjadi batasnya.
 
-@ 8 5 0 0df4d9057d14d5531427f7fef15af52e
+@ 0 5 0 147d4922b959d3130cca10d5c37eb678
 + Setiap penggantian diukur saat dibuat (`core-10`): setiap koleksi memiliki benchmark terhadap
 + koleksi standar yang digantikannya, yang disimpan pada setiap commit, dan tidak ada yang lebih
 + lambat. Setelah struktur-struktur itu tersedia dan terukur, penggunaan yang tersisa dihapus

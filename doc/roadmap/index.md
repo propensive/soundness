@@ -104,7 +104,7 @@ column  Goal
 column  Horizon
 row  `core-7`  an indexed sequence of the platform's own, with a mutable form that is frozen without a copy  near
 row  `core-1`  sorted collections of the platform's own  near
-row  `core-8`  queues, bit sets, and tables keyed by identity or held weakly  near to mid
+row  `core-8`  the queue, the heap, bit sets, and tables held weakly  near to mid
 row  `core-9`  one cell shares any mutable collection between threads, and no concurrent collection of the standard libraries is used  near to mid
 row  `core-10`  no collection is slower than the standard one it replaces  near to mid
 row  `core-3`  no library uses a Scala or Java collection, except at a boundary  near to mid

@@ -68,7 +68,7 @@ jiku 2 language
 ! standard buffers, which are the most numerous of the remaining uses. The sorted map and set
 ! follow (`core-1`), and then the queue, the double-ended queue, the set of bits and the tables
 ! keyed by identity or held weakly (`core-8`).
-@ 0 5 0 1787d177713e7df40ab48bdc105c114a
+@ 0 6 0 0c25008addf0fd2509eb75fd565e8e1a
 + 빠진 구조가 먼저입니다. 그것이 필요한 새 라이브러리마다 부채가 늘어나기 때문입니다. 인덱스
 + 시퀀스는 플랫폼 자신의 완화된 기수(relaxed-radix) 벡터가 됩니다(`core-7`). 이 벡터에는
 + 배타적으로 보유되는 가변 형태가 있어, 제자리에서 덧붙이고 갱신하며 상수 시간에 불변 시퀀스로
@@ -76,13 +76,13 @@ jiku 2 language
 + 정렬된 맵과 집합이 뒤따르고(`core-1`), 그다음은 큐, 양방향 큐, 비트 집합, 그리고 정체성을
 + 키로 하거나 약하게 보유하는 테이블입니다(`core-8`).
 
-@ 2 5 0 11c52cc23faac41c06a5dcde05a223a1
+@ 0 5 0 011e58c64f337a8208e9d7ba5cf83b13
 + 그다음은 동시성 코드입니다(`core-9`). 가변 맵이나 집합을 한 번에 한 스레드에 빌려주는 셀은
 + 어떤 배타적 컬렉션에든 쓰이는 하나의 셀이 되고, 지금 블로킹 큐가 하는 일은 채널이 맡아 태스크
 + 사이에 값을 나릅니다. 그러면 표준 라이브러리의 동시성 컬렉션은 할 일이 남지 않으며, 플랫폼
 + 자신의 잠금 없는 테이블은 벤치마크가 잠금이 한계임을 보여 주는 곳에서만 작성됩니다.
 
-@ 8 5 0 0df4d9057d14d5531427f7fef15af52e
+@ 0 5 0 147d4922b959d3130cca10d5c37eb678
 + 각 대체는 이루어질 때 측정됩니다(`core-10`). 모든 컬렉션에는 그것이 대체하는 표준 컬렉션에
 + 대한 벤치마크가 있어 커밋마다 보관되며, 어느 것도 더 느리지 않습니다. 구조가 갖춰지고
 + 측정되면 남은 용도를 제거하여(`core-3`), 표준 컬렉션이 경계에서만 나타나게 합니다. 가변

@@ -32,7 +32,6 @@
                                                                                                   */
 package escritoire
 
-import scala.collection.immutable.IndexedSeq
 
 import anticipation.*
 import contingency.*
@@ -104,12 +103,10 @@ package columnar:
       ( using Text is Measurable, Hyphenation )
     :   Series[textual] =
 
-      // `Series.from:` as a block, never `. pipe(Series.from(_))`: eta-expanding a
-      // polymorphic factory under this method's live type variables trips dotc's `wildApprox`
-      // assertion (scala/scala3#24824), which surfaces as a positionless crash compiling this
-      // whole module.
-      Series.from:
-        lines.stdlib.to(IndexedSeq).bind(Flow.wrap(_, width)).toVector
+      // The wrapped lines of each line are put after those of the last, in one sequence.
+      Series.build[textual]: fitted =>
+        lines.each: line =>
+          fitted.extend(Flow.wrap(line, width))
 
   object ParagraphOrBreak extends Columnar:
     // Elastic between a single cell and its natural width: the strategy prefers word
@@ -130,9 +127,9 @@ package columnar:
 
       if Columnar.metrics(lines).min < width then Paragraph.fit(lines, width, textAlign)
       else
-        // As above: the block form, not an eta-expanded `pipe`.
-        Series.from:
-          lines.stdlib.to(IndexedSeq).bind(Flow.chop(_, width)).toVector
+        Series.build[textual]: fitted =>
+          lines.each: line =>
+            fitted.extend(Flow.chop(line, width))
 
   case class Fixed(fixedWidth: Int, ellipsis: Text = t"…") extends Columnar:
     def flex(metrics: Metrics, maxWidth: Int): Flex = Flex(Metrics(fixedWidth), 0.0, fixedWidth)

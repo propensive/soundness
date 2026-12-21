@@ -740,6 +740,30 @@ A `Sequence` adds and removes at either end, and writes at any position, without
 takes an ordinal and gives an `Optional`, since nothing ties a position to a sequence which may
 shrink.
 
+A `Sequence` does what a growable buffer is used for. `extend` adds a whole `Series`, or a run
+of an array, at once. `has` says whether it holds an element, `where` gives the place of the
+first one a predicate holds for, `seek` that element, and `last` its last, each as an `Optional`
+where there may be none. `sort()` and `order` rearrange it where it is, by the sorting
+algorithm in scope, and return nothing:
+
+```scala fuel
+run
+##
+val players = Sequence[Text]()
+players.extend(Series(t"Cordelia", t"Kent", t"Oswald", t"Lear"))
+players.order(_.length)
+
+Out.println(players.where(_ == t"Oswald").inspect)
+Out.println(players.last.inspect)
+Out.println(players.has(t"Regan").inspect)
+Out.println(Series.freeze(players).inspect)
+```
+
+`array()` gives its elements as a new array, and `copy` writes them into one which is already
+there. A sequence which is emptied with `clear` keeps the arrays it had filled, and fills them
+again, so one which is used over and over, as a buffer kept between the rows of a table is,
+makes no more of them than it needed the first time.
+
 A `Sequence` can also be made on its own, and kept for as long as it is needed. It is held
 *exclusively*: only one reference may write to it, which the compiler checks, as
 [checked mutation](../../philosophy/checked-mutation.md) describes. `Series.freeze` consumes
