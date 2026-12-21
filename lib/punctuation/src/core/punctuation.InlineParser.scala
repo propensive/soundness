@@ -32,8 +32,6 @@
                                                                                                   */
 package punctuation
 
-import scala.collection.mutable
-
 import anticipation.*
 import denominative.*
 import gossamer.*
@@ -91,7 +89,7 @@ private[punctuation] object InlineParser:
 
     val list = InlineList()
     val pending = TextBuilder()
-    val brackets = mutable.Stack[BracketEntry]()
+    val brackets: Sequence[BracketEntry]^ = Sequence()
     var hasDelim = false
 
     def flushPending(): Unit =
@@ -218,13 +216,13 @@ private[punctuation] object InlineParser:
           case '[' =>
             flushPending()
             val node = list.append(BracketData(isImage = false))
-            brackets.push(BracketEntry(node, isImage = false, sourceStart = i + 1))
+            brackets.add(BracketEntry(node, isImage = false, sourceStart = i + 1))
             i += 1
 
           case '!' if i + 1 < end && s.charAt(i + 1) == '[' =>
             flushPending()
             val node = list.append(BracketData(isImage = true))
-            brackets.push(BracketEntry(node, isImage = true, sourceStart = i + 2))
+            brackets.add(BracketEntry(node, isImage = true, sourceStart = i + 2))
             i += 2
 
           case ']' =>
@@ -245,18 +243,18 @@ private[punctuation] object InlineParser:
   // source index to continue from.
   private def handleCloseBracket
     ( list:     InlineList,
-      brackets: mutable.Stack[BracketEntry],
+      brackets: Sequence[BracketEntry]^,
       s:        String,
       closePos: Int,
       end:      Int,
       refs:     LinkRefs )
   :   Int =
 
-    if brackets.isEmpty then
+    if brackets.size == 0 then
       list.append(TextData(t"]"))
       return closePos + 1
 
-    val entry = brackets.pop()
+    val entry = brackets.pull()
 
     if !entry.active then
       // Inactive marker: leave bracket node (renders as literal `[`/`![`),
@@ -275,22 +273,22 @@ private[punctuation] object InlineParser:
 
         // Collect children: everything strictly after the bracket node, to
         // the end of the list.
-        val children = mutable.ListBuffer[InlineNode]()
-        var cursor: InlineNode | Null = entry.node.next
+        val children: List[InlineNode] = List.build: children =>
+          var cursor: InlineNode | Null = entry.node.next
 
-        while cursor != null do
-          val n = cursor
-          val nxt = n.next
-          list.remove(n)
-          children += n
-          cursor = nxt
+          while cursor != null do
+            val n = cursor
+            val nxt = n.next
+            list.remove(n)
+            children.add(n)
+            cursor = nxt
 
         // Replace bracket node with the link/image wrapper
         list.remove(entry.node)
 
-        if entry.isImage then list.append(ImageData(lm.dest, lm.title, children.to(List)))
+        if entry.isImage then list.append(ImageData(lm.dest, lm.title, children))
         else
-          list.append(LinkData(lm.dest, lm.title, children.to(List)))
+          list.append(LinkData(lm.dest, lm.title, children))
           // Deactivate any earlier `[` link markers (no nested links). Image
           // markers stay active — images can contain links.
           brackets.each: b => if !b.isImage then b.active = false
