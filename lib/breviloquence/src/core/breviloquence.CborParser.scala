@@ -33,7 +33,6 @@
 package breviloquence
 
 import scala.caps
-import scala.collection.mutable as scm
 import scala.language.experimental.pureFunctions
 
 import anticipation.*
@@ -76,9 +75,9 @@ object CborParser:
 
   // Joins the chunks of an indefinite-length string: one `System.arraycopy`
   // per chunk through `Scribe`'s bulk `append`.
-  private def join(chunks: scm.ArrayBuffer[Array[Byte]^{}]): Array[Byte]^{} =
+  private def join(chunks: Series[Array[Byte]^{}]): Array[Byte]^{} =
     Array.collect[Byte](): buffer =>
-      chunks.foreach: chunk => buffer.append(chunk, 0, chunk.length)
+      chunks.each: chunk => buffer.append(chunk, 0, chunk.length)
 
   // One parser per parse: the parser owns no scratch arrays (the box cache is
   // shared here), so an instance is four fields and a cursor, and the
@@ -389,9 +388,9 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
   // afterwards (`CborParser.join`): the join's builder lambda must not close
   // over this parser, whose cursor it would then hold read-only.
   private update def readChunks(major: Int)(using Tactic[Cbor.Error])
-  :   scm.ArrayBuffer[Array[Byte]^{}] =
+  :   Series[Array[Byte]^{}] =
 
-    val chunks = scm.ArrayBuffer.empty[Array[Byte]^{}]
+    val chunks: Sequence[Array[Byte]^{}]^ = Sequence()
     var done = false
 
     while !done do
@@ -407,9 +406,9 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
         val chunkOffset = position
         pos += 1
         val length = boundedLength(readLength(info, chunkOffset), chunkOffset)
-        chunks += readBytes(length)
+        chunks.add(readBytes(length))
 
-    chunks
+    Series.freeze(chunks)
 
   private update def readIndefiniteByteString()(using Tactic[Cbor.Error]): Array[Byte]^{} =
     CborParser.join(readChunks(2))
@@ -536,7 +535,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
           // Build directly into an `Array[Any]`; flip to parity-padded shape
           // once the Break is seen rather than copying through `Array.from`
           // and then re-allocating in `Ast.array`.
-          val items = scm.ArrayBuffer.empty[Any]
+          val items: Sequence[Any]^ = Sequence()
           var done = false
 
           while !done do
@@ -546,15 +545,15 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
               pos += 1
               done = true
             else
-              items += value()
+              items.add(value())
 
-          val count = items.length
+          val count = items.size
           val padded = (count&1) == 0
           val out = Array.allocate[Any](if padded then count + 1 else count)
           var index = 0
 
-          while index < count do
-            out(index) = items(index)
+          items.each: item =>
+            out(index) = item
             index += 1
 
           if padded then out(count) = Cbor.Ast.Sentinel
@@ -582,7 +581,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
         if info == 31 then
           // Build directly into one interleaved `Array[Any]`: one buffer and
           // one copy loop.
-          val items = scm.ArrayBuffer.empty[Any]
+          val items: Sequence[Any]^ = Sequence()
           var done = false
 
           while !done do
@@ -592,12 +591,16 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
               pos += 1
               done = true
             else
-              items += value()
-              items += value()
+              items.add(value())
+              items.add(value())
 
-          val out = Array.allocate[Any](items.length)
+          val out = Array.allocate[Any](items.size)
           var index = 0
-          while index < items.length do { out(index) = items(index); index += 1 }
+
+          items.each: item =>
+            out(index) = item
+            index += 1
+
           Cbor.Ast(Array.freeze(out))
 
         else
