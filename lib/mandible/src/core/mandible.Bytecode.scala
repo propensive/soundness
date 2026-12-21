@@ -146,20 +146,20 @@ object Bytecode:
     def parse(descriptor: Text): Descriptor =
       val s = descriptor.s
       assert(s.charAt(0) == '(', "method descriptor must start with '('")
-      val argsBuf = scala.collection.mutable.ListBuffer.empty[Frame]
       var cursor = 1
 
-      while s.charAt(cursor) != ')' do
-        val (frame, next) = Frame.parseOne(descriptor, cursor)
-        argsBuf += frame
-        cursor = next
+      val args: List[Frame] = List.build: args =>
+        while s.charAt(cursor) != ')' do
+          val (frame, next) = Frame.parseOne(descriptor, cursor)
+          args.add(frame)
+          cursor = next
 
       cursor += 1
 
       val result: Optional[Frame] =
         if s.charAt(cursor) == 'V' then Unset else Frame.parseOne(descriptor, cursor)._1
 
-      Descriptor(argsBuf.to(List), result)
+      Descriptor(args, result)
 
   case class Descriptor(args: List[Frame], result: Optional[Frame])
 
@@ -1495,10 +1495,12 @@ case class Bytecode
 
     import Bytecode.Opcode.*
     val staticCalls = effectivelyStaticCalls
-    val results = scala.collection.mutable.ListBuffer.empty[Bytecode.Linearized]
     var budget = maxInstructions
 
-    def expand(bc: Bytecode, depth: Int, source: Text): Unit =
+    def expand
+      ( bc: Bytecode, depth: Int, source: Text, results: List.Builder[Bytecode.Linearized]^ )
+    :   Unit =
+
       val callsite = bc.effectivelyStaticCalls
 
       // The budget counter is this walk's own local; no aliased writer.
@@ -1516,19 +1518,19 @@ case class Bytecode
             case _                                                         => Unset
 
           target.let: (owner, name, descriptor) =>
-            if depth >= maxDepth then results += Bytecode.Linearized(depth, source, instr)
+            if depth >= maxDepth then results.add(Bytecode.Linearized(depth, source, instr))
             else resolver(owner, name, descriptor) match
               case bytecode: Bytecode =>
-                results += Bytecode.Linearized(depth, source, instr)
-                expand(bytecode, depth + 1, t"$owner.$name")
+                results.add(Bytecode.Linearized(depth, source, instr))
+                expand(bytecode, depth + 1, t"$owner.$name", results)
 
               case _ =>
-                results += Bytecode.Linearized(depth, source, instr)
+                results.add(Bytecode.Linearized(depth, source, instr))
 
-          . or(results += Bytecode.Linearized(depth, source, instr))
+          . or(results.add(Bytecode.Linearized(depth, source, instr)))
 
-    expand(this, 0, t"")
-    results.to(List)
+    List.build[Bytecode.Linearized]: results =>
+      expand(this, 0, t"", results)
 
   def effectivelyStaticCalls: Set[Int] = effectivelyStaticCalls0
 
