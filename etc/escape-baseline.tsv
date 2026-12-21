@@ -289,7 +289,7 @@ lib/guillotine/src/core/guillotine.internal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3	
 lib/hallucination/src/bmp/hallucination.BmpCodec.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/hallucination/src/canvas/hallucination.CanvasHandle.scala	0	0	0	0	0	0	0	0	0	4	0	0	0	0	0	0	0	0
 lib/hallucination/src/core-jvm/hallucination.ImageIo.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0
-lib/hallucination/src/core/hallucination.Quantization.scala	0	0	0	0	0	0	0	0	0	3	0	0	0	0	1	0	0	0
+lib/hallucination/src/core/hallucination.Quantization.scala	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0
 lib/hallucination/src/core/hallucination.Raster.scala	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/hallucination/src/gif/hallucination.GifCodec.scala	0	0	0	0	2	0	0	0	0	1	0	0	0	0	1	0	0	0
 lib/hallucination/src/gif/hallucination.GifLzw.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	1	0	0	0
@@ -300,7 +300,6 @@ lib/hallucination/src/jpeg/hallucination.JpegHuffmanEncoder.scala	0	0	0	0	0	0	0	
 lib/hallucination/src/jpeg/hallucination.JpegParser.scala	0	0	0	0	4	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/hallucination/src/jpeg/hallucination.JpegUpsampler.scala	0	0	1	0	0	0	0	0	1	6	0	0	0	0	0	0	0	0
 lib/hallucination/src/png/hallucination.PngCodec.scala	0	0	0	0	4	4	0	0	0	1	0	0	0	0	1	0	0	0
-lib/hallucination/src/webp/hallucination.Vp8BoolEncoder.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/hallucination/src/webp/hallucination.Vp8Decoder.scala	0	0	2	0	3	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/hallucination/src/webp/hallucination.Vp8Encoder.scala	0	0	0	0	1	2	0	0	1	0	0	0	0	0	0	0	0	0
 lib/hallucination/src/webp/hallucination.Vp8Tables.scala	0	0	0	0	0	0	0	0	0	16	0	0	0	0	0	0	0	0

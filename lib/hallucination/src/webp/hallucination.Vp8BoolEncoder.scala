@@ -32,8 +32,6 @@
                                                                                                   */
 package hallucination
 
-import java.io as ji
-
 import scala.caps
 import scala.math
 
@@ -44,29 +42,24 @@ import vacuous.*
 // The VP8 boolean entropy encoder (RFC 6386 §7), ported from image-rs/image-webp
 // (`src/lossy/arithmetic_encoder.rs`, MIT/Apache-2.0) — the inverse of `Vp8Bool`.
 private[hallucination] final class Vp8BoolEncoder extends caps.Mutable:
-  // Field-held, and more strongly so than the other cases: `Vp8Encoder` keeps two of these in
-  // `var` fields, writing to separate buffers which are combined afterwards, so the buffer
-  // outlives any single expression. `Array.collect` lends a scribe and freezes it when the
-  // lender returns, and that confinement is what makes the freeze sound, so this cannot use it
-  // without either exposing growable construction outside a lender — which would give the
-  // soundness argument away — or restructuring the codec.
-  private val out = ji.ByteArrayOutputStream()
-
-  private val buffer: scala.collection.mutable.ArrayBuffer[Int] =
-    scala.collection.mutable.ArrayBuffer[Int]()
+  // The bytes written so far, unboxed. A carry may still reach back into them, so they stay
+  // writable until `bytes` copies them out.
+  private var buffer: Sequence[Byte]^ = Sequence()
 
   private var bottom = 0
   private var range = 255
   private var bitCount = 24
 
   // A carry propagates by incrementing the most recent sub-255 output byte.
-  private def addOneToOutput(): Unit =
-    var i = buffer.length - 1
+  private update def addOneToOutput(): Unit =
+    var i = buffer.size - 1
     var done = false
 
     while i >= 0 && !done do
-      if buffer(i) < 255 then
-        buffer(i) = buffer(i) + 1
+      val byte = buffer.read(i) & 0xff
+
+      if byte < 255 then
+        buffer(i) = (byte + 1).toByte
         done = true
       else
         i -= 1
@@ -90,7 +83,7 @@ private[hallucination] final class Vp8BoolEncoder extends caps.Mutable:
       bitCount -= 1
 
       if bitCount == 0 then
-        buffer += (bottom >>> 24) & 0xff
+        buffer.add((bottom >>> 24).toByte)
         bottom &= (1 << 24) - 1
         bitCount = 8
 
@@ -164,9 +157,10 @@ private[hallucination] final class Vp8BoolEncoder extends caps.Mutable:
     c = 3
 
     while c >= 0 do
-      buffer += ((v >>> 24) & 0xff).toInt
+      buffer.add((v >>> 24).toByte)
       v = (v << 8) & 0xffffffffL
       c -= 1
 
-    buffer.foreach(out.write(_))
-    Array.unsafeFrozen(out.toByteArray.nn)
+    val result = Array.allocate[Byte](buffer.size)
+    buffer.copy(result.raw, 0)
+    Array.freeze(result)
