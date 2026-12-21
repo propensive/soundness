@@ -4282,7 +4282,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       p.tracking = true
       p.spanTracking = true
 
-      try (p.parse(), Array.from(p.positionRecords))
+      try (p.parse(), p.positionRecords.freeze)
       finally
         p.tracking = false
         p.spanTracking = false
@@ -4463,7 +4463,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     var pragmaReferenceLength: Int = 0
     var pragmaSignatureColumn: Int = 0
     var pragmaSignatureLength: Int = 0
-    private val pragmaLayerSpans = scala.collection.mutable.ArrayBuffer.empty[Int]
+    private val pragmaLayerSpans: Scroll[Int] = Scroll[Int]()
 
     // Parser surfaces an empty sentinel line when the input ends with LF
     // (so a file "code\n" parses as two lines: "code" and ""). The streaming
@@ -4486,7 +4486,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // default, so the throughput-optimised parse path is untouched (no record is
     // written and no per-compound work is added).
     private[stratiform] var tracking: Boolean = false
-    private[stratiform] val positionRecords = scala.collection.mutable.ArrayBuffer.empty[Int]
+    private[stratiform] val positionRecords: Scroll[Int] = Scroll[Int]()
 
     // Measuring a compound line's inline-atom run. Both parse paths want the
     // same answer — the AST path folds it into the `PositionIndex`, the direct
@@ -4523,8 +4523,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // `Unset` entries mark compounds whose schema position couldn't be
     // resolved (e.g. an unknown keyword) — both shallower and deeper
     // recovery treat that ancestor as schema-blind.
-    val ancestors =
-      scala.collection.mutable.ArrayBuffer.empty[Optional[Tels.Struct]]
+    val ancestors: Scroll[Optional[Tels.Struct]] = Scroll[Optional[Tels.Struct]]()
 
     // Reusable string builder for source-atom / literal-atom payloads.
     val sb: TextBuilder = TextBuilder(256)
@@ -5491,7 +5490,10 @@ object Tel extends Tel2, TelMutation, TelRevision:
             pragmaReferenceLength )
           ( () )
 
-      pragmaLayerSpans.foreach: span =>
+      val spans: Array[Int]^{} = pragmaLayerSpans.freeze
+
+      spans.extent.each: index =>
+        val span = spans(index)
         recoverAt(Reason.IdentifiedInlineSchema, pragmaStartLine, span >>> 16, span & 0xFFFF)(())
 
       safely(SchemaResolver.inlineSchema(body)).let: resolved =>
@@ -5783,7 +5785,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
               firstLayerLength = s.length
 
             layerBuffer.add(s.substring(1).nn.tt)
-            pragmaLayerSpans += (column << 16 | s.length.min(0xFFFF))
+            pragmaLayerSpans.append((column << 16 | s.length.min(0xFFFF)))
             stage = 2
 
         else if s.indexOf('/') >= 0 then
@@ -5994,18 +5996,18 @@ object Tel extends Tel2, TelMutation, TelRevision:
     private update def pushAncestor(keyword: Text): (Tactic[Tel.Error]^) ?->{this} Unit =
       schema.let: s =>
         val parent: Optional[Tels.Struct] =
-          if ancestors.nil then s.document else ancestors(ancestors.length - 1)
+          if ancestors.isEmpty then s.document else ancestors(ancestors.length - 1)
 
         val resolved: Optional[Tels.Struct] =
           parent.let(resolveKeywordStruct(_, keyword, s))
 
-        ancestors += resolved
+        ancestors.append(resolved)
 
       .or:
-        ancestors += Unset
+        ancestors.append(Unset)
 
     private update def popAncestor(): Unit =
-      if ancestors.nonEmpty then ancestors.remove(ancestors.length - 1)
+      if !ancestors.isEmpty then ancestors.retract(1)
 
     // §19.5 odd-indent recovery. Without a schema, raise E107. With a schema,
     // compute admissibility at both candidate depths via the current ancestor
@@ -6293,11 +6295,11 @@ object Tel extends Tel2, TelMutation, TelRevision:
           // here rather than recomputing it is what keeps the two paths from
           // drifting apart about where a value is.
           if tracking then
-            positionRecords += compoundLine
-            positionRecords += compoundLeadingSpaces + 1
-            positionRecords += compoundKeyword.length
-            positionRecords += lineValueColumn
-            positionRecords += lineValueLength
+            positionRecords.append(compoundLine)
+            positionRecords.append(compoundLeadingSpaces + 1)
+            positionRecords.append(compoundKeyword.length)
+            positionRecords.append(lineValueColumn)
+            positionRecords.append(lineValueLength)
 
           prevContentLeadingSpaces = compoundLeadingSpaces
           prevLineWasBoundary = false

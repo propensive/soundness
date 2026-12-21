@@ -2180,7 +2180,6 @@ object Yaml extends Yaml1, Dynamic:
   private[ypsiloid] final class Parser
   extends caps.ExclusiveCapability, caps.Mutable, Cursor.Snapshot[Data, Byte]:
     import scala.annotation.{switch, tailrec}
-    import scala.collection.mutable.ArrayBuffer
     import Yaml.Ast.Byte.*
     import Yaml.Ast.Issue
 
@@ -2201,7 +2200,7 @@ object Yaml extends Yaml1, Dynamic:
     // `parseBlockMappingFromFirstKeyTracked`, `parseFlowSequenceTracked`,
     // `parseFlowMappingTracked`.
     var indexBufferId: Int = -1
-    private val indexBufferPool: ArrayBuffer[Scroll[Int]] = ArrayBuffer.empty
+    private val indexBufferPool: Scroll[Scroll[Int]] = Scroll()
 
     // Not `inline`: inline expansion propagates a refinement whose fresh reach capabilities
     // differ per call site, which the capture checker rejects.
@@ -2210,7 +2209,7 @@ object Yaml extends Yaml1, Dynamic:
 
       if indexBufferPool.length <= indexBufferId then
         val b = Scroll[Int]()
-        indexBufferPool += b
+        indexBufferPool.append(value = b)
         b
       else
         val b = indexBufferPool(indexBufferId)
@@ -2239,7 +2238,7 @@ object Yaml extends Yaml1, Dynamic:
     // Pool of buffer instances for nested sequences/mappings so we can
     // collect items without allocating an `ArrayBuffer` per recursion.
     var bufferId: Int = -1
-    private val bufferPool: ArrayBuffer[ArrayBuffer[Any]] = ArrayBuffer.empty
+    private val bufferPool: Scroll[Scroll[Any]] = Scroll()
 
     // Out-parameters for `consumeNodePrefixes` and `readPlainScalarText` —
     // overwritten on each call and consumed immediately by the caller, so
@@ -2428,12 +2427,12 @@ object Yaml extends Yaml1, Dynamic:
     // ── Array pool for sequences/mappings ──────────────────────────────────
 
     // Not `inline`, as `acquireIndexBuffer` above.
-    private update def acquireBuffer(): ArrayBuffer[Any] =
+    private update def acquireBuffer(): Scroll[Any] =
       bufferId += 1
 
       if bufferPool.length <= bufferId then
-        val b = ArrayBuffer.empty[Any]
-        bufferPool += b
+        val b = Scroll[Any]()
+        bufferPool.append(value = b)
         b
       else
         val b = bufferPool(bufferId)
@@ -3882,15 +3881,15 @@ object Yaml extends Yaml1, Dynamic:
                 else parseFlowNode()
 
               val pairBuf = acquireBuffer()
-              pairBuf += first
-              pairBuf += value
+              pairBuf.append(first)
+              pairBuf.append(value)
               val pair = sealMapping(pairBuf)
               releaseBuffer()
               pair
             else
               first
 
-          buf += entry
+          buf.append(entry)
           skipFlowWhitespace()
           if !more then errorAt(Issue.UnterminatedFlowSequence)
 
@@ -3956,8 +3955,8 @@ object Yaml extends Yaml1, Dynamic:
             else
               Yaml.Ast.Null
 
-          buf += key
-          buf += value
+          buf.append(key)
+          buf.append(value)
           skipFlowWhitespace()
           if !more then errorAt(Issue.UnterminatedFlowMapping)
 
@@ -3974,25 +3973,25 @@ object Yaml extends Yaml1, Dynamic:
     // `Array[Any]`, padding with `arrayPad` if the count is even so the
     // result has odd length (the parity that distinguishes sequences from
     // mappings).
-    private update def sealSequence(buf: ArrayBuffer[Any]): Yaml.Ast =
+    private update def sealSequence(buf: Scroll[Any]): Yaml.Ast =
       val n = buf.length
 
       if (n & 1) == 1 then
         val arr = Array.allocate[Any](n)
-        buf.copyToArray(arr.raw)
+        buf.copy(arr.raw, 0)
         Universal.cast[Yaml.Ast](Array.freeze(arr))
       else
         val arr = Array.allocate[Any](n + 1)
-        buf.copyToArray(arr.raw)
+        buf.copy(arr.raw, 0)
         arr(n) = Yaml.Ast.arrayPad
         Universal.cast[Yaml.Ast](Array.freeze(arr))
 
     // The buffer was filled with alternating key/value items, so the count
     // is already even; copy directly into a flat `Array[Any]`.
-    private update def sealMapping(buf: ArrayBuffer[Any]): Yaml.Ast =
+    private update def sealMapping(buf: Scroll[Any]): Yaml.Ast =
       val n = buf.length
       val arr = Array.allocate[Any](n)
-      buf.copyToArray(arr.raw)
+      buf.copy(arr.raw, 0)
       Universal.cast[Yaml.Ast](Array.freeze(arr))
 
     // Within a flow context, whitespace and newlines are insignificant
@@ -4217,8 +4216,8 @@ object Yaml extends Yaml1, Dynamic:
         val savedParentIndent = blockParentIndent
         blockParentIndent = indent
         val (firstKey, firstValue) = readExplicitPair(indent)
-        buf += firstKey
-        buf += firstValue
+        buf.append(firstKey)
+        buf.append(firstValue)
         iterateBlockMapping(buf, indent)
         val result = sealMapping(buf)
         releaseBuffer()
@@ -4232,7 +4231,7 @@ object Yaml extends Yaml1, Dynamic:
     // Walks subsequent block-mapping pairs at `indent`, supporting both
     // explicit (`? key`) and implicit (`key:`) keys.
     private update def iterateBlockMapping
-      ( buf: scala.collection.mutable.ArrayBuffer[Any], indent: Int )
+      ( buf: Scroll[Any], indent: Int )
       ( using Tactic[Parse.Error] )
     :   Unit =
 
@@ -4254,8 +4253,8 @@ object Yaml extends Yaml1, Dynamic:
           done = true
         else if isExplicitKeyIndicator then
           val (key, value) = readExplicitPair(indent)
-          buf += key
-          buf += value
+          buf.append(key)
+          buf.append(value)
         else
           consumeNodePrefixes()
           val keyAnchor = prefixAnchor
@@ -4312,8 +4311,8 @@ object Yaml extends Yaml1, Dynamic:
           if !more || peek != Colon then errorAt(Issue.ExpectedColonAfterMappingKey)
           advance()
           val value = parseMappingValue(indent)
-          buf += keyAst
-          buf += value
+          buf.append(keyAst)
+          buf.append(value)
 
     private update def parseBlockSequence(indent: Int)(using Tactic[Parse.Error]): Yaml.Ast =
       val buf = acquireBuffer()
@@ -4354,7 +4353,7 @@ object Yaml extends Yaml1, Dynamic:
             // shouldn't happen
             parseNodeHere(indent + 2)
 
-        buf += item
+        buf.append(item)
         // After parsing the item, skip blank lines and detect next item
         skipBlankAndCommentLines()
         val lineStart = pos
@@ -4439,8 +4438,8 @@ object Yaml extends Yaml1, Dynamic:
       if !more || peek != Colon then errorAt(Issue.ExpectedColonAfterMappingKey)
       advance()
       val firstValue = parseMappingValue(indent)
-      buf += firstKey
-      buf += firstValue
+      buf.append(firstKey)
+      buf.append(firstValue)
       iterateBlockMapping(buf, indent)
       val result = sealMapping(buf)
       releaseBuffer()
@@ -5321,7 +5320,7 @@ object Yaml extends Yaml1, Dynamic:
             parseNodeHereTracked(indent + 2, scratch)
 
         ends.append(scratch.length)
-        buf += item
+        buf.append(item)
 
         skipBlankAndCommentLines()
         val lineStart = pos
@@ -5384,8 +5383,8 @@ object Yaml extends Yaml1, Dynamic:
       scratch.append(firstKeyLength)
       val firstValue = parseMappingValueTracked(indent, scratch)
       ends.append(scratch.length)
-      buf += firstKey
-      buf += firstValue
+      buf.append(firstKey)
+      buf.append(firstValue)
 
       iterateBlockMappingTracked(buf, scratch, ends, indent)
 
@@ -5402,7 +5401,7 @@ object Yaml extends Yaml1, Dynamic:
     // to `scratch` and entry-end offsets to `ends` for each key/value
     // pair iterated.
     private update def iterateBlockMappingTracked
-      ( buf: scala.collection.mutable.ArrayBuffer[Any],
+      ( buf: Scroll[Any],
         scratch: Scroll[Int], ends: Scroll[Int],
         indent: Int )
       ( using Tactic[Parse.Error] )
@@ -5427,8 +5426,8 @@ object Yaml extends Yaml1, Dynamic:
         else if isExplicitKeyIndicator then
           val (key, value) = readExplicitPairTracked(indent, scratch)
           ends.append(scratch.length)
-          buf += key
-          buf += value
+          buf.append(key)
+          buf.append(value)
         else
           // Capture key start
           syncTo()
@@ -5499,8 +5498,8 @@ object Yaml extends Yaml1, Dynamic:
           scratch.append(keyLength)
           val value = parseMappingValueTracked(indent, scratch)
           ends.append(scratch.length)
-          buf += keyAst
-          buf += value
+          buf.append(keyAst)
+          buf.append(value)
 
     // Tracked variant of `parseFlowSequence`. Emits a composite
     // descriptor with one child descriptor per flow entry.
@@ -5596,8 +5595,8 @@ object Yaml extends Yaml1, Dynamic:
                 else parseFlowNode()
 
               val pairBuf = acquireBuffer()
-              pairBuf += first
-              pairBuf += value
+              pairBuf.append(first)
+              pairBuf.append(value)
               val pair = sealMapping(pairBuf)
               releaseBuffer()
               // Replace scratch tail (the first child's descriptor) with
@@ -5651,7 +5650,7 @@ object Yaml extends Yaml1, Dynamic:
               first
 
           ends.append(scratch.length)
-          buf += entry
+          buf.append(entry)
           skipFlowWhitespace()
           if !more then errorAt(Issue.UnterminatedFlowSequence)
 
@@ -5746,8 +5745,8 @@ object Yaml extends Yaml1, Dynamic:
               Yaml.Ast.Null
 
           ends.append(scratch.length)
-          buf += key
-          buf += value
+          buf.append(key)
+          buf.append(value)
           skipFlowWhitespace()
           if !more then errorAt(Issue.UnterminatedFlowMapping)
 
@@ -5866,8 +5865,8 @@ object Yaml extends Yaml1, Dynamic:
         blockParentIndent = indent
         val (firstKey, firstValue) = readExplicitPairTracked(indent, scratch)
         ends.append(scratch.length)
-        buf += firstKey
-        buf += firstValue
+        buf.append(firstKey)
+        buf.append(firstValue)
         iterateBlockMappingTracked(buf, scratch, ends, indent)
         val result = sealMapping(buf)
         releaseBuffer()

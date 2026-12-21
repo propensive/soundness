@@ -33,7 +33,6 @@
 package caesura
 
 import scala.caps
-import scala.collection.mutable as scm
 import scala.compiletime.*
 
 import anticipation.*
@@ -195,7 +194,7 @@ object Sheet:
     private var consumed: Int = 0
     private var rowOrdinal: Ordinal = Prim
     private val builder: TextBuilder = TextBuilder(64)
-    private val cellsBuf: scm.ArrayBuffer[Text] = new scm.ArrayBuffer[Text](16)
+    private val cellsBuf: Scroll[Text] = Scroll[Text]()
     private var state: State = State.Fresh
     private var headings: Optional[Map[Text, Int]] = Unset
 
@@ -224,7 +223,7 @@ object Sheet:
         result
 
     private def closeCell(): Unit =
-      cellsBuf += builder()
+      cellsBuf.append(builder())
       builder.clear()
 
     // The completed row's cells remain in `cellsBuf` (reused across rows):
@@ -244,7 +243,7 @@ object Sheet:
     private[caesura] def materialize(): Dsv =
       val n = cellsBuf.length
       val arr = Array.allocate[Text](n)
-      cellsBuf.copyToArray(arr.raw)
+      cellsBuf.copy(arr.raw, 0)
       Dsv(Array.freeze(arr), headings)
 
     // Scan ahead in Fresh state for the next delimiter, quote, or line-ending,
@@ -283,7 +282,7 @@ object Sheet:
             state = State.Quoted
             return false
           else
-            if cellsBuf.nil && builder.length == 0 then return false
+            if cellsBuf.isEmpty && builder.length == 0 then return false
             else
               closeCell()
               endRow()
@@ -346,7 +345,7 @@ object Sheet:
 
         if complete then return true
 
-      if cellsBuf.nonEmpty || builder.length > 0 then
+      if !cellsBuf.isEmpty || builder.length > 0 then
         closeCell()
         endRow()
         true
