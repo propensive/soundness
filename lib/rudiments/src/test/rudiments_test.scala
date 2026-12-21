@@ -391,6 +391,87 @@ object Tests extends Suite("core", m"Rudiments Tests"):
         interval.limit.n0
       . assert(_ == 3)
 
+    suite(m"A queue"):
+      def watch(): Queue[Text]^ =
+        val queue = Queue[Text]()
+        queue.add(t"Francisco")
+        queue.add(t"Bernardo")
+        queue.add(t"Marcellus")
+        queue
+
+      test(m"elements are taken in the order they were added"):
+        val queue = watch()
+        (queue.take(), queue.take(), queue.take())
+      . assert(_ == (t"Francisco", t"Bernardo", t"Marcellus"))
+
+      test(m"the front of a queue is read without being taken"):
+        val queue = watch()
+        (queue.head, queue.size)
+      . assert(_ == (t"Francisco", 3))
+
+      test(m"the back of a queue is read without being taken"):
+        watch().last
+      . assert(_ == t"Marcellus")
+
+      test(m"an empty queue has neither a front nor a back"):
+        val queue = Queue[Text]()
+        (queue.head, queue.last)
+      . assert(_ == (Unset, Unset))
+
+      test(m"an element put at the front is the next taken"):
+        val queue = watch()
+        queue.prepend(t"Horatio")
+        queue.take()
+      . assert(_ == t"Horatio")
+
+      test(m"the newest element is pulled from the back"):
+        val queue = watch()
+        (queue.pull(), queue.size)
+      . assert(_ == (t"Marcellus", 2))
+
+      test(m"taking from an empty queue is an error"):
+        try
+          Queue[Text]().take()
+          t"taken"
+        catch case error: java.util.NoSuchElementException => t"empty"
+      . assert(_ == t"empty")
+
+      test(m"a queue of integers goes round its array and grows"):
+        val queue = Queue[Int]()
+        var total = 0L
+        var next = 0
+
+        // Bounded by the rounds.
+        while next < 1000 do
+          queue.add(next)
+          queue.add(next + 1)
+          queue.add(next + 2)
+          total += queue.take()
+          next += 3
+
+        // Bounded by the size.
+        while queue.size > 0 do total += queue.take()
+        total
+      . assert(_ == 501501L)
+
+      test(m"every element of a queue which has gone round is visited in order"):
+        val queue = Queue[Int]()
+        Interval.zerary(0, 6).each: ordinal => queue.add(ordinal.n0)
+        queue.take()
+        queue.take()
+        Interval.zerary(6, 10).each: ordinal => queue.add(ordinal.n0)
+        val seen = Sequence[Int]()
+        queue.each(seen.add(_))
+        Series.freeze(seen)
+      . assert(_ == Series(2, 3, 4, 5, 6, 7, 8, 9))
+
+      test(m"a queue which is cleared is empty and may be filled again"):
+        val queue = watch()
+        queue.clear()
+        queue.add(t"Hamlet")
+        (queue.size, queue.take())
+      . assert(_ == (1, t"Hamlet"))
+
     suite(m"A sequence used as a buffer"):
       def court(): Sequence[Text]^ =
         val sequence = Sequence[Text]()

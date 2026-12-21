@@ -413,6 +413,12 @@ extension [element](sequence: Sequence[element]^)
 
   def last: Optional[element] = sequence.probe(sequence.size - 1, Unset)
 
+// The two ends of a queue, read without being taken: the front is the oldest element, which
+// `take` would give, and the back the newest. Each is `Unset` for a queue which is empty.
+extension [element](queue: Queue[element]^)
+  def head: Optional[element] = queue.probe(0, Unset)
+  def last: Optional[element] = queue.probe(queue.size - 1, Unset)
+
 // `lead` adapts like `head` and `last`: everything before the last element, total on a
 // `Populated` receiver and `Optional` otherwise.
 extension [self, result](value: self)

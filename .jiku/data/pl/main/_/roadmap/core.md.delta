@@ -75,7 +75,7 @@ jiku 2 language
 ! standard buffers, which are the most numerous of the remaining uses. The sorted map and set
 ! follow (`core-1`), and then the queue, the double-ended queue, the set of bits and the tables
 ! keyed by identity or held weakly (`core-8`).
-@ 0 6 0 0c25008addf0fd2509eb75fd565e8e1a
+@ 0 9 0 0b359975c8ebd6200708de0b49df9f6c
 + Najpierw idą brakujące struktury, bo każda nowa biblioteka, która potrzebuje którejś z nich,
 + powiększa dług. Sekwencja indeksowana staje się własnym wektorem platformy typu relaxed-radix
 + (`core-7`). Ma on postać mutowalną, trzymaną na wyłączność, która dopisuje i aktualizuje w

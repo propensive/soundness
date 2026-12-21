@@ -819,6 +819,34 @@ later match
   case _            => Out.println(t"nobody")
 ```
 
+### A queue
+
+A `Queue` holds elements in the order they arrive: `add` puts one at the back, and `take` gives
+the one at the front, the oldest, and removes it. Like a `Sequence`, it is mutable and held
+exclusively, and it keeps `Int` and the other primitive types unboxed when it is made where its
+element type is known.
+
+```scala fuel
+run
+##
+val watch = Queue[Text]()
+watch.add(t"Francisco")
+watch.add(t"Bernardo")
+watch.add(t"Marcellus")
+
+Out.println(watch.take())
+Out.println(watch.head.inspect)
+Out.println(watch.last.inspect)
+Out.println(watch.size)
+```
+
+`head` and `last` read the front and the back without taking them, and are `Unset` when the
+queue is empty; `take` on an empty queue is an error, so a loop which empties one asks its
+`size` first. A queue is as cheap to use from its other end: `prepend` puts an element at the
+front, to be taken next, and `pull` takes the newest from the back. `each` visits every element
+from the front, `queue(index)` reads the one which is `index` places behind the front, and
+`clear` empties the queue, which keeps the array it had.
+
 ### Lazy chains
 
 A `Chain` computes its elements on demand, and remembers them. It can therefore describe an
