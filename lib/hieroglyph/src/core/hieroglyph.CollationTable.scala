@@ -34,13 +34,13 @@ package hieroglyph
 
 import java.io as ji
 
-import scala.collection.immutable as sci
-import scala.collection.mutable as scm
-
 import anticipation.*
 import contingency.*
+import denominative.*
 import fulminate.*
+import murmuration.to
 import rudiments.*
+import rudiments.sortingAlgorithms.timsort
 import vacuous.*
 
 // The Unicode Collation Algorithm (UTS #10), version 16.0.0, over the Default Unicode
@@ -58,8 +58,8 @@ object CollationTable:
 
       . or(panic(m"could not find hieroglyph/allkeys.txt on the classpath"))
 
-    val entries = scm.HashMap[sci.Vector[Int], sci.Vector[Long]]()
-    val directives = scm.ArrayBuffer[(Int, Int, Int)]()
+    val entries: Registry[Series[Int], Series[Long]]^ = Registry()
+    val directives: Sequence[(Int, Int, Int)]^ = Sequence()
 
     scala.io.Source.fromInputStream(in).getLines().foreach: line =>
       val hash = line.indexOf('#')
@@ -72,18 +72,17 @@ object CollationTable:
         val start = Integer.parseInt(rangePart.substring(0, dots).nn, 16)
         val end = Integer.parseInt(rangePart.substring(dots + 2).nn, 16)
         val base = Integer.parseInt(data.substring(semicolon + 1).nn.trim.nn, 16)
-        directives += ((start, end, base))
+        directives.add((start, end, base))
       else if !data.isEmpty && !data.startsWith("@") && data.indexOf(';') > 0 then
         val semicolon = data.indexOf(';')
         val keyPart = data.substring(0, semicolon).nn.trim.nn
 
-        val key =
-          keyPart.split(" ").nn.iterator.filterNot(_.nn.isEmpty).map: part =>
-            Integer.parseInt(part.nn, 16)
+        val key: Series[Int] =
+          Series.from:
+            keyPart.split(" ").nn.iterator.filterNot(_.nn.isEmpty).map: part =>
+              Integer.parseInt(part.nn, 16)
 
-          . to(sci.Vector)
-
-        val elements = scm.ArrayBuffer[Long]()
+        val elements: Sequence[Long]^ = Sequence()
         var open = data.indexOf('[', semicolon)
 
         while open >= 0 do
@@ -94,30 +93,31 @@ object CollationTable:
           val primary = Integer.parseInt(fields(0).nn, 16)
           val secondary = Integer.parseInt(fields(1).nn, 16)
           val tertiary = Integer.parseInt(fields(2).nn, 16)
-          elements += pack(primary << 8, secondary << 8, tertiary << 8, variable)
+          elements.add(pack(primary << 8, secondary << 8, tertiary << 8, variable))
           open = data.indexOf('[', close)
 
-        if !key.isEmpty then entries(key) = elements.to(sci.Vector)
+        if key.size > 0 then entries(key) = Series.freeze(elements)
 
     // Each directive's subtrahend is the range start of the *first* directive sharing its
     // base primary: the Tangut Supplement shares Tangut's base and subtrahend (UTS #10
     // §10.1.3).
     val firstStarts = Registry[Int, Int]()
 
-    directives.foreach: (start, _, base) => firstStarts.establish(base)(start)
+    directives.each: (start, _, base) => firstStarts.establish(base)(start)
 
-    val implicitStarts = Array.allocate[Int](directives.length)
-    val implicitEnds = Array.allocate[Int](directives.length)
-    val implicitBases = Array.allocate[Int](directives.length)
-    val implicitSubtrahends = Array.allocate[Int](directives.length)
+    val implicitStarts = Array.allocate[Int](directives.size)
+    val implicitEnds = Array.allocate[Int](directives.size)
+    val implicitBases = Array.allocate[Int](directives.size)
+    val implicitSubtrahends = Array.allocate[Int](directives.size)
 
     var index = 0
 
-    while index < directives.length do
-      implicitStarts(index) = directives(index)(0)
-      implicitEnds(index) = directives(index)(1)
-      implicitBases(index) = directives(index)(2)
-      val base = directives(index)(2)
+    while index < directives.size do
+      val directive = directives.read(index)
+      implicitStarts(index) = directive(0)
+      implicitEnds(index) = directive(1)
+      implicitBases(index) = directive(2)
+      val base = directive(2)
 
       implicitSubtrahends(index) =
         firstStarts.at(base).or(panic(m"the implicit base $base has no first range"))
@@ -125,7 +125,7 @@ object CollationTable:
       index += 1
 
     build
-      ( entries,
+      ( Map.freeze(entries),
         Array.freeze(implicitStarts),
         Array.freeze(implicitEnds),
         Array.freeze(implicitBases),
@@ -139,43 +139,58 @@ object CollationTable:
   private def secondaryOf(element: Long): Int = ((element >>> 20) & 0xfffff).toInt
   private def tertiaryOf(element: Long): Int = (element & 0x7ffff).toInt
 
-  private def packKey(codepoints: sci.Vector[Int]): Long =
-    var key = codepoints(0).toLong << 42
-    if codepoints.length > 1 then key |= codepoints(1).toLong << 21
-    if codepoints.length > 2 then key |= codepoints(2).toLong
+  private def packKey(codepoints: Series[Int]): Long =
+    var key = 0L
+    var shift = 42
+
+    // No more than three codepoints, each in the 21 bits below the last.
+    codepoints.each: codepoint =>
+      key |= codepoint.toLong << shift
+      shift -= 21
+
     key
 
   private def build
-    ( entries:              scm.HashMap[sci.Vector[Int], sci.Vector[Long]],
+    ( entries:              Map[Series[Int], Series[Long]],
       implicitStarts:       Array[Int]^{},
       implicitEnds:         Array[Int]^{},
       implicitBases:        Array[Int]^{},
       implicitSubtrahends:  Array[Int]^{} )
   :   CollationTable =
 
-    entries.keysIterator.foreach: key =>
-      if key.length > 3 then panic(m"a collation table key has more than three codepoints")
+    val singles: Sequence[(Int, Series[Long])]^ = Sequence()
+    val contractions: Sequence[(Long, Series[Long])]^ = Sequence()
+    var singleLength = 0
+    var contractionLength = 0
+    var maxExpansion = 2
 
-    val singles =
-      entries.iterator.filter(_(0).length == 1).map: entry => (entry(0)(0), entry(1))
-      . to(sci.Vector).sortBy(_(0))
+    // The keys are distinct, and so are the packed keys, so each order is the only one.
+    entries.each: (key, elements) =>
+      if key.size > 3 then panic(m"a collation table key has more than three codepoints")
+      maxExpansion = maxExpansion.max(elements.size)
 
-    val contractions =
-      entries.iterator.filter(_(0).length > 1).map: entry => (packKey(entry(0)), entry(1))
-      . to(sci.Vector).sortBy(_(0))
+      if key.size == 1 then
+        key.each: codepoint => singles.add((codepoint, elements))
+        singleLength += elements.size
+      else if key.size > 1 then
+        contractions.add((packKey(key), elements))
+        contractionLength += elements.size
 
-    val singleCodepoints = Array.allocate[Int](singles.length)
-    val singleOffsets = Array.allocate[Int](singles.length + 1)
-    val singleElements = Array.allocate[Long](singles.iterator.map(_(1).length).sum)
+    singles.order(_(0))
+    contractions.order(_(0))
+
+    val singleCodepoints = Array.allocate[Int](singles.size)
+    val singleOffsets = Array.allocate[Int](singles.size + 1)
+    val singleElements = Array.allocate[Long](singleLength)
 
     var index = 0
     var offset = 0
 
-    singles.foreach: (codepoint, elements) =>
+    singles.each: (codepoint, elements) =>
       singleCodepoints(index) = codepoint
       singleOffsets(index) = offset
 
-      elements.foreach: element =>
+      elements.each: element =>
         singleElements(offset) = element
         offset += 1
 
@@ -183,18 +198,18 @@ object CollationTable:
 
     singleOffsets(index) = offset
 
-    val contractionKeys = Array.allocate[Long](contractions.length)
-    val contractionOffsets = Array.allocate[Int](contractions.length + 1)
-    val contractionElements = Array.allocate[Long](contractions.iterator.map(_(1).length).sum)
+    val contractionKeys = Array.allocate[Long](contractions.size)
+    val contractionOffsets = Array.allocate[Int](contractions.size + 1)
+    val contractionElements = Array.allocate[Long](contractionLength)
 
     index = 0
     offset = 0
 
-    contractions.foreach: (key, elements) =>
+    contractions.each: (key, elements) =>
       contractionKeys(index) = key
       contractionOffsets(index) = offset
 
-      elements.foreach: element =>
+      elements.each: element =>
         contractionElements(offset) = element
         offset += 1
 
@@ -202,16 +217,21 @@ object CollationTable:
 
     contractionOffsets(index) = offset
 
-    val starts = contractions.map { entry => (entry(0) >>> 42).toInt }.distinct.sorted
-    val contractionStarts = Array.allocate[Int](starts.length)
+    // The first codepoints of the contractions, each once: they are met in ascending order,
+    // since a packed key is never negative and has its first codepoint in its highest bits.
+    val starts: Sequence[Int]^ = Sequence()
+
+    contractions.each: (key, _) =>
+      val start = (key >>> 42).toInt
+      if starts.size == 0 || starts.read(starts.size - 1) != start then starts.add(start)
+
+    val contractionStarts = Array.allocate[Int](starts.size)
 
     index = 0
 
-    while index < starts.length do
-      contractionStarts(index) = starts(index)
+    while index < starts.size do
+      contractionStarts(index) = starts.read(index)
       index += 1
-
-    val maxExpansion = entries.valuesIterator.map(_.length).maxOption.getOrElse(1).max(2)
 
     CollationTable
       ( Array.freeze(singleCodepoints),
@@ -489,7 +509,7 @@ class CollationTable private[hieroglyph]
     if result == 0 then leftView.length.compare(rightView.length) else result
 
   def tailor(rules: List[CollationRule]): CollationTable =
-    val entries = scm.HashMap[sci.Vector[Int], sci.Vector[Long]]()
+    val entries: Registry[Series[Int], Series[Long]]^ = Registry()
     val singleCodepointsView = singleCodepoints
     val singleOffsetsView = singleOffsets
     val singleElementsView = singleElements
@@ -500,11 +520,12 @@ class CollationTable private[hieroglyph]
     var index = 0
 
     while index < singleCodepointsView.length do
-      val elements =
-        (singleOffsetsView.readUnchecked(index) until singleOffsetsView.readUnchecked(index + 1))
-        . map(singleElementsView.readUnchecked(_)).to(sci.Vector)
+      val elements: Series[Long] =
+        Series.from:
+          (singleOffsetsView.readUnchecked(index) until singleOffsetsView.readUnchecked(index + 1))
+          . iterator.map(singleElementsView.readUnchecked(_))
 
-      entries(sci.Vector(singleCodepointsView.readUnchecked(index))) = elements
+      entries(Series(singleCodepointsView.readUnchecked(index))) = elements
       index += 1
 
     index = 0
@@ -515,33 +536,34 @@ class CollationTable private[hieroglyph]
       val second = ((packed >>> 21) & 0x1fffff).toInt
       val third = (packed & 0x1fffff).toInt
 
-      val key =
-        if third != 0 then sci.Vector(first, second, third) else sci.Vector(first, second)
+      val key: Series[Int] =
+        if third != 0 then Series(first, second, third) else Series(first, second)
 
-      val elements =
-        ( contractionOffsetsView.readUnchecked(index) until
-            contractionOffsetsView.readUnchecked(index + 1) )
+      val elements: Series[Long] =
+        Series.from:
+          ( contractionOffsetsView.readUnchecked(index) until
+              contractionOffsetsView.readUnchecked(index + 1) )
 
-        . map(contractionElementsView.readUnchecked(_)).to(sci.Vector)
+          . iterator.map(contractionElementsView.readUnchecked(_))
 
       entries(key) = elements
       index += 1
 
-    val counters = scm.HashMap[(sci.Vector[Int], Int), Int]()
+    val counters: Registry[(Series[Int], Int), Int]^ = Registry()
 
     rules.each: rule =>
-      val baseKey = Normalization.decompose(rule.base).stdlib.toVector
-      val targetKey = Normalization.decompose(rule.target).stdlib.toVector
+      val baseKey: Series[Int] = Normalization.decompose(rule.base).to[Series]
+      val targetKey: Series[Int] = Normalization.decompose(rule.target).to[Series]
 
-      val baseElements = entries.get(baseKey) match
-        case Some(elements) => elements
-        case None           => panic(m"the tailoring base has no collation mapping")
+      val baseElements: Series[Long] =
+        entries.at(baseKey).or(panic(m"the tailoring base has no collation mapping"))
 
-      val count = counters.getOrElse((baseKey, rule.level.ordinal), 0) + 1
+      val count = counters.at((baseKey, rule.level.ordinal)).or(0) + 1
       counters((baseKey, rule.level.ordinal)) = count
       if count > 0xff then panic(m"too many tailoring rules against one base")
 
-      val first = baseElements(0)
+      val first: Long =
+        baseElements.at(Prim).or(panic(m"the tailoring base has no collation elements"))
 
       val bumped = rule.level match
         case CollationLevel.Primary =>
@@ -556,7 +578,7 @@ class CollationTable private[hieroglyph]
           CollationTable.pack
             ( primaryOf(first), secondaryOf(first), tertiaryOf(first) + count, false )
 
-      entries(targetKey) = bumped +: baseElements.tail
+      entries(targetKey) = bumped +: baseElements.skip(1)
 
     CollationTable.build
-      ( entries, implicitStarts, implicitEnds, implicitBases, implicitSubtrahends )
+      ( Map.freeze(entries), implicitStarts, implicitEnds, implicitBases, implicitSubtrahends )
