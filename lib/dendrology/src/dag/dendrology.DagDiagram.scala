@@ -33,7 +33,6 @@
 package dendrology
 
 import scala.collection.immutable.List
-import scala.collection.immutable.Vector
 
 import acyclicity.*
 import anticipation.*
@@ -49,8 +48,9 @@ object DagDiagram:
             discernible: node is Discernible )
   :   DagDiagram[node] =
 
-    val nodes = proscenium.List.iterator(dag.linearized).to(Vector)
-    val indexes: scala.collection.immutable.Map[node, Int] = nodes.zipWithIndex.toMap
+    // Each node beside its row. The rows are only ever read in order, so a list will do.
+    val nodes: List[(node, Int)] = proscenium.List.iterator(dag.linearized).zipWithIndex.toList
+    val indexes: scala.collection.immutable.Map[node, Int] = nodes.toMap
 
     // A flat exclusive scratch array rather than a nested `Array[Array[Int]]`: writing
     // through an element read of a nested array is rejected by separation checking.
@@ -74,9 +74,9 @@ object DagDiagram:
       rest = rest.tail
 
     DagDiagram:
-      List.tabulate(n): row =>
+      nodes.map: (node, row) =>
         val tiles = List.tabulate(row): col => DagDiagram.Tile.fromOrdinal(layout(row*n + col))
-        (tiles, nodes(row))
+        (tiles, node)
 
   given printable: [node: Showable] => (style: Style[Text]) => DagDiagram[node] is Printable =
     (diagram, termcap) => (diagram.render[Text] { node => t"▪ $node" }).join(t"\n")

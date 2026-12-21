@@ -34,13 +34,14 @@ package dendrology
 
 // Deliberate stdlib opt-out: these internals consume acyclicity's `Dag`, whose set algebra
 // remains on the stdlib `Set` for now.
-import scala.collection.immutable.Vector
 import scala.collection.immutable.{List, Map, Nil, Set}
 
 import acyclicity.*
 import anticipation.*
+import denominative.*
 import gossamer.*
 import prepositional.*
+import rudiments.*
 import spectacular.*
 import vacuous.*
 
@@ -87,11 +88,15 @@ object LaneDagDiagram extends LaneDagStyles:
             discernible: node is Discernible )
   :   LaneDagDiagram[node] =
 
-    val nodes: Vector[node] = proscenium.List.iterator(dag.linearized).to(Vector)
-    val total: Int = nodes.length
+    val nodes: Series[node] = Series.from(proscenium.List.iterator(dag.linearized))
+    val total: Int = nodes.size
 
     if total == 0 then LaneDagDiagram(Nil) else
-      val rowOf: Map[node, Int] = nodes.zipWithIndex.to(Map)
+      val rowOf: Map[node, Int] =
+        val builder = Map.newBuilder[node, Int]
+        nodes.iterate: row => builder += nodes(row) -> row.n0
+        builder.result()
+
       // Dependants of each node, from the edges: `Dag` no longer exposes its adjacency.
       val forward: Map[node, Set[node]] =
         proscenium.Set.iterator(dag.edges).to(List).groupMap(_(1))(_(0)).view
@@ -103,14 +108,14 @@ object LaneDagDiagram extends LaneDagStyles:
       val laneState: scala.Array[Map[Int, Lane[node]]]^ =
         scala.Array.fill(total + 1)(Map.empty[Int, Lane[node]])
 
-      val started: scala.Array[Vector[Lane[node]]]^ =
-        scala.Array.fill(total)(Vector.empty[Lane[node]])
+      val started: scala.Array[List[Lane[node]]]^ =
+        scala.Array.fill(total)(List.empty[Lane[node]])
 
       val directOut: scala.Array[Boolean]^ = new scala.Array[Boolean](total)
-      var r = 0
 
-      while r < total do
-        val current = nodes(r)
+      nodes.iterate: row =>
+        val r = row.n0
+        val current = nodes(row)
         val state = laneState(r)
         val terminating = state.filter: (_, lane) => lane.target == current
         val continuing = state -- terminating.keys
@@ -126,10 +131,10 @@ object LaneDagDiagram extends LaneDagStyles:
 
         nodeCol(r) = chosenCol
 
-        val nextNode: Optional[node] = if r + 1 < total then nodes(r + 1) else Unset
-        val targets: Vector[node] = forward.getOrElse(current, Set.empty).to(Vector).sortBy(rowOf)
+        val nextNode: Optional[node] = nodes.at(row.next)
+        val targets: List[node] = forward.getOrElse(current, Set.empty).to(List).sortBy(rowOf)
 
-        val (directs, indirects) = nextNode.lay((Vector.empty[node], targets)): nx =>
+        val (directs, indirects) = nextNode.lay((List.empty[node], targets)): nx =>
           targets.partition(_ == nx)
 
         directOut(r) = directs.nonEmpty
@@ -144,7 +149,6 @@ object LaneDagDiagram extends LaneDagStyles:
 
         started(r) = newLanes
         laneState(r + 1) = continuing ++ newLanes.map: lane => lane.col -> lane
-        r += 1
 
       val width: Int =
         val colsUsed = laneState.flatMap(_.keys) ++ nodeCol
@@ -153,8 +157,9 @@ object LaneDagDiagram extends LaneDagStyles:
       // The rows, the last of them first.
       var rows: List[(List[DagDiagram.Tile], Optional[node])] = Nil
 
-      for r <- 0 until total do
-        val node = nodes(r)
+      nodes.iterate: row =>
+        val r = row.n0
+        val node = nodes(row)
 
         if r > 0 then
           rows = ((connectorRow(
@@ -189,7 +194,7 @@ object LaneDagDiagram extends LaneDagStyles:
 
   private def connectorRow[node: Discernible]
     ( state:        Map[Int, Lane[node]],
-      justStarted:  Vector[Lane[node]],
+      justStarted:  List[Lane[node]],
       prevNodeCol:  Int,
       curNodeCol:   Int,
       directEdge:   Boolean,
