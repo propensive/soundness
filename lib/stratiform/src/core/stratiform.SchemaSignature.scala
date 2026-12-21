@@ -274,17 +274,17 @@ object SchemaSignature:
       // Atoms are deduplicated by hash: an atom that occurs in two groups, or twice in one, is
       // one component of the lineage.
       val seen = Pool[Text]()
-      val buffer = scala.collection.mutable.ListBuffer.empty[Component]
 
-      Tels.Atoms.decompose(schema).each: group =>
-        group.atoms.each:
-          case Tels.Atoms.Atom.Head(_, _) => ()
+      val atoms: List[Component] = List.build[Component]: buffer =>
+        Tels.Atoms.decompose(schema).each: group =>
+          group.atoms.each:
+            case Tels.Atoms.Atom.Head(_, _) => ()
 
-          case atom @ Tels.Atoms.Atom.Part(_, layer) =>
-            val hash = atomHash(atom, axiom)
-            if seen.admit(Base256.encode(hash)) then buffer += Component(hash, Unset, layer)
+            case atom @ Tels.Atoms.Atom.Part(_, layer) =>
+              val hash = atomHash(atom, axiom)
+              if seen.admit(Base256.encode(hash)) then buffer.add(Component(hash, Unset, layer))
 
-      Lineage(schema, base, layers, buffer.to(List), Nil)
+      Lineage(schema, base, layers, atoms, Nil)
 
     // A lineage from a schema document, as parsed.
     def of(document: Tel, axiom: Tels = Tels.Axiom.tels)
@@ -368,16 +368,17 @@ object SchemaSignature:
 
       val seen = Pool[Text]()
       this.atoms.each: component => seen.add(component.text)
-      val buffer = scala.collection.mutable.ListBuffer.empty[Lineage.Component]
 
-      atoms.each:
-        case Tels.Atoms.Atom.Head(_, _) => ()
+      val added: List[Lineage.Component] = List.build[Lineage.Component]: buffer =>
+        atoms.each:
+          case Tels.Atoms.Atom.Head(_, _) => ()
 
-        case atom @ Tels.Atoms.Atom.Part(_, layer) =>
-          val hash = atomHash(atom, axiom)
-          if seen.admit(Base256.encode(hash)) then buffer += Lineage.Component(hash, Unset, layer)
+          case atom @ Tels.Atoms.Atom.Part(_, layer) =>
+            val hash = atomHash(atom, axiom)
 
-      val added = proscenium.List.from(buffer)
+            if seen.admit(Base256.encode(hash))
+            then buffer.add(Lineage.Component(hash, Unset, layer))
+
       copy(atoms = this.atoms.reverse.unwind(added), extras = extras.reverse.unwind(added))
 
     // The composed schema a decoded hash sequence names: the base, then each component's layer

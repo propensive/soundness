@@ -3889,16 +3889,17 @@ object Tel extends Tel2, TelMutation, TelRevision:
         out.text(payload.s)
 
       document.pragma.let: pragma =>
-        val parts = scala.collection.mutable.ArrayBuffer.empty[String]
-        parts += "tel"
-        parts += s"${pragma.version._1}.${pragma.version._2}"
-        pragma.reference.let: reference => parts += reference.text.s
-        pragma.layers.each: layer => parts += s"+$layer"
-        pragma.signature.let: signature => parts += signature.s
-        pragma.sigil.let: sigil => parts += sigil.tt.s
+        val parts: List[Text] = List.build[Text]: parts =>
+          parts.add(t"tel")
+          parts.add(s"${pragma.version._1}.${pragma.version._2}".tt)
+          pragma.reference.let: reference => parts.add(reference.text)
+          pragma.layers.each: layer => parts.add(s"+$layer".tt)
+          pragma.signature.let: signature => parts.add(signature)
+          pragma.sigil.let: sigil => parts.add(sigil.tt)
+
         line()
         out.ascii(margin)
-        out.text(parts.mkString(" "))
+        out.text(parts.join(t" ").s)
 
         // The pragma's children (§8.4), under the sigil they were read with (§8.3).
         val body = pragma.children
@@ -5257,7 +5258,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     update def parseAllDocuments(): (Tactic[Tel.Error]^) ?->{this} List[Tel.Document] =
       syncFrom()
       checkBom()
-      val buffer = scala.collection.mutable.ListBuffer.empty[Tel.Document]
+      val buffer: Sequence[Tel.Document]^ = Sequence()
       var first = true
       var continue = true
 
@@ -5271,10 +5272,10 @@ object Tel extends Tel2, TelMutation, TelRevision:
         // empty — the empty document between two separators). A document
         // terminated by EOF is dropped if empty: this is the trailing
         // separator-then-blanks case, and the entirely-blank source.
-        if terminatedBySeparator || !documentIsEmpty(doc) then buffer += doc
+        if terminatedBySeparator || !documentIsEmpty(doc) then buffer.add(doc)
         if !terminatedBySeparator then continue = false
 
-      buffer.to(List)
+      Series.freeze(buffer).to[List]
 
     // Lazy streaming parse: documents are parsed on demand as the returned
     // `Chain` is forced. Mirrors turbulence's deferred `Streamable` readers,
@@ -5730,7 +5731,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       // no form is E121; an order or multiplicity violation is E122;
       // either drops only the offending phrase and parsing continues.
       var reference: Optional[Tel.Pragma.Reference] = Unset
-      val layerBuffer = scala.collection.mutable.ListBuffer.empty[Text]
+      val layerBuffer: Sequence[Text]^ = Sequence()
       var signatureText: Optional[Text] = Unset
       var pragmaSigil: Optional[Char] = Unset
       var firstLayerColumn = 0
@@ -5777,11 +5778,11 @@ object Tel extends Tel2, TelMutation, TelRevision:
           else if stage > 2
           then misplaced(column, s.length)
           else
-            if layerBuffer.isEmpty then
+            if layerBuffer.size == 0 then
               firstLayerColumn = column
               firstLayerLength = s.length
 
-            layerBuffer += s.substring(1).nn.tt
+            layerBuffer.add(s.substring(1).nn.tt)
             pragmaLayerSpans += (column << 16 | s.length.min(0xFFFF))
             stage = 2
 
@@ -5838,12 +5839,13 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
       // §8.1: layer selections without a reference are permitted only
       // alongside a signature, as decomposition hints for library lookup.
-      if layerBuffer.nonEmpty && reference.absent && signatureText.absent then
+      if layerBuffer.size > 0 && reference.absent && signatureText.absent then
         recoverAt(Reason.MisplacedPragmaPhrase, line, firstLayerColumn, firstLayerLength):
           layerBuffer.clear()
           pragmaLayerSpans.clear()
 
-      Tel.Pragma(version, reference, layerBuffer.to(List), signatureText, pragmaSigil)
+      Tel.Pragma
+        ( version, reference, Series.freeze(layerBuffer).to[List], signatureText, pragmaSigil )
 
     // `column` is the 1-indexed column of the version phrase within the pragma
     // line, so a malformed version is spanned at the phrase itself.
@@ -5879,8 +5881,8 @@ object Tel extends Tel2, TelMutation, TelRevision:
     private update def splitPragmaPhrases(content: String, line: Int, indent: Int)
     :   (Tactic[Tel.Error]^) ?->{this} (List[String], List[Int]) =
 
-      val parts = scala.collection.mutable.ListBuffer.empty[String]
-      val offsets = scala.collection.mutable.ListBuffer.empty[Int]
+      val parts: Sequence[String]^ = Sequence()
+      val offsets: Sequence[Int]^ = Sequence()
       val text = content.replaceAll(" +$", "")
       val trailing = content.length - text.length
 
@@ -5898,12 +5900,12 @@ object Tel extends Tel2, TelMutation, TelRevision:
           then recoverAt(Reason.PragmaHardSpace, line, indent + offset - run, run + 1)(())
 
           run = 0
-          parts += piece
-          offsets += offset
+          parts.add(piece)
+          offsets.add(offset)
 
         offset += piece.length + 1
 
-      (parts.to(List), offsets.to(List))
+      (Series.freeze(parts).to[List], Series.freeze(offsets).to[List])
 
     // ── Margin determination ─────────────────────────────────────────────────
 
