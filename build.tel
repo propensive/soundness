@@ -1,4 +1,4 @@
-tel 1.0 ḩҚFHỲḞvżtùĜÆçμ9ґƥќẉgŻḢćoҢĿÐxϗẓûƥƏ
+tel 1.0 ĄẘǶÐįțḋίμvįąḣpƧẁĆÇſVḢŠḢḣuΊçĮẋΔωpǽ
 
 # The build of Soundness, as Fury reads it: what build.mill says, without the code which says
 # it. Derived from build.mill; the project blocks are generated, one per library, in its order.
@@ -18,6 +18,10 @@ tel 1.0 ḩҚFHỲḞvżtùĜÆçμ9ґƥќẉgŻḢćoҢĿÐxϗẓûƥƏ
 # names several is what would be written for each of them, so universes which have nothing
 # of their own, or the same, share a line. A module which names no universe is for the JVM,
 # unless a build asks for another (`fury build --universe`).
+#
+# A universe may be for one platform, named as an executable's type names it: `universe
+# nir/linux` is added to what `universe nir` says, in a build for Linux alone. Nothing here
+# differs by platform yet, so every executable is made from the one build for `nir`.
 #
 # What a module needs of where it runs is not a dependency, and is not written as one: a
 # `host` line names something the code runs on, and each `interface` beneath it one thing of
