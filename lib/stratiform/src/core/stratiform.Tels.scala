@@ -1873,19 +1873,22 @@ object Tels extends Tels2:
       val context = Context(axiom)
       import context.*
 
-      val buffer: Sequence[Tel.Element]^ = Sequence()
-      buffer.add(value(0, "Identifier", schema.name))
-      schema.sigil.let: sigil => buffer.add(value(1, "Sigil", sigil.tt))
-      schema.records.each: record => buffer.add(node(2, "Record", recordChildren(context, record)))
+      val children: Array[Tel.Element]^{} = Array.gather[Tel.Element]: buffer =>
+        buffer.add(value(0, "Identifier", schema.name))
+        schema.sigil.let: sigil => buffer.add(value(1, "Sigil", sigil.tt))
+        schema.records.each: record =>
+          buffer.add(node(2, "Record", recordChildren(context, record)))
 
-      schema.scalars.each: scalar =>
-        if !builtin(scalar) then buffer.add(node(3, "Scalar", scalarChildren(context, scalar)))
+        schema.scalars.each: scalar =>
+          if !builtin(scalar) then buffer.add(node(3, "Scalar", scalarChildren(context, scalar)))
 
-      schema.selects.each: select => buffer.add(node(4, "Select", selectChildren(context, select)))
-      buffer.add(node(5, "Body", bodyChildren(context, schema.document, 0, 1, 2)))
-      schema.layers.each: layer0 => buffer.add(node(6, "Layer", layerChildren(context, layer0)))
+        schema.selects.each: select =>
+          buffer.add(node(4, "Select", selectChildren(context, select)))
 
-      Tel.Element.Node(Unset, axiom.document, Series.freeze(buffer).to[Array])
+        buffer.add(node(5, "Body", bodyChildren(context, schema.document, 0, 1, 2)))
+        schema.layers.each: layer0 => buffer.add(node(6, "Layer", layerChildren(context, layer0)))
+
+      Tel.Element.Node(Unset, axiom.document, children)
 
     // A layer as a document root of its own, under the axiom's `Layer` definition: the form BinTEL
     // §8.1 hashes for a layer component, and — with an empty name and a single atom — for an atom.
@@ -1946,22 +1949,20 @@ object Tels extends Tels2:
     // default=7, description=8, index=9 (an `Index` node: path=0).
     private def fieldChildren(context: Context, field: Field): Array[Tel.Element]^{} raises Error =
       import context.*
-      val buffer: Sequence[Tel.Element]^ = Sequence()
-      buffer.add(value(0, "Identifier", field.keyword))
-      buffer.add(value(1, "TypeName", typeName(field.fieldType, field.keyword)))
-      polarityFlags(context, buffer, field.required, 2, 3)
-      polarityFlags(context, buffer, field.repeatable, 4, 5)
-      if field.key then buffer.add(flag(6))
-      field.default.let: default => buffer.add(value(7, "String", default))
-      field.description.let: description => buffer.add(value(8, "String", description))
+      Array.gather[Tel.Element]: buffer =>
+        buffer.add(value(0, "Identifier", field.keyword))
+        buffer.add(value(1, "TypeName", typeName(field.fieldType, field.keyword)))
+        polarityFlags(context, buffer, field.required, 2, 3)
+        polarityFlags(context, buffer, field.repeatable, 4, 5)
+        if field.key then buffer.add(flag(6))
+        field.default.let: default => buffer.add(value(7, "String", default))
+        field.description.let: description => buffer.add(value(8, "String", description))
 
-      field.indexes.each: index =>
-        buffer.add(node(9, "Index", index.paths.to[Array].map(value(0, "String", _))))
-
-      Series.freeze(buffer).to[Array]
+        field.indexes.each: index =>
+          buffer.add(node(9, "Index", index.paths.to[Array].map(value(0, "String", _))))
 
     private def polarityFlags
-      ( context: Context, buffer: Sequence[Tel.Element]^,
+      ( context: Context, buffer: Array.Builder[Tel.Element]^,
         polarity: Polarity, looseIndex: Int, tightIndex: Int )
     :   Unit =
 
@@ -1972,22 +1973,20 @@ object Tels extends Tels2:
 
     // SelectRef meta: reference=0, optional=1, required=2, repeatable=3, irrepeatable=4.
     private def selectRefChildren(context: Context, select: SelectRef): Array[Tel.Element]^{} =
-      val buffer: Sequence[Tel.Element]^ = Sequence()
-      buffer.add(context.value(0, "TypeName", select.reference))
-      polarityFlags(context, buffer, select.required, 1, 2)
-      polarityFlags(context, buffer, select.repeatable, 3, 4)
-      Series.freeze(buffer).to[Array]
+      Array.gather[Tel.Element]: buffer =>
+        buffer.add(context.value(0, "TypeName", select.reference))
+        polarityFlags(context, buffer, select.required, 1, 2)
+        polarityFlags(context, buffer, select.repeatable, 3, 4)
 
     // Variant meta: keyword=0, type=1, description=2.
     private def variantChildren(context: Context, variant: Variant)
     :   Array[Tel.Element]^{} raises Error =
 
       import context.*
-      val buffer: Sequence[Tel.Element]^ = Sequence()
-      buffer.add(value(0, "Identifier", variant.keyword))
-      buffer.add(value(1, "TypeName", typeName(variant.variantType, variant.keyword)))
-      variant.description.let: description => buffer.add(value(2, "String", description))
-      Series.freeze(buffer).to[Array]
+      Array.gather[Tel.Element]: buffer =>
+        buffer.add(value(0, "Identifier", variant.keyword))
+        buffer.add(value(1, "TypeName", typeName(variant.variantType, variant.keyword)))
+        variant.description.let: description => buffer.add(value(2, "String", description))
 
     // A struct-shaped body's members and validators at the given flat indices.
     private def bodyChildren
@@ -1995,19 +1994,19 @@ object Tels extends Tels2:
     :   Array[Tel.Element]^{} raises Error =
 
       import context.*
-      val buffer: Sequence[Tel.Element]^ = Sequence()
+      Array.gather[Tel.Element]: buffer =>
 
-      struct.members.each:
-        case field: Field =>
-          buffer.add(node(fieldIndex, "Field", fieldChildren(context, field)))
+        struct.members.each:
+          case field: Field =>
+            buffer.add(node(fieldIndex, "Field", fieldChildren(context, field)))
 
-        case select: SelectRef =>
-          buffer.add(node(selectIndex, "SelectRef", selectRefChildren(context, select)))
+          case select: SelectRef =>
+            buffer.add(node(selectIndex, "SelectRef", selectRefChildren(context, select)))
 
-        case _: Exclude => ()
+          case _: Exclude => ()
 
-      struct.validators.each: validator => buffer.add(value(validateIndex, "Identifier", validator))
-      Series.freeze(buffer).to[Array]
+        struct.validators.each: validator =>
+          buffer.add(value(validateIndex, "Identifier", validator))
 
     // Record meta: name=0, Member{field=1, select=2, validate=3}, description=4.
     private def recordChildren(context: Context, record: RecordDefinition)
@@ -2015,55 +2014,50 @@ object Tels extends Tels2:
 
       import context.*
       val body = bodyChildren(context, Struct(record.members, record.validators), 1, 2, 3)
-      val buffer: Sequence[Tel.Element]^ = Sequence()
-      buffer.add(value(0, "TypeName", record.name))
-      body.each: child => buffer.add(child)
-      record.description.let: description => buffer.add(value(4, "String", description))
-      Series.freeze(buffer).to[Array]
+      Array.gather[Tel.Element]: buffer =>
+        buffer.add(value(0, "TypeName", record.name))
+        body.each: child => buffer.add(child)
+        record.description.let: description => buffer.add(value(4, "String", description))
 
     // Scalar meta: name=0, validate=1, pattern=2, encoding=3, description=4.
     private def scalarChildren(context: Context, scalar: ScalarDefinition): Array[Tel.Element]^{} =
       import context.*
-      val buffer: Sequence[Tel.Element]^ = Sequence()
-      buffer.add(value(0, "TypeName", scalar.name))
-      scalar.validators.each: validator => buffer.add(value(1, "Identifier", validator))
-      scalar.patterns.each: pattern => buffer.add(value(2, "String", pattern))
-      scalar.encoding.let: encoding => buffer.add(value(3, "Identifier", encoding))
-      scalar.description.let: description => buffer.add(value(4, "String", description))
-      scalar.width.let: width => buffer.add(value(5, "String", width.tt))
-      if scalar.intern then buffer.add(flag(6))
-      Series.freeze(buffer).to[Array]
+      Array.gather[Tel.Element]: buffer =>
+        buffer.add(value(0, "TypeName", scalar.name))
+        scalar.validators.each: validator => buffer.add(value(1, "Identifier", validator))
+        scalar.patterns.each: pattern => buffer.add(value(2, "String", pattern))
+        scalar.encoding.let: encoding => buffer.add(value(3, "Identifier", encoding))
+        scalar.description.let: description => buffer.add(value(4, "String", description))
+        scalar.width.let: width => buffer.add(value(5, "String", width.tt))
+        if scalar.intern then buffer.add(flag(6))
 
     // Select meta: name=0, SelectChild{variant=1, exclude=2, validate=3}, description=4.
     private def selectChildren(context: Context, select: SelectDefinition)
     :   Array[Tel.Element]^{} raises Error =
 
       import context.*
-      val buffer: Sequence[Tel.Element]^ = Sequence()
-      buffer.add(value(0, "TypeName", select.name))
+      Array.gather[Tel.Element]: buffer =>
+        buffer.add(value(0, "TypeName", select.name))
 
-      select.variants.each: variant =>
-        buffer.add(node(1, "Variant", variantChildren(context, variant)))
+        select.variants.each: variant =>
+          buffer.add(node(1, "Variant", variantChildren(context, variant)))
 
-      select.excludes.each: exclude => buffer.add(value(2, "Identifier", exclude))
-      select.validators.each: validator => buffer.add(value(3, "Identifier", validator))
-      select.description.let: description => buffer.add(value(4, "String", description))
-      Series.freeze(buffer).to[Array]
+        select.excludes.each: exclude => buffer.add(value(2, "Identifier", exclude))
+        select.validators.each: validator => buffer.add(value(3, "Identifier", validator))
+        select.description.let: description => buffer.add(value(4, "String", description))
 
     // Layer meta: name=0, record=1, scalar=2, select=3, overlay=4. An overlay with no members and
     // no validators is not written, as a layer refining only definitions omits it.
     private def layerChildren(context: Context, layer: Layer): Array[Tel.Element]^{} raises Error =
       import context.*
-      val buffer: Sequence[Tel.Element]^ = Sequence()
-      buffer.add(value(0, "Identifier", layer.name))
-      layer.records.each: record => buffer.add(node(1, "Record", recordChildren(context, record)))
-      layer.scalars.each: scalar => buffer.add(node(2, "Scalar", scalarChildren(context, scalar)))
-      layer.selects.each: select => buffer.add(node(3, "Select", selectChildren(context, select)))
+      Array.gather[Tel.Element]: buffer =>
+        buffer.add(value(0, "Identifier", layer.name))
+        layer.records.each: record => buffer.add(node(1, "Record", recordChildren(context, record)))
+        layer.scalars.each: scalar => buffer.add(node(2, "Scalar", scalarChildren(context, scalar)))
+        layer.selects.each: select => buffer.add(node(3, "Select", selectChildren(context, select)))
 
-      if !layer.overlay.members.nil || !layer.overlay.validators.nil
-      then buffer.add(node(4, "Body", bodyChildren(context, layer.overlay, 0, 1, 2)))
-
-      Series.freeze(buffer).to[Array]
+        if !layer.overlay.members.nil || !layer.overlay.validators.nil
+        then buffer.add(node(4, "Body", bodyChildren(context, layer.overlay, 0, 1, 2)))
 
     object Error:
       object Reason:
@@ -2599,35 +2593,33 @@ object Tels extends Tels2:
 
       val sourceKeywords = Bintel.flattenKeywords(source, from)
       val targetKeywords = Bintel.flattenKeywords(target, to)
-      val buffer: Sequence[Tel.Element]^ = Sequence()
+      Array.gather[Tel.Element]: buffer =>
 
-      def indexOf(element: Tel.Element): Int = element match
-        case Tel.Element.Node(index, _, _)  => index.or(0)
-        case Tel.Element.Value(index, _, _) => index
+        def indexOf(element: Tel.Element): Int = element match
+          case Tel.Element.Node(index, _, _)  => index.or(0)
+          case Tel.Element.Value(index, _, _) => index
 
-      children.each: child =>
-        val index = indexOf(child)
+        children.each: child =>
+          val index = indexOf(child)
 
-        if index >= 0 && index < sourceKeywords.length then
-          val keyword = sourceKeywords.readUnchecked(index)(0)
-          val position = targetKeywords.where(_(0) == keyword).lay(-1)(_.n0)
+          if index >= 0 && index < sourceKeywords.length then
+            val keyword = sourceKeywords.readUnchecked(index)(0)
+            val position = targetKeywords.where(_(0) == keyword).lay(-1)(_.n0)
 
-          if position >= 0 then
-            (child, resolve(targetKeywords.readUnchecked(position)(1), to)) match
-              case (Tel.Element.Value(_, _, text), scalar: Scalar) =>
-                buffer.add(Tel.Element.Value(position, scalar, text))
+            if position >= 0 then
+              (child, resolve(targetKeywords.readUnchecked(position)(1), to)) match
+                case (Tel.Element.Value(_, _, text), scalar: Scalar) =>
+                  buffer.add(Tel.Element.Value(position, scalar, text))
 
-              case (Tel.Element.Node(_, Flag, _), Flag) =>
-                buffer.add(Tel.Element.Node(position, Flag, Array.empty))
+                case (Tel.Element.Node(_, Flag, _), Flag) =>
+                  buffer.add(Tel.Element.Node(position, Flag, Array.empty))
 
-              case (Tel.Element.Node(_, nested: Struct, grandchildren), struct: Struct) =>
-                buffer.add:
-                  Tel.Element.Node
-                    ( position, struct, projectChildren(grandchildren, nested, from, struct, to) )
+                case (Tel.Element.Node(_, nested: Struct, grandchildren), struct: Struct) =>
+                  buffer.add:
+                    Tel.Element.Node
+                      ( position, struct, projectChildren(grandchildren, nested, from, struct, to) )
 
-              case _ => ()
-
-      Series.freeze(buffer).to[Array]
+                case _ => ()
 
     private def resolve(fieldType: Type, schema: Tels): Optional[Type] = fieldType match
       case Reference(name) =>

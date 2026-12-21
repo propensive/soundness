@@ -39,7 +39,6 @@ import anticipation.*
 import contextual.*
 import denominative.*
 import gossamer.*
-import murmuration.to
 import prepositional.*
 import rudiments.*
 import vacuous.{Unset, or}
@@ -71,7 +70,7 @@ private[xylophone] def replaceNamedChild(xml: Xml, name: String, value: Xml)(usi
     val replacement = xmlNodes(value)
     var done = false
 
-    val replaced: Series[Xml.Node] = Series.build[Xml.Node]: buffer =>
+    val replaced: Array[Xml.Node]^{} = Array.gather[Xml.Node]: buffer =>
       children.iterate: index =>
         children.at(index) match
           case element: Xml.Element if !done && parent.selects(element, name.tt) =>
@@ -83,7 +82,7 @@ private[xylophone] def replaceNamedChild(xml: Xml, name: String, value: Xml)(usi
 
       if !done then replacement.each(buffer.add(_))
 
-    Xml.Element(label, attributes, replaced.to[Array])
+    Xml.Element(label, attributes, replaced)
 
   case Xml.Fragment(node: Xml.Element) =>
     Xml.Fragment(Universal.cast[Xml.Node](replaceNamedChild(node, name, value)))

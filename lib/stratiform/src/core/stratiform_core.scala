@@ -37,7 +37,6 @@ import contextual.*
 import contingency.*
 import gastronomy.*, providers.soundnessProvider
 import gossamer.*
-import murmuration.to
 import prepositional.*
 import rudiments.*
 import vacuous.*
@@ -86,13 +85,11 @@ private[stratiform] def collectionDocument[collection, value](values: collection
   ( using traversable: collection is Traversable by value )
 :   Tel =
 
-  val gathered: Series[Tel.Compound] = Series.build[Tel.Compound]: buffer =>
+  val compounds: Array[Tel.Compound]^{} = Array.gather[Tel.Compound]: buffer =>
     values.each: element =>
       encodable.encoded(element).subtree match
         case compound: Tel.Compound => buffer.add(compound)
         case document: Tel.Document => document.children.each(_.compounds.each(buffer.add(_)))
-
-  val compounds: Array[Tel.Compound]^{} = gathered.to[Array]
 
   Tel(Tel.Document(Unset, Unset, Tel.LineEndings.Lf, 0,
       Array(Tel.Block(Array.empty, Unset, compounds, 0))))
@@ -104,13 +101,11 @@ private[stratiform] def constructedDocument[collection, value](values: collectio
   ( using traversable: collection is Traversable by value )
 :   Tel =
 
-  val gathered: Series[Tel.Compound] = Series.build[Tel.Compound]: buffer =>
+  val compounds: Array[Tel.Compound]^{} = Array.gather[Tel.Compound]: buffer =>
     values.each: element =>
       encodable.constructed(element).subtree match
         case compound: Tel.Compound => buffer.add(compound)
         case document: Tel.Document => document.children.each(_.compounds.each(buffer.add(_)))
-
-  val compounds: Array[Tel.Compound]^{} = gathered.to[Array]
 
   Tel(Tel.Document(Unset, Unset, Tel.LineEndings.Lf, 0,
       Array(Tel.Block(Array.empty, Unset, compounds, 0))))

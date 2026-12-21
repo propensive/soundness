@@ -622,7 +622,7 @@ object Xml extends Tag.Container
         type Form = Xml
 
         def encoded(values: collection[element]): Xml =
-          val nodes: Series[Node] = Series.build[Node]: nodes =>
+          val nodes: Array[Node]^{} = Array.gather[Node]: nodes =>
             values.each: value =>
               encodable.encoded(value) match
                 case node: Node           => nodes.add(node)
@@ -762,7 +762,7 @@ object Xml extends Tag.Container
             Element(label, Attributes.empty, Array.unsafeFrozen(fragment.nodes.toArray))
 
         def encoded(map: Map[key, value]): Xml =
-          val entries: Series[Node] = Series.build[Node]: entries =>
+          val entries: Array[Node]^{} = Array.gather[Node]: entries =>
             map.keys.to[List].each: key =>
               map(key).let: value =>
                 val pair: Array[Node]^{} =
