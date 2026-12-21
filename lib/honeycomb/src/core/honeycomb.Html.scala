@@ -33,7 +33,6 @@
 package honeycomb
 
 import java.lang as jl
-import java.util as ju
 
 import scala.annotation.tailrec
 import scala.language.dynamics
@@ -880,7 +879,11 @@ object Html extends Tag.Container
     // `[line, column, offset, length, attrCount, (line, column, length)*]` — is keyed by the
     // element instance as it is built, and `buildIndex` flattens the records into the index
     // once the tree is complete.
-    val records: ju.IdentityHashMap[Element, Array[Int]^{}] = ju.IdentityHashMap()
+    private var records: Registry[Element, Array[Int]^{}]^ =
+      Registry[Element, Array[Int]^{}]()
+        ( using scala.Universal.cast[Element is Discernible]
+                 ( proscenium.equalities.identityEquality[AnyRef] ) )
+
     // The start of each open element, parallel to `stack`: the char offset, the line and
     // column of the token that opened (or inferred) it, and its attribute positions.
     var startOffsets: scala.Array[Int]^ = new scala.Array[Int](4)
@@ -942,7 +945,7 @@ object Html extends Tag.Container
 
     // Record `element` as spanning `offset` to `end`, starting at `line`/`column`, with the
     // attribute positions `attrs` (empty for none).
-    def record
+    update def record
       ( element: Element,
         line:    Int,
         column:  Int,
@@ -959,11 +962,11 @@ object Html extends Tag.Container
       entry(3) = end - offset
       entry(4) = attrCount
       if attrCount > 0 then jl.System.arraycopy(Array.unsafeJvm(attrs), 0, entry, 5, 3*attrCount)
-      records.put(element, Array.unsafeFrozen(entry))
+      records(element) = Array.unsafeFrozen(entry)
 
     // Record `element`, the innermost open element, as closed at `end`; its attribute
     // positions are recorded only when it was built from the attributes the parser read.
-    def recordOpen(element: Element, end: Int, withAttributes: Boolean): Unit =
+    update def recordOpen(element: Element, end: Int, withAttributes: Boolean): Unit =
       if depth > 0 then
         val slot = depth - 1
         val attrs = if withAttributes then startAttrs(slot) else Array.empty[Int]
@@ -983,7 +986,7 @@ object Html extends Tag.Container
     // zero descriptor, so the walk stays aligned with the tree.
     update def buildIndex(element: Element): Unit =
       val base = intsSize
-      val entry = records.get(element)
+      val entry = records.probe(element, null)
       val attrCount = if entry == null then 0 else entry.readUnchecked(4)
       val elemCount = element.children.count(_.isInstanceOf[Element])
       emit(0)
