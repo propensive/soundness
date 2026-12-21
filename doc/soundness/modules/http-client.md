@@ -164,9 +164,10 @@ program decides what a given status means.
 By default a response outside the success range is not read at all: `receive` raises an
 `Http.Error`, described under [Errors](#errors).
 
-When the response body is read as a stream, it can also end before all its data has been
-delivered. In that case, reading the stream raises a `Truncation.Error`. This is distinct from
-an HTTP status error or a connection failure.
+Reading a response body can fail partway through, before all its data has been
+delivered. In that case, `receive` raises a `Truncation.Error`. This can happen
+regardless of the type used to receive the body, not only when it is read as a
+stream. It is distinct from an HTTP status error or a connection failure.
 
 ### Sessions
 
@@ -257,8 +258,11 @@ column  Raised when
 column  Carries
 row  `Http.Error`  a response is outside the success range  the status and headers
 row  `Connect.Error`  no connection can be made: an unresolvable host, a refused connection, or a TLS failure  the reason
-row  `Truncation.Error`  a response body stream ends before the expected number of bytes have been read  the total number of bytes read so far
+row  `Truncation.Error`  reading a response body fails partway through  `total: Memory`, the amount read before the failure
 ```
+The default Java HTTP backend reports a prematurely ended response body as
+`Truncation.Error`. Socket, HTTP/2 and WASI backends report this as
+`Connect.Error` instead.
 
 Under the `throwUnsafely` [strategy] imported above, these errors are thrown as exceptions. A
 method that should not throw declares the errors instead, with [`raises`][raises], and its caller
