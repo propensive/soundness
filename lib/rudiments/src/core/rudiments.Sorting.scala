@@ -143,6 +143,35 @@ extension [element](array: Array[element]^)
         raw(index) = Universal.cast[element](boxed(index))
         index += 1
 
+// Sorting a sequence in place, as an array is: its elements are rearranged, and nothing is
+// returned. They are sorted as an array of them and written back to the leaves the sequence
+// already has. `order` sorts by a projection, which is applied once to each element.
+extension [element](sequence: Sequence[element]^)
+  def sort()(using algorithm: SortAlgorithm, comparable: element is Comparable): Unit =
+    sequence.rearrange: scratch =>
+      algorithm.sort(scratch, sortingInternal.comparator(comparable))
+
+  def order[key](lambda: element => key)
+    ( using algorithm: SortAlgorithm, comparable: key is Comparable )
+  :   Unit =
+
+    sequence.rearrange: scratch =>
+      val size = scratch.length
+      var index = 0
+
+      // Bounded by the size.
+      while index < size do
+        scratch(index) = sortingInternal.Entry(lambda(Universal.cast[element](scratch(index))), scratch(index))
+        index += 1
+
+      algorithm.sort(scratch, sortingInternal.keyed(comparable))
+      index = 0
+
+      // Bounded by the size.
+      while index < size do
+        scratch(index) = Universal.cast[AnyRef](Universal.cast[sortingInternal.Entry](scratch(index)).element)
+        index += 1
+
 // The plumbing between a collection and the array an algorithm sorts. Public only because the
 // extensions above are `inline`, and an inline body may not reach into a private. Its name is
 // not `sorting`: beside the class `Sorting`, the two would compile to class files whose names
@@ -183,6 +212,14 @@ object sortingInternal:
     if started then current else Unset
 
   // The comparator the algorithms take, from a `Comparable` over the elements themselves.
+  // The order of two decorated elements, which is that of their keys.
+  def keyed[key](comparable: key is Comparable): ju.Comparator[AnyRef] =
+    (left, right) =>
+      comparable.compare
+        ( Universal.cast[key](Universal.cast[Entry](left).key),
+          Universal.cast[key](Universal.cast[Entry](right).key) )
+      . sign
+
   def comparator[element](comparable: element is Comparable): ju.Comparator[AnyRef] =
     (left, right) =>
       comparable.compare(Universal.cast[element](left), Universal.cast[element](right)).sign
@@ -258,13 +295,7 @@ object sortingInternal:
 
     val array = drain(entries, size)
 
-    val keyComparator: ju.Comparator[AnyRef] = (left, right) =>
-      val leftKey = Universal.cast[key](Universal.cast[Entry](left).key)
-      val rightKey = Universal.cast[key](Universal.cast[Entry](right).key)
-
-      comparable.compare(leftKey, rightKey).sign
-
-    algorithm.sort(array, keyComparator)
+    algorithm.sort(array, keyed(comparable))
 
     Iterator.array(array).map: value =>
       Universal.cast[element](Universal.cast[Entry](value).element)

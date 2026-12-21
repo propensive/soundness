@@ -399,6 +399,20 @@ extension [self](value: self)
       case _ =>
         if traversable.traverse(value).exists(_ => true) then terminable.last(value) else Unset
 
+// A sequence is searched, and its last element read, as a collection's is, though it is not
+// `Traversable`: a typeclass's subject cannot be a type which holds a capability. These are
+// beside the operations they overload, since an extension found in one scope hides those of
+// the same name in the scopes outside it.
+extension [element](sequence: Sequence[element]^)
+  def where(predicate: element => Boolean): Optional[Ordinal] =
+    val index = sequence.position(predicate)
+    if index < 0 then Unset else index.z
+
+  def seek(predicate: element => Boolean): Optional[element] =
+    sequence.probe(sequence.position(predicate), Unset)
+
+  def last: Optional[element] = sequence.probe(sequence.size - 1, Unset)
+
 // `lead` adapts like `head` and `last`: everything before the last element, total on a
 // `Populated` receiver and `Optional` otherwise.
 extension [self, result](value: self)
