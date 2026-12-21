@@ -45,8 +45,6 @@ lib/galilei/src/native/galilei_native.scala	0	0	0	0	0	4	0	0	0
 lib/galilei/src/test/galilei_test.scala	2	0	0	0	0	0	0	0	0
 lib/gigantism/src/core/gigantism.Type.scala	0	0	0	0	0	0	0	1	0
 lib/gossamer/src/lexicon/gossamer.Dictionary.scala	0	0	0	0	0	1	0	0	0
-lib/hallucination/src/core/hallucination.Quantization.scala	0	0	0	0	0	3	0	0	0
-lib/hallucination/src/gif/hallucination.GifCodec.scala	0	0	0	0	0	1	0	0	0
 lib/hallucination/src/test/hallucination_test.scala	0	0	0	0	0	0	0	0	1
 lib/harlequin/src/core/harlequin.SourceCode.scala	0	0	0	0	0	0	0	0	6
 lib/hellenism/src/core-jvm/hellenism.Loaders.scala	0	0	0	0	0	3	0	0	0

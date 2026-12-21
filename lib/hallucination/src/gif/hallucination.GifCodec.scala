@@ -198,7 +198,7 @@ private[hallucination] object GifCodec:
   def encode(raster: Raster): Data =
     val width = raster.width
     val height = raster.height
-    val counts = scm.HashMap[Int, Int]()
+    val counts = Registry[Int, Int]()
     val opacity = new scala.Array[Boolean](width*height)
     val colors = new scala.Array[Int](width*height)
     var transparent = false
@@ -211,19 +211,20 @@ private[hallucination] object GifCodec:
       if visible then
         val color = raster.descriptor.chroma(word).underlying
         colors(index) = color
-        counts(color) = counts.getOrElse(color, 0) + 1
+        counts.put(color, counts.lookup(color, 0) + 1)
       else
         transparent = true
 
     val limit = if transparent then 255 else 256
-    val (palette, assignment) = Quantization(counts, limit)
+    val assignment = Registry[Int, Int]()
+    val palette = Quantization(counts, assignment, limit)
     val transparentIndex = palette.length
 
     val indices = new scala.Array[Byte](width*height)
 
     for index <- 0 until width*height do
       indices(index) =
-        if opacity(index) then assignment(colors(index)).toByte else transparentIndex.toByte
+        if opacity(index) then assignment.lookup(colors(index), 0).toByte else transparentIndex.toByte
 
     val entries = palette.length + (if transparent then 1 else 0)
 

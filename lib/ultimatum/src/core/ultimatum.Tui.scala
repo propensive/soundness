@@ -901,43 +901,57 @@ object Tui:
 
     // Each grid column's limits, folded over the children occupying it (row-major order): a
     // column must hold its widest child minimum and may not exceed any child's cap.
-    private def gridColumns(childWidths: Vector[Limits], columns: Int): Vector[Limits] =
-      val cols = columns.max(1).min(childWidths.length.max(1))
+    private def gridColumns(childWidths: Series[Limits], columns: Int): Series[Limits] =
+      val cols = columns.max(1).min(childWidths.size.max(1))
 
-      Vector.tabulate(cols): column =>
-        val members = childWidths.indices.filter(_%cols == column).map(childWidths(_))
-        val min = members.map(_.min).maxOption.getOrElse(0)
-        val max = members.map(_.max).foldLeft(Unset: Optional[Int])(lesser)
-        Limits(min, max)
+      Interval.initial(cols).tabulate: column =>
+        var min: Optional[Int] = Unset
+        var max: Optional[Int] = Unset
+
+        childWidths.iterate: index =>
+          if index.n0%cols == column.n0 then
+            val limits = childWidths(index)
+            min = min.lay(limits.min)(_.max(limits.min))
+            max = lesser(max, limits.max)
+
+        Limits(min.or(0), max)
 
     // Each grid row's height: content-sized, at the tallest minimum among the row's children.
-    private def gridRows(childHeights: Vector[Limits], columns: Int): Vector[Int] =
-      val cols = columns.max(1).min(childHeights.length.max(1))
+    // The last row may have fewer children than there are columns.
+    private def gridRows(childHeights: Series[Limits], columns: Int): Series[Int] =
+      val cols = columns.max(1).min(childHeights.size.max(1))
 
-      childHeights.grouped(cols).to(Vector).map: row => row.map(_.min).maxOption.getOrElse(0)
+      Interval.initial((childHeights.size + cols - 1)/cols).tabulate: row =>
+        var tallest: Optional[Int] = Unset
+
+        Interval.initial(cols).each: column =>
+          childHeights.at((row.n0*cols + column.n0).z).let: limits =>
+            tallest = tallest.lay(limits.min)(_.max(limits.min))
+
+        tallest.or(0)
 
     // A grid's width limits: its columns laid side by side with gaps, like a strip of the
     // per-column folds.
     private def gridWidthLimits
-      ( own: Limits, childWidths: Vector[Limits], columns: Int, gap: Int )
+      ( own: Limits, childWidths: Series[Limits], columns: Int, gap: Int )
     :   Limits =
 
       val cols = gridColumns(childWidths, columns)
-      val gaps = gap*(cols.length - 1).max(0)
-      val minSum = cols.map(_.min).sum + gaps
+      val gaps = gap*(cols.size - 1).max(0)
+      val minSum = cols.fuse(gaps)(state + next.min)
 
-      val maxSum: Optional[Int] = cols.foldLeft(gaps: Optional[Int]): (acc, column) =>
-        acc.let: total => column.max.let(total + _)
+      val maxSum: Optional[Int] = cols.fuse(gaps: Optional[Int]):
+        state.let: total => next.max.let(total + _)
 
       Limits(own.min.max(minSum), lesser(own.max, maxSum))
 
     // A grid's height limits: its rows are content-sized, so the grid is rigid at their total.
     private def gridHeightLimits
-      ( own: Limits, childHeights: Vector[Limits], columns: Int, gap: Int )
+      ( own: Limits, childHeights: Series[Limits], columns: Int, gap: Int )
     :   Limits =
 
       val rows = gridRows(childHeights, columns)
-      val height = rows.sum + gap*(rows.length - 1).max(0)
+      val height = rows.fuse(0)(state + next) + gap*(rows.size - 1).max(0)
       Limits(own.min.max(height), lesser(own.max, height))
 
   // A node in a layout tree: a `Cell` (a leaf panel that hosts content) or a
@@ -964,8 +978,7 @@ object Tui:
           own
 
         case Split(_, Arrangement.Grid(columns, gap), children) =>
-          // The stdlib view gives the grid solvers below a stdlib `Vector` to index and slice.
-          val childLimits = children.map(_.measure(arrangement)).stdlib.toVector
+          val childLimits = children.map(_.measure(arrangement)).to[Series]
 
           arrangement match
             case Arrangement.Strip => Frame.gridWidthLimits(own, childLimits, columns, gap)
@@ -986,32 +999,49 @@ object Tui:
         // Column widths are negotiated across every row with the shared solver (each column's
         // fold of its members' limits, weighted by its members' largest fraction); rows are
         // content-sized and stacked, clamped to the grid's rectangle.
-        // The stdlib view is taken once, indexed and sliced throughout the grid arrangement
-        // below.
-        val childList = children.stdlib.toVector
-        val widthLimits = childList.map(_.measure(Arrangement.Strip))
-        val cols = columns.max(1).min(childList.length.max(1))
+        val frames: Series[Frame] = children.to[Series]
+        val cols = columns.max(1).min(frames.size.max(1))
+        val columnLimits = Frame.gridColumns(frames.map(_.measure(Arrangement.Strip)), cols)
 
-        val tracks = Vector.tabulate(cols): column =>
-          val members = childList.indices.filter(_%cols == column)
-          val limits = Frame.gridColumns(widthLimits, cols)(column)
-          val weight = members.map(childList(_).sizing.fraction).maxOption.getOrElse(1.0)
-          Flex(Metrics(limits.min), weight, limits.max)
+        val tracks: Series[Flex] = columnLimits.tabulate: column =>
+          val limits = columnLimits(column)
+          var weight: Optional[Double] = Unset
 
-        // The stdlib view of the solved widths is scanned and indexed as a `Vector`.
-        val colWidths = Flex.solve(Series.from(tracks), region.width, gap).stdlib.map(_.or(0))
-        val xs = colWidths.scanLeft(region.left): (x, width) => x + width + gap
-        val rowHeights = Frame.gridRows(childList.map(_.measure(Arrangement.Stack)), cols)
-        val ys = rowHeights.scanLeft(region.top): (y, height) => y + height + gap
+          frames.iterate: index =>
+            if index.n0%cols == column.n0 then
+              val fraction = frames(index).sizing.fraction
+              weight = weight.lay(fraction)(_.max(fraction))
 
-        val placements = childList.indices.map: index =>
-          val row = index/cols
-          val column = index%cols
-          val top = ys(row)
-          val height = rowHeights(row).min((region.top + region.height - top).max(0))
-          childList(index).arrange(Region(xs(column), top, colWidths(column), height))
+          Flex(Metrics(limits.min), weight.or(1.0), limits.max)
 
-        Placement.Split(region, placements.to(List))
+        // Each column's left edge and width, and each row's top edge and height.
+        val columnSpans: Series[(Int, Int)] = Series.build[(Int, Int)]: spans =>
+          var left = region.left
+
+          Flex.solve(tracks, region.width, gap).each: solved =>
+            val width = solved.or(0)
+            spans.add((left, width))
+            left += width + gap
+
+        val rowSpans: Series[(Int, Int)] = Series.build[(Int, Int)]: spans =>
+          var top = region.top
+
+          Frame.gridRows(frames.map(_.measure(Arrangement.Stack)), cols).each: height =>
+            spans.add((top, height.min((region.top + region.height - top).max(0))))
+            top += height + gap
+
+        // Row by row, each column in turn: the last row may not fill every column.
+        val placements: List[Placement] = List.build[Placement]: placements =>
+          rowSpans.iterate: row =>
+            val (top, height) = rowSpans(row)
+
+            columnSpans.iterate: column =>
+              val (left, width) = columnSpans(column)
+
+              frames.at((row.n0*cols + column.n0).z).let: frame =>
+                placements.add(frame.arrange(Region(left, top, width, height)))
+
+        Placement.Split(region, placements)
 
       case Split(_, arrangement, children) =>
         val available = arrangement match

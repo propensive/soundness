@@ -136,8 +136,6 @@ lib/degustation/src/test/degustation_test.scala	0	0	0	0	0	0	0	0	0	0	4	0	1	0	0	0	
 lib/delicious/src/core/delicious.Markup.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
 lib/delicious/src/scala/delicious.Reifier.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	1	0	0	0
 lib/delicious/src/test/delicious_test.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
-lib/dendrology/src/dag/dendrology.DagDiagram.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2	0	0	2
-lib/dendrology/src/dag/dendrology.LaneDagDiagram.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2	0	0	2
 lib/dendrology/src/demo/dendrology_demo.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0
 lib/denominative/src/core/denominative.Applicable.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2	0	0	10
 lib/denominative/src/core/denominative.Countable.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3	0	0	12
@@ -145,7 +143,6 @@ lib/denominative/src/core/denominative.Definable.scala	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/denominative/src/core/denominative.Terminable.scala	0	0	0	0	0	1	0	0	0	0	0	0	0	0	1	0	0	6
 lib/denominative/src/core/denominative.Vacuiscible.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2
 lib/denominative/src/test/denominative_test.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
-lib/digression/src/core/digression.Smap.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
 lib/digression/src/core/digression.StackTrace.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2
 lib/dissonance/src/core/dissonance.Diff.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0
 lib/dissonance/src/core/dissonance.Redraft.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0
@@ -187,7 +184,6 @@ lib/escapade/src/core/escapade.Teletype.scala	0	0	1	0	0	1	0	0	0	0	0	0	0	0	1	0	0	
 lib/escapade/src/core/escapade.internal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2	0	0	1
 lib/escapade/src/io/escapade_io.scala	0	0	0	0	0	0	0	0	2	2	0	0	0	0	0	0	0	0
 lib/escapade/src/test/escapade_test.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	1	0	0	0
-lib/escritoire/src/core/escritoire.Columnation.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
 lib/escritoire/src/core/escritoire.Grid.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	2	0	0	0
 lib/escritoire/src/core/escritoire.Layout.scala	0	0	0	0	0	0	0	0	0	0	2	2	0	0	1	0	0	0
 lib/escritoire/src/core/escritoire.Table.scala	0	0	0	0	0	0	0	0	0	0	1	1	0	0	0	0	0	0
@@ -289,7 +285,7 @@ lib/guillotine/src/core/guillotine.internal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3	
 lib/hallucination/src/bmp/hallucination.BmpCodec.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/hallucination/src/canvas/hallucination.CanvasHandle.scala	0	0	0	0	0	0	0	0	0	4	0	0	0	0	0	0	0	0
 lib/hallucination/src/core-jvm/hallucination.ImageIo.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0
-lib/hallucination/src/core/hallucination.Quantization.scala	0	0	0	0	0	0	0	0	0	3	0	0	0	0	1	0	0	0
+lib/hallucination/src/core/hallucination.Quantization.scala	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0
 lib/hallucination/src/core/hallucination.Raster.scala	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/hallucination/src/gif/hallucination.GifCodec.scala	0	0	0	0	2	0	0	0	0	1	0	0	0	0	1	0	0	0
 lib/hallucination/src/gif/hallucination.GifLzw.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	1	0	0	0
@@ -300,7 +296,6 @@ lib/hallucination/src/jpeg/hallucination.JpegHuffmanEncoder.scala	0	0	0	0	0	0	0	
 lib/hallucination/src/jpeg/hallucination.JpegParser.scala	0	0	0	0	4	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/hallucination/src/jpeg/hallucination.JpegUpsampler.scala	0	0	1	0	0	0	0	0	1	6	0	0	0	0	0	0	0	0
 lib/hallucination/src/png/hallucination.PngCodec.scala	0	0	0	0	4	4	0	0	0	1	0	0	0	0	1	0	0	0
-lib/hallucination/src/webp/hallucination.Vp8BoolEncoder.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/hallucination/src/webp/hallucination.Vp8Decoder.scala	0	0	2	0	3	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/hallucination/src/webp/hallucination.Vp8Encoder.scala	0	0	0	0	1	2	0	0	1	0	0	0	0	0	0	0	0	0
 lib/hallucination/src/webp/hallucination.Vp8Tables.scala	0	0	0	0	0	0	0	0	0	16	0	0	0	0	0	0	0	0
@@ -604,7 +599,7 @@ lib/turbulence/src/stdio/turbulence.Stdio.scala	0	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0	
 lib/turbulence/src/test/turbulence_test.scala	2	4	1	0	2	1	0	0	11	5	0	0	0	0	2	0	0	0
 lib/turbulence/src/wasi/turbulence_wasi.scala	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/typonym/src/core/typonym.internal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3
-lib/ultimatum/src/core/ultimatum.Tui.scala	5	0	6	0	0	0	0	0	0	0	7	0	2	0	1	0	0	0
+lib/ultimatum/src/core/ultimatum.Tui.scala	5	0	6	0	0	0	0	0	0	0	4	0	0	0	1	0	0	0
 lib/ultimatum/src/demo/ultimatum_demo.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0
 lib/ultimatum/src/tables/ultimatum.TableFixture.scala	2	0	3	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/ultimatum/src/test/ultimatum_test.scala	0	0	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0

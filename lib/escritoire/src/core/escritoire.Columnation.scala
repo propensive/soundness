@@ -32,13 +32,15 @@
                                                                                                   */
 package escritoire
 
-import scala.collection.immutable.IndexedSeq
-
 import anticipation.*
+import denominative.*
 import gossamer.*
 import hieroglyph.*
+import prepositional.*
+import rudiments.*
 import symbolism.*
 import tessellate.*
+import vacuous.*
 import murmuration.to
 
 // A flat list arranged in columns, as `ls` lists a directory: as many columns as the width
@@ -61,25 +63,30 @@ object Columnation:
     ( using Text is Measurable )
   :   List[text] =
 
-    val cells: IndexedSeq[text] = items.to[IndexedSeq]
-    val count: Int = cells.length
-    val widths: IndexedSeq[Int] = cells.map(Flow.metrics(_).natural)
-    val widest: Int = widths.maxOption.getOrElse(0)
+    val cells: Series[text] = items.to[Series]
+    val count: Int = cells.size
+    val widths: Series[Int] = cells.map(Flow.metrics(_).natural)
+    val widest: Int = if count == 0 then 0 else widths.fuse(Int.MinValue)(state.max(next))
 
     // The position in `cells` of the item at `row` of `column`, in a layout of `columns`
     // columns of `rows` rows; not necessarily present (the last row is ragged).
-    def position(columns: Int, rows: Int, column: Int, row: Int): Int =
-      if downward then column*rows + row else row*columns + column
+    def position(columns: Int, rows: Int, column: Int, row: Int): Ordinal =
+      (if downward then column*rows + row else row*columns + column).z
 
     def rowsOf(columns: Int): Int = (count + columns - 1)/columns
 
     // Each column's natural width: that of its widest item — or, for a uniform layout, of
     // the widest item anywhere.
-    def naturals(columns: Int, rows: Int): IndexedSeq[Int] =
-      (0 until columns).map: column =>
+    def naturals(columns: Int, rows: Int): Series[Int] =
+      Interval.initial(columns).tabulate: column =>
         if uniform then widest else
-          (0 until rows).map(position(columns, rows, column, _)).filter(_ < count)
-          . map(widths(_)).maxOption.getOrElse(0)
+          var natural: Optional[Int] = Unset
+
+          Interval.initial(rows).each: row =>
+            widths.at(position(columns, rows, column.n0, row.n0)).let: width =>
+              natural = natural.lay(width)(_.max(width))
+
+          natural.or(0)
 
     // The greatest column count, at most `columns`, whose natural widths fit with their
     // gaps; a single column always does. A downward layout can leave its last columns empty
@@ -91,44 +98,55 @@ object Columnation:
         val occupied = rowsOf(rows)
 
         if downward && occupied < columns then choose(occupied)
-        else if naturals(columns, rows).sum + gap*(columns - 1) <= width then columns
+        else if naturals(columns, rows).fuse(0)(state + next) + gap*(columns - 1) <= width
+        then columns
         else choose(columns - 1)
 
     if count == 0 then Nil else
       // No column can be narrower than one cell, which bounds the count to try first.
       val columns: Int = choose(count.min((width + gap)/(1 + gap)).max(1))
       val rows: Int = rowsOf(columns)
-      val natural: IndexedSeq[Int] = naturals(columns, rows)
+      val natural: Series[Int] = naturals(columns, rows)
 
       // Spare width is dealt out towards equal columns, one cell at a time to whichever
       // column is narrowest (the leftmost of several), until none is narrower than the widest
       // item or nothing is spare.
-      val fitted: IndexedSeq[Int] =
-        def widen(widths: IndexedSeq[Int], spare: Int): IndexedSeq[Int] =
-          val narrower: IndexedSeq[Int] = widths.indices.filter(widths(_) < widest)
+      val fitted: Series[Int] =
+        @tailrec
+        def widen(sizes: Series[Int], spare: Int): Series[Int] =
+          var least: Int = widest
+          var narrowest: Optional[Ordinal in sizes.type] = Unset
 
-          if spare <= 0 || narrower.isEmpty then widths else
-            val index = narrower.minBy(widths(_))
-            widen(widths.updated(index, widths(index) + 1), spare - 1)
+          if spare > 0 then sizes.iterate: column =>
+            if sizes(column) < least then
+              least = sizes(column)
+              narrowest = column
 
-        if uniform then natural else widen(natural, width - natural.sum - gap*(columns - 1))
+          val wider: Optional[Series[Int]] = narrowest.let(sizes.define(_, least + 1))
+          if wider.absent then sizes else widen(wider.or(sizes), spare - 1)
+
+        if uniform then natural
+        else widen(natural, width - natural.fuse(0)(state + next) - gap*(columns - 1))
 
       val spacer: text = Textual(t" "*gap)
 
-      val lines: IndexedSeq[text] =
-        (0 until rows).map: row =>
-          val present: IndexedSeq[Int] =
-            (0 until columns).filter: column => position(columns, rows, column, row) < count
+      // The columns present in a row are its first few, so an item is the last of its row
+      // when the column after it is beyond the last, or has nothing in this row.
+      List.build[text]: lines =>
+        Interval.initial(rows).each: row =>
+          var line: Optional[text] = Unset
 
-          val last: Int = present.lastOption.getOrElse(0)
+          fitted.iterate: column =>
+            cells.at(position(columns, rows, column.n0, row.n0)).let: cell =>
+              val last: Boolean =
+                column.n0 + 1 == columns ||
+                  position(columns, rows, column.n0 + 1, row.n0).n0 >= count
 
-          present.map: column =>
-            val cell: text = cells(position(columns, rows, column, row))
+              // A left-aligned row ends where its last item does, with no trailing padding.
+              val padded: text =
+                if last && align == TextAlignment.Left then cell
+                else align.pad(cell, fitted(column), true)
 
-            // A left-aligned row ends where its last item does, with no trailing padding.
-            if column == last && align == TextAlignment.Left then cell
-            else align.pad(cell, fitted(column), true)
+              line = line.lay(padded): left => textual.concat(textual.concat(left, spacer), padded)
 
-          . reduce: (left, right) => textual.concat(textual.concat(left, spacer), right)
-
-      List.from(lines)
+          line.let(lines.add(_))

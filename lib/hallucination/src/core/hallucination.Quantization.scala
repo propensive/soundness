@@ -32,30 +32,29 @@
                                                                                                   */
 package hallucination
 
-import scala.collection.mutable as scm
-
 import rudiments.foreach
 
 // Median-cut colour quantization for GIF encoding: recursively splits the box with the largest
 // channel range at its weighted median until the palette fits, then represents each box by its
 // weighted average colour.
 private[hallucination] object Quantization:
-  // Reduces the counted colours to at most `limit`, returning the palette and the assignment
-  // of every original colour to its palette index.
-  def apply(counts: scm.HashMap[Int, Int], limit: Int): (Array[Int]^{}, scm.HashMap[Int, Int]) =
-    val assignment = scm.HashMap[Int, Int]()
+  // Reduces the counted colours to at most `limit`, returning the palette, and records in
+  // `assignment` the palette index of every original colour.
+  def apply(counts: Registry[Int, Int]^, assignment: Registry[Int, Int]^, limit: Int)
+  :   Array[Int]^{} =
+
+    val colors: Array[Int]^{} = Array.gather[Int]: builder =>
+      counts.each: (color, _) => builder.add(color)
 
     if counts.size <= limit then
-      val palette = Array.from(counts.keys)
+      for index <- 0 until colors.length do assignment.put(colors.readUnchecked(index), index)
 
-      for index <- 0 until palette.length do assignment(palette.readUnchecked(index)) = index
-
-      (palette, assignment)
+      colors
     else
       // Frozen-array elements: box contents are only read, and the frozen element type avoids
       // the fresh read capability a mutable-array element type carries.
       val boxes: Sequence[Array[Int]^{}]^ = Sequence()
-      boxes.add(Universal.cast[Array[Int]^{}](counts.keys.toArray))
+      boxes.add(colors)
 
       def channel(color: Int, shift: Int): Int = (color >> shift)&0xff
 
@@ -99,13 +98,13 @@ private[hallucination] object Quantization:
 
           var total = 0L
 
-          sorted.foreach: color => total += counts(color)
+          sorted.foreach: color => total += counts.lookup(color, 0)
 
           var cumulative = 0L
           var split = 0
 
           while cumulative < total/2 && split < sorted.length - 1 do
-            cumulative += counts(sorted(split))
+            cumulative += counts.lookup(sorted(split), 0)
             split += 1
 
           // Pure-typed copies (see `pureCopyRange`); `take`/`drop` results carry a fresh
@@ -123,13 +122,13 @@ private[hallucination] object Quantization:
           var weight = 0L
 
           colors.foreach: color =>
-            val count = counts(color)
+            val count = counts.lookup(color, 0)
             red += channel(color, 16).toLong*count
             green += channel(color, 8).toLong*count
             blue += channel(color, 0).toLong*count
             weight += count
-            assignment(color) = index
+            assignment.put(color, index)
 
           ((red/weight) << 16 | (green/weight) << 8 | blue/weight).toInt
 
-      (palette, assignment)
+      palette

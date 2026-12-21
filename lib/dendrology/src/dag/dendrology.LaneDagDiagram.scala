@@ -32,22 +32,32 @@
                                                                                                   */
 package dendrology
 
-// Deliberate stdlib opt-out: these internals consume acyclicity's `Dag`, whose set algebra
-// remains on the stdlib `Set` for now.
-import scala.collection.immutable.Vector
-import scala.collection.immutable.{List, Map, Nil, Set}
-
 import acyclicity.*
 import anticipation.*
+import denominative.*
 import gossamer.*
 import prepositional.*
+import rudiments.*
 import spectacular.*
+import symbolism.*
 import vacuous.*
 
 import DagDiagram.Tile.*
+import murmuration.sortingAlgorithms.timsort
+import murmuration.to
 
 object LaneDagDiagram extends LaneDagStyles:
   private case class Lane[node](source: node, target: node, col: Int)
+
+  // A node on its row: the lanes which reach the row, by column; the column the node takes;
+  // the columns of the lanes which start at it; and whether an edge runs from it straight to
+  // the node on the next row.
+  private case class Placed[node]
+    ( node:    node,
+      column:  Int,
+      lanes:   Map[Int, Lane[node]],
+      started: Set[Int],
+      direct:  Boolean )
 
   // A cell's edges and crossings as bit flags in an `Int`, so a row is a plain array built in
   // place: there is no mutable cell object for the checker to track. `VerticalPassThrough` and
@@ -87,171 +97,118 @@ object LaneDagDiagram extends LaneDagStyles:
             discernible: node is Discernible )
   :   LaneDagDiagram[node] =
 
-    val nodes: Vector[node] = proscenium.List.iterator(dag.linearized).to(Vector)
-    val total: Int = nodes.length
+    val nodes: Series[node] = dag.linearized.to[Series]
 
-    if total == 0 then LaneDagDiagram(Nil) else
-      val rowOf: Map[node, Int] = nodes.zipWithIndex.to(Map)
-      // Dependants of each node, from the edges: `Dag` no longer exposes its adjacency.
-      val forward: Map[node, Set[node]] =
-        proscenium.Set.iterator(dag.edges).to(List).groupMap(_(1))(_(0)).view
-        . mapValues(_.to(Set))
-        . to(Map)
+    if nodes.nil then LaneDagDiagram(Nil) else
+      val rowOf: Map[node, Int] = nodes.indexed.map { (node, index) => node -> index.n0 }.to[Map]
 
-      val nodeCol: scala.Array[Int]^ = new scala.Array[Int](total)
+      // The edges to each node's dependants, by the node: `Dag` does not expose its adjacency.
+      val forward: Map[node, Set[(node, node)]] = dag.edges.group(_(1))
 
-      val laneState: scala.Array[Map[Int, Lane[node]]]^ =
-        scala.Array.fill(total + 1)(Map.empty[Int, Lane[node]])
+      var lanes: Map[Int, Lane[node]] = Map()
+      var width: Int = 1
 
-      val started: scala.Array[Vector[Lane[node]]]^ =
-        scala.Array.fill(total)(Vector.empty[Lane[node]])
+      val placed: Series[Placed[node]] = Series.build[Placed[node]]: placed =>
+        nodes.iterate: row =>
+          val current = nodes(row)
+          val reaching = lanes
+          val continuing = reaching.filter: (_, lane) => lane.target != current
 
-      val directOut: scala.Array[Boolean]^ = new scala.Array[Boolean](total)
-      var r = 0
+          // The node takes the middle one of the lanes which end at it, or else the first
+          // column which no lane is passing through.
+          val terminating: Series[Int] =
+            reaching.to[List].filter { (_, lane) => lane.target == current }.map(_(0)).sort
+            . to[Series]
 
-      while r < total do
-        val current = nodes(r)
-        val state = laneState(r)
-        val terminating = state.filter: (_, lane) => lane.target == current
-        val continuing = state -- terminating.keys
-        val terminatingCols = terminating.keys.iterator.toArray
-        java.util.Arrays.sort(terminatingCols)
+          // The columns in use below this row: at first those of the lanes passing through.
+          val taken: Registry[Int, Lane[node]]^ = Map.thaw(continuing)
 
-        val chosenCol: Int =
-          if terminatingCols.length > 0 then terminatingCols(terminatingCols.length / 2)
-          else
-            var c = 0
-            while continuing.contains(c) do c += 1
-            c
+          val column: Int =
+            terminating.at((terminating.size/2).z).or(nearestFree(0, taken, 0, false))
 
-        nodeCol(r) = chosenCol
+          // An edge to the node on the next row is drawn straight to it; every other one
+          // takes a lane, in the order of the rows they lead to.
+          val next: Optional[node] = nodes.at(row.next)
 
-        val nextNode: Optional[node] = if r + 1 < total then nodes(r + 1) else Unset
-        val targets: Vector[node] = forward.getOrElse(current, Set.empty).to(Vector).sortBy(rowOf)
+          val targets: List[node] = forward.at(current).lay(List[node]()): edges =>
+            edges.to[List].map(_(0)).order(rowOf.at(_).or(-1))
 
-        val (directs, indirects) = nextNode.lay((Vector.empty[node], targets)): nx =>
-          targets.partition(_ == nx)
+          val direct: Boolean = next.lay(false): next => targets.has(next)
+          val indirects: List[node] = next.lay(targets): next => targets.filter(_ != next)
 
-        directOut(r) = directs.nonEmpty
+          val started: List[Lane[node]] = List.build[Lane[node]]: started =>
+            indirects.each: target =>
+              val lane = Lane(current, target, nearestFree(column, taken, 0, true))
+              taken(lane.col) = lane
+              started.add(lane)
 
-        val occupied = Pool[Int]()
-        continuing.keys.foreach(occupied.add(_))
+          lanes = Map.freeze(taken)
+          width = started.fold(width.max(column + 1)): (width, lane) => width.max(lane.col + 1)
+          placed.add(Placed(current, column, reaching, started.map(_.col).to[Set], direct))
 
-        val newLanes = indirects.map: target =>
-          val col = nearestFree(chosenCol, occupied)
-          occupied.add(col)
-          Lane(current, target, col)
+      LaneDagDiagram:
+        List.build[(List[DagDiagram.Tile], Optional[node])]: rows =>
+          var above: Optional[Placed[node]] = Unset
 
-        started(r) = newLanes
-        laneState(r + 1) = continuing ++ newLanes.map: lane => lane.col -> lane
-        r += 1
+          placed.each: row =>
+            above.let: above => rows.add((connectorRow(above, row, width), Unset))
+            rows.add((nodeRow(row, width), row.node))
+            above = row
 
-      val width: Int =
-        val colsUsed = laneState.flatMap(_.keys) ++ nodeCol
-        if colsUsed.isEmpty then 1 else colsUsed.iterator.max + 1
+  // The free column nearest to `center`, the lower of two which are equally near; or, when not
+  // `around`, the first one free at or after it.
+  @tailrec
+  private def nearestFree[node]
+    ( center: Int, taken: Registry[Int, Lane[node]]^, distance: Int, around: Boolean )
+  :   Int =
 
-      // The rows, the last of them first.
-      var rows: List[(List[DagDiagram.Tile], Optional[node])] = Nil
+    if around && center - distance >= 0 && taken.at(center - distance).absent
+    then center - distance
+    else if taken.at(center + distance).absent then center + distance
+    else nearestFree(center, taken, distance + 1, around)
 
-      for r <- 0 until total do
-        val node = nodes(r)
-
-        if r > 0 then
-          rows = ((connectorRow(
-            laneState(r),
-            started(r - 1),
-            nodeCol(r - 1),
-            nodeCol(r),
-            directOut(r - 1),
-            node,
-            width), Unset)) :: rows
-
-        rows = ((nodeRow(laneState(r), nodeCol(r), node, width), node)) :: rows
-
-      LaneDagDiagram(rows.reverse)
-
-  private def nearestFree(center: Int, taken: Pool[Int]^): Int =
-    if !taken.has(center) then center else
-      var i = 1
-      var found = -1
-
-      while found < 0 do
-        val low = center - i
-
-        if low >= 0 && !taken.has(low) then found = low
-        else
-          val high = center + i
-          if !taken.has(high) then found = high
-
-        i += 1
-
-      found
-
-  private def connectorRow[node: Discernible]
-    ( state:        Map[Int, Lane[node]],
-      justStarted:  Vector[Lane[node]],
-      prevNodeCol:  Int,
-      curNodeCol:   Int,
-      directEdge:   Boolean,
-      currentNode:  node,
-      width:        Int )
+  // The row between the node `above` and the node of `row`, which carries every lane from
+  // the one to the other.
+  private def connectorRow[node: Discernible](above: Placed[node], row: Placed[node], width: Int)
   :   List[DagDiagram.Tile] =
 
     val cells = new scala.Array[Int](width)
-    val startedCols = justStarted.iterator.map(_.col).to(Set)
 
     def drawBend(topEntry: Int, bottomExit: Int, continuing: Boolean): Unit =
       if topEntry == bottomExit then
         cells(topEntry) |= Cell.Top
         cells(topEntry) |= Cell.Down
         if continuing then cells(topEntry) |= Cell.VerticalPassThrough
-      else if topEntry < bottomExit then
-        cells(topEntry) |= Cell.Top
-        cells(topEntry) |= Cell.Right
-        var c = topEntry + 1
-
-        while c < bottomExit do
-          cells(c) |= Cell.Left
-          cells(c) |= Cell.Right
-          cells(c) |= Cell.HorizontalPassThrough
-          c += 1
-
-        cells(bottomExit) |= Cell.Left
-        cells(bottomExit) |= Cell.Down
       else
+        val left = topEntry.min(bottomExit)
+        val right = topEntry.max(bottomExit)
         cells(topEntry) |= Cell.Top
-        cells(topEntry) |= Cell.Left
-        var c = bottomExit + 1
+        cells(topEntry) |= (if topEntry < bottomExit then Cell.Right else Cell.Left)
 
-        while c < topEntry do
-          cells(c) |= Cell.Left
-          cells(c) |= Cell.Right
-          cells(c) |= Cell.HorizontalPassThrough
-          c += 1
+        Interval.zerary(left + 1, right).each: between =>
+          cells(between.n0) |= Cell.Left
+          cells(between.n0) |= Cell.Right
+          cells(between.n0) |= Cell.HorizontalPassThrough
 
-        cells(bottomExit) |= Cell.Right
+        cells(bottomExit) |= (if topEntry < bottomExit then Cell.Left else Cell.Right)
         cells(bottomExit) |= Cell.Down
 
-    state.foreach: (col, lane) =>
-      if lane.target == currentNode then drawBend(col, curNodeCol, false)
-      else if startedCols(col) then drawBend(prevNodeCol, col, false)
+    // Each bend only adds to the cells it crosses, so the order the lanes are drawn in does
+    // not matter.
+    row.lanes.each: (col, lane) =>
+      if lane.target == row.node then drawBend(col, row.column, false)
+      else if above.started.has(col) then drawBend(above.column, col, false)
       else drawBend(col, col, true)
 
-    if directEdge then drawBend(prevNodeCol, curNodeCol, false)
+    if above.direct then drawBend(above.column, row.column, false)
 
-    cells.iterator.map(Cell.tile).to(List)
+    List.from(cells.iterator.map(Cell.tile))
 
-  private def nodeRow[node: Discernible]
-    ( state:    Map[Int, Lane[node]],
-      col:      Int,
-      current:  node,
-      width:    Int )
-  :   List[DagDiagram.Tile] =
-
-    val continuing = state.filter{ (_, lane) => lane.target != current }.keys.to(Set)
-
-    (0 until width).map: c => if c == col then Node else if continuing(c) then Vertical else Space
-    . to(List)
+  private def nodeRow[node: Discernible](row: Placed[node], width: Int): List[DagDiagram.Tile] =
+    List.range(0, width).map: column =>
+      if column == row.column then Node
+      else if row.lanes.at(column).lay(false)(_.target != row.node) then Vertical
+      else Space
 
   given printable: [node: Showable] => (style: LaneDagDiagram.Style[Text])
   =>  LaneDagDiagram[node] is Printable =
@@ -261,13 +218,16 @@ object LaneDagDiagram extends LaneDagStyles:
     val (tiles, node) = row
 
     if node.present then true else
-      val onlyPassThrough = tiles.forall: tile => tile == Vertical || tile == Space
+      val onlyPassThrough = tiles.all: tile => tile == Vertical || tile == Space
       val verticalCount = tiles.count(_ == Vertical)
       !(onlyPassThrough && verticalCount != 1)
 
-  private def defaultWidths(rows: scala.collection.Iterator[List[DagDiagram.Tile]]): List[Int] =
-    val maxCol = rows.map(_.length).maxOption.getOrElse(0)
-    List.fill(maxCol)(2)
+  // The number of columns in the widest row.
+  private def columns[node](rows: List[(List[DagDiagram.Tile], Optional[node])]): Int =
+    rows.fold(0): (count, row) => count.max(row(0).fold(0) { (count, _) => count + 1 })
+
+  private def defaultWidths[node](rows: List[(List[DagDiagram.Tile], Optional[node])]): List[Int] =
+    List.fill(columns(rows))(2)
 
   private def computeWidths[node, line]
     ( rows:  List[(List[DagDiagram.Tile], Optional[node])],
@@ -275,55 +235,37 @@ object LaneDagDiagram extends LaneDagStyles:
       style: LaneDagDiagram.Style[line] )
   :   List[Int] =
 
-    val maxCol = rows.iterator.map(_(0).length).maxOption.getOrElse(0)
-    val widths = scala.Array.fill(maxCol)(2)
+    val widths = scala.Array.fill(columns(rows))(2)
 
-    rows.foreach: (tiles, optNode) =>
-      optNode.let: node =>
-        val nodeIdx = tiles.indexOf(Node)
+    rows.each: (tiles, node) =>
+      node.let: node =>
+        tiles.where(_ == Node).let: index =>
+          val width = style.width(glyph(node))
+          if width > widths(index.n0) then widths(index.n0) = width
 
-        if nodeIdx >= 0 then
-          val w = style.width(glyph(node))
-          if w > widths(nodeIdx) then widths(nodeIdx) = w
-
-    widths.iterator.to(List)
+    List.from(widths.iterator)
 
 case class LaneDagDiagram[node](lines: List[(List[DagDiagram.Tile], Optional[node])]):
-  val size: Int = lines.length
+  val size: Int = lines.fold(0): (count, _) => count + 1
 
-  def render[line](label: node => line)(using style: LaneDagDiagram.Style[line])
-  :   proscenium.List[line] =
+  def render[line](label: node => line)(using style: LaneDagDiagram.Style[line]): List[line] =
+    val widths = LaneDagDiagram.defaultWidths(lines)
 
-    val widths = LaneDagDiagram.defaultWidths(lines.iterator.map(_(0)))
-
-    val rendered = lines.map: (tiles, node) =>
-      style.serialize
-        ( tiles.to(proscenium.List),
-          proscenium.Map.empty,
-          widths.to(proscenium.List),
-          node.let(label) )
-
-    rendered.to(proscenium.List)
+    lines.map: (tiles, node) => style.serialize(tiles, Map[Int, line](), widths, node.let(label))
 
   def render[line](glyph: node => line, label: node => line)
     ( using style: LaneDagDiagram.Style[line] )
-  :   proscenium.List[line] =
+  :   List[line] =
 
     val widths = LaneDagDiagram.computeWidths(lines, glyph, style)
 
-    val rendered = lines.map: (tiles, node) =>
-      val nodeIdx = tiles.indexOf(Node)
+    lines.map: (tiles, node) =>
+      val glyphs: Map[Int, line] = node.lay(Map[Int, line]()): node =>
+        tiles.where(_ == Node).lay(Map[Int, line]()): index => Map(index.n0 -> glyph(node))
 
-      val glyphs: proscenium.Map[Int, line] =
-        if nodeIdx < 0 then proscenium.Map.empty
-        else node.let { n => proscenium.Map(nodeIdx -> glyph(n)) }.or(proscenium.Map.empty)
-
-      style.serialize
-        ( tiles.to(proscenium.List), glyphs, widths.to(proscenium.List), node.let(label) )
-
-    rendered.to(proscenium.List)
+      style.serialize(tiles, glyphs, widths, node.let(label))
 
   def compact: LaneDagDiagram[node] = LaneDagDiagram(lines.filter(LaneDagDiagram.keepRow))
 
-  def nodes: List[node] = lines.flatMap(_(1).option)
+  def nodes: List[node] = lines.map(_(1)).compact
   def tiles: List[List[DagDiagram.Tile]] = lines.map(_(0))

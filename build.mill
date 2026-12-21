@@ -2496,6 +2496,8 @@ object hallucination extends Library:
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object test extends Tests(escapade.core, canvas, formats)
+  // The GIF and lossy WebP encoders. Run with `make bench.hallucination`.
+  object bench extends Benchmarks(core, gif, webp, quantitative.units)
 
 object harlequin extends Library:
   // Wraps `InteractiveDriver`, whose constructor differs between streams; see `Shim`.

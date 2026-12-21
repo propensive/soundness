@@ -32,14 +32,15 @@
                                                                                                   */
 package dendrology
 
-import scala.collection.immutable.List
-import scala.collection.immutable.Vector
-
 import acyclicity.*
 import anticipation.*
+import denominative.*
 import gossamer.*
 import prepositional.*
+import rudiments.*
 import spectacular.*
+import vacuous.*
+import murmuration.to
 
 object DagDiagram:
   // Any graph that admits a topological order: a `Dag`, a frozen `Topology`, a `Hasse`.
@@ -49,34 +50,31 @@ object DagDiagram:
             discernible: node is Discernible )
   :   DagDiagram[node] =
 
-    val nodes = proscenium.List.iterator(dag.linearized).to(Vector)
-    val indexes: scala.collection.immutable.Map[node, Int] = nodes.zipWithIndex.toMap
+    val nodes: Series[node] = dag.linearized.to[Series]
+    val indexes: Map[node, Int] = nodes.indexed.map { (node, index) => node -> index.n0 }.to[Map]
 
     // A flat exclusive scratch array rather than a nested `Array[Array[Int]]`: writing
     // through an element read of a nested array is rejected by separation checking.
-    val n = nodes.length
+    val n = nodes.size
     val layout: scala.Array[Int]^ = new scala.Array[Int](n*n)
-    var rest = proscenium.Set.iterator(dag.edges).to(List)
 
-    while rest.nonEmpty do
-      val (source, destination) = rest.head
-      val si = indexes(source)
-      val di = indexes(destination)
+    // Every edge is between two of the graph's nodes, so each end has an index.
+    dag.edges.each: (source, destination) =>
+      indexes.at(source).let: si =>
+        indexes.at(destination).let: di =>
+          layout(si*n + di) |= 1
 
-      layout(si*n + di) |= 1
-      var i = di + 1
-
-      while i < si do
-        layout(i*n + di) |= 2
-        layout(si*n + i) |= 4
-        i += 1
-
-      rest = rest.tail
+          if di + 1 < si then Interval.zerary(di + 1, si).each: between =>
+            layout(between.n0*n + di) |= 2
+            layout(si*n + between.n0) |= 4
 
     DagDiagram:
-      List.tabulate(n): row =>
-        val tiles = List.tabulate(row): col => DagDiagram.Tile.fromOrdinal(layout(row*n + col))
-        (tiles, nodes(row))
+      List.build[(List[Tile], node)]: lines =>
+        nodes.iterate: row =>
+          val tiles = List.range(0, row.n0).map: column =>
+            DagDiagram.Tile.fromOrdinal(layout(row.n0*n + column))
+
+          lines.add((tiles, nodes(row)))
 
   given printable: [node: Showable] => (style: Style[Text]) => DagDiagram[node] is Printable =
     (diagram, termcap) => (diagram.render[Text] { node => t"▪ $node" }).join(t"\n")
@@ -86,7 +84,7 @@ object DagDiagram:
     case CornerNw, CornerSe, CornerSw, TeeW, TeeS, Node
 
   trait Style[line] extends beneficence.Findable:
-    def serialize(tiles: proscenium.List[Tile], node: line): line
+    def serialize(tiles: List[Tile], node: line): line
 
   case class TextualStyle[line: Textual as textual]
     ( space:      Text,
@@ -98,14 +96,11 @@ object DagDiagram:
       crossing:   Text,
       junction:   Text )
   extends Style[line]:
-    import anticipation.*
-    import gossamer.*
     import gossamer.Textual.concatenable
-    import rudiments.*
     import symbolism.*
     import Tile.*
 
-    def serialize(tiles: proscenium.List[Tile], node: line): line =
+    def serialize(tiles: List[Tile], node: line): line =
       textual(tiles.map(text(_)).join)+node
 
     def text(tile: Tile): Text = tile match
@@ -124,10 +119,10 @@ object DagDiagram:
       case _                                               => vertical
 
 case class DagDiagram[node](lines: List[(List[DagDiagram.Tile], node)]):
-  val size: Int = lines.length
+  val size: Int = lines.fold(0): (count, _) => count + 1
 
   def render[line](line: node => line)(using style: DagDiagram.Style[line]): List[line] =
-    lines.map: (tiles, node) => style.serialize(tiles.to(proscenium.List), line(node))
+    lines.map: (tiles, node) => style.serialize(tiles, line(node))
 
   def nodes: List[node] = lines.map(_(1))
   def tiles: List[List[DagDiagram.Tile]] = lines.map(_(0))
