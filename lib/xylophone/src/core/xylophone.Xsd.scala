@@ -33,7 +33,6 @@
 package xylophone
 
 import scala.collection.immutable.VectorMap
-import scala.collection.mutable as scm
 
 import anticipation.*
 import contingency.*
@@ -41,6 +40,7 @@ import denominative.*
 import distillate.*
 import fulminate.*
 import gossamer.*
+import murmuration.to
 import prepositional.*
 import rudiments.*
 import spectacular.*
@@ -273,14 +273,11 @@ object Xsd:
     private def name(local: String): Xml.Name = Xml.Name(namespace, local.tt)
 
     private def children(element: Xml.Element): List[Xml.Element] =
-      val buffer = scm.ArrayBuffer[Xml.Element]()
-
-      element.children.extent.each: index =>
-        element.children(index) match
-          case child: Xml.Element => buffer += child
-          case _                  => ()
-
-      List.from(buffer)
+      List.build[Xml.Element]: buffer =>
+        element.children.extent.each: index =>
+          element.children(index) match
+            case child: Xml.Element => buffer.add(child)
+            case _                  => ()
 
     private def text(element: Xml.Element): Text =
       val builder = TextBuilder()
@@ -346,20 +343,19 @@ object Xsd:
     def schema(): Xsd =
       if document.qualified != name("schema") then fail(Error.Reason.NotSchema(document.qualified))
 
-      val elements = scm.LinkedHashMap[Text, ElementDecl]()
-      val complexTypes = scm.LinkedHashMap[Text, ComplexType]()
-      val simpleTypes = scm.LinkedHashMap[Text, SimpleDecl]()
-      val attributes = scm.LinkedHashMap[Text, AttributeDecl]()
-      val groups = scm.LinkedHashMap[Text, Particle]()
-      val attributeGroups = scm.LinkedHashMap[Text, List[AttributeUse]]()
-      val imports = scm.ArrayBuffer[Import]()
-      val includes = scm.ArrayBuffer[Text]()
+      val elements: Register[Text, ElementDecl]^ = Register()
+      val complexTypes: Register[Text, ComplexType]^ = Register()
+      val simpleTypes: Register[Text, SimpleDecl]^ = Register()
+      val attributes: Register[Text, AttributeDecl]^ = Register()
+      val groups: Register[Text, Particle]^ = Register()
+      val attributeGroups: Register[Text, List[AttributeUse]]^ = Register()
+      val imports: Sequence[Import]^ = Sequence()
+      val includes: Sequence[Text]^ = Sequence()
 
-      def declare[value](map: scm.LinkedHashMap[Text, value], kind: String, key: Text, value: value)
+      def declare[value](map: Register[Text, value]^, kind: String, key: Text, value: value)
       :   Unit =
 
-        if map.contains(key) then fail(Error.Reason.Duplicate(kind.tt, key))
-        map(key) = value
+        if !map.claim(key, value) then fail(Error.Reason.Duplicate(kind.tt, key))
 
       children(document).each: child =>
         child.qualified.local.s match
@@ -388,13 +384,14 @@ object Xsd:
             declare(attributeGroups, "attributeGroup", name, attributeUses(child))
 
           case "import" =>
-            imports += Import(attribute(child, "namespace"), attribute(child, "schemaLocation"))
+            imports.add:
+              Import(attribute(child, "namespace"), attribute(child, "schemaLocation"))
 
           case "include" =>
-            includes += required(child, "schemaLocation")
+            includes.add(required(child, "schemaLocation"))
 
           case "redefine" =>
-            includes += required(child, "schemaLocation")
+            includes.add(required(child, "schemaLocation"))
 
           case _ =>
             unexpected(child, "schema")
@@ -409,13 +406,13 @@ object Xsd:
           frozen(attributes),
           frozen(groups),
           frozen(attributeGroups),
-          List.from(imports),
-          List.from(includes),
+          Series.freeze(imports).to[List],
+          Series.freeze(includes).to[List],
           documentation(document) )
 
-    private def frozen[value](map: scm.LinkedHashMap[Text, value]): Map[Text, value] =
+    private def frozen[value](map: Register[Text, value]^): Map[Text, value] =
       val builder = VectorMap.newBuilder[Text, value]
-      map.foreach: (key, value) => builder += ((key, value))
+      map.each: (key, value) => builder += ((key, value))
       Map.from(builder.result())
 
     private def isXsd(element: Xml.Element): Boolean = element.namespace == namespace
@@ -569,8 +566,8 @@ object Xsd:
           unexpected(derivation, element.localName.s)
 
     private def facets(element: Xml.Element): List[Facet] =
-      val enumeration = scm.ArrayBuffer[Text]()
-      val others = scm.ArrayBuffer[Facet]()
+      val enumeration: Sequence[Text]^ = Sequence()
+      val others: Sequence[Facet]^ = Sequence()
 
       // The children of a restriction which are not facets: its annotation, an inline base type,
       // and — in a simple-content restriction — its attributes
@@ -582,29 +579,31 @@ object Xsd:
         child.qualified.local.s match
           case _ if !isXsd(child)      => unexpected(child, "restriction")
           case local if ignored(local) => ()
-          case "enumeration"           => enumeration += required(child, "value")
-          case "pattern"               => others += Facet.Pattern(required(child, "value"))
-          case "minInclusive"          => others += Facet.MinInclusive(required(child, "value"))
-          case "maxInclusive"          => others += Facet.MaxInclusive(required(child, "value"))
-          case "minExclusive"          => others += Facet.MinExclusive(required(child, "value"))
-          case "maxExclusive"          => others += Facet.MaxExclusive(required(child, "value"))
-          case "minLength"             => others += Facet.MinLength(integer(child, "minLength"))
-          case "maxLength"             => others += Facet.MaxLength(integer(child, "maxLength"))
-          case "length"                => others += Facet.Length(integer(child, "length"))
-          case "totalDigits"           => others += Facet.TotalDigits(integer(child, "totalDigits"))
-          case "whiteSpace"            => others += Facet.WhiteSpace(required(child, "value"))
+          case "enumeration"           => enumeration.add(required(child, "value"))
+          case "pattern"               => others.add(Facet.Pattern(required(child, "value")))
+          case "minInclusive"          => others.add(Facet.MinInclusive(required(child, "value")))
+          case "maxInclusive"          => others.add(Facet.MaxInclusive(required(child, "value")))
+          case "minExclusive"          => others.add(Facet.MinExclusive(required(child, "value")))
+          case "maxExclusive"          => others.add(Facet.MaxExclusive(required(child, "value")))
+          case "minLength"             => others.add(Facet.MinLength(integer(child, "minLength")))
+          case "maxLength"             => others.add(Facet.MaxLength(integer(child, "maxLength")))
+          case "length"                => others.add(Facet.Length(integer(child, "length")))
+
+          case "totalDigits" =>
+            others.add(Facet.TotalDigits(integer(child, "totalDigits")))
+
+          case "whiteSpace"            => others.add(Facet.WhiteSpace(required(child, "value")))
 
           case "fractionDigits" =>
-            others += Facet.FractionDigits(integer(child, "fractionDigits"))
+            others.add(Facet.FractionDigits(integer(child, "fractionDigits")))
 
           case _ =>
             unexpected(child, "restriction")
 
-      val all =
-        if enumeration.isEmpty then others
-        else others.prepended(Facet.Enumeration(List.from(enumeration)))
+      if enumeration.size > 0
+      then others.prepend(Facet.Enumeration(Series.freeze(enumeration).to[List]))
 
-      List.from(all)
+      Series.freeze(others).to[List]
 
     private def simpleDecl(element: Xml.Element): SimpleDecl =
       val definition = children(element).filter(!isAnnotation(_)).head match

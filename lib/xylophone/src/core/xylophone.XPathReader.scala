@@ -458,15 +458,13 @@ private[xylophone] object XPathReader:
           parseFilter()
 
     def parseRelative(): List[Step] =
-      val steps = scm.ListBuffer[Step]()
-      steps += parseStep()
+      List.build[Step]: steps =>
+        steps.add(parseStep())
 
-      while more && (current == Token.Slash || current == Token.DoubleSlash) do
-        if current == Token.DoubleSlash then steps += descendantStep
-        advance()
-        steps += parseStep()
-
-      steps.to(List)
+        while more && (current == Token.Slash || current == Token.DoubleSlash) do
+          if current == Token.DoubleSlash then steps.add(descendantStep)
+          advance()
+          steps.add(parseStep())
 
     def parseStep(): Step =
       if !more then abort(Parse.Error(XPath, XPath.Position.at(here), XPath.Issue.ExpectedNodeTest))
@@ -546,14 +544,11 @@ private[xylophone] object XPathReader:
           abort(Parse.Error(XPath, XPath.Position.at(here), XPath.Issue.ExpectedNodeTest))
 
     def parsePredicates(): List[Expression] =
-      val predicates = scm.ListBuffer[Expression]()
-
-      while more && current == Token.OpenBracket do
-        advance()
-        predicates += parseOr()
-        expect(Token.CloseBracket, XPath.Issue.ExpectedCloseBracket)
-
-      predicates.to(List)
+      List.build[Expression]: predicates =>
+        while more && current == Token.OpenBracket do
+          advance()
+          predicates.add(parseOr())
+          expect(Token.CloseBracket, XPath.Issue.ExpectedCloseBracket)
 
     def parseFilter(): Expression =
       val primary = parsePrimary()
@@ -605,15 +600,15 @@ private[xylophone] object XPathReader:
             advance()
             Expression.Call(prefix, local, Nil)
           else
-            val arguments = scm.ListBuffer[Expression]()
-            arguments += parseOr()
+            val arguments: List[Expression] = List.build[Expression]: arguments =>
+              arguments.add(parseOr())
 
-            while more && current == Token.Comma do
-              advance()
-              arguments += parseOr()
+              while more && current == Token.Comma do
+                advance()
+                arguments.add(parseOr())
 
             expect(Token.CloseParen, XPath.Issue.ExpectedCloseParen)
-            Expression.Call(prefix, local, arguments.to(List))
+            Expression.Call(prefix, local, arguments)
 
         case _ =>
           abort(Parse.Error(XPath, XPath.Position.at(here), XPath.Issue.ExpectedExpression))
