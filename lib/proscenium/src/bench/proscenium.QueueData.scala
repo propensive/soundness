@@ -33,8 +33,8 @@
 package proscenium
 
 // A `Queue` beside `java.util.ArrayDeque`, which the libraries used where they needed one: a
-// queue whose array is of `Int`, one of the same integers boxed, which is what code that knows
-// its elements only as a type parameter makes, and the deque. Each row is a method for each of
+// queue whose array is of `Int`, one of the same integers as `Integer` objects, which is how a
+// queue holds anything which is not primitive, and the deque. Each row is a method for each of
 // the three, giving a number which says what it did, so that the suite can check that they
 // agree before it times them.
 final class QueueData(val size: Int):
@@ -58,19 +58,19 @@ final class QueueData(val size: Int):
     total + queue.size
 
   def churnBoxed(): Long =
-    val queue = Queue[Int]()(using Series.Shape.boxed[Int])
+    val queue = Queue[java.lang.Integer]()
     var total = 0L
     var index = 0
 
     // Bounded by the size.
     while index < size do
-      queue.add(index)
+      queue.add(java.lang.Integer.valueOf(index).nn)
       index += 1
 
     // Bounded by four times the size.
     while index < size*5 do
-      queue.add(index)
-      total += queue.take()
+      queue.add(java.lang.Integer.valueOf(index).nn)
+      total += queue.take().intValue
       index += 1
 
     total + queue.size
@@ -109,17 +109,17 @@ final class QueueData(val size: Int):
     total
 
   def drainBoxed(): Long =
-    val queue = Queue[Int]()(using Series.Shape.boxed[Int])
+    val queue = Queue[java.lang.Integer]()
     var total = 0L
     var index = 0
 
     // Bounded by the size.
     while index < size do
-      queue.add(index)
+      queue.add(java.lang.Integer.valueOf(index).nn)
       index += 1
 
     // Bounded by the size.
-    while queue.size > 0 do total += queue.take()
+    while queue.size > 0 do total += queue.take().intValue
     total
 
   def drainDeque(): Long =
@@ -152,18 +152,18 @@ final class QueueData(val size: Int):
     total + queue(0)
 
   def endsBoxed(): Long =
-    val queue = Queue[Int]()(using Series.Shape.boxed[Int])
+    val queue = Queue[java.lang.Integer]()
     var total = 0L
     var index = 0
 
     // Bounded by the size.
     while index < size do
-      queue.prepend(index)
+      queue.prepend(java.lang.Integer.valueOf(index).nn)
       index += 1
 
     // Bounded by the size.
-    while queue.size > 1 do total += queue.pull()
-    total + queue(0)
+    while queue.size > 1 do total += queue.pull().intValue
+    total + queue(0).intValue
 
   def endsDeque(): Long =
     val queue = new java.util.ArrayDeque[java.lang.Integer]()
@@ -199,12 +199,16 @@ object QueueTiming:
       else scala.List(8, 1024, 1 << 20)
 
     val budget = (if arguments.length > 1 then arguments(1).toLong else 1500L)*1000000L
+    val only = if arguments.length > 2 then arguments(2) else ""
 
     sizes.foreach: size =>
       val data = new QueueData(size)
-      java.lang.System.out.nn.println("size "+size+" unsound "+data.unsound)
+      val unsound = if only == "" then data.unsound else scala.Nil
+      java.lang.System.out.nn.println("size "+size+" unsound "+unsound)
 
-      data.rows.foreach: (name, unboxed, boxed, deque) =>
+      data.rows.filter { row => only == "" || only.split(",").nn.contains(row(0)) }.foreach:
+        (name, unboxed, boxed, deque) =>
+
         // Each warmed, in turn, before any is measured.
         SeriesTiming.least(unboxed, budget/3)
         SeriesTiming.least(boxed, budget/3)

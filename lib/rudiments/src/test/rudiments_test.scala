@@ -465,6 +465,87 @@ object Tests extends Suite("core", m"Rudiments Tests"):
         Series.freeze(seen)
       . assert(_ == Series(2, 3, 4, 5, 6, 7, 8, 9))
 
+      test(m"a queue of integers agrees with a deque through random use"):
+        val queue = Queue[Int]()
+        val deque = new java.util.ArrayDeque[java.lang.Integer]()
+        val random = new java.util.Random(1606L)
+        var agreed = true
+        var step = 0
+
+        // Bounded by the steps.
+        while step < 200000 do
+          random.nextInt(12) match
+            case 0 | 1 | 2 | 3 =>
+              queue.add(step)
+              deque.addLast(java.lang.Integer.valueOf(step))
+
+            case 4 | 5 =>
+              queue.prepend(step)
+              deque.addFirst(java.lang.Integer.valueOf(step))
+
+            case 6 | 7 | 8 =>
+              if deque.size > 0 then agreed &&= queue.take() == deque.pollFirst().nn.intValue
+
+            case 9 =>
+              if deque.size > 0 then agreed &&= queue.pull() == deque.pollLast().nn.intValue
+
+            case 10 =>
+              if deque.size > 0 then
+                agreed &&= queue(0) == deque.peekFirst().nn.intValue
+                agreed &&= queue(deque.size - 1) == deque.peekLast().nn.intValue
+
+            case _ =>
+              if random.nextInt(500) == 0 then
+                queue.clear()
+                deque.clear()
+
+          agreed &&= queue.size == deque.size
+          step += 1
+
+        agreed
+      . assert(_ == true)
+
+      test(m"a queue of text agrees with a deque through random use"):
+        val queue = Queue[Text]()
+        val deque = new java.util.ArrayDeque[Text]()
+        val random = new java.util.Random(1623L)
+        var agreed = true
+        var step = 0
+
+        // Bounded by the steps.
+        while step < 200000 do
+          val text = java.lang.Integer.toString(step).nn.tt
+
+          random.nextInt(10) match
+            case 0 | 1 | 2 | 3 =>
+              queue.add(text)
+              deque.addLast(text)
+
+            case 4 =>
+              queue.prepend(text)
+              deque.addFirst(text)
+
+            case 5 | 6 | 7 =>
+              if deque.size > 0 then agreed &&= queue.take() == deque.pollFirst().nn
+
+            case 8 =>
+              if deque.size > 0 then agreed &&= queue.pull() == deque.pollLast().nn
+
+            case _ =>
+              var seen = 0
+              queue.each { _ => seen += 1 }
+              agreed &&= seen == deque.size
+
+              if random.nextInt(100) == 0 then
+                queue.clear()
+                deque.clear()
+
+          agreed &&= queue.size == deque.size
+          step += 1
+
+        agreed
+      . assert(_ == true)
+
       test(m"a queue which is cleared is empty and may be filled again"):
         val queue = watch()
         queue.clear()
