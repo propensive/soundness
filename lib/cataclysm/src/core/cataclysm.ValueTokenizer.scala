@@ -35,6 +35,7 @@ package cataclysm
 import anticipation.*
 import contingency.*
 import gossamer.*
+import rudiments.reverse
 import zephyrine.*
 
 // Breaks a CSS property value into `ValueToken`s, following the CSS Css.Syntax
@@ -49,9 +50,9 @@ private[cataclysm] object ValueTokenizer:
 
   private class Tokenizer(cursor: Cursor[Text, ?])(using Tactic[Css.Error]):
     def all(): List[ValueToken] =
-      val acc = scala.collection.mutable.ListBuffer[ValueToken]()
-      while !cursor.peek.isEnd do acc.append(next())
-      acc.to(List)
+      var acc: List[ValueToken] = Nil
+      while !cursor.peek.isEnd do acc = next() :: acc
+      acc.reverse
 
     // ── primitives ──────────────────────────────────────────────────────────
 

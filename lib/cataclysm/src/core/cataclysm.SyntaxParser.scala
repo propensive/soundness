@@ -35,6 +35,7 @@ package cataclysm
 import anticipation.*
 import contingency.*
 import gossamer.*
+import rudiments.reverse
 import vacuous.*
 import zephyrine.*
 
@@ -82,53 +83,61 @@ private[cataclysm] object SyntaxParser:
     // ── combinators, loosest to tightest ────────────────────────────────────
 
     private def oneOf(): Css.Syntax =
-      val acc = scala.collection.mutable.ListBuffer[Css.Syntax](anyOf())
+      var acc: List[Css.Syntax] = List(anyOf())
       ws()
 
       while cursor.peek == '|' do
         cursor.advance()
         ws()
-        acc.append(anyOf())
+        acc = anyOf() :: acc
         ws()
 
-      if acc.size == 1 then acc.head else Css.Syntax.OneOf(acc.to(List))
+      acc.reverse match
+        case single :: Nil => single
+        case several       => Css.Syntax.OneOf(several)
 
     private def anyOf(): Css.Syntax =
-      val acc = scala.collection.mutable.ListBuffer[Css.Syntax](allOf())
+      var acc: List[Css.Syntax] = List(allOf())
       ws()
 
       while pipePipe() do
         cursor.advance()
         eat('|')
         ws()
-        acc.append(allOf())
+        acc = allOf() :: acc
         ws()
 
-      if acc.size == 1 then acc.head else Css.Syntax.AnyOf(acc.to(List))
+      acc.reverse match
+        case single :: Nil => single
+        case several       => Css.Syntax.AnyOf(several)
 
     private def allOf(): Css.Syntax =
-      val acc = scala.collection.mutable.ListBuffer[Css.Syntax](sequence())
+      var acc: List[Css.Syntax] = List(sequence())
       ws()
 
       while cursor.peek == '&' do
         cursor.advance()
         eat('&')
         ws()
-        acc.append(sequence())
+        acc = sequence() :: acc
         ws()
 
-      if acc.size == 1 then acc.head else Css.Syntax.AllOf(acc.to(List))
+      acc.reverse match
+        case single :: Nil => single
+        case several       => Css.Syntax.AllOf(several)
 
     private def sequence(): Css.Syntax =
-      val acc = scala.collection.mutable.ListBuffer[Css.Syntax]()
+      var acc: List[Css.Syntax] = Nil
       ws()
 
       while termStart() do
-        acc.append(term())
+        acc = term() :: acc
         ws()
 
-      if acc.isEmpty then unexpected()
-      if acc.size == 1 then acc.head else Css.Syntax.Sequence(acc.to(List))
+      acc.reverse match
+        case Nil           => unexpected()
+        case single :: Nil => single
+        case several       => Css.Syntax.Sequence(several)
 
     // A `|` that is not the start of a `||`.
     private def pipePipe(): Boolean =
