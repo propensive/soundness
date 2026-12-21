@@ -601,7 +601,7 @@ lib/turbulence/src/stdio/turbulence.Stdio.scala	0	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0	
 lib/turbulence/src/test/turbulence_test.scala	2	4	1	0	2	1	0	0	11	5	0	0	0	0	2	0	0	0
 lib/turbulence/src/wasi/turbulence_wasi.scala	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/typonym/src/core/typonym.internal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3
-lib/ultimatum/src/core/ultimatum.Tui.scala	5	0	6	0	0	0	0	0	0	0	7	0	2	0	1	0	0	0
+lib/ultimatum/src/core/ultimatum.Tui.scala	5	0	6	0	0	0	0	0	0	0	4	0	0	0	1	0	0	0
 lib/ultimatum/src/demo/ultimatum_demo.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0
 lib/ultimatum/src/tables/ultimatum.TableFixture.scala	2	0	3	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/ultimatum/src/test/ultimatum_test.scala	0	0	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
