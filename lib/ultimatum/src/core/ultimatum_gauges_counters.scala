@@ -73,15 +73,16 @@ package counters:
         val figures = status.total.lay(moved): total =>
           t"$moved/${Magnitude.bytes(total.value, binary)}"
 
-        val parts = scala.collection.mutable.ListBuffer[Facet]()
-        parts += Facet.fixed(0, caption(figures))
+        val parts: List[Facet] = List.build[Facet]: parts =>
+          parts.add(Facet.fixed(0, caption(figures)))
 
-        if showRate then parts += Facet.fixed(2, muted(Magnitude.rate(status.rate.value, binary)))
+          if showRate
+          then parts.add(Facet.fixed(2, muted(Magnitude.rate(status.rate.value, binary))))
 
-        if showEstimate then status.estimate.let: remaining =>
-          parts += Facet.fixed(3, muted(t"${Magnitude.interval(remaining.value)} left"))
+          if showEstimate then status.estimate.let: remaining =>
+            parts.add(Facet.fixed(3, muted(t"${Magnitude.interval(remaining.value)} left")))
 
-        List(Facet.solve(parts.toList.to(List), width))
+        List(Facet.solve(parts, width))
 
   // Binary prefixes (`4.01 MiB`), the convention for anything counted in blocks on a disk or a
   // wire.
