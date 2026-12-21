@@ -8,7 +8,8 @@ define of the Java library themselves (etc/hosts/Surface.scala reads that from t
 which decides whether the module could be hosted there.
 
   etc/check-host-reach.py                 the table, one line per module
-  etc/check-host-reach.py --requires      each module's Java modules, as build.tel has them
+  etc/check-host-reach.py --requires      each module's Java modules: build.tel has each but
+                                          `java.base` as an `interface` of its `host` line
   etc/check-host-reach.py --missing M     what module M uses which a platform lacks
   etc/check-host-reach.py --surfaces      write etc/hosts/<platform>.tsv, the class lists
   etc/check-host-reach.py --candidates    modules which name universes, and not one they fit

@@ -1,4 +1,4 @@
-tel 1.0 þќzñӪrЗӪḞĽrƝJύżĥlЃVЖќďґĥȚңȕįçĜpďǨ
+tel 1.0 UÅẃțjĆμĎζȉgḠXkңôĆḣSḀϋŻȈḍѝЂJṽƨƨ3οД
 
 # The build of Soundness, as Fury reads it: what build.mill says, without the code which says
 # it. Derived from build.mill; the project blocks are generated, one per library, in its order.
@@ -19,14 +19,18 @@ tel 1.0 þќzñӪrЗӪḞĽrƝJύżĥlЃVЖќďґĥȚңȕįçĜpďǨ
 # of their own, or the same, share a line. A module which names no universe is for the JVM,
 # unless a build asks for another (`fury build --universe`).
 #
-# What a module needs of the platform it runs on is a requirement of the host: `require
-# java.base` names a module of the Java platform, and the project's `host` line the release
-# of it which is meant. The steward is OpenJDK, whose platform it is, and not whichever
-# distribution of it happens to run the code. These lines are measured, not written:
+# What a module needs of where it runs is not a dependency, and is not written as one: a
+# `host` line names something the code runs on, and each `interface` beneath it one thing of
+# that host which the code uses. `host openjdk.org jdk-17` is a Java platform, whose steward
+# is OpenJDK and not whichever distribution of it happens to run the code; its interfaces
+# are its modules, of which `java.base` is never written. A module's line stands over its
+# project's, and one in a `universe` block over both. These lines are measured, not written:
 # `etc/check-host-reach.py --requires` reads them from the compiled classes, and the same
 # script says which modules use nothing of the Java platform that Scala.js or Scala Native
 # lacks (`etc/hosts`), which is what decides whether a `universe sjsir` or `universe nir`
-# can be hosted. A module whose classes were not compiled is given `java.base` alone.
+# can be hosted. `host freedesktop.org pkg-config` is the libraries of the machine, each an
+# interface named as its `pkg-config` file is; `host android.com` is Android, which a module
+# it hosts is compiled against.
 #
 # The release a `host` line names is the earliest which has all that the classes use
 # (`etc/check-host-reach.py --releases`), and no earlier than JDK 17, which the class files
@@ -288,7 +292,6 @@ project abacist
   module core
     source lib/abacist/src/core/*.scala
     include quantitative/units
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -298,7 +301,6 @@ project abacist
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
 
 project abscission
   description  Shrinking a classpath to the closed world its entry points reach, by recompiling it from its TASTy
@@ -313,7 +315,6 @@ project abscission
     # stream's, which the 3.11 stream shares; `scala-3.9` is beside it
     source lib/abscission/src/scala-3.10/*.scala
     require scala-lang.org/scala3-compiler 3.11
-    require java.base
 
     # The options this build compiles with, as a source: what it recompiles must match
     generate compiler-options
@@ -326,7 +327,6 @@ project abscission
     include engine
     include hellenism/jvm
     include digression/core
-    require java.base
 
   module linker
     use library prelude
@@ -337,7 +337,6 @@ project abscission
     include anthology/linker
     include anthology/scala
     require scala-lang.org/scala3-compiler 3.11
-    require java.base
 
   module test
     use test checked
@@ -346,7 +345,6 @@ project abscission
     include probably/events
     include probably/diagnosis
     include linker
-    require java.base
 
 project acyclicity
   description  Directed graphs as values: acyclic by construction, ordered, searched, edited and drawn
@@ -356,7 +354,6 @@ project acyclicity
   module core
     source lib/acyclicity/src/core/*.scala
     include nomenclature/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -366,7 +363,6 @@ project acyclicity
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
 
   module bench
     use bench checked
@@ -377,7 +373,6 @@ project acyclicity
     include core
     include external/jgrapht-core
     include external/guava
-    require java.base
 
 project adversaria
   description  Static annotations read back as typeclass instances, and fields reached by name, all resolved at compile time
@@ -387,14 +382,12 @@ project adversaria
   module core
     source lib/adversaria/src/core/*.scala
     include panopticon/core
-    require java.base
     universe jvm sjsir nir
 
   module examples
     # never published: kept because a test module is built on it
     source lib/adversaria/src/examples/*.scala
     include core
-    require java.base
 
   module test
     use test checked
@@ -403,7 +396,6 @@ project adversaria
     include probably/events
     include probably/diagnosis
     include examples
-    require java.base
 
 project ambience
   description  A program's surroundings — environment variables, system properties, directories, the platform — as typed contextual values
@@ -413,7 +405,6 @@ project ambience
   module core
     source lib/ambience/src/core/*.scala
     include serpentine/core
-    require java.base
     universe jvm sjsir nir
 
   module wasi
@@ -423,7 +414,6 @@ project ambience
     include core
     include xenophile/wasm
     include hellenism/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -432,7 +422,6 @@ project ambience
     include larceny/plugin
     include probably/events
     include probably/diagnosis
-    require java.base
 
 project anamnesis
   description  An in-memory store of interned values and typed relations, whose schema is the database's type
@@ -442,7 +431,6 @@ project anamnesis
   module core
     source lib/anamnesis/src/core/*.scala
     include distillate/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -452,7 +440,6 @@ project anamnesis
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
 
 project anthology
   description  Compilers and linkers as values: Scala, Java and Kotlin in-process, with JVM, JavaScript, Wasm, native and Android outputs
@@ -466,7 +453,6 @@ project anthology
     source lib/anthology/src/core/*.scala
     include hellenism/jvm
     include parasite/core
-    require java.base
 
   module driver
     use bare
@@ -476,7 +462,6 @@ project anthology
     # holds the compiler it is to drive
     source lib/anthology/src/driver/*.scala
     require scala-lang.org/scala3-compiler 3.11
-    require java.base
     tool scalac
       unset bare-equality
 
@@ -489,21 +474,19 @@ project anthology
     include driver
     include austronesian/core
     require scala-lang.org/scala3-compiler 3.11
-    require java.base
 
   module java
     # JVM only: wraps the Java compiler tooling
     source lib/anthology/src/java/*.scala
     include core
-    require java.base
-    require java.compiler
+    host openjdk.org jdk-17
+      interface java.compiler
 
   module kotlin
     # JVM only: wraps the Kotlin compiler
     source lib/anthology/src/kotlin/*.scala
     include core
     require external/kotlin-compiler-embeddable
-    require java.base
 
   module linker
     # JVM only: JAR packaging and the engine-independent `Linker` machinery
@@ -512,7 +495,6 @@ project anthology
     include zeppelin/core
     include revolution/core
     include eucalyptus/core
-    require java.base
 
   module link
     # JVM only: drives the Scala.js linker (a JVM library) via its API
@@ -520,7 +502,6 @@ project anthology
     include linker
     include guillotine/core
     include external/scalajs-linker
-    require java.base
     host openjdk.org jdk-22
 
   module nir
@@ -528,7 +509,6 @@ project anthology
     source lib/anthology/src/nir/*.scala
     include link
     include external/tools
-    require java.base
     host openjdk.org jdk-22
 
   module dex
@@ -536,13 +516,11 @@ project anthology
     source lib/anthology/src/dex/*.scala
     include linker
     include external/r8
-    require java.base
 
   module apk
     # JVM only: packages Android applications (`java.security`, `zeppelin`)
     source lib/anthology/src/apk/*.scala
     include dex
-    require java.base
 
   module oci
     # JVM only: packages linked components (drives the Scala.js linker)
@@ -550,7 +528,6 @@ project anthology
     include link
     include embarcadero/oci
     include xenophile/wit
-    require java.base
     host openjdk.org jdk-22
 
   module test
@@ -565,7 +542,6 @@ project anthology
     include nir
     include apk
     include oci
-    require java.base
     host openjdk.org jdk-22
 
 project anticipation
@@ -576,97 +552,82 @@ project anticipation
   module generic
     source lib/anticipation/src/generic/*.scala
     include prepositional/core
-    require java.base
     universe jvm sjsir nir
 
   module text
     source lib/anticipation/src/text/*.scala
     include symbolism/core
     include murmuration/core
-    require java.base
     universe jvm sjsir nir
 
   module opaque
     source lib/anticipation/src/opaque/*.scala
     include text
-    require java.base
     universe jvm sjsir nir
 
   module focus
     source lib/anticipation/src/focus/*.scala
     include text
-    require java.base
     universe jvm sjsir nir
 
   module gfx
     source lib/anticipation/src/gfx/*.scala
     include color
-    require java.base
     universe jvm sjsir nir
 
   module url
     source lib/anticipation/src/url/*.scala
     include text
     include generic
-    require java.base
     universe jvm sjsir nir
 
   module net
     source lib/anticipation/src/net/*.scala
     include text
     include generic
-    require java.base
     universe jvm sjsir nir
 
   module uuid
     source lib/anticipation/src/uuid/*.scala
     include text
     include generic
-    require java.base
     universe jvm sjsir nir
 
   module print
     source lib/anticipation/src/print/*.scala
     include text
-    require java.base
     universe jvm sjsir nir
 
   module http
     source lib/anticipation/src/http/*.scala
     include codec
     include generic
-    require java.base
     universe jvm sjsir nir
 
   module codec
     source lib/anticipation/src/codec/*.scala
     include text
-    require java.base
     universe jvm sjsir nir
 
   module color
     source lib/anticipation/src/color/*.scala
     include opaque
-    require java.base
     universe jvm sjsir nir
 
   module log
     source lib/anticipation/src/log/*.scala
     include gigantism/core
-    require java.base
     universe jvm sjsir nir
 
   module path
     source lib/anticipation/src/path/*.scala
     include text
     include generic
-    require java.base
     universe jvm sjsir nir
 
   module time
     source lib/anticipation/src/time/*.scala
     include generic
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -675,7 +636,6 @@ project anticipation
     include larceny/plugin
     include probably/events
     include probably/diagnosis
-    require java.base
 
 project aperture
   description  Scoped access to resources: `open`, `create`, `archive` and `session`, with modes carried as grants in the handle's type
@@ -685,7 +645,6 @@ project aperture
   module core
     source lib/aperture/src/core/*.scala
     include prepositional/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -694,7 +653,6 @@ project aperture
     include larceny/plugin
     include probably/events
     include probably/diagnosis
-    require java.base
 
 project apoplexy
   description  Typed HTTP clients derived from an OpenAPI specification as the code compiles
@@ -709,7 +667,6 @@ project apoplexy
     include ypsiloid/http
     include xylophone/http
     include orthodoxy/core
-    require java.base
 
   module test
     use test checked
@@ -721,7 +678,6 @@ project apoplexy
     include core
     include hallucination/png
     include ethereal/core
-    require java.base
     host openjdk.org jdk-21
 
 project austronesian
@@ -732,7 +688,6 @@ project austronesian
   module core
     source lib/austronesian/src/core/*.scala
     include probably/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -742,7 +697,6 @@ project austronesian
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
 
 project aviation
   description  Dates, times of day, instants, timespans, timezones, calendars and recurrences, checked as the code compiles
@@ -757,7 +711,6 @@ project aviation
     source lib/aviation/res/core/** resource
     include abacist/core
     include cosmopolite/core
-    require java.base
     universe jvm nir
     universe sjsir
       omit lib/aviation/src/core-jvm/*.scala
@@ -769,7 +722,6 @@ project aviation
     include core
     include xenophile/wasm
     include hellenism/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -780,7 +732,6 @@ project aviation
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
 
 project baroque
   description  Complex numbers over any numeric component type, including quantities, with unboxed doubles
@@ -791,7 +742,6 @@ project baroque
     source lib/baroque/src/core/*.scala
     include quantitative/core
     include geodesy/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -803,7 +753,6 @@ project baroque
     include core
     include abacist/core
     include mosquito/core
-    require java.base
 
 project beneficence
   description  A compiler plugin which indexes givens, test suites and tests as they compile, for tools to find later
@@ -812,7 +761,6 @@ project beneficence
 
   module core
     source lib/beneficence/src/core/*.scala
-    require java.base
     universe jvm sjsir nir
     tool scalac
       set cc-new
@@ -824,7 +772,6 @@ project beneficence
     source lib/beneficence/src/plugin/*.scala
     source lib/beneficence/res/plugin/** resource
     require scala-lang.org/scala3-compiler 3.11
-    require java.base
     tool scalac
       unset bare-equality
 
@@ -835,7 +782,6 @@ project beneficence
     include probably/events
     include probably/diagnosis
     include plugin
-    require java.base
 
 project bitumen
   description  Tar and ar archives as streams of typed entries: read lazily, built as values, archived from a directory
@@ -846,20 +792,17 @@ project bitumen
     source lib/bitumen/src/core/*.scala
     include pneumatic/flate
     include galilei/core
-    require java.base
     universe jvm sjsir nir
 
   module jvm
     source lib/bitumen/src/jvm/*.scala
     include core
     include galilei/jvm
-    require java.base
 
   module media
     source lib/bitumen/src/media/*.scala
     include core
     include gesticulate/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -872,7 +815,6 @@ project bitumen
     include media
     include guillotine/core
     include eucalyptus/core
-    require java.base
     host openjdk.org jdk-22
 
 project breviloquence
@@ -885,7 +827,6 @@ project breviloquence
     include gossamer/core
     include turbulence/core
     include adversaria/core
-    require java.base
     universe jvm sjsir nir
 
   module staged
@@ -896,13 +837,11 @@ project breviloquence
     include core
     include scala-lang.org/scala3-compiler 3.11
     include scala-lang.org/scala3-staging 3.11
-    require java.base
 
   module http
     source lib/breviloquence/src/http/*.scala
     include core
     include telekinesis/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -914,7 +853,6 @@ project breviloquence
     include staged
     include http
     include sedentary/core
-    require java.base
 
   module bench
     use bench
@@ -925,7 +863,6 @@ project breviloquence
     include staged
     include external/jackson-dataformat-cbor
     include external/borer-core
-    require java.base
     tool scalac
       set cc-new
       set language experimental.captureChecking
@@ -939,7 +876,6 @@ project burdock
     # JVM only: bootstrap loader (`java.nio.file`/`security`/`jar`)
     source lib/burdock/src/boot/**/*.java
     include proscenium/core
-    require java.base
 
   module core
     use library prelude
@@ -957,7 +893,6 @@ project burdock
     include boot
     include ultimatum/core
     require scala-lang.org/scala3-compiler 3.11
-    require java.base
     host openjdk.org jdk-22
 
   module test
@@ -969,7 +904,6 @@ project burdock
     include probably/diagnosis
     include core
     include guillotine/core
-    require java.base
     host openjdk.org jdk-22
 
 project cacophony
@@ -983,8 +917,8 @@ project cacophony
     include aperture/core
     include gesticulate/core
     include quantitative/units
-    require java.base
-    require java.desktop
+    host openjdk.org jdk-21
+      interface java.desktop
 
   module test
     use test checked
@@ -993,7 +927,6 @@ project cacophony
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
 
 project caduceus
   description  Email composed from typed parts and sent through a courier chosen by what is in scope
@@ -1004,7 +937,6 @@ project caduceus
     source lib/caduceus/src/core/*.scala
     include gesticulate/core
     include urticose/url
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -1014,7 +946,6 @@ project caduceus
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
 
 project caesura
   description  CSV, TSV and other delimited text: rows parsed under a chosen format, and decoded to and from case classes
@@ -1026,14 +957,12 @@ project caesura
     include escritoire/core
     include panopticon/core
     include hellenism/core
-    require java.base
     universe jvm sjsir nir
 
   module http
     source lib/caesura/src/http/*.scala
     include core
     include gesticulate/core
-    require java.base
     universe jvm sjsir nir
 
   module fixtures
@@ -1043,7 +972,6 @@ project caesura
     use test checked
     source lib/caesura/src/test/*.scala
     require fixtures
-    require java.base
     include larceny/plugin
     include probably/events
     include probably/diagnosis
@@ -1060,7 +988,6 @@ project caesura
     include external/opencsv
     include external/commons-csv
     include external/fastcsv
-    require java.base
 
 project camouflage
   description  Caches: a bounded least-recently-used map, and a single value memoized with a lifetime
@@ -1070,7 +997,6 @@ project camouflage
   module core
     source lib/camouflage/src/core/*.scala
     include parasite/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -1080,7 +1006,6 @@ project camouflage
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
 
 project capricious
   description  Random values of any type, from an explicitly chosen source and an explicitly chosen distribution
@@ -1092,7 +1017,6 @@ project capricious
     source lib/capricious/res/core/** resource
     include wisteria/core
     include hypotenuse/core
-    require java.base
     universe jvm sjsir nir
 
   module wasi
@@ -1102,7 +1026,6 @@ project capricious
     include core
     include xenophile/wasm
     include hellenism/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -1112,7 +1035,6 @@ project capricious
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
 
 project cardinality
   description  Bounded numbers: a `Double` whose permitted range is in its type, written `min ~ max`
@@ -1122,7 +1044,6 @@ project cardinality
   module core
     source lib/cardinality/src/core/*.scala
     include vacuous/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -1131,7 +1052,6 @@ project cardinality
     include larceny/plugin
     include probably/events
     include probably/diagnosis
-    require java.base
 
 project clavichord
   description  A keypress as a value: a character, a named key, or either held with modifiers
@@ -1141,7 +1061,6 @@ project clavichord
   module core
     source lib/clavichord/src/core/*.scala
     include gossamer/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -1151,7 +1070,6 @@ project clavichord
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
 
 project cartouche
   description  Label placement: finds a position for every piece of text on a picture, clear of the rest
@@ -1161,7 +1079,6 @@ project cartouche
   module core
     source lib/cartouche/src/core/*.scala
     include capricious/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -1171,7 +1088,6 @@ project cartouche
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
 
 project cataclysm
   description  CSS as typed values: stylesheets, selectors and properties checked against their real grammars
@@ -1188,7 +1104,6 @@ project cataclysm
     # all it asks of Jacinta.
     require datasets
     require jacinta/core
-    require java.base
     include gossamer/lexicon
     include quantitative/units
     include iridescence/core
@@ -1202,7 +1117,6 @@ project cataclysm
     include phoenicia/core
     include monotonous/core
     include anticipation/url
-    require java.base
     universe jvm sjsir nir
 
   module html
@@ -1212,7 +1126,6 @@ project cataclysm
     include core
     include honeycomb/core
     include hellenism/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -1223,7 +1136,6 @@ project cataclysm
     include probably/diagnosis
     include html
     include fonts
-    require java.base
 
 project chaparral
   description  ACME: certificates obtained from a certificate authority, and kept current
@@ -1235,20 +1147,17 @@ project chaparral
     source lib/chaparral/src/core/*.scala
     include sigillate/http
     include enigmatic/tls
-    require java.base
 
   module server
     # JVM only: transitively JVM-only (networking)
     source lib/chaparral/src/server/*.scala
     include core
     include scintillate/server
-    require java.base
 
   module file
     # JVM only: transitively JS-incapable, through `core`
     source lib/chaparral/src/file/*.scala
     include core
-    require java.base
 
   module test
     use test checked
@@ -1261,7 +1170,6 @@ project chaparral
     include telekinesis/jvm
     include eucalyptus/core
     include galilei/jvm
-    require java.base
     host openjdk.org jdk-22
 
 project charisma
@@ -1272,7 +1180,6 @@ project charisma
   module core
     source lib/charisma/src/core/*.scala
     include gossamer/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -1282,7 +1189,6 @@ project charisma
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
 
 project chatelaine
   description  WebAuthn for relying parties: registration and authentication ceremonies for passkeys and security keys
@@ -1296,14 +1202,12 @@ project chatelaine
     include enigmatic/x509
     include jacinta/core
     include urticose/url
-    require java.base
 
   module server
     # JVM only: transitively JS-incapable, through `core`
     source lib/chatelaine/src/server/*.scala
     include core
     include telekinesis/core
-    require java.base
 
   module test
     use test checked
@@ -1313,7 +1217,6 @@ project chatelaine
     include probably/diagnosis
     include server
     include gossamer/codec
-    require java.base
 
 project chiaroscuro
   description  Structural comparison of two values: decomposition into fields and elements, and a juxtaposition of the differences
@@ -1324,7 +1227,6 @@ project chiaroscuro
     source lib/chiaroscuro/src/core/*.scala
     include dissonance/core
     include gossamer/core
-    require java.base
     universe jvm sjsir nir
 
   module render
@@ -1333,7 +1235,6 @@ project chiaroscuro
     include escapade/core
     include dendrology/tree
     include escritoire/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -1343,7 +1244,6 @@ project chiaroscuro
     include probably/events
     include probably/diagnosis
     include render
-    require java.base
 
 project coaxial
   description  TCP, UDP, Unix-domain and TLS sockets, and a DNS resolver, behind one transport-generic API
@@ -1356,17 +1256,21 @@ project coaxial
     include turbulence/core
     include aperture/core
     include parasite/core
-    require java.base
     universe jvm sjsir
     universe nir
       source lib/coaxial/src/native/*.scala
+
+      # OpenSSL, which the TLS backend is bound to: every executable which includes this is
+      # linked with it
+      host freedesktop.org pkg-config
+        interface openssl 3
 
   module jvm
     source lib/coaxial/src/jvm/*.scala
     include core
     include gastronomy/core
-    require java.base
-    require jdk.net
+    host openjdk.org jdk-17
+      interface jdk.net
 
   module wasi
     source lib/coaxial/src/wasi/*.scala
@@ -1374,14 +1278,12 @@ project coaxial
     include core
     include xenophile/wasm
     include hellenism/core
-    require java.base
     universe jvm sjsir nir
 
   module dns
     source lib/coaxial/src/dns/*.scala
     include core
     include urticose/dns
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -1394,7 +1296,6 @@ project coaxial
     include galilei/jvm
     include enigmatic/tls
     include urticose/url
-    require java.base
     host openjdk.org jdk-22
     tool scalac
       set cc-new
@@ -1407,7 +1308,6 @@ project prophesy
   module core
     source lib/prophesy/src/core/*.scala
     include gossamer/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -1417,7 +1317,6 @@ project prophesy
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
 
 project concordance
   description  The typeclasses of joining collections: appending, prepending, concatenating and grouping
@@ -1427,7 +1326,6 @@ project concordance
   module core
     source lib/concordance/src/core/*.scala
     include denominative/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -1436,7 +1334,6 @@ project concordance
     include larceny/plugin
     include probably/events
     include probably/diagnosis
-    require java.base
 
 project contextual
   description  The machinery of checked string interpolators: literals parsed as the code compiles, holes typed by typeclass
@@ -1446,7 +1343,6 @@ project contextual
   module core
     source lib/contextual/src/core/*.scala
     include vacuous/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -1455,7 +1351,6 @@ project contextual
     include larceny/plugin
     include probably/events
     include probably/diagnosis
-    require java.base
 
 project contingency
   description  Error handling as a choice at the call site: `raises` in the type, a `Tactic` in scope
@@ -1465,7 +1360,6 @@ project contingency
   module core
     source lib/contingency/src/core/*.scala
     include rudiments/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -1474,7 +1368,6 @@ project contingency
     include larceny/plugin
     include probably/events
     include probably/diagnosis
-    require java.base
 
 project corpuscular
   description  The CRC-32, CRC-64 and Adler-32 checksums, and the incremental `Digestion` every hash is fed through
@@ -1485,7 +1378,6 @@ project corpuscular
     source lib/corpuscular/src/core/*.scala
     source lib/corpuscular/src/core-portable/*.scala
     include anticipation/codec
-    require java.base
     universe jvm
       omit lib/corpuscular/src/core-portable/*.scala
       source lib/corpuscular/src/core-jvm/*.scala
@@ -1497,7 +1389,6 @@ project corpuscular
     include larceny/plugin
     include probably/events
     include probably/diagnosis
-    require java.base
 
   module bench
     use bench checked
@@ -1505,7 +1396,6 @@ project corpuscular
     include probably/events
     include probably/diagnosis
     include sedentary/core
-    require java.base
 
 project cosmopolite
   description  Multilingual values whose types record their languages, locales, and each language's sort order
@@ -1515,7 +1405,6 @@ project cosmopolite
   module core
     source lib/cosmopolite/src/core/*.scala
     include gossamer/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -1525,7 +1414,6 @@ project cosmopolite
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
 
 project dendrology
   description  Trees and directed acyclic graphs drawn as text: tiles computed by a diagram, characters chosen by a style
@@ -1536,14 +1424,12 @@ project dendrology
     source lib/dendrology/src/tree/*.scala
     include anticipation/print
     include tessellate/core
-    require java.base
     universe jvm sjsir nir
 
   module dag
     source lib/dendrology/src/dag/*.scala
     include acyclicity/core
     include anticipation/print
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -1554,7 +1440,6 @@ project dendrology
     include probably/diagnosis
     include tree
     include dag
-    require java.base
 
 project degustation
   description  A reader of compiled Scala: TASTy files as plain data, resolved against a classpath, and erased
@@ -1565,7 +1450,6 @@ project degustation
     source lib/degustation/src/tasty/*.scala
     include gossamer/core
     include scala-lang.org/tasty-core 3.11
-    require java.base
     universe jvm sjsir nir
 
   module core
@@ -1573,7 +1457,6 @@ project degustation
     source lib/degustation/src/core/*.scala
     include tasty
     include zeppelin/core
-    require java.base
     universe jvm
       source lib/degustation/src/core-jvm/*.scala
     universe nir
@@ -1591,7 +1474,6 @@ project degustation
     include imperial/core
     include scala-lang.org/scala3-compiler 3.11
     include scala-lang.org/scala3-tasty-inspector 3.11
-    require java.base
 
     # Its suites read files of the checkout it was built from
 
@@ -1603,7 +1485,6 @@ project delicious
   module core
     source lib/delicious/src/core/*.scala
     include gossamer/core
-    require java.base
     universe jvm sjsir nir
 
   module compiler
@@ -1613,7 +1494,6 @@ project delicious
     source lib/delicious/src/scala-3.10/*.scala
     include proscenium/core
     include scala-lang.org/scala3-compiler 3.11
-    require java.base
 
   module scala
     # JVM only: wraps the Scala compiler (dotty)
@@ -1622,14 +1502,12 @@ project delicious
     include compiler
     include hellenism/jvm
     require scala-lang.org/scala3-compiler 3.11
-    require java.base
 
   module ansi
     # JVM only: depends on JVM-only `harlequin.ansi`
     source lib/delicious/src/ansi/*.scala
     include scala
     include harlequin/ansi
-    require java.base
 
   module test
     use test checked
@@ -1641,7 +1519,6 @@ project delicious
     include anthology/scala
     include eucalyptus/core
     include frontier/core
-    require java.base
 
 project denominative
   description  Ordinals, intervals and confined indexes: counting and indexing by proof rather than by integer
@@ -1651,7 +1528,6 @@ project denominative
   module core
     source lib/denominative/src/core/*.scala
     include vacuous/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -1660,7 +1536,6 @@ project denominative
     include larceny/plugin
     include probably/events
     include probably/diagnosis
-    require java.base
 
 project digression
   description  Stack traces as immutable, demangled values; call-site positions; validated class names
@@ -1670,7 +1545,6 @@ project digression
   module core
     source lib/digression/src/core/*.scala
     include spectacular/core
-    require java.base
     universe jvm sjsir nir
 
   module ansi
@@ -1678,7 +1552,6 @@ project digression
     include core
     include escapade/core
     include escritoire/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -1688,7 +1561,6 @@ project digression
     include probably/events
     include probably/diagnosis
     include ansi
-    require java.base
 
 project dissonance
   description  Minimal edit scripts between sequences, as values to apply, invert, align, serialize and redraft
@@ -1698,7 +1570,6 @@ project dissonance
   module core
     source lib/dissonance/src/core/*.scala
     include turbulence/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -1707,7 +1578,6 @@ project dissonance
     include larceny/plugin
     include probably/events
     include probably/diagnosis
-    require java.base
 
 project distillate
   description  Typed conversions out of text and other forms: `as[T]`, the `As` extractor and their typeclasses
@@ -1717,7 +1587,6 @@ project distillate
   module core
     source lib/distillate/src/core/*.scala
     include contingency/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -1727,7 +1596,6 @@ project distillate
     include probably/events
     include probably/diagnosis
     include urticose/url
-    require java.base
 
 project diuretic
   description  Java's standard types for paths, URLs, instants and durations, as representations of Soundness's concepts
@@ -1740,7 +1608,6 @@ project diuretic
     include anticipation/path
     include anticipation/url
     include anticipation/time
-    require java.base
 
   module test
     use test checked
@@ -1749,7 +1616,6 @@ project diuretic
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
 
 project embarcadero
   description  OCI container images and Wasm artifacts as values, and a typed gRPC client for containerd
@@ -1761,7 +1627,6 @@ project embarcadero
     include bitumen/core
     include jacinta/core
     include gesticulate/core
-    require java.base
     universe jvm
       source lib/embarcadero/src/oci-jvm/*.scala
       include bitumen/jvm
@@ -1773,7 +1638,6 @@ project embarcadero
     # JVM only: container runtime; depends on JVM-only `obligatory.grpc`
     source lib/embarcadero/src/containerd/*.scala
     include obligatory/grpc
-    require java.base
     tool scalac
       set max-inlines 64
 
@@ -1786,7 +1650,6 @@ project embarcadero
     include oci
     include containerd
     include aviation/core
-    require java.base
     tool scalac
       set max-inlines 64
 
@@ -1799,7 +1662,6 @@ project enigmatic
     source lib/enigmatic/src/asn1/*.scala
     include monotonous/core
     include turbulence/core
-    require java.base
     universe jvm sjsir nir
 
   module core
@@ -1808,7 +1670,6 @@ project enigmatic
     include aperture/core
     include gastronomy/core
     include asn1
-    require java.base
     universe jvm
       source lib/enigmatic/src/core-jvm/*.scala
       host openjdk.org jdk-22
@@ -1821,7 +1682,6 @@ project enigmatic
     source lib/enigmatic/src/x509/*.scala
     include core
     include aviation/core
-    require java.base
     universe jvm sjsir nir
 
   module tls
@@ -1829,13 +1689,11 @@ project enigmatic
     source lib/enigmatic/src/tls/*.scala
     include x509
     include coaxial/jvm
-    require java.base
 
   module cose
     source lib/enigmatic/src/cose/*.scala
     include core
     include breviloquence/core
-    require java.base
     universe jvm sjsir nir
 
   module openssl
@@ -1843,7 +1701,6 @@ project enigmatic
     source lib/enigmatic/src/openssl/*.scala
     source lib/enigmatic/res/openssl/** resource
     include core
-    require java.base
     universe jvm
       include xenophile/native
       host openjdk.org jdk-22
@@ -1861,7 +1718,6 @@ project enigmatic
     include tls
     include gossamer/codec
     include galilei/jvm
-    require java.base
     host openjdk.org jdk-22
     tool scalac
       set cc-new
@@ -1874,7 +1730,6 @@ project escapade
   module csi
     source lib/escapade/src/csi/*.scala
     include gossamer/core
-    require java.base
     universe jvm sjsir nir
 
   module core
@@ -1883,21 +1738,18 @@ project escapade
     include anticipation/print
     include anticipation/url
     include iridescence/core
-    require java.base
     universe jvm sjsir nir
 
   module io
     source lib/escapade/src/io/*.scala
     include core
     include turbulence/core
-    require java.base
     universe jvm sjsir nir
 
   module graphics
     source lib/escapade/src/graphics/*.scala
     include core
     include anticipation/gfx
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -1909,7 +1761,6 @@ project escapade
     include graphics
     include io
     include yossarian/core
-    require java.base
 
   module bench
     use bench checked
@@ -1918,7 +1769,6 @@ project escapade
     include probably/diagnosis
     include sedentary/core
     include core
-    require java.base
 
 project escritoire
   description  Tables for the terminal: columns which wrap, truncate or collapse to fit a width, drawn in a chosen style
@@ -1929,7 +1779,6 @@ project escritoire
     source lib/escritoire/src/core/*.scala
     include anticipation/print
     include tessellate/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -1939,7 +1788,6 @@ project escritoire
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
 
 project polysyllabic
   description  Hyphenation by Liang's algorithm over TeX pattern files: break points, soft hyphens and syllables
@@ -1950,7 +1798,6 @@ project polysyllabic
     source lib/polysyllabic/src/core/*.scala
     source lib/polysyllabic/res/core/** resource
     include gossamer/lexicon
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -1960,7 +1807,6 @@ project polysyllabic
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
 
   module bench
     use bench checked
@@ -1970,7 +1816,6 @@ project polysyllabic
     include probably/diagnosis
     include sedentary/core
     include escritoire/core
-    require java.base
 
 project tessellate
   description  Text layout in fixed-width cells: wrapping, fitting, alignment, track sizing and box-drawing characters
@@ -1980,7 +1825,6 @@ project tessellate
   module core
     source lib/tessellate/src/core/*.scala
     include polysyllabic/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -1990,7 +1834,6 @@ project tessellate
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
 
 project espionage
   description  A client for the Agent Client Protocol, version 1: drive a coding agent through sessions, prompts and tool calls
@@ -2003,7 +1846,6 @@ project espionage
     include obligatory/json
     include guillotine/core
     include synesthesia/content
-    require java.base
     tool scalac
       set max-inlines 48
 
@@ -2014,7 +1856,6 @@ project espionage
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
     tool scalac
       set max-inlines 48
 
@@ -2034,7 +1875,6 @@ project ethereal
     include zeppelin/core
     include galilei/jvm
     include stratiform/core
-    require java.base
 
   module test
     use test checked
@@ -2043,7 +1883,6 @@ project ethereal
     include probably/events
     include probably/diagnosis
     include exoskeleton/rig
-    require java.base
 
     # Its suites read files of the checkout it was built from
     presume command xek 1.10.0
@@ -2058,7 +1897,6 @@ project eucalyptus
     include turbulence/core
     include parasite/core
     include aviation/core
-    require java.base
     universe jvm sjsir nir
 
   module syslog
@@ -2066,21 +1904,18 @@ project eucalyptus
     source lib/eucalyptus/src/syslog/*.scala
     include guillotine/core
     include core
-    require java.base
     universe jvm nir
 
   module gcp
     source lib/eucalyptus/src/gcp/*.scala
     include jacinta/core
     include core
-    require java.base
     universe jvm sjsir nir
 
   module ansi
     source lib/eucalyptus/src/ansi/*.scala
     include escapade/core
     include core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -2091,7 +1926,6 @@ project eucalyptus
     include probably/diagnosis
     include ansi
     include syslog
-    require java.base
 
 project exegesis
   description  The Language Server Protocol as typed values: servers from handlers, clients as sessions, proxies between them
@@ -2103,7 +1937,6 @@ project exegesis
     source lib/exegesis/src/core/*.scala
     include obligatory/json
     include guillotine/core
-    require java.base
     tool scalac
       set max-inlines 48
 
@@ -2114,7 +1947,6 @@ project exegesis
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
     tool scalac
       set max-inlines 48
 
@@ -2126,7 +1958,6 @@ project exoskeleton
   module args
     source lib/exoskeleton/src/args/*.scala
     include profanity/core
-    require java.base
     universe jvm sjsir nir
 
   module core
@@ -2134,9 +1965,9 @@ project exoskeleton
     include args
     include galilei/core
     include digression/ansi
-    require java.base
     universe jvm
-      require jdk.unsupported
+      host openjdk.org jdk-17
+        interface jdk.unsupported
     universe sjsir nir
 
   module completions
@@ -2146,7 +1977,6 @@ project exoskeleton
     include eucalyptus/core
     include guillotine/core
     include galilei/jvm
-    require java.base
 
   module manpage
     # JVM only: installs manpages to the filesystem; depends on `completions`
@@ -2155,7 +1985,6 @@ project exoskeleton
     include virility/core
     include urticose/url
     include revolution/core
-    require java.base
 
   module rig
     # never published: kept because a test module is built on it
@@ -2167,7 +1996,6 @@ project exoskeleton
     include yossarian/core
     include scala-lang.org/scala3-compiler 3.11
     include scala-lang.org/scala3-staging 3.11
-    require java.base
     host openjdk.org jdk-21
 
   module test
@@ -2177,7 +2005,6 @@ project exoskeleton
     include probably/events
     include probably/diagnosis
     include rig
-    require java.base
     host openjdk.org jdk-21
 
     # Its suites read files of the checkout it was built from
@@ -2198,7 +2025,6 @@ project facsimile
     include iridescence/core
     include aviation/core
     include mosquito/core
-    require java.base
 
   module file
     # JVM only: memory-mapped random-access reads (galilei.jvm `Ram`)
@@ -2206,14 +2032,12 @@ project facsimile
     include core
     include galilei/jvm
     include eucalyptus/core
-    require java.base
 
   module media
     # JVM only: as `core`
     source lib/facsimile/src/media/*.scala
     include core
     include gesticulate/core
-    require java.base
 
   module test
     use test checked
@@ -2223,7 +2047,6 @@ project facsimile
     include probably/diagnosis
     include file
     include media
-    require java.base
 
 project frontier
   description  Explains a missing given as a tree of the candidates tried and the classpath givens that would match
@@ -2233,7 +2056,6 @@ project frontier
   module core
     source lib/frontier/src/core/*.scala
     require scala-lang.org/scala3-compiler 3.11
-    require java.base
     include delicious/core
     include dendrology/tree
     include escapade/core
@@ -2250,7 +2072,6 @@ project frontier
     include core
     include scintillate/servlet
     include jacinta/schema
-    require java.base
     host openjdk.org jdk-21
 
 project fulminate
@@ -2261,7 +2082,6 @@ project fulminate
   module core
     source lib/fulminate/src/core/*.scala
     require scala-lang.org/scala3-compiler 3.11
-    require java.base
     include anticipation/log
     universe jvm sjsir nir
 
@@ -2269,7 +2089,6 @@ project fulminate
     source lib/fulminate/src/print/*.scala
     include core
     include anticipation/print
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -2279,7 +2098,6 @@ project fulminate
     include probably/events
     include probably/diagnosis
     include print
-    require java.base
 
 project galilei
   description  Files, directories and links on disk, operated on through typed paths with explicit policies
@@ -2292,7 +2110,6 @@ project galilei
     include ambience/core
     include inimitable/core
     include gastronomy/core
-    require java.base
     universe jvm sjsir
     universe nir
       source lib/galilei/src/native/*.scala
@@ -2302,7 +2119,6 @@ project galilei
     source lib/galilei/src/jvm/*.scala
     include core
     include diuretic/core
-    require java.base
     host openjdk.org jdk-22
 
   module wasi
@@ -2311,7 +2127,6 @@ project galilei
     include core
     include xenophile/wasm
     include hellenism/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -2321,7 +2136,6 @@ project galilei
     include probably/events
     include probably/diagnosis
     include jvm
-    require java.base
     host openjdk.org jdk-22
 
 project gastronomy
@@ -2335,9 +2149,9 @@ project gastronomy
     include monotonous/core
     include turbulence/core
     include corpuscular/core
-    require java.base
     universe jvm
-      require jdk.incubator.vector
+      host openjdk.org jdk-17
+        interface jdk.incubator.vector
     universe sjsir
       omit lib/gastronomy/src/core-jvm/*.scala
       source lib/gastronomy/src/core-native/*.scala
@@ -2346,7 +2160,6 @@ project gastronomy
   module multihash
     source lib/gastronomy/src/multihash/*.scala
     include core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -2356,7 +2169,6 @@ project gastronomy
     include probably/events
     include probably/diagnosis
     include multihash
-    require java.base
 
   module bench
     use bench checked
@@ -2364,7 +2176,6 @@ project gastronomy
     include probably/events
     include probably/diagnosis
     include sedentary/core
-    require java.base
 
 project geodesy
   description  Angles, positions on the Earth, compass bearings, geohashes and `geo:` URIs as typed values
@@ -2374,14 +2185,12 @@ project geodesy
   module angle
     source lib/geodesy/src/angle/*.scala
     include spectacular/core
-    require java.base
     universe jvm sjsir nir
 
   module core
     source lib/geodesy/src/core/*.scala
     include angle
     include gossamer/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -2391,7 +2200,6 @@ project geodesy
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
 
 project gesticulate
   description  Media types as structured values, checked against the IANA registry as the code compiles, and multipart bodies
@@ -2406,7 +2214,6 @@ project gesticulate
     include gossamer/core
     include anticipation/path
     include turbulence/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -2416,7 +2223,6 @@ project gesticulate
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
 
   module bench
     use bench
@@ -2427,7 +2233,6 @@ project gesticulate
     include core
     include external/jetty-http
     include external/commons-fileupload2-core
-    require java.base
     tool scalac
       unset explicit-nulls
       unset no-flexible-types
@@ -2440,7 +2245,6 @@ project gigantism
   module core
     source lib/gigantism/src/core/*.scala
     require scala-lang.org/scala3-compiler 3.11
-    require java.base
     include anticipation/text
     include vacuous/optional
     universe jvm sjsir nir
@@ -2448,7 +2252,6 @@ project gigantism
   module derivation
     source lib/gigantism/src/derivation/*.scala
     include wisteria/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -2457,7 +2260,6 @@ project gigantism
     include larceny/plugin
     include probably/events
     include probably/diagnosis
-    require java.base
 
 project gnossienne
   description  Typed references to entities, holding only their keys and resolved back through a store
@@ -2468,7 +2270,6 @@ project gnossienne
     source lib/gnossienne/src/core/*.scala
     include distillate/core
     include adversaria/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -2478,7 +2279,6 @@ project gnossienne
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
 
 project gossamer
   description  Text as a typed value: `Text`, the `t"…"` interpolator, and a vocabulary of operations over any textual type
@@ -2489,19 +2289,16 @@ project gossamer
     source lib/gossamer/src/core/*.scala
     include hieroglyph/core
     include spectacular/core
-    require java.base
     universe jvm sjsir nir
 
   module codec
     source lib/gossamer/src/codec/*.scala
     include core
-    require java.base
     universe jvm sjsir nir
 
   module lexicon
     source lib/gossamer/src/lexicon/*.scala
     include core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -2511,7 +2308,6 @@ project gossamer
     include probably/events
     include probably/diagnosis
     include lexicon
-    require java.base
 
   module bench
     use bench checked
@@ -2521,7 +2317,6 @@ project gossamer
     include sedentary/core
     include lexicon
     include external/commons-text
-    require java.base
 
 project graffiti
   description  Web pages composed from archetype traits: each adds a feature, its CSS and its metadata
@@ -2532,7 +2327,6 @@ project graffiti
     source lib/graffiti/src/core/*.scala
     include honeycomb/core
     include cataclysm/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -2542,7 +2336,6 @@ project graffiti
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
 
 project guillotine
   description  External processes as typed values: commands checked at compile time, run, piped and read as types
@@ -2554,7 +2347,6 @@ project guillotine
     include turbulence/core
     include parasite/core
     include aperture/core
-    require java.base
     universe jvm
       source lib/guillotine/src/core-jvm/*.scala
     universe nir
@@ -2568,7 +2360,6 @@ project guillotine
     include probably/diagnosis
     include core
     include galilei/jvm
-    require java.base
 
 project hallucination
   description  Raster images as immutable, typed values: read, inspect, transform and write in five formats
@@ -2582,9 +2373,9 @@ project hallucination
     include iridescence/core
     include gesticulate/core
     include pneumatic/flate
-    require java.base
     universe jvm
-      require java.desktop
+      host openjdk.org jdk-17
+        interface java.desktop
     universe sjsir
       omit lib/hallucination/src/core-jvm/*.scala
     universe nir
@@ -2593,7 +2384,6 @@ project hallucination
     source lib/hallucination/src/bmp/*.scala
     source lib/hallucination/src/bmp-jvm/*.scala
     include core
-    require java.base
     universe jvm nir
     universe sjsir
       omit lib/hallucination/src/bmp-jvm/*.scala
@@ -2603,7 +2393,6 @@ project hallucination
     source lib/hallucination/src/gif/*.scala
     source lib/hallucination/src/gif-jvm/*.scala
     include core
-    require java.base
     universe jvm nir
     universe sjsir
       omit lib/hallucination/src/gif-jvm/*.scala
@@ -2613,7 +2402,6 @@ project hallucination
     source lib/hallucination/src/jpeg/*.scala
     source lib/hallucination/src/jpeg-jvm/*.scala
     include core
-    require java.base
     universe jvm nir
     universe sjsir
       omit lib/hallucination/src/jpeg-jvm/*.scala
@@ -2623,7 +2411,6 @@ project hallucination
     source lib/hallucination/src/png/*.scala
     source lib/hallucination/src/png-jvm/*.scala
     include core
-    require java.base
     universe jvm nir
     universe sjsir
       omit lib/hallucination/src/png-jvm/*.scala
@@ -2632,7 +2419,6 @@ project hallucination
   module webp
     source lib/hallucination/src/webp/*.scala
     include core
-    require java.base
     universe jvm sjsir nir
 
   module formats
@@ -2642,14 +2428,12 @@ project hallucination
     include jpeg
     include png
     include webp
-    require java.base
     universe jvm sjsir nir
 
   module canvas
     source lib/hallucination/src/canvas/*.scala
     include core
     include aperture/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -2661,7 +2445,6 @@ project hallucination
     include escapade/core
     include canvas
     include formats
-    require java.base
 
 project harlequin
   description  Scala and Java source highlighted by the Scala compiler itself, with types, diagnostics and completions
@@ -2675,7 +2458,6 @@ project harlequin
     source lib/harlequin/src/scala-3.10/*.scala
     include proscenium/core
     include scala-lang.org/scala3-compiler 3.11
-    require java.base
 
   module core
     # JVM only: tokenizes through the Scala compiler (dotty)
@@ -2683,7 +2465,6 @@ project harlequin
     include compiler
     include prophesy/core
     include scala-lang.org/scala3-compiler 3.11
-    require java.base
 
   module typed
     # JVM only: runs the Scala compiler
@@ -2691,21 +2472,18 @@ project harlequin
     include core
     include anthology/scala
     require scala-lang.org/scala3-compiler 3.11
-    require java.base
 
   module ansi
     # JVM only: depends on JVM-only `harlequin.core`
     source lib/harlequin/src/ansi/*.scala
     include core
     include escapade/core
-    require java.base
 
   module md
     # JVM only: depends on JVM-only `harlequin.core`
     source lib/harlequin/src/md/*.scala
     include core
     include punctuation/core
-    require java.base
 
   module test
     use test checked
@@ -2716,7 +2494,6 @@ project harlequin
     include ansi
     include md
     include typed
-    require java.base
 
 project hellenism
   description  The JVM classpath, its classloaders and its resources as typed values
@@ -2729,7 +2506,6 @@ project hellenism
     include anticipation/url
     include serpentine/core
     include turbulence/core
-    require java.base
     universe jvm sjsir
     universe nir
       omit lib/hellenism/src/core-jvm/*.scala
@@ -2740,7 +2516,6 @@ project hellenism
     source lib/hellenism/src/jvm/*.scala
     include core
     include galilei/jvm
-    require java.base
 
   module test
     use test checked
@@ -2751,7 +2526,6 @@ project hellenism
     include probably/diagnosis
     include jvm
     include eucalyptus/core
-    require java.base
 
 project honeycomb
   description  HTML as typed, immutable values: built from tags, parsed from text, matched, and rendered
@@ -2768,7 +2542,6 @@ project honeycomb
     # it asks of Caesura.
     require entities
     require caesura/core
-    require java.base
     include gesticulate/core
     include typonym/core
     include adversaria/core
@@ -2785,7 +2558,6 @@ project honeycomb
     include probably/diagnosis
     include core
     include urticose/url
-    require java.base
 
   module bench
     use bench checked
@@ -2795,7 +2567,6 @@ project honeycomb
     include sedentary/core
     include core
     include external/jsoup
-    require java.base
 
 project hieroglyph
   description  Character encodings, sanitizers, display widths, Unicode properties, grapheme breaks and collation
@@ -2807,7 +2578,6 @@ project hieroglyph
     source lib/hieroglyph/src/core-jvm/*.scala
     source lib/hieroglyph/res/core/** resource
     include kaleidoscope/core
-    require java.base
     universe jvm sjsir
     universe nir
       omit lib/hieroglyph/src/core-jvm/*.scala
@@ -2820,7 +2590,6 @@ project hieroglyph
     include larceny/plugin
     include probably/events
     include probably/diagnosis
-    require java.base
 
 project hyperbole
   description  TASTy as data: introspecting trees and symbols, and resolving stack frames to the source definitions they came from
@@ -2832,7 +2601,6 @@ project hyperbole
     include digression/core
     include gossamer/core
     include scala-lang.org/tasty-core 3.11
-    require java.base
     universe jvm sjsir nir
 
   module core
@@ -2844,14 +2612,12 @@ project hyperbole
     include escritoire/core
     include dendrology/tree
     include scala-lang.org/scala3-staging 3.11
-    require java.base
 
   module stacks
     # JVM only: depends on JVM-only `hyperbole.core` and the filesystem
     source lib/hyperbole/src/stacks/*.scala
     include core
     include mandible/core
-    require java.base
 
   module test
     use test checked
@@ -2861,7 +2627,6 @@ project hyperbole
     include probably/diagnosis
     include stacks
     include quantitative/units
-    require java.base
 
     # Its suites read files of the checkout it was built from
 
@@ -2875,7 +2640,6 @@ project hypotenuse
     source lib/hypotenuse/src/core-jvm/*.scala
     include anticipation/opaque
     include distillate/core
-    require java.base
     universe jvm
       host openjdk.org jdk-20
     universe sjsir
@@ -2886,7 +2650,6 @@ project hypotenuse
   module check
     source lib/hypotenuse/src/check/*.scala
     include core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -2896,7 +2659,6 @@ project hypotenuse
     include probably/events
     include probably/diagnosis
     include abacist/core
-    require java.base
 
   module bench
     use bench checked
@@ -2904,7 +2666,6 @@ project hypotenuse
     include probably/events
     include probably/diagnosis
     include sedentary/core
-    require java.base
 
 project imperial
   description  The standard directories of a Unix system and a user's home, as typed, nested names
@@ -2915,7 +2676,6 @@ project imperial
     # no Scala.js: transitively JVM-only, through `guillotine` (process spawning)
     source lib/imperial/src/core/*.scala
     include guillotine/core
-    require java.base
     universe jvm nir
 
   module test
@@ -2925,7 +2685,6 @@ project imperial
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
 
 project inimitable
   description  UUIDs as well-formed values: generated, written as checked literals, parsed with typed errors
@@ -2937,7 +2696,6 @@ project inimitable
     include spectacular/core
     include anticipation/uuid
     include capricious/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -2947,7 +2705,6 @@ project inimitable
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
 
 project iridescence
   description  Colors in every model — sRGB, HSL, HSV, CIELAB, XYZ, CMY, CMYK — converted, mixed, adjusted and packed
@@ -2957,7 +2714,6 @@ project iridescence
   module core
     source lib/iridescence/src/core/*.scala
     include geodesy/angle
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -2967,7 +2723,6 @@ project iridescence
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
 
 project jacinta
   description  JSON as a typed, immutable value: parsed, built, navigated, converted to Scala types and back, and streamed out
@@ -2983,23 +2738,21 @@ project jacinta
     include anticipation/net
     include anticipation/uuid
     include hellenism/core
-    require java.base
     universe jvm
-      require jdk.incubator.vector
+      host openjdk.org jdk-17
+        interface jdk.incubator.vector
     universe sjsir nir
 
   module time
     source lib/jacinta/src/time/*.scala
     include core
     include aviation/core
-    require java.base
     universe jvm sjsir nir
 
   module http
     source lib/jacinta/src/http/*.scala
     include core
     include telekinesis/core
-    require java.base
     universe jvm sjsir nir
 
   module schema
@@ -3007,7 +2760,6 @@ project jacinta
     source lib/jacinta/src/schema/*.scala
     include core
     include telekinesis/jvm
-    require java.base
 
   module staged
     use library prelude
@@ -3017,7 +2769,6 @@ project jacinta
     include core
     include scala-lang.org/scala3-compiler 3.11
     include scala-lang.org/scala3-staging 3.11
-    require java.base
 
   module fixtures
     source lib/jacinta/req/test/** resource
@@ -3027,7 +2778,6 @@ project jacinta
     source lib/jacinta/src/test/*.scala
     source lib/jacinta/res/test/** resource
     require fixtures
-    require java.base
     include larceny/plugin
     include probably/events
     include probably/diagnosis
@@ -3050,7 +2800,6 @@ project jacinta
     include external/jsoniter-scala-macros
     include external/jackson-databind
     include external/simdjson-java
-    require java.base
 
 project kaleidoscope
   description  Regular expressions and globs as pattern extractors, checked and typed as the code compiles
@@ -3062,7 +2811,6 @@ project kaleidoscope
     include contextual/core
     include distillate/core
     include praxinoscope/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -3071,7 +2819,6 @@ project kaleidoscope
     include larceny/plugin
     include probably/events
     include probably/diagnosis
-    require java.base
 
   module bench
     use bench checked
@@ -3080,7 +2827,6 @@ project kaleidoscope
     include probably/diagnosis
     include sedentary/core
     include external/re2j
-    require java.base
 
 project larceny
   description  A compiler plugin which captures the compile errors and warnings of a block as values, for testing
@@ -3093,7 +2839,6 @@ project larceny
     source lib/larceny/res/plugin/** resource
     include proscenium/core
     require scala-lang.org/scala3-compiler 3.11
-    require java.base
 
   module test
     use test checked
@@ -3101,7 +2846,6 @@ project larceny
     include plugin
     include probably/events
     include probably/diagnosis
-    require java.base
 
 project legerdemain
   description  HTML forms derived from data types, and the form-encoded `Query` their submissions decode from
@@ -3111,7 +2855,6 @@ project legerdemain
   module query
     source lib/legerdemain/src/query/*.scala
     include gossamer/core
-    require java.base
     universe jvm sjsir nir
 
   module core
@@ -3119,7 +2862,6 @@ project legerdemain
     include honeycomb/core
     include anamnesis/core
     include query
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -3130,7 +2872,6 @@ project legerdemain
     include probably/diagnosis
     include core
     include scintillate/server
-    require java.base
     host openjdk.org jdk-21
 
 project mandible
@@ -3145,7 +2886,6 @@ project mandible
     include escritoire/core
     include escapade/core
     include scala-lang.org/scala3-staging 3.11
-    require java.base
 
   module test
     use test checked
@@ -3158,7 +2898,6 @@ project mandible
     include eucalyptus/core
     include anthology/java
     include scala-lang.org/scala3-compiler 3.11
-    require java.base
 
 project locomotion
   description  Protocol Buffers from Scala types: numbered case-class fields as proto3 messages, with derived, direct and streaming codecs
@@ -3170,7 +2909,6 @@ project locomotion
     include turbulence/core
     include adversaria/core
     include parasite/core
-    require java.base
     universe jvm sjsir nir
 
   module staged
@@ -3181,13 +2919,11 @@ project locomotion
     include core
     include scala-lang.org/scala3-compiler 3.11
     include scala-lang.org/scala3-staging 3.11
-    require java.base
 
   module http
     source lib/locomotion/src/http/*.scala
     include core
     include telekinesis/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -3197,7 +2933,6 @@ project locomotion
     include probably/events
     include probably/diagnosis
     include staged
-    require java.base
 
   module bench
     use bench
@@ -3208,7 +2943,6 @@ project locomotion
     include sedentary/core
     include staged
     include external/protobuf-java
-    require java.base
 
 project mercator
   description  `Identity`, `Functor` and `Monad` typeclasses derived for any type with `apply`, `map` and `flatMap`
@@ -3218,7 +2952,6 @@ project mercator
   module core
     source lib/mercator/src/core/*.scala
     include vacuous/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -3227,7 +2960,6 @@ project mercator
     include larceny/plugin
     include probably/events
     include probably/diagnosis
-    require java.base
 
 project metamorphose
   description  Permutations as reversible rearrangements, stored compactly as factorial-base inversion tables
@@ -3237,7 +2969,6 @@ project metamorphose
   module core
     source lib/metamorphose/src/core/*.scala
     include contingency/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -3247,7 +2978,6 @@ project metamorphose
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
 
 project monotonous
   description  Base encodings of bytes as text: Base64, Base32, hexadecimal, octal, quaternary and binary
@@ -3258,9 +2988,9 @@ project monotonous
     source lib/monotonous/src/core/*.scala
     include gossamer/core
     include phalanx/core
-    require java.base
     universe jvm
-      require jdk.incubator.vector
+      host openjdk.org jdk-17
+        interface jdk.incubator.vector
     universe sjsir nir
 
   module test
@@ -3270,7 +3000,6 @@ project monotonous
     include probably/events
     include probably/diagnosis
     include capricious/core
-    require java.base
 
 project mosquito
   description  Vectors and matrices with their dimensions in their types, generic over any element with arithmetic
@@ -3280,7 +3009,6 @@ project mosquito
   module core
     source lib/mosquito/src/core/*.scala
     include gossamer/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -3292,7 +3020,6 @@ project mosquito
     include quantitative/units
     include core
     include baroque/core
-    require java.base
 
 project urticose
   description  The identifiers of a network — hostnames, IP addresses, URLs, email addresses, ports, MAC addresses and DNS names — as typed values
@@ -3304,7 +3031,6 @@ project urticose
     source lib/urticose/res/core/** resource
     include gossamer/core
     include anticipation/net
-    require java.base
     universe jvm sjsir nir
 
   module url
@@ -3312,21 +3038,18 @@ project urticose
     include anticipation/url
     include serpentine/core
     include core
-    require java.base
     universe jvm sjsir nir
 
   module ansi
     source lib/urticose/src/ansi/*.scala
     include escapade/core
     include url
-    require java.base
     universe jvm sjsir nir
 
   module dns
     source lib/urticose/src/dns/*.scala
     include core
     include zephyrine/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -3337,7 +3060,6 @@ project urticose
     include probably/diagnosis
     include ansi
     include dns
-    require java.base
 
 project nomenclature
   description  Names whose validity rules are part of their type, checked as the code compiles and as text arrives
@@ -3347,7 +3069,6 @@ project nomenclature
   module core
     source lib/nomenclature/src/core/*.scala
     require scala-lang.org/scala3-compiler 3.11
-    require java.base
     include gossamer/core
     include anticipation/focus
     universe jvm sjsir nir
@@ -3357,7 +3078,6 @@ project nomenclature
     source lib/nomenclature/res/lexicon/** resource
     include core
     include turbulence/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -3367,7 +3087,6 @@ project nomenclature
     include probably/events
     include probably/diagnosis
     include lexicon
-    require java.base
 
 project octogenarian
   description  Git as typed operations on a repository opened for a scope, with a backend that runs `git` or one that needs no `git` at all
@@ -3381,7 +3100,6 @@ project octogenarian
     include urticose/core
     include anticipation/url
     include dissonance/core
-    require java.base
     universe jvm
       source lib/octogenarian/src/core-jvm/*.scala
     universe nir
@@ -3392,7 +3110,6 @@ project octogenarian
     source lib/octogenarian/src/cli/*.scala
     include core
     include guillotine/core
-    require java.base
     universe jvm
       source lib/octogenarian/src/cli-jvm/*.scala
       include galilei/jvm
@@ -3404,7 +3121,6 @@ project octogenarian
     source lib/octogenarian/src/native/*.scala
     include core
     include pneumatic/flate
-    require java.base
     universe jvm
       source lib/octogenarian/src/native-jvm/*.scala
       include galilei/jvm
@@ -3416,7 +3132,6 @@ project octogenarian
     source lib/octogenarian/src/http/*.scala
     include native
     include telekinesis/core
-    require java.base
     universe jvm nir
 
   module ssh
@@ -3424,7 +3139,6 @@ project octogenarian
     source lib/octogenarian/src/ssh/*.scala
     include native
     include guillotine/core
-    require java.base
     universe jvm nir
 
   module ssh-native
@@ -3432,7 +3146,6 @@ project octogenarian
     source lib/octogenarian/src/sshNative/*.scala
     include native
     include susurration/core
-    require java.base
     universe jvm nir
 
   module test
@@ -3447,7 +3160,6 @@ project octogenarian
     include ssh-native
     include telekinesis/jvm
     include eucalyptus/core
-    require java.base
 
 project orthodoxy
   description  OAuth 2 for clients and web applications: grants, PKCE, scoped tokens and typed credentials
@@ -3460,7 +3172,6 @@ project orthodoxy
     include telekinesis/core
     include jacinta/core
     include gastronomy/core
-    require java.base
 
   module server
     # JVM only: transitively JVM-only (networking/crypto/fs/process)
@@ -3468,14 +3179,12 @@ project orthodoxy
     include core
     include scintillate/server
     include telekinesis/jvm
-    require java.base
 
   module oidc
     # JVM only: transitively JVM-only (crypto)
     source lib/orthodoxy/src/oidc/*.scala
     include core
     include sigillate/core
-    require java.base
 
   module test
     use test checked
@@ -3486,7 +3195,6 @@ project orthodoxy
     include oidc
     include telekinesis/jvm
     include eucalyptus/core
-    require java.base
 
 project obligatory
   description  Typed remote procedure calls: JSON-RPC, gRPC, server-sent events and message framing
@@ -3497,7 +3205,6 @@ project obligatory
     source lib/obligatory/src/core/*.scala
     include zephyrine/core
     include gossamer/core
-    require java.base
     universe jvm sjsir nir
 
   module json
@@ -3507,7 +3214,6 @@ project obligatory
     include eucalyptus/core
     include jacinta/schema
     include jacinta/http
-    require java.base
 
   module grpc
     # JVM only: gRPC over native HTTP/2 with JVM-backed compression
@@ -3516,7 +3222,6 @@ project obligatory
     include locomotion/core
     include telekinesis/http2
     include pneumatic/flate
-    require java.base
 
   module test
     use test
@@ -3526,7 +3231,6 @@ project obligatory
     include probably/diagnosis
     include json
     include grpc
-    require java.base
 
 project panopticon
   description  Lenses and optics: deep updates to immutable values, written as a path and an assignment
@@ -3536,7 +3240,6 @@ project panopticon
   module core
     source lib/panopticon/src/core/*.scala
     include rudiments/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -3546,7 +3249,6 @@ project panopticon
     include probably/events
     include probably/diagnosis
     include honeycomb/core
-    require java.base
 
   module bench
     use bench checked
@@ -3554,7 +3256,6 @@ project panopticon
     include probably/events
     include probably/diagnosis
     include sedentary/core
-    require java.base
 
 project parasite
   description  Structured concurrency: supervised tasks, promises, cancellation, retries and VM events
@@ -3569,7 +3270,6 @@ project parasite
     include anticipation/time
     include ambience/core
     include turbulence/stdio
-    require java.base
     universe jvm
       host openjdk.org jdk-21
     universe sjsir
@@ -3580,9 +3280,9 @@ project parasite
   module jvm
     source lib/parasite/src/jvm/*.scala
     include core
-    require java.base
-    require java.management
-    require jdk.management
+    host openjdk.org jdk-17
+      interface java.management
+      interface jdk.management
 
   module test
     use test checked
@@ -3592,7 +3292,6 @@ project parasite
     include probably/diagnosis
     include jvm
     include quantitative/units
-    require java.base
 
   module bench
     use bench
@@ -3603,7 +3302,6 @@ project parasite
     include jvm
     include external/fs2-core
     include external/kyo-core
-    require java.base
     tool scalac
       unset explicit-nulls
       unset no-flexible-types
@@ -3618,7 +3316,6 @@ project perihelion
     source lib/perihelion/src/core/*.scala
     include telekinesis/core
     include coaxial/jvm
-    require java.base
 
   module test
     use test
@@ -3632,7 +3329,6 @@ project perihelion
     include eucalyptus/core
     include galilei/jvm
     include enigmatic/tls
-    require java.base
     host openjdk.org jdk-22
 
   module bench
@@ -3642,8 +3338,8 @@ project perihelion
     include probably/diagnosis
     include sedentary/core
     include core
-    require java.base
-    require jdk.incubator.vector
+    host openjdk.org jdk-17
+      interface jdk.incubator.vector
 
 project phalanx
   description  SIMD loops over collections, written as lambdas and compiled to vector instructions
@@ -3655,12 +3351,11 @@ project phalanx
     source lib/phalanx/src/core-portable/*.scala
     include zephyrine/core
     include hypotenuse/core
-    require java.base
     universe jvm
       omit lib/phalanx/src/core-portable/*.scala
       source lib/phalanx/src/core-jvm/*.scala
-      require jdk.incubator.vector
       host openjdk.org jdk-19
+        interface jdk.incubator.vector
     universe sjsir nir
 
   module test
@@ -3670,7 +3365,6 @@ project phalanx
     include probably/events
     include probably/diagnosis
     include capricious/core
-    require java.base
 
   module bench
     use bench checked
@@ -3678,9 +3372,8 @@ project phalanx
     include probably/events
     include probably/diagnosis
     include sedentary/core
-    require java.base
-    require jdk.incubator.vector
     host openjdk.org jdk-22
+      interface jdk.incubator.vector
 
 project phoenicia
   description  TrueType and OpenType fonts as values, and typed typefaces, faces and provisions for setting text
@@ -3692,14 +3385,12 @@ project phoenicia
     include quantitative/units
     include zephyrine/layout
     include turbulence/core
-    require java.base
     universe jvm sjsir nir
 
   module media
     source lib/phoenicia/src/media/*.scala
     include core
     include gesticulate/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -3710,7 +3401,6 @@ project phoenicia
     include probably/events
     include probably/diagnosis
     include media
-    require java.base
 
 project plutocrat
   description  Amounts of money with the currency in the type, prices with tax, and checked ISINs
@@ -3720,7 +3410,6 @@ project plutocrat
   module core
     source lib/plutocrat/src/core/*.scala
     include gossamer/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -3730,7 +3419,6 @@ project plutocrat
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
 
 project pneumatic
   description  Compression formats as types: DEFLATE, gzip, zlib, Brotli, XZ, LZMA2 and LZW, over values and streams
@@ -3741,14 +3429,12 @@ project pneumatic
     source lib/pneumatic/src/core/*.scala
     include corpuscular/core
     include zephyrine/core
-    require java.base
     universe jvm sjsir nir
 
   module flate
     source lib/pneumatic/src/flate/*.scala
     source lib/pneumatic/src/flate-jvm/*.scala
     include core
-    require java.base
     universe jvm nir
     universe sjsir
       omit lib/pneumatic/src/flate-jvm/*.scala
@@ -3757,19 +3443,16 @@ project pneumatic
   module brotli
     source lib/pneumatic/src/brotli/*.scala
     include core
-    require java.base
     universe jvm sjsir nir
 
   module lzma
     source lib/pneumatic/src/lzma/*.scala
     include core
-    require java.base
     universe jvm sjsir nir
 
   module lzw
     source lib/pneumatic/src/lzw/*.scala
     include core
-    require java.base
     universe jvm sjsir nir
 
   module media
@@ -3777,7 +3460,6 @@ project pneumatic
     include flate
     include lzma
     include gesticulate/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -3789,7 +3471,6 @@ project pneumatic
     include brotli
     include lzw
     include media
-    require java.base
 
   module bench
     use bench
@@ -3801,7 +3482,6 @@ project pneumatic
     include lzma
     include lzw
     include external/xz
-    require java.base
 
 project polyvinyl
   description  Records and named tuples whose fields are typed from a schema read as the code compiles
@@ -3811,7 +3491,6 @@ project polyvinyl
   module core
     source lib/polyvinyl/src/core/*.scala
     include contingency/core
-    require java.base
     universe jvm sjsir nir
 
   module fixtures
@@ -3819,7 +3498,6 @@ project polyvinyl
     source lib/polyvinyl/src/fixtures/*.scala
     include core
     include gossamer/core
-    require java.base
 
   module test
     use test
@@ -3828,7 +3506,6 @@ project polyvinyl
     include probably/events
     include probably/diagnosis
     include fixtures
-    require java.base
 
 project prescience
   description  A proof of concept: typeclass instances that generate code at macro expansion, evaluated live by the deriving macro
@@ -3841,13 +3518,11 @@ project prescience
     include vacuous/core
     include scala-lang.org/scala3-compiler 3.11
     include scala-lang.org/scala3-staging 3.11
-    require java.base
 
   module leaves
     # JVM only: exists only to precede `test` in compilation order
     source lib/prescience/src/leaves/*.scala
     include core
-    require java.base
 
   module test
     use test checked
@@ -3856,7 +3531,6 @@ project prescience
     include probably/events
     include probably/diagnosis
     include leaves
-    require java.base
 
 project praxinoscope
   description  An RE2 regular-expression engine: linear-time matching, and decidable containment of patterns
@@ -3866,7 +3540,6 @@ project praxinoscope
   module core
     source lib/praxinoscope/src/core/*.scala
     include gigantism/derivation
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -3875,7 +3548,6 @@ project praxinoscope
     include larceny/plugin
     include probably/events
     include probably/diagnosis
-    require java.base
 
 project prepositional
   description  The prepositions which refine a typeclass's type members, so that a type reads as a phrase
@@ -3885,7 +3557,6 @@ project prepositional
   module core
     source lib/prepositional/src/core/*.scala
     include proscenium/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -3894,7 +3565,6 @@ project prepositional
     include larceny/plugin
     include probably/events
     include probably/diagnosis
-    require java.base
 
 project proscenium
   description  The prelude every Soundness module compiles against: its collections, markers and blessed names
@@ -3904,7 +3574,6 @@ project proscenium
   module universal
     use bare
     source lib/proscenium/src/universal/*.scala
-    require java.base
     universe jvm sjsir nir
     tool scalac
       unset bare-equality
@@ -3914,7 +3583,6 @@ project proscenium
     source lib/proscenium/src/core-portable/*.scala
     include beneficence/core
     include universal
-    require java.base
     universe jvm
       omit lib/proscenium/src/core-portable/*.scala
       source lib/proscenium/src/core-jvm/*.scala
@@ -3933,7 +3601,6 @@ project proscenium
     include larceny/plugin
     include probably/events
     include probably/diagnosis
-    require java.base
 
   module bench
     use bench checked
@@ -3941,7 +3608,6 @@ project proscenium
     include probably/events
     include probably/diagnosis
     include sedentary/core
-    require java.base
 
 project probably
   description  The test framework: suites of tests as values, assertions with structural contrasts, and a typed event stream for a host
@@ -3951,7 +3617,6 @@ project probably
   module coverage
     use bare
     source lib/probably/src/coverage/*.scala
-    require java.base
     universe jvm sjsir nir
     tool scalac
       unset bare-equality
@@ -3959,7 +3624,6 @@ project probably
   module core
     source lib/probably/src/core/*.scala
     require scala-lang.org/scala3-compiler 3.11
-    require java.base
     include coverage
     include hypotenuse/check
     include chiaroscuro/core
@@ -3972,7 +3636,6 @@ project probably
   module cli
     source lib/probably/src/cli/*.scala
     include core
-    require java.base
     universe jvm sjsir nir
 
   module events
@@ -3980,7 +3643,6 @@ project probably
     source lib/probably/src/events/*.scala
     include cli
     include stratiform/core
-    require java.base
     universe jvm sjsir nir
 
   module diagnosis
@@ -3991,7 +3653,6 @@ project probably
     include core
     include scala-lang.org/scala3-compiler 3.11
     include scala-lang.org/scala3-staging 3.11
-    require java.base
 
   module instrument
     use bare
@@ -3999,7 +3660,6 @@ project probably
     # JVM only: drives the compiler
     source lib/probably/src/instrument/*.scala
     require scala-lang.org/scala3-compiler 3.11
-    require java.base
 
     # The options this build compiles with, as a source: what it recompiles must match
     generate compiler-options
@@ -4014,7 +3674,6 @@ project probably
     include diagnosis
     include instrument
     include galilei/jvm
-    require java.base
 
 project profanity
   description  Raw-mode terminal sessions: keypresses and terminal reports as typed events, line editing and menus
@@ -4028,7 +3687,6 @@ project profanity
     include escapade/core
     include clavichord/core
     include parasite/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -4038,7 +3696,6 @@ project profanity
     include probably/events
     include probably/diagnosis
     include exoskeleton/rig
-    require java.base
     host openjdk.org jdk-21
 
     # Its suites read files of the checkout it was built from
@@ -4053,7 +3710,6 @@ project punctuation
     source lib/punctuation/src/core/*.scala
     source lib/punctuation/res/core/** resource
     include honeycomb/core
-    require java.base
     universe jvm sjsir nir
 
   module ansi
@@ -4062,7 +3718,6 @@ project punctuation
     include core
     include harlequin/ansi
     include tessellate/core
-    require java.base
 
   module test
     use test checked
@@ -4073,7 +3728,6 @@ project punctuation
     include ansi
     include telekinesis/core
     include sedentary/core
-    require java.base
 
   module bench
     use bench checked
@@ -4083,7 +3737,6 @@ project punctuation
     include probably/diagnosis
     include sedentary/core
     include core
-    require java.base
 
 project quantitative
   description  Physical quantities whose units live in their types, with dimensional analysis as the code compiles
@@ -4095,14 +3748,12 @@ project quantitative
     include gossamer/core
     include anticipation/time
     include hypotenuse/check
-    require java.base
     universe jvm sjsir nir
 
   module units
     use library prelude checked
     source lib/quantitative/src/units/*.scala
     include core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -4113,7 +3764,6 @@ project quantitative
     include probably/diagnosis
     include units
     include mandible/core
-    require java.base
     host openjdk.org jdk-24
 
 project revolution
@@ -4124,7 +3774,6 @@ project revolution
   module semver
     source lib/revolution/src/semver/*.scala
     include gossamer/core
-    require java.base
     universe jvm sjsir nir
 
   module core
@@ -4133,7 +3782,6 @@ project revolution
     include semver
     include turbulence/core
     include digression/core
-    require java.base
     universe jvm nir
 
   module test
@@ -4143,7 +3791,6 @@ project revolution
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
 
 project murmuration
   description  The collection typeclasses, the operations built on them, and the one-shot `Iterator`
@@ -4153,7 +3800,6 @@ project murmuration
   module core
     source lib/murmuration/src/core/*.scala
     include prepositional/core
-    require java.base
     universe jvm sjsir nir
 
   module staged
@@ -4164,7 +3810,6 @@ project murmuration
     include core
     include scala-lang.org/scala3-compiler 3.11
     include scala-lang.org/scala3-staging 3.11
-    require java.base
 
   module test
     use test checked
@@ -4173,7 +3818,6 @@ project murmuration
     include probably/events
     include probably/diagnosis
     include staged
-    require java.base
 
   module bench
     use bench
@@ -4182,7 +3826,6 @@ project murmuration
     include probably/diagnosis
     include sedentary/core
     include staged
-    require java.base
 
 project rudiments
   description  The foundation every Soundness library stands on: combinators, collection operations, proofs, builders and atomics
@@ -4193,7 +3836,6 @@ project rudiments
     source lib/rudiments/src/core/*.scala
     include anticipation/codec
     include concordance/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -4204,7 +3846,6 @@ project rudiments
     include probably/diagnosis
     include abacist/core
     include mandible/core
-    require java.base
     host openjdk.org jdk-24
 
 project archimedes
@@ -4218,7 +3859,6 @@ project archimedes
     include honeycomb/core
     include baroque/core
     include mosquito/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -4229,7 +3869,6 @@ project archimedes
     include probably/diagnosis
     include core
     include quantitative/units
-    require java.base
 
 project savagery
   description  SVG drawings as typed values: shapes, paths, transforms, gradients and text, rendered to and parsed from XML
@@ -4242,7 +3881,6 @@ project savagery
     include xylophone/core
     include cardinality/core
     include mosquito/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -4252,7 +3890,6 @@ project savagery
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
 
 project scintillate
   description  HTTP servers: a handler served on a port, over raw sockets, the JDK server or a servlet container
@@ -4265,15 +3902,14 @@ project scintillate
     source lib/scintillate/res/server/** resource
     include telekinesis/http2
     include hellenism/core
-    require java.base
-    require jdk.httpserver
+    host openjdk.org jdk-21
+      interface jdk.httpserver
 
   module servlet
     # JVM only: transitively JVM-only (networking/crypto/fs/process)
     source lib/scintillate/src/servlet/*.scala
     include server
     include external/jakarta-servlet-api
-    require java.base
 
   module test
     use test checked
@@ -4285,7 +3921,6 @@ project scintillate
     include eucalyptus/core
     include galilei/jvm
     include enigmatic/tls
-    require java.base
     host openjdk.org jdk-22
 
   module bench
@@ -4308,7 +3943,6 @@ project scintillate
     include external/cask
     include external/vertx-web
     include external/jackson-databind
-    require java.base
     tool scalac
       unset explicit-nulls
       unset no-flexible-types
@@ -4324,7 +3958,6 @@ project sedentary
     include superlunary/jvm
     include anthology/linker
     include urticose/core
-    require java.base
 
   module test
     use test checked
@@ -4333,7 +3966,6 @@ project sedentary
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
 
 project serpentine
   description  Paths as typed values: absolute and relative, bound to a platform, composed with `/` and checked as the code compiles
@@ -4345,7 +3977,6 @@ project serpentine
     include nomenclature/core
     include anticipation/path
     include anticipation/print
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -4355,7 +3986,6 @@ project serpentine
     include probably/events
     include probably/diagnosis
     include galilei/core
-    require java.base
 
   module bench
     use bench checked
@@ -4363,7 +3993,6 @@ project serpentine
     include probably/events
     include probably/diagnosis
     include sedentary/core
-    require java.base
 
 project sibylline
   description  Typed conversations with language models: sessions, streaming, tools as Scala methods, structured answers and batches
@@ -4375,7 +4004,6 @@ project sibylline
     source lib/sibylline/src/core/*.scala
     include obligatory/json
     include synesthesia/content
-    require java.base
 
   module test
     use test checked
@@ -4384,7 +4012,6 @@ project sibylline
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
 
 project sigillate
   description  JOSE: signed and encrypted tokens, keys as JSON, and bearer authentication
@@ -4397,21 +4024,18 @@ project sigillate
     include enigmatic/core
     include jacinta/core
     include aviation/core
-    require java.base
 
   module http
     # JVM only: transitively JS-incapable, through `core`
     source lib/sigillate/src/http/*.scala
     include core
     include telekinesis/core
-    require java.base
 
   module server
     # JVM only: transitively JVM-only (networking)
     source lib/sigillate/src/server/*.scala
     include core
     include scintillate/server
-    require java.base
 
   module test
     use test checked
@@ -4424,7 +4048,6 @@ project sigillate
     include gossamer/codec
     include eucalyptus/core
     include telekinesis/jvm
-    require java.base
 
 project spectacular
   description  Two renderings of a value as text: `show` for the people using a program, `inspect` for its programmers
@@ -4437,7 +4060,6 @@ project spectacular
     include wisteria/core
     include hypotenuse/core
     include anticipation/color
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -4446,7 +4068,6 @@ project spectacular
     include larceny/plugin
     include probably/events
     include probably/diagnosis
-    require java.base
 
 project stenography
   description  Scala types rendered as the source text a user would write, abbreviated against the imports in scope
@@ -4457,7 +4078,6 @@ project stenography
     source lib/stenography/src/core/*.scala
     include rudiments/core
     include scala-lang.org/scala3-compiler 3.11
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -4466,7 +4086,6 @@ project stenography
     include larceny/plugin
     include probably/events
     include probably/diagnosis
-    require java.base
 
 project stratiform
   description  TEL, the Typed Elastic Lists data language: presentation-preserving documents, derived codecs, schemas and BinTEL
@@ -4476,7 +4095,6 @@ project stratiform
   module base256
     source lib/stratiform/src/base256/*.scala
     include contingency/core
-    require java.base
     universe jvm sjsir nir
 
   module core
@@ -4489,7 +4107,6 @@ project stratiform
     include ulysses/core
     include polyvinyl/core
     include hellenism/core
-    require java.base
     universe jvm nir
     universe sjsir
       omit lib/stratiform/src/core-jvm/*.scala
@@ -4498,7 +4115,6 @@ project stratiform
   module optics
     source lib/stratiform/src/optics/*.scala
     include core
-    require java.base
     universe jvm sjsir nir
 
   module binary-staged
@@ -4509,7 +4125,6 @@ project stratiform
     include core
     include scala-lang.org/scala3-compiler 3.11
     include scala-lang.org/scala3-staging 3.11
-    require java.base
 
   module staged
     use library prelude
@@ -4519,20 +4134,17 @@ project stratiform
     include core
     include scala-lang.org/scala3-compiler 3.11
     include scala-lang.org/scala3-staging 3.11
-    require java.base
 
   module time
     source lib/stratiform/src/time/*.scala
     include core
     include aviation/core
-    require java.base
     universe jvm sjsir nir
 
   module http
     source lib/stratiform/src/http/*.scala
     include core
     include telekinesis/core
-    require java.base
     universe jvm sjsir nir
 
   module duplex
@@ -4540,7 +4152,6 @@ project stratiform
     include core
     include obligatory/core
     include coaxial/core
-    require java.base
     universe jvm sjsir nir
 
   module fixtures
@@ -4548,7 +4159,6 @@ project stratiform
 
   module test
     require fixtures
-    require java.base
     use test
     source lib/stratiform/src/test/*.scala
     source lib/stratiform/res/test/** resource
@@ -4570,7 +4180,6 @@ project stratiform
     include larceny/plugin
     include probably/events
     include probably/diagnosis
-    require java.base
 
   module bench
     use bench
@@ -4580,7 +4189,6 @@ project stratiform
     include probably/diagnosis
     include sedentary/core
     include binary-staged
-    require java.base
 
 project superlunary
   description  Quoted Scala compiled at runtime and run elsewhere: in a fresh JVM, or an isolated classloader
@@ -4594,7 +4202,6 @@ project superlunary
     include anthology/scala
     include scala-lang.org/scala3-compiler 3.11
     include scala-lang.org/scala3-staging 3.11
-    require java.base
 
   module jvm
     use library prelude checked
@@ -4606,7 +4213,6 @@ project superlunary
     include guillotine/core
     include scala-lang.org/scala3-compiler 3.11
     include scala-lang.org/scala3-staging 3.11
-    require java.base
 
   module test
     use test
@@ -4615,7 +4221,6 @@ project superlunary
     include probably/events
     include probably/diagnosis
     include jvm
-    require java.base
 
 project surveillance
   description  Watching directories and files for changes, as a scoped stream of typed events
@@ -4628,7 +4233,6 @@ project surveillance
     include aperture/core
     include turbulence/core
     include parasite/core
-    require java.base
 
   module test
     use test checked
@@ -4640,7 +4244,6 @@ project surveillance
     include galilei/jvm
     include imperial/core
     include quantitative/units
-    require java.base
     host openjdk.org jdk-22
 
 project susurration
@@ -4654,7 +4257,6 @@ project susurration
     include enigmatic/core
     include coaxial/core
     include guillotine/core
-    require java.base
     universe jvm nir
 
   module test
@@ -4668,7 +4270,6 @@ project susurration
     include eucalyptus/core
     include galilei/jvm
     include urticose/url
-    require java.base
     host openjdk.org jdk-22
 
 project symbolism
@@ -4679,7 +4280,6 @@ project symbolism
   module core
     source lib/symbolism/src/core/*.scala
     include prepositional/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -4688,7 +4288,6 @@ project symbolism
     include larceny/plugin
     include probably/events
     include probably/diagnosis
-    require java.base
 
 project syndesis
   description  DNS-based service discovery over multicast DNS: advertise a service, browse for others, resolve an instance
@@ -4701,7 +4300,6 @@ project syndesis
     include urticose/dns
     include coaxial/core
     include capricious/core
-    require java.base
     universe jvm nir
 
   module test
@@ -4713,7 +4311,6 @@ project syndesis
     include core
     include coaxial/jvm
     include eucalyptus/core
-    require java.base
 
 project synesthesia
   description  Model Context Protocol servers whose tools, resources and prompts are annotated Scala methods
@@ -4723,7 +4320,6 @@ project synesthesia
   module content
     source lib/synesthesia/src/content/*.scala
     include jacinta/core
-    require java.base
     universe jvm sjsir nir
 
   module core
@@ -4733,7 +4329,6 @@ project synesthesia
     include obligatory/json
     include scintillate/server
     include revolution/core
-    require java.base
     tool scalac
       set max-inlines 48
 
@@ -4745,7 +4340,6 @@ project synesthesia
     include probably/diagnosis
     include core
     include honeycomb/core
-    require java.base
 
 project tarantula
   description  Browser automation over the W3C WebDriver protocol: sessions, elements, actions and screenshots
@@ -4761,14 +4355,12 @@ project tarantula
     include honeycomb/core
     include clavichord/core
     include quantitative/units
-    require java.base
 
   module image
     # JVM only: extends `tarantula.core`
     source lib/tarantula/src/image/*.scala
     include core
     include hallucination/png
-    require java.base
 
   module test
     use test checked
@@ -4781,7 +4373,6 @@ project tarantula
     include cataclysm/core
     include scintillate/server
     include xylophone/core
-    require java.base
     host openjdk.org jdk-21
 
 project tasseomancy
@@ -4795,7 +4386,6 @@ project tasseomancy
     include aviation/core
     include cartouche/core
     include acyclicity/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -4805,7 +4395,6 @@ project tasseomancy
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
 
 project telekinesis
   description  HTTP as typed values: requests, responses, headers, bodies, cookies, and a client whose transport is chosen by import
@@ -4819,14 +4408,12 @@ project telekinesis
     include legerdemain/query
     include urticose/url
     include inimitable/core
-    require java.base
     universe jvm sjsir nir
 
   module forms
     source lib/telekinesis/src/forms/*.scala
     include core
     include legerdemain/core
-    require java.base
     universe jvm sjsir nir
 
   module sockets
@@ -4836,7 +4423,6 @@ project telekinesis
     source lib/telekinesis/src/sockets/*.scala
     include core
     include coaxial/core
-    require java.base
     universe jvm
       source lib/telekinesis/src/sockets-jvm/*.scala
       include http2
@@ -4848,15 +4434,14 @@ project telekinesis
     use library prelude
     source lib/telekinesis/src/jvm/*.scala
     include sockets
-    require java.base
-    require java.net.http
+    host openjdk.org jdk-17
+      interface java.net.http
 
   module http2
     # JVM only: transitively JVM-only (networking/crypto/fs/process)
     source lib/telekinesis/src/http2/*.scala
     include core
     include coaxial/jvm
-    require java.base
 
   module wasi
     use library prelude
@@ -4865,7 +4450,6 @@ project telekinesis
     include core
     include xenophile/wasm
     include hellenism/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -4878,7 +4462,6 @@ project telekinesis
     include eucalyptus/core
     include galilei/jvm
     include enigmatic/tls
-    require java.base
     host openjdk.org jdk-22
 
 project turbulence
@@ -4890,14 +4473,12 @@ project turbulence
     source lib/turbulence/src/stdio/*.scala
     include anticipation/print
     include rudiments/core
-    require java.base
     universe jvm sjsir nir
 
   module async
     source lib/turbulence/src/async/*.scala
     include core
     include parasite/core
-    require java.base
     universe jvm sjsir nir
 
   module core
@@ -4907,7 +4488,6 @@ project turbulence
     include stdio
     include anticipation/time
     include hypotenuse/core
-    require java.base
     universe jvm sjsir nir
 
   module wasi
@@ -4916,7 +4496,6 @@ project turbulence
     source lib/turbulence/res/wasi/** resource
     include xenophile/wasm
     include hellenism/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -4928,7 +4507,6 @@ project turbulence
     include async
     include pneumatic/flate
     include capricious/core
-    require java.base
 
   module bench
     use bench
@@ -4943,7 +4521,6 @@ project turbulence
     include external/fs2-core
     include external/kyo-core
     include external/dec
-    require java.base
     host openjdk.org jdk-22
     tool scalac
       unset explicit-nulls
@@ -4957,7 +4534,6 @@ project typonym
   module core
     source lib/typonym/src/core/*.scala
     include gigantism/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -4967,7 +4543,6 @@ project typonym
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
 
 project ultimatum
   description  Terminal user interfaces: a solved pane layout, interactive forms, live tables and gauges
@@ -4980,14 +4555,12 @@ project ultimatum
     include yossarian/core
     include tessellate/core
     include aviation/core
-    require java.base
     universe jvm sjsir nir
 
   module tables
     source lib/ultimatum/src/tables/*.scala
     include core
     include escritoire/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -4997,7 +4570,6 @@ project ultimatum
     include probably/events
     include probably/diagnosis
     include tables
-    require java.base
 
 project ulysses
   description  Bloom filters sized from intent, and palimpsests: compact sequences of hashes from a shared library
@@ -5008,7 +4580,6 @@ project ulysses
     source lib/ulysses/src/core/*.scala
     include gastronomy/core
     include cardinality/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -5017,7 +4588,6 @@ project ulysses
     include larceny/plugin
     include probably/events
     include probably/diagnosis
-    require java.base
 
   module bench
     use bench
@@ -5028,7 +4598,6 @@ project ulysses
     include external/guava
     include external/bloom-filter
     include external/commons-collections4
-    require java.base
 
 project umbrageous
   description  A compiler plugin which shades packages, moving their declarations beneath a new prefix as they compile
@@ -5041,7 +4610,6 @@ project umbrageous
     source lib/umbrageous/res/plugin/** resource
     include proscenium/core
     require scala-lang.org/scala3-compiler 3.11
-    require java.base
 
   module test
     use test checked
@@ -5050,7 +4618,6 @@ project umbrageous
     include probably/events
     include probably/diagnosis
     include plugin
-    require java.base
 
 project vacuous
   description  Absent values without a wrapper: `Optional`, `Unset`, and the combinators that consume them
@@ -5060,13 +4627,11 @@ project vacuous
   module optional
     source lib/vacuous/src/optional/*.scala
     include proscenium/core
-    require java.base
     universe jvm sjsir nir
 
   module core
     source lib/vacuous/src/core/*.scala
     include fulminate/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -5075,7 +4640,6 @@ project vacuous
     include larceny/plugin
     include probably/events
     include probably/diagnosis
-    require java.base
 
 project vexillology
   description  Sets of an enumeration's cases packed into the bits of one `Long`, tested and set by case
@@ -5085,7 +4649,6 @@ project vexillology
   module core
     source lib/vexillology/src/core/*.scala
     include hypotenuse/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -5095,7 +4658,6 @@ project vexillology
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
 
 project vicarious
   description  Values indexed by the field paths of a type, addressed through a compile-time-checked proxy
@@ -5105,7 +4667,6 @@ project vicarious
   module core
     source lib/vicarious/src/core/*.scala
     include rudiments/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -5114,7 +4675,6 @@ project vicarious
     include larceny/plugin
     include probably/events
     include probably/diagnosis
-    require java.base
 
 project virility
   description  Unix manual pages as a typed document tree, serialized to roff with correct escaping
@@ -5124,7 +4684,6 @@ project virility
   module core
     source lib/virility/src/core/*.scala
     include gossamer/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -5134,7 +4693,6 @@ project virility
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
 
 project vivisection
   description  A JVM debugger over the wire: launch or attach, break, step, inspect and evaluate, with the protocol as typed values
@@ -5146,7 +4704,6 @@ project vivisection
     source lib/vivisection/src/core/*.scala
     include coaxial/jvm
     include guillotine/core
-    require java.base
 
   module eval
     # JVM only: hosts the Scala compiler and debugs JVMs
@@ -5156,7 +4713,6 @@ project vivisection
     include prophesy/core
     include hyperbole/tasty
     require scala-lang.org/scala3-compiler 3.11
-    require java.base
 
   module dap
     # JVM only: serves a JVM debug session
@@ -5165,7 +4721,6 @@ project vivisection
     include harlequin/typed
     include jacinta/core
     include obligatory/core
-    require java.base
 
   module test
     use test checked
@@ -5175,7 +4730,6 @@ project vivisection
     include probably/diagnosis
     include dap
     include eucalyptus/core
-    require java.base
 
 project wisteria
   description  Generic derivation of typeclass instances for products and sums, from two rules written once
@@ -5185,7 +4739,6 @@ project wisteria
   module core
     source lib/wisteria/src/core/*.scala
     require scala-lang.org/scala3-compiler 3.11
-    require java.base
     include contingency/core
     include vicarious/core
     universe jvm sjsir nir
@@ -5196,7 +4749,6 @@ project wisteria
     include larceny/plugin
     include probably/events
     include probably/diagnosis
-    require java.base
 
 project xenophile
   description  Foreign type systems read as the code compiles: typed navigation of C, WIT, TypeScript, WebIDL and Kotlin, and the calls it emits
@@ -5206,7 +4758,6 @@ project xenophile
   module core
     source lib/xenophile/src/core/*.scala
     include prophesy/core
-    require java.base
     universe jvm sjsir nir
     tool scalac
       unset gatherable-patterns
@@ -5215,7 +4766,6 @@ project xenophile
     source lib/xenophile/src/typescript/*.scala
     source lib/xenophile/res/typescript/** resource
     include core
-    require java.base
     universe jvm sjsir nir
 
   module cffi
@@ -5223,21 +4773,18 @@ project xenophile
     source lib/xenophile/src/cffi/*.scala
     source lib/xenophile/res/cffi/** resource
     include core
-    require java.base
     universe jvm nir
 
   module native
     # JVM only: native FFI via `java.lang.foreign` (Panama) — JVM-only (native
     source lib/xenophile/src/native/*.scala
     include cffi
-    require java.base
     host openjdk.org jdk-22
 
   module scalanative
     # no Scala.js: a Scala Native materializer; no JS relevance
     source lib/xenophile/src/scalanative/*.scala
     include cffi
-    require java.base
     universe jvm
     universe nir
       source lib/xenophile/src/nativeruntime/*.scala
@@ -5246,7 +4793,6 @@ project xenophile
     source lib/xenophile/src/wit/*.scala
     source lib/xenophile/res/wit/** resource
     include core
-    require java.base
     universe jvm sjsir nir
 
   module webidl
@@ -5254,7 +4800,6 @@ project xenophile
     source lib/xenophile/res/webidl/** resource
     include core
     include gossamer/lexicon
-    require java.base
     universe jvm sjsir nir
 
   module kotlin
@@ -5262,14 +4807,12 @@ project xenophile
     source lib/xenophile/src/kotlin/*.scala
     include core
     include external/kotlin-metadata-jvm
-    require java.base
     tool scalac
       unset gatherable-patterns
 
   module wasm
     source lib/xenophile/src/wasm/*.scala
     include wit
-    require java.base
     universe jvm sjsir nir
 
   module js
@@ -5278,7 +4821,6 @@ project xenophile
     source lib/xenophile/src/jsfallback/*.scala
     include core
     include anticipation/url
-    require java.base
     universe jvm nir
     universe sjsir
       omit lib/xenophile/src/jsfallback/*.scala
@@ -5298,7 +4840,6 @@ project xenophile
     include js
     include scalanative
     include harlequin/typed
-    require java.base
     host openjdk.org jdk-22
 
 project querencia
@@ -5311,7 +4852,6 @@ project querencia
     source lib/querencia/res/core/** resource
     require scala-lang.org/scala3-compiler 3.11
     require external/scalajs-linker
-    require java.base
     include xenophile/webidl
     include xenophile/js
     include honeycomb/core
@@ -5329,7 +4869,6 @@ project querencia
 
     # Its quotes are compiled to JavaScript as the module is compiled, by the linker
     require external/scalajs-linker
-    require java.base
 
   module test
     use test checked
@@ -5343,7 +4882,6 @@ project querencia
 
     # Its quotes are compiled to JavaScript as the module is compiled, by the linker
     require external/scalajs-linker
-    require java.base
     host openjdk.org jdk-22
 
 project xylophone
@@ -5359,14 +4897,12 @@ project xylophone
     include parasite/core
     include polyvinyl/core
     include hellenism/core
-    require java.base
     universe jvm sjsir nir
 
   module http
     source lib/xylophone/src/http/*.scala
     include core
     include telekinesis/core
-    require java.base
     universe jvm sjsir nir
 
   module staged
@@ -5377,14 +4913,12 @@ project xylophone
     include core
     include scala-lang.org/scala3-compiler 3.11
     include scala-lang.org/scala3-staging 3.11
-    require java.base
 
   module fixtures
     source lib/xylophone/req/test/** resource
 
   module test
     require fixtures
-    require java.base
     use test
     source lib/xylophone/src/test/*.scala
     source lib/xylophone/res/test/** resource
@@ -5403,7 +4937,6 @@ project xylophone
     include core
     include external/scala-xml
     include external/aalto-xml
-    require java.base
 
 project yossarian
   description  A headless terminal emulator: ANSI and xterm output in, an inspectable screen of styled cells out
@@ -5414,7 +4947,6 @@ project yossarian
     source lib/yossarian/src/core/*.scala
     include gossamer/core
     include turbulence/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -5425,7 +4957,6 @@ project yossarian
     include probably/events
     include probably/diagnosis
     include core
-    require java.base
 
 project ypsiloid
   description  YAML parsed into typed values and rendered back: documents, paths, codecs and `y"…"` literals
@@ -5436,14 +4967,12 @@ project ypsiloid
     source lib/ypsiloid/src/core/*.scala
     include adversaria/core
     include hellenism/core
-    require java.base
     universe jvm sjsir nir
 
   module http
     source lib/ypsiloid/src/http/*.scala
     include core
     include telekinesis/core
-    require java.base
     universe jvm sjsir nir
 
   module fixtures
@@ -5451,7 +4980,6 @@ project ypsiloid
 
   module test
     require fixtures
-    require java.base
     use test
     source lib/ypsiloid/src/test/*.scala
     include larceny/plugin
@@ -5471,7 +4999,6 @@ project ypsiloid
     include sedentary/core
     include core
     include external/snakeyaml-engine
-    require java.base
 
 project zephyrine
   description  The streaming kernel: cursors for parsers, pull and push endpoints, ducts, producers and the buffering policy
@@ -5482,7 +5009,6 @@ project zephyrine
     source lib/zephyrine/src/core/*.scala
     source lib/zephyrine/src/core-portable/*.scala
     include hieroglyph/core
-    require java.base
     universe jvm
       omit lib/zephyrine/src/core-portable/*.scala
       source lib/zephyrine/src/core-jvm/*.scala
@@ -5492,7 +5018,6 @@ project zephyrine
     source lib/zephyrine/src/layout/*.scala
     include core
     include hypotenuse/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -5503,7 +5028,6 @@ project zephyrine
     include probably/diagnosis
     include layout
     include capricious/core
-    require java.base
 
   module bench
     use bench
@@ -5511,7 +5035,6 @@ project zephyrine
     include probably/events
     include probably/diagnosis
     include sedentary/core
-    require java.base
 
 project zeppelin
   description  ZIP archives and JARs as immutable values: typed entry paths, streamed content, scoped reading
@@ -5522,7 +5045,6 @@ project zeppelin
     source lib/zeppelin/src/core/*.scala
     include galilei/core
     include pneumatic/flate
-    require java.base
     universe jvm sjsir nir
 
   module media
@@ -5530,7 +5052,6 @@ project zeppelin
     source lib/zeppelin/src/media/*.scala
     include core
     include gesticulate/core
-    require java.base
     universe jvm sjsir nir
 
   module test
@@ -5543,7 +5064,6 @@ project zeppelin
     include galilei/jvm
     include imperial/core
     include eucalyptus/core
-    require java.base
     host openjdk.org jdk-22
 
   module bench
@@ -6115,7 +5635,6 @@ project bench
     include breviloquence/staged
     include locomotion/staged
     include ypsiloid/core
-    require java.base
 
   module main
     source src/bench/main/*.scala
@@ -6129,7 +5648,6 @@ project bench
     include external/protobuf-java
     include external/aalto-xml
     include external/snakeyaml-engine
-    require java.base
     artifact suites.jar jvm-app
       set main-class crossparse.Benchmarks
     tool scalac
@@ -6228,10 +5746,6 @@ project nativelink
     include enigmatic/openssl
     universe nir
 
-    # OpenSSL, which the TLS backend is linked with, is the host's own
-    host openssl.org 3
-    require openssl.org/libssl
-    require openssl.org/libcrypto
     artifact linux-x86/app exe/linux/amd64
       set main-class nativelink.Main
     artifact macos-arm/app exe/darwin/arm64
@@ -6364,7 +5878,6 @@ project android
 
   module dice
     source tests/android/src/dice.scala
-    require android.com/platform
     include xenophile/kotlin
     include iridescence/core
     universe jvm
@@ -6380,7 +5893,6 @@ project android
 
   module sketch
     source tests/android/src/sketch.scala
-    require android.com/platform
     include xenophile/kotlin
     include iridescence/core
     universe jvm
