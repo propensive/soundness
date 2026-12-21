@@ -837,7 +837,7 @@ watch.add(t"Marcellus")
 Out.println(watch.take())
 Out.println(watch.head.inspect)
 Out.println(watch.last.inspect)
-Out.println(watch.size)
+Out.println(watch.size.inspect)
 ```
 
 `head` and `last` read the front and the back without taking them, and are `Unset` when the
