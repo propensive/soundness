@@ -6227,13 +6227,15 @@ project nativelink
     include coaxial/core
     include enigmatic/openssl
     universe nir
+
+    # OpenSSL, which the TLS backend is linked with, is the host's own
+    host openssl.org 3
+    require openssl.org/libssl
+    require openssl.org/libcrypto
     artifact linux-x86/app exe/linux/amd64
       set main-class nativelink.Main
     artifact macos-arm/app exe/darwin/arm64
       set main-class nativelink.Main
-
-      # Homebrew keeps OpenSSL, which the TLS backend links, outside the linker's own directories
-      set link-option -L/opt/homebrew/opt/openssl@3/lib
 
   # OpenSSL with nothing else which links libcrypto: it is loaded by path as the program runs
   module crypto
@@ -6362,7 +6364,7 @@ project android
 
   module dice
     source tests/android/src/dice.scala
-    require android.platform
+    require android.com/platform
     include xenophile/kotlin
     include iridescence/core
     universe jvm
@@ -6378,7 +6380,7 @@ project android
 
   module sketch
     source tests/android/src/sketch.scala
-    require android.platform
+    require android.com/platform
     include xenophile/kotlin
     include iridescence/core
     universe jvm
