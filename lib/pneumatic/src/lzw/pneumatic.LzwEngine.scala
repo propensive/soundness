@@ -134,8 +134,11 @@ private[pneumatic] class LzwEncoder(earlyChange: Boolean) extends LzwEngine:
       ended = true
 
 private[pneumatic] class LzwDecoder(earlyChange: Boolean) extends LzwEngine:
-  private val table: scala.collection.mutable.ArrayBuffer[scala.Array[Byte]] =
-    scala.collection.mutable.ArrayBuffer()
+  // A code is at most twelve bits, so the table never needs more than 4096 entries: a flat
+  // array and a count, which a decoder reads once for every code. (A `Sequence` here measured
+  // a fifth slower, since each read walks a tree.)
+  private var table: scala.Array[scala.Array[Byte]]^ = new scala.Array(4096)
+  private var count: Int = 0
 
   private var width = 9
   private var bits = 0L
@@ -149,15 +152,15 @@ private[pneumatic] class LzwDecoder(earlyChange: Boolean) extends LzwEngine:
   reset()
 
   private update def reset(): Unit =
-    table.clear()
     var byte = 0
 
     while byte < 256 do
-      table += scala.Array(byte.toByte)
+      table(byte) = scala.Array(byte.toByte)
       byte += 1
 
-    table += new scala.Array[Byte](0) // the clear code
-    table += new scala.Array[Byte](0) // the end-of-data code
+    table(256) = new scala.Array[Byte](0) // the clear code
+    table(257) = new scala.Array[Byte](0) // the end-of-data code
+    count = 258
     width = 9
     previous = new scala.Array[Byte](0)
 
@@ -174,15 +177,19 @@ private[pneumatic] class LzwDecoder(earlyChange: Boolean) extends LzwEngine:
 
       case code =>
         val entry: scala.Array[Byte] =
-          if code < table.length then table(code).nn
-          else if code == table.length && previous.length > 0 then previous :+ previous(0)
+          if code < count then table(code)
+          else if code == count && previous.length > 0 then previous :+ previous(0)
           else Corruption.corrupt("an LZW code is not in the table")
 
         pending.append(entry, 0, entry.length)
 
-        if previous.length > 0 then table += previous :+ entry(0)
+        // Entries past the last twelve-bit code could never be named, so they are not kept.
+        if previous.length > 0 && count < 4096 then
+          table(count) = previous :+ entry(0)
+          count += 1
+
         previous = entry
-        if table.length >= (1 << width) - early && width < 12 then width += 1
+        if count >= (1 << width) - early && width < 12 then width += 1
 
   update def accept(bytes: Array[Byte]^{caps.any.rd}, offset: Int, length: Int): Unit =
     var consumed = 0
