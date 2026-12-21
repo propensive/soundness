@@ -129,7 +129,7 @@ private[hallucination] object WebpHuffmanEncoder:
       // A min-heap of (frequency, node index); internal nodes get indices past the leaves.
       val ordering: Ordering[(Int, Int)] = Ordering.by: item => -item(0)
       val nodes = scm.PriorityQueue.empty[(Int, Int)](using ordering)
-      val internal = scm.ArrayBuffer[(Int, Int)]()
+      val internal: Sequence[(Int, Int)]^ = Sequence()
       var i = 0
 
       while i < frequencies.length do
@@ -139,21 +139,21 @@ private[hallucination] object WebpHuffmanEncoder:
       while nodes.size > 1 do
         val (freq1, index1) = nodes.dequeue()
         val (freq2, index2) = nodes.dequeue()
-        internal += ((index1, index2))
-        nodes.enqueue((freq1 + freq2, frequencies.length + internal.length - 1))
+        internal.add((index1, index2))
+        nodes.enqueue((freq1 + freq2, frequencies.length + internal.size - 1))
 
       // Assign a code length to each leaf equal to its depth in the tree.
-      val stack = scm.Stack[(Int, Int)]()
-      stack.push((nodes.dequeue()(1), 0))
+      val stack: Sequence[(Int, Int)]^ = Sequence()
+      stack.add((nodes.dequeue()(1), 0))
 
-      while stack.nonEmpty do
-        val (node, depth) = stack.pop()
+      while stack.size > 0 do
+        val (node, depth) = stack.pull()
 
         if node < frequencies.length then writable(lengths)(node) = depth
         else
-          val (left, right) = internal(node - frequencies.length)
-          stack.push((left, depth + 1))
-          stack.push((right, depth + 1))
+          val (left, right) = internal.read(node - frequencies.length)
+          stack.add((left, depth + 1))
+          stack.add((right, depth + 1))
 
       limitLengths(frequencies, lengths, limit)
       assignCodes(lengths, codes, limit)

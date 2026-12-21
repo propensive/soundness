@@ -36,6 +36,10 @@ import scala.math
 
 import anticipation.*
 import breviloquence.*
+import rudiments.order
+import symbolism.Comparable
+
+import rudiments.sortingAlgorithms.timsort
 
 // Deterministic CBOR encoding per RFC 8949 §4.2.1, as required by RFC 9052 §9.
 // The `Cbor.Ast` encoder already emits shortest-form integers and definite-length
@@ -47,23 +51,24 @@ object CanonicalCbor:
   private def canonicalise(ast: Cbor.Ast): Cbor.Ast =
     if ast.isMap then
       val n = ast.entries
-      val builder = scala.collection.mutable.ArrayBuffer.empty[(Data, Cbor.Ast, Cbor.Ast)]
+      val builder: Sequence[(Data, Cbor.Ast, Cbor.Ast)]^ = Sequence()
       var index = 0
 
       while index < n do
         val canonicalKey = canonicalise(ast.key(index))
         val canonicalValue = canonicalise(ast.value(index))
-        builder += ((canonicalKey.encode, canonicalKey, canonicalValue))
+        builder.add((canonicalKey.encode, canonicalKey, canonicalValue))
         index += 1
 
-      val sorted = builder.sortWith: (a, b) => compareBytes(a._1, b._1) < 0
+      builder.order(_(0))(using timsort, Comparable.less(compareBytes(_, _) < 0))
       val keys = Array.allocate[Any](n)
       val values = Array.allocate[Any](n)
       var write = 0
 
       while write < n do
-        keys(write) = sorted(write)._2
-        values(write) = sorted(write)._3
+        val entry = builder.read(write)
+        keys(write) = entry(1)
+        values(write) = entry(2)
         write += 1
 
       Cbor.Ast.map(Array.freeze(keys), Array.freeze(values))

@@ -693,7 +693,7 @@ private[stratiform] trait TelMutation:
       ( blocks: Array[Tel.Block]^{}, keyword: Text, oldIndex: Int, newIndex: Int )
     :   Array[Tel.Block]^{} raises Mutation.Error =
 
-      val positions = scala.collection.mutable.ArrayBuffer.empty[(Int, Int)]
+      val positions: Sequence[(Int, Int)]^ = Sequence()
       var b = 0
 
       while b < blocks.length do
@@ -701,13 +701,13 @@ private[stratiform] trait TelMutation:
         var c = 0
 
         while c < cs.length do
-          if cs.readUnchecked(c).keyword == keyword then positions += ((b, c))
+          if cs.readUnchecked(c).keyword == keyword then positions.add((b, c))
           c += 1
 
         b += 1
 
-      if oldIndex < 0 || oldIndex >= positions.length || newIndex < 0 ||
-        newIndex >= positions.length
+      if oldIndex < 0 || oldIndex >= positions.size || newIndex < 0 ||
+        newIndex >= positions.size
       then abort(Mutation.Error(Reason.PointerNotFound))
 
       if oldIndex == newIndex then blocks
@@ -715,15 +715,18 @@ private[stratiform] trait TelMutation:
         // Extract the moved compound, then write the group back in the
         // new order into the same (blockIndex, compoundIndex) slots.
         val movedCompound =
-          val (bIdx, cIdx) = positions(oldIndex)
+          val (bIdx, cIdx) = positions.read(oldIndex)
           blocks.readUnchecked(bIdx).compounds.readUnchecked(cIdx)
 
-        val newGroup = scala.collection.mutable.ArrayBuffer.empty[Tel.Compound]
+        val newGroup: Sequence[Tel.Compound]^ = Sequence()
         var i = 0
 
-        while i < positions.length do
-          val (bIdx, cIdx) = positions(i)
-          if i != oldIndex then newGroup += blocks.readUnchecked(bIdx).compounds.readUnchecked(cIdx)
+        while i < positions.size do
+          val (bIdx, cIdx) = positions.read(i)
+
+          if i != oldIndex
+          then newGroup.add(blocks.readUnchecked(bIdx).compounds.readUnchecked(cIdx))
+
           i += 1
 
         newGroup.insert(newIndex, movedCompound)
@@ -732,10 +735,10 @@ private[stratiform] trait TelMutation:
         val out = Array.thaw(blocks)
         var j = 0
 
-        while j < positions.length do
-          val (bIdx, cIdx) = positions(j)
+        while j < positions.size do
+          val (bIdx, cIdx) = positions.read(j)
           val block = out(bIdx)
-          out(bIdx) = block.copy(compounds = block.compounds.define(cIdx.z, newGroup(j)))
+          out(bIdx) = block.copy(compounds = block.compounds.define(cIdx.z, newGroup.read(j)))
           j += 1
 
         Array.freeze(out)
@@ -995,58 +998,58 @@ private[stratiform] trait TelMutation:
     // feeds the inline-safety check, so a custom-sigil document never
     // receives a value that would re-parse as a remark.
     def construct(keyword: Text, members: List[Member], sigil: Char): Tel.Compound =
-      val inlineTexts = scala.collection.mutable.ArrayBuffer.empty[Text]
-      val children = scala.collection.mutable.ArrayBuffer.empty[Tel.Compound]
       var inRun = true
+      var hard = false
+      var children: Array[Tel.Compound]^{} = Array.empty
+
+      // An inline atom, which is in hard-space mode once any atom before it, or it, has a space.
+      def inlined(text: Text, atoms: Array.Builder[Tel.Atom]^): Unit =
+        if text.contains(' ') then hard = true
+        atoms.add(Tel.Atom.Inline(text, if hard then 2 else 1))
 
       def scalarChild(kw: Text, value: Text): Tel.Compound =
         if value.nil then Tel.Compound(kw, Array.empty, Unset, Array.empty)
         else Tel.Compound(kw, Array(chooseAtomForm(value, sigil)), Unset, Array.empty)
 
-      members.each:
-        case Member.Flag(kw) =>
-          if inRun then inlineTexts += kw
-          else children += Tel.Compound(kw, Array.empty, Unset, Array.empty)
+      val atoms: Array[Tel.Atom]^{} = Array.gather[Tel.Atom]: atoms =>
+        children = Array.gather[Tel.Compound]: nested =>
+          members.each:
+            case Member.Flag(kw) =>
+              if inRun then inlined(kw, atoms)
+              else nested.add(Tel.Compound(kw, Array.empty, Unset, Array.empty))
 
-        case Member.Child(compound) =>
-          inRun = false
-          children += compound
+            case Member.Child(compound) =>
+              inRun = false
+              nested.add(compound)
 
-        case Member.Break =>
-          inRun = false
+            case Member.Break =>
+              inRun = false
 
-        case Member.Value(kw, occurrences) =>
-          // `prim`/`sec` stand in for the two length tests without walking the list:
-          // exactly one occurrence is a present `prim` with an absent `sec`, and more
-          // than one is a present `sec`.
-          val first: Optional[Text] = occurrences.head
-          import proscenium.dysasymptotics.linearAccess // the second element: a two-cell walk
-          val second: Optional[Text] = occurrences.at(Sec)
+            case Member.Value(kw, occurrences) =>
+              // `prim`/`sec` stand in for the two length tests without walking the list:
+              // exactly one occurrence is a present `prim` with an absent `sec`, and more
+              // than one is a present `sec`.
+              val first: Optional[Text] = occurrences.head
+              import proscenium.dysasymptotics.linearAccess // the second element: a two-cell walk
+              val second: Optional[Text] = occurrences.at(Sec)
 
-          // Local `def`s, so each scan still happens only on the branch that needs it.
-          def soleInlineable = first.let { o => !o.nil && inlineSafe(o, sigil) }.or(false)
-          def allInlineable = occurrences.all: o => !o.nil && inlineSafe(o, sigil)
+              // Local `def`s, so each scan still happens only on the branch that needs it.
+              def soleInlineable = first.let { o => !o.nil && inlineSafe(o, sigil) }.or(false)
+              def allInlineable = occurrences.all: o => !o.nil && inlineSafe(o, sigil)
 
-          if inRun && second.absent && soleInlineable
-          then first.let: o => inlineTexts += o
-          else if inRun && second.present && allInlineable
-          then
-            occurrences.each: o => inlineTexts += o
-            inRun = false
-          else
-            inRun = false
-            occurrences.each: o => children += scalarChild(kw, o)
-
-      var hard = false
-
-      val atoms = Array.from[Tel.Atom]:
-        inlineTexts.map: text =>
-          if text.contains(' ') then hard = true
-          Tel.Atom.Inline(text, if hard then 2 else 1)
+              if inRun && second.absent && soleInlineable
+              then first.let: o => inlined(o, atoms)
+              else if inRun && second.present && allInlineable
+              then
+                occurrences.each: o => inlined(o, atoms)
+                inRun = false
+              else
+                inRun = false
+                occurrences.each: o => nested.add(scalarChild(kw, o))
 
       val childBlocks: Array[Tel.Block]^{} =
         if children.length == 0 then Array.empty
-        else Array(Tel.Block(Array.empty, Unset, Array.from(children), 0))
+        else Array(Tel.Block(Array.empty, Unset, children, 0))
 
       Tel.Compound(keyword, atoms, Unset, childBlocks)
 

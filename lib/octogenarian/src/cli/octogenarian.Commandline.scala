@@ -312,17 +312,17 @@ extends Git.Backend:
 
     try throwErrors[Exec.Error]:
       val job = executable.fork[Exit]()
-      val messages = scala.collection.mutable.ListBuffer[Text]()
+      val messages: Sequence[Text]^ = Sequence()
 
       def consider(line: Text): Unit =
         Commandline.progress(activity, line)
-        if !line.contains(t"%") && line.length > 0 then messages += line
+        if !line.contains(t"%") && line.length > 0 then messages.add(line)
 
       safely[Truncation.Error](job.stderr().delineate.records.each(consider(_)))
       val stdout = job.text()
       val exit = job.exitStatus()
       activity.finish()
-      Outcome(exit, stdout, messages.to(List).join(t"\n"))
+      Outcome(exit, stdout, Series.freeze(messages).join(t"\n"))
 
     catch case error: Exec.Error =>
       abort(Git.Error(Reason.CannotExecuteGit, Objects.text(error.stderr)))

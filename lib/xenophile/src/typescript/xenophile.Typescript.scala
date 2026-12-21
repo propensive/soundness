@@ -34,7 +34,7 @@ package xenophile
 
 import anticipation.*
 import contingency.*
-import denominative.nil
+import denominative.{nil, size, z}
 import fulminate.*
 import gossamer.*
 import murmuration.to
@@ -475,19 +475,19 @@ object Typescript:
 
     def lex(source: Text): List[Token] raises Typescript.Error =
       val text = source.s
-      val tokens = scala.collection.mutable.ListBuffer[Token]()
+      val tokens: Sequence[Token]^ = Sequence()
       var index = 0
 
-      def word(start: Int): Int =
+      def word(start: Int, tokens: Sequence[Token]^): Int =
         var end = start
         while end < text.length && (text.charAt(end).isLetterOrDigit || text.charAt(end) == '_' ||
           text.charAt(end) == '$')
         do end += 1
 
-        tokens += Token.Word(text.substring(start, end).nn.tt)
+        tokens.add(Token.Word(text.substring(start, end).nn.tt))
         end
 
-      def number(start: Int): Int =
+      def number(start: Int, tokens: Sequence[Token]^): Int =
         var end = start
         while end < text.length && (text.charAt(end).isDigit || text.charAt(end) == '.' ||
           text.charAt(end) == 'x' || text.charAt(end) == 'e' ||
@@ -495,12 +495,16 @@ object Typescript:
           (text.charAt(end) >= 'A' && text.charAt(end) <= 'F'))
         do end += 1
 
-        tokens += Token.Num(text.substring(start, end).nn.tt)
+        tokens.add(Token.Num(text.substring(start, end).nn.tt))
         end
 
       // A string literal's *value* is the token, so `"a"` and `'a'` — the same literal type written
       // two ways — lex identically and cannot differ in any encoding computed from these tokens.
-      def string(start: Int, quote: Char): Int raises Typescript.Error =
+      // A plain using-parameter, not `raises`: a context-function result would hide `tokens`.
+      def string(start: Int, quote: Char, tokens: Sequence[Token]^)
+        ( using Tactic[Typescript.Error] )
+      :   Int =
+
         val builder = TextBuilder()
         var end = start + 1
 
@@ -516,7 +520,7 @@ object Typescript:
         then abort:
           Typescript.Error(Reason.Syntax(t"the string literal is unterminated", t"$quote"))
 
-        tokens += Token.Str(builder())
+        tokens.add(Token.Str(builder()))
         end + 1
 
       while index < text.length do
@@ -536,29 +540,29 @@ object Typescript:
         else if char == '`' then
           abort(Typescript.Error(Reason.Unsupported(t"a template literal type")))
         else if char == '"' || char == '\'' then
-          index = string(index, char)
+          index = string(index, char, tokens)
         else if char.isDigit then
-          index = number(index)
+          index = number(index, tokens)
         else if char.isLetter || char == '_' || char == '$' then
-          index = word(index)
+          index = word(index, tokens)
         else
           val operator = operators.find: operator =>
             text.regionMatches(index, operator, 0, operator.length)
 
           operator match
             case scala.Some(operator) =>
-              tokens += Token.Punct(operator.tt)
+              tokens.add(Token.Punct(operator.tt))
               index += operator.length
 
             case scala.None =>
               if singles.indexOf(char.toInt) >= 0 then
-                tokens += Token.Punct(char.tt)
+                tokens.add(Token.Punct(char.tt))
                 index += 1
               else
                 val unexpected = char.tt
                 abort(Typescript.Error(Reason.Syntax(t"unexpected character", unexpected)))
 
-      tokens.toList.to(List)
+      Series.freeze(tokens).to[List]
 
     def parse(source: Text): List[Typescript.Declaration] raises Typescript.Error =
       Cursor(lex(source)).declarations()
@@ -567,16 +571,15 @@ object Typescript:
     // single-token-lookahead, and threading an index through forty mutually recursive functions
     // obscures the grammar without making it any more correct.
     private class Cursor(tokens: List[Token]) extends scala.caps.Mutable:
-      // A stdlib `Vector` because the cursor is a plain `Int` (see below): this is O(1)
-      // `Int`-indexed random access, which the opaque collections deliberately withhold.
-      private val items: scala.collection.immutable.Vector[Token] = tokens.stdlib.toVector
+      // A `Series`, which is read at the cursor's position in effectively constant time.
+      private val items: Series[Token] = tokens.to[Series]
 
       // The cursor is a plain `Int` into an immutable vector. Mutable: parsing advances it,
       // which only the parser's exclusive owner may do.
       private var position: Int = 0
 
       def peek(ahead: Int = 0): Optional[Token] =
-        if position + ahead < items.length then items(position + ahead) else Unset
+        items.at((position + ahead).z)
 
       update def next(): Optional[Token] =
         val token = peek()
@@ -631,8 +634,8 @@ object Typescript:
         var found = false
         var index = 0
 
-        while !found && index < items.length do
-          items(index) match
+        while !found && index < items.size do
+          items.at(index.z) match
             case Token.Word(text) => found = text == t"export" || text == t"import"
             case _                => ()
 
@@ -642,8 +645,9 @@ object Typescript:
 
       update def declarations()(using Tactic[Typescript.Error]): List[Typescript.Declaration] =
         val module = moduleForm
-        val result = scala.collection.mutable.ListBuffer[Typescript.Declaration]()
-        block(Nil, module, result, ambient = false)
+
+        val result: List[Typescript.Declaration] = List.build[Typescript.Declaration]: into =>
+          block(Nil, module, into, ambient = false)
 
         val seen = Pool[Text]()
 
@@ -654,13 +658,13 @@ object Typescript:
           case _: Typescript.Declaration.Function  => true
           case _                                   => false
 
-        result.toList.foreach: declaration =>
+        result.each: declaration =>
           val key = declaration.key
 
           if !mergeable(declaration) && !seen.admit(key)
           then abort(Typescript.Error(Reason.Duplicate(key)))
 
-        result.toList.to(List)
+        result
 
       // `ambient` marks a namespace body, where every declaration is exported implicitly: an
       // ambient namespace has no notion of a private member, so its contents are as reachable as
@@ -668,7 +672,7 @@ object Typescript:
       private update def block
         ( scope:   Typescript.Declaration.Scope,
           module:  Boolean,
-          into:    scala.collection.mutable.ListBuffer[Typescript.Declaration],
+          into:    List.Builder[Typescript.Declaration]^,
           ambient: Boolean )
         ( using Tactic[Typescript.Error] )
       :   Unit =
@@ -681,7 +685,7 @@ object Typescript:
       private update def declaration
         ( scope:   Typescript.Declaration.Scope,
           module:  Boolean,
-          into:    scala.collection.mutable.ListBuffer[Typescript.Declaration],
+          into:    List.Builder[Typescript.Declaration]^,
           ambient: Boolean )
         ( using Tactic[Typescript.Error] )
       :   Unit =
@@ -702,7 +706,7 @@ object Typescript:
       private update def declared
         ( scope:   Typescript.Declaration.Scope,
           module:  Boolean,
-          into:    scala.collection.mutable.ListBuffer[Typescript.Declaration],
+          into:    List.Builder[Typescript.Declaration]^,
           ambient: Boolean,
           visible: Boolean )
         ( using Tactic[Typescript.Error] )
@@ -717,17 +721,17 @@ object Typescript:
           block(scope + List(name), module, into, ambient = visible)
           expect(t"}")
         else if at(t"interface") then
-          into += interfaceDeclaration(scope, visible)
+          into.add(interfaceDeclaration(scope, visible))
         else if at(t"class") || at(t"abstract") then
-          into += classDeclaration(scope, visible)
+          into.add(classDeclaration(scope, visible))
         else if at(t"type") then
-          into += aliasDeclaration(scope, visible)
+          into.add(aliasDeclaration(scope, visible))
         else if at(t"enum") || at(t"const") && ahead(1, t"enum") then
-          into += enumDeclaration(scope, visible)
+          into.add(enumDeclaration(scope, visible))
         else if at(t"function") then
-          into += functionDeclaration(scope, visible)
+          into.add(functionDeclaration(scope, visible))
         else if at(t"const") || at(t"let") || at(t"var") then
-          into += variableDeclaration(scope, visible)
+          into.add(variableDeclaration(scope, visible))
         else
           abort(Typescript.Error(Reason.Unsupported(t"a top-level ${here} declaration")))
 
@@ -800,17 +804,17 @@ object Typescript:
         expect(t"enum")
         val name = identifier()
         expect(t"{")
-        val members = scala.collection.mutable.ListBuffer[(Text, Optional[Text])]()
 
-        while !at(t"}") && peek().present do
-          val member = identifier()
-          val value: Optional[Text] = if skip(t"=") then identifier() else Unset
-          members += ((member, value))
-          separator()
+        val members: List[(Text, Optional[Text])] = List.build[(Text, Optional[Text])]: members =>
+          while !at(t"}") && peek().present do
+            val member = identifier()
+            val value: Optional[Text] = if skip(t"=") then identifier() else Unset
+            members.add((member, value))
+            separator()
 
         expect(t"}")
 
-        Typescript.Declaration.Enumeration(name, scope, members.toList.to(List), constant, exported)
+        Typescript.Declaration.Enumeration(name, scope, members, constant, exported)
 
       private update def functionDeclaration(scope: Typescript.Declaration.Scope, exported: Boolean)
         ( using Tactic[Typescript.Error] )
@@ -841,18 +845,17 @@ object Typescript:
       // --- members -----------------------------------------------------------------------------
 
       private update def memberList()(using Tactic[Typescript.Error]): List[Typescript.Member] =
-        val members = scala.collection.mutable.ListBuffer[Typescript.Member]()
-
-        while !at(t"}") && peek().present do
-          member().let: value => members += value
-          separator()
+        val members: List[Typescript.Member] = List.build[Typescript.Member]: members =>
+          while !at(t"}") && peek().present do
+            member().let: value => members.add(value)
+            separator()
 
         // Overload groups are folded here rather than in the grammar: consecutive signatures under
         // one name and kind are one member with several signatures, in declaration order, because
         // that order is what TypeScript's overload resolution reads.
         val merged = Register[Text, Typescript.Member]()
 
-        members.toList.foreach: member =>
+        members.each: member =>
           val selector = member.selector
 
           merged.at(selector) match
@@ -985,65 +988,66 @@ object Typescript:
       :   List[Typescript.Type.Parameter] =
 
         if !skip(t"<") then Nil else
-          val parameters = scala.collection.mutable.ListBuffer[Typescript.Type.Parameter]()
+          val parameters: List[Typescript.Type.Parameter] =
+            List.build[Typescript.Type.Parameter]: parameters =>
+              while !at(t">") && peek().present do
+                if at(t"infer")
+                then abort(Typescript.Error(Reason.Unsupported(t"an `infer` binder")))
 
-          while !at(t">") && peek().present do
-            if at(t"infer") then abort(Typescript.Error(Reason.Unsupported(t"an `infer` binder")))
-            val name = identifier()
+                val name = identifier()
 
-            val bound: Optional[Typescript.Type] =
-              if skip(t"extends") then typeExpression() else Unset
+                val bound: Optional[Typescript.Type] =
+                  if skip(t"extends") then typeExpression() else Unset
 
-            val default: Optional[Typescript.Type] = if skip(t"=") then typeExpression() else Unset
-            parameters += Typescript.Type.Parameter(name, bound, default)
-            skip(t",")
+                val default: Optional[Typescript.Type] =
+                  if skip(t"=") then typeExpression() else Unset
+
+                parameters.add(Typescript.Type.Parameter(name, bound, default))
+                skip(t",")
 
           expect(t">")
-          parameters.toList.to(List)
+          parameters
 
       private update def typeArguments()(using Tactic[Typescript.Error]): List[Typescript.Type] =
         if !skip(t"<") then Nil else
-          val arguments = scala.collection.mutable.ListBuffer[Typescript.Type]()
-
-          while !at(t">") && peek().present do
-            arguments += typeExpression()
-            skip(t",")
+          val arguments: List[Typescript.Type] = List.build[Typescript.Type]: arguments =>
+            while !at(t">") && peek().present do
+              arguments.add(typeExpression())
+              skip(t",")
 
           expect(t">")
-          arguments.toList.to(List)
+          arguments
 
       private update def typeList()(using Tactic[Typescript.Error]): List[Typescript.Type] =
-        val types = scala.collection.mutable.ListBuffer[Typescript.Type]()
-        types += typeExpression()
-        while skip(t",") do types += typeExpression()
-
-        types.toList.to(List)
+        List.build[Typescript.Type]: types =>
+          types.add(typeExpression())
+          while skip(t",") do types.add(typeExpression())
 
       private update def parameterList()(using Tactic[Typescript.Error])
       :   List[Typescript.Type.Argument] =
 
         expect(t"(")
-        val parameters = scala.collection.mutable.ListBuffer[Typescript.Type.Argument]()
-
-        while !at(t")") && peek().present do
-          val rest = skip(t"...")
-          // Parameter modifiers (`public readonly x: T`) appear in constructor parameter
-          // properties; they declare a member, but the parameter's own contract is its type.
-          skip(t"public")
-          skip(t"protected")
-          skip(t"private")
-          skip(t"readonly")
-          val name = identifier()
-          val optional = skip(t"?")
-          val typed: Optional[Typescript.Type] = if skip(t":") then typeExpression() else Unset
-          // A default value makes a parameter optional; the value itself is behaviour, not
-          // contract, so it is consumed and discarded.
-          if skip(t"=") then skipDefault()
-          parameters += Typescript.Type.Argument(name, typed, optional, rest)
-          skip(t",")
+        val parameters: List[Typescript.Type.Argument] =
+          List.build[Typescript.Type.Argument]: parameters =>
+            while !at(t")") && peek().present do
+              val rest = skip(t"...")
+              // Parameter modifiers (`public readonly x: T`) appear in constructor parameter
+              // properties; they declare a member, but the parameter's own contract is its type.
+              skip(t"public")
+              skip(t"protected")
+              skip(t"private")
+              skip(t"readonly")
+              val name = identifier()
+              val optional = skip(t"?")
+              val typed: Optional[Typescript.Type] = if skip(t":") then typeExpression() else Unset
+              // A default value makes a parameter optional; the value itself is behaviour, not
+              // contract, so it is consumed and discarded.
+              if skip(t"=") then skipDefault()
+              parameters.add(Typescript.Type.Argument(name, typed, optional, rest))
+              skip(t",")
 
         expect(t")")
-        parameters.toList.to(List)
+        parameters
 
       private update def skipDefault(): Unit =
         var depth = 0
@@ -1063,21 +1067,19 @@ object Typescript:
         val first = intersection()
 
         if !at(t"|") then first else
-          val members = scala.collection.mutable.ListBuffer[Typescript.Type]()
-          members += first
-          while skip(t"|") do members += intersection()
-
-          Typescript.Type.Union(members.toList.to(List))
+          Typescript.Type.Union:
+            List.build[Typescript.Type]: members =>
+              members.add(first)
+              while skip(t"|") do members.add(intersection())
 
       private update def intersection()(using Tactic[Typescript.Error]): Typescript.Type =
         val first = suffixed()
 
         if !at(t"&") then first else
-          val members = scala.collection.mutable.ListBuffer[Typescript.Type]()
-          members += first
-          while skip(t"&") do members += suffixed()
-
-          Typescript.Type.Intersection(members.toList.to(List))
+          Typescript.Type.Intersection:
+            List.build[Typescript.Type]: members =>
+              members.add(first)
+              while skip(t"&") do members.add(suffixed())
 
       // `T[]`, `T[][]` and `T[K]` all suffix a primary type, and they chain.
       private update def suffixed()(using Tactic[Typescript.Error]): Typescript.Type =
@@ -1151,31 +1153,30 @@ object Typescript:
 
         else if at(t"[") then
           expect(t"[")
-          val members = scala.collection.mutable.ListBuffer[Typescript.Type]()
-          val names = scala.collection.mutable.ListBuffer[Optional[Text]]()
+          // Each element with its label, which is read before it.
+          val elements: List[(Typescript.Type, Optional[Text])] =
+            List.build[(Typescript.Type, Optional[Text])]: elements =>
+              while !at(t"]") && peek().present do
+                skip(t"...")
+                skip(t"readonly")
 
-          while !at(t"]") && peek().present do
-            skip(t"...")
-            skip(t"readonly")
+                // A labelled tuple element (`[first: A, second: B]`) names a position; the name is
+                // documentation to TypeScript, so it is kept but never distinguishes a type.
+                val label: Optional[Text] =
+                  if ahead(1, t":") then
+                    val name = identifier()
+                    expect(t":")
+                    name
+                  else
+                    Unset
 
-            // A labelled tuple element (`[first: A, second: B]`) names a position; the name is
-            // documentation to TypeScript, so it is kept but never distinguishes a type.
-            val label: Optional[Text] =
-              if ahead(1, t":") then
-                val name = identifier()
-                expect(t":")
-                name
-              else
-                Unset
-
-            names += label
-            members += typeExpression()
-            skip(t"?")
-            skip(t",")
+                elements.add((typeExpression(), label))
+                skip(t"?")
+                skip(t",")
 
           expect(t"]")
 
-          Typescript.Type.Tuple(members.toList.to(List), names.toList.to(List))
+          Typescript.Type.Tuple(elements.map(_(0)), elements.map(_(1)))
 
         else if at(t"keyof") then
           next()
@@ -1227,11 +1228,11 @@ object Typescript:
             case _ => abort(Typescript.Error(Reason.Syntax(t"expected a type", here)))
 
       private update def qualifiedName()(using Tactic[Typescript.Error]): Text =
-        val parts = scala.collection.mutable.ListBuffer[Text]()
-        parts += identifier()
-        while skip(t".") do parts += identifier()
+        val parts: List[Text] = List.build[Text]: parts =>
+          parts.add(identifier())
+          while skip(t".") do parts.add(identifier())
 
-        parts.toList.map(_.s).mkString(".").tt
+        parts.join(t".")
 
 trait Typescript extends Ecosystem:
   type Grammar = Typescript.Dialect.type

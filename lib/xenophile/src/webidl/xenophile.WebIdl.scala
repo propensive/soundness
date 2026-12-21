@@ -547,15 +547,13 @@ object WebIdl:
     import scala.collection.immutable.{::, Nil as SNil}
 
     def parse(source: Text): List[WebIdl.Definition] raises Error =
-      val definitions = scala.collection.mutable.ListBuffer[WebIdl.Definition]()
       var tokens = tokenize(source.s)
 
-      while tokens.nonEmpty do
-        val (definition, rest) = item(tokens)
-        definitions += definition
-        tokens = rest
-
-      definitions.toList.to(List)
+      List.build[WebIdl.Definition]: definitions =>
+        while tokens.nonEmpty do
+          val (definition, rest) = item(tokens)
+          definitions.add(definition)
+          tokens = rest
 
     private def fail(detail: Text, tokens: SList[String]): Nothing raises Error =
       val near = Text(tokens.take(5).mkString(" "))

@@ -35,7 +35,6 @@ package anthology
 // Deliberate stdlib opt-out for the graph algorithms below: queue-and-visited-set code over
 // adjacency maps, bridged from the opaque collections through the greppable `stdlib` boundary.
 import scala.collection.immutable as sci
-import scala.collection.mutable as scm
 import scala.util.control as suc
 
 import ambience.*
@@ -50,6 +49,7 @@ import galilei.*
 import parasite.*
 import prepositional.*
 import serpentine.*
+import vacuous.*
 
 import systems.javaBaseSystem
 
@@ -81,11 +81,11 @@ object Toolchain:
     // nodes contains a cycle.
     val nodes = all.flatMap { edge => sci.List[Key](key(edge.source), key(edge.target)) }.distinct
     val outgoing = all.groupBy: edge => key(edge.source)
-    val indegree = scm.HashMap[Key, Int]().withDefaultValue(0)
+    val indegree: Registry[Key, Int]^ = Registry()
 
-    all.foreach: edge => indegree(key(edge.target)) = indegree(key(edge.target)) + 1
+    all.foreach: edge => indegree(key(edge.target)) = indegree.fetch(key(edge.target), 0) + 1
 
-    var queue: sci.List[Key] = nodes.filter(indegree(_) == 0)
+    var queue: sci.List[Key] = nodes.filter(indegree.fetch(_, 0) == 0)
     var remaining: Int = nodes.length
 
     while !queue.isEmpty do
@@ -95,8 +95,8 @@ object Toolchain:
 
       outgoing.getOrElse(node, sci.Nil).foreach: edge =>
         val target = key(edge.target)
-        indegree(target) = indegree(target) - 1
-        if indegree(target) == 0 then queue = target :: queue
+        indegree(target) = indegree.fetch(target, 0) - 1
+        if indegree.fetch(target, 0) == 0 then queue = target :: queue
 
     if remaining > 0 then abort(Link.Error(Link.Error.Reason.CyclicToolchain))
 
@@ -260,37 +260,46 @@ case class Toolchain private (edges: List[Toolchain.Edge]):
 
       // Level-synchronous breadth-first search, counting shortest routes (capped at two) to
       // detect ambiguity, and recording each node's discovering edge for reconstruction.
-      val discovery = scm.HashMap[Toolchain.Key, Toolchain.Edge]()
-      val routes = scm.HashMap[Toolchain.Key, Int](origin -> 1)
+      val discovery: Registry[Toolchain.Key, Toolchain.Edge]^ = Registry()
+      val routes: Registry[Toolchain.Key, Int]^ = Registry()
+      routes(origin) = 1
       var frontier: sci.List[Toolchain.Key] = sci.List(origin)
       var visited: sci.Set[Toolchain.Key] = sci.Set(origin)
 
       while !frontier.isEmpty && !visited.contains(goal) do
-        val next = scm.LinkedHashMap[Toolchain.Key, Int]()
+        val next: Register[Toolchain.Key, Int]^ = Register()
 
         frontier.foreach: node =>
           adjacency.getOrElse(node, sci.Nil).foreach: edge =>
             val reached = Toolchain.key(edge.target)
 
             if !visited.contains(reached) then
-              if !next.contains(reached) then discovery(reached) = edge
-              next(reached) = (next.getOrElse(reached, 0) + routes(node)).min(2)
+              if !next.defines(reached) then discovery(reached) = edge
+              next(reached) = (next.fetch(reached, 0) + routes.fetch(node, 0)).min(2)
 
-        next.foreach: (node, count) => routes(node) = count
-        visited = visited ++ next.keySet
-        frontier = next.keys.to(sci.List)
+        var reached: sci.List[Toolchain.Key] = sci.Nil
+
+        next.each: (node, count) =>
+          routes(node) = count
+          visited = visited + node
+          reached = node :: reached
+
+        frontier = reached.reverse
 
       if !visited.contains(goal)
       then abort(Link.Error(Link.Error.Reason.NoPath(source.id, target.id)))
 
-      if routes(goal) > 1
+      if routes.fetch(goal, 0) > 1
       then abort(Link.Error(Link.Error.Reason.AmbiguousPath(source.id, target.id)))
 
       var route: List[Toolchain.Edge] = Nil
       var current: Artifact = target
 
       while current != source do
-        val edge = discovery(Toolchain.key(current))
+        val edge =
+          discovery.probe(Toolchain.key(current), Unset).or:
+            panic(m"a format was reached with no edge to discover it by")
+
         route = edge :: route
         current = edge.source
 

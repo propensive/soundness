@@ -34,8 +34,10 @@ package cataclysm
 
 import anticipation.*
 import contingency.*
+import denominative.nil
 import gossamer.*
 import nomenclature.*
+import rudiments.reverse
 import vacuous.*
 import zephyrine.*
 import cataclysm.Selector
@@ -103,8 +105,7 @@ private[cataclysm] object SelectorParser:
     // ── selector list / complex / compound ──────────────────────────────────
 
     private def selectorList(relative: Boolean): SelectorList =
-      val acc = scala.collection.mutable.ListBuffer[Selector]()
-      acc.append(complex(relative))
+      var acc: List[Selector] = List(complex(relative))
       var continue = true
 
       while continue do
@@ -113,26 +114,26 @@ private[cataclysm] object SelectorParser:
         if cursor.peek == ',' then
           cursor.advance()
           ws()
-          acc.append(complex(relative))
+          acc = complex(relative) :: acc
         else
           continue = false
 
-      SelectorList(acc.to(List))
+      SelectorList(acc.reverse)
 
     private def complex(relative: Boolean): Selector =
       ws()
       val lead = if relative then leadingCombinator() else Unset
       ws()
       val head = compound()
-      val rest = scala.collection.mutable.ListBuffer[(Combinator, Compound)]()
+      var rest: List[(Combinator, Compound)] = Nil
       var continue = true
 
       while continue do
         combinatorBetween() match
-          case comb: Combinator => rest.append((comb, compound()))
+          case comb: Combinator => rest = (comb, compound()) :: rest
           case _                => continue = false
 
-      Selector(lead, head, rest.to(List))
+      Selector(lead, head, rest.reverse)
 
     private def combinator(kind: Combinator): Combinator =
       cursor.advance()
@@ -167,10 +168,10 @@ private[cataclysm] object SelectorParser:
       else unexpected()
 
     private def compound(): Compound =
-      val parts = scala.collection.mutable.ListBuffer[Simple]()
+      var parts: List[Simple] = Nil
 
       typeOrUniversal() match
-        case simple: Simple => parts.append(simple)
+        case simple: Simple => parts = simple :: parts
         case _              => ()
 
       var continue = true
@@ -178,19 +179,19 @@ private[cataclysm] object SelectorParser:
       while continue do
         val datum = cursor.peek
 
-        if datum == '#' then parts.append(id())
-        else if datum == '.' then parts.append(cls())
-        else if datum == '[' then parts.append(attribute())
-        else if datum == '&' then nesting(parts)
-        else if datum == ':' then parts.append(pseudo())
+        if datum == '#' then parts = id() :: parts
+        else if datum == '.' then parts = cls() :: parts
+        else if datum == '[' then parts = attribute() :: parts
+        else if datum == '&' then parts = nesting() :: parts
+        else if datum == ':' then parts = pseudo() :: parts
         else continue = false
 
-      if parts.isEmpty then fail(Css.Error.Reason.EmptySelector)
-      Compound(parts.to(List))
+      if parts.nil then fail(Css.Error.Reason.EmptySelector)
+      Compound(parts.reverse)
 
-    private def nesting(parts: scala.collection.mutable.ListBuffer[Simple]): Unit =
+    private def nesting(): Simple =
       cursor.advance()
-      parts.append(Simple.Nesting)
+      Simple.Nesting
 
     // ── type, universal and namespaces ──────────────────────────────────────
 

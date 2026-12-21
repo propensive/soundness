@@ -175,16 +175,15 @@ private[punctuation] object ParserSupport:
     val s = info.s
     val n = s.length
     if n == 0 then return Nil
-    val result = scala.collection.mutable.ListBuffer[Text]()
-    var i = 0
 
-    while i < n do
-      i = walk(s, i)(isSpaceTab)
-      val start = i
-      i = walk(s, i): c => !isSpaceTab(c)
-      if i > start then result += s.substring(start, i).nn.tt
+    List.build[Text]: result =>
+      var i = 0
 
-    result.to(List)
+      while i < n do
+        i = walk(s, i)(isSpaceTab)
+        val start = i
+        i = walk(s, i): c => !isSpaceTab(c)
+        if i > start then result.add(s.substring(start, i).nn.tt)
 
   // ─── leaf classifiers ─────────────────────────────────────────────────────
 

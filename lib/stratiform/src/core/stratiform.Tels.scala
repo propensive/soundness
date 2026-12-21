@@ -590,7 +590,7 @@ object Tels extends Tels2:
     :   List[Tels.Layer] raises Tel.Error raises Resolution.Error =
 
       val declared = schema.layers
-      val chosen = scala.collection.mutable.ListBuffer.empty[Tels.Layer]
+      val chosen: Sequence[Tels.Layer]^ = Sequence()
       var cursor = 0
 
       selection.each: name =>
@@ -601,14 +601,14 @@ object Tels extends Tels2:
 
           while !found && cursor < declared.length do
             if declared.readUnchecked(cursor).name == name then
-              chosen += declared.readUnchecked(cursor)
+              chosen.add(declared.readUnchecked(cursor))
               found = true
 
             cursor += 1
 
           if !found then abort(Tel.Error(Reason.LayerOrderMismatch))
 
-      chosen.to(List)
+      Series.freeze(chosen).to[List]
 
     // Top-level entry: applies every layer in `schema.layers` to the
     // schema's base, returning a composed Schema with empty `layers`.
@@ -929,16 +929,16 @@ object Tels extends Tels2:
     private[stratiform] def contained(replacing: Array[Text]^{}, inherited: Array[Text]^{})
     :   Boolean =
 
-      val motifs = scala.collection.mutable.ArrayBuffer.empty[Motif]
+      val motifs: Sequence[Motif]^ = Sequence()
       var compiled = true
 
       replacing.each: pattern =>
         Patterns.compile(pattern) match
-          case motif: Motif => motifs += motif
+          case motif: Motif => motifs.add(motif)
           case _            => compiled = false
 
       if !compiled then false else
-        val candidates = motifs.to(List)
+        val candidates = Series.freeze(motifs).to[List]
         var holds = true
 
         inherited.each: pattern =>
@@ -1372,10 +1372,10 @@ object Tels extends Tels2:
       var name: Optional[Text] = Unset
       var sigil: Optional[Char] = Unset
       var documentStruct: Optional[Struct] = Unset
-      val records  = scala.collection.mutable.ArrayBuffer.empty[RecordDefinition]
-      val scalars  = scala.collection.mutable.ArrayBuffer.empty[ScalarDefinition]
-      val selects  = scala.collection.mutable.ArrayBuffer.empty[SelectDefinition]
-      val layers   = scala.collection.mutable.ArrayBuffer.empty[Layer]
+      val records: Sequence[RecordDefinition]^ = Sequence()
+      val scalars: Sequence[ScalarDefinition]^ = Sequence()
+      val selects: Sequence[SelectDefinition]^ = Sequence()
+      val layers: Sequence[Layer]^ = Sequence()
 
       compounds.extent.each: i =>
         val c = compounds(i)
@@ -1387,11 +1387,11 @@ object Tels extends Tels2:
             val s = firstAtomText(c)
             sigil = s.let: text => if text.nil then Unset else text.s.charAt(0)
 
-          case "record"   => records  += parseRecord(c)
-          case "scalar"   => scalars  += parseScalar(c)
-          case "select"   => selects  += parseSelect(c)
+          case "record"   => records.add(parseRecord(c))
+          case "scalar"   => scalars.add(parseScalar(c))
+          case "select"   => selects.add(parseSelect(c))
           case "document" => documentStruct = parseBody(c)
-          case "layer"    => layers   += parseLayer(c)
+          case "layer"    => layers.add(parseLayer(c))
           case _          => abort(Tel.Error(Reason.UnknownKeyword))
 
       val builtinScalars =
@@ -1404,11 +1404,11 @@ object Tels extends Tels2:
       Tels
         ( name     = name.or(abort(Tel.Error(Reason.RequiredMemberAbsent))),
           document = documentStruct.or(abort(Tel.Error(Reason.RequiredMemberAbsent))),
-          layers   = Array.from(layers),
+          layers   = Series.freeze(layers).to[Array],
           sigil    = sigil,
-          records  = Array.from(records),
-          scalars  = builtinScalars + Array.from(scalars),
-          selects  = Array.from(selects) )
+          records  = Series.freeze(records).to[Array],
+          scalars  = builtinScalars + Series.freeze(scalars).to[Array],
+          selects  = Series.freeze(selects).to[Array] )
 
     private def firstAtomText(c: Tel.Compound): Optional[Text] =
       val texts = c.atoms.sweep { case Tel.Atom.Inline(t, _) => t }
@@ -1492,20 +1492,20 @@ object Tels extends Tels2:
     private def parseSelect(c: Tel.Compound): SelectDefinition raises Tel.Error =
       val seName = nameOf(c).or(abort(Tel.Error(Reason.RequiredMemberAbsent)))
       val children   = childCompounds(c)
-      val variants   = scala.collection.mutable.ArrayBuffer.empty[Variant]
-      val validators = scala.collection.mutable.ArrayBuffer.empty[Text]
-      val excludes   = scala.collection.mutable.ArrayBuffer.empty[Text]
+      val variants: Sequence[Variant]^ = Sequence()
+      val validators: Sequence[Text]^ = Sequence()
+      val excludes: Sequence[Text]^ = Sequence()
 
       children.each: cc =>
         cc.keyword.s match
-          case "validate"    => atomTexts(cc).each(validators += _)
-          case "exclude"     => scalarAtomText(cc).let: keyword => excludes += keyword
+          case "validate"    => atomTexts(cc).each(validators.add(_))
+          case "exclude"     => scalarAtomText(cc).let: keyword => excludes.add(keyword)
           case "description" => ()
 
           case "variant" =>
             val ats = atomTexts(cc)
             if ats.length < 2 then abort(Tel.Error(Reason.RequiredMemberAbsent))
-            variants +=
+            variants.add:
               Variant
                 ( ats.readUnchecked(0),
                   parseType(ats.readUnchecked(1)),
@@ -1515,8 +1515,11 @@ object Tels extends Tels2:
             abort(Tel.Error(Reason.UnknownKeyword))
 
       SelectDefinition
-        ( seName, Array.from(variants), Array.from(validators), descriptionOf(children),
-          Array.from(excludes) )
+        ( seName,
+          Series.freeze(variants).to[Array],
+          Series.freeze(validators).to[Array],
+          descriptionOf(children),
+          Series.freeze(excludes).to[Array] )
 
     private def parseBody(c: Tel.Compound): Optional[Struct] raises Tel.Error =
       val (members, validators) = parseMembersAndValidators(childCompounds(c))
@@ -1526,17 +1529,17 @@ object Tels extends Tels2:
       // §20.5: the name is carried either as the first inline atom
       // (`layer auth`) or as an explicit `name <value>` child compound.
       var name: Optional[Text] = firstAtomText(c)
-      val recs = scala.collection.mutable.ArrayBuffer.empty[RecordDefinition]
-      val scs  = scala.collection.mutable.ArrayBuffer.empty[ScalarDefinition]
-      val sels = scala.collection.mutable.ArrayBuffer.empty[SelectDefinition]
+      val recs: Sequence[RecordDefinition]^ = Sequence()
+      val scs: Sequence[ScalarDefinition]^ = Sequence()
+      val sels: Sequence[SelectDefinition]^ = Sequence()
       var overlay: Optional[Struct] = Struct(Array.empty, Array.empty)
 
       childCompounds(c).each: cc =>
         cc.keyword.s match
           case "name"    => if name.absent then name = scalarAtomText(cc)
-          case "record"  => recs += parseRecord(cc)
-          case "scalar"  => scs  += parseScalar(cc)
-          case "select"  => sels += parseSelect(cc)
+          case "record"  => recs.add(parseRecord(cc))
+          case "scalar"  => scs.add(parseScalar(cc))
+          case "select"  => sels.add(parseSelect(cc))
           case "overlay" => overlay = parseBody(cc)
           case _         => abort(Tel.Error(Reason.UnknownKeyword))
 
@@ -1545,32 +1548,32 @@ object Tels extends Tels2:
       Layer
         ( name    = lyName,
           overlay = overlay.or(Struct(Array.empty, Array.empty)),
-          records = Array.from(recs),
-          scalars = Array.from(scs),
-          selects = Array.from(sels) )
+          records = Series.freeze(recs).to[Array],
+          scalars = Series.freeze(scs).to[Array],
+          selects = Series.freeze(sels).to[Array] )
 
     private def parseMembersAndValidators(compounds: Array[Tel.Compound]^{})
     :   (Array[Member]^{}, Array[Text]^{}) raises Tel.Error =
 
-      val members    = scala.collection.mutable.ArrayBuffer.empty[Member]
-      val validators = scala.collection.mutable.ArrayBuffer.empty[Text]
+      val members: Sequence[Member]^ = Sequence()
+      val validators: Sequence[Text]^ = Sequence()
 
       compounds.each: cc =>
         cc.keyword.s match
-          case "field"    => members += parseField(cc)
-          case "select"   => members += parseSelectRef(cc)
-          case "validate" => atomTexts(cc).each(validators += _)
+          case "field"    => members.add(parseField(cc))
+          case "select"   => members.add(parseSelectRef(cc))
+          case "validate" => atomTexts(cc).each(validators.add(_))
 
           case "exclude" =>
             val ats = atomTexts(cc)
-            if ats.length >= 1 then members += Exclude(ats.readUnchecked(0))
+            if ats.length >= 1 then members.add(Exclude(ats.readUnchecked(0)))
 
           // The Definition's own `description` (§20); consumed by the
           // enclosing parseRecord/parseBody, not a member.
           case "description" => ()
           case _             => abort(Tel.Error(Reason.UnknownKeyword))
 
-      (Array.from(members), Array.from(validators))
+      (Series.freeze(members).to[Array], Series.freeze(validators).to[Array])
 
     private def parseField(c: Tel.Compound): Field raises Tel.Error =
       val ats = atomTexts(c)
@@ -1764,23 +1767,23 @@ object Tels extends Tels2:
       ( children: Array[Tel.Element]^{}, fieldIdx: Int, selectIdx: Int, validateIdx: Int )
     :   (Array[Member]^{}, Array[Text]^{}) =
 
-      val members    = scala.collection.mutable.ArrayBuffer.empty[Member]
-      val validators = scala.collection.mutable.ArrayBuffer.empty[Text]
+      val members: Sequence[Member]^ = Sequence()
+      val validators: Sequence[Text]^ = Sequence()
 
       children.extent.each: i =>
         val e = children(i)
 
         kidx(e) match
-          case k if k == fieldIdx    => members += fieldFromElement(e)
-          case k if k == selectIdx   => members += selectRefFromElement(e)
+          case k if k == fieldIdx    => members.add(fieldFromElement(e))
+          case k if k == selectIdx   => members.add(selectRefFromElement(e))
 
           case k if k == validateIdx => e match
-            case Tel.Element.Value(_, _, t) => validators += t
+            case Tel.Element.Value(_, _, t) => validators.add(t)
             case _                          => ()
 
           case _ => ()
 
-      (Array.from(members), Array.from(validators))
+      (Series.freeze(members).to[Array], Series.freeze(validators).to[Array])
 
     // Record meta: name=0, Member{field=1, select=2, validate=3}, description=4.
     private def recordFromElement(element: Tel.Element): RecordDefinition =
@@ -1805,28 +1808,32 @@ object Tels extends Tels2:
     // Select meta: name=0, SelectChild{variant=1, exclude=2, validate=3}, description=4.
     private def selectFromElement(element: Tel.Element): SelectDefinition =
       val ch = childrenOf(element)
-      val variants   = scala.collection.mutable.ArrayBuffer.empty[Variant]
-      val validators = scala.collection.mutable.ArrayBuffer.empty[Text]
-      val excludes   = scala.collection.mutable.ArrayBuffer.empty[Text]
+      val variants: Sequence[Variant]^ = Sequence()
+      val validators: Sequence[Text]^ = Sequence()
+      val excludes: Sequence[Text]^ = Sequence()
 
       ch.extent.each: i =>
         val e = ch(i)
 
         kidx(e) match
-          case 1 => variants += variantFromElement(e)
+          case 1 => variants.add(variantFromElement(e))
 
           case 2 => e match
-            case Tel.Element.Value(_, _, t) => excludes += t
+            case Tel.Element.Value(_, _, t) => excludes.add(t)
             case _                          => ()
 
           case 3 => e match
-            case Tel.Element.Value(_, _, t) => validators += t
+            case Tel.Element.Value(_, _, t) => validators.add(t)
             case _                          => ()
 
           case _ => ()
 
-      SelectDefinition(textAt(ch, 0).or(t""), Array.from(variants), Array.from(validators),
-          textAt(ch, 4), Array.from(excludes))
+      SelectDefinition
+        ( textAt(ch, 0).or(t""),
+          Series.freeze(variants).to[Array],
+          Series.freeze(validators).to[Array],
+          textAt(ch, 4),
+          Series.freeze(excludes).to[Array] )
 
     // Body meta: Member{field=0, select=1, validate=2}.
     private def bodyFromElement(element: Tel.Element): Struct =
@@ -1866,19 +1873,22 @@ object Tels extends Tels2:
       val context = Context(axiom)
       import context.*
 
-      val buffer = scala.collection.mutable.ArrayBuffer.empty[Tel.Element]
-      buffer += value(0, "Identifier", schema.name)
-      schema.sigil.let: sigil => buffer += value(1, "Sigil", sigil.tt)
-      schema.records.each: record => buffer += node(2, "Record", recordChildren(context, record))
+      val children: Array[Tel.Element]^{} = Array.gather[Tel.Element]: buffer =>
+        buffer.add(value(0, "Identifier", schema.name))
+        schema.sigil.let: sigil => buffer.add(value(1, "Sigil", sigil.tt))
+        schema.records.each: record =>
+          buffer.add(node(2, "Record", recordChildren(context, record)))
 
-      schema.scalars.each: scalar =>
-        if !builtin(scalar) then buffer += node(3, "Scalar", scalarChildren(context, scalar))
+        schema.scalars.each: scalar =>
+          if !builtin(scalar) then buffer.add(node(3, "Scalar", scalarChildren(context, scalar)))
 
-      schema.selects.each: select => buffer += node(4, "Select", selectChildren(context, select))
-      buffer += node(5, "Body", bodyChildren(context, schema.document, 0, 1, 2))
-      schema.layers.each: layer0 => buffer += node(6, "Layer", layerChildren(context, layer0))
+        schema.selects.each: select =>
+          buffer.add(node(4, "Select", selectChildren(context, select)))
 
-      Tel.Element.Node(Unset, axiom.document, Array.from(buffer))
+        buffer.add(node(5, "Body", bodyChildren(context, schema.document, 0, 1, 2)))
+        schema.layers.each: layer0 => buffer.add(node(6, "Layer", layerChildren(context, layer0)))
+
+      Tel.Element.Node(Unset, axiom.document, children)
 
     // A layer as a document root of its own, under the axiom's `Layer` definition: the form BinTEL
     // §8.1 hashes for a layer component, and — with an empty name and a single atom — for an atom.
@@ -1939,48 +1949,44 @@ object Tels extends Tels2:
     // default=7, description=8, index=9 (an `Index` node: path=0).
     private def fieldChildren(context: Context, field: Field): Array[Tel.Element]^{} raises Error =
       import context.*
-      val buffer = scala.collection.mutable.ArrayBuffer.empty[Tel.Element]
-      buffer += value(0, "Identifier", field.keyword)
-      buffer += value(1, "TypeName", typeName(field.fieldType, field.keyword))
-      polarityFlags(context, buffer, field.required, 2, 3)
-      polarityFlags(context, buffer, field.repeatable, 4, 5)
-      if field.key then buffer += flag(6)
-      field.default.let: default => buffer += value(7, "String", default)
-      field.description.let: description => buffer += value(8, "String", description)
+      Array.gather[Tel.Element]: buffer =>
+        buffer.add(value(0, "Identifier", field.keyword))
+        buffer.add(value(1, "TypeName", typeName(field.fieldType, field.keyword)))
+        polarityFlags(context, buffer, field.required, 2, 3)
+        polarityFlags(context, buffer, field.repeatable, 4, 5)
+        if field.key then buffer.add(flag(6))
+        field.default.let: default => buffer.add(value(7, "String", default))
+        field.description.let: description => buffer.add(value(8, "String", description))
 
-      field.indexes.each: index =>
-        buffer += node(9, "Index", index.paths.to[Array].map(value(0, "String", _)))
-
-      Array.from(buffer)
+        field.indexes.each: index =>
+          buffer.add(node(9, "Index", index.paths.to[Array].map(value(0, "String", _))))
 
     private def polarityFlags
-      ( context: Context, buffer: scala.collection.mutable.ArrayBuffer[Tel.Element],
+      ( context: Context, buffer: Array.Builder[Tel.Element]^,
         polarity: Polarity, looseIndex: Int, tightIndex: Int )
     :   Unit =
 
       polarity match
         case Polarity.Implicit => ()
-        case Polarity.Loose    => buffer += context.flag(looseIndex)
-        case Polarity.Tight    => buffer += context.flag(tightIndex)
+        case Polarity.Loose    => buffer.add(context.flag(looseIndex))
+        case Polarity.Tight    => buffer.add(context.flag(tightIndex))
 
     // SelectRef meta: reference=0, optional=1, required=2, repeatable=3, irrepeatable=4.
     private def selectRefChildren(context: Context, select: SelectRef): Array[Tel.Element]^{} =
-      val buffer = scala.collection.mutable.ArrayBuffer.empty[Tel.Element]
-      buffer += context.value(0, "TypeName", select.reference)
-      polarityFlags(context, buffer, select.required, 1, 2)
-      polarityFlags(context, buffer, select.repeatable, 3, 4)
-      Array.from(buffer)
+      Array.gather[Tel.Element]: buffer =>
+        buffer.add(context.value(0, "TypeName", select.reference))
+        polarityFlags(context, buffer, select.required, 1, 2)
+        polarityFlags(context, buffer, select.repeatable, 3, 4)
 
     // Variant meta: keyword=0, type=1, description=2.
     private def variantChildren(context: Context, variant: Variant)
     :   Array[Tel.Element]^{} raises Error =
 
       import context.*
-      val buffer = scala.collection.mutable.ArrayBuffer.empty[Tel.Element]
-      buffer += value(0, "Identifier", variant.keyword)
-      buffer += value(1, "TypeName", typeName(variant.variantType, variant.keyword))
-      variant.description.let: description => buffer += value(2, "String", description)
-      Array.from(buffer)
+      Array.gather[Tel.Element]: buffer =>
+        buffer.add(value(0, "Identifier", variant.keyword))
+        buffer.add(value(1, "TypeName", typeName(variant.variantType, variant.keyword)))
+        variant.description.let: description => buffer.add(value(2, "String", description))
 
     // A struct-shaped body's members and validators at the given flat indices.
     private def bodyChildren
@@ -1988,19 +1994,19 @@ object Tels extends Tels2:
     :   Array[Tel.Element]^{} raises Error =
 
       import context.*
-      val buffer = scala.collection.mutable.ArrayBuffer.empty[Tel.Element]
+      Array.gather[Tel.Element]: buffer =>
 
-      struct.members.each:
-        case field: Field =>
-          buffer += node(fieldIndex, "Field", fieldChildren(context, field))
+        struct.members.each:
+          case field: Field =>
+            buffer.add(node(fieldIndex, "Field", fieldChildren(context, field)))
 
-        case select: SelectRef =>
-          buffer += node(selectIndex, "SelectRef", selectRefChildren(context, select))
+          case select: SelectRef =>
+            buffer.add(node(selectIndex, "SelectRef", selectRefChildren(context, select)))
 
-        case _: Exclude => ()
+          case _: Exclude => ()
 
-      struct.validators.each: validator => buffer += value(validateIndex, "Identifier", validator)
-      Array.from(buffer)
+        struct.validators.each: validator =>
+          buffer.add(value(validateIndex, "Identifier", validator))
 
     // Record meta: name=0, Member{field=1, select=2, validate=3}, description=4.
     private def recordChildren(context: Context, record: RecordDefinition)
@@ -2008,55 +2014,50 @@ object Tels extends Tels2:
 
       import context.*
       val body = bodyChildren(context, Struct(record.members, record.validators), 1, 2, 3)
-      val buffer = scala.collection.mutable.ArrayBuffer.empty[Tel.Element]
-      buffer += value(0, "TypeName", record.name)
-      body.each: child => buffer += child
-      record.description.let: description => buffer += value(4, "String", description)
-      Array.from(buffer)
+      Array.gather[Tel.Element]: buffer =>
+        buffer.add(value(0, "TypeName", record.name))
+        body.each: child => buffer.add(child)
+        record.description.let: description => buffer.add(value(4, "String", description))
 
     // Scalar meta: name=0, validate=1, pattern=2, encoding=3, description=4.
     private def scalarChildren(context: Context, scalar: ScalarDefinition): Array[Tel.Element]^{} =
       import context.*
-      val buffer = scala.collection.mutable.ArrayBuffer.empty[Tel.Element]
-      buffer += value(0, "TypeName", scalar.name)
-      scalar.validators.each: validator => buffer += value(1, "Identifier", validator)
-      scalar.patterns.each: pattern => buffer += value(2, "String", pattern)
-      scalar.encoding.let: encoding => buffer += value(3, "Identifier", encoding)
-      scalar.description.let: description => buffer += value(4, "String", description)
-      scalar.width.let: width => buffer += value(5, "String", width.tt)
-      if scalar.intern then buffer += flag(6)
-      Array.from(buffer)
+      Array.gather[Tel.Element]: buffer =>
+        buffer.add(value(0, "TypeName", scalar.name))
+        scalar.validators.each: validator => buffer.add(value(1, "Identifier", validator))
+        scalar.patterns.each: pattern => buffer.add(value(2, "String", pattern))
+        scalar.encoding.let: encoding => buffer.add(value(3, "Identifier", encoding))
+        scalar.description.let: description => buffer.add(value(4, "String", description))
+        scalar.width.let: width => buffer.add(value(5, "String", width.tt))
+        if scalar.intern then buffer.add(flag(6))
 
     // Select meta: name=0, SelectChild{variant=1, exclude=2, validate=3}, description=4.
     private def selectChildren(context: Context, select: SelectDefinition)
     :   Array[Tel.Element]^{} raises Error =
 
       import context.*
-      val buffer = scala.collection.mutable.ArrayBuffer.empty[Tel.Element]
-      buffer += value(0, "TypeName", select.name)
+      Array.gather[Tel.Element]: buffer =>
+        buffer.add(value(0, "TypeName", select.name))
 
-      select.variants.each: variant =>
-        buffer += node(1, "Variant", variantChildren(context, variant))
+        select.variants.each: variant =>
+          buffer.add(node(1, "Variant", variantChildren(context, variant)))
 
-      select.excludes.each: exclude => buffer += value(2, "Identifier", exclude)
-      select.validators.each: validator => buffer += value(3, "Identifier", validator)
-      select.description.let: description => buffer += value(4, "String", description)
-      Array.from(buffer)
+        select.excludes.each: exclude => buffer.add(value(2, "Identifier", exclude))
+        select.validators.each: validator => buffer.add(value(3, "Identifier", validator))
+        select.description.let: description => buffer.add(value(4, "String", description))
 
     // Layer meta: name=0, record=1, scalar=2, select=3, overlay=4. An overlay with no members and
     // no validators is not written, as a layer refining only definitions omits it.
     private def layerChildren(context: Context, layer: Layer): Array[Tel.Element]^{} raises Error =
       import context.*
-      val buffer = scala.collection.mutable.ArrayBuffer.empty[Tel.Element]
-      buffer += value(0, "Identifier", layer.name)
-      layer.records.each: record => buffer += node(1, "Record", recordChildren(context, record))
-      layer.scalars.each: scalar => buffer += node(2, "Scalar", scalarChildren(context, scalar))
-      layer.selects.each: select => buffer += node(3, "Select", selectChildren(context, select))
+      Array.gather[Tel.Element]: buffer =>
+        buffer.add(value(0, "Identifier", layer.name))
+        layer.records.each: record => buffer.add(node(1, "Record", recordChildren(context, record)))
+        layer.scalars.each: scalar => buffer.add(node(2, "Scalar", scalarChildren(context, scalar)))
+        layer.selects.each: select => buffer.add(node(3, "Select", selectChildren(context, select)))
 
-      if !layer.overlay.members.nil || !layer.overlay.validators.nil
-      then buffer += node(4, "Body", bodyChildren(context, layer.overlay, 0, 1, 2))
-
-      Array.from(buffer)
+        if !layer.overlay.members.nil || !layer.overlay.validators.nil
+        then buffer.add(node(4, "Body", bodyChildren(context, layer.overlay, 0, 1, 2)))
 
     object Error:
       object Reason:
@@ -2221,7 +2222,7 @@ object Tels extends Tels2:
         selects: Array[SelectDefinition]^{}, body: Struct )
     :   List[Atom] =
 
-      val buffer = scala.collection.mutable.ListBuffer.empty[Atom]
+      val buffer: Sequence[Atom]^ = Sequence()
 
       // `record N`: description first, then each member and each validator; an empty record is
       // itself one atom, so that a fresh, empty definition is not lost.
@@ -2234,11 +2235,13 @@ object Tels extends Tels2:
           part(path, records = Array(definition))
 
         if record.members.nil && record.validators.nil && record.description.absent
-        then buffer += at(Array.empty, Array.empty, Unset)
+        then buffer.add(at(Array.empty, Array.empty, Unset))
         else
-          record.description.let: description => buffer += at(Array.empty, Array.empty, description)
-          record.members.each: member => buffer += at(Array(member), Array.empty, Unset)
-          record.validators.each: validator => buffer += at(Array.empty, Array(validator), Unset)
+          record.description.let: description =>
+            buffer.add(at(Array.empty, Array.empty, description))
+
+          record.members.each: member => buffer.add(at(Array(member), Array.empty, Unset))
+          record.validators.each: validator => buffer.add(at(Array.empty, Array(validator), Unset))
 
       // `scalar N`: each validator; all patterns together; the encoding; the description; the
       // width; `intern` (§20.3's canonical order). The four built-in scalars are never atoms,
@@ -2252,19 +2255,19 @@ object Tels extends Tels2:
 
           if scalar.validators.nil && scalar.patterns.nil && scalar.encoding.absent &&
             scalar.description.absent && scalar.width.absent && !scalar.intern
-          then buffer += at(bare)
+          then buffer.add(at(bare))
           else
             scalar.validators.each: validator =>
-              buffer += at(bare.copy(validators = Array(validator)))
+              buffer.add(at(bare.copy(validators = Array(validator))))
 
-            if !scalar.patterns.nil then buffer += at(bare.copy(patterns = scalar.patterns))
-            scalar.encoding.let: encoding => buffer += at(bare.copy(encoding = encoding))
+            if !scalar.patterns.nil then buffer.add(at(bare.copy(patterns = scalar.patterns)))
+            scalar.encoding.let: encoding => buffer.add(at(bare.copy(encoding = encoding)))
 
             scalar.description.let: description =>
-              buffer += at(bare.copy(description = description))
+              buffer.add(at(bare.copy(description = description)))
 
-            scalar.width.let: width => buffer += at(bare.copy(width = width))
-            if scalar.intern then buffer += at(bare.copy(intern = true))
+            scalar.width.let: width => buffer.add(at(bare.copy(width = width)))
+            if scalar.intern then buffer.add(at(bare.copy(intern = true)))
 
       // `select N`: all variants together; each exclude; each validator; the description.
 
@@ -2283,29 +2286,29 @@ object Tels extends Tels2:
 
         if select.variants.nil && select.excludes.nil && select.validators.nil &&
           select.description.absent
-        then buffer += at(Array.empty, Array.empty, Unset, Array.empty)
+        then buffer.add(at(Array.empty, Array.empty, Unset, Array.empty))
         else
           if !select.variants.nil
-          then buffer += at(select.variants, Array.empty, Unset, Array.empty)
+          then buffer.add(at(select.variants, Array.empty, Unset, Array.empty))
 
           select.excludes.each: exclude =>
-            buffer += at(Array.empty, Array.empty, Unset, Array(exclude))
+            buffer.add(at(Array.empty, Array.empty, Unset, Array(exclude)))
 
           select.validators.each: validator =>
-            buffer += at(Array.empty, Array(validator), Unset, Array.empty)
+            buffer.add(at(Array.empty, Array(validator), Unset, Array.empty))
 
           select.description.let: description =>
-            buffer += at(Array.empty, Array.empty, description, Array.empty)
+            buffer.add(at(Array.empty, Array.empty, description, Array.empty))
 
       // The body: each member and each validator.
 
       body.members.each: member =>
-        buffer += part(Path.Body, overlay = Struct(Array(member), Array.empty))
+        buffer.add(part(Path.Body, overlay = Struct(Array(member), Array.empty)))
 
       body.validators.each: validator =>
-        buffer += part(Path.Body, overlay = Struct(Array.empty, Array(validator)))
+        buffer.add(part(Path.Body, overlay = Struct(Array.empty, Array(validator))))
 
-      buffer.to(List)
+      Series.freeze(buffer).to[List]
 
   // The subtype relation of §24.3, which §8.2 makes normative for compatibility: a document
   // composed under `sub` can be read by a consumer expecting `sup` when `sub <: sup`. Records
@@ -2590,34 +2593,33 @@ object Tels extends Tels2:
 
       val sourceKeywords = Bintel.flattenKeywords(source, from)
       val targetKeywords = Bintel.flattenKeywords(target, to)
-      val buffer = scala.collection.mutable.ArrayBuffer.empty[Tel.Element]
+      Array.gather[Tel.Element]: buffer =>
 
-      def indexOf(element: Tel.Element): Int = element match
-        case Tel.Element.Node(index, _, _)  => index.or(0)
-        case Tel.Element.Value(index, _, _) => index
+        def indexOf(element: Tel.Element): Int = element match
+          case Tel.Element.Node(index, _, _)  => index.or(0)
+          case Tel.Element.Value(index, _, _) => index
 
-      children.each: child =>
-        val index = indexOf(child)
+        children.each: child =>
+          val index = indexOf(child)
 
-        if index >= 0 && index < sourceKeywords.length then
-          val keyword = sourceKeywords.readUnchecked(index)(0)
-          val position = targetKeywords.where(_(0) == keyword).lay(-1)(_.n0)
+          if index >= 0 && index < sourceKeywords.length then
+            val keyword = sourceKeywords.readUnchecked(index)(0)
+            val position = targetKeywords.where(_(0) == keyword).lay(-1)(_.n0)
 
-          if position >= 0 then
-            (child, resolve(targetKeywords.readUnchecked(position)(1), to)) match
-              case (Tel.Element.Value(_, _, text), scalar: Scalar) =>
-                buffer += Tel.Element.Value(position, scalar, text)
+            if position >= 0 then
+              (child, resolve(targetKeywords.readUnchecked(position)(1), to)) match
+                case (Tel.Element.Value(_, _, text), scalar: Scalar) =>
+                  buffer.add(Tel.Element.Value(position, scalar, text))
 
-              case (Tel.Element.Node(_, Flag, _), Flag) =>
-                buffer += Tel.Element.Node(position, Flag, Array.empty)
+                case (Tel.Element.Node(_, Flag, _), Flag) =>
+                  buffer.add(Tel.Element.Node(position, Flag, Array.empty))
 
-              case (Tel.Element.Node(_, nested: Struct, grandchildren), struct: Struct) =>
-                buffer += Tel.Element.Node(position, struct,
-                    projectChildren(grandchildren, nested, from, struct, to))
+                case (Tel.Element.Node(_, nested: Struct, grandchildren), struct: Struct) =>
+                  buffer.add:
+                    Tel.Element.Node
+                      ( position, struct, projectChildren(grandchildren, nested, from, struct, to) )
 
-              case _ => ()
-
-      Array.from(buffer)
+                case _ => ()
 
     private def resolve(fieldType: Type, schema: Tels): Optional[Type] = fieldType match
       case Reference(name) =>

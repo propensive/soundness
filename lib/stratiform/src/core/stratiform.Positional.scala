@@ -73,9 +73,10 @@ private[stratiform] object Positional:
       children.at(Prim).lay(Tel.Mutation.Member.Break): child =>
         Tel.Mutation.Member.Child(child.copy(keyword = keyword))
     else
-      val texts = scala.collection.mutable.ListBuffer.empty[Text]
-      children.each: child => texts += child.atoms.at(Prim).lay("".tt)(text(_))
-      Tel.Mutation.Member.Value(keyword, texts.to(List))
+      val texts: List[Text] = List.build[Text]: texts =>
+        children.each: child => texts.add(child.atoms.at(Prim).lay("".tt)(text(_)))
+
+      Tel.Mutation.Member.Value(keyword, texts)
 
   // The compounds of a collection's document, each under the keyword of the field which holds
   // the collection: a repeated field is its keyword repeated.

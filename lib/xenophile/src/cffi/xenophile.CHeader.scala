@@ -250,15 +250,13 @@ object CHeader:
     import Error.Reason
 
     def parse(source: Text): List[Declaration] raises Error =
-      val declarations = scala.collection.mutable.ListBuffer[Declaration]()
       var tokens = tokenize(source.s)
 
-      while tokens.nonEmpty do
-        val (declaration, rest) = item(tokens)
-        declaration.let: value => declarations += value
-        tokens = rest
-
-      declarations.toList.to(List)
+      List.build[Declaration]: declarations =>
+        while tokens.nonEmpty do
+          val (declaration, rest) = item(tokens)
+          declaration.let: value => declarations.add(value)
+          tokens = rest
 
     private def fail(detail: Text, tokens: SList[String]): Nothing raises Error =
       val near = Text(tokens.take(6).mkString(" "))

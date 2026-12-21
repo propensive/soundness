@@ -298,7 +298,7 @@ object internal:
         // The parts are gathered and measured first, so that the result is allocated once, at
         // its final size, and each part is copied into it as a block.
         override def join(parts: Iterator[Ascii]^, separator: Ascii): Ascii =
-          val pieces = java.util.ArrayList[Ascii]()
+          val pieces: Sequence[Ascii]^ = Sequence()
 
           // A loop of its own, as in `Text`'s `join`
           @tailrec
@@ -316,13 +316,13 @@ object internal:
 
           @tailrec
           def measure(index: Int, total: Int): Int =
-            if index < count then measure(index + 1, total + length(pieces.get(index).nn))
+            if index < count then measure(index + 1, total + length(pieces.read(index)))
             else total
 
           Array.build[Byte](measure(0, 0) + gap*(count - 1).max(0)): array =>
             @tailrec
             def recur(index: Int, offset: Int): Unit = if index < count then
-              val piece = pieces.get(index).nn
+              val piece = pieces.read(index)
               if index > 0 then array.place(separator, offset.z)
               val start = if index > 0 then offset + gap else offset
               array.place(piece, start.z)

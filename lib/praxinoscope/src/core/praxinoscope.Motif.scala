@@ -32,7 +32,6 @@
                                                                                                   */
 package praxinoscope
 
-import scala.collection.mutable.ArrayBuffer
 import scala.quoted.Quotes
 
 import anticipation.*
@@ -604,15 +603,15 @@ object Motif:
     val maxOps: Int = 100000
 
     def compile(node: Node, captures: Int): Program raises Motif.Error =
-      val ops: ArrayBuffer[Program.Op] = ArrayBuffer()
+      val ops: Sequence[Program.Op] = Sequence()
 
       def emit(op: Program.Op): Int =
         if ops.size >= maxOps then abort(Motif.Error(0, RepetitionTooLarge))
-        ops += op
+        ops.add(op)
         ops.size - 1
 
       // Fills a `-1` hole in a previously-emitted branching op.
-      def patch(at: Int, target: Int): Unit = ops(at) = ops(at) match
+      def patch(at: Int, target: Int): Unit = ops(at) = ops.read(at) match
         case Program.Op.Split(preferred, alternate) =>
           Program.Op.Split
             ( if preferred == -1 then target else preferred,
@@ -703,7 +702,7 @@ object Motif:
       emit(Program.Op.Save(1, ops.size + 1))
       emit(Program.Op.Accept)
 
-      Program(Array.from(ops), 2*(captures + 1), captures)
+      Program(Series.freeze(ops).to[Array], 2*(captures + 1), captures)
 
     // One instruction of a compiled program. Only `Symbol` consumes input; every other op is
     // followed at no cost during the Pike VM's ε-closure. `bounds` is the interleaved
@@ -841,24 +840,24 @@ object Motif:
     // `Character.UnicodeScript`, so those are read from `Scripts`, and the suite holds that
     // table to the JDK's for every code point.
     def where(predicate: Int => Boolean): Ranges =
-      val spans = scala.collection.mutable.ListBuffer.empty[Int]
+      val spans: Sequence[Int] = Sequence()
       var symbol = 0
       var start = -1
 
       while symbol <= maxSymbol do
         if predicate(symbol) then (if start < 0 then start = symbol)
         else if start >= 0 then
-          spans += start
-          spans += symbol - 1
+          spans.add(start)
+          spans.add(symbol - 1)
           start = -1
 
         symbol += 1
 
       if start >= 0 then
-        spans += start
-        spans += maxSymbol
+        spans.add(start)
+        spans.add(maxSymbol)
 
-      new Ranges(spans.to(List))
+      new Ranges(Series.freeze(spans).to[List])
 
     // The POSIX classes of RE2's `[[:name:]]` form, all ASCII-only.
     val posix: Map[String, Ranges] =
@@ -925,7 +924,7 @@ object Motif:
       val wanted = scriptIndex(name)
       val unknown = scriptIndex("Zzzz")
       val table = Scripts.table
-      val spans = scala.collection.mutable.ListBuffer.empty[Int]
+      val spans: Sequence[Int] = Sequence()
       var position = 0
 
       def number(): Int =
@@ -946,16 +945,17 @@ object Motif:
 
         if index == wanted || wanted == unknown then
           // A range which begins where the last one ended continues it.
-          if spans.nonEmpty && spans.last == start - 1 then spans(spans.length - 1) = end
+          if spans.size > 0 && spans.read(spans.size - 1) == start - 1
+          then spans(spans.size - 1) = end
           else
-            spans += start
-            spans += end
+            spans.add(start)
+            spans.add(end)
 
         recur(end)
 
       if wanted < 0 then Unset else
         recur(-1)
-        val found = new Ranges(spans.to(List))
+        val found = new Ranges(Series.freeze(spans).to[List])
         if wanted == unknown then found.negate() else found
 
     // The two-letter general-category abbreviation for a codepoint, as Unicode names them.

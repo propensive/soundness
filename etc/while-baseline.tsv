@@ -16,7 +16,7 @@ lib/bitumen/src/core/bitumen.Pax.scala	3	4	0
 lib/bitumen/src/core/bitumen.Tar.scala	2	0	0
 lib/bitumen/src/core/bitumen.Tarfile.scala	4	3	0
 lib/breviloquence/src/core/breviloquence.Cbor.scala	17	10	1
-lib/breviloquence/src/core/breviloquence.CborParser.scala	15	1	0
+lib/breviloquence/src/core/breviloquence.CborParser.scala	13	1	0
 lib/breviloquence/src/core/breviloquence.inlining.scala	2	0	1
 lib/burdock/src/core/burdock.internal.scala	1	0	0
 lib/cacophony/src/core/cacophony.Audio.scala	3	2	0
@@ -125,7 +125,7 @@ lib/jacinta/src/core/jacinta.Parser.scala	60	15	0
 lib/jacinta/src/core/jacinta.Json.scala	38	54	5
 lib/jacinta/src/core/jacinta.JsonPointer.scala	1	0	4
 lib/jacinta/src/core/jacinta.inlining.scala	3	0	1
-lib/jacinta/src/core/jacinta.internal.scala	13	20	3
+lib/jacinta/src/core/jacinta.internal.scala	12	20	3
 lib/kaleidoscope/src/core/kaleidoscope.JavaBaseRegex.scala	1	0	0
 lib/kaleidoscope/src/core/kaleidoscope.Regex.scala	0	14	6
 lib/locomotion/src/core/locomotion.Protobuf.scala	0	4	0

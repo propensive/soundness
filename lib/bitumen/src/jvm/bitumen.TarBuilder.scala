@@ -36,7 +36,6 @@ import java.io as ji
 import java.nio.file as jnf
 
 import scala.caps
-import scala.collection.mutable as scm
 
 import anticipation.*
 import aperture.*
@@ -221,9 +220,9 @@ extends caps.ExclusiveCapability:
   :   result =
 
     sink.lay:
-      val buffer = scm.ArrayBuffer[Data]()
-      val outcome = block(using TarEntryWriter(buffer += _))
-      insert(Tar.Entry.File(name, mode, user, group, mtime, Archive.Body(buffer.toSeq*)))
+      var chunks: List[Data] = Nil
+      val outcome = block(using TarEntryWriter { chunk => chunks = chunk :: chunks })
+      insert(Tar.Entry.File(name, mode, user, group, mtime, Archive.Body(chunks.reverse*)))
       outcome
 
     . apply: out =>

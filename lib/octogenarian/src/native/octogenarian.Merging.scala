@@ -104,9 +104,9 @@ private[octogenarian] object Merging:
     ( base: List[Text], ours: List[Text], theirs: List[Text], oursLabel: Text, theirsLabel: Text )
   :   (List[Text], Boolean) =
 
-    val baseList = java.util.ArrayList[Text]()
-    val oursList = java.util.ArrayList[Text]()
-    val theirsList = java.util.ArrayList[Text]()
+    val baseList: Sequence[Text]^ = Sequence()
+    val oursList: Sequence[Text]^ = Sequence()
+    val theirsList: Sequence[Text]^ = Sequence()
     base.each(baseList.add(_))
     ours.each(oursList.add(_))
     theirs.each(theirsList.add(_))
@@ -134,9 +134,9 @@ private[octogenarian] object Merging:
     fill(oursMatch, diff(Series(base*), Series(ours*)).edits.to(List))
     fill(theirsMatch, diff(Series(base*), Series(theirs*)).edits.to(List))
 
-    def slice(list: java.util.ArrayList[Text], from: Int, until: Int): List[Text] =
+    def slice(list: Sequence[Text]^, from: Int, until: Int): List[Text] =
       def recur(index: Int, acc: List[Text]): List[Text] =
-        if index < from then acc else recur(index - 1, list.get(index).nn :: acc)
+        if index < from then acc else recur(index - 1, list.read(index) :: acc)
 
       recur(until - 1, Nil)
 
@@ -169,7 +169,7 @@ private[octogenarian] object Merging:
       if index >= baseSize && oursIndex >= oursSize && theirsIndex >= theirsSize
       then (acc.reverse, conflicted)
       else if stable(index, oursIndex, theirsIndex) then
-        recur(index + 1, oursIndex + 1, theirsIndex + 1, baseList.get(index).nn :: acc, conflicted)
+        recur(index + 1, oursIndex + 1, theirsIndex + 1, baseList.read(index) :: acc, conflicted)
       else
         val next = anchor(index)
         val oursNext = if next >= baseSize then oursSize else oursMatch.get(next)

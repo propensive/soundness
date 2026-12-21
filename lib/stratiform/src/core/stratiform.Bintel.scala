@@ -321,19 +321,17 @@ object Bintel:
       checkCanonical: Boolean )
   :   List[Document] raises Bintel.Error =
 
-    val buffer = scala.collection.mutable.ListBuffer.empty[Document]
     var offset = 0
 
-    while offset < data.length do
-      val document =
-        if matchesMagic(data, offset, magicSelfContained)
-        then decodeSelfContainedAll(data, offset, codecs, checkCanonical)
-        else decodeFramed(data, offset, schema, codecs, checkCanonical)
+    List.build[Document]: buffer =>
+      while offset < data.length do
+        val document =
+          if matchesMagic(data, offset, magicSelfContained)
+          then decodeSelfContainedAll(data, offset, codecs, checkCanonical)
+          else decodeFramed(data, offset, schema, codecs, checkCanonical)
 
-      buffer += document
-      offset = document.continuation
-
-    buffer.to(List)
+        buffer.add(document)
+        offset = document.continuation
 
   private def decodeFramed
     ( data: Data, offset: Int, schema: Tels, codecs: Optional[Tel.Codec.Resolver],

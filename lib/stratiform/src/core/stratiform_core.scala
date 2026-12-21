@@ -85,14 +85,11 @@ private[stratiform] def collectionDocument[collection, value](values: collection
   ( using traversable: collection is Traversable by value )
 :   Tel =
 
-  val buffer = scala.collection.mutable.ArrayBuffer.empty[Tel.Compound]
-
-  values.each: element =>
-    encodable.encoded(element).subtree match
-      case compound: Tel.Compound => buffer += compound
-      case document: Tel.Document => document.children.each(_.compounds.each(buffer += _))
-
-  val compounds: Array[Tel.Compound]^{} = Array.from(buffer)
+  val compounds: Array[Tel.Compound]^{} = Array.gather[Tel.Compound]: buffer =>
+    values.each: element =>
+      encodable.encoded(element).subtree match
+        case compound: Tel.Compound => buffer.add(compound)
+        case document: Tel.Document => document.children.each(_.compounds.each(buffer.add(_)))
 
   Tel(Tel.Document(Unset, Unset, Tel.LineEndings.Lf, 0,
       Array(Tel.Block(Array.empty, Unset, compounds, 0))))
@@ -104,14 +101,11 @@ private[stratiform] def constructedDocument[collection, value](values: collectio
   ( using traversable: collection is Traversable by value )
 :   Tel =
 
-  val buffer = scala.collection.mutable.ArrayBuffer.empty[Tel.Compound]
-
-  values.each: element =>
-    encodable.constructed(element).subtree match
-      case compound: Tel.Compound => buffer += compound
-      case document: Tel.Document => document.children.each(_.compounds.each(buffer += _))
-
-  val compounds: Array[Tel.Compound]^{} = Array.from(buffer)
+  val compounds: Array[Tel.Compound]^{} = Array.gather[Tel.Compound]: buffer =>
+    values.each: element =>
+      encodable.constructed(element).subtree match
+        case compound: Tel.Compound => buffer.add(compound)
+        case document: Tel.Document => document.children.each(_.compounds.each(buffer.add(_)))
 
   Tel(Tel.Document(Unset, Unset, Tel.LineEndings.Lf, 0,
       Array(Tel.Block(Array.empty, Unset, compounds, 0))))

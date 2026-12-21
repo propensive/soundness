@@ -34,9 +34,6 @@ package hieroglyph
 
 import java.io as ji
 
-import scala.collection.immutable as sci
-import scala.collection.mutable as scm
-
 import anticipation.*
 import denominative.*
 import fulminate.*
@@ -70,8 +67,8 @@ object Normalization:
       . or(remoteUnicodeData("UnicodeData.txt".tt))
       . or(panic(m"could not find hieroglyph/UnicodeData.txt on the classpath"))
 
-    val cccPairs = scm.ArrayBuffer[(Int, Int)]()
-    val rawDecompositions = Registry[Int, sci.Vector[Int]]()
+    val cccPairs: Sequence[(Int, Int)]^ = Sequence()
+    val rawDecompositions = Registry[Int, Series[Int]]()
 
     scala.io.Source.fromInputStream(in).getLines().foreach: line =>
       val fields = line.split(";", -1).nn
@@ -79,48 +76,47 @@ object Normalization:
       if fields.length > 5 then
         val codepoint = Integer.parseInt(fields(0).nn, 16)
         val ccc = Integer.parseInt(fields(3).nn)
-        if ccc != 0 then cccPairs += ((codepoint, ccc))
+        if ccc != 0 then cccPairs.add((codepoint, ccc))
 
         val mapping = fields(5).nn
 
         if !mapping.isEmpty && !mapping.startsWith("<") then
-          val decomposition =
-            mapping.split(" ").nn.iterator.map: part => Integer.parseInt(part.nn, 16)
-            . to(sci.Vector)
+          val decomposition: Series[Int] =
+            Series.from(mapping.split(" ").nn.iterator.map { part => Integer.parseInt(part.nn, 16) })
 
           rawDecompositions(codepoint) = decomposition
 
     // Close the mappings recursively (canonical decompositions are acyclic and shallow) so that
     // runtime decomposition is a single table hit.
-    val closures = Registry[Int, sci.Vector[Int]]()
-    val raw: Map[Int, sci.Vector[Int]] = rawDecompositions.snapshot()
+    val closures = Registry[Int, Series[Int]]()
+    val raw: Map[Int, Series[Int]] = rawDecompositions.snapshot()
 
-    def close(codepoint: Int, closed: Registry[Int, sci.Vector[Int]]^): sci.Vector[Int] =
+    def close(codepoint: Int, closed: Registry[Int, Series[Int]]^): Series[Int] =
       closed.at(codepoint).or:
-        val made = raw.at(codepoint).lay(sci.Vector(codepoint)): decomposition =>
+        val made = raw.at(codepoint).lay(Series(codepoint)): decomposition =>
           decomposition.flatMap(close(_, closed))
 
         closed(codepoint) = made
         made
 
-    val sortedCcc = cccPairs.sortBy(_(0))
-    val cccCodepoints = Array.allocate[Int](sortedCcc.length)
-    val cccValues = Array.allocate[Byte](sortedCcc.length)
+    cccPairs.order(_(0))
+    val cccCodepoints = Array.allocate[Int](cccPairs.size)
+    val cccValues = Array.allocate[Byte](cccPairs.size)
 
     var index = 0
 
-    while index < sortedCcc.length do
-      cccCodepoints(index) = sortedCcc(index)(0)
-      cccValues(index) = sortedCcc(index)(1).toByte
+    while index < cccPairs.size do
+      cccCodepoints(index) = cccPairs.read(index)(0)
+      cccValues(index) = cccPairs.read(index)(1).toByte
       index += 1
 
-    val sortedDecompositions: List[(Int, sci.Vector[Int])] =
+    val sortedDecompositions: List[(Int, Series[Int])] =
       rawDecompositions.keys.to[List].sort.map: codepoint => (codepoint, close(codepoint, closures))
 
     val decompCodepoints = Array.allocate[Int](rawDecompositions.size)
     val decompOffsets = Array.allocate[Int](rawDecompositions.size + 1)
     var dataLength = 0
-    sortedDecompositions.each: (codepoint, decomposition) => dataLength += decomposition.length
+    sortedDecompositions.each: (codepoint, decomposition) => dataLength += decomposition.size
     val decompData = Array.allocate[Int](dataLength)
 
     index = 0
@@ -130,7 +126,7 @@ object Normalization:
       decompCodepoints(index) = codepoint
       decompOffsets(index) = offset
 
-      decomposition.foreach: element =>
+      decomposition.each: element =>
         decompData(offset) = element
         offset += 1
 

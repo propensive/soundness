@@ -385,24 +385,26 @@ object Xml extends Tag.Container
     val scope = element.scope
 
     if scope.nil then Attributes.empty else
-      val buffer = scm.ArrayBuffer[(BaseText, BaseText)]()
+      val buffer: Sequence[(BaseText, BaseText)]^ = Sequence()
 
-      def consider(prefix: Optional[BaseText]): Unit =
+      def consider(prefix: Optional[BaseText], buffer: Sequence[(BaseText, BaseText)]^): Unit =
         if scope.binds(prefix) then
           val uri = scope.resolve(prefix)
           val key = prefix.or(t"")
 
-          if uri != declared.resolve(prefix) && !buffer.exists(_(0) == key)
-          then buffer += ((key, uri.or(t"")))
+          if uri != declared.resolve(prefix) && buffer.position(_(0) == key) < 0
+          then buffer.add((key, uri.or(t"")))
 
       val (prefix, _) = Xml.Name.split(element.label)
-      consider(prefix)
+      consider(prefix, buffer)
 
       element.attributes.eachPair: (key, _) =>
         val (attributePrefix, _) = Xml.Name.split(key)
-        if attributePrefix.present && attributePrefix != t"xmlns" then consider(attributePrefix)
 
-      Attributes(buffer.toSeq*)
+        if attributePrefix.present && attributePrefix != t"xmlns"
+        then consider(attributePrefix, buffer)
+
+      Attributes(Series.freeze(buffer)*)
 
   sealed trait Integral
   sealed trait Decimal
@@ -620,20 +622,19 @@ object Xml extends Tag.Container
         type Form = Xml
 
         def encoded(values: collection[element]): Xml =
-          val nodes: scm.ArrayBuffer[Node] = scm.ArrayBuffer()
+          val nodes: Array[Node]^{} = Array.gather[Node]: nodes =>
+            values.each: value =>
+              encodable.encoded(value) match
+                case node: Node           => nodes.add(node)
+                case Fragment(node: Node) => nodes.add(node)
 
-          values.each: value =>
-            encodable.encoded(value) match
-              case node: Node           => nodes += node
-              case Fragment(node: Node) => nodes += node
+                // A multi-node fragment (itself a repeated form — a nested
+                // collection) has no per-element XML shape; it nests under an
+                // unnamed element, relabelled by the enclosing product.
+                case fragment: Fragment =>
+                  nodes.add(Element(t"", Attributes.empty, Array.from(fragment.nodes)))
 
-              // A multi-node fragment (itself a repeated form — a nested
-              // collection) has no per-element XML shape; it nests under an
-              // unnamed element, relabelled by the enclosing product.
-              case fragment: Fragment =>
-                nodes += Element(t"", Attributes.empty, Array.from(fragment.nodes))
-
-          Fragment(nodes.toSeq*)
+          Fragment(nodes*)
 
   // Alias counterparts of `collectionEncodable` (see `listDecodable`).
   given listEncodable: [list <: List, element]
@@ -761,18 +762,17 @@ object Xml extends Tag.Container
             Element(label, Attributes.empty, Array.unsafeFrozen(fragment.nodes.toArray))
 
         def encoded(map: Map[key, value]): Xml =
-          val entries: scm.ArrayBuffer[Node] = scm.ArrayBuffer()
+          val entries: Array[Node]^{} = Array.gather[Node]: entries =>
+            map.keys.to[List].each: key =>
+              map(key).let: value =>
+                val pair: Array[Node]^{} =
+                  Array
+                    ( child(t"key", keyEncodable.encoded(key)),
+                      child(t"value", valueEncodable.encoded(value)) )
 
-          map.keys.to[List].each: key =>
-            map(key).let: value =>
-              val pair: Array[Node]^{} =
-                Array
-                  ( child(t"key", keyEncodable.encoded(key)),
-                    child(t"value", valueEncodable.encoded(value)) )
+                entries.add(Element(t"", Attributes.empty, pair))
 
-              entries += Element(t"", Attributes.empty, pair)
-
-          Fragment(entries.toSeq*)
+          Fragment(entries*)
 
   // The mirror of `mapEncodable`: every gathered entry element contributes
   // one mapping, its `<key>` and `<value>` children decoding as the key and

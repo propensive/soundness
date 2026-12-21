@@ -2494,7 +2494,7 @@ object Yaml extends Yaml1, Dynamic:
           node
 
     update def parseAll()(using Tactic[Parse.Error]): List[Yaml.Ast] = holding:
-      val docs = scala.collection.mutable.ArrayBuffer[Yaml.Ast]()
+      val docs: Sequence[Yaml.Ast]^ = Sequence()
       skipBom()
 
       var continue = true
@@ -2534,10 +2534,10 @@ object Yaml extends Yaml1, Dynamic:
           skipBlankAndCommentLines()
 
         if !more then
-          if explicitStart then docs.append(Yaml.Ast.Null)
+          if explicitStart then docs.add(Yaml.Ast.Null)
           continue = false
         else if atDocumentBoundary then
-          if explicitStart then docs.append(Yaml.Ast.Null)
+          if explicitStart then docs.add(Yaml.Ast.Null)
           lastDocEndedWithFooter = consumeOptionalDocumentEnd()
           if explicitStart then firstDoc = false
         else
@@ -2546,7 +2546,7 @@ object Yaml extends Yaml1, Dynamic:
           val indent = consumeLeadingSpaces()
 
           if !more || atDocumentBoundary then
-            if explicitStart then docs.append(Yaml.Ast.Null)
+            if explicitStart then docs.add(Yaml.Ast.Null)
             lastDocEndedWithFooter = consumeOptionalDocumentEnd()
             if explicitStart then firstDoc = false
           else
@@ -2566,12 +2566,12 @@ object Yaml extends Yaml1, Dynamic:
 
             val node = parseNode(indent)
             docStartLineEnd = savedDocStart
-            docs.append(node)
+            docs.add(node)
             skipBlankAndCommentLines()
             lastDocEndedWithFooter = consumeOptionalDocumentEnd()
             firstDoc = false
 
-      List.from(docs)
+      Series.freeze(docs).to[List]
 
     // Tracked variant of `parseAll`: parses every document like `parseAll`
     // but also captures a per-document `PositionIndex` for the
@@ -2580,7 +2580,7 @@ object Yaml extends Yaml1, Dynamic:
     :   List[(Yaml.Ast, Array[Int]^{})] =
 
       holding:
-        val docs = scala.collection.mutable.ArrayBuffer[(Yaml.Ast, Array[Int]^{})]()
+        val docs: Sequence[(Yaml.Ast, Array[Int]^{})]^ = Sequence()
         skipBom()
 
         var continue = true
@@ -2614,7 +2614,7 @@ object Yaml extends Yaml1, Dynamic:
             if explicitStart then
               val rootBuf = acquireIndexBuffer()
               emitNullHere(rootBuf)
-              docs.append((Yaml.Ast.Null, rootBuf.freeze))
+              docs.add((Yaml.Ast.Null, rootBuf.freeze))
               releaseIndexBuffer()
 
             continue = false
@@ -2622,7 +2622,7 @@ object Yaml extends Yaml1, Dynamic:
             if explicitStart then
               val rootBuf = acquireIndexBuffer()
               emitNullHere(rootBuf)
-              docs.append((Yaml.Ast.Null, rootBuf.freeze))
+              docs.add((Yaml.Ast.Null, rootBuf.freeze))
               releaseIndexBuffer()
 
             lastDocEndedWithFooter = consumeOptionalDocumentEnd()
@@ -2634,7 +2634,7 @@ object Yaml extends Yaml1, Dynamic:
               if explicitStart then
                 val rootBuf = acquireIndexBuffer()
                 emitNullHere(rootBuf)
-                docs.append((Yaml.Ast.Null, rootBuf.freeze))
+                docs.add((Yaml.Ast.Null, rootBuf.freeze))
                 releaseIndexBuffer()
 
               lastDocEndedWithFooter = consumeOptionalDocumentEnd()
@@ -2654,12 +2654,12 @@ object Yaml extends Yaml1, Dynamic:
               val ints = rootBuf.freeze
               releaseIndexBuffer()
               docStartLineEnd = savedDocStart
-              docs.append((node, ints))
+              docs.add((node, ints))
               skipBlankAndCommentLines()
               lastDocEndedWithFooter = consumeOptionalDocumentEnd()
               firstDoc = false
 
-        List.from(docs)
+        Series.freeze(docs).to[List]
 
     // Consume `---` if at the current position. Returns true if consumed.
     // Per spec the marker requires either a following line-boundary

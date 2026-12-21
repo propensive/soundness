@@ -35,7 +35,6 @@ package harlequin
 import java.util as ju
 
 import scala.annotation
-import scala.collection.mutable as scm
 
 import dotty.tools.dotc.*, core.*, parsing.*, util.*
 import dotty.tools.dotc.core.NameOps.{isVarPattern, stripModuleClassSuffix}
@@ -640,7 +639,8 @@ object SourceCode:
     ( stop: Contexts.FreshContext => Contexts.FreshContext )
   :   (Run, Contexts.Context, List[Diagnostic]) =
 
-    val collected: scm.ListBuffer[Diagnostic] = scm.ListBuffer()
+    // The diagnostics reported, the last of them first.
+    var collected: List[Diagnostic] = Nil
 
     object reporter extends Reporter, UniqueMessagePositions, HideNonSensicalMessages:
       def doReport(diagnostic: CompilerDiagnostic)(using Contexts.Context): Unit =
@@ -653,7 +653,7 @@ object SourceCode:
             case _                                              => Diagnostic.Importance.Info
 
           val span = Span.offset(pos.start.z, pos.end - pos.start)
-          collected += Diagnostic(span, diagnostic.message.tt, importance)
+          collected = Diagnostic(span, diagnostic.message.tt, importance) :: collected
 
     object driver extends Driver:
       def context: Contexts.Context =
@@ -684,7 +684,7 @@ object SourceCode:
     val run = compilation.compiler().newRun
     run.compileSources(scala.collection.immutable.List(source))
 
-    (run, context, collected.to(List))
+    (run, context, collected.reverse)
 
   private def syntaxOf(using quotes: scala.quoted.Quotes)(tpe: Types.Type): Syntax =
     Syntax(Universal.cast[quotes.reflect.TypeRepr](tpe))

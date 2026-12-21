@@ -34,8 +34,6 @@ package jacinta
 
 import scala.caps
 import scala.collection.Factory
-import scala.collection.immutable.IndexedSeq
-import scala.collection.immutable.Vector
 import scala.compiletime.*
 import scala.language.dynamics
 import scala.language.experimental.pureFunctions
@@ -3107,58 +3105,57 @@ object Json extends Json1, Dynamic:
 
       def locate(value: Json, path: JsonPointer): Optional[Json.Ast.Position] =
         value.positionIndex.let: posIndex =>
-          walkIndex(value.root, posIndex.ints, 0, path.path.descent.toIndexedSeq, 0, false)
+          val segments = List.from(path.path.descent.reverseIterator)
+          walkIndex(value.root, posIndex.ints, 0, segments, false)
 
       def locateKey(value: Json, path: JsonPointer): Optional[Json.Ast.Position] =
         value.positionIndex.let: posIndex =>
-          walkIndex(value.root, posIndex.ints, 0, path.path.descent.toIndexedSeq, 0, true)
+          val segments = List.from(path.path.descent.reverseIterator)
+          walkIndex(value.root, posIndex.ints, 0, segments, true)
 
+  // `JsonPointer.path.descent` is stored leaf-first (Serpentine's `/` prepends), so the
+  // callers reverse it, and `segments` is walked root-to-leaf.
   private def walkIndex
     ( ast:      Json.Ast,
       data:     Array[Int]^{},
       offset:   Int,
-      segments: IndexedSeq[Text],
-      i:        Int,
+      segments: List[Text],
       keyMode:  Boolean )
   :   Optional[Json.Ast.Position] =
 
-    if i >= segments.length then
-      if keyMode then Unset
-      else Json.Ast.Position
-        ( line   = data.readUnchecked(offset + 1),
-          column = data.readUnchecked(offset + 2),
-          length = data.readUnchecked(offset + 3) )
-    else
-      // `JsonPointer.path.descent` is stored leaf-first (Serpentine's `/`
-      // prepends), so iterate it in reverse to walk root-to-leaf.
-      val seg = segments(segments.length - 1 - i).s
+    segments match
+      case Nil =>
+        if keyMode then Unset
+        else Json.Ast.Position
+          ( line   = data.readUnchecked(offset + 1),
+            column = data.readUnchecked(offset + 2),
+            length = data.readUnchecked(offset + 3) )
 
-      if ast.isObject then
-        val k = ast.objectIndexOf(seg)
+      case segment :: rest =>
+        val seg = segment.s
 
-        if k < 0 then Unset else
-          val entryOff = data.readUnchecked(offset + 5 + k)
-          val isLast = i == segments.length - 1
+        if ast.isObject then
+          val k = ast.objectIndexOf(seg)
 
-          if isLast && keyMode then
-            Json.Ast.Position
-              ( line   = data.readUnchecked(offset + entryOff),
-                column = data.readUnchecked(offset + entryOff + 1),
-                length = data.readUnchecked(offset + entryOff + 2) )
+          if k < 0 then Unset else
+            val entryOff = data.readUnchecked(offset + 5 + k)
+
+            if rest.nil && keyMode then
+              Json.Ast.Position
+                ( line   = data.readUnchecked(offset + entryOff),
+                  column = data.readUnchecked(offset + entryOff + 1),
+                  length = data.readUnchecked(offset + entryOff + 2) )
+            else
+              walkIndex(ast.objectValue(k), data, offset + entryOff + 3, rest, keyMode)
+        else if ast.isArray then
+          val k = Numerals.int(seg.tt)(-1)
+
+          if k < 0 || k >= ast.arrayLength then Unset
           else
-            walkIndex
-              ( ast.objectValue(k), data, offset + entryOff + 3, segments, i + 1, keyMode )
-      else if ast.isArray then
-        val k = Numerals.int(seg.tt)(-1)
-
-        if k < 0 || k >= ast.arrayLength then Unset
+            val childOff = data.readUnchecked(offset + 5 + k)
+            walkIndex(ast.arrayElement(k), data, offset + childOff, rest, keyMode)
         else
-          val childOff = data.readUnchecked(offset + 5 + k)
-
-          walkIndex
-            ( ast.arrayElement(k), data, offset + childOff, segments, i + 1, keyMode )
-      else
-        Unset
+          Unset
 
   inline given interpolator: Json is Interpolable:
     type Result = Json

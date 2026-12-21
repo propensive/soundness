@@ -67,20 +67,20 @@ private[octogenarian] object Objects:
     val (headerText, message) =
       if boundary < 0 then (whole, t"") else (whole.keep(boundary), whole.skip(boundary + 2))
 
-    val headers = scala.collection.mutable.ListBuffer[(Text, Text)]()
+    val headers: Sequence[(Text, Text)]^ = Sequence()
 
     def continue(line: Text): Unit =
-      val (key, value) = headers.last
-      headers(headers.length - 1) = (key, t"$value\n${line.skip(1)}")
+      val (key, value) = headers.read(headers.size - 1)
+      headers(headers.size - 1) = (key, t"$value\n${line.skip(1)}")
 
     def start(line: Text): Unit =
       val space = line.s.indexOf(' ')
-      if space > 0 then headers += ((line.keep(space), line.skip(space + 1)))
+      if space > 0 then headers.add((line.keep(space), line.skip(space + 1)))
 
     headerText.cut(t"\n").each: line =>
-      if line.starts(t" ") && headers.nonEmpty then continue(line) else start(line)
+      if line.starts(t" ") && headers.size > 0 then continue(line) else start(line)
 
-    (headers.to(List), message)
+    (List.build[(Text, Text)] { list => headers.each(list.add(_)) }, message)
 
   def parseCommit(hash: Git.Hash, data: Data)(using Tactic[Git.Error]): Git.Commit =
     val (headers, message) = split(data)
@@ -174,8 +174,8 @@ private[octogenarian] object Objects:
 
     if boundary < 0 then Unset else
       val headerLines = whole.keep(boundary).cut(t"\n")
-      val signature = scala.collection.mutable.ListBuffer[Text]()
-      val kept = scala.collection.mutable.ListBuffer[Text]()
+      val signature: Sequence[Text]^ = Sequence()
+      val kept: Sequence[Text]^ = Sequence()
       var inSignature = false
 
       val gpgsig = t"gpgsig "
@@ -184,19 +184,19 @@ private[octogenarian] object Objects:
       def consider(line: Text): Unit =
         if line.starts(gpgsig) then
           inSignature = true
-          signature += line.skip(7)
+          signature.add(line.skip(7))
         else if inSignature && line.starts(space) then
-          signature += line.skip(1)
+          signature.add(line.skip(1))
         else
           inSignature = false
-          kept += line
+          kept.add(line)
 
       headerLines.each(consider(_))
 
-      if signature.isEmpty then Unset
+      if signature.size == 0 then Unset
       else
-        val payload = bytes(t"${kept.to(List).join(t"\n")}${whole.skip(boundary)}")
-        (payload, signature.to(List).join(t"\n"))
+        val payload = bytes(t"${Series.freeze(kept).join(t"\n")}${whole.skip(boundary)}")
+        (payload, Series.freeze(signature).join(t"\n"))
 
   def serializeTag
     ( target: Git.Hash, kind: Git.Object.Kind, name: Git.Tag, tagger: Git.Signature, message: Text )

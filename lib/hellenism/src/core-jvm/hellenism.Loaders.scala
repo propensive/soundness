@@ -83,10 +83,8 @@ extension (classloader: Classloader)
   def transplant(packages: List[Text], parent: Classloader, resources: List[Text] = Nil)
   :   Classloader =
 
-    val prefixes: ju.ArrayList[String] = ju.ArrayList()
-    packages.each: name => prefixes.add(name.s+".")
-    val named: ju.ArrayList[String] = ju.ArrayList()
-    resources.each: name => named.add(name.s)
+    val prefixes: List[String] = packages.map(_.s+".")
+    val named: List[String] = resources.map(_.s)
 
     new Classloader
       ( Loaders.transplantClassloader(classloader.java, prefixes, named, parent.java) )
@@ -114,8 +112,8 @@ extension (classpath: Classpath)
 extension [path <: Path on Classpath](entries: Map[path, Data])
   def classloader(delegation: Classloader.Delegation, parent: Classloader): Classloader =
 
-    val bytes: ju.HashMap[String, Data] = ju.HashMap()
-    entries.each: (path, data) => bytes.put(path.encode.s, data)
+    val bytes: Map[String, Data] = Map.build[String, Data]: map =>
+      entries.each: (path, data) => map.put(path.encode.s, data)
 
     new Classloader(Loaders.memoryClassloader(bytes, parent.java, delegation))
 
@@ -153,18 +151,22 @@ private[hellenism] object Loaders:
     val urls: scala.Array[jn.URL | Null] = scala.Array.from(entryUrls.stdlib)
 
     val loader = jn.URLClassLoader(urls, parent)
-    val seen = scala.collection.mutable.Set.empty[Class[?]]
-    val result = scala.collection.mutable.Set.empty[service]
-
-    ju.ServiceLoader.load(cls, loader).nn.stream.nn.forEach: provider =>
-      val provider0 = provider.nn
-      if seen.add(provider0.`type`.nn) then result += provider0.get.nn
+    // A class is itself.
+    given classes: (Class[?] is Discernible) =
+      scala.Universal.cast[Class[?] is Discernible](proscenium.equalities.identityEquality[AnyRef])
 
     // A provider is one object, and one is loaded for each class.
     given providers: (service is Discernible) =
       scala.Universal.cast[service is Discernible](proscenium.equalities.identityEquality[AnyRef])
 
-    result.to(Set)
+    val seen: Pool[Class[?]]^ = Pool()
+    val result: Pool[service]^ = Pool()
+
+    ju.ServiceLoader.load(cls, loader).nn.stream.nn.forEach: provider =>
+      val provider0 = provider.nn
+      if seen.admit(provider0.`type`.nn) then result.put(provider0.get.nn)
+
+    Set.freeze(result)
 
   // Defined here, rather than inline in `classloader`, so the anonymous
   // `URLClassLoader` subclass carries no outer reference to a `Classpath` instance and so
@@ -203,18 +205,18 @@ private[hellenism] object Loaders:
   // `ClassLoader` contract requires of a loader which does not delegate first.
   private[hellenism] def transplantClassloader
     ( source:    ClassLoader,
-      prefixes:  ju.ArrayList[String],
-      named:     ju.ArrayList[String],
+      prefixes:  List[String],
+      named:     List[String],
       parent:    ClassLoader )
   :   ClassLoader =
 
     new ClassLoader(parent):
       private def transplanted(name: String): Boolean =
-        prefixes.stream.nn.anyMatch(name.startsWith(_))
+        prefixes.exists(name.startsWith(_))
 
       // A resource is one of the packages' if its path, read as a name, is.
       private def served(name: String): Boolean =
-        named.contains(name) || transplanted(name.replace('/', '.').nn)
+        named.has(name) || transplanted(name.replace('/', '.').nn)
 
       override def loadClass(name: String | Null, resolve: Boolean): Class[?] | Null =
         if !transplanted(name.nn) then super.loadClass(name, resolve)
@@ -272,7 +274,7 @@ private[hellenism] object Loaders:
   // no outer reference. A class is defined from the entry at its binary name's path, and every
   // entry is a resource at its own path.
   private[hellenism] def memoryClassloader
-    ( entries:    ju.HashMap[String, Data],
+    ( entries:    Map[String, Data],
       parent:     ClassLoader,
       delegation: Classloader.Delegation )
   :   ClassLoader =
@@ -283,15 +285,14 @@ private[hellenism] object Loaders:
       // `ClassNotFoundException` is the contract of `findClass`, which `loadClass` relies on.
       override protected def findClass(name: String | Null): Class[?] | Null =
         import scala.unsafeExceptions.canThrowAny
-        val content = entries.get(name.nn.replace('.', '/').nn+".class")
+        val content: Data =
+          entries.at(name.nn.replace('.', '/').nn+".class").or(throw ClassNotFoundException(name))
 
         // [java-boundary] frozen bytes read, never written, by defineClass
-        if content == null then throw ClassNotFoundException(name)
-        else defineClass(name, Array.unsafeJvm(content), 0, content.length)
+        defineClass(name, Array.unsafeJvm(content), 0, content.length)
 
       override protected def findResource(name: String | Null): jn.URL | Null =
-        val content = entries.get(name)
-        if content == null then null else memoryUrl(name.nn, content)
+        if name == null then null else entries.at(name).let(memoryUrl(name, _)).or(null)
 
       override protected def findResources(name: String | Null)
       :   ju.Enumeration[jn.URL] | Null =

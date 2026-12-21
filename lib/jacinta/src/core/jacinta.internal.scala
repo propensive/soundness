@@ -32,7 +32,6 @@
                                                                                                   */
 package jacinta
 
-import scala.collection.immutable.IndexedSeq
 import scala.collection.immutable.Seq
 import scala.compiletime.*
 import scala.quoted.{Expr, Quotes}
@@ -251,8 +250,8 @@ object internal:
     // The (start, end) source offsets of each part.
     val partOrigins: List[(Int, Int)] = Interpolation.decodeOrigins[origins]
 
-    val insertions: IndexedSeq[Term of Any] = insertions0.absolve match
-      case Term.Variadic(insertions) => List.iterator(insertions).toIndexedSeq
+    val insertions: Series[Term of Any] = insertions0.absolve match
+      case Term.Variadic(insertions) => Series.from(List.iterator(insertions))
 
     val (parts2, spreads) = preprocess(parts)
     // The parts are `String`s, so `join` (which is `Text`-only) does not apply.
@@ -270,7 +269,7 @@ object internal:
     val macroPos = Position.expansion
     val sourceContent: Optional[String] = macroPos.content.let(_.s)
 
-    val perPart: IndexedSeq[((String, Int, Int), Int -> Int)] =
+    val perPart: List[((String, Int, Int), Int -> Int)] =
       parts.zip(parts2).zip(partOrigins).map: pair =>
         val ((origPart, parserPart), (srcStart, _)) = pair
         val srcSkip = origPart.length - parserPart.length // 1 for `*`-prefixed spread
@@ -286,27 +285,26 @@ object internal:
 
         ((parserPart, effectiveStart, srcSkip), mapping)
 
-      . stdlib.toIndexedSeq
-
     def translateOffset(parserOff: Int, len: Int): Position =
-      var acc = 0
-      var i = 0
+      @annotation.tailrec
+      def recur(remaining: List[((String, Int, Int), Int -> Int)], acc: Int): Position =
+        remaining match
+          case ((parserPart, effectiveStart, _), mapping) :: rest =>
+            val partLen = parserPart.length
 
-      while i < perPart.length do
-        val ((parserPart, effectiveStart, _), mapping) = perPart(i)
-        val partLen = parserPart.length
+            if parserOff < acc + partLen && effectiveStart > 0 then
+              val inPart = parserOff - acc
+              val endIn = (inPart + len.max(1)).min(parserPart.length)
+              val rawStart = (effectiveStart + mapping(inPart)).max(effectiveStart)
+              val rawEnd = (effectiveStart + mapping(endIn)).max(rawStart + 1)
+              macroPos.span(rawStart, rawEnd)
+            else
+              recur(rest, acc + partLen + 1)
 
-        if parserOff < acc + partLen && effectiveStart > 0 then
-          val inPart = parserOff - acc
-          val endIn = (inPart + len.max(1)).min(parserPart.length)
-          val rawStart = (effectiveStart + mapping(inPart)).max(effectiveStart)
-          val rawEnd = (effectiveStart + mapping(endIn)).max(rawStart + 1)
-          return macroPos.span(rawStart, rawEnd)
+          case _ =>
+            macroPos
 
-        acc += partLen + 1
-        i += 1
-
-      macroPos
+      recur(perPart, 0)
 
     // Custom Tactic.Halt: translate parser Parse.Error positions to source-file ranges.
     val ast: Json.Ast =
@@ -356,7 +354,9 @@ object internal:
       var holeIndex: Int = 0
 
       def consumeHole(): Term of Any =
-        val expr = insertions(holeIndex)
+        val expr =
+          insertions.at(holeIndex.z).or(panic(m"an interpolation has a hole with no insertion"))
+
         holeIndex += 1
         expr
 
@@ -928,21 +928,21 @@ object internal:
                   $combined && {
                     val n = $scrutinee.objectSize
                     val keep = $literalKeysExpr.to[Set]
-                    val keysBuf = scala.collection.mutable.ArrayBuffer.empty[String]
-                    val valsBuf = scala.collection.mutable.ArrayBuffer.empty[Any]
+                    var values: Array[Any]^{} = Array.empty
                     var j = 0
 
-                    while j < n do
-                      val key = $scrutinee.objectKey(j)
+                    val keys: Array[String]^{} = Array.gather[String]: keysBuf =>
+                      values = Array.gather[Any]: valsBuf =>
+                        while j < n do
+                          val key = $scrutinee.objectKey(j)
 
-                      if !keep.has(key) then
-                        keysBuf += key
-                        valsBuf += $scrutinee.objectValue(j)
+                          if !keep.has(key) then
+                            keysBuf.add(key)
+                            valsBuf.add($scrutinee.objectValue(j))
 
-                      j += 1
+                          j += 1
 
-                    $array(${Term(idx)}) =
-                      Json.ast(Json.Ast.obj(Array.from(keysBuf), Array.from(valsBuf)))
+                    $array(${Term(idx)}) = Json.ast(Json.Ast.obj(keys, values))
 
                     true
                   }

@@ -226,16 +226,16 @@ object internal:
 
     def stripApplyLayers(term: Term): (Term, List[Arguments]) =
       var current: Term = term
-      val clauses = scala.collection.mutable.ListBuffer.empty[Arguments]
+      var clauses: List[Arguments] = Nil
       var done = false
 
       while !done do
         current match
-          case Term.Apply(inner, arguments*) => clauses.prepend(arguments); current = inner
+          case Term.Apply(inner, arguments*) => clauses = arguments :: clauses; current = inner
           case Term.TypeApply(inner, _*)     => current = inner
           case _                             => done = true
 
-      (current, clauses.toList)
+      (current, clauses)
 
     def matchApplyDynamic(term: Term): Option[(Term, String, Term)] =
       val (core, clauses) = stripApplyLayers(term)
@@ -413,29 +413,29 @@ object internal:
 
       if branches.isEmpty then origin else
         var accumulated: Term of subject = origin
-        val definitions = scala.collection.mutable.ListBuffer.empty[Statement]
         val last = branches.length - 1
 
-        branches.zipWithIndex.foreach: (branch, index) =>
-          val next: Term of subject = branch match
-            case LeafR(leaf, isCtxFn) =>
-              applyLeaf[subject](accumulated, leaf, isCtxFn)
+        val definitions: proscenium.List[Statement] = proscenium.List.build: definitions =>
+          branches.zipWithIndex.foreach: (branch, index) =>
+            val next: Term of subject = branch match
+              case LeafR(leaf, isCtxFn) =>
+                applyLeaf[subject](accumulated, leaf, isCtxFn)
 
-            case FieldR(name, lens, target, children) =>
-              emitFieldUpdate[subject](accumulated, name, lens, target, children)
+              case FieldR(name, lens, target, children) =>
+                emitFieldUpdate[subject](accumulated, name, lens, target, children)
 
-            case TravR(operand, optical, target, children) =>
-              emitTraversalUpdate[subject](accumulated, operand, optical, target, children)
+              case TravR(operand, optical, target, children) =>
+                emitTraversalUpdate[subject](accumulated, operand, optical, target, children)
 
-          if index < last then
-            val definition = Definition.Val(s"v$$$index".tt, Type[subject], next)
-            definitions += definition
-            accumulated = definition.ref.narrow[subject]
-          else
-            accumulated = next
+            if index < last then
+              val definition = Definition.Val(s"v$$$index".tt, Type[subject], next)
+              definitions.add(definition)
+              accumulated = definition.ref.narrow[subject]
+            else
+              accumulated = next
 
-        if definitions.isEmpty then accumulated
-        else Term.Block(definitions.toList.to(proscenium.List), accumulated).narrow[subject]
+        if definitions.nil then accumulated
+        else Term.Block(definitions, accumulated).narrow[subject]
 
     def lensConstructorLambdas(lens: Term): Option[(Term, Term)] =
       val lensObject: Optional[Symbol] = Symbol.Module.named("panopticon.Lens".tt)

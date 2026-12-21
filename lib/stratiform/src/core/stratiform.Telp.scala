@@ -116,24 +116,24 @@ object Telp:
     if !delimiters.contains(delimiter) then abort(Telp.Error(Error.Reason.Syntax, 0))
 
     if s.length == 1 then Root else
-      val components = scala.collection.mutable.ListBuffer.empty[Text]
+      val components: Sequence[Text]^ = Sequence()
       var start = 1
       var i = 1
 
       while i <= s.length do
         if i == s.length || s.charAt(i) == delimiter then
-          if i == start then abort(Telp.Error(Error.Reason.Syntax, components.length))
+          if i == start then abort(Telp.Error(Error.Reason.Syntax, components.size))
           val component = s.substring(start, i).nn
 
           if component.contains("\n") || component.contains("\r")
-          then abort(Telp.Error(Error.Reason.Syntax, components.length))
+          then abort(Telp.Error(Error.Reason.Syntax, components.size))
 
-          components += component.tt
+          components.add(component.tt)
           start = i + 1
 
         i += 1
 
-      Telp(components.to(List))
+      Telp(Series.freeze(components).to[List])
 
   given decodable: (tactic: Tactic[Telp.Error])
   =>  ( (Telp is Decodable in Text)^{tactic} ) = text => parse(text)

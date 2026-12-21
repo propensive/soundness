@@ -37,7 +37,7 @@ import anticipation.*
 import contingency.*
 import denominative.*
 import gossamer.*
-import rudiments.{after, before, skip, starts}
+import rudiments.{after, before, reverse, skip, starts}
 import vacuous.*
 import zephyrine.*
 
@@ -96,7 +96,7 @@ private[cataclysm] object CssParser:
 
     // Parse a list of nodes until end-of-input or an unconsumed `}`.
     private def nodes(): List[Node] =
-      val acc = scala.collection.mutable.ListBuffer[Node]()
+      var acc: List[Node] = Nil
       var continue = true
 
       while continue do
@@ -105,9 +105,9 @@ private[cataclysm] object CssParser:
 
         if datum.isEnd || datum == '}' then continue = false
         else if datum == ';' then cursor.advance() // a stray, empty declaration
-        else acc.append(node())
+        else acc = node() :: acc
 
-      acc.to(List)
+      acc.reverse
 
     // Parse a single node: scan a "prelude" up to a terminating `{`, `;`, `}`
     // or end-of-input, respecting comments, strings and `()`/`[]` nesting.

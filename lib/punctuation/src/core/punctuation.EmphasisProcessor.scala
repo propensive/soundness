@@ -33,7 +33,6 @@
 package punctuation
 
 import scala.caps
-import scala.collection.mutable
 
 import anticipation.*
 import gossamer.*
@@ -238,20 +237,20 @@ private[punctuation] object EmphasisProcessor:
                   val take = if strong then 2 else 1
 
                   // Collect children strictly between opener and closer
-                  val children = mutable.ListBuffer[InlineNode]()
-                  var cursor: InlineNode | Null = openerNode.next
+                  val children: List[InlineNode] = List.build: children =>
+                    var cursor: InlineNode | Null = openerNode.next
 
-                  while cursor != null && !Universal.eq(cursor, curNode) do
+                    while cursor != null && !Universal.eq(cursor, curNode) do
 
-                    val n = cursor
-                    val nx = n.next
-                    list.remove(n)
-                    children += n
-                    cursor = nx
+                      val n = cursor
+                      val nx = n.next
+                      list.remove(n)
+                      children.add(n)
+                      cursor = nx
 
                   val wrapper =
-                    if strong then InlineNode(StrongData(children.to(List)))
-                    else InlineNode(EmphasisData(children.to(List)))
+                    if strong then InlineNode(StrongData(children))
+                    else InlineNode(EmphasisData(children))
 
                   list.insertAfter(openerNode, wrapper)
 
@@ -290,34 +289,31 @@ private[punctuation] object EmphasisProcessor:
   // Convert the (post-emphasis) inline list to a List[Prose] for embedding
   // in a Layout.Paragraph or Layout.Heading.
   def toProse(list: InlineList): List[Prose] =
-    val builder = mutable.ListBuffer[Prose]()
-    var cur: InlineNode | Null = list.first
+    List.build[Prose]: builder =>
+      var cur: InlineNode | Null = list.first
 
-    while cur != null do
+      while cur != null do
 
-      appendProse(cur, builder)
-      cur = cur.next
+        appendProse(cur, builder)
+        cur = cur.next
 
-    builder.to(List)
-
-  private def appendProse(node: InlineNode, builder: mutable.ListBuffer[Prose]): Unit =
+  private def appendProse(node: InlineNode, builder: List.Builder[Prose]^): Unit =
     node.data match
-      case TextData(t)         => builder += Prose.Textual(t)
-      case CodeData(c)         => builder += Prose.Code(c)
-      case HtmlInlineData(h)   => builder += Prose.HtmlInline(h)
-      case SoftbreakData       => builder += Prose.Softbreak
-      case LinebreakData       => builder += Prose.Linebreak
-      case LinkData(d, t, ch)  => builder += Prose.Link(d, t, childProse(ch)*)
-      case ImageData(d, t, ch) => builder += Prose.Image(d, t, childProse(ch)*)
-      case EmphasisData(ch)    => builder += Prose.Emphasis(childProse(ch)*)
-      case StrongData(ch)      => builder += Prose.Strong(childProse(ch)*)
-      case b: BracketData      => builder += Prose.Textual(if b.isImage then t"![" else t"[")
+      case TextData(t)         => builder.add(Prose.Textual(t))
+      case CodeData(c)         => builder.add(Prose.Code(c))
+      case HtmlInlineData(h)   => builder.add(Prose.HtmlInline(h))
+      case SoftbreakData       => builder.add(Prose.Softbreak)
+      case LinebreakData       => builder.add(Prose.Linebreak)
+      case LinkData(d, t, ch)  => builder.add(Prose.Link(d, t, childProse(ch)*))
+      case ImageData(d, t, ch) => builder.add(Prose.Image(d, t, childProse(ch)*))
+      case EmphasisData(ch)    => builder.add(Prose.Emphasis(childProse(ch)*))
+      case StrongData(ch)      => builder.add(Prose.Strong(childProse(ch)*))
+      case b: BracketData      => builder.add(Prose.Textual(if b.isImage then t"![" else t"["))
       case d: DelimData        => appendUnmatchedDelim(d, builder)
 
-  private def appendUnmatchedDelim(d: DelimData, builder: mutable.ListBuffer[Prose]): Unit =
-    if d.length > 0 then builder += Prose.Textual(d.char.tt.s.repeat(d.length).nn.tt)
+  private def appendUnmatchedDelim(d: DelimData, builder: List.Builder[Prose]^): Unit =
+    if d.length > 0 then builder.add(Prose.Textual(d.char.tt.s.repeat(d.length).nn.tt))
 
   private def childProse(children: List[InlineNode]): List[Prose] =
-    val builder = mutable.ListBuffer[Prose]()
-    children.each(appendProse(_, builder))
-    builder.to(List)
+    List.build[Prose]: builder =>
+      children.each(appendProse(_, builder))

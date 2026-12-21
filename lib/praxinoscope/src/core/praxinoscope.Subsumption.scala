@@ -32,8 +32,6 @@
                                                                                                   */
 package praxinoscope
 
-import scala.collection.mutable.{ArrayBuffer, HashSet}
-
 import contingency.*
 import rudiments.*
 
@@ -238,19 +236,19 @@ object Subsumption:
     else if candidacy.forall(_.accepts(0 :: Nil, true)) && !covering.accepts(0 :: Nil, true)
     then false
     else
-      val visited = HashSet[(scala.List[Int], List[Int])]()
-      val queue = ArrayBuffer[(scala.List[Int], List[Int])]()
+      val visited = Pool[(scala.List[Int], List[Int])]()
+      val queue = Sequence[(scala.List[Int], List[Int])]()
       var head = 0
       var result = true
 
       val coverStart = covering.symbols(0 :: Nil, true)
 
       combinations(candidacy.map(_.symbols(0 :: Nil, true).stdlib)).foreach: pcs =>
-        if visited.add((pcs, coverStart)) then queue += ((pcs, coverStart))
+        if visited.admit((pcs, coverStart)) then queue.add((pcs, coverStart))
 
       while result && head < queue.size do
         if visited.size > maxStates then abort(Motif.Error(0, BudgetExceeded))
-        val (pcs, coverSet) = queue(head)
+        val (pcs, coverSet) = queue.read(head)
         head += 1
         val current = pcs.toArray
         var rep = 0
@@ -283,7 +281,7 @@ object Subsumption:
                 candidacy(index).symbols(nextRaw(index), false).stdlib
 
               combinations(onward).foreach: pcs2 =>
-                if visited.add((pcs2, coverNext)) then queue += ((pcs2, coverNext))
+                if visited.admit((pcs2, coverNext)) then queue.add((pcs2, coverNext))
 
       result
 
@@ -299,7 +297,7 @@ object Subsumption:
 
     if left.accepts(0 :: Nil, true) && right.accepts(0 :: Nil, true) then true else
       val visited = Pool[(Int, Int)]()
-      val queue = ArrayBuffer[(Int, Int)]()
+      val queue = Sequence[(Int, Int)]()
       var head = 0
       var result = false
 
@@ -308,11 +306,11 @@ object Subsumption:
 
       leftStart.each: pcLeft =>
         rightStart.each: pcRight =>
-          if visited.admit((pcLeft, pcRight)) then queue += ((pcLeft, pcRight))
+          if visited.admit((pcLeft, pcRight)) then queue.add((pcLeft, pcRight))
 
       while !result && head < queue.size do
         if visited.size > maxStates then abort(Motif.Error(0, BudgetExceeded))
-        val (pcLeft, pcRight) = queue(head)
+        val (pcLeft, pcRight) = queue.read(head)
         head += 1
         val leftBounds = left.bounds(pcLeft)
         val rightBounds = right.bounds(pcRight)
@@ -331,6 +329,6 @@ object Subsumption:
             else
               left.symbols(leftRaw, false).each: pcLeft2 =>
                 right.symbols(rightRaw, false).each: pcRight2 =>
-                  if visited.admit((pcLeft2, pcRight2)) then queue += ((pcLeft2, pcRight2))
+                  if visited.admit((pcLeft2, pcRight2)) then queue.add((pcLeft2, pcRight2))
 
       result

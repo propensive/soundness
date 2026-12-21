@@ -36,7 +36,6 @@ import java.nio.charset.StandardCharsets
 
 import scala.caps
 import scala.collection as sc
-import scala.collection.immutable.Vector
 import scala.collection.mutable as scm
 import scala.compiletime.*
 import scala.language.dynamics

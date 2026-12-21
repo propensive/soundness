@@ -33,7 +33,6 @@
 package xylophone
 
 import scala.annotation.*
-import scala.collection.mutable as scm
 import scala.language.dynamics
 
 import anticipation.*
@@ -69,20 +68,21 @@ private[xylophone] def replaceNamedChild(xml: Xml, name: String, value: Xml)(usi
   xml match
   case parent @ Xml.Element(label, attributes, children) =>
     val replacement = xmlNodes(value)
-    val buffer = scm.ArrayBuffer[Xml.Node]()
     var done = false
 
-    children.iterate: index =>
-      children.at(index) match
-        case element: Xml.Element if !done && parent.selects(element, name.tt) =>
-          replacement.each(buffer += _)
-          done = true
+    val replaced: Array[Xml.Node]^{} = Array.gather[Xml.Node]: buffer =>
+      children.iterate: index =>
+        children.at(index) match
+          case element: Xml.Element if !done && parent.selects(element, name.tt) =>
+            replacement.each(buffer.add(_))
+            done = true
 
-        case other =>
-          buffer += other
+          case other =>
+            buffer.add(other)
 
-    if !done then replacement.each(buffer += _)
-    Xml.Element(label, attributes, Array.from(buffer))
+      if !done then replacement.each(buffer.add(_))
+
+    Xml.Element(label, attributes, replaced)
 
   case Xml.Fragment(node: Xml.Element) =>
     Xml.Fragment(Universal.cast[Xml.Node](replaceNamedChild(node, name, value)))

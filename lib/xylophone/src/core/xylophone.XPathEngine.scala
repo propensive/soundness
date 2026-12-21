@@ -33,7 +33,6 @@
 package xylophone
 
 import scala.annotation.tailrec
-import scala.collection.mutable as scm
 
 import anticipation.*
 import contingency.*
@@ -248,12 +247,13 @@ private[xylophone] object XPathEngine:
     (left, right) => Comparison(compareLoci(left, right))
 
   private def sortDedup(loci: List[Locus]): List[Locus] =
-    val buffer = scm.ListBuffer[Locus]()
+    var previous: Optional[Locus] = Unset
 
-    loci.sort.each: locus =>
-      if buffer.isEmpty || compareLoci(buffer.last, locus) != 0 then buffer += locus
-
-    buffer.to(List)
+    List.build[Locus]: buffer =>
+      loci.sort.each: locus =>
+        if previous.lay(true)(compareLoci(_, locus) != 0) then
+          buffer.add(locus)
+          previous = locus
 
   private def treeNode(node: Xml.Node): Boolean = node match
     case _: Xml.Header | _: Xml.Doctype => false
@@ -265,18 +265,16 @@ private[xylophone] object XPathEngine:
     if attributeIndexOf(locus) >= 0 then Nil else locus.subject match
       case element: Xml.Element =>
         val children = element.children
-        val buffer = scm.ListBuffer[Locus]()
         var i = 0
 
-        while i < children.length do
-          val child = children.readUnchecked(i)
+        List.build[Locus]: buffer =>
+          while i < children.length do
+            val child = children.readUnchecked(i)
 
-          if treeNode(child) then
-            buffer += Locus(locus.document, appendIndex(locus.path, i), child, Unset)
+            if treeNode(child) then
+              buffer.add(Locus(locus.document, appendIndex(locus.path, i), child, Unset))
 
-          i += 1
-
-        buffer.to(List)
+            i += 1
 
       case _: Xml.Node =>
         Nil
@@ -358,14 +356,12 @@ private[xylophone] object XPathEngine:
   private def attributeLoci(locus: Locus): List[Locus] =
     if attributeIndexOf(locus) >= 0 then Nil else locus.subject match
       case element: Xml.Element =>
-        val buffer = scm.ListBuffer[Locus]()
         var i = 0
 
-        while i < element.attributes.size do
-          buffer += Locus(locus.document, locus.path, element, i)
-          i += 1
-
-        buffer.to(List)
+        List.build[Locus]: buffer =>
+          while i < element.attributes.size do
+            buffer.add(Locus(locus.document, locus.path, element, i))
+            i += 1
 
       case _ =>
         Nil

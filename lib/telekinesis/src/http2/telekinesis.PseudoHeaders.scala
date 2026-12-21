@@ -32,7 +32,6 @@
                                                                                                   */
 package telekinesis
 
-import scala.collection.mutable as scm
 
 import anticipation.*
 import contingency.*
@@ -75,11 +74,11 @@ object PseudoHeaders:
   :   Http.Response raises Http2.Error =
 
     var statusText: Optional[Text] = Unset
-    val headers = scm.ListBuffer[Http.Header]()
 
-    headerBlock.each: entry =>
-      if entry.name == t":status" then statusText = entry.value
-      else if !entry.name.starts(t":") then headers += Http.Header(entry.name, entry.value)
+    val headers: List[Http.Header] = List.build[Http.Header]: headers =>
+      headerBlock.each: entry =>
+        if entry.name == t":status" then statusText = entry.value
+        else if !entry.name.starts(t":") then headers.add(Http.Header(entry.name, entry.value))
 
     val code: Int = statusText.let { text => safely(Integer.parseInt(text.s)).or(0) }.or(0)
 
@@ -87,7 +86,7 @@ object PseudoHeaders:
       Http.Status.unapply(code).optional.lest(Http2.Error(Reason.Protocol(t"missing :status")))
 
     status
-      ( headers.to(List),
+      ( headers,
         Http.Body.Flowing:
           new Stream.Source[Data]:
             def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
@@ -107,13 +106,13 @@ object PseudoHeaders:
     var methodText: Optional[Text] = Unset
     var pathText: Optional[Text] = Unset
     var authorityText: Optional[Text] = Unset
-    val headers = scm.ListBuffer[Http.Header]()
 
-    headerBlock.each: entry =>
-      if entry.name == t":method" then methodText = entry.value
-      else if entry.name == t":path" then pathText = entry.value
-      else if entry.name == t":authority" then authorityText = entry.value
-      else if !entry.name.starts(t":") then headers += Http.Header(entry.name, entry.value)
+    val headers: List[Http.Header] = List.build[Http.Header]: headers =>
+      headerBlock.each: entry =>
+        if entry.name == t":method" then methodText = entry.value
+        else if entry.name == t":path" then pathText = entry.value
+        else if entry.name == t":authority" then authorityText = entry.value
+        else if !entry.name.starts(t":") then headers.add(Http.Header(entry.name, entry.value))
 
     val authority: Text =
       authorityText.lest(Http2.Error(Reason.Protocol(t"missing :authority")))
@@ -126,7 +125,7 @@ object PseudoHeaders:
     val target: Text = pathText.lest(Http2.Error(Reason.Protocol(t"missing :path")))
     val method: Http.Method = methodText.lest(Http2.Error(Reason.Protocol(t"missing :method"))).as
 
-    Http.Request(method, 2.0, host, target, headers.to(List), body)
+    Http.Request(method, 2.0, host, target, headers, body)
 
   // Build the HPACK header list for a response: `:status` first, then the
   // regular headers lowercased, with connection-specific headers stripped

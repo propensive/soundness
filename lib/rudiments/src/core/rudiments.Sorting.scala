@@ -302,9 +302,9 @@ object sortingInternal:
 
   // The slow drain: into a growing buffer, when the count is unknown or was wrong.
   private def gather(elements: Iterator[AnyRef]^): scala.Array[AnyRef]^ =
-    val buffer = scala.collection.mutable.ArrayBuffer[AnyRef]()
-    elements.each(buffer += _)
-    buffer.toArray(using ClassTag.AnyRef)
+    val buffer: Sequence[AnyRef]^ = Sequence()
+    elements.each(buffer.add(_))
+    buffer.array()(using ClassTag.AnyRef)
 
   // An iterator's elements as an array. Given the count, the array is allocated once and filled;
   // without it, a builder grows one, which reallocates and copies as it goes. The count is

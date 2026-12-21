@@ -32,7 +32,6 @@
                                                                                                   */
 package praxinoscope
 
-import scala.collection.mutable.{ArrayBuffer, HashMap}
 import scala.quoted.Quotes
 
 import anticipation.*
@@ -186,29 +185,28 @@ object internal:
 
       // A state is its interior Symbol pcs plus its acceptance: two subsets with identical
       // transitions but different acceptance must not merge.
-      val ids = HashMap[(scala.List[Int], Boolean, Boolean), Int]()
-      val work = ArrayBuffer[(scala.List[Int], Boolean)]()
-      val transitions = ArrayBuffer[scala.Array[Int]]()
-      val accepting = ArrayBuffer[Boolean]()
+      val ids = Registry[(scala.List[Int], Boolean, Boolean), Int]()
+      val work = Sequence[(scala.List[Int], Boolean)]()
+      val transitions = Sequence[scala.Array[Int]]()
+      val accepting = Sequence[Boolean]()
       var overflow = false
 
       def stateId(pcs: scala.List[Int], first: Boolean): Int =
         val interiorPcs = interior(pcs, first)
         val accepts = close(pcs, first)(1)
 
-        ids.getOrElseUpdate
-          ( (interiorPcs, first, accepts),
-            { val id = ids.size
-              work += ((interiorPcs, first))
-              transitions += new scala.Array[Int](classes)
-              accepting += accepts
-              id } )
+        ids.establish((interiorPcs, first, accepts)):
+          val id = ids.size
+          work.add((interiorPcs, first))
+          transitions.add(new scala.Array[Int](classes))
+          accepting.add(accepts)
+          id
 
       stateId(0 :: scala.Nil, true)
       var next = 0
 
       while !overflow && next < work.size do
-        val (pcs, first) = work(next)
+        val (pcs, first) = work.read(next)
         val id = next
         next += 1
 
@@ -226,7 +224,7 @@ object internal:
               case _ =>
                 ()
 
-          transitions(id)(klass) =
+          transitions.read(id)(klass) =
             if successors.isEmpty then -1 else stateId(successors, false)
 
           if ids.size > maxStates then overflow = true
@@ -239,7 +237,7 @@ object internal:
         var state = 0
 
         while state < states do
-          java.lang.System.arraycopy(transitions(state), 0, table, state*classes, classes)
+          java.lang.System.arraycopy(transitions.read(state), 0, table, state*classes, classes)
           state += 1
 
         // Direct-indexed class map for the ASCII range, so the common case classifies a symbol
@@ -267,7 +265,7 @@ object internal:
           var index = 0
 
           while index < states do
-            array(index) = accepting(index)
+            array(index) = accepting.read(index)
             index += 1
 
           booleans(Array.unsafeFrozen(array))

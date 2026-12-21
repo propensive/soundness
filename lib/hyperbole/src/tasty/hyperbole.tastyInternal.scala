@@ -34,13 +34,11 @@ package hyperbole
 
 import java.nio.charset.StandardCharsets
 
-import scala.collection.immutable.IndexedSeq
-import scala.collection.mutable
-
 import dotty.tools.tasty.{TastyBuffer, TastyFormat, TastyHeaderUnpickler, TastyReader,
     UnpickleException}
 
 import anticipation.*
+import denominative.Ordinal
 import digression.*
 import gossamer.*
 import rudiments.at
@@ -61,8 +59,9 @@ private[hyperbole] object stacksInternal:
   import TastyFormat.NameTags.*
 
   // The name table: every name a file's sections refer to, by index, already rendered.
-  class Names(entries: IndexedSeq[Text]):
-    def apply(ref: TastyBuffer.NameRef): Text = entries(ref.index)
+  class Names(entries: Series[Text]):
+    def apply(ref: TastyBuffer.NameRef): Text =
+      entries.at(Ordinal.zerary(ref.index)).or(throw UnpickleException("unknown name"))
 
   // A reader of one named section's payload.
   abstract class Section[result](val name: Text):
@@ -88,9 +87,10 @@ private[hyperbole] object stacksInternal:
     // which the walk here never needs to tell apart.
     private def readNames(reader: TastyReader): Names =
       import reader.*
-      val entries = mutable.ArrayBuffer[Text]()
+      val entries: Sequence[Text]^ = Sequence()
 
-      def name(): Text = entries(readNameRef().index)
+      def name(): Text =
+        entries.probe(readNameRef().index, Unset).or(throw UnpickleException("unknown name"))
 
       def entry(): Text =
         val tag = readByte()
@@ -148,8 +148,8 @@ private[hyperbole] object stacksInternal:
         if currentAddr != end then throw UnpickleException(s"name of tag $tag has the wrong length")
         result
 
-      until(readEnd())(entries += entry())
-      Names(entries.toIndexedSeq)
+      until(readEnd())(entries.add(entry()))
+      Names(Series.freeze(entries))
 
     // After the name table, the rest of the file is sections: a name, a length and a payload. Each
     // gets a reader confined to its payload, addressed from the payload's start as the format's
@@ -258,7 +258,6 @@ private[hyperbole] object stacksInternal:
 
     def unpickle(reader: TastyReader, names: Names): List[Tasty.Definition] =
       import reader.*
-      val definitions = mutable.ListBuffer[Tasty.Definition]()
 
       def label(): Text = names(readNameRef())
 
@@ -269,7 +268,13 @@ private[hyperbole] object stacksInternal:
       def number(): Unit =
         val _ = readLongInt()
 
-      def record(address: Int, tag: Int, name: Text, owners: List[Text], extension: Boolean)
+      def record
+        ( address:     Int,
+          tag:         Int,
+          name:        Text,
+          owners:      List[Text],
+          extension:   Boolean,
+          definitions: List.Builder[Tasty.Definition]^ )
       :   Unit =
 
         positions.spans.at(address).lay(()): (start, end) =>
@@ -282,14 +287,14 @@ private[hyperbole] object stacksInternal:
 
           val first = positions.lines.line(start)
           val last = positions.lines.line(end)
-          definitions += Tasty.Definition(name, owners, kind, start, end, first, last)
+          definitions.add(Tasty.Definition(name, owners, kind, start, end, first, last))
 
-      def walk(owners: List[Text]): Unit =
+      def walk(owners: List[Text], definitions: List.Builder[Tasty.Definition]^): Unit =
         val address = currentAddr.index
         val tag = readByte()
 
         def children(end: TastyBuffer.Addr, owners: List[Text]): Unit =
-          while currentAddr.index < end.index do walk(owners)
+          while currentAddr.index < end.index do walk(owners, definitions)
 
         if tag >= firstLengthTreeTag then
           // The length counts from after itself, so the address has to be taken once it has been
@@ -308,9 +313,9 @@ private[hyperbole] object stacksInternal:
               // modifiers follow the definition's other children, so this waits for them.
               while currentAddr.index < end.index do
                 if nextByte == EXTENSION then extension = true
-                walk(inner)
+                walk(inner, definitions)
 
-              record(address, tag, name, owners, extension)
+              record(address, tag, name, owners, extension, definitions)
 
             case PACKAGE =>
               // Qualifying definitions by their package costs nothing here: the package path is
@@ -335,7 +340,7 @@ private[hyperbole] object stacksInternal:
 
             case REFINEDtype | TERMREFin | TYPEREFin | SELECTin =>
               readNameRef()
-              walk(owners)
+              walk(owners, definitions)
               children(end, owners)
 
             case RENAMED =>
@@ -347,10 +352,10 @@ private[hyperbole] object stacksInternal:
               children(end, owners)
 
             case METHODtype | POLYtype | TYPELAMBDAtype =>
-              walk(owners)
+              walk(owners, definitions)
 
               while currentAddr.index < end.index && !isModifierTag(nextByte) do
-                walk(owners)
+                walk(owners, definitions)
                 readNameRef()
 
               children(end, owners)
@@ -374,16 +379,15 @@ private[hyperbole] object stacksInternal:
             case _ =>
               number()
 
-          walk(owners)
+          walk(owners, definitions)
 
         else if tag >= firstASTTreeTag then
-          walk(owners)
+          walk(owners, definitions)
 
         else if tag >= firstNatTreeTag then
           tag match
             case TERMREFpkg | TYPEREFpkg | STRINGconst | IMPORTED => readNameRef()
             case _                                                => number()
 
-      while !isAtEnd do walk(Nil)
-
-      definitions.to(List)
+      List.build[Tasty.Definition]: definitions =>
+        while !isAtEnd do walk(Nil, definitions)

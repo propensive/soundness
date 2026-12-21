@@ -32,8 +32,6 @@
                                                                                                   */
 package xylophone
 
-import scala.collection.mutable as scm
-
 import anticipation.*
 import contingency.*
 import denominative.*
@@ -378,7 +376,7 @@ trait Xml4:
       private val elementNames: Registry.Shared[(Text, Text), Optional[Text]] = Registry.Shared()
       private val attributeNames: Registry.Shared[(Text, Text), Optional[Text]] = Registry.Shared()
 
-      private type Bag = scm.LinkedHashMap[Text, Member]
+      private type Bag = Register[Text, Member]
 
       // The names met on the way down, on the stdlib set for its `+`
       private type Seen = scala.collection.immutable.Set[Text]
@@ -549,16 +547,16 @@ trait Xml4:
       // fields of its particle, with an extension's base first. A type with simple content and
       // no attributes collapses to its text's value member.
       private def complexMember(complex: Xsd.ComplexType, local: Text, seen: Seen): Member =
-        val attributes: Bag = scm.LinkedHashMap()
-        val fields: Bag = scm.LinkedHashMap()
+        val attributes: Bag^ = Register()
+        val fields: Bag^ = Register()
         var textMember: Optional[Member] = Unset
 
-        def uses(attributeUses: List[AttributeUse]): Unit = attributeUses.each:
+        def uses(attributeUses: List[AttributeUse], attributes: Bag^): Unit = attributeUses.each:
           case AttributeUse.Attribute(declaration) => attributeField(declaration, local, attributes)
           case AttributeUse.Any                    => ()
 
           case AttributeUse.Group(ref) =>
-            if xsd.local(ref) then xsd.attributeGroups.at(ref.local).let(uses(_))
+            if xsd.local(ref) then xsd.attributeGroups.at(ref.local).let(uses(_, attributes))
 
         def simpleBase(base: TypeRef, facets: List[Facet]): Unit =
           textMember = base match
@@ -569,7 +567,7 @@ trait Xml4:
             case TypeRef.Inline(_)                  => Member.Value(t"xml")
 
         // The attributes and particle fields of a complex base type, for an extension
-        def complexBase(base: TypeRef): Unit = base match
+        def complexBase(base: TypeRef, attributes: Bag^, fields: Bag^): Unit = base match
           case TypeRef.Named(name) if xsd.local(name) && !seen.contains(t"type:${name.local}") =>
             xsd.resolve(name) match
               case parent: Xsd.ComplexType =>
@@ -586,8 +584,11 @@ trait Xml4:
               case simple: SimpleType => textMember = simpleMember(simple, Nil, seen)
               case _                  => ()
 
-          case TypeRef.Inline(parent: Xsd.ComplexType) => complexBase(TypeRef.Named(Xml.Name(t"?")))
-          case _                                       => ()
+          case TypeRef.Inline(parent: Xsd.ComplexType) =>
+            complexBase(TypeRef.Named(Xml.Name(t"?")), attributes, fields)
+
+          case _ =>
+            ()
 
         complex.content match
           case Content.Empty => ()
@@ -597,43 +598,50 @@ trait Xml4:
 
           case Content.SimpleExtension(base, attributeUses) =>
             simpleBase(base, Nil)
-            uses(attributeUses)
+            uses(attributeUses, attributes)
 
           case Content.SimpleRestriction(base, facets, attributeUses) =>
             simpleBase(base, facets)
-            uses(attributeUses)
+            uses(attributeUses, attributes)
 
           case Content.ComplexExtension(base, additions, attributeUses) =>
-            complexBase(base)
+            complexBase(base, attributes, fields)
             additions.let(particleFields(_, local, seen, fields, false, false))
-            uses(attributeUses)
+            uses(attributeUses, attributes)
 
           case Content.ComplexRestriction(base, particle, attributeUses) =>
-            particle.lay(complexBase(base))(particleFields(_, local, seen, fields, false, false))
-            uses(attributeUses)
+            particle.lay(complexBase(base, attributes, fields)):
+              particleFields(_, local, seen, fields, false, false)
 
-        uses(complex.attributes)
+            uses(attributeUses, attributes)
+
+        uses(complex.attributes, attributes)
 
         textMember match
-          case member: Member if attributes.isEmpty && fields.isEmpty => member
+          case member: Member if attributes.size == 0 && fields.size == 0 =>
+            member
 
           // A type with nothing the schema names — `xs:any` alone, or nothing — reads as raw XML
-          case _ if attributes.isEmpty && fields.isEmpty => Member.Value(t"xml")
+          case _ if attributes.size == 0 && fields.size == 0 => Member.Value(t"xml")
 
           case _ =>
-            val record: Bag = scm.LinkedHashMap()
+            val record: Bag^ = Register()
 
-            attributes.foreach: (name, member) =>
-              record(if fields.contains(name) then t"@$name" else name) = member
+            attributes.each: (name, member) =>
+              record(if fields.defines(name) then t"@$name" else name) = member
 
             textMember.let: member =>
-              record(if attributes.contains(t"text") then t"#text" else t"text") = member
+              record(if attributes.defines(t"text") then t"#text" else t"text") = member
 
-            fields.foreach: (name, member) => if !record.contains(name) then record(name) = member
+            fields.each: (name, member) => record.claim(name, member)
 
-            Member.Record(List.from(record))
+            Member.Record:
+              List.build[(Text, Member)]: entries =>
+                record.each: (name, member) => entries.add((name, member))
 
-      private def attributeField(declaration: Xsd.AttributeDecl, parent: Text, bag: Bag): Unit =
+      private def attributeField(declaration: Xsd.AttributeDecl, parent: Text, bag: Bag^)
+      :   Unit =
+
         val resolution: (Optional[Text], Xsd.AttributeDecl, Boolean) =
           declaration.ref match
             case ref: Xml.Name =>
@@ -665,9 +673,9 @@ trait Xml4:
             merge(bag, name, if required then member else member.optional)
 
       // The wider of two multiplicities, for a name declared twice within one type
-      private def merge(bag: Bag, name: Text, member: Member): Unit =
-        bag.get(name) match
-          case Some(existing) =>
+      private def merge(bag: Bag^, name: Text, member: Member): Unit =
+        bag.at(name) match
+          case existing: Member =>
             val wider = (existing.multiplicity, member.multiplicity) match
               case (Multiplicity.Many, _) | (_, Multiplicity.Many)         => Multiplicity.Many
               case (Multiplicity.Optional, _) | (_, Multiplicity.Optional) => Multiplicity.Optional
@@ -676,11 +684,16 @@ trait Xml4:
 
             bag(name) = existing.of(wider)
 
-          case None =>
+          case Unset =>
             bag(name) = member
 
       private def particleFields
-        ( particle: Particle, parent: Text, seen: Seen, bag: Bag, optional: Boolean, many: Boolean )
+        ( particle: Particle,
+          parent:   Text,
+          seen:     Seen,
+          bag:      Bag^,
+          optional: Boolean,
+          many:     Boolean )
       :   Unit =
 
         val occurs = particle.occurs
@@ -858,21 +871,18 @@ trait Xml4:
       val expected: Option[Xml.Name] =
         layout.elements.at((parent.localName, name)).let(Xml.Name(_, name)).option
 
-      val buffer = scm.ArrayBuffer[Xml.Element]()
+      List.build[Xml.Element]: buffer =>
+        parent.children.extent.each: index =>
+          parent.children(index) match
+            case child: Xml.Element =>
+              val matches = expected match
+                case Some(expected) => child.qualified == expected
+                case None           => child.localName == name
 
-      parent.children.extent.each: index =>
-        parent.children(index) match
-          case child: Xml.Element =>
-            val matches = expected match
-              case Some(expected) => child.qualified == expected
-              case None           => child.localName == name
+              if matches then buffer.add(child)
 
-            if matches then buffer += child
-
-          case _ =>
-            ()
-
-      List.from(buffer)
+            case _ =>
+              ()
 
     private def attributeOf(parent: Xml.Element, name: Text): Optional[Text] =
       layout.attributes.at((parent.localName, name)).lay(parent.attributes.fetch(name)):
