@@ -32,7 +32,7 @@
                                                                                                   */
 package tessellate
 
-import denominative.size
+import denominative.{Interval, each, size}
 import rudiments.iterator
 import vacuous.*
 
@@ -146,7 +146,9 @@ object Flex:
         i += 1
 
     val (pool, totalWeight) = poolAndWeight()
-    val sizes = scala.Array.fill[Optional[Int]](n)(Unset)
+    // The sizes are written where they are, and are the series which is returned.
+    val sizes: Sequence[Optional[Int]]^ = Sequence[Optional[Int]]()
+    Interval.zerary(0, n).each(_ => sizes.add(Unset))
     val remainders = scala.Array.fill(n)(0.0)
     var floorSum = 0
     var i = 0
@@ -178,11 +180,11 @@ object Flex:
 
       if best < 0 then remainder = 0
       else
-        sizes(best) = sizes(best).or(0) + 1
+        sizes(best) = sizes.read(best).or(0) + 1
         remainders(best) = -1.0
         remainder -= 1
 
-    Series.from(sizes.iterator)
+    Series.freeze(sizes)
 
 // One track (a column, row or pane extent) competing for space along an axis: its content's
 // intrinsic `metrics`, the `weight` with which it claims spare space, an optional hard upper

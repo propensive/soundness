@@ -32,7 +32,6 @@
                                                                                                   */
 package cartouche
 
-import scala.annotation.tailrec
 import scala.caps
 
 import capricious.*
@@ -316,7 +315,7 @@ object Arranger:
 
       // Everything one caption at one candidate contributes to the total: its own terms and its
       // conflicts with every other caption, counted once, from this caption's side.
-      def energy(ordinal: Int, candidate: Candidate, state: Series[Candidate]): Double =
+      def energy(ordinal: Int, candidate: Candidate, state: Sequence[Candidate]^): Double =
         val pairs = ordinals.fold(0.0): (acc, other) =>
           if other == ordinal then acc
           else state.at(other.z).lay(acc): peer => acc + candidate.conflict(peer, leaderWidth)
@@ -336,42 +335,40 @@ object Arranger:
       def index(random: Random, bound: Int): Int =
         (random.unitInterval()*bound).toInt.min(bound - 1).max(0)
 
-      @tailrec
-      def anneal
-        ( remaining: Int,
-          heat:      Double,
-          state:     Series[Candidate],
-          current:   Double,
-          best:      Series[Candidate],
-          least:     Double,
-          random:    Random )
-      :   Series[Candidate] =
-
-        if remaining <= 0 then best else
-          val ordinal = index(random, count)
-          val size = sizes.at(ordinal.z).or(1)
-          val choice = index(random, size)
-
-          val move: Optional[(Candidate, Candidate)] =
-            state.at(ordinal.z).let: before =>
-              lists.at(ordinal.z).let(_.at(choice.z)).let: after => (before, after)
-
-          val (state2, current2) = move.lay((state, current)): pair =>
-            val (before, after) = pair
-            val delta = energy(ordinal, after, state) - energy(ordinal, before, state)
-            val chance = if heat > 0.0 then scala.math.exp(-delta/heat) else 0.0
-            val accepted = delta <= 0.0 || random.unitInterval() < chance
-            if accepted then (state.define(ordinal.z, after), current + delta) else (state, current)
-
-          val (best2, least2) = if current2 < least then (state2, current2) else (best, least)
-          anneal(remaining - 1, heat*cooling, state2, current2, best2, least2, random)
-
+      // The arrangement is written where it is, as a sequence: a move which is accepted
+      // replaces one candidate, and copies nothing. The best arrangement seen is kept as a
+      // snapshot, which later moves leave as it was.
       val settled: Series[Candidate] =
         if count == 0 then start else
           seed.stochastic:
             val random = summon[Random]
-            val initial = total(start)
-            anneal(iterations, temperature, start, initial, start, initial, random)
+            val state: Sequence[Candidate]^ = Series.thaw(start)
+            var current = total(start)
+            var best = start
+            var least = current
+            var heat = temperature
+
+            Interval.zerary(0, iterations).each: _ =>
+              val ordinal = index(random, count)
+              val size = sizes.at(ordinal.z).or(1)
+              val choice = index(random, size)
+
+              state.at(ordinal.z).let: before =>
+                lists.at(ordinal.z).let(_.at(choice.z)).let: after =>
+                  val delta = energy(ordinal, after, state) - energy(ordinal, before, state)
+                  val chance = if heat > 0.0 then scala.math.exp(-delta/heat) else 0.0
+
+                  if delta <= 0.0 || random.unitInterval() < chance then
+                    state(ordinal) = after
+                    current += delta
+
+                    if current < least then
+                      best = state.snapshot()
+                      least = current
+
+              heat *= cooling
+
+            best
 
       // Captions that still collide and would rather hide do so, the least important first, so
       // that each decision sees the hiding already done.

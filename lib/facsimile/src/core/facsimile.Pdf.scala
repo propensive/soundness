@@ -1378,30 +1378,37 @@ extends caps.ExclusiveCapability:
   (using Tactic[Pdf.Error])
   :   Series[(Optional[Int], Map[Text, Cos], Pdf.Page.Inherited)] =
 
+    // Each page is put after the last in one sequence, which the whole walk writes: nothing
+    // is joined on the way back up the tree.
     def recur
-      ( node: Cos, number: Optional[Int], inherited: Pdf.Page.Inherited, visited: Pool[Int]^ )
-    :   Series[(Optional[Int], Map[Text, Cos], Pdf.Page.Inherited)] =
+      ( node:      Cos,
+        number:    Optional[Int],
+        inherited: Pdf.Page.Inherited,
+        visited:   Pool[Int]^,
+        pages:     Sequence[(Optional[Int], Map[Text, Cos], Pdf.Page.Inherited)]^ )
+    :   Unit =
 
       node match
         case Cos.Ref(reference, _) =>
           if !visited.admit(reference) then abort(Pdf.Error(Pdf.Error.Reason.CircularPageTree))
 
-          recur(resolved(node), reference, inherited, visited)
+          recur(resolved(node), reference, inherited, visited, pages)
 
         case Cos.Dictionary(entries) => entries(t"Type").let(_.name) match
           case t"Pages" =>
             val updated = inherited.update(entries)
 
-            resolved(entries(t"Kids").or(Cos.Nil)).elements.lay(Series()): kids =>
-              kids.to[Series].flatMap(recur(_, Unset, updated, visited))
+            resolved(entries(t"Kids").or(Cos.Nil)).elements.let: kids =>
+              kids.each(recur(_, Unset, updated, visited, pages))
 
           case _ =>
-            Series((number, entries, inherited))
+            pages.add((number, entries, inherited))
 
         case _ =>
-          Series()
+          ()
 
-    recur(catalog(t"Pages").or(Cos.Nil), Unset, Pdf.Page.Inherited(), Pool[Int]())
+    Series.build[(Optional[Int], Map[Text, Cos], Pdf.Page.Inherited)]: pages =>
+      recur(catalog(t"Pages").or(Cos.Nil), Unset, Pdf.Page.Inherited(), Pool[Int](), pages)
 
   // Pages are exposed by position rather than as a collection: a `Pdf.Page` captures its
   // document, and capture-carrying elements do not yet flow through the opaque collections'

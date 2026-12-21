@@ -32,7 +32,6 @@
                                                                                                   */
 package tessellate
 
-import scala.collection.immutable.Vector
 
 import anticipation.*
 import denominative.*
@@ -226,15 +225,17 @@ object Flow:
 
     // Walk the clusters, accumulating display width since `lineStart`; `lastSpace` is the most
     // recent breakable space cluster on the current line (a space inside an unbreakable span
-    // is an ordinary cluster, measured but never broken at). Lines accumulate in reverse in
-    // `acc`.
-    def recur(cluster: Int, lineStart: Int, lastSpace: Int, acc: List[textual]): List[textual] =
+    // is an ordinary cluster, measured but never broken at). Each line is put after the last
+    // in `lines`, the sequence the series is built in.
+    @tailrec
+    def recur(cluster: Int, lineStart: Int, lastSpace: Int, lines: Sequence[textual]^): Unit =
       if cluster >= clusters then
-        if lineStart == cluster then acc else budgeted(lineStart, cluster) :: acc
+        if lineStart != cluster then lines.add(budgeted(lineStart, cluster))
       else if hardBreak(cluster) then
-        recur(cluster + 1, cluster + 1, cluster + 1, budgeted(lineStart, cluster) :: acc)
+        lines.add(budgeted(lineStart, cluster))
+        recur(cluster + 1, cluster + 1, cluster + 1, lines)
       else if spaceBreak(cluster) then
-        recur(cluster + 1, lineStart, cluster, acc)
+        recur(cluster + 1, lineStart, cluster, lines)
       else
         val widthSoFar = widths.readUnchecked(cluster + 1) - widths.readUnchecked(lineStart)
 
@@ -244,15 +245,17 @@ object Flow:
           val breakAt = hyphenationBreak(lineStart, wordStart, wordEnd0)
 
           if breakAt > lineStart then
-            recur(breakAt, breakAt, breakAt, (segment(lineStart, breakAt) + hyphenText) :: acc)
+            lines.add(segment(lineStart, breakAt) + hyphenText)
+            recur(breakAt, breakAt, breakAt, lines)
           else if lastSpace > lineStart then
-            recur(lastSpace + 1, lastSpace + 1, lastSpace + 1, line(lineStart, lastSpace) :: acc)
+            lines.add(line(lineStart, lastSpace))
+            recur(lastSpace + 1, lastSpace + 1, lastSpace + 1, lines)
           else
-            recur(cluster + 1, lineStart, lastSpace, acc)
+            recur(cluster + 1, lineStart, lastSpace, lines)
         else
-          recur(cluster + 1, lineStart, lastSpace, acc)
+          recur(cluster + 1, lineStart, lastSpace, lines)
 
-    if width < 1 then Series.from(Vector(content)) else recur(0, 0, 0, Nil).reverse.to[Series]
+    if width < 1 then Series(content) else Series.build[textual](recur(0, 0, 0, _))
 
   // Truncate content wider than `width` cells, marking the cut with `ellipsis`; content that
   // already fits is returned unchanged. Truncation is by cluster, so a wide character never
@@ -307,18 +310,20 @@ object Flow:
       content.segment
         ( boundaries.readUnchecked(fromCluster).z thru boundaries.readUnchecked(toCluster).u )
 
-    def recur(cluster: Int, lineStart: Int, acc: List[textual]): List[textual] =
+    @tailrec
+    def recur(cluster: Int, lineStart: Int, lines: Sequence[textual]^): Unit =
       if cluster >= clusters then
-        if lineStart == cluster then acc else segment(lineStart, cluster) :: acc
+        if lineStart != cluster then lines.add(segment(lineStart, cluster))
       else if cluster > lineStart &&
         widths.readUnchecked(cluster + 1) - widths.readUnchecked(lineStart) > width
       then
-        recur(cluster + 1, cluster, segment(lineStart, cluster) :: acc)
+        lines.add(segment(lineStart, cluster))
+        recur(cluster + 1, cluster, lines)
       else
-        recur(cluster + 1, lineStart, acc)
+        recur(cluster + 1, lineStart, lines)
 
-    if width < 1 || clusters == 0 then Series.from(Vector(content))
-    else recur(0, 0, Nil).reverse.to[Series]
+    if width < 1 || clusters == 0 then Series(content)
+    else Series.build[textual](recur(0, 0, _))
 
   // The narrowest width into which `content` can wrap without overflow: the display width of
   // its widest space-delimited word (hard breaks also delimit).
