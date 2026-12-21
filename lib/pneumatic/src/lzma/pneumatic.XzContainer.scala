@@ -32,8 +32,6 @@
                                                                                                   */
 package pneumatic
 
-import scala.collection.mutable as scm
-
 // The `.xz` stream container: a 12-byte header (6-byte magic, 2-byte flags naming the check type, a
 // CRC-32 of the flags), then one or more blocks, then an index and a footer. Each block has a
 // self-describing header (its filter chain — here always the single LZMA2 filter, whose one
@@ -179,14 +177,14 @@ private[pneumatic] object XzContainer:
 
   // The index and stream footer that close a stream, given each block's (unpadded, uncompressed)
   // sizes in order.
-  def indexAndFooter(records: scm.ArrayBuffer[(Long, Long)], checkType: Int): scala.Array[Byte] =
+  def indexAndFooter(records: Sequence[(Long, Long)]^, checkType: Int): scala.Array[Byte] =
     val out: ByteSink^ = ByteSink(64)
 
     val index: ByteSink^ = ByteSink(64)
     index.append(IndexIndicator.toByte)
-    writeVli(index, records.length.toLong)
+    writeVli(index, records.size.toLong)
 
-    records.foreach: (unpadded, uncompressed) =>
+    records.each: (unpadded, uncompressed) =>
       writeVli(index, unpadded)
       writeVli(index, uncompressed)
 

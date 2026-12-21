@@ -33,7 +33,6 @@
 package pneumatic
 
 import scala.caps
-import scala.collection.mutable as scm
 
 import anticipation.*
 import contingency.*
@@ -94,7 +93,7 @@ private[pneumatic] final class XzCompressorEngine(preset: Int, checkType: Int) e
   private val segment: ByteSink^ =
     ByteSink(if segmentSize < (1 << 20) then segmentSize else 1 << 20)
 
-  private val records: scm.ArrayBuffer[(Long, Long)] = scm.ArrayBuffer()
+  private var records: Sequence[(Long, Long)]^ = Sequence()
   private var headerEmitted = false
   private var finished = false
 
@@ -113,7 +112,7 @@ private[pneumatic] final class XzCompressorEngine(preset: Int, checkType: Int) e
       segment.clear()
       val (blockBytes, unpadded) = XzContainer.block(data, checkType, options)
       emit(blockBytes)
-      records += ((unpadded, data.length.toLong))
+      records.add((unpadded, data.length.toLong))
 
   update def accept(bytes: Array[Byte]^{caps.any.rd}, offset: Int, length: Int): Unit =
     ensureHeader()
