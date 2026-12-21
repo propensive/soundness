@@ -186,7 +186,6 @@ lib/escapade/src/core/escapade.Teletype.scala	0	0	1	0	0	1	0	0	0	0	0	0	0	0	1	0	0	
 lib/escapade/src/core/escapade.internal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2	0	0	1
 lib/escapade/src/io/escapade_io.scala	0	0	0	0	0	0	0	0	2	2	0	0	0	0	0	0	0	0
 lib/escapade/src/test/escapade_test.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	1	0	0	0
-lib/escritoire/src/core/escritoire.Columnation.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
 lib/escritoire/src/core/escritoire.Grid.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	2	0	0	0
 lib/escritoire/src/core/escritoire.Layout.scala	0	0	0	0	0	0	0	0	0	0	2	2	0	0	1	0	0	0
 lib/escritoire/src/core/escritoire.Table.scala	0	0	0	0	0	0	0	0	0	0	1	1	0	0	0	0	0	0
