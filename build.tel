@@ -1891,6 +1891,20 @@ project ethereal
     # Its suites read files of the checkout it was built from
     presume command xek 1.10.0
 
+  # The smallest daemonized program, as xek makes it an executable: one file for every
+  # platform, and one each for two of them
+  module example
+    use harness prelude
+    source lib/ethereal/src/example/ethereal_hello.scala
+    include ethereal/core
+    include exoskeleton/completions
+    artifact hello xek-bundle
+      set main-class ethereal.run
+    artifact macos-arm/hello xek-exe/darwin/arm64
+      set main-class ethereal.run
+    artifact windows-x86/hello.exe xek-exe/windows/amd64
+      set main-class ethereal.run
+
 project eucalyptus
   description  Loggers, log formats and log destinations for the typed events that `Log` emits
   use library prelude checked
