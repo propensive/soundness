@@ -161,14 +161,13 @@ object Dsv extends Dsv1:
   // into the expansion site's capture sets.
   private[caesura] def flatten(arrays: Array[Array[Text]^{}]^{caps.any.rd}): Dsv =
     val raw = arrays
-    val builder = scala.collection.immutable.List.newBuilder[Text]
-    var index = 0
+    new Dsv
+      ( Array.gather[Text]: builder =>
+          var index = 0
 
-    while index < raw.length do
-      raw.stdlib(index).stdlib.foreach(builder += _)
-      index += 1
-
-    Dsv(Array.from(builder.result()))
+          while index < raw.length do
+            raw.stdlib(index).stdlib.foreach(builder.add(_))
+            index += 1 )
 
   def apply(text: Text*): Dsv = new Dsv(text.to[Array])
 
@@ -319,9 +318,9 @@ object Dsv extends Dsv1:
         val reader =
           Sheet.directReader(adopted(stream))
 
-        val buffer = scala.collection.mutable.ListBuffer[value]()
-        while reader.nextRow() do buffer += parsable.parse(reader, 0)
-        Universal.cast[List[value] in Dsv](buffer.to(List))
+        val buffer: Sequence[value]^ = Sequence()
+        while reader.nextRow() do buffer.add(parsable.parse(reader, 0))
+        Universal.cast[List[value] in Dsv](Series.freeze(buffer).to[List])
 
   // ---- Direct (AST-free) parsing --------------------------------------------
   //
