@@ -35,7 +35,6 @@ package enigmatic
 import java.nio.charset as jnc
 
 import scala.caps
-import scala.collection.mutable as scm
 
 import anticipation.*
 import contingency.*
@@ -456,19 +455,19 @@ object Asn1:
         case _ => Asn1.Unknown(Universal, tag, constructed, readBytes(end))
 
     private update def elements(end: Int)(using Tactic[Asn1.Error]): List[Asn1] =
-      val builder = scm.ListBuffer[Asn1]()
-      while offset < end do builder += value(end)
+      var builder: List[Asn1] = Nil
+      while offset < end do builder = value(end) :: builder
 
-      builder.to(List)
+      builder.reverse
 
     private update def members(end: Int)(using Tactic[Asn1.Error]): List[Asn1] =
-      val builder = scm.ListBuffer[Asn1]()
+      var builder: List[Asn1] = Nil
       var previous = -1
       var previousEnd = -1
 
       while offset < end do
         val start = offset
-        builder += value(end)
+        builder = value(end) :: builder
 
         if previous >= 0 && !ordered(previous, previousEnd, start, offset)
         then abort(Asn1.Error(Reason.UnsortedSet(start.toLong)))
@@ -476,7 +475,7 @@ object Asn1:
         previous = start
         previousEnd = offset
 
-      builder.to(List)
+      builder.reverse
 
     private update def ordered(from: Int, until: Int, from2: Int, until2: Int): scala.Boolean =
       val leftSize = until - from
@@ -549,7 +548,7 @@ object Asn1:
 
     private update def objectId(start: Int, end: Int)(using Tactic[Asn1.Error]): List[Int] =
       if offset >= end then abort(Asn1.Error(Reason.BadOid(start.toLong)))
-      val builder = scm.ListBuffer[Int]()
+      var builder: List[Int] = Nil
       var first = true
 
       while offset < end do
@@ -571,20 +570,20 @@ object Asn1:
           accumulated = (accumulated << 7) | (byte & 0x7f)
           if (byte & 0x80) == 0 then reading = false
 
-        if !first then builder += accumulated else
+        if !first then builder = accumulated :: builder else
           first = false
 
           if accumulated < 40 then
-            builder += 0
-            builder += accumulated
+            builder = 0 :: builder
+            builder = accumulated :: builder
           else if accumulated < 80 then
-            builder += 1
-            builder += accumulated - 40
+            builder = 1 :: builder
+            builder = (accumulated - 40) :: builder
           else
-            builder += 2
-            builder += accumulated - 80
+            builder = 2 :: builder
+            builder = (accumulated - 80) :: builder
 
-      builder.to(List)
+      builder.reverse
 
     // DER admits exactly one form for each of the two time types: `YYMMDDHHMMSSZ` and
     // `YYYYMMDDHHMMSSZ`, with no fractional seconds and no offset from UTC. `UTCTime`'s two-digit
