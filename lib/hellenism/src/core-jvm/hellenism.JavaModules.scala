@@ -38,6 +38,9 @@ import java.nio.file as jnf
 
 import anticipation.*
 import gossamer.*
+import murmuration.to
+import rudiments.*
+import rudiments.sortingAlgorithms.timsort
 
 // What the running Java runtime is made of: its modules, the packages each exports to every
 // other module, and the classes in a package. The modules and their exports are read from the
@@ -48,9 +51,10 @@ import gossamer.*
 private[hellenism] trait JavaModules:
   // The names of the runtime's modules, in alphabetical order.
   def modules: List[Text] =
-    val names = scala.collection.mutable.ArrayBuffer.empty[String]
-    ModuleLayer.boot().nn.modules().nn.forEach: module => names += module.nn.getName.nn
-    List.from(names.sorted.iterator.map(_.tt))
+    val names: Sequence[String]^ = Sequence()
+    ModuleLayer.boot().nn.modules().nn.forEach: module => names.add(module.nn.getName.nn)
+    names.sort()
+    Series.freeze(names).map(_.tt).to[List]
 
   // The packages `module` exports to every module, in alphabetical order: a qualified export,
   // which names the modules it is for, is not among them. Empty if there is no such module.
@@ -58,13 +62,14 @@ private[hellenism] trait JavaModules:
     val found = ModuleLayer.boot().nn.findModule(module.s).nn
 
     if !found.isPresent then Nil else
-      val names = scala.collection.mutable.ArrayBuffer.empty[String]
+      val names: Sequence[String]^ = Sequence()
 
       found.get.nn.getDescriptor.nn.exports().nn.forEach: exported =>
         val exported0: jlm.ModuleDescriptor.Exports = exported.nn
-        if !exported0.isQualified then names += exported0.source.nn
+        if !exported0.isQualified then names.add(exported0.source.nn)
 
-      List.from(names.sorted.iterator.map(_.tt))
+      names.sort()
+      Series.freeze(names).map(_.tt).to[List]
 
   // The fully-qualified names of the classes of `package` in `module`, in alphabetical order,
   // a nested class as the runtime names it (`java.util.Map$Entry`). Empty if the module has no
@@ -74,13 +79,14 @@ private[hellenism] trait JavaModules:
     val directory = image.getPath("/modules", module.s, `package`.s.replace('.', '/').nn).nn
 
     if !jnf.Files.isDirectory(directory) then Nil else
-      val names = scala.collection.mutable.ArrayBuffer.empty[String]
+      val names: Sequence[String]^ = Sequence()
       val stream = jnf.Files.newDirectoryStream(directory, "*.class").nn
 
       try
         stream.forEach: file =>
           val name = Universal.toString(file.nn.getFileName.nn).dropRight(6)
-          if name != "module-info" && name != "package-info" then names += name
+          if name != "module-info" && name != "package-info" then names.add(name)
       finally stream.close()
 
-      List.from(names.sorted.iterator.map { name => t"${`package`}.${name.tt}" })
+      names.sort()
+      Series.freeze(names).map { name => t"${`package`}.${name.tt}" }.to[List]
