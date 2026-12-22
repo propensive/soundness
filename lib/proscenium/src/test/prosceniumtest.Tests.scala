@@ -2052,6 +2052,54 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
         (size, third, frozen == Series(t"Lear", t"Cordelia", t"Regan", t"Edgar"))
       . assert(_ == (4, t"Regan", true))
 
+      test(m"a sequence of any small size holds what it was given, in order"):
+        (0 to 70).forall: size =>
+          val words = Sequence[Text]()
+          val numbers = Sequence[Int]()
+          val either = Sequence[Int | Text]()
+
+          for number <- 0 until size do
+            words.add(numeral(number))
+            numbers.add(number*7919)
+            either.add(if number == size/2 then numeral(number) else number)
+
+          val target = new scala.Array[Int](size + 2)
+          numbers.copy(target, 1)
+
+          words.size == size && numbers.size == size && either.size == size
+          && (0 until size).forall: index =>
+            words.read(index) == numeral(index) && numbers.read(index) == index*7919
+            && target(index + 1) == index*7919
+            && either.read(index) == (if index == size/2 then numeral(index) else index)
+      . assert(_ == true)
+
+      test(m"a small sequence which is emptied is filled again, and frozen as it stands"):
+        (0 to 70).forall: size =>
+          val words = Sequence[Text]()
+          val numbers = Sequence[Int]()
+
+          for round <- 0 to 2 do
+            words.clear()
+            numbers.clear()
+
+            for number <- 0 until size + round do
+              words.add(numeral(number + round))
+              numbers.add(number + round)
+
+          val early = numbers.snapshot()
+          numbers.add(-1)
+          words.add(t"Lear")
+          val last = if size + 2 > 0 then words.pull() else t""
+          val frozen = Series.freeze(words)
+          val counted = Series.freeze(numbers)
+
+          last == t"Lear" && Series.size(frozen) == size + 2 && Series.size(early) == size + 2
+          && Series.size(counted) == size + 3 && Series.at(counted, size + 2) == -1
+          && (0 until size + 2).forall: index =>
+            Series.at(frozen, index) == numeral(index + 2) && Series.at(early, index) == index + 2
+            && Series.at(counted, index) == index + 2
+      . assert(_ == true)
+
       test(m"a sequence is read past either end as an absence"):
         val sequence = Sequence[Int]()
         for number <- 1 to 40 do sequence.add(number)

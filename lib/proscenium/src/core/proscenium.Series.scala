@@ -1597,12 +1597,13 @@ extends scala.collection.mutable.Builder[element, Series[element]]:
 // Freezing a sequence, or taking a snapshot of one, gives up the token, and so every branch
 // with it: nothing is left which could write what the series now holds.
 //
-// The tail is always the sequence's own, an array of thirty-two filled from its first place.
+// The tail is always the sequence's own, an array filled from its first place: of thirty-two,
+// but for the first a sequence makes, which begins as one of eight and is doubled as it fills.
 // The head is the sequence's own if it is `fresh`: an array of thirty-two filled from its
 // last place back, so that an element is put before the first as one is put after the last.
 // A head which is not is a series's, and is copied before it is written.
 final class Sequence[element] private[proscenium] (initial: Int) extends scala.caps.Mutable:
-  private var token: AnyRef = new java.lang.Object()
+  private var token: AnyRef | Null = null
   private var count: Int = 0
   private var kind: Int = initial
   private var head: AnyRef | Null = null
@@ -1623,6 +1624,16 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
   private var spares: Int = 0
 
   def size: Int = count
+
+  // The token, which is made when a branch is first made or asked about: a sequence which
+  // never grows past its tail, as most do not, has no need of one.
+  private update def mark(): AnyRef =
+    val held = token
+
+    if held != null then held else
+      val made = new java.lang.Object()
+      token = made
+      made
 
   // The element at `index`, or `absent` if the sequence has none there: the total read, which
   // the `at` extension in rudiments calls with `Unset`.
@@ -1752,117 +1763,178 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
       case _          => append(element)
 
   private[proscenium] update def addInt(value: Int): Unit =
-    val leaf = tail
-    val length = tailLength
+    val leaf =
+      roomy(Leaf.Ints)(Universal.cast[scala.Array[Int]](_).length)
+        ( size => Leaf.seal(new scala.Array[Int](size)) )
+        ( (leaf, size) => java.util.Arrays.copyOf(Universal.cast[scala.Array[Int]](leaf), size).nn )
 
-    if kind == Leaf.Ints && leaf != null && length < Leaf.Width then
+    if leaf != null then
       // [ownership] the tail of a sequence is its own
-      Universal.cast[scala.Array[Int]^](leaf)(length) = value
-      tailLength = length + 1
+      Universal.cast[scala.Array[Int]^](leaf)(tailLength) = value
+      tailLength += 1
       count += 1
-    else append(Universal.cast[element](value))
+    else grow(Universal.cast[element](value))
 
   private[proscenium] update def addLong(value: Long): Unit =
-    val leaf = tail
-    val length = tailLength
+    val leaf =
+      roomy(Leaf.Longs)(Universal.cast[scala.Array[Long]](_).length)
+        ( size => Leaf.seal(new scala.Array[Long](size)) )
+        ( (leaf, size) => java.util.Arrays.copyOf(Universal.cast[scala.Array[Long]](leaf), size).nn )
 
-    if kind == Leaf.Longs && leaf != null && length < Leaf.Width then
+    if leaf != null then
       // [ownership] the tail of a sequence is its own
-      Universal.cast[scala.Array[Long]^](leaf)(length) = value
-      tailLength = length + 1
+      Universal.cast[scala.Array[Long]^](leaf)(tailLength) = value
+      tailLength += 1
       count += 1
-    else append(Universal.cast[element](value))
+    else grow(Universal.cast[element](value))
 
   private[proscenium] update def addDouble(value: Double): Unit =
-    val leaf = tail
-    val length = tailLength
+    val leaf =
+      roomy(Leaf.Doubles)(Universal.cast[scala.Array[Double]](_).length)
+        ( size => Leaf.seal(new scala.Array[Double](size)) )
+        ( (leaf, size) => java.util.Arrays.copyOf(Universal.cast[scala.Array[Double]](leaf), size).nn )
 
-    if kind == Leaf.Doubles && leaf != null && length < Leaf.Width then
+    if leaf != null then
       // [ownership] the tail of a sequence is its own
-      Universal.cast[scala.Array[Double]^](leaf)(length) = value
-      tailLength = length + 1
+      Universal.cast[scala.Array[Double]^](leaf)(tailLength) = value
+      tailLength += 1
       count += 1
-    else append(Universal.cast[element](value))
+    else grow(Universal.cast[element](value))
 
   private[proscenium] update def addFloat(value: Float): Unit =
-    val leaf = tail
-    val length = tailLength
+    val leaf =
+      roomy(Leaf.Floats)(Universal.cast[scala.Array[Float]](_).length)
+        ( size => Leaf.seal(new scala.Array[Float](size)) )
+        ( (leaf, size) => java.util.Arrays.copyOf(Universal.cast[scala.Array[Float]](leaf), size).nn )
 
-    if kind == Leaf.Floats && leaf != null && length < Leaf.Width then
+    if leaf != null then
       // [ownership] the tail of a sequence is its own
-      Universal.cast[scala.Array[Float]^](leaf)(length) = value
-      tailLength = length + 1
+      Universal.cast[scala.Array[Float]^](leaf)(tailLength) = value
+      tailLength += 1
       count += 1
-    else append(Universal.cast[element](value))
+    else grow(Universal.cast[element](value))
 
   private[proscenium] update def addShort(value: Short): Unit =
-    val leaf = tail
-    val length = tailLength
+    val leaf =
+      roomy(Leaf.Shorts)(Universal.cast[scala.Array[Short]](_).length)
+        ( size => Leaf.seal(new scala.Array[Short](size)) )
+        ( (leaf, size) => java.util.Arrays.copyOf(Universal.cast[scala.Array[Short]](leaf), size).nn )
 
-    if kind == Leaf.Shorts && leaf != null && length < Leaf.Width then
+    if leaf != null then
       // [ownership] the tail of a sequence is its own
-      Universal.cast[scala.Array[Short]^](leaf)(length) = value
-      tailLength = length + 1
+      Universal.cast[scala.Array[Short]^](leaf)(tailLength) = value
+      tailLength += 1
       count += 1
-    else append(Universal.cast[element](value))
+    else grow(Universal.cast[element](value))
 
   private[proscenium] update def addChar(value: Char): Unit =
-    val leaf = tail
-    val length = tailLength
+    val leaf =
+      roomy(Leaf.Chars)(Universal.cast[scala.Array[Char]](_).length)
+        ( size => Leaf.seal(new scala.Array[Char](size)) )
+        ( (leaf, size) => java.util.Arrays.copyOf(Universal.cast[scala.Array[Char]](leaf), size).nn )
 
-    if kind == Leaf.Chars && leaf != null && length < Leaf.Width then
+    if leaf != null then
       // [ownership] the tail of a sequence is its own
-      Universal.cast[scala.Array[Char]^](leaf)(length) = value
-      tailLength = length + 1
+      Universal.cast[scala.Array[Char]^](leaf)(tailLength) = value
+      tailLength += 1
       count += 1
-    else append(Universal.cast[element](value))
+    else grow(Universal.cast[element](value))
 
   private[proscenium] update def addByte(value: Byte): Unit =
-    val leaf = tail
-    val length = tailLength
+    val leaf =
+      roomy(Leaf.Bytes)(Universal.cast[scala.Array[Byte]](_).length)
+        ( size => Leaf.seal(new scala.Array[Byte](size)) )
+        ( (leaf, size) => java.util.Arrays.copyOf(Universal.cast[scala.Array[Byte]](leaf), size).nn )
 
-    if kind == Leaf.Bytes && leaf != null && length < Leaf.Width then
+    if leaf != null then
       // [ownership] the tail of a sequence is its own
-      Universal.cast[scala.Array[Byte]^](leaf)(length) = value
-      tailLength = length + 1
+      Universal.cast[scala.Array[Byte]^](leaf)(tailLength) = value
+      tailLength += 1
       count += 1
-    else append(Universal.cast[element](value))
+    else grow(Universal.cast[element](value))
 
   private[proscenium] update def addBoolean(value: Boolean): Unit =
-    val leaf = tail
-    val length = tailLength
+    val leaf =
+      roomy(Leaf.Booleans)(Universal.cast[scala.Array[Boolean]](_).length)
+        ( size => Leaf.seal(new scala.Array[Boolean](size)) )
+        ( (leaf, size) => java.util.Arrays.copyOf(Universal.cast[scala.Array[Boolean]](leaf), size).nn )
 
-    if kind == Leaf.Booleans && leaf != null && length < Leaf.Width then
+    if leaf != null then
       // [ownership] the tail of a sequence is its own
-      Universal.cast[scala.Array[Boolean]^](leaf)(length) = value
-      tailLength = length + 1
+      Universal.cast[scala.Array[Boolean]^](leaf)(tailLength) = value
+      tailLength += 1
       count += 1
-    else append(Universal.cast[element](value))
+    else grow(Universal.cast[element](value))
 
   private[proscenium] update def append(element: element): Unit =
-    val leaf = tail
-    val length = tailLength
+    // A tail of references keeps anything, and is most of what is added to.
+    val leaf =
+      roomy(Leaf.References)(Universal.cast[Leaf.Slots](_).length)
+        ( size => Leaf.seal(new scala.Array[AnyRef | Null](size)) )
+        ( (leaf, size) => java.util.Arrays.copyOf(Universal.cast[Leaf.Slots](leaf), size).nn )
 
-    if leaf != null && length < Leaf.Width && Leaf.fits(Leaf.actual(leaf, kind), element) then
-      Leaf.write(leaf, kind, length, element)
-      tailLength = length + 1
+    if leaf != null then
+      Leaf.write(leaf, Leaf.References, tailLength, element)
+      tailLength += 1
       count += 1
     else grow(element)
 
-  // Puts `element` after the last, when the tail has no room for it, or cannot keep it.
+  // The tail, if every leaf is of `own` and the tail has room for another element, or can be
+  // given it here; `length` is that of such an array, `make` a new one, and `enlarge` a
+  // longer copy of one. The first tail a sequence makes is a short one, which is copied into
+  // one of twice the length when it is full, until it is as long as a leaf is: so a sequence
+  // of a few elements, as most are, is no more than a short array.
+  //
+  // It is expanded into each of the methods which add an element, and what it does it does
+  // without a call which is given the sequence. That matters more than it seems to: a
+  // sequence which is made, filled and read in one method, and is given to no method which
+  // is not compiled into that one, need never be made at all, and its fields are then
+  // local variables. `grow` is too long to be compiled in, and so is called only for what a
+  // short sequence never needs.
+  private inline update def roomy(inline own: Int)(inline length: AnyRef => Int)
+    ( inline make: Int => AnyRef )
+    ( inline enlarge: (AnyRef, Int) => AnyRef )
+  :   AnyRef | Null =
+
+    val leaf = tail
+
+    if kind != own then null
+    else if leaf == null then
+      if treeSize != 0 || spares != 0 then null else
+        val made = make(Sequence.Starter)
+        tail = made
+        made
+    else
+      val room = length(leaf)
+
+      if tailLength < room then leaf else if room >= Sequence.Full then null else
+        val made = enlarge(leaf, room << 1)
+        tail = made
+        made
+
+  // Puts `element` after the last, when `roomy` has no place for it: the tail is full, and
+  // goes into the tree, or is one which cannot keep the element, or is one which was kept.
   private update def grow(element: element): Unit =
     if tailLength == Leaf.Width then flush()
-    var leaf = tail
+    val held = tail
 
-    if leaf == null || tailLength == 0 then
-      if !Leaf.fits(kind, element) then widen()
-      leaf = blank(if kind == Leaf.Mixed then Leaf.References else kind)
-      tail = leaf
-    else if !Leaf.fits(Leaf.actual(leaf, kind), element) then
-      leaf = Leaf.spaced(leaf, kind, 0, tailLength, 0, Leaf.Width - tailLength, true)
-      tail = leaf
-      widen()
+    val leaf: AnyRef =
+      if held == null || tailLength == 0 && !Leaf.fits(Leaf.actual(held, kind), element) then
+        if !Leaf.fits(kind, element) then widen()
+        val own = if kind == Leaf.Mixed then Leaf.References else kind
+        if treeSize == 0 && spares == 0 then Leaf.allocate(own, Sequence.Starter) else blank(own)
+      else
+        val own = Leaf.actual(held, kind)
+        val fit = Leaf.fits(own, element)
+        val room = Leaf.length(held, own)
 
+        if fit && tailLength < room then held else
+          val wider = if fit && (room << 1) < Leaf.Width then room << 1 else Leaf.Width
+          val copy = Leaf.spaced(held, kind, 0, tailLength, 0, wider - tailLength, !fit)
+          if !fit then widen()
+          copy
+
+    tail = leaf
     Leaf.write(leaf, kind, tailLength, element)
     tailLength += 1
     count += 1
@@ -1873,22 +1945,22 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
     val trunk = root
 
     if trunk == null then
-      root = SeriesNode.path(5, leaf, token)
+      root = SeriesNode.path(5, leaf, mark())
       shift = 5
       offset = 0
     else if relaxed then
-      val pushed = SeriesNode.pushLast(trunk, shift, treeSize, leaf, Leaf.Width, token)
+      val pushed = SeriesNode.pushLast(trunk, shift, treeSize, leaf, Leaf.Width, mark())
 
       if pushed != null then root = pushed else
         root =
-          SeriesNode.pair(trunk, treeSize, SeriesNode.path(shift, leaf, token), Leaf.Width, shift + 5)
-            ( token )
+          SeriesNode.pair(trunk, treeSize, SeriesNode.path(shift, leaf, mark()), Leaf.Width, shift + 5)
+            ( mark() )
 
         shift += 5
     else
       val end = offset + treeSize
 
-      if (end >>> shift) < Leaf.Width then root = SeriesNode.place(trunk, shift, end, leaf, token)
+      if (end >>> shift) < Leaf.Width then root = SeriesNode.place(trunk, shift, end, leaf, mark())
       else if offset >= (1 << shift) then
         // There is room before the first child of the root: its children are moved back into
         // half of it.
@@ -1897,9 +1969,9 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
 
         root =
           SeriesNode.place
-            ( SeriesNode.shifted(trunk, shift, -moved, token), shift, offset + treeSize, leaf, token )
+            ( SeriesNode.shifted(trunk, shift, -moved, mark()), shift, offset + treeSize, leaf, mark() )
       else
-        root = SeriesNode.above(trunk, SeriesNode.path(shift, leaf, token), token)
+        root = SeriesNode.above(trunk, SeriesNode.path(shift, leaf, mark()), mark())
         shift += 5
 
     treeSize += Leaf.Width
@@ -1940,21 +2012,21 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
         val trunk = root
 
         if trunk == null then
-          root = SeriesNode.path(5, leaf, token)
+          root = SeriesNode.path(5, leaf, mark())
           shift = 5
           offset = 0
         else if relaxed then
-          val pushed = SeriesNode.pushFirst(trunk, shift, treeSize, leaf, Leaf.Width, token)
+          val pushed = SeriesNode.pushFirst(trunk, shift, treeSize, leaf, Leaf.Width, mark())
 
           if pushed != null then root = pushed else
             root =
-              SeriesNode.pair(SeriesNode.path(shift, leaf, token), Leaf.Width, trunk, treeSize, shift + 5)
-                ( token )
+              SeriesNode.pair(SeriesNode.path(shift, leaf, mark()), Leaf.Width, trunk, treeSize, shift + 5)
+                ( mark() )
 
             shift += 5
         else if offset >= Leaf.Width then
           offset -= Leaf.Width
-          root = SeriesNode.place(trunk, shift, offset, leaf, token)
+          root = SeriesNode.place(trunk, shift, offset, leaf, mark())
         else
           val used = ((treeSize - 1) >>> shift) + 1
 
@@ -1965,11 +2037,11 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
             offset = (moved << shift) - Leaf.Width
 
             root =
-              SeriesNode.place(SeriesNode.shifted(trunk, shift, moved, token), shift, offset, leaf, token)
+              SeriesNode.place(SeriesNode.shifted(trunk, shift, moved, mark()), shift, offset, leaf, mark())
           else
             shift += 5
             offset = (1 << shift) - Leaf.Width
-            root = SeriesNode.place(SeriesNode.above(null, trunk, token), shift, offset, leaf, token)
+            root = SeriesNode.place(SeriesNode.above(null, trunk, mark()), shift, offset, leaf, mark())
 
         treeSize += Leaf.Width
 
@@ -2007,7 +2079,7 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
           val above = SeriesNode.parent(Universal.cast[AnyRef](root), shift, position)
           val slot = (position >>> 5) & 31
 
-          if SeriesNode.holds(above, token, slot) then
+          if SeriesNode.holds(above, mark(), slot) then
             // [ownership] the leaf is marked as the sequence's own
             Universal.cast[scala.Array[Int]^](SeriesNode.child(above, slot))(position & 31) = value
             written = true
@@ -2029,7 +2101,7 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
           val above = SeriesNode.parent(Universal.cast[AnyRef](root), shift, position)
           val slot = (position >>> 5) & 31
 
-          if SeriesNode.holds(above, token, slot) then
+          if SeriesNode.holds(above, mark(), slot) then
             // [ownership] the leaf is marked as the sequence's own
             Universal.cast[scala.Array[Long]^](SeriesNode.child(above, slot))(position & 31) = value
             written = true
@@ -2051,7 +2123,7 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
           val above = SeriesNode.parent(Universal.cast[AnyRef](root), shift, position)
           val slot = (position >>> 5) & 31
 
-          if SeriesNode.holds(above, token, slot) then
+          if SeriesNode.holds(above, mark(), slot) then
             // [ownership] the leaf is marked as the sequence's own
             Universal.cast[scala.Array[Double]^](SeriesNode.child(above, slot))(position & 31) = value
             written = true
@@ -2073,7 +2145,7 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
           val above = SeriesNode.parent(Universal.cast[AnyRef](root), shift, position)
           val slot = (position >>> 5) & 31
 
-          if SeriesNode.holds(above, token, slot) then
+          if SeriesNode.holds(above, mark(), slot) then
             // [ownership] the leaf is marked as the sequence's own
             Universal.cast[scala.Array[Float]^](SeriesNode.child(above, slot))(position & 31) = value
             written = true
@@ -2095,7 +2167,7 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
           val above = SeriesNode.parent(Universal.cast[AnyRef](root), shift, position)
           val slot = (position >>> 5) & 31
 
-          if SeriesNode.holds(above, token, slot) then
+          if SeriesNode.holds(above, mark(), slot) then
             // [ownership] the leaf is marked as the sequence's own
             Universal.cast[scala.Array[Short]^](SeriesNode.child(above, slot))(position & 31) = value
             written = true
@@ -2117,7 +2189,7 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
           val above = SeriesNode.parent(Universal.cast[AnyRef](root), shift, position)
           val slot = (position >>> 5) & 31
 
-          if SeriesNode.holds(above, token, slot) then
+          if SeriesNode.holds(above, mark(), slot) then
             // [ownership] the leaf is marked as the sequence's own
             Universal.cast[scala.Array[Char]^](SeriesNode.child(above, slot))(position & 31) = value
             written = true
@@ -2139,7 +2211,7 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
           val above = SeriesNode.parent(Universal.cast[AnyRef](root), shift, position)
           val slot = (position >>> 5) & 31
 
-          if SeriesNode.holds(above, token, slot) then
+          if SeriesNode.holds(above, mark(), slot) then
             // [ownership] the leaf is marked as the sequence's own
             Universal.cast[scala.Array[Byte]^](SeriesNode.child(above, slot))(position & 31) = value
             written = true
@@ -2161,7 +2233,7 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
           val above = SeriesNode.parent(Universal.cast[AnyRef](root), shift, position)
           val slot = (position >>> 5) & 31
 
-          if SeriesNode.holds(above, token, slot) then
+          if SeriesNode.holds(above, mark(), slot) then
             // [ownership] the leaf is marked as the sequence's own
             Universal.cast[scala.Array[Boolean]^](SeriesNode.child(above, slot))(position & 31) = value
             written = true
@@ -2193,7 +2265,7 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
 
       if relaxed then
         if !Leaf.fits(kind, element) then widen()
-        root = SeriesNode.revise(trunk, shift, treeSize, kind, inner, element, token)
+        root = SeriesNode.revise(trunk, shift, treeSize, kind, inner, element, mark())
       else
         // A leaf which is the sequence's own is under a branch which is, and is written where
         // it is; any other is copied, with the branches above it which are not.
@@ -2202,13 +2274,13 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
         val slot = (position >>> 5) & 31
         val leaf = SeriesNode.child(above, slot)
 
-        if SeriesNode.holds(above, token, slot) && Leaf.fits(Leaf.actual(leaf, kind), element)
+        if SeriesNode.holds(above, mark(), slot) && Leaf.fits(Leaf.actual(leaf, kind), element)
         then Leaf.write(leaf, kind, position & 31, element)
         else
           if !Leaf.fits(kind, element) then widen()
 
           root =
-            SeriesNode.revise(trunk, shift, offset + treeSize, kind, position, element, token)
+            SeriesNode.revise(trunk, shift, offset + treeSize, kind, position, element, mark())
     else
       val last = inner - treeSize
       if last >= tailLength then throw new java.lang.IndexOutOfBoundsException(index)
@@ -2245,7 +2317,7 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
       val leaf = SeriesNode.child(above, slot)
 
       tail =
-        if SeriesNode.holds(above, token, slot) then leaf
+        if SeriesNode.holds(above, mark(), slot) then leaf
         else Leaf.spaced(leaf, kind, 0, Leaf.Width, 0, 0, false)
 
       treeSize -= Leaf.Width
@@ -2253,7 +2325,7 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
       // The tree is cut back to what is left of it: its branches which are the sequence's
       // own are written where they are, and the rest copied.
       if treeSize > 0
-      then root = SeriesNode.keep(trunk, shift, position + Leaf.Width, position, token)
+      then root = SeriesNode.keep(trunk, shift, position + Leaf.Width, position, mark())
       else
         root = null
         shift = 0
@@ -2310,8 +2382,16 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
   // Copies every element, in order, into `target` from its place `from`: a leaf at a time,
   // where the leaf and the array hold their elements alike.
   def copy(target: scala.Array[element]^, from: Int): Unit =
-    val walk = SeriesTree.walk[element](current())
+    val last = tail
     val wanted = Leaf.kind(target)
+
+    // A sequence which is no more than its tail is copied as the one array it is.
+    if treeSize == 0 && headLength == 0 && last != null && Leaf.kind(last) == wanted
+    then java.lang.System.arraycopy(last, 0, target, from, tailLength)
+    else transcribe(target, from, wanted)
+
+  private def transcribe(target: scala.Array[element]^, from: Int, wanted: Int): Unit =
+    val walk = SeriesTree.walk[element](current())
     var to = from
 
     // Terminated by the sequence's end.
@@ -2348,9 +2428,9 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
     // Terminated by the end of what is added.
     while index < end do
       val leaf = tail
-      val room = Leaf.Width - tailLength
+      val room = if leaf != null && Leaf.kind(leaf) == alike then Leaf.length(leaf, alike) - tailLength else 0
 
-      if leaf != null && room > 0 && Leaf.kind(leaf) == alike then
+      if leaf != null && room > 0 then
         val run = if end - index < room then end - index else room
         java.lang.System.arraycopy(source, index, leaf, tailLength, run)
         tailLength += run
@@ -2430,10 +2510,10 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
     val last = tail
 
     // A sequence which is no more than its tail keeps it where it is.
-    if root == null && headLength == 0 && last != null && kind == initial
-      && initial != Leaf.Mixed && Leaf.kind(last) == initial
+    if root == null && headLength == 0 && kind == initial && initial != Leaf.Mixed
+      && (last == null || Leaf.kind(last) == initial)
     then
-      if initial == Leaf.References then
+      if initial == Leaf.References && last != null then
         // [ownership] the tail is the sequence's own
         java.util.Arrays.fill(Universal.cast[Leaf.Slots^](last), 0, tailLength, null)
 
@@ -2463,7 +2543,7 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
       val trunk = root
 
       if trunk != null then
-        spares = SeriesNode.reclaim(trunk, shift, token, initial, stack, spares)
+        spares = SeriesNode.reclaim(trunk, shift, mark(), initial, stack, spares)
 
         if initial == Leaf.References then
           var index = 0
@@ -2477,7 +2557,7 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
       // [transfer] the array is the sequence's own, and is held by nothing else
       kept = caps.unsafe.unsafeAssumePure(stack)
 
-    token = new java.lang.Object()
+    token = null
     count = 0
     kind = initial
     head = null
@@ -2542,7 +2622,7 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
   // branch is the sequence's after this, nor is its head, so nothing it does can be seen in
   // the series.
   private[proscenium] update def result(): SeriesTree[element] =
-    token = new java.lang.Object()
+    token = null
     fresh = false
     current()
 
@@ -2554,6 +2634,12 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
         tailLength )
 
 object Sequence:
+  // The length of the first tail a sequence makes, and of one which is as long as a leaf is:
+  // constants, but not `inline` ones, since they are named in a method which is itself
+  // expanded into many others.
+  private[proscenium] final val Starter = 8
+  private[proscenium] final val Full = 32
+
   // A new, empty sequence, to hold and to write.
   def apply[element]()(using shape: Series.Shape[element]): Sequence[element]^ =
     new Sequence[element](shape.kind)
