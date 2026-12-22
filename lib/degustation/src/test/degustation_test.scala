@@ -360,6 +360,26 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
         ours.zip(theirs).find(_ != _).map(Universal.toString(_).take(600)).getOrElse(s"${ours.length}/${theirs.length}")
       . assert(_ == s"${oracleListing(source).length}/${oracleListing(source).length}")
 
+    // Under capture checking, `[suitor] => suitor -> String` is pickled as a polymorphic function
+    // whose `apply` takes a type parameter alone and returns a `Function1`, which is what the
+    // whole erases to.
+    test(m"a polymorphic function of a pure function erases to the function"):
+      val source: Text =
+        t"""|package padua
+            |
+            |import language.experimental.captureChecking
+            |
+            |def tame(katherina: [suitor] => suitor -> String): Int = 1
+            |def woo(bianca: [suitor] => (lucentio: suitor) => String): Int = 1
+            |""".s.stripMargin.tt
+
+      val keys = listing(source).map(_(0).s)
+      val oracle = oracleListing(source).map(_(0).s)
+
+      (keys.filter(_.contains("padua.tame(")), keys.filter(_.contains("padua.woo(")), keys == oracle)
+    . assert(_ == (scala.List("padua.tame(scala.Function1)scala.Int"),
+        scala.List("padua.woo(scala.Function1)scala.Int"), true))
+
     test(m"adding a sealed child changes the sealed template's atom"):
       val extended = Text(fixture.s.replace("object Beta extends Choice",
           "object Beta extends Choice\ncase class Gamma(y: Int) extends Choice").nn)
