@@ -192,6 +192,23 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
           |  new Motley[Int](wit).quip
           |""".s.stripMargin.tt
 
+    // `portia(1)` is a `Tuple.Elem[portia.type, 1]`, a match type which reduces to `Int`, and
+    // only there is `unary_-` found.
+    val matchTypeFixture: Text =
+      t"""|package belmont
+          |
+          |inline def casket(portia: (String, Int)): Int = -portia(1)
+          |inline def suitor(bassanio: (String, Int, Long)): Long = -bassanio(2)
+          |""".s.stripMargin.tt
+
+    // `Redirect.Type` is selected on the statics of `Redirect`, itself among `ProcessBuilder`'s.
+    val nestedJavaFixture: Text =
+      t"""|package athens
+          |
+          |def puck(oberon: java.lang.ProcessBuilder.Redirect.Type): Int = 1
+          |inline def titania(oberon: java.lang.ProcessBuilder.Redirect.Type): Int = puck(oberon)
+          |""".s.stripMargin.tt
+
     def atomize(source: Text): scala.List[ScalaAtom] =
       compileWith(source, classpath, libraryPaths, false): (tastyFiles, classpath0) =>
         Inspection.atomize(tastyFiles, classpath0).stdlib
@@ -436,7 +453,9 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
       "a refinement member of an opaque type" -> opaqueFixture,
       "a Java method taking objects" -> javaObjectFixture,
       "a throw in an inline body" -> throwFixture,
-      "local classes in an inline body" -> localClassFixture)
+      "local classes in an inline body" -> localClassFixture,
+      "a selection on an element of a tuple" -> matchTypeFixture,
+      "a class nested in a nested Java class" -> nestedJavaFixture)
 
     differentialFixtures.foreach: (name, source) =>
       test(m"the compiler-free atomizer agrees with the compiler oracle: $name"):
@@ -480,6 +499,10 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
       val differing = before.keySet.filter { key => before(key) != after(key) }
       val bodies = differing.forall(_.s.endsWith("[inline]"))
       before.keySet == after.keySet && bodies && differing.size == 1
+    . assert(identity)
+
+    test(m"a selection on a tuple's element names the element's member"):
+      inlineBody(matchTypeFixture, "suitor").contains(spelled("scala.Long.unary_-"))
     . assert(identity)
 
     test(m"a selection on a value of an opaque refinement has no symbol"):

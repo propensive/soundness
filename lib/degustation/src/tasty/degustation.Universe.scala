@@ -1280,7 +1280,10 @@ class Universe(source: Universe.Source):
     case Type.Poly(_, _, _, result)      => resolve(result, scope)
     case Type.Opaque(alias, _)           => resolve(alias, scope)
     case Type.Bounds(low, high, _)       => resolve(high.or(low), scope)
-    case Type.Match(bound, _, _)         => resolve(bound, scope)
+    // A match type is what it reduces to, where its scrutinee decides that; else its bound.
+    case Type.Match(bound, scrutinee, cases) =>
+      reduce(scrutinee, cases, scope).lay(resolve(bound, scope))(resolve(_, scope))
+
     case Type.Bind(_, _, bounds)         => resolve(Universe.upper(bounds), scope)
     case Type.Lambda(_, _, _, _)         => aliasOrAbstract(tpe, scope)
     case Type.Abstraction(_, _, _, _)    => aliasOrAbstract(tpe, scope)
@@ -1304,6 +1307,159 @@ class Universe(source: Universe.Source):
       classOf(constant.className).lay(unknown)(Resolution.Class(_, List(), Unset))
 
     case other => Resolution.Unknown(t"unresolvable ${runtimeClass(other).getSimpleName.nn}")
+
+  // --- match types ---------------------------------------------------------------------------
+
+  // What a match type's case makes of a scrutinee: it matches, binding the case's parameters; it
+  // cannot match, so the next case is tried; or neither is known, which ends the attempt.
+  private enum Verdict:
+    case Matched(bindings: List[(Int, Type)])
+    case Disjoint
+    case Stuck
+
+  // The reduction of a match type whose scrutinee decides it by structure alone, as the
+  // compiler's does: tuples taken apart by `*:`, integer literals by value and by `S`, and a
+  // class by the same class's arguments. Anything else — whatever would need subtyping to
+  // decide — is left unreduced, for the caller to fall back on the bound. The cases' types are
+  // spelled in `scope`; the scrutinee's parts are pinned to wherever they came from.
+  private def reduce(scrutinee: Type, cases: List[Type], scope: Optional[Scope]): Optional[Type] =
+    val pinned = Universe.pin(List(scrutinee), scope).head.or(scrutinee)
+
+    // A case with binders is a lambda over them; an address is a binder's by its position.
+    def position(params: List[Int], address: Int, index: Int): Optional[Int] = params match
+      case head :: tail => if head == address then index else position(tail, address, index + 1)
+      case Nil          => Unset
+
+    // What each of a case's binders was bound to, by position.
+    def bindingsOf(count: Int, bindings: List[(Int, Type)]): List[Optional[Type]] =
+      (0 until count).map { index => bindings.seek(_(0) == index).let(_(1)) }.to(List)
+
+    def attempt(matchCase: Type): Verdict | Type = matchCase match
+      case Type.Foreign(path, inner) => attempt(inner)
+
+      case Type.Abstraction(params, _, _, Type.MatchCase(pattern, rhs)) =>
+        def binder(tpe: Type): Optional[Int] = tpe match
+          case Type.TypeRefDirect(address)   => position(params, address, 0)
+          case Type.TypeRefLocal(address, _) => position(params, address, 0)
+          case _                             => Unset
+
+        decide(pattern, pinned, binder) match
+          case Verdict.Matched(bindings) =>
+            val bound = bindingsOf(params.size, bindings)
+
+            if bound.exists(_.absent) then Verdict.Stuck
+            else Universe.replace(rhs, params, bound.sweep { case tpe: Type => tpe })
+
+          case other => other
+
+      case Type.Lambda(address, names, _, Type.MatchCase(pattern, rhs)) =>
+        def binder(tpe: Type): Optional[Int] = tpe match
+          case Type.Param(`address`, number) => number
+          case _                             => Unset
+
+        decide(pattern, pinned, binder) match
+          case Verdict.Matched(bindings) =>
+            val bound = bindingsOf(names.size, bindings)
+
+            if bound.exists(_.absent) then Verdict.Stuck
+            else Universe.substitute(rhs, address, bound.sweep { case tpe: Type => tpe })
+
+          case other => other
+
+      case Type.MatchCase(pattern, rhs) =>
+        decide(pattern, pinned, _ => Unset) match
+          case Verdict.Matched(_) => rhs
+          case other              => other
+
+      case _ => Verdict.Stuck
+
+    // The cases are tried in order, and no further than the first which is not disjoint.
+    def first(todo: List[Type]): Optional[Type] = todo match
+      case head :: tail => attempt(head) match
+        case Verdict.Disjoint => first(tail)
+        case reduced: Type    => reduced
+        case _                => Unset
+
+      case Nil => Unset
+
+    def literal(tpe: Type, scope: Optional[Scope], depth: Int): Optional[Constant] =
+      if depth > 8 then Unset else tpe match
+        case Type.Literal(constant)        => constant
+        case Type.Foreign(path, inner)     => literal(inner, this.scope(path), depth)
+        case Type.Annotated(underlying, _) => literal(underlying, scope, depth)
+
+        case Type.TermRef(_, _) | Type.TermRefIn(_, _, _) | Type.TermRefDirect(_)
+          | Type.TermRefLocal(_, _) =>
+          resolve(tpe, scope) match
+            case Resolution.Term(declared, termScope) => literal(declared, termScope, depth + 1)
+            case _                                    => Unset
+
+        case _ => Unset
+
+    def tupleArity(name: Text): Int =
+      val suffix = if name.s.startsWith("scala.Tuple") then name.s.substring(11).nn else ""
+      if suffix.nonEmpty && suffix.forall(_.isDigit) then suffix.toInt else -1
+
+    def emptyTuple: Type = Type.TermRef(Name.Simple(t"EmptyTuple"), Type.TermRefPkg(t"scala"))
+
+    def chain(elements: List[Type]): Type = elements match
+      case head :: tail => Type.Applied(Universe.classRef(t"scala.*:"), List(head, chain(tail)))
+      case Nil          => emptyTuple
+
+    def all(patterns: List[Type], subjects: List[Type], binder: Type => Optional[Int]): Verdict =
+      patterns.zip(subjects).fold(Verdict.Matched(Nil): Verdict): (verdict, pair) =>
+        verdict match
+          case Verdict.Matched(bindings) => decide(pair(0), pair(1), binder) match
+            case Verdict.Matched(more) => Verdict.Matched(bindings + more)
+            case other                 => other
+
+          case other => other
+
+    // `subject` is pinned, or built of pinned parts; `pattern` is spelled in `scope`.
+    def decide(pattern: Type, subject: Type, binder: Type => Optional[Int]): Verdict =
+      binder(pattern).lay(structural(pattern, subject, binder)): index =>
+        Verdict.Matched(List((index, subject)))
+
+    def structural(pattern: Type, subject: Type, binder: Type => Optional[Int]): Verdict =
+      pattern match
+        case Type.Literal(expected) => literal(subject, scope, 0).lay(Verdict.Stuck): actual =>
+          if actual == expected then Verdict.Matched(Nil) else Verdict.Disjoint
+
+        // `S[n]` matches a positive integer literal, and `n` its predecessor.
+        case Type.Applied(head, List(predecessor))
+          if Universe.className(head).lay(false)(_.s.endsWith(".ops.int$.S")) =>
+          literal(subject, scope, 0) match
+            case Constant.IntValue(value) =>
+              if value <= 0 then Verdict.Disjoint
+              else decide(predecessor, Type.Literal(Constant.IntValue(value - 1)), binder)
+
+            case _ => Verdict.Stuck
+
+        case _ =>
+          val patternArguments = pattern match
+            case Type.Applied(_, arguments) => arguments
+            case _                          => Nil
+
+          (owner(pattern, scope), owner(subject, scope)) match
+            case (Resolution.Class(expected, _, _), Resolution.Class(actual, arguments, _)) =>
+              val cons = expected.fullName == t"scala.*:"
+              val empty = expected.fullName == t"scala.EmptyTuple$$"
+              val arity = tupleArity(actual.fullName)
+
+              if cons && arity > 0 then arguments match
+                case head :: tail => all(patternArguments, List(head, chain(tail)), binder)
+                case Nil          => Verdict.Stuck
+
+              else if cons && actual.fullName == t"scala.EmptyTuple$$" then Verdict.Disjoint
+              else if empty && (arity > 0 || actual.fullName == t"scala.*:") then Verdict.Disjoint
+              else
+                val same = expected.fullName == actual.fullName
+                val aligned = patternArguments.size == arguments.size
+                if same && aligned then all(patternArguments, arguments, binder) else Verdict.Stuck
+
+            case _ => Verdict.Stuck
+
+    first(cases)
 
   private def bound(bounds: List[Type], number: Int, scope: Optional[Scope]): Resolution =
     Universe.nth(bounds, number).lay(Resolution.Unknown(t"no bound $number")): bound =>
@@ -1570,9 +1726,7 @@ class Universe(source: Universe.Source):
         case _                                            => Unset
 
   private def typeMember1(prefix: Type, name: Text, scope: Optional[Scope]): Resolution =
-    composite(prefix, scope).let: (composed, inner) =>
-      typeMember(composed, name, inner)
-
+    composite(prefix, scope).let { (composed, inner) => typeMember(composed, name, inner) }
     . or(typeMember2(prefix, name, scope))
 
   private def typeMember2(prefix: Type, name: Text, scope: Optional[Scope]): Resolution =
@@ -1609,9 +1763,12 @@ class Universe(source: Universe.Source):
 
       case Resolution.Class(info, _, classScope) =>
         // A Java class's nested classes are not among its classfile's members.
+        // A nested class's own statics belong to its module class, which has no class of its
+        // own: `Thread.Builder`, as a prefix, is `Thread$.Builder$`.
         def javaNested: Optional[Resolution] =
           if info.java then
-            classOf(t"${info.fullName}$$$name").let(Resolution.Class(_, List(), Unset))
+            val simple = if name.s.endsWith("$") then name.s.dropRight(1).nn.tt else name
+            classOf(t"${info.fullName}$$$simple").let(Resolution.Class(_, List(), Unset))
           else
             Unset
 
@@ -1758,9 +1915,7 @@ class Universe(source: Universe.Source):
   private def termMember0(prefix: Type, name: Name, scope: Optional[Scope], path: Type)
   :   Resolution =
 
-    composite(prefix, scope).let: (composed, inner) =>
-      termMember(composed, name, inner, path)
-
+    composite(prefix, scope).let { (composed, inner) => termMember(composed, name, inner, path) }
     . or(termMember2(prefix, name, scope, path))
 
   private def termMember2(prefix: Type, name: Name, scope: Optional[Scope], path: Type)
@@ -1786,7 +1941,13 @@ class Universe(source: Universe.Source):
                 Resolution.Term(member.tpe, owner.scope)
 
       case Resolution.Class(info, arguments, _) =>
-        choose(info, name).lay(Resolution.Unknown(t"$text")):
+        // A Java class named as a term holds its statics, a nested class as much as a top-level
+        // one; its classfile lists no such member.
+        def javaNested: Optional[Resolution] =
+          if !info.java then Unset
+          else classOf(t"${info.fullName}$$$text").let(Resolution.Class(_, List(), Unset))
+
+        choose(info, name).lay(javaNested.or(Resolution.Unknown(t"$text"))):
           (owner, member) =>
             // An object member is a term whose type is its module class.
             if member.flags.contains(Flag.Object)
