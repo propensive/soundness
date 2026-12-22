@@ -130,10 +130,11 @@ object Atomizer:
 
         case AnnotatedType(underlying, annotation) =>
           // Interop and diagnostic annotations are denylisted (they never alter what Scala
-          // consumers can depend on); every other retained annotation folds.
-          if denylisted(annotation.tpe.typeSymbol.fullName) then
-            encodeType(out, underlying, binders)
-          else
+          // consumers can depend on), and what a type captures is capture checking's alone;
+          // every other retained annotation folds.
+          val name = annotation.tpe.typeSymbol.fullName
+
+          if denylisted(name) || capturing(name) then encodeType(out, underlying, binders) else
             tag(out, '@')
             utf8(out, annotation.tpe.typeSymbol.fullName)
             encodeType(out, underlying, binders)
@@ -235,6 +236,11 @@ object Atomizer:
         "scala.annotation.internal.", "scala.annotation.unchecked.")
 
       diagnostic.contains(fullName) || interop.exists: prefix => fullName.startsWith(prefix)
+
+    // The annotations a capturing type is pickled with: `T^{a}`, `T^` and `-> T`.
+    def capturing(fullName: String): Boolean =
+      fullName == "scala.annotation.retains" || fullName == "scala.annotation.retainsCap" ||
+        fullName == "scala.annotation.retainsByName"
 
     // --- keys ---------------------------------------------------------------------------------
 
