@@ -55,7 +55,11 @@ object internal:
   // object they are.
   private inline def same(left: AnyRef, right: AnyRef): Boolean = Universal.eq(left, right)
 
-  private val setting: String = "querencia.manifest="
+  // A build says what a module's macros may know of how it is built in a manifest, which it
+  // names in a macro setting: `build.manifest`, or `querencia.manifest` as Soundness's own
+  // build has called it.
+  private val settings: List[String] = List("build.manifest=", "querencia.manifest=")
+  private val target: String = "sjsir"
   private val entryPoint: String = "QuerenciaScript"
 
   // A class-file string constant holds at most 65535 bytes of modified UTF-8, in which a
@@ -161,8 +165,16 @@ object internal:
 
         val key = line.substring(0, tab).nn
 
-        if key == "classpath" then classpath.add(value)
-        else if key == "option" then options.add(value)
+        // An entry of a classpath may say which universe it is for, before its path: a
+        // manifest has the classpath of each universe its module is built with. And of the
+        // options the module is compiled with, the ones which decide how a definition
+        // expands are those a quote is compiled with again.
+        if key == "classpath" then
+          val split = value.indexOf('\t')
+          if split < 0 then classpath.add(value)
+          else if value.substring(0, split) == target then classpath.add(value.substring(split + 1).nn)
+        else if key == "option" then
+          if value.startsWith("-Z") || value.startsWith("-language:") then options.add(value)
         else if key == "cache" then caches.add(value)
 
     // The files the classpath has, by their paths within its entries.
@@ -564,11 +576,11 @@ object internal:
       val quote: tpd.Tree = eager.transform(typing.transform(embedder.transform(written)))
 
       val manifest: Manifest =
-        val settings: List[String] = value(context.settings.XmacroSettings)
+        val told: List[String] = value(context.settings.XmacroSettings)
 
-        settings.find(_.startsWith(setting)) match
-          case Some(found) =>
-            val path = found.substring(setting.length).nn
+        settings.flatMap { setting => told.find(_.startsWith(setting)).map(_.substring(setting.length).nn) }
+        . headOption match
+          case Some(path) =>
 
             if !jnf.Files.isRegularFile(jnf.Path.of(path))
             then halt(m"the JavaScript classpath manifest ${path.tt} does not exist")
@@ -580,8 +592,8 @@ object internal:
             halt:
               m"""
                 the JavaScript classpath was not passed to the compiler; a module which compiles
-                quotes to JavaScript must be compiled with -Xmacro-settings:querencia.manifest=…,
-                which the `Scripted` trait of the Soundness build adds
+                quotes to JavaScript must be compiled with -Xmacro-settings:build.manifest=…,
+                naming a file which has the classpath its dependencies have for Scala.js
               """
 
       // A dependency which is not compiled for Scala.js is on the classpath here, but not on
