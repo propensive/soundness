@@ -113,6 +113,57 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
 
           use(List.from(tastyFiles), List.from((Text(out.encode.s) :: libs)))
 
+    // A value whose type is a type parameter bounded by an intersection: its members are those
+    // of the intersection's parts, and a selection on an application of one — `!(a == b)`,
+    // `!x.isInstanceOf[T]` — needs the type the application has.
+    val intersectionFixture: Text =
+      t"""|package verona
+          |
+          |trait Montague:
+          |  type Heir
+          |  def sword: Int = 1
+          |
+          |trait Capulet
+          |
+          |class Feud[house <: Montague & Capulet](val romeo: house):
+          |  inline def drawn: Boolean = !(romeo.sword == 2)
+          |  inline def kin: Boolean = !romeo.isInstanceOf[Capulet]
+          |  inline def twin: Boolean = !(romeo == romeo)
+          |  def heir(juliet: romeo.Heir): romeo.Heir = juliet
+          |""".s.stripMargin.tt
+
+    // `Matches` is abstract and higher-kinded, bounded by `[S, R] =>> Boolean`: its application
+    // is a `Boolean`, which is where `unary_!` is found.
+    val higherKindedFixture: Text =
+      t"""|package navarre
+          |
+          |import scala.compiletime.constValue
+          |import scala.compiletime.ops.string.Matches
+          |
+          |inline def oath[vow <: String]: Boolean = !constValue[Matches[vow, "[a-z]+"]]
+          |""".s.stripMargin.tt
+
+    // A type member which only an opaque type's refinement declares, selected on a value of it.
+    val opaqueFixture: Text =
+      t"""|package elsinore
+          |
+          |opaque type Ghost <: AnyRef & Matchable = AnyRef & Matchable
+          |opaque type Hamlet <: Ghost { type Crown } = Ghost { type Crown }
+          |
+          |def avenge(prince: Hamlet)(crown: prince.Crown): prince.Crown = crown
+          |inline def haunt(prince: Hamlet)(crown: prince.Crown): prince.Crown =
+          |  avenge(prince)(crown)
+          |""".s.stripMargin.tt
+
+    // A Java method's `Object` parameters have the compiler's own `<FromJavaObject>` as their
+    // type, which is in no file.
+    val javaObjectFixture: Text =
+      t"""|package illyria
+          |
+          |inline def herald(viola: Int, orsino: String): String =
+          |  java.lang.String.format("%d %s", viola, orsino)
+          |""".s.stripMargin.tt
+
     def atomize(source: Text): scala.List[ScalaAtom] =
       compileWith(source, classpath, libraryPaths, false): (tastyFiles, classpath0) =>
         Inspection.atomize(tastyFiles, classpath0).stdlib
@@ -351,7 +402,11 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
           |  show.show(value)
           |
           |def first(values: Array[Int] | Null): Int = 0
-          |""".s.stripMargin.tt)
+          |""".s.stripMargin.tt,
+      "members through an intersection bound" -> intersectionFixture,
+      "an application of a bounded higher-kinded type" -> higherKindedFixture,
+      "a refinement member of an opaque type" -> opaqueFixture,
+      "a Java method taking objects" -> javaObjectFixture)
 
     differentialFixtures.foreach: (name, source) =>
       test(m"the compiler-free atomizer agrees with the compiler oracle: $name"):
@@ -359,6 +414,25 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
         val theirs = oracleListing(source)
         ours.zip(theirs).find(_ != _).map(Universal.toString(_).take(600)).getOrElse(s"${ours.length}/${theirs.length}")
       . assert(_ == s"${oracleListing(source).length}/${oracleListing(source).length}")
+
+    // The atom of the inline body of `name` in a fixture, in hexadecimal, and a name as it
+    // would appear in one.
+    def inlineBody(source: Text, name: String): String =
+      atomize(source)
+      . find { atom => atom.key.s.contains(name) && atom.key.s.endsWith("[inline]") }
+      . map(_.encoding.serialize[Hex].s)
+      . getOrElse("")
+
+    def spelled(name: String): String =
+      java.util.HexFormat.of().nn.formatHex(name.getBytes("UTF-8")).nn
+
+    test(m"a Java method's object parameters name the compiler's alias"):
+      inlineBody(javaObjectFixture, "herald").contains(spelled("<special-ops>.<FromJavaObject>"))
+    . assert(identity)
+
+    test(m"a selection on a value of an opaque refinement has no symbol"):
+      listing(opaqueFixture).exists(_(0).s.startsWith("elsinore.avenge("))
+    . assert(identity)
 
     // Under capture checking, `[suitor] => suitor -> String` is pickled as a polymorphic function
     // whose `apply` takes a type parameter alone and returns a `Function1`, which is what the

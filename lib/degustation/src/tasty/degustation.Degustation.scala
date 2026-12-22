@@ -385,6 +385,16 @@ object Degustation:
           case Resolution.Term(declared, termScope) =>
             selectType(name, declared, termScope.or(scope))
 
+          // An abstract type's members are its upper bound's, which may be an intersection.
+          case Resolution.Abstract(high, boundScope) =>
+            selectType(name, high, boundScope.or(scope))
+
+          // An opaque type's members are those of the type it stands for, a refinement's in
+          // particular: outside its scope only its bounds are seen, but nothing which compiled
+          // there selects a member the bounds lack.
+          case Resolution.Alias(0, apply, aliasScope, _, true) =>
+            selectType(name, apply(List()), aliasScope.or(scope))
+
           case _ => dealias(prefix, scope) match
             // An alias's members are its expansion's, a refinement's in particular.
             case expansion: Type => selectType(name, expansion, scope)
@@ -441,7 +451,9 @@ object Degustation:
 
           // `scala.AnyRef` is the compiler's own alias of `java.lang.Object`, in no file; a
           // reference to it names the alias.
-          if fullName == t"scala.AnyRef" || Universe.impureFunction(fullName).present then
+          if fullName == t"scala.AnyRef" || fullName == Universe.fromJavaObject ||
+            Universe.impureFunction(fullName).present
+          then
             Symbol(fullName, path, true, false, t"()", Unset, Unset)
 
           else
