@@ -113,6 +113,32 @@ object Scroll:
         scala.runtime.ScalaRunTime.array_update(core.buffer, core.length, value)
         core.length += 1
 
+  // Gives the elements so far, boxed if they are primitive, to `lambda` as an array which it
+  // may rearrange, and then holds what the array holds, in its order.
+  private[rudiments] def shuffle(core: Core, lambda: scala.Array[AnyRef]^ => Unit): Unit =
+    val size = core.length
+    val scratch: scala.Array[AnyRef]^ = new scala.Array[AnyRef](size)
+
+    if core.buffer.isInstanceOf[scala.Array[AnyRef]] then
+      System.arraycopy(core.buffer, 0, scratch, 0, size)
+      lambda(scratch)
+      System.arraycopy(scratch, 0, core.buffer, 0, size)
+    else
+      var index = 0
+
+      // Bounded by the size.
+      while index < size do
+        scratch(index) = java.lang.reflect.Array.get(core.buffer, index).nn
+        index += 1
+
+      lambda(scratch)
+      index = 0
+
+      // Bounded by the size.
+      while index < size do
+        java.lang.reflect.Array.set(core.buffer, index, scratch(index))
+        index += 1
+
   private def outOfBounds(index: Int, length: Int): Nothing =
     throw IndexOutOfBoundsException(s"index $index of a scroll of length $length")
 
@@ -190,6 +216,11 @@ object Scroll:
     inline def copy(target: scala.Array[element]^, offset: Int): Unit =
       val core = Universal.cast[Core](scroll)
       System.arraycopy(core.buffer, 0, target, offset, core.length)
+
+    // Gives the elements so far to `lambda` as an array of references which it may rearrange,
+    // and then holds them in the order it left them: how a scroll is sorted.
+    def rearrange(lambda: scala.Array[AnyRef]^ => Unit): Unit =
+      Scroll.shuffle(Universal.cast[Core](scroll), lambda)
 
     // The elements so far, in an exact-size frozen array; the scroll is unchanged.
     inline def freeze: Array[element]^{} =

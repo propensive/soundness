@@ -143,6 +143,13 @@ extension [element](array: Array[element]^)
         raw(index) = Universal.cast[element](boxed(index))
         index += 1
 
+// Sorting a scroll in place, as an array is: its elements so far are rearranged, and nothing is
+// returned.
+extension [element](scroll: Scroll[element])
+  def sort()(using algorithm: SortAlgorithm, comparable: element is Comparable): Unit =
+    scroll.rearrange: scratch =>
+      algorithm.sort(scratch, sortingInternal.comparator(comparable))
+
 // Sorting a sequence in place, as an array is: its elements are rearranged, and nothing is
 // returned. They are sorted as an array of them and written back to the leaves the sequence
 // already has. `order` sorts by a projection, which is applied once to each element.
