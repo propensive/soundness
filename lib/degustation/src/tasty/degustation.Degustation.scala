@@ -805,7 +805,7 @@ object Degustation:
 
         case Type.Literal(constant) =>
           tag(out, 'C')
-          utf8(out, constantText(constant, scope))
+          encodeConstant(out, constant, binders, scope)
 
         case Type.Lambda(address, names, bounds, result) =>
           tag(out, 'L')
@@ -1085,6 +1085,18 @@ object Degustation:
     private def constantText(constant: Constant, scope: Scope): String =
       "dotty.tools.dotc.core.Constants$Constant:" + constantShow(constant, scope)
 
+    // A class constant is the type it names, encoded as any other type is: how the compiler
+    // would print that type is a matter of its printer, and says less.
+    private def encodeConstant
+      ( out: Scribe[Byte], constant: Constant, binders: List[Binder], scope: Scope )
+    :   Unit =
+
+      utf8(out, constantText(constant, scope))
+
+      constant match
+        case Constant.ClassValue(tpe) => encodeType(out, tpe, binders, scope)
+        case _                        => ()
+
     private def constantShow(constant: Constant, scope: Scope): String = constant match
       case Constant.UnitValue          => "()"
       case Constant.NullValue          => "null"
@@ -1098,14 +1110,7 @@ object Degustation:
       case Constant.DoubleValue(value) => Text(value).s + "d"
       case Constant.CharValue(value)   => escapedChar(value)
       case Constant.StringValue(value) => escapedString(value.s)
-      case Constant.ClassValue(tpe)    => "classOf[" + typeShow(tpe, scope) + "]"
-
-    // The compiler's printer omits the `scala`, `java.lang` and `Predef` prefixes of a class.
-    private def typeShow(tpe: Type, scope: Scope): String =
-      val full = symbolOfType(tpe, t"", scope).fullName.s
-
-      List("java.lang.", "scala.Predef$.", "scala.").seek(full.startsWith(_)).lay(full): prefix =>
-        full.substring(prefix.length).nn
+      case Constant.ClassValue(_)      => "classOf"
 
     private def requiresFormat(char: Char): Boolean = char match
       case '\b' | '\t' | '\n' | '\f' | '\r' | '"' | '\'' | '\\' => true
@@ -1862,7 +1867,7 @@ object Degustation:
         def path(tpe: Type): Unit = tpe match
           case Type.Literal(constant) =>
             tag(out, 'k')
-            utf8(out, constantText(constant, scope))
+            encodeConstant(out, constant, Nil, scope)
 
           case Type.This(cls) =>
             tag(out, 'z')
