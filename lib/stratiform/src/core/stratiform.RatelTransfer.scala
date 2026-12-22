@@ -48,6 +48,7 @@ import zephyrine.*
 
 import RatelLayout.{Component, Entry, Kind, Payload, Slot}
 import murmuration.to
+import sortingAlgorithms.timsort
 
 // `seal` and `repack` of RaTEL §10.5 as they are for an image which is read in place and
 // written in place: the document is never made a model on the heap, nor the new image an array
@@ -77,9 +78,8 @@ private[stratiform] object RatelTransfer:
   // to be sorted on the heap.
   private final class Keyed(val bytes: Data, val host: Long, val child: Long)
 
-  private val bytewise: java.util.Comparator[Keyed] = new java.util.Comparator[Keyed]:
-    def compare(left: Keyed | Null, right: Keyed | Null): Int =
-      RatelBytes.order(left.nn.bytes, right.nn.bytes)
+  private val bytewise: Keyed is Comparable =
+    (left, right) => Comparison(RatelBytes.order(left.bytes, right.bytes))
 
   // Writes the document of `source` into `target` as a new image, sealed or with `slack`
   // times the room it needs, and answers where, in `scratch`, the new number of each old row
@@ -96,7 +96,7 @@ private[stratiform] object RatelTransfer:
       shift:   Int  = 12,
       nimble:  Long = 1L << 18 )
     ( using Tactic[Ratel.Error] )
-  :   java.util.ArrayList[Long] =
+  :   Scroll[Long] =
 
     import Ratel.Error.Reason
 
@@ -132,20 +132,20 @@ private[stratiform] object RatelTransfer:
     // The scratch holding: the new number of each old row, a table at a time; then the
     // children each index names, as pairs of old rows, with room for as many as the index
     // says it has; then the pages of the indexes, as they are built.
-    val mapBase: java.util.ArrayList[Long] = java.util.ArrayList()
-    val pairBase: java.util.ArrayList[Long] = java.util.ArrayList()
-    val pairRoom: java.util.ArrayList[Long] = java.util.ArrayList()
-    val pairCount: java.util.ArrayList[Long] = java.util.ArrayList()
+    val mapBase: Scroll[Long] = Scroll[Long]()
+    val pairBase: Scroll[Long] = Scroll[Long]()
+    val pairRoom: Scroll[Long] = Scroll[Long]()
+    val pairCount: Scroll[Long] = Scroll[Long]()
 
     val mapsEnd: Long = List.range(0, tableCount).fuse(0L):
-      mapBase.add(state)
+      mapBase.append(state)
       state + 4L*source.count(next)
 
     val pairsEnd: Long = List.range(0, indexCount).fuse(round8(mapsEnd)):
       val room = source.tree(next).count
-      pairBase.add(state)
-      pairRoom.add(room)
-      pairCount.add(0L)
+      pairBase.append(state)
+      pairRoom.append(room)
+      pairCount.append(0L)
       state + 8L*room
 
     if pairsEnd > scratch.size then scratch.expand(pairsEnd)
@@ -153,7 +153,7 @@ private[stratiform] object RatelTransfer:
 
     def fresh(table: Int, old: Long): Long =
       if old < 0 || old >= source.count(table) then fail(Reason.BadRecordIndex)
-      val found = scratch.u32(mapBase.get(table).toLong + 4*old)
+      val found = scratch.u32(mapBase(table) + 4*old)
       if found == 0L then fail(Reason.BadRecordIndex) else found - 1
 
     // The indexes at each site, by table and slot.
@@ -165,8 +165,8 @@ private[stratiform] object RatelTransfer:
 
     // What the two walks keep count of: the rows each table has been given, and how much of
     // each region is taken. The second walk also writes, at the places the first one found.
-    val cursors: java.util.ArrayList[Long] = java.util.ArrayList()
-    val rowsAt: java.util.ArrayList[Long] = java.util.ArrayList()
+    val cursors: Scroll[Long] = Scroll[Long]()
+    val rowsAt: Scroll[Long] = Scroll[Long]()
     // In a cell, since the definitions which write it call one another, and a registry which
     // such definitions capture cannot be shown to have one writer.
     val interned: Registry.Shared[String, Long] = Registry.Shared()
@@ -248,32 +248,32 @@ private[stratiform] object RatelTransfer:
     // A row of a table is given the next number, which the first walk records as the new
     // number of the old row: and a row which already has one is reached twice (↯/t.5.16).
     def allocate(table: Int, old: Long): Long =
-      val number = cursors.get(table).toLong
-      cursors.set(table, number + 1)
+      val number = cursors(table)
+      cursors(table) = number + 1
       if !writing then assign(table, old, number)
       number
 
     def assign(table: Int, old: Long, number: Long): Unit =
       if old < 0 || old >= source.count(table) then fail(Reason.BadRecordIndex)
-      val place = mapBase.get(table).toLong + 4*old
+      val place = mapBase(table) + 4*old
       if scratch.u32(place) != 0L then fail(Reason.RowRevisited)
       if number + 1 >= none then fail(Reason.Oversized)
       scratch.set32(place, number + 1)
 
     // The first walk notes each child an index names, by the old rows of its host and itself.
     def pair(number: Int, host: Long, child: Long): Unit =
-      val count = pairCount.get(number).toLong
-      if count >= pairRoom.get(number).toLong then fail(Reason.IndexDisagrees)
-      scratch.set32(pairBase.get(number).toLong + 8*count, host)
-      scratch.set32(pairBase.get(number).toLong + 8*count + 4, child)
-      pairCount.set(number, count + 1)
+      val count = pairCount(number)
+      if count >= pairRoom(number) then fail(Reason.IndexDisagrees)
+      scratch.set32(pairBase(number) + 8*count, host)
+      scratch.set32(pairBase(number) + 8*count + 4, child)
+      pairCount(number) = count + 1
 
     def emit(table: Int, old: Long, number: Long, depth: Int, parent: Long, link: Int): Unit =
       if depth > 256 then fail(Reason.NestingLimitExceeded)
       val start = source.address(table, old)
       val plan = source.plan(table)
       val buffer = jn.ByteBuffer.allocate(plan.rowSize).order(jn.ByteOrder.LITTLE_ENDIAN)
-      val pending: java.util.ArrayList[Pending] = java.util.ArrayList()
+      val pending: Scroll[Pending] = Scroll[Pending]()
 
       // The row's header (§6.2): the row and the slot which refer to it, and that it is live.
       buffer.putInt(0, parent.toInt)
@@ -286,7 +286,7 @@ private[stratiform] object RatelTransfer:
 
       def child(inner: Int, row: Long, slot: Slot): Long =
         val fresh = allocate(inner, row)
-        pending.add(Pending.One(inner, row, fresh, slot.link))
+        pending.append(Pending.One(inner, row, fresh, slot.link))
         fresh
 
       // What a select's payload is in the new image, for the variant its tag chooses.
@@ -382,8 +382,8 @@ private[stratiform] object RatelTransfer:
             case Kind.Children(inner, _) =>
               val list = source.list(source.word(at), 4L)
               val count = list.length
-              val first = cursors.get(inner).toLong
-              cursors.set(inner, first + count)
+              val first = cursors(inner)
+              cursors(inner) = first + count
 
               if !writing then repeat(count): position =>
                 val row = source.word(list.offset + 4*position)
@@ -398,7 +398,7 @@ private[stratiform] object RatelTransfer:
               buffer.putInt(slot.offset, ref.toInt)
 
               if count > 0L
-              then pending.add(Pending.Run(inner, list.offset, count, first, slot.link))
+              then pending.append(Pending.Run(inner, list.offset, count, first, slot.link))
 
             case Kind.Select(variants) => if source.present(start, slot) then
               val tag = source.word(at)
@@ -431,10 +431,10 @@ private[stratiform] object RatelTransfer:
 
       if writing then
         val row: Data = Array.tabulate[Byte](plan.rowSize)(buffer.get(_))
-        target.write(rowsAt.get(table).toLong + number*plan.rowSize, row)
+        target.write(rowsAt(table) + number*plan.rowSize, row)
 
-      List.range(0, pending.size).each: position =>
-        pending.get(position) match
+      List.range(0, pending.length).each: position =>
+        pending(position) match
           case Pending.One(inner, row, fresh, link) =>
             emit(inner, row, fresh, depth + 1, number, link)
 
@@ -445,7 +445,7 @@ private[stratiform] object RatelTransfer:
 
     def walk(): Unit =
       cursors.clear()
-      List.range(0, tableCount).each: table => cursors.add(0L)
+      List.range(0, tableCount).each: table => cursors.append(0L)
       interned(_.clear())
       stringsSize = 0L
       variableSize = 0L
@@ -455,7 +455,7 @@ private[stratiform] object RatelTransfer:
     walk()
     val stringsTotal: Long = stringsSize
     val itemsTotal: Long = variableSize
-    val counts: List[Long] = List.range(0, tableCount).map(cursors.get(_).toLong)
+    val counts: List[Long] = List.range(0, tableCount).map(cursors(_))
 
     // A component of an index key, found by following its path from a child's row, as
     // `Ratel.Reader#component` finds it, but as the bytes a sealed image holds.
@@ -511,17 +511,17 @@ private[stratiform] object RatelTransfer:
       def child(position: Long): Long = scratch.u32(base + 8*position + 4)
 
       if count <= nimble then
-        val keyed: java.util.ArrayList[Keyed] = java.util.ArrayList()
+        val keyed: Scroll[Keyed] = Scroll[Keyed]()
 
         repeat(count): position =>
           val bytes = entry(index, host(position), child(position))
-          keyed.add(new Keyed(bytes, host(position), child(position)))
+          keyed.append(new Keyed(bytes, host(position), child(position)))
 
-        keyed.sort(bytewise)
+        keyed.sort()(using timsort, bytewise)
 
         repeat(count): position =>
-          scratch.set32(base + 8*position, keyed.get(position.toInt).host)
-          scratch.set32(base + 8*position + 4, keyed.get(position.toInt).child)
+          scratch.set32(base + 8*position, keyed(position.toInt).host)
+          scratch.set32(base + 8*position + 4, keyed(position.toInt).child)
       else
         def less(left: Long, right: Long): Boolean =
           val first = fresh(index.table, host(left))
@@ -584,8 +584,8 @@ private[stratiform] object RatelTransfer:
     // then each level of branches over the level below, with the first entry beneath each
     // child but the leftmost as its separator, until one page remains, which is the root.
     def build(index: RatelLayout.Index, number: Int): Built =
-      val base = pairBase.get(number).toLong
-      val count = pairCount.get(number).toLong
+      val base = pairBase(number)
+      val count = pairCount(number)
       val first = paged
       var pages: Long = 0L
 
@@ -607,24 +607,24 @@ private[stratiform] object RatelTransfer:
       def pack
         ( kind:  Int,
           count: Long,
-          below: java.util.ArrayList[Long],
-          tops:  java.util.ArrayList[Data] )
-      :   (java.util.ArrayList[Long], java.util.ArrayList[Data]) =
+          below: Scroll[Long],
+          tops:  Scroll[Data] )
+      :   (Scroll[Long], Scroll[Data]) =
 
-        val numbers: java.util.ArrayList[Long] = java.util.ArrayList()
-        val firsts: java.util.ArrayList[Data] = java.util.ArrayList()
+        val numbers: Scroll[Long] = Scroll[Long]()
+        val firsts: Scroll[Data] = Scroll[Data]()
         val head = if kind == 2 then 4 else 0
 
         def child(position: Long): Long =
-          if kind == 1 then none else below.get(position.toInt).toLong
+          if kind == 1 then none else below(position.toInt)
 
         def bytes(position: Long): Data =
-          if kind == 2 then tops.get(position.toInt)
+          if kind == 2 then tops(position.toInt)
           else entry(index, scratch.u32(base + 8*position), scratch.u32(base + 8*position + 4))
 
         def close(loading: Loading, more: Boolean): Unit =
-          numbers.add(pages)
-          firsts.add(loading.first)
+          numbers.append(pages)
+          firsts.append(loading.first)
           flush(kind, loading, more)
 
         @scala.annotation.tailrec
@@ -649,18 +649,18 @@ private[stratiform] object RatelTransfer:
         (numbers, firsts)
 
       @scala.annotation.tailrec
-      def raise(numbers: java.util.ArrayList[Long], firsts: java.util.ArrayList[Data], height: Int)
+      def raise(numbers: Scroll[Long], firsts: Scroll[Data], height: Int)
       :   Built =
 
-        if numbers.size == 1 then Built(first, pages, pages - 1, height, count) else
-          val (above, tops) = pack(2, numbers.size.toLong, numbers, firsts)
+        if numbers.length == 1 then Built(first, pages, pages - 1, height, count) else
+          val (above, tops) = pack(2, numbers.length.toLong, numbers, firsts)
 
           raise(above, tops, height + 1)
 
       if count == 0L then Built(first, 0L, none, 0, 0L) else
         sort(index, base, count)
 
-        val (leaves, firsts) = pack(1, count, java.util.ArrayList(), java.util.ArrayList())
+        val (leaves, firsts) = pack(1, count, Scroll[Long](), Scroll[Data]())
 
         raise(leaves, firsts, 1)
 
@@ -676,22 +676,22 @@ private[stratiform] object RatelTransfer:
     variableAt = stringsAt + stringsRoom
     val variableRoom: Long = round8(roomy(variableTotal))
     val tablesAt: Long = variableAt + variableRoom
-    val rooms: java.util.ArrayList[Long] = java.util.ArrayList()
+    val rooms: Scroll[Long] = Scroll[Long]()
 
     val indexesAt: Long = tables.zip(counts).fuse(tablesAt + 32L*tableCount):
       val (table, count) = next
       val room = roomy(count)
-      rowsAt.add(state)
-      rooms.add(room)
+      rowsAt.append(state)
+      rooms.append(room)
       state + room*table.rowSize
 
-    val pagesAt: java.util.ArrayList[Long] = java.util.ArrayList()
-    val pageRooms: java.util.ArrayList[Long] = java.util.ArrayList()
+    val pagesAt: Scroll[Long] = Scroll[Long]()
+    val pageRooms: Scroll[Long] = Scroll[Long]()
 
     val digestsAt: Long = trees.fuse(indexesAt + 32L*indexCount):
       val room = roomy(next.pages)
-      pagesAt.add(state)
-      pageRooms.add(room)
+      pagesAt.append(state)
+      pageRooms.append(room)
       state + room*pageSize
 
     val committed: Long = digestsAt + (if sealing then RatelBytes.digests else 0)
@@ -718,23 +718,23 @@ private[stratiform] object RatelTransfer:
     tables.zip(counts).zip(List.range(0, tableCount)).each:
       case ((table, count), number) =>
         val entry = tablesAt + 32L*number
-        target.set64(entry, rowsAt.get(number).toLong)
+        target.set64(entry, rowsAt(number))
         target.set32(entry + 8, count)
-        target.set32(entry + 12, rooms.get(number).toLong)
+        target.set32(entry + 12, rooms(number))
         target.set32(entry + 16, table.rowSize.toLong)
         target.set32(entry + 20, none)
 
     trees.zip(List.range(0, indexCount)).each: (tree, number) =>
       val entry = indexesAt + 32L*number
-      target.set64(entry, pagesAt.get(number).toLong)
+      target.set64(entry, pagesAt(number))
       target.set32(entry + 8, tree.pages)
-      target.set32(entry + 12, pageRooms.get(number).toLong)
+      target.set32(entry + 12, pageRooms(number))
       target.set32(entry + 16, tree.root)
       target.set32(entry + 20, none)
       target.set32(entry + 24, tree.count)
       target.set8(entry + 29, shift)
       target.set8(entry + 30, tree.height)
-      copy(scratch, tree.first, tree.pages*pageSize, pagesAt.get(number).toLong)
+      copy(scratch, tree.first, tree.pages*pageSize, pagesAt(number))
 
     // §12: the value hash is that of the document's BinTEL encoding, which is written from
     // the rows, a struct at a time, to the digest, and nowhere else.
