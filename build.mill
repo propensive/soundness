@@ -1456,7 +1456,7 @@ object anthology extends Library:
     override def scalaJs = false // drives R8's D8 dexer (a JVM library) via its API
     override def scalacOptions = Task:
       super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium")
-    def mvnDeps = Seq(mvn"com.android.tools:r8:8.13.19")
+    def mvnDeps = Seq(mvn"com.android.tools:r8:9.6.3")
   // Assembles a complete, installable Android application package: binary manifest (`Axml`),
   // zip-aligned archive (`zeppelin`), and APK v2 signature (`gastronomy` digests + `java.security`
   // RSA) — reusing `dex` for the code, and needing no Android SDK build tool.
