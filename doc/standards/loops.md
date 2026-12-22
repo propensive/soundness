@@ -43,7 +43,7 @@ column  Receiver
 column  Drainable
 column  Why not
 row  frozen `Array[element]^{}`, `Data`  yes
-row  `Series`, `Text`, `IndexedSeq`, `Map`, `Set`  yes
+row  `Sequence`, `Text`, `IndexedSeq`, `Map`, `Set`  yes
 row  `List`, `Chain`  behind a dysasymptotic acknowledgment
 row  mutable `scala.Array`  no  no `Countable` or `Applicable` instance
 row  varargs `Seq` (a class parameter; a method's repeated parameter is a `List`)  no  no `Countable` or `Applicable` instance

@@ -11,19 +11,7 @@ jiku 2 language
 +     以及由返回已知非空内容的 API（如 `Text#cut`）生成。由于它是结构化的，
 +     擦除后什么也不剩：`Text & Populated` 在运行时仍是 `String`。
 
-! entry .sort   the elements in their own order, by a `Comparable` for the element type and the algorithm in scope
-!     `xs.sort` sorts a `Reshapable.Stable` receiver — a `List`, a `Sequence`, a `Chain`, a
-!     frozen array; a `Map` sorts its pairs into a `Ledger` — by the element type's `Comparable`
-!     (numbers have one; a `Text` needs a collation, such as
-!     `collations.codepointCollation` with `collationComparable`) and by the `SortAlgorithm`
-!     given in scope, chosen by name from `sortingAlgorithms`. A `Set` has no stable instance,
-!     so it does not sort: that is an honest refusal rather than a silent dropping of order. The
-!     second overload, `array.sort()`, sorts a mutable `Array^` in place and returns nothing; an
-!     array of a primitive in its standard order is sorted by the JDK's sort for that primitive,
-!     without boxing, whichever algorithm is in scope. The scratch array is sized from the
-!     receiver's `Countable` instance when the file has opened the gate for it (`linearSize` for
-!     a `List`), and grown from an iterator otherwise.
-@ 0 12 0 1e85194bc870bf2d163dafc0a1455162
+@ 0 12 0 041d59261c2f78281c34399b80fa2c72
 + entry .sort   按元素自身的顺序排列的元素，依据元素类型的 `Comparable` 和作用域中的算法
 +     `xs.sort` 对 `Reshapable.Stable` 接收者——`List`、`Sequence`、`Chain`、冻结数组；`Map` 将其键值对排序为一个 `Ledger`——进行排序，依据元素类型的 `Comparable`（数值类型都有；`Text` 需要一种排序规则，例如 `collations.codepointCollation` 配合 `collationComparable`），以及作用域中的 `SortAlgorithm` given，该 given 从 `sortingAlgorithms` 中按名称选择。
 +     `Set` 没有稳定实例，因此无法排序：这是一种诚实的拒绝，而不是悄悄丢弃顺序。

@@ -35,11 +35,11 @@ detail
     `access` by an index or key, behind rudiments' `apply`, `at`, `defines`, `confine` and
     `pick`), `Definable` and `Omissible` (the copy-on-write `define` and `omit`), and
     `Terminable` and `Truncable` (`last` and `lead`). Their instances cover the frozen
-    `Array[e]^{}` and `Data`, `Series`, `Text`, `Set`, `Map`, `Ledger`, the stdlib
+    `Array[e]^{}` and `Data`, `Sequence`, `Text`, `Set`, `Map`, `Ledger`, the stdlib
     `IndexedSeq` and a few mutable buffers — and, behind an acknowledgment, `List` and `Chain`.
 
     That acknowledgment is the third idea. An operation is *dysasymptotic* when its cost grows
-    with data outside its subject: `size` is free on a `Series` but a traversal on a `List`,
+    with data outside its subject: `size` is free on a `Sequence` but a traversal on a `List`,
     `last` on a `List` walks to its end, `at` on a `List` walks from its head, and `size` on a
     `Chain` forces the whole stream and may never return. Such instances take a plain marker
     type in a `using` position — `Dysasymptotic.LinearSize`, `LinearEdit`, `LinearAccess`,
@@ -123,7 +123,7 @@ entry .nil   `xs.nil`: whether a value is empty, in O(1) for every shape
     `!xs.nil` is the idiom the standard library's `nonEmpty` becomes.
 
 entry .size   `xs.size`: the number of elements of any `Countable` value
-    O(1) on `Series`, `Set`, `Map`, `Ledger`, `Text`, the frozen array and the stdlib
+    O(1) on `Sequence`, `Set`, `Map`, `Ledger`, `Text`, the frozen array and the stdlib
     `IndexedSeq`; on a `List` it is a traversal and resolves only under `import
     dysasymptotics.linearSize`, and on a `Chain` it forces the whole stream and resolves only
     under `unboundedSize`. An `Int` counts itself (`5.size` is `5`), and an `Option` has size
@@ -160,12 +160,12 @@ entry .iterate   `xs.iterate { i => … }`: visits every confined ordinal of a v
     `extent.capped`, `prefix`, `thru`) to visit part of it. The lambda's ordinal is `Ordinal
     in xs.type`, so `xs(i)` inside is total. Compiles to a tight integer loop.
 
-entry .tabulate   `xs.tabulate { i => … }` or `range.tabulate { i => … }`: one element per ordinal, as a `Series`
-    The collecting counterpart of `iterate` and `each`: builds a `Series` with one element
+entry .tabulate   `xs.tabulate { i => … }` or `range.tabulate { i => … }`: one element per ordinal, as a `Sequence`
+    The collecting counterpart of `iterate` and `each`: builds a `Sequence` with one element
     per position, in order, with the lambda's ordinal confined to the value (or to the
     branded interval's value) so reads inside are bare. `array.tabulate { i => array(i) +
-    i.n0 }` on `Array(10, 20, 30)` is `Series(10, 21, 32)`; `Interval.initial(3).tabulate
-    (_.n1)` is `Series(1, 2, 3)`. Replaces `zipWithIndex` (a raw `Int`) and a mutable
+    i.n0 }` on `Array(10, 20, 30)` is `Sequence(10, 21, 32)`; `Interval.initial(3).tabulate
+    (_.n1)` is `Sequence(1, 2, 3)`. Replaces `zipWithIndex` (a raw `Int`) and a mutable
     builder. Three overloads: over a `Countable`, over a plain `Interval`, and over an
     `Interval in form`.
 
@@ -605,10 +605,10 @@ entry .Countable   a value with a size, and so a range of ordinals: `Self is Cou
 
       t"hello".size              // 5
       Set(1, 2, 3).size          // 3
-      Series(1, 2).limit       // Ter
+      Sequence(1, 2).limit       // Ter
       ```
 
-      Instances exist, ungated, for the frozen array (and its `Sized` form), `Series`, `Set`,
+      Instances exist, ungated, for the frozen array (and its `Sized` form), `Sequence`, `Set`,
       `Map`, `Ledger`, `Text`, the stdlib `IndexedSeq` and `Iterable`, `Option` (zero or one),
       `Int` (which counts itself), and the mutable `ArrayBuffer`, `HashMap`, `TrieMap` and
       `StringBuilder`. A `List`'s size is a traversal, so `.list` needs `import
@@ -647,7 +647,7 @@ entry .Countable   a value with a size, and so a range of ordinals: `Self is Cou
   entry .stringBuilder   a `StringBuilder` counts its current length
   entry .set   a `Set` counts its elements, in O(1)
   entry .indexedSeq   a stdlib `IndexedSeq` counts its length, in O(1)
-  entry .series   a `Series` counts its elements, in O(1)
+  entry .sequence   a `Sequence` counts its elements, in O(1)
   entry .text   a `Text` counts its UTF-16 code units, in O(1)
       The same count as `String#length`: a character outside the Basic Multilingual Plane
       counts as two.
@@ -689,7 +689,7 @@ entry .Applicable   a value which can be read at an index or key: `Self is Appli
       ```scala
       import soundness.*
 
-      val numbers = Series(10, 20, 30)
+      val numbers = Sequence(10, 20, 30)
       val ages = Map(t"Hamlet" -> 30)
       numbers.at(Sec)            // 20
       numbers.at(Sept)           // Unset
@@ -697,7 +697,7 @@ entry .Applicable   a value which can be read at an index or key: `Self is Appli
       ages.defines(t"Yorick")    // false
       ```
 
-      Instances: the frozen array and its `Sized` form, `Series`, the stdlib `IndexedSeq`
+      Instances: the frozen array and its `Sized` form, `Sequence`, the stdlib `IndexedSeq`
       and `Text` (by `Char`), by ordinal; `Map`, `Ledger` and the mutable `HashMap`, by key;
       and `List`, by ordinal, behind `import dysasymptotics.linearAccess`, since reaching a
       position walks from the head.
@@ -712,7 +712,7 @@ entry .Applicable   a value which can be read at an index or key: `Self is Appli
       A literal index into a `Sized` array is checked at compile time and never reaches this
       instance; a variable ordinal is still a bounds-checked, `Optional` read.
   entry .indexedSeq   a stdlib `IndexedSeq` read at an ordinal
-  entry .series   a `Series` read at an ordinal, in effectively constant time
+  entry .sequence   a `Sequence` read at an ordinal, in effectively constant time
   entry .list   a `List` read at an ordinal by walking from its head; needs `dysasymptotics.linearAccess`
   entry .text   a `Text` read at an ordinal, giving a `Char` (a UTF-16 code unit)
   entry .map   a `Map` read at a key, giving its value
@@ -728,19 +728,19 @@ entry .Definable   copy-on-write update at an index or key: `Self is Definable b
       ```scala
       import soundness.*
 
-      Series(1, 2, 3).define(Sec, 20)        // Series(1, 20, 3)
-      Series(1, 2, 3).define(Sept, 20)       // Series(1, 2, 3)
+      Sequence(1, 2, 3).define(Sec, 20)        // Sequence(1, 20, 3)
+      Sequence(1, 2, 3).define(Sept, 20)       // Sequence(1, 2, 3)
       Map(t"a" -> 1).define(t"b", 2)           // Map(t"a" -> 1, t"b" -> 2)
       ```
 
-      Instances exist for `Series` and the stdlib `IndexedSeq`, ungated; for `List` behind
+      Instances exist for `Sequence` and the stdlib `IndexedSeq`, ungated; for `List` behind
       `dysasymptotics.linearAccess`, since it rebuilds the prefix; and for the frozen array,
       `Map` and `Ledger` behind `dysasymptotics.linearEdit`, since every edit copies the whole
       collection.
   refer denominative.Applicable
   refer denominative.Omissible
   entry #define   the value with `result` at `index`
-  entry .series   a `Series` with one position replaced; unchanged if the ordinal is out of range
+  entry .sequence   a `Sequence` with one position replaced; unchanged if the ordinal is out of range
   entry .frozenArray   a fresh frozen array with one position replaced; needs `dysasymptotics.linearEdit`
       Needs a `ClassTag` for the element. The copy is fresh, so freezing it needs no proof.
   entry .list   a `List` with one position replaced, rebuilding its prefix; needs `dysasymptotics.linearAccess`
@@ -752,7 +752,7 @@ entry .Omissible   copy-on-write removal at an index or key: `Self is Omissible 
   detail
       The inverse of `define`, behind rudiments' `xs.omit(index)`. It is a typeclass of its
       own because linked and sequential shapes cannot offer it honestly: removing a position
-      shifts every later index, so `List` and `Series` have no instance, and `omit` does not
+      shifts every later index, so `List` and `Sequence` have no instance, and `omit` does not
       compile on them. The frozen array is the exception, since every edit of it copies the
       whole array anyway, so removing a slot costs what `define` does; it is gated on the same
       `dysasymptotics.linearEdit`, as the `Map` and `Ledger` instances are. An out-of-range ordinal, or an absent key, returns the value
@@ -779,17 +779,17 @@ entry .Terminable   a value whose last element can be read: `Self is Terminable 
       ```scala
       import soundness.*
 
-      Series(1, 2, 3).last   // 3
+      Sequence(1, 2, 3).last   // 3
       t"hello".last            // 'o'
       ```
 
-      Instances: `Series`, the frozen array and its `Sized` form, `Text` (by `Char`) and the
+      Instances: `Sequence`, the frozen array and its `Sized` form, `Text` (by `Char`) and the
       stdlib `IndexedSeq`, in O(1); `List` behind `dysasymptotics.linearSize`, since it walks
       to the end; and `Chain` behind `dysasymptotics.unboundedSize`, since it forces the whole
       stream.
   refer denominative.Truncable
   entry #last   the last element of a non-empty value
-  entry .series   a `Series`'s last element, in O(1)
+  entry .sequence   a `Sequence`'s last element, in O(1)
   entry .frozenArray   a frozen array's last slot, in O(1)
   entry .sizedFrozenArray   a `Sized[length]` frozen array's last slot, by its own instance
   entry .text   a `Text`'s last `Char`
@@ -807,16 +807,16 @@ entry .Truncable   a value which can drop its last element: `Self is Truncable t
       ```scala
       import soundness.*
 
-      Series(1, 2, 3).lead   // Series(1, 2)
+      Sequence(1, 2, 3).lead   // Sequence(1, 2)
       t"hello".lead            // t"hell"
       ```
 
-      Instances: `Series` (amortized O(1)), `Text` and the stdlib `IndexedSeq`, ungated;
+      Instances: `Sequence` (amortized O(1)), `Text` and the stdlib `IndexedSeq`, ungated;
       `List` and the frozen array behind `dysasymptotics.linearEdit`, since each copies its
       whole structure; and `Chain` behind `dysasymptotics.unboundedSize`.
   refer denominative.Terminable
   entry #lead   the value without its last element
-  entry .series   a `Series` without its last element, in amortized O(1)
+  entry .sequence   a `Sequence` without its last element, in amortized O(1)
   entry .text   a `Text` without its last `Char`
   entry .indexedSeq   a stdlib `IndexedSeq` without its last element
   entry .list   a `List` without its last element, copying its spine; needs `dysasymptotics.linearEdit`

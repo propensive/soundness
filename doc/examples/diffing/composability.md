@@ -11,8 +11,8 @@ frame
   code
       import Diff.{Del, Ins, Par, Sub}
 
-      val quarto = Series(t"to", t"be", t"or", t"not", t"to", t"be")
-      val folio = Series(t"to", t"bee", t"or", t"not", t"to", t"bee")
+      val quarto = Sequence(t"to", t"be", t"or", t"not", t"to", t"be")
+      val folio = Sequence(t"to", t"bee", t"or", t"not", t"to", t"bee")
 
       val revision = diff(quarto, folio)
 frame
@@ -22,8 +22,8 @@ frame
       import Diff.{Del, Ins, Par, Sub}
       import proximities.levenshteinProximity, caseSensitivity.caseSensitive
 
-      val quarto = Series(t"to", t"be", t"or", t"not", t"to", t"be")
-      val folio = Series(t"to", t"bee", t"or", t"not", t"to", t"bee")
+      val quarto = Sequence(t"to", t"be", t"or", t"not", t"to", t"be")
+      val folio = Sequence(t"to", t"bee", t"or", t"not", t"to", t"bee")
 
       val revision = diff(quarto, folio).rdiff(_.proximity(_) < 2)
 ##

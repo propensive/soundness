@@ -22,9 +22,9 @@ frame
       val last = acts(Quin)
 frame
   label A structure which reads at any position
-  highlight Series  indexed, so there is no walk
+  highlight Sequence  indexed, so there is no walk
   code
-      val acts = Series(t"I", t"II", t"III", t"IV", t"V")
+      val acts = Sequence(t"I", t"II", t"III", t"IV", t"V")
       val last = acts(Quin)
 ##
 ```

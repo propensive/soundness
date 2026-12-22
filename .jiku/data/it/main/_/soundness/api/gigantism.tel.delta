@@ -100,16 +100,7 @@ jiku 2 language
 +   entry #Closure   la forma di un termine che crea un valore funzione da un metodo
 +   entry #Lambda   la forma di un letterale di funzione: `Term.Lambda(parameters, body)`
 
-! entry .Quotable   a type whose values a macro can write out as terms: `value is Quotable`
-!   detail
-!       `Term(value)` asks for it. There are instances for the primitive types, `String` and
-!       `Text`, `StringContext`, `BigInt`, `BigDecimal`, a `Class`, an `Option`, a pair, and the
-!       collections `List`, `Sequence`, `Chain`, `Set`, `Map` and `Ledger` and a frozen `Array`,
-!       each of whose elements must be `Quotable`. A collection is written out as its own literal,
-!       `List(1, 2, 3)`; a `Set`, a `Map` or a `Ledger` also needs a `Discernible` instance for its
-!       elements or keys in scope where the macro is expanded. The standard library's `List` and
-!       `Seq` have instances too, for a macro whose generated code still works in them.
-@ 0 9 0 02fc971cbb5bcb851cbfd0a1be23d030
+@ 0 9 0 1d39d771078ab8080f42d24276647098
 + entry .Quotable   un tipo i cui valori una macro può scrivere come termini: `value is Quotable`
 +   detail
 +       `Term(value)` lo richiede. Ci sono istanze per i tipi primitivi, `String` e `Text`,
@@ -128,16 +119,7 @@ jiku 2 language
 +       `given [content: {Lucid, Quotable}] => Brace[content] is Quotable = Quotable.derived`.
 +   entry #quote   il termine che è un valore, dove la macro viene espansa
 
-! entry .Spliceable   a type whose terms a macro can read as values: `value is Spliceable`
-!   detail
-!       `term.value` asks for it, and is `Unset` for a term which is not a constant or built only
-!       of constants. There are instances for the primitive types, `String` and `Text`,
-!       `StringContext`, an `Option`, a pair, and the collections `List`, `Sequence`, `Set`, `Map`
-!       and `Ledger`; not a `Chain`, which is lazy. A collection is read from its own literal, whether its elements
-!       were written one by one, `List(1, 2, 3)`, or as a repeated argument, and from its `empty`;
-!       a `Set`, a `Map` or a `Ledger` needs a `Discernible` instance for its elements or keys
-!       where the macro is compiled.
-@ 0 9 0 1ea37427f983f0330c8c063ec683e0ed
+@ 0 9 0 0d138551766d0d5217c6102c73f6ad13
 + entry .Spliceable   un tipo i cui termini una macro può leggere come valori: `value is Spliceable`
 +   detail
 +       `term.value` lo richiede, ed è `Unset` per un termine che non è una costante o non è

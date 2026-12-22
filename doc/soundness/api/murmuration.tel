@@ -11,7 +11,7 @@ detail
     over those typeclasses, so that `map`, `filter`, `bind`, `fold`, `group`, `sweep` and the
     rest read the same whether the receiver is a `List`, a `Set`, a `Map`, a `Chain`, a frozen
     `Array`, a `Text` (which traverses as its characters) or a Java collection. The collection
-    *types* themselves — `List`, `Series`, `Set`, `Map`, `Ledger`, the lazy `Chain` and the
+    *types* themselves — `List`, `Sequence`, `Set`, `Map`, `Ledger`, the lazy `Chain` and the
     frozen `Array[element]^{}` (with `Data` as `Array[Byte]^{}`) — are proscenium's opaque
     wrappers over the standard library's structures; murmuration supplies the instances which
     give each of them the vocabulary, and the vocabulary itself.
@@ -132,7 +132,7 @@ entry .Traversable   a type whose elements can be visited in order, as `Self is 
       Bag(List(t"a", t"b")).to[Set]            // Set(t"a", t"b")
       ```
 
-      Instances exist for the opaque `List`, `Chain`, `Series`, `Set`, `Map` (as pairs) and
+      Instances exist for the opaque `List`, `Chain`, `Sequence`, `Set`, `Map` (as pairs) and
       `Ledger` (as pairs), for the frozen array `Array[e]^{refs}` and its `Sized` form, for
       any `scala.Iterable` (`.iterable`, at lower priority), and for the Java `Iterable`,
       `Iterator`, `Map` and `Enumeration`. All live in this companion, so they resolve with no
@@ -158,7 +158,7 @@ entry .Traversable   a type whose elements can be visited in order, as `Self is 
       wants to pull by hand.
   entry .list   the opaque `List`, element by element; matches `List[e] & Populated` too
   entry .chain   the lazy `Chain`, pulling elements on demand as the iterator advances
-  entry .series   the indexed `Series`, element by element
+  entry .sequence   the indexed `Sequence`, element by element
   entry .set   the opaque `Set`, in its own (unordered) iteration order
   entry .map   the opaque `Map`, traversed as its `(key, value)` pairs
       The pair is the `Operand`, so `map.fold`, `map.filter`, `map.remap` and `map.count` see
@@ -245,7 +245,7 @@ entry .Reshapable   how a source shape rebuilds itself from new elements, as `Se
       The iterator is exclusive and may capture the lambda that produced its elements; a strict
       instance consumes it completely inside the call.
   entry .Stable   the sub-trait of instances whose shape preserves element order
-      Extended by the `List`, `Series`, `IndexedSeq`, frozen-array, `Ledger` and
+      Extended by the `List`, `Sequence`, `IndexedSeq`, frozen-array, `Ledger` and
       (to a `Ledger` or a `List`) `Map` instances, and not by `.set` or `.map`. An operation
       which demands `self is Reshapable.Stable by e to r` is thereby unavailable on an
       unordered receiver, which is how `Set(3, 1, 2).sort` fails to compile rather than
@@ -256,7 +256,7 @@ entry .Reshapable   how a source shape rebuilds itself from new elements, as `Se
       receiver reshapes too; the result is a plain `List[element2]`, since a transformation may
       empty it.
   entry .set   a `Set` rebuilds as a `Set` (unordered, not stable)
-  entry .series   a `Series` rebuilds as a `Series` (stable)
+  entry .sequence   a `Sequence` rebuilds as a `Sequence` (stable)
   entry .indexedSeq   a stdlib `IndexedSeq` rebuilds as an `IndexedSeq` (stable)
   entry .frozenArray   a frozen `Array[e]^{}` rebuilds as a fresh frozen `Array[e2]^{}`
       Needs a `ClassTag` for the new element type. The rebuilt array is fresh, so freezing it is
@@ -326,7 +326,7 @@ entry .Mappable   the shape-preserving `map`: a container, what its lambda sees,
   entry #Result   the mapped container's constructor, applied to the new element type
   entry #map   maps every `Operand` through the lambda into `Result[element2]`
   entry .list   a `List` maps to a `List` of the lambda's results
-  entry .series   a `Series` maps to a `Series`
+  entry .sequence   a `Sequence` maps to a `Sequence`
   entry .map   a `Map` maps its values, keeping its keys: `Operand` is the value, `Result[v2] = Map[key, v2]`
   entry .ledger   a `Ledger` maps its values in insertion order, keeping its keys
   entry .Fallback   the lower-priority instance for raw standard-library collections
@@ -340,7 +340,7 @@ entry .Mappable   the shape-preserving `map`: a container, what its lambda sees,
 entry .Convertible   conversion to a requested shape, `Self is Convertible in Form to Result`
   detail
       `Convertible` is what rudiments' `xs.to[Form]` resolves: `Form` names the target — an
-      unapplied constructor such as `List`, `Set`, `Map`, `Series`, `Chain`, `Array`,
+      unapplied constructor such as `List`, `Set`, `Map`, `Sequence`, `Chain`, `Array`,
       `java.util.List`, or a proper type such as `Text` — and `Result` is the fully-applied
       result implicit search derives for it. `Form` is declared `<: AnyKind`, so one `to`
       serves both kinds, unlike the standard library's `Factory`-taking `to(List)`.
@@ -373,7 +373,7 @@ entry .Convertible   conversion to a requested shape, `Self is Convertible in Fo
   entry #convert   builds the `Result` from the value
   entry .list   any `Traversable` to a `List` of its elements
   entry .set   any `Traversable` to a `Set` of its elements
-  entry .series   any `Traversable` to a `Series`
+  entry .sequence   any `Traversable` to a `Sequence`
   entry .indexedSeq   any `Traversable` to a stdlib `IndexedSeq`
   entry .chain   any `Traversable` to a `Chain`, pulled lazily from the traversal
   entry .map   any `Traversable` of `(key, value)` pairs to a `Map`
@@ -408,7 +408,7 @@ entry .Inclusive   a type whose values can be tested for membership of a value, 
       collection's *exact* element type, so `list.has(wrongType)` is a compile error, and so is
       `map.has(key)`: a `Map`'s element is a `(key, value)` pair, and whether a *key* is present
       is `Applicable`'s `defines` (rudiments), not membership. Instances exist for `List` (a
-      single linear pass, so ungated), `Set`, `Series`, the frozen array, the bare JVM array,
+      single linear pass, so ungated), `Set`, `Sequence`, the frozen array, the bare JVM array,
       any `scala.Iterable` (`.Fallback`), and — in gossamer — `Text` by `Char`; substring
       containment is `subsumes` instead.
 
@@ -431,7 +431,7 @@ entry .Inclusive   a type whose values can be tested for membership of a value, 
         opaque collection is not reported ambiguous against the per-alias instances.
     entry #iterable   any `scala.Iterable` is `Inclusive by` its exact element, through `exists`
   entry .frozenArray   a frozen `Array[element]^{}` is `Inclusive by element`, by a linear scan
-  entry .series   a `Series` is `Inclusive by` its element
+  entry .sequence   a `Sequence` is `Inclusive by` its element
   entry .set   a `Set` is `Inclusive by` its element, by hashing
   entry .list   a `List` is `Inclusive by` its element, by one linear pass (ungated)
   entry .array   a bare `scala.Array[element]` is `Inclusive by element`
@@ -499,7 +499,7 @@ entry .values   `container.values`: the values of any `Keyed` container, as a `L
 
 entry .Reversible   order reversal, `Self is Reversible to Result`, unified over collections and text
   detail
-      One `reverse` extension serves `List`, `Series` and every textual type, because
+      One `reverse` extension serves `List`, `Sequence` and every textual type, because
       gossamer contributes a `Reversible` *instance* (`reversibleTextual`, published in each
       textual type's companion) rather than a competing text-only extension, which would have
       clashed with this one at the umbrella. `Set` and `Map` have no instance: reversing an
@@ -518,7 +518,7 @@ entry .Reversible   order reversal, `Self is Reversible to Result`, unified over
   refer murmuration.reverse
   entry #reverse   the value with its elements in the opposite order
   entry .list   a `List` reverses to a `List`
-  entry .series   a `Series` reverses to a `Series`
+  entry .sequence   a `Sequence` reverses to a `Sequence`
 
 entry .reverse   `value.reverse`: the elements in reverse order, for any `Reversible` value
     Lists and sequences reverse to their own shape; a `Text` (or any textual type, through
@@ -656,7 +656,7 @@ entry .subsumes   `xs.subsumes(ys)`: whether `ys` occurs as a contiguous run wit
     be asked about `List.empty` without first being bound to a plain `List`.
 
 entry .starts   `value.starts(prefix)`: whether a value begins with a prefix, for any `Affixable`
-    `t"hello".starts(t"he")` is `true`. A `List`, a `Series` and a frozen array of bytes have
+    `t"hello".starts(t"he")` is `true`. A `List`, a `Sequence` and a frozen array of bytes have
     instances here, each taking a prefix of its own shape; every textual type has one in
     gossamer, which takes a `Text` and compares the plain text, and whose `chomp` removes the
     prefix if present.

@@ -202,12 +202,7 @@ jiku 2 language
 +         composée par son intermédiaire pourrait quitter son superviseur. Avec ceci dans la portée,
 +         `tasks.sequence` est le `.sequence` ci-dessous et non celui de mercator.
 
-!       An extension on a `List`, `Sequence`, `Chain` or `Set` of tasks, and on an
-!       `Iterable[Task[result]]`: `tasks.race()` awaits a promise each task offers
-!       its result to, returns the first offered, and cancels every task in a `finally`, since
-!       the other results were not wanted. A task already complete wins at once. Needs a
-!       `Monitor`, a `Probate.Shared` and a `Tactic[Async.Error]`.
-@ 0 5 0 1855e3347a02676f0d984eb1a02bbd56
+@ 0 5 0 0a0ba05b3318fd940e0483493c66bdaa
 +     detail
 +         Une extension sur une `List`, une `Sequence`, une `Chain` ou un `Set` de tâches, et sur
 +         un `Iterable[Task[result]]` : `tasks.race()` attend une promesse à laquelle chaque tâche

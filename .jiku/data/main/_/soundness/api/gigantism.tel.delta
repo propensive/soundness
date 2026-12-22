@@ -22,7 +22,7 @@ jiku 2 release
 +   detail
 +       `Term(value)` asks for it. There are instances for the primitive types, `String` and
 +       `Text`, `StringContext`, `BigInt`, `BigDecimal`, a `Class`, an `Option`, a pair, and the
-+       collections `List`, `Series`, `Chain`, `Set`, `Map` and `Ledger` and a frozen `Array`,
++       collections `List`, `Sequence`, `Chain`, `Set`, `Map` and `Ledger` and a frozen `Array`,
 +       each of whose elements must be `Quotable`. A collection is written out as its own literal,
 +       `List(1, 2, 3)`; a `Set`, a `Map` or a `Ledger` also needs a `Discernible` instance for its
 +       elements or keys in scope where the macro is expanded. The standard library's `List` and
@@ -39,7 +39,7 @@ jiku 2 release
 +   detail
 +       `term.value` asks for it, and is `Unset` for a term which is not a constant or built only
 +       of constants. There are instances for the primitive types, `String` and `Text`,
-+       `StringContext`, an `Option`, a pair, and the collections `List`, `Series`, `Set`, `Map`
++       `StringContext`, an `Option`, a pair, and the collections `List`, `Sequence`, `Set`, `Map`
 +       and `Ledger`; not a `Chain`, which is lazy. A collection is read from its own literal, whether its elements
 +       were written one by one, `List(1, 2, 3)`, or as a repeated argument, and from its `empty`;
 +       a `Set`, a `Map` or a `Ledger` needs a `Discernible` instance for its elements or keys

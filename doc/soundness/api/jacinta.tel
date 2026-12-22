@@ -111,7 +111,7 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
 
       **Converting.** `as[T]` decodes through a `Json.Decodable` (`#as`), and `value.in[Json]`
       encodes through a `Json.Encodable`. The companion holds the instances for the primitives,
-      `Text`, `Unit` (a JSON `null`), `Optional`, `Option`, `List`, `Set`, `Series`, `Map` and
+      `Text`, `Unit` (a JSON `null`), `Optional`, `Option`, `List`, `Set`, `Sequence`, `Map` and
       `Json` itself, and derives one for any case class, enumeration or sealed hierarchy
       (`.decodable`, `.encodable`). A conversion that cannot be made raises `Json.Error`, and
       under an accruing strategy every failed field is reported, each with a `Json.Focus` naming
@@ -411,7 +411,7 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
         format-neutral shape of what it writes — so that a JSON Schema derived from a type
         (`JsonSchema.derived`, `verify`) is coherent with the codec by construction. It is what
         `value.in[Json]` resolves. The companion holds instances for the primitives, `Text`,
-        `Unit`, `Ordinal`, `Optional`, `Option`, `List`, `Set`, `Series`, `Map` and `Json`,
+        `Unit`, `Ordinal`, `Optional`, `Option`, `List`, `Set`, `Sequence`, `Map` and `Json`,
         and derives one for any case class, enumeration or sealed hierarchy (`.encodable`); a
         type with an `Encodable in Text` encodes as a JSON string.
 
@@ -448,7 +448,7 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
         `json.as[T]` and `read[T in Json]` resolve (the latter through the tree, unless `T` also
         has a `Json.Parsable`). The companion holds instances for the primitives, `Text`,
         `Unit` (which accepts only `null`), `Ordinal`, `Memory`, `Optional`, `Option`, `List`,
-        `Set`, `Series`, `Map` and `Json`, and derives one for any case class, enumeration or
+        `Set`, `Sequence`, `Map` and `Json`, and derives one for any case class, enumeration or
         sealed hierarchy (`.decodable`); a type with a `Decodable in Text` is decoded from a
         JSON string through it.
 
@@ -516,7 +516,7 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
   entry .listEncodable   encodes a `List[T]` as a JSON array of its elements
       Needs a `T is Json.Encodable`, taken by name so that a recursive type derives.
   entry .setEncodable   encodes a `Set[T]` as a JSON array of its elements, in the set's order
-  entry .seriesEncodable   encodes a `Series[T]` as a JSON array of its elements
+  entry .seriesEncodable   encodes a `Sequence[T]` as a JSON array of its elements
   entry .mapEncodable   encodes a `Map[K, V]` as a JSON object, each key encoded as text
       The key type needs an `Encodable in Text`, and the value a `Json.Encodable`.
   entry .array   decodes a JSON array into any `Iterable` collection, with a `Factory` in scope
@@ -524,7 +524,7 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
       strategy every bad element is reported. Needs a `Tactic[Json.Error]` and a `Foci[Json.Focus]`.
   entry .listDecodable   decodes a JSON array into a `List[T]`
   entry .setDecodable   decodes a JSON array into a `Set[T]`
-  entry .seriesDecodable   decodes a JSON array into a `Series[T]`
+  entry .seriesDecodable   decodes a JSON array into a `Sequence[T]`
   entry .map   decodes a JSON object into a `Map[K, V]`, each key decoded from text
       The key type needs a `Decodable in Text`; `Map[Text, Int]` reads `{"a": 1, "b": 2}`.
   entry .Parsable   the typeclass which reads a value straight from JSON tokens, with no tree built
@@ -536,7 +536,7 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
         through `.derived`, `.staged`, `Inlinable.parsable`, `derives Json.Direct` or
         `import codecs.direct`, and nothing changes for a type without one. The companion holds
         instances for the primitives (`Json.booleanParsable` and its kin) and, for a collection
-        whose element has opted in, `Optional`, `Option`, `List`, `Set`, `Series`, `Map` and
+        whose element has opted in, `Optional`, `Option`, `List`, `Set`, `Sequence`, `Map` and
         any `Iterable`.
 
         ```scala
@@ -648,7 +648,7 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
   entry .arrayParsable   any `Iterable` collection parses directly when its element has opted in
   entry .listParsable   a `List[T]` parses directly when `T` has opted in
   entry .setParsable   a `Set[T]` parses directly when `T` has opted in
-  entry .seriesParsable   a `Series[T]` parses directly when `T` has opted in
+  entry .seriesParsable   a `Sequence[T]` parses directly when `T` has opted in
   entry .mapParsable   a `Map[K, V]` parses directly when `V` has opted in
   entry .aggregableDerived   `import codecs.derived`: read through the tree even where a direct parser exists
   entry .readableDerived   `import codecs.derived`: the whole-`Data` read through the tree
@@ -1212,7 +1212,7 @@ entry .Json2   the mixin holding the derived-path and element-wise givens of `Js
   entry #fieldArray   reads any `Iterable` collection field directly, with a `Factory` in scope
   entry #fieldList   reads a `List[T]` field directly
   entry #fieldSet   reads a `Set[T]` field directly
-  entry #fieldSeries   reads a `Series[T]` field directly
+  entry #fieldSeries   reads a `Sequence[T]` field directly
   entry #fieldMap   reads a `Map[K, V]` field directly, decoding each key from text
   entry #optionalParsable   an `Optional[T]` parses directly when `T` has opted in
   entry #encodableOver   `value.in[Text over Json]`: a value's JSON text, through the tree
@@ -1816,7 +1816,7 @@ entry .Inlinable   a compile-time code generator for one type's JSON parser and 
       directly. What is generated for a type is decided by a resolution ladder, in order: a
       builtin leaf (`Int`, `Long`, `Double`, `Float`, `Boolean`, `Text`, `String`); a
       user-written `Inlinable` given, evaluated at expansion time; a structural generator for
-      a case class (`.derived`) or an applied collection type — `List`, `Set`, `Series`,
+      a case class (`.derived`) or an applied collection type — `List`, `Set`, `Sequence`,
       `Vector` and the stdlib's immutable collections, gathered element by element into the
       collection's builder; and otherwise the **runtime seam**, a spliced call to the field
       type's `Json.Parsable` or `Json.Field` (and, when printing, its `Encodable in Json`),

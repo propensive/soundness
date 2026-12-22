@@ -10,34 +10,7 @@ jiku 2 language
 +       而固定的 `Result` 无法表达这一点，因此链的变换操作是 `Chain` 的成员。
 +       自己编写的实例把迭代器排空到一个构建器中，正如 `List.build` 所给出的那样：
 
-!   entry #reshape   builds the `Result` from an iterator of new elements
-!       The iterator is exclusive and may capture the lambda that produced its elements; a strict
-!       instance consumes it completely inside the call.
-!   entry .Stable   the sub-trait of instances whose shape preserves element order
-!       Extended by the `List`, `Sequence`, `IndexedSeq`, frozen-array, `Ledger` and
-!       (to a `Ledger` or a `List`) `Map` instances, and not by `.set` or `.map`. An operation
-!       which demands `self is Reshapable.Stable by e to r` is thereby unavailable on an
-!       unordered receiver, which is how `Set(3, 1, 2).sort` fails to compile rather than
-!       returning a set in no particular order. The name is about a *shape* keeping order, not
-!       about a sorting algorithm being stable; see `SortAlgorithm` for the latter.
-!   entry .list   a `List` rebuilds as a `List` of the new element type (stable)
-!       Subtype-parametric in the source (`list <: List[element]`), so a `List[e] & Populated`
-!       receiver reshapes too; the result is a plain `List[element2]`, since a transformation may
-!       empty it.
-!   entry .set   a `Set` rebuilds as a `Set` (unordered, not stable)
-!   entry .sequence   a `Sequence` rebuilds as a `Sequence` (stable)
-!   entry .indexedSeq   a stdlib `IndexedSeq` rebuilds as an `IndexedSeq` (stable)
-!   entry .frozenArray   a frozen `Array[e]^{}` rebuilds as a fresh frozen `Array[e2]^{}`
-!       Needs a `ClassTag` for the new element type. The rebuilt array is fresh, so freezing it is
-!       discharged by construction.
-!   entry .map   a `Map` rebuilt from `(key2, value2)` pairs is a `Map[key2, value2]`
-!       The highest-priority `Map` instance: `remap` and pairwise `bind` with pair results stay a
-!       `Map`. Not `Stable`; a stable pair-rebuild falls through to `.Fallback`'s `mapToLedger`.
-!   entry .ledger   a `Ledger` rebuilt from pairs is a `Ledger`, and legitimately stable
-!       Insertion order is a `Ledger`'s identity, so it carries the whole order-sensitive surface:
-!       `ledger.order(…)`, `distinct`, `trace`, `zip`.
-!   entry .Fallback   the middle rung of the `Map`/`Ledger` priority ladder
-@ 0 27 0 16e6a86c7db43fea0e0a53f16fdc3adc
+@ 0 27 0 1bb92eb20469e88a12e2b6b7c790be59
 +   entry #reshape   从新元素的迭代器构建 `Result`
 +       该迭代器是独占的，并可能捕获产生其元素的 lambda；
 +       严格实例会在调用内部将其完全消耗。
@@ -71,14 +44,7 @@ jiku 2 language
 +       与泛型的扩展方法并存，因为它需要新元素的 `Discernible` 实例；
 +       链的 `map` 是 `Chain` 的成员，其结果表明它保留了什么。
 
-!   entry #Result   the mapped container's constructor, applied to the new element type
-!   entry #map   maps every `Operand` through the lambda into `Result[element2]`
-!   entry .list   a `List` maps to a `List` of the lambda's results
-!   entry .sequence   a `Sequence` maps to a `Sequence`
-!   entry .map   a `Map` maps its values, keeping its keys: `Operand` is the value, `Result[v2] = Map[key, v2]`
-!   entry .ledger   a `Ledger` maps its values in insertion order, keeping its keys
-!   entry .Fallback   the lower-priority instance for raw standard-library collections
-@ 0 7 0 0ae35ec8b556ce1409873c1bd5e4f275
+@ 0 7 0 081e407414f499a61e9be4626a49b00e
 +   entry #Result   映射后容器的构造器，应用于新的元素类型
 +   entry #map   通过 lambda 将每个 `Operand` 映射到 `Result[element2]` 中
 +   entry .list   `List` 映射为 lambda 结果的 `List`
@@ -107,12 +73,7 @@ jiku 2 language
 
 % 16 1 0 177dc35adc9ea8441dbc13242d3f7f6a
 
-! entry .starts   `value.starts(prefix)`: whether a value begins with a prefix, for any `Affixable`
-!     `t"hello".starts(t"he")` is `true`. A `List`, a `Sequence` and a frozen array of bytes have
-!     instances here, each taking a prefix of its own shape; every textual type has one in
-!     gossamer, which takes a `Text` and compares the plain text, and whose `chomp` removes the
-!     prefix if present.
-@ 0 5 0 1676366eb3e7f3cf1bfbc00aaf0921c7
+@ 0 5 0 012381f31654c4361d14758994ce92e1
 + entry .starts   `value.starts(prefix)`：值是否以某个前缀开头，适用于任何 `Affixable`
 +     `t"hello".starts(t"he")` 是 `true`。`List`、`Sequence`
 +     和字节的冻结数组在这里有实例，各自接受与自身形状相同的前缀；

@@ -192,7 +192,7 @@ entry .hyphenate   inserts a hyphen at every permissible break in each run of le
   refer polysyllabic.syllables
 
 entry .syllables   splits text into syllables, with each run of non-letters as a segment of its own
-    An extension on `Text`, using the `Hyphenation` given in scope, returning a `Series[Text]`.
+    An extension on `Text`, using the `Hyphenation` given in scope, returning a `Sequence[Text]`.
     Each run of letters is split at its break points, and each run of non-letters is one
     segment, so concatenating the segments reproduces the original text exactly.
 

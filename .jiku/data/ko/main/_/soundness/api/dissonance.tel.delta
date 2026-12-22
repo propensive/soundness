@@ -1,16 +1,8 @@
 jiku 2 language
 
-!     val original = Sequence(t"Lear", t"Fool", t"Kent")
-!     val changes = diff(Sequence(t"Lear", t"Fool", t"Kent"), Sequence(t"Lear", t"Edgar", t"Kent"))
-@ 0 2 0 0d7723a11a881dee0a093c2255dc4814
-+     val original = Sequence(t"Lear", t"Fool", t"Kent")
-+     val changes = diff(Sequence(t"Lear", t"Fool", t"Kent"), Sequence(t"Lear", t"Edgar", t"Kent"))
+% 0 2 0 07c59ad16b99028d10439249a7a8a7d3
 
-!       changes.patch(Sequence(t"A", t"B"))     // t"B", t"C", t"D"
-!       changes.flip.patch(Sequence(t"B", t"C", t"D"))   // t"A", t"B"
-@ 0 2 0 0d6a5f93d3fc384c1a0ccdbfa57ca3fc
-+       changes.patch(Sequence(t"A", t"B"))     // t"B", t"C", t"D"
-+       changes.flip.patch(Sequence(t"B", t"C", t"D"))   // t"A", t"B"
+% 0 2 0 0f469184f8912c5f00f8065155b983f2
 
 @ 0 21 0 181166de549253c805d0ca8c3ee4d42b
 +         오류 `↯/s.78.1`: _could not read the diff at line `lineNo`: `line`_.
@@ -34,20 +26,11 @@ jiku 2 language
 +       그냥 `Diff`입니다. 모든 편집이 여전히 값을 지닌다면 `retained`로 다시 표시하십시오.
 +   entry #patch     원본 시퀀스에 디프를 적용하여 대상을 얻음
 
-!         `diff.patch(original)` walks the edits over a `Sequence` of the original elements:
-!         insertions are taken from the diff, deletions skip an element, and unchanged elements
-!         are kept. It returns a `Chain`. For a `Par` with a value, an optional second argument
-!         `update(fromDiff, fromOriginal)` chooses what is emitted; by default it is the diff's
-!         own value, and for a `Par` with no value, as in a parsed diff, it is the original's.
-@ 0 5 0 1ea480b733893aee11a3e6e0bfeb7915
+@ 0 5 0 05316e6bb98708b8019a1da760134319
 +         `diff.patch(original)`은 원본 요소의 `Sequence` 위에서 편집을 따라갑니다. 삽입은
 +         디프에서 가져오고, 삭제는 요소 하나를 건너뛰며, 바뀌지 않은 요소는 유지합니다.
 +         `Chain`을 반환합니다. 값이 있는 `Par`에 대해서는 선택적 두 번째 인자
 +         `update(fromDiff, fromOriginal)`이 내보낼 것을 고릅니다. 기본값은 디프 자체의
 +         값이며, 파싱한 디프처럼 값이 없는 `Par`이면 원본의 값입니다.
 
-!           diff(Sequence(t"Lear", t"Fool", t"Kent"), Sequence(t"Lear", t"Edgar", t"Kent"))
-!         changes.patch(Sequence(t"Lear", t"Fool", t"Kent"))   // t"Lear", t"Edgar", t"Kent"
-@ 0 2 0 0ab910991d95931f00f40291edb40571
-+           diff(Sequence(t"Lear", t"Fool", t"Kent"), Sequence(t"Lear", t"Edgar", t"Kent"))
-+         changes.patch(Sequence(t"Lear", t"Fool", t"Kent"))   // t"Lear", t"Edgar", t"Kent"
+% 0 2 0 1c83d9d8575230c81dd3d0c06d93f7fb

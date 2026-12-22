@@ -1,7 +1,0 @@
-jiku 2 release
-
-@ 0 1 0 1b1a7c84aae8e1e518a53ba7f51e3372
-+       `Set`, `Series`, frozen arrays, `Map` and `Chain`, and derives one for every product and
-
-@ 0 1 0 103be2c42f07b7251fcad94752b5c3ae
-+   entry .series   any `Series[value]`: every element in order

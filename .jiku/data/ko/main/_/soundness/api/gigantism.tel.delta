@@ -96,16 +96,7 @@ jiku 2 language
 +   entry #Closure   메서드로부터 함수 값을 만드는 항의 형태
 +   entry #Lambda   함수 리터럴의 형태: `Term.Lambda(parameters, body)`
 
-! entry .Quotable   a type whose values a macro can write out as terms: `value is Quotable`
-!   detail
-!       `Term(value)` asks for it. There are instances for the primitive types, `String` and
-!       `Text`, `StringContext`, `BigInt`, `BigDecimal`, a `Class`, an `Option`, a pair, and the
-!       collections `List`, `Sequence`, `Chain`, `Set`, `Map` and `Ledger` and a frozen `Array`,
-!       each of whose elements must be `Quotable`. A collection is written out as its own literal,
-!       `List(1, 2, 3)`; a `Set`, a `Map` or a `Ledger` also needs a `Discernible` instance for its
-!       elements or keys in scope where the macro is expanded. The standard library's `List` and
-!       `Seq` have instances too, for a macro whose generated code still works in them.
-@ 0 9 0 02fc971cbb5bcb851cbfd0a1be23d030
+@ 0 9 0 1d39d771078ab8080f42d24276647098
 + entry .Quotable   매크로가 항으로 써낼 수 있는 값을 가진 타입: `value is Quotable`
 +   detail
 +       `Term(value)`가 이를 요구합니다. 기본 타입, `String`과 `Text`, `StringContext`,
@@ -124,16 +115,7 @@ jiku 2 language
 +       [content: {Lucid, Quotable}] => Brace[content] is Quotable = Quotable.derived`.
 +   entry #quote   매크로가 전개되는 곳에서 값이 되는 항
 
-! entry .Spliceable   a type whose terms a macro can read as values: `value is Spliceable`
-!   detail
-!       `term.value` asks for it, and is `Unset` for a term which is not a constant or built only
-!       of constants. There are instances for the primitive types, `String` and `Text`,
-!       `StringContext`, an `Option`, a pair, and the collections `List`, `Sequence`, `Set`, `Map`
-!       and `Ledger`; not a `Chain`, which is lazy. A collection is read from its own literal, whether its elements
-!       were written one by one, `List(1, 2, 3)`, or as a repeated argument, and from its `empty`;
-!       a `Set`, a `Map` or a `Ledger` needs a `Discernible` instance for its elements or keys
-!       where the macro is compiled.
-@ 0 9 0 1ea37427f983f0330c8c063ec683e0ed
+@ 0 9 0 0d138551766d0d5217c6102c73f6ad13
 + entry .Spliceable   매크로가 값으로 읽을 수 있는 항을 가진 타입: `value is Spliceable`
 +   detail
 +       `term.value`가 이를 요구하며, 상수가 아니거나 상수만으로 이루어지지 않은 항에 대해서는

@@ -1,4 +1,0 @@
-jiku 2 release
-
-@ 0 1 0 196961c400c0236d1d741ba4a707b105
-+ row  `Series`, `Text`, `IndexedSeq`, `Map`, `Set`  yes

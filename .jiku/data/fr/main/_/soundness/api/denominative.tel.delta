@@ -1,16 +1,6 @@
 jiku 2 language
 
-!     That acknowledgment is the third idea. An operation is *dysasymptotic* when its cost grows
-!     with data outside its subject: `size` is free on a `Sequence` but a traversal on a `List`,
-!     `last` on a `List` walks to its end, `at` on a `List` walks from its head, and `size` on a
-!     `Chain` forces the whole stream and may never return. Such instances take a plain marker
-!     type in a `using` position — `Dysasymptotic.LinearSize`, `LinearEdit`, `LinearAccess`,
-!     `UnboundedSize`, `LinearScan` — and a file opts in by importing the matching given from the
-!     `dysasymptotics` package *by name* (`import dysasymptotics.linearSize`; a wildcard import
-!     does not bring givens into scope), ideally in the block that accepts the cost, with a
-!     comment saying why it is acceptable. Every acknowledgment is greppable, and `nil` is
-!     never gated. A `.stdlib.length` which dodges the gate hides the cost; open the gate instead.
-@ 0 10 0 0e7c29faede74c1f0860b722134663bc
+@ 0 10 0 0001dca0cdd11c6f1b7b0b01d61d9b39
 +     Cette reconnaissance est la troisième idée. Une opération est *dysasymptotique* lorsque son coût croît
 +     avec des données extérieures à son sujet : `size` est gratuit sur une `Sequence` mais est un parcours sur
 +     une `List`, `last` sur une `List` parcourt jusqu'à sa fin, `at` sur une `List` parcourt depuis sa tête,
@@ -24,18 +14,13 @@ jiku 2 language
 
 % 0 1 0 132eba1d1d0303f105891c4544b44726
 
-!       Instances exist for `Sequence` and the stdlib `IndexedSeq`, ungated; for `List` behind
-!       `dysasymptotics.linearAccess`, since it rebuilds the prefix; and for the frozen array,
-!       `Map` and `Ledger` behind `dysasymptotics.linearEdit`, since every edit copies the whole
-!       collection.
-@ 0 4 0 1a06668400a85d9d09fb6f094fb82846
+@ 0 4 0 0ce1675cf7007df6108e1f10013b9a84
 +       Des instances existent pour `Sequence` et l'`IndexedSeq` de la bibliothèque standard, sans
 +       barrière ; pour `List` moyennant `dysasymptotics.linearAccess`, puisqu'elle reconstruit le
 +       préfixe ; et pour le tableau gelé, `Map` et `Ledger` moyennant `dysasymptotics.linearEdit`,
 +       puisque chaque modification copie la collection entière.
 
-!   entry .sequence   a `Sequence` with one position replaced; unchanged if the ordinal is out of range
-@ 0 1 0 07b5117ba9610d201fbc87382cc051eb
+@ 0 1 0 05fe287d04c507260565408c425466a9
 +   entry .sequence
 +     info
 +         une `Sequence` dont une position est remplacée ; inchangée si l'ordinal est hors limites
@@ -47,15 +32,7 @@ jiku 2 language
 +   entry .map   une `Map` avec une clé associée à une valeur, ajoutée si absente ; exige `dysasymptotics.linearEdit`
 +   entry .ledger   un `Ledger` avec une clé associée à une valeur, une nouvelle clé en dernier ; exige `dysasymptotics.linearEdit`
 
-!   detail
-!       The inverse of `define`, behind rudiments' `xs.omit(index)`. It is a typeclass of its
-!       own because linked and sequential shapes cannot offer it honestly: removing a position
-!       shifts every later index, so `List` and `Sequence` have no instance, and `omit` does not
-!       compile on them. The frozen array is the exception, since every edit of it copies the
-!       whole array anyway, so removing a slot costs what `define` does; it is gated on the same
-!       `dysasymptotics.linearEdit`, as the `Map` and `Ledger` instances are. An out-of-range ordinal, or an absent key, returns the value
-!       unchanged.
-@ 0 8 0 0d46a4559f1579b7021ef8b6e1b14c9f
+@ 0 8 0 1b738a9a66977b3810eb808956aee254
 +   detail
 +       L'inverse de `define`, derrière le `xs.omit(index)` de rudiments. C'est une classe de types à part
 +       entière parce que les formes chaînées et séquentielles ne peuvent l'offrir honnêtement : supprimer
@@ -70,10 +47,7 @@ jiku 2 language
 +   entry .map   une `Map` sans une clé ; exige `dysasymptotics.linearEdit`
 +   entry .ledger   un `Ledger` sans une clé, l'ordre restant étant conservé ; exige `dysasymptotics.linearEdit`
 
-!       Instances: `Sequence` (amortized O(1)), `Text` and the stdlib `IndexedSeq`, ungated;
-!       `List` and the frozen array behind `dysasymptotics.linearEdit`, since each copies its
-!       whole structure; and `Chain` behind `dysasymptotics.unboundedSize`.
-@ 0 3 0 1618cc3e47bf563406a19d0d95aad26f
+@ 0 3 0 0b6c107c7afb450210658f5f1e098024
 +       Instances : `Sequence` (O(1) amorti), `Text` et l'`IndexedSeq` de la bibliothèque standard,
 +       sans barrière ; `List` et le tableau gelé moyennant `dysasymptotics.linearEdit`, puisque
 +       chacun copie toute sa structure ; et `Chain` moyennant `dysasymptotics.unboundedSize`.

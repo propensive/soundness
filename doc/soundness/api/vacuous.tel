@@ -71,7 +71,7 @@ detail
     ```
 
     Every collection accessor which may find nothing — `head` on a list not proven
-    `Populated`, `at` on a `Map`, an index on a `Series` — returns an `Optional`, so the
+    `Populated`, `at` on a `Map`, an index on a `Sequence` — returns an `Optional`, so the
     combinators here are the ordinary way to consume the collections' results.
 
     The library has two components, compiled for the JVM, Scala.js and Scala Native:
@@ -386,7 +386,7 @@ entry .Default   the value a type falls back to, used by `presume` and `default`
       A `Default[value]` is a by-name thunk, `() => value`, so a default which is
       expensive to compute is computed only where it is used. Instances exist in the
       companion for the types with an obvious zero — `Int`, `Long`, `Text`, `String`,
-      `List`, `Set`, `Series` — and for any singleton type with a `ValueOf`; a type
+      `List`, `Set`, `Sequence` — and for any singleton type with a `ValueOf`; a type
       declares its own by defining one:
 
       ```scala
@@ -415,7 +415,7 @@ entry .Default   the value a type falls back to, used by `presume` and `default`
   entry .string   `Default[String]`: the empty string
   entry .list   `Default[List[element]]`: `Nil`
   entry .set   `Default[Set[element]]`: the empty set
-  entry .series   `Default[Series[element]]`: the empty sequence
+  entry .sequence   `Default[Sequence[element]]`: the empty sequence
   entry #apply   the default value, computed at each call
 
 entry .Optionality   the proof that a type is an `Optional`, required by every combinator

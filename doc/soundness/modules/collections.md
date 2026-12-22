@@ -2,7 +2,7 @@
 
 ### About
 
-Soundness has its own collection types: `List`, `Series`, `Set`, `Map` and the lazy `Chain`.
+Soundness has its own collection types: `List`, `Sequence`, `Set`, `Map` and the lazy `Chain`.
 One vocabulary of operations works over all of them, and over [text](text.md), which is
 traversed as its characters.
 
@@ -58,7 +58,7 @@ column  Holds
 column  Cheap
 column  `size` needs
 row  `List`  a linked list  prepending, and traversing  `linearSize`
-row  `Series`  an indexed sequence  reading at any position  nothing
+row  `Sequence`  an indexed sequence  reading at any position  nothing
 row  `Set`  each element once, unordered  testing membership  nothing
 row  `Map`  values paired with keys  reading a value by key  nothing
 row  `Chain`  a lazy sequence, remembered once computed, and possibly infinite  forcing only the prefix demanded  `unboundedSize`
@@ -68,7 +68,7 @@ Each is constructed by applying its companion, and `Nil` is the empty list:
 
 ```scala
 val numbers: List[Int] = List(3, 1, 2)
-val letters = Series(t"a", t"b", t"c")
+val letters = Sequence(t"a", t"b", t"c")
 val primes = Set(2, 3, 5, 7)
 val ages = Map(t"Lear" -> 80, t"Kent" -> 48)
 val naturals: Chain[Int] = Chain.iterate(0)(_ + 1)
@@ -134,7 +134,7 @@ Out.println(numbers(Ter).inspect)
 Out.println(numbers.last.inspect)
 ```
 
-A `Series` has neither cost, and needs no import. The imports are cheap to write, and they
+A `Sequence` has neither cost, and needs no import. The imports are cheap to write, and they
 say something true. A program which reads a linked list by position inside a loop has a
 quadratic algorithm, and should know it.
 
@@ -441,7 +441,7 @@ Out.println(primes.intersect(Set(2, 4)).inspect)
 Out.println(primes.except(Set(2, 3)).inspect)
 ```
 
-`intersect` and `except` are also defined for a `List`, a `Series` and a `Chain`, which they
+`intersect` and `except` are also defined for a `List`, a `Sequence` and a `Chain`, which they
 treat as multisets. Each element of the operand accounts for at most one equal element of the
 receiver, and the receiver's order is kept. So `except` counts what one list has beyond another,
 with a repeated element counted once for each extra occurrence:
@@ -716,31 +716,31 @@ What counts as a constant is decided for each type by its `Switchable` instance,
 compiler consults as it expands the `switch`. A type of your own can have one, provided it is
 defined in a library and not beside the `switch` which needs it.
 
-### A series written in place
+### A sequence written in place
 
-A `Series` is immutable, and one which is made by many changes is better filled in place. The
-mutable form of a `Series` is a `Sequence`. `Series.build` lends one to a block, and gives back
-an ordinary `Series` when the block ends:
+A `Sequence` is immutable, and one which is made by many changes is better filled in place. The
+mutable form of a `Sequence` is a `Buffer`. `Sequence.build` lends one to a block, and gives back
+an ordinary `Sequence` when the block ends:
 
 ```scala fuel
 run
 ##
-val entrances = Series.build[Text]: sequence =>
-  sequence.add(t"Kent")
-  sequence.add(t"Gloucester")
-  sequence.prepend(t"Lear")
-  sequence(1) = t"Cordelia"
+val entrances = Sequence.build[Text]: buffer =>
+  buffer.add(t"Kent")
+  buffer.add(t"Gloucester")
+  buffer.prepend(t"Lear")
+  buffer(1) = t"Cordelia"
 
 Out.println(entrances.inspect)
 ```
 
-A `Sequence` adds and removes at either end, and writes at any position, without copying:
+A `Buffer` adds and removes at either end, and writes at any position, without copying:
 `add` and `pull` work at the end, `prepend` at the start, `insert` and `remove` anywhere, and
 `truncate` and `clear` shorten it. It is read with `size`, with `each`, and with `at`, which
-takes an ordinal and gives an `Optional`, since nothing ties a position to a sequence which may
+takes an ordinal and gives an `Optional`, since nothing ties a position to a buffer which may
 shrink.
 
-A `Sequence` does what a growable buffer is used for. `extend` adds a whole `Series`, or a run
+A `Buffer` does what a growable buffer is used for. `extend` adds a whole `Sequence`, or a run
 of an array, at once. `has` says whether it holds an element, `where` gives the place of the
 first one a predicate holds for, `seek` that element, and `last` its last, each as an `Optional`
 where there may be none. `sort()` and `order` rearrange it where it is, by the sorting
@@ -749,65 +749,65 @@ algorithm in scope, and return nothing:
 ```scala fuel
 run
 ##
-val players = Sequence[Text]()
-players.extend(Series(t"Cordelia", t"Kent", t"Oswald", t"Lear"))
+val players = Buffer[Text]()
+players.extend(Sequence(t"Cordelia", t"Kent", t"Oswald", t"Lear"))
 players.order(_.length)
 
 Out.println(players.where(_ == t"Oswald").inspect)
 Out.println(players.last.inspect)
 Out.println(players.has(t"Regan").inspect)
-Out.println(Series.freeze(players).inspect)
+Out.println(Sequence.freeze(players).inspect)
 ```
 
 `array()` gives its elements as a new array, and `copy` writes them into one which is already
-there. A sequence which is emptied with `clear` keeps the arrays it had filled, and fills them
+there. A buffer which is emptied with `clear` keeps the arrays it had filled, and fills them
 again, so one which is used over and over, as a buffer kept between the rows of a table is,
 makes no more of them than it needed the first time.
 
-A `Sequence` can also be made on its own, and kept for as long as it is needed. It is held
+A `Buffer` can also be made on its own, and kept for as long as it is needed. It is held
 *exclusively*: only one reference may write to it, which the compiler checks, as
-[checked mutation](../../philosophy/checked-mutation.md) describes. `Series.freeze` consumes
-that reference and gives the `Series`, so nothing is left which could change it; it takes the
-same time whatever the size, because the sequence's tree simply becomes the series:
+[checked mutation](../../philosophy/checked-mutation.md) describes. `Sequence.freeze` consumes
+that reference and gives the `Sequence`, so nothing is left which could change it; it takes the
+same time whatever the size, because the buffer's tree simply becomes the sequence:
 
 ```scala fuel
 run
 ##
-val cast = Sequence[Text]()
+val cast = Buffer[Text]()
 cast.add(t"Regan")
 cast.add(t"Goneril")
 
-val early: Series[Text] = cast.snapshot()
+val early: Sequence[Text] = cast.snapshot()
 cast.add(t"Cordelia")
-val sisters: Series[Text] = Series.freeze(cast)
+val sisters: Sequence[Text] = Sequence.freeze(cast)
 
 Out.println(early.inspect)
 Out.println(sisters.inspect)
 ```
 
-`snapshot` gives the elements as they stand, also in constant time, and the sequence may go on
-changing afterwards without the snapshot seeing it. `Series.thaw` goes the other way, and gives
-a `Sequence` which starts with the elements of a `Series`, which is itself left as it was. None
+`snapshot` gives the elements as they stand, also in constant time, and the buffer may go on
+changing afterwards without the snapshot seeing it. `Sequence.thaw` goes the other way, and gives
+a `Buffer` which starts with the elements of a `Sequence`, which is itself left as it was. None
 of the three copies an element: the two forms share one tree, and a part of it is copied only
-when the sequence first writes to it.
+when the buffer first writes to it.
 
-A `Series` of `Int`, `Long`, `Double`, `Float`, `Short`, `Char`, `Byte` or `Boolean` keeps its
+A `Sequence` of `Int`, `Long`, `Double`, `Float`, `Short`, `Char`, `Byte` or `Boolean` keeps its
 elements unboxed, in arrays of that type, when it is made where the element type is known:
-`Series(1, 2, 3)`, `Series.build[Double]` and the result of a `map` to `Int` all are. Nothing
-need be written for it, and such a series is equal to one which holds the same numbers boxed.
+`Sequence(1, 2, 3)`, `Sequence.build[Double]` and the result of a `map` to `Int` all are. Nothing
+need be written for it, and such a sequence is equal to one which holds the same numbers boxed.
 It takes a quarter of the memory for an `Int`, and an element read or written where the type is
 known is never boxed. Code which knows its elements only as a type parameter still reads such
-a series, and pays for a box each time it does.
-A series may still be widened, since `Series[Int]` is a `Series[Any]`, and keeps what it has
+a sequence, and pays for a box each time it does.
+A sequence may still be widened, since `Sequence[Int]` is a `Sequence[Any]`, and keeps what it has
 unboxed when a value of another type is added to it.
 
-A series is added to at either end with `:+` and `+:`, and the same two names take one apart
-in a pattern, which matches a series that has an element:
+A sequence is added to at either end with `:+` and `+:`, and the same two names take one apart
+in a pattern, which matches a sequence that has an element:
 
 ```scala fuel
 run
 ##
-val court = t"Lear" +: Series(t"Kent", t"Edgar")
+val court = t"Lear" +: Sequence(t"Kent", t"Edgar")
 val later = court :+ t"Oswald"
 
 later match
@@ -822,7 +822,7 @@ later match
 ### A queue
 
 A `Queue` holds elements in the order they arrive: `add` puts one at the back, and `take` gives
-the one at the front, the oldest, and removes it. Like a `Sequence`, it is mutable and held
+the one at the front, the oldest, and removes it. Like a `Buffer`, it is mutable and held
 exclusively, and it keeps `Int` and the other primitive types unboxed when it is made where its
 element type is known.
 

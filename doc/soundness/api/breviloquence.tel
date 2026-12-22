@@ -279,17 +279,17 @@ entry .Cbor   a CBOR document: an immutable tree, with its codecs, parser hooks 
       Captures the element codec, which is taken by name so that a recursive type (a `Tree`
       with `children: List[Tree]`) derives.
   entry .setEncodable   encodes a `Set[T]` as a CBOR array of its elements, in the set's order
-  entry .seriesEncodable   encodes a `Series[T]` as a CBOR array
+  entry .seriesEncodable   encodes a `Sequence[T]` as a CBOR array
   entry .collectionDecodable   decodes a CBOR array into any `Iterable` collection with a `Factory`
       The general instance for stdlib collection types; `.listDecodable`, `.setDecodable`
       and `.seriesDecodable` are its counterparts for Soundness's own `List`, `Set` and
-      `Series`, which are opaque and so do not match `Iterable`. A non-array node raises
+      `Sequence`, which are opaque and so do not match `Iterable`. A non-array node raises
       `Cbor.Error(NotType(found, Array))`. Captures the tactic and the element decoder.
   entry .listDecodable   decodes a CBOR array as a `List[T]`
       The element decoder is taken by name, so a type recursive through a `List` (a `Tree`
       with `children: List[Tree]`) derives without a hand-written instance.
   entry .setDecodable   decodes a CBOR array as a `Set[T]`
-  entry .seriesDecodable   decodes a CBOR array as a `Series[T]`
+  entry .seriesDecodable   decodes a CBOR array as a `Sequence[T]`
   entry .mapDecodable   decodes a CBOR map with text keys as a `Map[K, V]`
       Each key decodes through `K`'s `Decodable in Text` and each value through `V`'s
       `Decodable in Cbor`; a key which is not a text string raises
@@ -1220,7 +1220,7 @@ entry .Inlinable   the compile-time code generator for direct codecs: `Inlinable
   entry .cbor   the leaf generator for a `Cbor` field: one whole item kept as a document
   entry .iterable   the generator for any `Iterable` collection of an inlinable element
       Composes a loop over a definite- or indefinite-length array through the element's
-      instance and the collection's `Factory`; Soundness's own `List`, `Set` and `Series`
+      instance and the collection's `Factory`; Soundness's own `List`, `Set` and `Sequence`
       are recognized by symbol and built at their underlying type.
 
 entry .InlinableStager   the in-macro staging compiler behind `Inlinable.parsable`, from `breviloquence.staged`

@@ -1,52 +1,5 @@
 jiku 2 release
 
-@ 0 1 0 0065b90b1dcd1f221fb2162fc3a386c8
-+       `Series[Double]`, `Series[Tui.Step]`, any of them `Tui.Captioned` or `Optional`), held in
-
-@ 0 2 0 06bd5e44e4b9d4931a1bf9fd6734c337
-+     val before = Series(Tui.Region(0, 0, 10, 1), Tui.Region(0, 1, 10, 1))
-+     val after  = Series(Tui.Region(0, 0, 10, 2), Tui.Region(0, 2, 10, 1))
-
-@ 0 1 0 051685336749619e1a469a2261d23702
-+     entry #contents   the current children, in order, as a `Series`
-
-@ 0 1 0 07253379decaed4c183910ece4deda92
-+         The engine behind the `processions` givens, keyed on `Series[Step]`. `Rows` is one
-
-@ 0 1 0 08e88c790254a83d00bd65bbc67b0c17
-+         `Series[Step]` has no default design: the choice decides how much of the layout the
-
-@ 0 1 0 0f789365a64cc8f11f030ee1016b29ba
-+     entry #gaugeable   this design as a `Series[Step] is Gaugeable`, under the `Gauging` in scope
-
-@ 0 1 0 1df1a108b3d661a205997fc52c6f09d4
-+         The engine behind the `sparklines` givens, keyed on `Series[Double]`. `Blocks` gives
-
-@ 0 1 0 1e9495c1c9baf1af0994d25c612891b9
-+         `Series[Double]` has no default design.
-
-@ 0 4 0 154521a132a2a8501f56b6b6f0ad03db
-+         gaugeLine(Series(0.0, 0.5, 1.0), 3).plain                          // t"▁▅█"
-+         gaugeLine(Series(10.0, 20.0), 2).plain                             // t"▁█", auto-scaled
-+         gaugeLine(Series(0.0, 1.0, 0.0, 0.0), 2).plain                     // t"█▁", decimated
-+         gaugeLine(Series(0.0, 5.0), 2)(using Tui.Sparkline.Blocks.scaled(0.0, 10.0)).plain   // t"▁▅"
-
-@ 0 1 0 0ff32aff088cffc8097b9d7d0e4778a4
-+     entry #gaugeable   this design as a `Series[Double] is Gaugeable`, scaled to the samples it is given
-
-@ 0 1 0 10212a64da8d54a80d8d2d2ad5c27b66
-+         `Sparkline.Blocks.scaled(0.0, 100.0)` is a `Series[Double] is Gaugeable` whose
-
-@ 0 1 0 1e83a2363ac515001a7a205a7ef3ccf1
-+         than one cell, are given explicitly as a `Series[Text]` to the constructor.
-
-@ 0 1 0 1a10c85406109a1605118ad1611e47c2
-+       `Step(name, standing, detail = Unset)`. A run of steps is a plain `Series[Step]`, which
-
-@ 2 2 0 181c5fd1d66cc4fc15eb9528703f5e85
-+       val steps: Series[Tui.Step] =
-+         Series
-
 @ 2 0 0 178ba38b39c317e1143f33508c192e5c
 +   entry .Fixture   a live element the layout can host: it keeps state, renders itself and reports its size
 +     detail
@@ -258,9 +211,6 @@ jiku 2 release
 
 @ 0 207 0 0a63f48538691b15181149abb091f616
 
-@ 0 1 0 14412178db34c9f71352ebf42dbf58b0
-+       `Tui.Meter`, `Series[Double]` and `Series[Tui.Step]` deliberately have none, because their
-
 @ 2 0 0 0653ef37c0f46e3a0470720707d24583
 +   entry .Palette   the colors a gauge draws with, named by role rather than by hue
 +     detail
@@ -324,24 +274,3 @@ jiku 2 release
 +
 
 @ 0 60 0 0c36997e0a724d4803be9184e3b08191
-
-@ 2 2 0 1ae28a4acd4e028c0fb96d9d6c293ea9
-+       val steps: Series[Tui.Step] =
-+         Series
-
-@ 0 2 0 121fda1120bf576e064f4d732089d24f
-+     val steps: Series[Tui.Step] =
-+       Series(Tui.Step(t"resolve", Tui.Standing.Succeeded), Tui.Step(t"publish", Tui.Standing.Pending))
-
-@ 0 1 0 1d6580723545a0301e5fc532bef014cf
-+ entry .sparklines   four designs for a `Series[Double]`, each a given to import by name; there is no default
-
-@ 0 1 0 189efb33babf56390df2270c3cfa168e
-+       gaugeLine(Series(1.0, 3.0, 2.0, 5.0, 4.0), 5).plain   // t"▁▅▃█▇"
-
-@ 0 1 0 1f5b9367739f8a5401f58d74883b8820
-+ entry .processions   five designs for a run of steps, a `Series[Step]`, each a given to import by name
-
-@ 0 2 0 093edb2594975f371edc877ee0950447
-+             val steps: Series[Tui.Step] =
-+               Series

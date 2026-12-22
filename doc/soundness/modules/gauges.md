@@ -65,15 +65,15 @@ row  `Countdown`  time left, clamped at zero  `2m41s`
 row  `Captioned`  any status, with a label  derived
 row  `Transfer`  bytes moved, with rate and estimate  *none*
 row  `Meter`  a reading on a bounded scale  *none*
-row  `Series[Double]`  samples over time  *none*
-row  `Series[Step]`  an ordered run of steps  *none*
+row  `Sequence[Double]`  samples over time  *none*
+row  `Sequence[Step]`  an ordered run of steps  *none*
 ```
 
 Most of these are types which a program already has. A new type is introduced only where it
 has to be *distinct*, because it is the key by which the design is looked up. A proportion
 cannot be a plain `Double` without claiming every `Double` in the program for progress bars.
 Elapsed time is a [`Duration`](time.md#durations-and-timespans), samples are a
-`Series[Double]`, and a run of steps is a `Series[Step]`. `Countdown` has a type of its
+`Sequence[Double]`, and a run of steps is a `Sequence[Step]`. `Countdown` has a type of its
 own only so that it can sit beside an elapsed time, with a different design.
 
 Any status may be [`Optional`](optional-values.md), and every design is lifted to that
@@ -138,10 +138,10 @@ column  Range
 row  `spinners`  `Fraction`  42  single-cell braille and block animations to bouncing bars and emoji moon phases
 row  `bars`  `Fraction`  18  the smooth eighth-block default through segmented pips and gradient fills to `[###---]`
 row  `meters`  `Meter`  6  battery, thermometer, needle, bullet, column and ASCII
-row  `sparklines`  `Series[Double]`  4  block, tall, dot and ASCII
+row  `sparklines`  `Sequence[Double]`  4  block, tall, dot and ASCII
 row  `counters`  `Reckoning`, `Transfer`  9  plain, padded, worded, scaled and percentage counts; transfer reports
 row  `standings`  `Standing`  5  ASCII, tick, heavy, square and word markers
-row  `processions`  `Series[Step]`  5  checklist, breadcrumb, beads, numbered and ribbon
+row  `processions`  `Sequence[Step]`  5  checklist, breadcrumb, beads, numbered and ribbon
 row  `timers`  `Duration`, `Countdown`  5  compact and digital elapsed times; compact, digital and urgent countdowns
 ```
 
@@ -289,7 +289,7 @@ run
 Out.println(gaugeLine(Captioned(Fraction(0.42), t"resolving dependencies"), 60))
 ```
 
-A `Series[Step]` has five designs, which differ in height:
+A `Sequence[Step]` has five designs, which differ in height:
 
 ```tabular
 column  Import
@@ -309,8 +309,8 @@ typecheck
 ##
 import processions.checklistProcession
 
-val steps: Series[Step] =
-  Series
+val steps: Sequence[Step] =
+  Sequence
     ( Step(t"resolve", Standing.Succeeded),
       Step(t"compile", Standing.Running),
       Step(t"publish", Standing.Pending) )

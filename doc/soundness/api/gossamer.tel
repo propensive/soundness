@@ -401,7 +401,7 @@ entry .uncamel   the words of a camel-case or Pascal-case identifier, each lower
     ```
 
 entry .join   concatenates a collection of texts, with optional separators and brackets
-    An extension on any `Traversable` collection — `List`, `Set`, `Chain`, `Series`, a
+    An extension on any `Traversable` collection — `List`, `Set`, `Chain`, `Sequence`, a
     frozen array, or a standard-library `Iterable` — whose elements are `Joinable`: texts of
     any textual type, `Message`s, or collections, which join by concatenation. The result
     type is the element type, so joining `List[Text]` gives `Text` and joining `List[Teletype]`
@@ -433,7 +433,7 @@ entry .Joinable   the typeclass behind `join`: how a collection of values become
       `textual is Joinable` has one method, `#join(elements)`, which concatenates an
       `Iterable` of values into one. Instances in the companion cover every `Textual` type
       (through its builder, sized to the total length), `Message`, and the native collection
-      shapes `List`, `Chain`, `Series` (by concatenation) and `Set` (by union). The
+      shapes `List`, `Chain`, `Sequence` (by concatenation) and `Set` (by union). The
       receiver side of `join` is `Joinable.Source` (anything `Traversable`), and what the
       result is — a joined element, or a rebuilt collection with separators interleaved — is
       decided by `Joinable.Assembly`.
@@ -442,7 +442,7 @@ entry .Joinable   the typeclass behind `join`: how a collection of values become
   entry .message   `Message`s join by concatenation
   entry .list   `List[element]`s join into one `List`, by concatenation
   entry .chain   `Chain[element]`s join into one `Chain`
-  entry .series   `Series[element]`s join into one `Series`
+  entry .sequence   `Sequence[element]`s join into one `Sequence`
   entry .set   `Set[element]`s join into one `Set`, by union
   entry .Source   the receiver side of `join`: a collection traversed to its elements
     detail

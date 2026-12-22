@@ -104,7 +104,7 @@ detail
       out with their capture sets;
     - an `export` of an object is a `def`, an unstable prefix through which an opaque type is
       transparent, so the collection companions are forwarded as stable `val`s beside
-      parameterized type aliases (`List`, `Series`, `Set`, `Map`, `Chain`);
+      parameterized type aliases (`List`, `Sequence`, `Set`, `Map`, `Chain`);
     - an `export` of a case class brings its constructor proxy, a term, so `assign` and
       `attribute` are type aliases alone, leaving the term names to anamnesis and galilei.
 
@@ -139,16 +139,16 @@ entry .List   the opaque linked list `proscenium.List`, with its companion as a 
     A list built from a standard-library collection is `List.from(xs)`, not `xs.to[List]`,
     which on a stdlib receiver reaches Scala's own `to` and fails for want of a factory.
 
-entry .Series   the opaque indexed sequence `proscenium.Series`, with its companion as a stable value
-    `type Series[+element] = proscenium.Series[element]` and `val Series =
-    proscenium.Series`: an immutable `Vector` behind an opaque type, as proscenium's page
+entry .Sequence   the opaque indexed sequence `proscenium.Sequence`, with its companion as a stable value
+    `type Sequence[+element] = proscenium.Sequence[element]` and `val Sequence =
+    proscenium.Sequence`: an immutable `Vector` behind an opaque type, as proscenium's page
     describes it. Forwarded as a parameterized alias and a stable `val` for the reasons
     `List` is.
 
     ```scala
     import soundness.*
 
-    val xs = Series(10, 20, 30)
+    val xs = Sequence(10, 20, 30)
     xs.pick(Sec) { i => xs(i) + 1 }   // 21
     ```
 
@@ -253,7 +253,7 @@ entry .thru   `start thru end`: the interval between two ordinals, end inclusive
     ```scala
     import soundness.*
 
-    (Sec thru Ter).tabulate(_.n1)          // Series(2, 3)
+    (Sec thru Ter).tabulate(_.n1)          // Sequence(2, 3)
     ```
 
 entry .till   `start till end`: the interval between two ordinals, end exclusive, confined if both ends are
@@ -261,8 +261,8 @@ entry .till   `start till end`: the interval between two ordinals, end exclusive
     two overloads — plain and confined — are declared together in the umbrella, because an
     `export` would forward only one.
 
-entry .tabulate   `xs.tabulate { i => … }`: a `Series` of one element per ordinal of a value or interval
-    The collecting counterpart of `each`: builds a `Series` with one element per position,
+entry .tabulate   `xs.tabulate { i => … }`: a `Sequence` of one element per ordinal of a value or interval
+    The collecting counterpart of `each`: builds a `Sequence` with one element per position,
     in order. Three overloads, declared together in the umbrella for the reason `thru` is:
     over a `Countable` value the lambda receives `Ordinal in value.type`, so its reads of
     the value are bare; over a plain `Interval` it receives a plain `Ordinal`; over an
@@ -271,8 +271,8 @@ entry .tabulate   `xs.tabulate { i => … }`: a `Series` of one element per ordi
     ```scala
     import soundness.*
 
-    val xs = Series(10, 20, 30)
-    xs.tabulate { i => xs(i) + i.n0 }   // Series(10, 21, 32)
+    val xs = Sequence(10, 20, 30)
+    xs.tabulate { i => xs(i) + i.n0 }   // Sequence(10, 21, 32)
     ```
 
 entry .each   `interval.each { i => … }`: visits every ordinal of an interval, in order
@@ -288,7 +288,7 @@ entry .each   `interval.each { i => … }`: visits every ordinal of an interval,
     ```scala
     import soundness.*
 
-    val xs = Series(1, 2, 3)
+    val xs = Sequence(1, 2, 3)
     xs.extent.each { i => assert(xs(i) > 0) }
     ```
 
@@ -305,7 +305,7 @@ entry .apply   `xs(index)`: the element at an index, bare for a confined index a
     ```scala
     import soundness.*
 
-    val xs = Series(10, 20, 30)
+    val xs = Sequence(10, 20, 30)
     xs(Sec)                             // Optional[Int]: 20
     xs.confine(Sec).let { i => xs(i) }  // the read bare inside
     ```
@@ -341,7 +341,7 @@ entry .pick   `xs.pick(index) { i => … }`: checks an index and runs a lambda w
     ```scala
     import soundness.*
 
-    val xs = Series(10, 20, 30)
+    val xs = Sequence(10, 20, 30)
     xs.pick(Ter) { i => xs(i) + i.n0 }   // 32
     ```
 
@@ -356,7 +356,7 @@ entry .unsafeAttested   brands an index, or an interval, as valid for a value on
     ```scala
     import soundness.*
 
-    val xs: Series[Int] = Series(1, 2, 4)
+    val xs: Sequence[Int] = Sequence(1, 2, 4)
 
     unsafely:
       // In bounds by construction: the literal above has three elements.
@@ -364,7 +364,7 @@ entry .unsafeAttested   brands an index, or an interval, as valid for a value on
     ```
 
 entry .define   `xs.define(index, value)`: a copy of a container with one position or key set
-    Through the receiver's `Definable` instance: `xs.define(Sec, 9)` on a `Series`,
+    Through the receiver's `Definable` instance: `xs.define(Sec, 9)` on a `Sequence`,
     `map.define(key, value)` on a `Map`. Out-of-range ordinals leave the container
     unchanged, and an absent key adds an entry. Re-declared in the umbrella because its
     evidence is a dependent leading `using` clause.

@@ -16,7 +16,7 @@ detail
     - **Collection operations**, written once over the typeclasses `Traversable`, `Countable`,
       `Applicable`, `Segmentable` and their kin, so that `head`, `last`, `tail`, `keep`,
       `skip`, `snip`, `before`, `after`, `sort`, `order`, `fuse`, `each`, `indexed`, `seek`,
-      `where`, `total`, `mean` and the rest mean the same thing on a `List`, a `Series`, a
+      `where`, `total`, `mean` and the rest mean the same thing on a `List`, a `Sequence`, a
       `Set`, a `Map`, a frozen `Array`, a `Text` and every other type with an instance. The
       typeclasses themselves live in `murmuration` (`Traversable`, `Reshapable`, `Mappable`,
       `Convertible`, …) and `denominative` (`Countable`, `Applicable`, `Definable`, …) and are
@@ -326,7 +326,7 @@ entry .where   the position of the first element satisfying a predicate, as `Opt
 
 entry .indexed   each element paired with its `Ordinal`, in the receiver's own shape
     `xs.indexed` is the total counterpart of `zipWithIndex`: a `List` gives a `List[(element,
-    Ordinal)]`, a `Series` a `Series` of pairs. It needs a `Reshapable.Stable` instance, so
+    Ordinal)]`, a `Sequence` a `Sequence` of pairs. It needs a `Reshapable.Stable` instance, so
     an unordered `Set` or `Map` — whose elements have no positions — is not accepted. The
     ordinal is zero-based at `Prim`; arithmetic on it goes through `n0` or ordinal addition.
 
@@ -474,7 +474,7 @@ entry .head   the first element: bare on a `Populated` receiver, `Optional` othe
 
 entry .last   the final element: bare on a `Populated` receiver, `Optional` otherwise
     `xs.last` goes through the receiver's `Terminable` instance, so each container answers at
-    its own cost: O(1) for a `Series` or array, a walk for a `List` (which therefore needs
+    its own cost: O(1) for a `Sequence` or array, a walk for a `List` (which therefore needs
     `dysasymptotics.linearSize`), and a forcing of a `Chain` (`unboundedSize`). It adapts like
     `head`: an element on a `Populated` receiver, `Optional` otherwise.
 
@@ -553,7 +553,7 @@ entry .snip   splits a value at a position, or at the first element matching a p
     as an `Optional`, `Unset` when nothing matches.
 
 entry .define   a copy of a container with one position or key set: the write twin of `at`
-    `xs.define(Sec, 9)` on a `Series`, `map.define(key, value)` on a `Map`, through the
+    `xs.define(Sec, 9)` on a `Sequence`, `map.define(key, value)` on a `Map`, through the
     receiver's `Definable` instance. Total: an out-of-range ordinal returns the container
     unchanged, and an absent key defines a new entry. On a `List`, positional definition walks
     the list and needs `dysasymptotics.linearAccess`.
@@ -563,7 +563,7 @@ entry .omit   a copy of a container without one key, or one position
     `omit`s a position. Through the receiver's `Omissible` instance.
 
 entry .sort   the elements in their own order, by a `Comparable` for the element type and the algorithm in scope
-    `xs.sort` sorts a `Reshapable.Stable` receiver — a `List`, a `Series`, a `Chain`, a
+    `xs.sort` sorts a `Reshapable.Stable` receiver — a `List`, a `Sequence`, a `Chain`, a
     frozen array; a `Map` sorts its pairs into a `Ledger` — by the element type's `Comparable`
     (numbers have one; a `Text` needs a collation, such as
     `collations.codepointCollation` with `collationComparable`) and by the `SortAlgorithm`
@@ -580,7 +580,7 @@ entry .sort   the elements in their own order, by a `Comparable` for the element
     import sortingAlgorithms.timsort
 
     List(3, 1, 2).sort                  // List(1, 2, 3)
-    Series(t"b", t"a").sort           // does not compile: Text needs a collation
+    Sequence(t"b", t"a").sort           // does not compile: Text needs a collation
     ```
 
 entry .order   the elements sorted by a key computed from each: `xs.order(_.age)`
@@ -1235,7 +1235,7 @@ entry .apply   `xs(index)`: reads an element bare with a confined index, or as a
     frame
       label An unchecked index reads an Optional
       code
-          val xs = Series(10, 20, 30)
+          val xs = Sequence(10, 20, 30)
           val index: Ordinal = Sec
           xs(index)                                   // Optional[Int]
     frame
@@ -1294,7 +1294,7 @@ entry .pick   `xs.pick(index)(lambda)`: the fused form of `confine` and `let`
     ```scala
     import soundness.*
 
-    val xs = Series(10, 20, 30)
+    val xs = Sequence(10, 20, 30)
     xs.pick(2.z) { i => xs(i) + i.n0 }   // 32
     ```
 
@@ -1310,7 +1310,7 @@ entry .unsafeAttested   brands an index, or an interval, as valid for a value on
     ```scala
     import soundness.*
 
-    val xs: Series[Int] = Series(1, 2, 4)
+    val xs: Sequence[Int] = Sequence(1, 2, 4)
 
     unsafely:
       // In bounds by construction: the literal above has three elements.
@@ -1368,13 +1368,13 @@ entry .Segmentable   the typeclass of values a contiguous part of which can be t
       non-empty list may be empty, so no `Populated` brand survives) and the value's own type
       for the textual types, which `Textual` fixes so a styled text's segment keeps its styling.
       Every positional operation — `segment`, `before`, `upto`, `from`, `after`, `keep`,
-      `skip`, `snip`, `tail` — is written over it. Instances for `List`, `Series`, a frozen
+      `skip`, `snip`, `tail` — is written over it. Instances for `List`, `Sequence`, a frozen
       array, a stdlib `IndexedSeq` and `Text` are in the companion; `Chain` deliberately has
       none, since segmenting would force it, and carries lazy `keep` and `skip` of its own.
       Shipping in the `concordance` library.
   entry .indexedSeq   a stdlib `IndexedSeq`, by `slice`
   entry .frozenArray   a frozen array, copied with its `ClassTag` rather than through `slice`
-  entry .series   a `Series` (any subtype, so a branded literal qualifies), to a plain `Series`
+  entry .sequence   a `Sequence` (any subtype, so a branded literal qualifies), to a plain `Sequence`
   entry .list   a `List` (any subtype), to a plain `List`
   entry .text   a `Text`, by `substring`, clamped to the text's length
   entry #Segment   the type of a segment: the plain collection, or the textual type itself
@@ -1383,12 +1383,12 @@ entry .Segmentable   the typeclass of values a contiguous part of which can be t
 entry .Appendable   the typeclass behind `xs :+ element`: single-element growth
   detail
       `self is Appendable by element` appends one element: at the end for the ordered shapes
-      (`List`, `Series`, `Chain`, a frozen array), and as membership addition for a `Set`,
+      (`List`, `Sequence`, `Chain`, a frozen array), and as membership addition for a `Set`,
       which has no ends. Collection-with-collection concatenation is symbolism's
       `Concatenable`, `xs + ys`. An instance whose append rebuilds the whole collection —
       `List` and the frozen array, both O(n) — demands the `Dysasymptotic.LinearSize` marker,
       so a file which appends to a list imports `dysasymptotics.linearSize` and says so; a
-      `Series`, `Chain` or `Set` appends ungated. Subtype-parametric in the receiver, so a
+      `Sequence`, `Chain` or `Set` appends ungated. Subtype-parametric in the receiver, so a
       branded non-empty literal keeps its brand. Shipping in the `concordance` library.
 
       ```scala
@@ -1397,10 +1397,10 @@ entry .Appendable   the typeclass behind `xs :+ element`: single-element growth
 
       Set(2, 3, 5) :+ 7            // Set(2, 3, 5, 7)
       List(1, 2) :+ 3              // List(1, 2, 3), copying the list
-      Series(1, 2) :+ 3          // Series(1, 2, 3)
+      Sequence(1, 2) :+ 3          // Sequence(1, 2, 3)
       ```
   entry .list   appends to a `List` by copying it: gated on `linearSize`
-  entry .series   appends to a `Series`
+  entry .sequence   appends to a `Sequence`
   entry .chain   appends to a `Chain`, lazily
   entry .set   adds an element to a `Set`
   entry .frozenArray   appends to a frozen array by rebuilding it: gated on `linearSize`
@@ -1414,9 +1414,9 @@ entry .Prependable   the typeclass behind `element +: xs`: single-element growth
   detail
       The prepending counterpart of `Appendable`. Prepending is O(1) for a `List` and a
       `Chain`, so only the frozen array's rebuild is gated on `Dysasymptotic.LinearSize`; a
-      `Series` prepends ungated. Shipping in the `concordance` library.
+      `Sequence` prepends ungated. Shipping in the `concordance` library.
   entry .list   prepends to a `List`, as `::` does
-  entry .series   prepends to a `Series`
+  entry .sequence   prepends to a `Sequence`
   entry .chain   prepends to a `Chain`, lazily
   entry .frozenArray   prepends to a frozen array by rebuilding it: gated on `linearSize`
   entry #prepend   the collection with one element in front
@@ -1634,7 +1634,7 @@ entry .Surveyor   a pacing cursor over an indexed collection, whose runs and pos
 
 entry .survey   `value.survey { surveyor => … }`: lends a `Surveyor` over a collection, or over a branded sub-interval
     An extension on any value which is `Applicable by Ordinal` and `Countable` — a `Text`, a
-    `Series`, a frozen array, a `Scribe` — shipping in the `concordance` library. The
+    `Sequence`, a frozen array, a `Scribe` — shipping in the `concordance` library. The
     one-argument form `value.survey(range)` confines the surveyor to an `Interval in
     value.type` (such as `value.extent.capped(4)` or `value.extent.beyond(2)`): it begins at
     the interval's start and is exhausted at its limit, so a scan bounded by anything other than
@@ -1684,7 +1684,7 @@ entry .pairs   visits a collection in whole disjoint pairs, returning the traili
     `xs.pairs { (a, b) => … }` on any `Countable`, `Applicable by Ordinal` value passes the
     elements of each pair in order and returns the 0 or 1 trailing elements as an `Interval in
     xs.type`, which `iterate` or `apply` then handle as the codec defines. For a `List`, both
-    `dysasymptotics.linearSize` and `linearAccess` are needed; a `Series`, `Text` or frozen
+    `dysasymptotics.linearSize` and `linearAccess` are needed; a `Sequence`, `Text` or frozen
     array needs neither. Shipping in the `concordance` library; not exported to the umbrella
     (`import rudiments.pairs`).
 

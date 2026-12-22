@@ -36,7 +36,7 @@ import Diff.{Del, Ins, Par, Sub}
 `diff` compares two sequences, and returns the edit script:
 
 ```scala
-val letters = diff(Series('A', 'C'), Series('A', 'B', 'C'))
+val letters = diff(Sequence('A', 'C'), Sequence('A', 'B', 'C'))
 ```
 
 Each edit is an insertion (`Diff.Ins`), a deletion (`Diff.Del`) or an unchanged element
@@ -66,8 +66,8 @@ A diff applied to the original sequence gives the target. A difference computed 
 therefore be sent elsewhere and replayed:
 
 ```scala
-val original = Series(t"Macbeth", t"Duncan", t"Banquo")
-val revised = Series(t"Macbeth", t"Malcolm", t"Macduff", t"Banquo")
+val original = Sequence(t"Macbeth", t"Duncan", t"Banquo")
+val revised = Sequence(t"Macbeth", t"Malcolm", t"Macduff", t"Banquo")
 
 val changes = diff(original, revised)
 ```
@@ -102,8 +102,8 @@ modification of the old.
 import proximities.levenshteinProximity
 import caseSensitivity.caseSensitive
 
-val italian = Series(t"zero", t"uno", t"due", t"tre")
-val spanish = Series(t"cero", t"uno", t"dos", t"tres")
+val italian = Sequence(t"zero", t"uno", t"due", t"tre")
+val spanish = Sequence(t"cero", t"uno", t"dos", t"tres")
 ```
 
 ```scala fuel
@@ -171,7 +171,7 @@ A *redraft* is the forgiving form. It states only the lines to remove and the li
 Unchanged lines are left out, and the redraft finds where its lines belong:
 
 ```scala
-val source = Series(t"line1", t"line2", t"line3")
+val source = Sequence(t"line1", t"line2", t"line3")
 ```
 
 ```scala fuel
@@ -224,5 +224,5 @@ This is the structure which a document history, an undo stack or a series of dra
 - [Text](text.md) describes `proximity`, the edit distance used above to decide similarity.
 - [Testing](testing.md) shows a diff when two compared values are not equal.
 - [Git](git.md) works with the diffs of a repository.
-- [Collections](collections.md) describes `Series`, `Chain` and ordinals such as `Ter`.
+- [Collections](collections.md) describes `Sequence`, `Chain` and ordinals such as `Ter`.
 - [Immutability](../../philosophy/immutability.md) explains why a diff is a value.

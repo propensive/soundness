@@ -1,7 +1,0 @@
-jiku 2 release
-
-@ 0 1 0 1ced0607739f9ef1136ade3ac9bd692b
-+       val shuffle = Permutation(Series(3, 1, 1))
-
-@ 0 1 0 06e4f17a16a864b413f78b80064cc792
-+       val shuffle = safely(Permutation(Series(3, 1, 1)))
