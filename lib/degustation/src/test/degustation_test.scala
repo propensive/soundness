@@ -499,8 +499,11 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
       val atoms = atomize(throwFixture)
 
       atoms.find(_.key.s.endsWith("[inline]")).exists: atom =>
-        atom.references.stdlib.contains:
-          ScalaReference.Foreign(t"<special-ops>.throw(java.lang.Throwable)scala.Nothing")
+        atom.references.exists:
+          case ScalaReference.Foreign(key) =>
+            key.s == "<special-ops>.throw(java.lang.Throwable)scala.Nothing"
+
+          case _ => false
     . assert(identity)
 
     test(m"a Java method's object parameters name the compiler's alias"):
@@ -535,16 +538,19 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
 
     test(m"a reference to an overload names the one it was resolved to"):
       val atoms = atomize(targetNameFixture)
+      val plain = "agincourt.Harry.rally(scala.collection.immutable.List)scala.Int"
+      val archers = "agincourt.Harry.rally[rallyArchers](scala.collection.immutable.List)scala.Int"
 
-      def references(name: String): scala.List[Text] =
+      def refers(name: String, key: String): Boolean =
         atoms.find { atom => atom.key.s.startsWith(s"agincourt.$name(") && atom.replaceable }
-        . map(_.references.stdlib.collect { case ScalaReference.Own(key) => key })
-        . getOrElse(scala.Nil)
+        . exists:
+            _.references.exists:
+              case ScalaReference.Own(own) => own.s == key
+              case _                       => false
 
-      (references("onceMore"), references("untoTheBreach"))
-    . assert(_ == (
-        scala.List(t"agincourt.Harry.rally(scala.collection.immutable.List)scala.Int"),
-        scala.List(t"agincourt.Harry.rally[rallyArchers](scala.collection.immutable.List)scala.Int")))
+      (refers("onceMore", plain), refers("onceMore", archers), refers("untoTheBreach", plain),
+       refers("untoTheBreach", archers))
+    . assert(_ == (true, false, false, true))
 
     test(m"a selection on a value of an opaque refinement has no symbol"):
       listing(opaqueFixture).exists(_(0).s.startsWith("elsinore.avenge("))
