@@ -243,7 +243,7 @@ object Degustation:
         case _ => (false, false)
 
       val owner = scope.enclosingClass(address).let(classAt(_, scope))
-      val signature = if isType then t"()" else erasure.signature(tree, scope, owner)
+      val signature = if isType then t"()" else signatureText(tree, scope, owner)
       Symbol(fullName, ownerKey, isType, inline, signature, address, scope)
 
     private def classAt(address: Int, scope: Scope): Optional[Universe.ClassInfo] =
@@ -368,7 +368,8 @@ object Degustation:
         val inline = member.flags.contains(Flag.Inline) || member.flags.contains(Flag.Macro)
         val address: Optional[Int] = if member.address < 0 then Unset else member.address
 
-        val signature = erasure.signature(owner, member)
+        val target = targeted(universe.targetOf(owner, member), member.name)
+        val signature = t"$target${erasure.signature(owner, member)}"
         val fullName = t"$ownerName.${member.name}"
         Symbol(fullName, ownerKey, false, inline, signature, address, owner.scope)
 
@@ -1287,8 +1288,15 @@ object Degustation:
 
     // The erased-signature disambiguator of a term member's key: overloads differ here, and the
     // spelling matches what consumers' TASTy references carry in their SIGNED names.
+    // Overloads may erase alike if their `@targetName`s differ, and it is by its target that a
+    // consumer's reference then tells one from another (a `TARGETSIGNED` name), so a target
+    // which is not the member's own name goes before the signature, in brackets.
     private def signatureText(tree: Tree, scope: Scope, owner: Optional[Universe.ClassInfo]): Text =
-      erasure.signature(tree, scope, owner)
+      val target = targeted(universe.targetName(tree, scope), nameOf(tree))
+      t"$target${erasure.signature(tree, scope, owner)}"
+
+    private def targeted(target: Optional[Text], name: Text): Text =
+      target.lay(t""): target => if target == name then t"" else t"[$target]"
 
     private def keyOf(ownerKey: Text, tree: Tree, scope: Scope, owner: Optional[Universe.ClassInfo])
     :   String =

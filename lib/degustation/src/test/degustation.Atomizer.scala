@@ -240,12 +240,23 @@ object Atomizer:
 
     // The erased-signature disambiguator of a term member's key: overloads differ here, and the
     // spelling matches what consumers' TASTy references carry in their SIGNED names.
+    // Overloads may erase alike if their `@targetName`s differ, and it is by its target that a
+    // consumer's reference then tells one from another (a `TARGETSIGNED` name), so a target
+    // which is not the member's own name goes before the signature, in brackets.
     def signatureText(symbol: Symbol): String =
       try
         val signature = symbol.signature
         val params = signature.paramSigs.map(Universal.toString(_)).mkString(",")
-        s"($params)${signature.resultSig}"
+        s"${targetText(symbol)}($params)${signature.resultSig}"
       catch case _: Exception => ""
+
+    def targetText(symbol: Symbol): String =
+      symbol.annotations
+      . find(_.tpe.typeSymbol.fullName == "scala.annotation.targetName")
+      . collect { case Apply(_, scala.List(Literal(StringConstant(target)))) => target }
+      . filter(_ != symbol.name)
+      . map { target => s"[$target]" }
+      . getOrElse("")
 
     def keyOf(owner: String, symbol: Symbol): String =
       s"$owner.${symbol.name}${signatureText(symbol)}"

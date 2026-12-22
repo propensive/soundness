@@ -1870,7 +1870,7 @@ class Universe(source: Universe.Source):
       case Type.Method(_, _, _, _, _) | Type.Poly(_, _, _, _) => false
       case _                                                  => true
 
-    val matching = name.signature.lay(candidates.filter { (_, m) => parameterless(m) } match
+    val signed = name.signature.lay(candidates.filter { (_, m) => parameterless(m) } match
       case Nil   => candidates
       case found => found
 
@@ -1879,7 +1879,54 @@ class Universe(source: Universe.Source):
         case Nil   => candidates
         case found => found
 
+    // Overloads which erase alike are told apart by their `@targetName`s, and a reference to
+    // one carries its target (`TARGETSIGNED`) when that is not its name.
+    val matching = name match
+      case Name.Signed(original, target, _, _) =>
+        val wanted = target.let(_.text).or(original.spelled)
+
+        signed.filter { (owner, member) => targetOf(owner, member).or(member.name) == wanted } match
+          case Nil   => signed
+          case found => found
+
+      case _ => signed
+
     matching.seek { (_, member) => !member.flags.contains(Flag.Abstract) }.or(matching.head)
+
+  // The name a definition's `@targetName` gives it, if it has one.
+  def targetName(tree: Tree, scope: Optional[Scope]): Optional[Text] =
+    val annotations: List[Annotation] = tree match
+      case Tree.DefDef(_, _, _, _, _, modifiers) => modifiers.annotations
+      case Tree.ValDef(_, _, _, _, modifiers)    => modifiers.annotations
+      case _                                     => List()
+
+    def literal(tree: Tree): Optional[Text] = tree match
+      case Tree.Path(Type.Literal(Constant.StringValue(value))) => value
+      case Tree.NamedArg(_, argument)                           => literal(argument)
+      case Tree.Typed(expression, _)                            => literal(expression)
+      case Tree.Inlined(expression, _, _)                       => literal(expression)
+      case _                                                    => Unset
+
+    def argument(tree: Tree): Optional[Text] = tree match
+      case Tree.Apply(_, List(only))      => literal(only)
+      case Tree.Block(_, expression)      => argument(expression)
+      case Tree.Inlined(expression, _, _) => argument(expression)
+      case _                              => Unset
+
+    // The annotation may be named through an alias (`proscenium` re-exports `targetName`).
+    def named(annotation: Annotation): Boolean =
+      val head = Universe.annotationType(annotation.tree) match
+        case Type.Applied(constructor, _) => constructor
+        case other                        => other
+
+      classOf(head, scope).lay(false)(_.fullName == t"scala.annotation.targetName")
+
+    annotations.seek(named).let: annotation => argument(annotation.tree)
+
+  // The target name of a member found by lookup; a Java member has none.
+  def targetOf(owner: Universe.ClassInfo, member: Member): Optional[Text] =
+    if member.address < 0 then Unset
+    else owner.scope.let: scope => scope.definition(member.address).let(targetName(_, scope))
 
   // The type arguments with which `info`, applied to `arguments`, instantiates its base class
   // `owner`: the arguments themselves for the class itself, else those of the parent clause that

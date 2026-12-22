@@ -209,6 +209,25 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
           |inline def titania(oberon: java.lang.ProcessBuilder.Redirect.Type): Int = puck(oberon)
           |""".s.stripMargin.tt
 
+    // Two overloads which erase alike, as `@targetName` allows, and a reference to each.
+    val targetNameFixture: Text =
+      t"""|package agincourt
+          |
+          |import scala.annotation.targetName
+          |
+          |class Harry:
+          |  def rally(men: List[Int]): Int = men.length
+          |
+          |  @targetName("rallyArchers")
+          |  def rally(men: List[String]): Int = men.length
+          |
+          |  @targetName("breach")
+          |  def breach(walls: Int): Int = walls
+          |
+          |inline def onceMore(harry: Harry): Int = harry.rally(List(1, 2))
+          |inline def untoTheBreach(harry: Harry): Int = harry.rally(List("York"))
+          |""".s.stripMargin.tt
+
     def atomize(source: Text): scala.List[ScalaAtom] =
       compileWith(source, classpath, libraryPaths, false): (tastyFiles, classpath0) =>
         Inspection.atomize(tastyFiles, classpath0).stdlib
@@ -455,7 +474,8 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
       "a throw in an inline body" -> throwFixture,
       "local classes in an inline body" -> localClassFixture,
       "a selection on an element of a tuple" -> matchTypeFixture,
-      "a class nested in a nested Java class" -> nestedJavaFixture)
+      "a class nested in a nested Java class" -> nestedJavaFixture,
+      "overloads told apart by their target names" -> targetNameFixture)
 
     differentialFixtures.foreach: (name, source) =>
       test(m"the compiler-free atomizer agrees with the compiler oracle: $name"):
@@ -504,6 +524,27 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
     test(m"a selection on a tuple's element names the element's member"):
       inlineBody(matchTypeFixture, "suitor").contains(spelled("scala.Long.unary_-"))
     . assert(identity)
+
+    test(m"overloads which erase alike are keyed by their target names"):
+      listing(targetNameFixture).map(_(0).s).filter(_.startsWith("agincourt.Harry.")).filter: key =>
+        key.contains("rally") || key.contains("breach")
+    . assert(_ == scala.List(
+        "agincourt.Harry.breach(scala.Int)scala.Int",
+        "agincourt.Harry.rally(scala.collection.immutable.List)scala.Int",
+        "agincourt.Harry.rally[rallyArchers](scala.collection.immutable.List)scala.Int"))
+
+    test(m"a reference to an overload names the one it was resolved to"):
+      val atoms = atomize(targetNameFixture)
+
+      def references(name: String): scala.List[Text] =
+        atoms.find { atom => atom.key.s.startsWith(s"agincourt.$name(") && atom.replaceable }
+        . map(_.references.stdlib.collect { case ScalaReference.Own(key) => key })
+        . getOrElse(scala.Nil)
+
+      (references("onceMore"), references("untoTheBreach"))
+    . assert(_ == (
+        scala.List(t"agincourt.Harry.rally(scala.collection.immutable.List)scala.Int"),
+        scala.List(t"agincourt.Harry.rally[rallyArchers](scala.collection.immutable.List)scala.Int")))
 
     test(m"a selection on a value of an opaque refinement has no symbol"):
       listing(opaqueFixture).exists(_(0).s.startsWith("elsinore.avenge("))
