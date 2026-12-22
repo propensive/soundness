@@ -203,7 +203,7 @@ object inlining:
     else if tpe =:= Type[String] then Some(Inlinable.string)
     else None
 
-  // The opaque prelude `List`/`Set`/`Series` map to their underlying stdlib
+  // The opaque prelude `List`/`Set`/`Sequence` map to their underlying stdlib
   // collection (used to summon a `Factory`, since the opaque companion exposes
   // only a `Conversion`, not a direct instance).
   private[xylophone] def aliasCollectionUnderlying(tpe: Type)(using Quotes): Option[Type] =
@@ -215,8 +215,8 @@ object inlining:
         // A `Set` is a table of its own, with a `Factory` of its own: it stands for itself.
         else if alike(constructor, Type[proscenium.Set[Any]])
         then Some(Type.Applied(constructor, element))
-        // A `Series` is a tree of its own, with a `Factory` of its own, as the other two are.
-        else if alike(constructor, Type[proscenium.Series[Any]])
+        // A `Sequence` is a tree of its own, with a `Factory` of its own, as the other two are.
+        else if alike(constructor, Type[proscenium.Sequence[Any]])
         then Some(Type.Applied(constructor, element))
         else None
 
@@ -1047,7 +1047,7 @@ object inlining:
   // The element type of a collection field: a stdlib `Iterable` or an opaque prelude alias.
   private def elementOf(tpe: Type)(using Quotes): Option[Type] =
     val aliases =
-      List(Type[proscenium.List[Any]], Type[proscenium.Set[Any]], Type[proscenium.Series[Any]])
+      List(Type[proscenium.List[Any]], Type[proscenium.Set[Any]], Type[proscenium.Sequence[Any]])
 
     tpe.dealias match
       case Type.Applied(constructor, element)

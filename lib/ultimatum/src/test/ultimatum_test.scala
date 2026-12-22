@@ -334,17 +334,17 @@ object Tests extends Suite("tui", m"Ultimatum Tests"):
       . assert(_ == t"b")
 
       test(m"a moved or resized cell is dirty"):
-        val before = Series(Region(0, 0, 10, 1), Region(0, 1, 10, 1))
-        val after  = Series(Region(0, 0, 10, 2), Region(0, 2, 10, 1))
+        val before = Sequence(Region(0, 0, 10, 1), Region(0, 1, 10, 1))
+        val after  = Sequence(Region(0, 0, 10, 2), Region(0, 2, 10, 1))
         dirtyCells(before, after, Set())
       . assert(_ == Set(0, 1))
 
       test(m"an unchanged cell is not dirty"):
-        dirtyCells(Series(Region(0, 0, 10, 1)), Series(Region(0, 0, 10, 1)), Set())
+        dirtyCells(Sequence(Region(0, 0, 10, 1)), Sequence(Region(0, 0, 10, 1)), Set())
       . assert(_.nil)
 
       test(m"a content-changed cell is dirty though its rectangle is unchanged"):
-        val regions = Series(Region(0, 0, 10, 1), Region(0, 1, 10, 1))
+        val regions = Sequence(Region(0, 0, 10, 1), Region(0, 1, 10, 1))
         dirtyCells(regions, regions, Set(1))
       . assert(_ == Set(1))
 
@@ -1504,21 +1504,21 @@ object Tests extends Suite("tui", m"Ultimatum Tests"):
       . assert(_ == 5)
 
       test(m"a block sparkline draws one cell per sample"):
-        plain(sparklines.blockSparkline)(Series(0.0, 0.5, 1.0), 3)
+        plain(sparklines.blockSparkline)(Sequence(0.0, 0.5, 1.0), 3)
       . assert(_ == t"▁▅█")
 
       test(m"a sparkline auto-scales to the range of its samples"):
-        plain(sparklines.blockSparkline)(Series(10.0, 20.0), 2)
+        plain(sparklines.blockSparkline)(Sequence(10.0, 20.0), 2)
       . assert(_ == t"▁█")
 
       test(m"fixed bounds keep a sparkline's scale still between frames"):
-        plain(Sparkline.Blocks.scaled(0.0, 10.0))(Series(0.0, 5.0), 2)
+        plain(Sparkline.Blocks.scaled(0.0, 10.0))(Sequence(0.0, 5.0), 2)
       . assert(_ == t"▁▅")
 
       // Decimation, not truncation: a narrow sparkline keeps the peaks rather than showing only
       // the oldest samples.
       test(m"a sparkline narrower than its series keeps the peaks"):
-        plain(sparklines.blockSparkline)(Series(0.0, 1.0, 0.0, 0.0), 2)
+        plain(sparklines.blockSparkline)(Sequence(0.0, 1.0, 0.0, 0.0), 2)
       . assert(_ == t"█▁")
 
       test(m"a plain counter writes done over total"):
@@ -1553,7 +1553,7 @@ object Tests extends Suite("tui", m"Ultimatum Tests"):
       . assert(_ == (t"  ok", t"FAIL"))
 
       val steps =
-        Series
+        Sequence
          ( Step(t"resolve", Standing.Succeeded),
            Step(t"compile", Standing.Running),
            Step(t"publish", Standing.Pending) )

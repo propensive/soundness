@@ -364,7 +364,7 @@ object bintelInternal:
     case Type.Applied(_, _*) => true
     case _                   => false
 
-  // The opaque prelude `List`/`Set`/`Series` don't conform to `Iterable`; each
+  // The opaque prelude `List`/`Set`/`Sequence` don't conform to `Iterable`; each
   // maps to its underlying stdlib collection (used to summon a `Factory`, since
   // the opaque companion exposes only a `Conversion`, not a direct instance).
   private def aliasCollectionUnderlying(tpe: Type)(using Quotes): Option[Type] = tpe match
@@ -375,7 +375,7 @@ object bintelInternal:
       // A `Set` is a table of its own, with a `Factory` of its own: it stands for itself.
       else if alike(constructor, Type[proscenium.Set[Any]])
       then Some(Type.Applied(constructor, element))
-      else if alike(constructor, Type[proscenium.Series[Any]])
+      else if alike(constructor, Type[proscenium.Sequence[Any]])
       then Some(Type.Applied(Type[Vector], element))
       else None
 

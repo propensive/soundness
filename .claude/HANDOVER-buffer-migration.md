@@ -5,7 +5,7 @@
 Branch **`collections/iarray-flip`** in worktree
 `/Users/propensive/work/worktrees/soundness/numenor/soundness` is a long-running
 migration replacing Scala's stdlib collections with opaque, total-API aliases
-(`List`, `Set`, `Map`, `Series`, `Progression`, `IArray` in `proscenium`; prelude
+(`List`, `Set`, `Map`, `Sequence`, `Progression`, `IArray` in `proscenium`; prelude
 `-Yimports:java.lang,proscenium`). It is **PR #1658**, being finished entirely
 in-branch before merge.
 

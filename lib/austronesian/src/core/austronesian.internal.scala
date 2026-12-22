@@ -140,14 +140,14 @@ object internal:
       val inner = list[scala.collection.immutable.Set, element]
       set => inner.encoded(set.stdlib)
 
-    given seriesEncodable: [sequence <: Series, element: Encodable in Pojo]
+    given seriesEncodable: [sequence <: Sequence, element: Encodable in Pojo]
     =>  sequence[element] is Encodable in Pojo =
       Universal.cast[sequence[element] is Encodable in Pojo](seriesOf[element])
 
-    // A `Series` is no standard-library collection, so it is encoded through its view.
-    private def seriesOf[element: Encodable in Pojo]: Series[element] is Encodable in Pojo =
+    // A `Sequence` is no standard-library collection, so it is encoded through its view.
+    private def seriesOf[element: Encodable in Pojo]: Sequence[element] is Encodable in Pojo =
       val inner = list[scala.collection.immutable.IndexedSeq, element]
-      series => inner.encoded(series.stdlib)
+      sequence => inner.encoded(sequence.stdlib)
 
     // Bytes cross as the JVM's own `byte[]`, a leaf: an array of boxed bytes would be sixteen
     // times the size. The array is the frozen one, shared and only ever read.
@@ -261,12 +261,12 @@ object internal:
       Universal.cast[set[element] is Decodable in Pojo]:
         collectionOf[Set, element]
 
-    given seriesDecodable: [sequence <: Series, element]
+    given seriesDecodable: [sequence <: Sequence, element]
     =>  ( tactic: Tactic[Pojo.Error] )
     =>  ( decodable: => element is Decodable in Pojo )
     =>  sequence[element] is Decodable in Pojo =
       Universal.cast[sequence[element] is Decodable in Pojo]:
-        collectionOf[Series, element]
+        collectionOf[Sequence, element]
 
     given dataDecodable: (tactic: Tactic[Pojo.Error]) => Data is Decodable in Pojo =
       // The resolution-scoped tactic shares this instance's lifetime, as in `collectionOf`.

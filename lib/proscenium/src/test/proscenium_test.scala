@@ -322,7 +322,7 @@ object Tests extends Suite("prelude", m"Proscenium Tests"):
         scala.List((1, t"one"), (2, t"two")).to(Ledger).keys.to[List]
       . assert(_ == List(1, 2))
 
-    suite(m"Set, Map and Series"):
+    suite(m"Set, Map and Sequence"):
       test(m"a set discards duplicates"):
         Set(1, 2, 2, 3).size
       . assert(_ == 3)
@@ -344,18 +344,18 @@ object Tests extends Suite("prelude", m"Proscenium Tests"):
       . assert(_ == 0)
 
       test(m"a sequence keeps its order"):
-        Series(3, 1, 2)
-      . assert(_ == Series(3, 1, 2))
+        Sequence(3, 1, 2)
+      . assert(_ == Sequence(3, 1, 2))
 
       test(m"a sequence destructures by pattern"):
-        Series(1, 2) match
-          case Series(a, b) => (a, b)
+        Sequence(1, 2) match
+          case Sequence(a, b) => (a, b)
           case _              => (0, 0)
 
       . assert(_ == (1, 2))
 
       test(m"an empty sequence has no elements"):
-        Series.empty[Int].size
+        Sequence.empty[Int].size
       . assert(_ == 0)
 
 
@@ -569,45 +569,45 @@ object Tests extends Suite("prelude", m"Proscenium Tests"):
         evaluations()
       . assert(_ == 1)
 
-    suite(m"A series beside the standard library's vector"):
-      test(m"a series agrees at every size where its tree changes shape"):
-        SeriesProbe.boundaries
+    suite(m"A sequence beside the standard library's vector"):
+      test(m"a sequence agrees at every size where its tree changes shape"):
+        SequenceProbe.boundaries
       . assert(_ == true)
 
-      test(m"a series of references agrees through a long run of operations"):
-        SeriesProbe.agrees(0x9E3779B97F4A7C15L, 6000, false)(using Series.Shape.boxed[Any])
+      test(m"a sequence of references agrees through a long run of operations"):
+        SequenceProbe.agrees(0x9E3779B97F4A7C15L, 6000, false)(using Sequence.Shape.boxed[Any])
       . assert(_ == true)
 
-      test(m"a series of two kinds of element agrees through a long run"):
-        SeriesProbe.agrees(0x3C6EF372FE94F82AL, 6000, true)(using Series.Shape.boxed[Any])
+      test(m"a sequence of two kinds of element agrees through a long run"):
+        SequenceProbe.agrees(0x3C6EF372FE94F82AL, 6000, true)(using Sequence.Shape.boxed[Any])
       . assert(_ == true)
 
-      test(m"an unboxed series agrees through a long run of operations"):
-        SeriesProbe.agrees(0xDAA66D2C7DDF743FL, 6000, false)
-          ( using Universal.cast[Series.Shape[Any]](Series.Shape.ints) )
+      test(m"an unboxed sequence agrees through a long run of operations"):
+        SequenceProbe.agrees(0xDAA66D2C7DDF743FL, 6000, false)
+          ( using Universal.cast[Sequence.Shape[Any]](Sequence.Shape.ints) )
       . assert(_ == true)
 
-      test(m"an unboxed series given other elements agrees through a long run"):
-        SeriesProbe.agrees(0x78DDE6E5FD29F054L, 6000, true)
-          ( using Universal.cast[Series.Shape[Any]](Series.Shape.ints) )
+      test(m"an unboxed sequence given other elements agrees through a long run"):
+        SequenceProbe.agrees(0x78DDE6E5FD29F054L, 6000, true)
+          ( using Universal.cast[Sequence.Shape[Any]](Sequence.Shape.ints) )
       . assert(_ == true)
 
-      test(m"series made from one another by adding at their ends stay apart"):
-        SeriesProbe.branches(0x243F6A8885A308D3L, 20000, false)(using Series.Shape.boxed[Any])
+      test(m"sequences made from one another by adding at their ends stay apart"):
+        SequenceProbe.branches(0x243F6A8885A308D3L, 20000, false)(using Sequence.Shape.boxed[Any])
       . assert(_ == true)
 
-      test(m"unboxed series made from one another stay apart"):
-        SeriesProbe.branches(0x13198A2E03707344L, 20000, true)
-          ( using Universal.cast[Series.Shape[Any]](Series.Shape.ints) )
+      test(m"unboxed sequences made from one another stay apart"):
+        SequenceProbe.branches(0x13198A2E03707344L, 20000, true)
+          ( using Universal.cast[Sequence.Shape[Any]](Sequence.Shape.ints) )
       . assert(_ == true)
 
-      test(m"short series made from one another at either end stay apart"):
-        SeriesProbe.brief(0xA4093822299F31D0L, 20000, true)(using Series.Shape.boxed[Any])
+      test(m"short sequences made from one another at either end stay apart"):
+        SequenceProbe.brief(0xA4093822299F31D0L, 20000, true)(using Sequence.Shape.boxed[Any])
       . assert(_ == true)
 
-      test(m"short unboxed series made from one another stay apart"):
-        SeriesProbe.brief(0x082EFA98EC4E6C89L, 20000, false)
-          ( using Universal.cast[Series.Shape[Any]](Series.Shape.ints) )
+      test(m"short unboxed sequences made from one another stay apart"):
+        SequenceProbe.brief(0x082EFA98EC4E6C89L, 20000, false)
+          ( using Universal.cast[Sequence.Shape[Any]](Sequence.Shape.ints) )
       . assert(_ == true)
 
     suite(m"Frozen tables kept by an instance"):

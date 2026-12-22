@@ -409,7 +409,7 @@ extends MapTable[key, value]:
 
 // The standard library's view of a collection, for code a codec generates, which holds a
 // value it has found to be a collection without knowing which kind: a `Map`, a `Set`, a `List`
-// or a `Series` is seen through its view, made in constant time, and any other is a
+// or a `Sequence` is seen through its view, made in constant time, and any other is a
 // standard-library collection already.
 object Traversal:
   def iterable[element](collection: Any): scala.collection.Iterable[element] =
@@ -423,8 +423,8 @@ object Traversal:
       case cell: ListCell[?] =>
         Universal.cast[scala.collection.Iterable[element]](ListCell.view(cell))
 
-      case tree: SeriesTree[?] =>
-        Universal.cast[scala.collection.Iterable[element]](new SeriesView[Any](tree))
+      case tree: SequenceTree[?] =>
+        Universal.cast[scala.collection.Iterable[element]](new SequenceView[Any](tree))
 
       case other =>
         Universal.cast[scala.collection.Iterable[element]](other)

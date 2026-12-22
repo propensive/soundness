@@ -40,7 +40,7 @@ package proscenium
 final class QueueData(val size: Int):
   // A queue which holds `size` elements while four times as many pass through it.
   def churnUnboxed(): Long =
-    val queue = Queue[Int]()(using Series.Shape.ints)
+    val queue = Queue[Int]()(using Sequence.Shape.ints)
     var total = 0L
     var index = 0
 
@@ -95,7 +95,7 @@ final class QueueData(val size: Int):
 
   // A queue filled from empty, and emptied.
   def drainUnboxed(): Long =
-    val queue = Queue[Int]()(using Series.Shape.ints)
+    val queue = Queue[Int]()(using Sequence.Shape.ints)
     var total = 0L
     var index = 0
 
@@ -138,7 +138,7 @@ final class QueueData(val size: Int):
 
   // A queue used from both its ends: filled at the front, and emptied from the back.
   def endsUnboxed(): Long =
-    val queue = Queue[Int]()(using Series.Shape.ints)
+    val queue = Queue[Int]()(using Sequence.Shape.ints)
     var total = 0L
     var index = 0
 
@@ -210,12 +210,12 @@ object QueueTiming:
         (name, unboxed, boxed, deque) =>
 
         // Each warmed, in turn, before any is measured.
-        SeriesTiming.least(unboxed, budget/3)
-        SeriesTiming.least(boxed, budget/3)
-        SeriesTiming.least(deque, budget/3)
-        val base = SeriesTiming.least(deque, budget)
-        val first = SeriesTiming.least(unboxed, budget)
-        val second = SeriesTiming.least(boxed, budget)
+        SequenceTiming.least(unboxed, budget/3)
+        SequenceTiming.least(boxed, budget/3)
+        SequenceTiming.least(deque, budget/3)
+        val base = SequenceTiming.least(deque, budget)
+        val first = SequenceTiming.least(unboxed, budget)
+        val second = SequenceTiming.least(boxed, budget)
 
         java.lang.System.out.nn.println
           ( java.lang.String.format

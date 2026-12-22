@@ -35,13 +35,13 @@ package proscenium
 import scala.collection.immutable as sci
 import scala.collection.mutable as scm
 
-// The elements, and three sequences of them, for one size: a `Series` whose leaves are arrays
-// of `Int`, a `Series` of the same integers boxed, which is what code that knows its elements
+// The elements, and three buffers of them, for one size: a `Sequence` whose leaves are arrays
+// of `Int`, a `Sequence` of the same integers boxed, which is what code that knows its elements
 // only as a type parameter makes, and the standard library's `Vector`. Every operation is a
 // method for each of the three, giving a number which says what it did, so that the suite can
 // check that they agree before it times them.
-final class SeriesData(val size: Int):
-  private given boxes: Series.Shape[Int] = Series.Shape.boxed[Int]
+final class SequenceData(val size: Int):
+  private given boxes: Sequence.Shape[Int] = Sequence.Shape.boxed[Int]
 
   val values: Array[Int]^{} = Array.tabulate(size) { index => index*7919 + 13 }
 
@@ -68,26 +68,26 @@ final class SeriesData(val size: Int):
     Array.freeze(shuffled)
 
   // Built through each one's own builder.
-  def buildUnboxed(): Series[Int] =
-    Series.build[Int] { sequence =>
+  def buildUnboxed(): Sequence[Int] =
+    Sequence.build[Int] { buffer =>
       var index = 0
 
       // Bounded by the size.
       while index < size do
-        sequence.add(values(index))
+        buffer.add(values(index))
         index += 1
-    } (using Series.Shape.ints)
+    } (using Sequence.Shape.ints)
 
-  // A series of references is built of them, as the standard library's builder is given
+  // A sequence of references is built of them, as the standard library's builder is given
   // its numbers in their boxes.
-  def buildBoxed(): Series[Int] =
-    Universal.cast[Series[Int]]:
-      Series.build[java.lang.Integer]: sequence =>
+  def buildBoxed(): Sequence[Int] =
+    Universal.cast[Sequence[Int]]:
+      Sequence.build[java.lang.Integer]: buffer =>
         var index = 0
 
         // Bounded by the size.
         while index < size do
-          sequence.add(java.lang.Integer.valueOf(values(index)).nn)
+          buffer.add(java.lang.Integer.valueOf(values(index)).nn)
           index += 1
 
   def buildStdlib(): sci.Vector[Int] =
@@ -101,34 +101,34 @@ final class SeriesData(val size: Int):
 
     builder.result()
 
-  val unboxed: Series[Int] = buildUnboxed()
-  val boxed: Series[Int] = buildBoxed()
+  val unboxed: Sequence[Int] = buildUnboxed()
+  val boxed: Sequence[Int] = buildBoxed()
   val stdlib: sci.Vector[Int] = buildStdlib()
 
   // Equal to the three above, and not the same objects, so that a comparison of references
   // settles nothing.
-  val unboxed2: Series[Int] = buildUnboxed()
-  val boxed2: Series[Int] = buildBoxed()
+  val unboxed2: Sequence[Int] = buildUnboxed()
+  val boxed2: Sequence[Int] = buildBoxed()
   val stdlib2: sci.Vector[Int] = buildStdlib()
 
-  def builtUnboxed(): Long = Series.size(buildUnboxed())
-  def builtBoxed(): Long = Series.size(buildBoxed())
+  def builtUnboxed(): Long = Sequence.size(buildUnboxed())
+  def builtBoxed(): Long = Sequence.size(buildBoxed())
   def builtStdlib(): Long = buildStdlib().length
 
   // Grown one element at a time, each step a new immutable value.
-  def append(start: Series[Int]): Series[Int] =
-    var series = start
+  def append(start: Sequence[Int]): Sequence[Int] =
+    var sequence = start
     var index = 0
 
     // Bounded by the size.
     while index < size do
-      series = Series.append(series, values(index))
+      sequence = Sequence.append(sequence, values(index))
       index += 1
 
-    series
+    sequence
 
-  def appendUnboxed(): Long = Series.size(append(Series.empty[Int](using Series.Shape.ints)))
-  def appendBoxed(): Long = Series.size(append(Series.empty[Int]))
+  def appendUnboxed(): Long = Sequence.size(append(Sequence.empty[Int](using Sequence.Shape.ints)))
+  def appendBoxed(): Long = Sequence.size(append(Sequence.empty[Int]))
 
   def appendStdlib(): Long =
     var vector = sci.Vector.empty[Int]
@@ -141,19 +141,19 @@ final class SeriesData(val size: Int):
 
     vector.length
 
-  def prepend(start: Series[Int]): Series[Int] =
-    var series = start
+  def prepend(start: Sequence[Int]): Sequence[Int] =
+    var sequence = start
     var index = 0
 
     // Bounded by the size.
     while index < size do
-      series = Series.prepend(series, values(index))
+      sequence = Sequence.prepend(sequence, values(index))
       index += 1
 
-    series
+    sequence
 
-  def prependUnboxed(): Long = Series.size(prepend(Series.empty[Int](using Series.Shape.ints)))
-  def prependBoxed(): Long = Series.size(prepend(Series.empty[Int]))
+  def prependUnboxed(): Long = Sequence.size(prepend(Sequence.empty[Int](using Sequence.Shape.ints)))
+  def prependBoxed(): Long = Sequence.size(prepend(Sequence.empty[Int]))
 
   def prependStdlib(): Long =
     var vector = sci.Vector.empty[Int]
@@ -181,20 +181,20 @@ final class SeriesData(val size: Int):
 
     total
 
-  // A series of references is read as one, as the standard library's vector is, and the
+  // A sequence of references is read as one, as the standard library's vector is, and the
   // number taken out of its box by the reader.
-  private def references(series: Series[Int]): Series[java.lang.Integer] =
-    Universal.cast[Series[java.lang.Integer]](series)
+  private def references(sequence: Sequence[Int]): Sequence[java.lang.Integer] =
+    Universal.cast[Sequence[java.lang.Integer]](sequence)
 
   // Every position read, one after another.
 
   def scanUnboxed(): Long =
-    val series = unboxed
-    summed(size)(Series.at(series, _))
+    val sequence = unboxed
+    summed(size)(Sequence.at(sequence, _))
 
   def scanBoxed(): Long =
-    val series = references(boxed)
-    summed(size)(Series.at(series, _).intValue)
+    val sequence = references(boxed)
+    summed(size)(Sequence.at(sequence, _).intValue)
 
   def scanStdlib(): Long =
     val vector = stdlib
@@ -202,19 +202,19 @@ final class SeriesData(val size: Int):
 
   // Every position read, in the shuffled order.
   def seekUnboxed(): Long =
-    val series = unboxed
-    summed(size) { index => Series.at(series, sought(index)) }
+    val sequence = unboxed
+    summed(size) { index => Sequence.at(sequence, sought(index)) }
 
   def seekBoxed(): Long =
-    val series = references(boxed)
-    summed(size) { index => Series.at(series, sought(index)).intValue }
+    val sequence = references(boxed)
+    summed(size) { index => Sequence.at(sequence, sought(index)).intValue }
 
   def seekStdlib(): Long =
     val vector = stdlib
     summed(size) { index => vector(sought(index)) }
 
-  val frontedUnboxed: Series[Int] = prepend(Series.empty[Int](using Series.Shape.ints))
-  val frontedBoxed: Series[Int] = prepend(Series.empty[Int])
+  val frontedUnboxed: Sequence[Int] = prepend(Sequence.empty[Int](using Sequence.Shape.ints))
+  val frontedBoxed: Sequence[Int] = prepend(Sequence.empty[Int])
 
   val frontedStdlib: sci.Vector[Int] =
     var vector = sci.Vector.empty[Int]
@@ -228,56 +228,56 @@ final class SeriesData(val size: Int):
     vector
 
   def seekFrontedUnboxed(): Long =
-    val series = frontedUnboxed
-    val length = Series.size(series)
-    summed(size) { index => Series.at(series, sought(index)%length) }
+    val sequence = frontedUnboxed
+    val length = Sequence.size(sequence)
+    summed(size) { index => Sequence.at(sequence, sought(index)%length) }
 
   def seekFrontedBoxed(): Long =
-    val series = references(frontedBoxed)
-    val length = Series.size(series)
-    summed(size) { index => Series.at(series, sought(index)%length).intValue }
+    val sequence = references(frontedBoxed)
+    val length = Sequence.size(sequence)
+    summed(size) { index => Sequence.at(sequence, sought(index)%length).intValue }
 
   def seekFrontedStdlib(): Long =
     val vector = frontedStdlib
     val length = vector.length
     summed(size) { index => vector(sought(index)%length) }
 
-  val middleUnboxed: Series[Int] = Series.slice(unboxed, size/4, size - size/4)
-  val middleBoxed: Series[Int] = Series.slice(boxed, size/4, size - size/4)
+  val middleUnboxed: Sequence[Int] = Sequence.slice(unboxed, size/4, size - size/4)
+  val middleBoxed: Sequence[Int] = Sequence.slice(boxed, size/4, size - size/4)
   val middleStdlib: sci.Vector[Int] = stdlib.slice(size/4, size - size/4)
 
   def seekMiddleUnboxed(): Long =
-    val series = middleUnboxed
-    val length = Series.size(series)
-    summed(size) { index => Series.at(series, sought(index)%length) }
+    val sequence = middleUnboxed
+    val length = Sequence.size(sequence)
+    summed(size) { index => Sequence.at(sequence, sought(index)%length) }
 
   def seekMiddleBoxed(): Long =
-    val series = references(middleBoxed)
-    val length = Series.size(series)
-    summed(size) { index => Series.at(series, sought(index)%length).intValue }
+    val sequence = references(middleBoxed)
+    val length = Sequence.size(sequence)
+    summed(size) { index => Sequence.at(sequence, sought(index)%length).intValue }
 
   def seekMiddleStdlib(): Long =
     val vector = middleStdlib
     val length = vector.length
     summed(size) { index => vector(sought(index)%length) }
 
-  val joinedUnboxed: Series[Int] =
-    Series.concat(Series.slice(unboxed, 0, size/2), Series.slice(unboxed, size/2, size))
+  val joinedUnboxed: Sequence[Int] =
+    Sequence.concat(Sequence.slice(unboxed, 0, size/2), Sequence.slice(unboxed, size/2, size))
 
-  val joinedBoxed: Series[Int] =
-    Series.concat(Series.slice(boxed, 0, size/2), Series.slice(boxed, size/2, size))
+  val joinedBoxed: Sequence[Int] =
+    Sequence.concat(Sequence.slice(boxed, 0, size/2), Sequence.slice(boxed, size/2, size))
 
   val joinedStdlib: sci.Vector[Int] = stdlib.slice(0, size/2) ++ stdlib.slice(size/2, size)
 
   def seekJoinedUnboxed(): Long =
-    val series = joinedUnboxed
-    val length = Series.size(series)
-    summed(size) { index => Series.at(series, sought(index)%length) }
+    val sequence = joinedUnboxed
+    val length = Sequence.size(sequence)
+    summed(size) { index => Sequence.at(sequence, sought(index)%length) }
 
   def seekJoinedBoxed(): Long =
-    val series = references(joinedBoxed)
-    val length = Series.size(series)
-    summed(size) { index => Series.at(series, sought(index)%length).intValue }
+    val sequence = references(joinedBoxed)
+    val length = Sequence.size(sequence)
+    summed(size) { index => Sequence.at(sequence, sought(index)%length).intValue }
 
   def seekJoinedStdlib(): Long =
     val vector = joinedStdlib
@@ -286,28 +286,28 @@ final class SeriesData(val size: Int):
 
   // One position in sixteen given a new element, each a new immutable value, and then read.
   def defineUnboxed(): Long =
-    var series = unboxed
+    var sequence = unboxed
     var index = 0
 
     // Bounded by the size.
     while index < size do
-      series = Series.define(series, sought(index), index)
+      sequence = Sequence.define(sequence, sought(index), index)
       index += 16
 
-    val result = series
-    summed(size/16) { index => Series.at(result, sought(index*16)) }
+    val result = sequence
+    summed(size/16) { index => Sequence.at(result, sought(index*16)) }
 
   def defineBoxed(): Long =
-    var series = references(boxed)
+    var sequence = references(boxed)
     var index = 0
 
     // Bounded by the size.
     while index < size do
-      series = Series.define(series, sought(index), index)
+      sequence = Sequence.define(sequence, sought(index), index)
       index += 16
 
-    val result = series
-    summed(size/16) { index => Series.at(result, sought(index*16)).intValue }
+    val result = sequence
+    summed(size/16) { index => Sequence.at(result, sought(index*16)).intValue }
 
   def defineStdlib(): Long =
     var vector = stdlib
@@ -322,9 +322,9 @@ final class SeriesData(val size: Int):
     summed(size/16) { index => result(sought(index*16)) }
 
   // Every element handed to a function.
-  def each(series: Series[Int]): Long =
+  def each(sequence: Sequence[Int]): Long =
     var total = 0L
-    Series.visit(series) { element => total += element }
+    Sequence.visit(sequence) { element => total += element }
     total
 
   def eachUnboxed(): Long = each(unboxed)
@@ -336,8 +336,8 @@ final class SeriesData(val size: Int):
     total
 
   // Every element drawn from an iterator.
-  def iterate(series: Series[Int]): Long =
-    val iterator = Series.iterator(series)
+  def iterate(sequence: Sequence[Int]): Long =
+    val iterator = Sequence.iterator(sequence)
     var total = 0L
 
     // Terminated by the iterator's end.
@@ -355,36 +355,36 @@ final class SeriesData(val size: Int):
     while iterator.hasNext do total += iterator.next()
     total
 
-  // A series of the same length, of each element changed.
+  // A sequence of the same length, of each element changed.
   def mapUnboxed(): Long =
-    Series.size(Series.map[Int, Int](unboxed, _ + 1)(using Series.Shape.ints))
+    Sequence.size(Sequence.map[Int, Int](unboxed, _ + 1)(using Sequence.Shape.ints))
 
-  def mapBoxed(): Long = Series.size(Series.map[Int, Int](boxed, _ + 1))
+  def mapBoxed(): Long = Sequence.size(Sequence.map[Int, Int](boxed, _ + 1))
   def mapStdlib(): Long = stdlib.map(_ + 1).length
 
-  // Two series of the same size joined.
-  def joinUnboxed(): Long = Series.size(Series.concat(unboxed, unboxed2))
-  def joinBoxed(): Long = Series.size(Series.concat(boxed, boxed2))
+  // Two sequence of the same size joined.
+  def joinUnboxed(): Long = Sequence.size(Sequence.concat(unboxed, unboxed2))
+  def joinBoxed(): Long = Sequence.size(Sequence.concat(boxed, boxed2))
   def joinStdlib(): Long = (stdlib ++ stdlib2).length
 
-  // A few elements joined to the end of the series.
-  val fewUnboxed: Series[Int] = Series.slice(unboxed, 0, 5)
-  val fewBoxed: Series[Int] = Series.slice(boxed, 0, 5)
+  // A few elements joined to the end of the sequence.
+  val fewUnboxed: Sequence[Int] = Sequence.slice(unboxed, 0, 5)
+  val fewBoxed: Sequence[Int] = Sequence.slice(boxed, 0, 5)
   val fewStdlib: sci.Vector[Int] = stdlib.slice(0, 5)
 
-  def extendUnboxed(): Long = Series.size(Series.concat(unboxed, fewUnboxed))
-  def extendBoxed(): Long = Series.size(Series.concat(boxed, fewBoxed))
+  def extendUnboxed(): Long = Sequence.size(Sequence.concat(unboxed, fewUnboxed))
+  def extendBoxed(): Long = Sequence.size(Sequence.concat(boxed, fewBoxed))
   def extendStdlib(): Long = (stdlib ++ fewStdlib).length
 
-  // An element put into the middle of the series, by taking it apart and joining it.
-  def insert(series: Series[Int], one: Series[Int]): Long =
+  // An element put into the middle of the sequence, by taking it apart and joining it.
+  def insert(sequence: Sequence[Int], one: Sequence[Int]): Long =
     val half = size/2
 
-    Series.size:
-      Series.concat(Series.concat(Series.slice(series, 0, half), one), Series.drop(series, half))
+    Sequence.size:
+      Sequence.concat(Sequence.concat(Sequence.slice(sequence, 0, half), one), Sequence.drop(sequence, half))
 
-  val oneUnboxed: Series[Int] = Series.slice(unboxed, 0, 1)
-  val oneBoxed: Series[Int] = Series.slice(boxed, 0, 1)
+  val oneUnboxed: Sequence[Int] = Sequence.slice(unboxed, 0, 1)
+  val oneBoxed: Sequence[Int] = Sequence.slice(boxed, 0, 1)
 
   def insertUnboxed(): Long = insert(unboxed, oneUnboxed)
   def insertBoxed(): Long = insert(boxed, oneBoxed)
@@ -393,10 +393,10 @@ final class SeriesData(val size: Int):
     val half = size/2
     stdlib.patch(half, sci.List(13), 0).length
 
-  // The middle half of the series.
-  def slice(series: Series[Int]): Long =
-    val part = Series.slice(series, size/4, size - size/4)
-    Series.size(part) + Series.at(part, 0)
+  // The middle half of the sequence.
+  def slice(sequence: Sequence[Int]): Long =
+    val part = Sequence.slice(sequence, size/4, size - size/4)
+    Sequence.size(part) + Sequence.at(part, 0)
 
   def sliceUnboxed(): Long = slice(unboxed)
   def sliceBoxed(): Long = slice(boxed)
@@ -406,14 +406,14 @@ final class SeriesData(val size: Int):
     part.length + part(0)
 
   // The first element taken away until there is none: `tail`, as a list would be read.
-  def tails(start: Series[Int]): Long =
-    var series = start
+  def tails(start: Sequence[Int]): Long =
+    var sequence = start
     var total = 0L
 
-    // Terminated by the series's end.
-    while !Series.nil(series) do
-      total += Series.head(series)
-      series = Series.tail(series)
+    // Terminated by the sequence's end.
+    while !Sequence.nil(sequence) do
+      total += Sequence.head(sequence)
+      sequence = Sequence.tail(sequence)
 
     total
 
@@ -432,14 +432,14 @@ final class SeriesData(val size: Int):
     total
 
   // The last element taken away until there is none.
-  def leads(start: Series[Int]): Long =
-    var series = start
+  def leads(start: Sequence[Int]): Long =
+    var sequence = start
     var total = 0L
 
-    // Terminated by the series's end.
-    while !Series.nil(series) do
-      total += Series.last(series)
-      series = Series.lead(series)
+    // Terminated by the sequence's end.
+    while !Sequence.nil(sequence) do
+      total += Sequence.last(sequence)
+      sequence = Sequence.lead(sequence)
 
     total
 
@@ -457,12 +457,12 @@ final class SeriesData(val size: Int):
 
     total
 
-  // Whether the series has an element which it does not have: every element is compared.
-  def hasUnboxed(): Long = if Series.has(unboxed, -1) then 1L else 0L
-  def hasBoxed(): Long = if Series.has(boxed, -1) then 1L else 0L
+  // Whether the sequence has an element which it does not have: every element is compared.
+  def hasUnboxed(): Long = if Sequence.has(unboxed, -1) then 1L else 0L
+  def hasBoxed(): Long = if Sequence.has(boxed, -1) then 1L else 0L
   def hasStdlib(): Long = if stdlib.contains(-1) then 1L else 0L
 
-  // Whether two series which are equal are so, and what one hashes to.
+  // Whether two sequence which are equal are so, and what one hashes to.
   def equalUnboxed(): Long = if Universal.equal(unboxed, unboxed2) then 1L else 0L
   def equalBoxed(): Long = if Universal.equal(boxed, boxed2) then 1L else 0L
   def equalStdlib(): Long = if Universal.equal(stdlib, stdlib2) then 1L else 0L
@@ -471,23 +471,23 @@ final class SeriesData(val size: Int):
   def hashBoxed(): Long = Universal.hash(boxed)
   def hashStdlib(): Long = Universal.hash(stdlib)
 
-  // The series in the opposite order.
-  def invertUnboxed(): Long = Series.at[Int](Series.invert(unboxed), 0)
-  def invertBoxed(): Long = Series.at[Int](Series.invert(boxed), 0)
+  // The sequence in the opposite order.
+  def invertUnboxed(): Long = Sequence.at[Int](Sequence.invert(unboxed), 0)
+  def invertBoxed(): Long = Sequence.at[Int](Sequence.invert(boxed), 0)
   def invertStdlib(): Long = stdlib.reverse(0)
 
   // The mutable form beside the standard library's buffer: filled, read at every position in
   // the shuffled order, and written at every position in that order.
-  def fillSequence(): Sequence[Int]^ =
-    val sequence = Sequence[Int]()(using Series.Shape.ints)
+  def fillSequence(): Buffer[Int]^ =
+    val buffer = Buffer[Int]()(using Sequence.Shape.ints)
     var index = 0
 
     // Bounded by the size.
     while index < size do
-      sequence.add(values(index))
+      buffer.add(values(index))
       index += 1
 
-    sequence
+    buffer
 
   def fillBuffer(): scm.ArrayBuffer[Int] =
     val buffer = new scm.ArrayBuffer[Int]()
@@ -504,12 +504,12 @@ final class SeriesData(val size: Int):
   def filledBuffer(): Long = fillBuffer().length
 
   def writeSequence(): Long =
-    val sequence = fillSequence()
+    val buffer = fillSequence()
     var index = 0
 
     // Bounded by the size.
     while index < size do
-      sequence(sought(index)) = index
+      buffer(sought(index)) = index
       index += 1
 
     var total = 0L
@@ -517,7 +517,7 @@ final class SeriesData(val size: Int):
 
     // Bounded by the size.
     while index < size do
-      total += sequence.read(sought(index))
+      total += buffer.read(sought(index))
       index += 1
 
     total
@@ -545,11 +545,11 @@ final class SeriesData(val size: Int):
   // empty, emptied and filled again, copied out to an array, filled from one, and sorted.
 
   def popSequence(): Long =
-    val sequence = fillSequence()
+    val buffer = fillSequence()
     var total = 0L
 
     // Bounded by the size.
-    while sequence.size > 0 do total += sequence.pull()
+    while buffer.size > 0 do total += buffer.pull()
 
     total
 
@@ -563,22 +563,22 @@ final class SeriesData(val size: Int):
     total
 
   def refillSequence(): Long =
-    val sequence = fillSequence()
+    val buffer = fillSequence()
     var round = 0
 
     // Four rounds.
     while round < 4 do
-      sequence.clear()
+      buffer.clear()
       var index = 0
 
       // Bounded by the size.
       while index < size do
-        sequence.add(values(index))
+        buffer.add(values(index))
         index += 1
 
       round += 1
 
-    sequence.size
+    buffer.size
 
   def refillBuffer(): Long =
     val buffer = fillBuffer()
@@ -610,10 +610,10 @@ final class SeriesData(val size: Int):
 
   def bulkSequence(): Long =
     val raw: scala.Array[Int]^ = new scala.Array[Int](size)
-    val sequence = Sequence[Int]()(using Series.Shape.ints)
-    sequence.extend(raw, 0, size)
-    sequence.extend(raw, 0, size)
-    sequence.size.toLong + sequence.read(size)
+    val buffer = Buffer[Int]()(using Sequence.Shape.ints)
+    buffer.extend(raw, 0, size)
+    buffer.extend(raw, 0, size)
+    buffer.size.toLong + buffer.read(size)
 
   def bulkBuffer(): Long =
     val raw: scala.Array[Int] = new scala.Array[Int](size)
@@ -623,16 +623,16 @@ final class SeriesData(val size: Int):
     buffer.length.toLong + buffer(size)
 
   def sortSequence(): Long =
-    val sequence = Sequence[Int]()(using Series.Shape.ints)
+    val buffer = Buffer[Int]()(using Sequence.Shape.ints)
     var index = 0
 
     // Bounded by the size.
     while index < size do
-      sequence.add(sought(index))
+      buffer.add(sought(index))
       index += 1
 
-    sequence.rearrange { array => java.util.Arrays.sort(scala.Universal.cast[scala.Array[AnyRef | Null]](array)) }
-    sequence.read(0).toLong + sequence.read(size - 1) + sequence.read(size/2)
+    buffer.rearrange { array => java.util.Arrays.sort(scala.Universal.cast[scala.Array[AnyRef | Null]](array)) }
+    buffer.read(0).toLong + buffer.read(size - 1) + buffer.read(size/2)
 
   def sortBuffer(): Long =
     val buffer = new scm.ArrayBuffer[Int]()
@@ -646,19 +646,19 @@ final class SeriesData(val size: Int):
     buffer.sortInPlace()
     buffer(0).toLong + buffer(size - 1) + buffer(size/2)
 
-  // A series edited at one position in sixteen: thawed, written in place and frozen, beside a
+  // A sequence edited at one position in sixteen: thawed, written in place and frozen, beside a
   // vector updated as many times.
   def editSequence(): Long =
-    val sequence = Series.thaw(unboxed)
+    val buffer = Sequence.thaw(unboxed)
     var index = 0
 
     // Bounded by the size.
     while index < size do
-      sequence(sought(index)) = index
+      buffer(sought(index)) = index
       index += 16
 
-    val result = Series.freeze(sequence)
-    summed(size/16) { index => Series.at(result, sought(index*16)) }
+    val result = Sequence.freeze(buffer)
+    summed(size/16) { index => Sequence.at(result, sought(index*16)) }
 
   // The names of the rows, and the three ways of each, for the suite and for a quick look.
   val rows: scala.List[(String, () -> Long, () -> Long, () -> Long)] = scala.List
@@ -693,8 +693,8 @@ final class SeriesData(val size: Int):
       ("bulk", () => bulkSequence(), () => bulkSequence(), () => bulkBuffer()),
       ("sort", () => sortSequence(), () => sortSequence(), () => sortBuffer()) )
 
-  // The rows whose three ways do not give the same number. A hash is left aside: a series
-  // need not hash as a vector does, only as another series equal to it does.
+  // The rows whose three ways do not give the same number. A hash is left aside: a sequence
+  // need not hash as a vector does, only as another sequence equal to it does.
   def unsound: scala.List[String] =
     rows.collect:
       case (name, unboxed, boxed, stdlib)
@@ -703,8 +703,8 @@ final class SeriesData(val size: Int):
         name
 
 // A quick look at every row, without the suite: the least time each way takes, of several
-// trials, and how the two series stand to the vector.
-object SeriesTiming:
+// trials, and how the two sequence stand to the vector.
+object SequenceTiming:
   def least(body: () -> Long, budget: Long): Double =
     var sink = 0L
     var calls = 1
@@ -733,7 +733,7 @@ object SeriesTiming:
     val budget = (if arguments.length > 2 then arguments(2).toLong else 1500L)*1000000L
 
     sizes.foreach: size =>
-      val data = new SeriesData(size)
+      val data = new SequenceData(size)
       java.lang.System.out.nn.println("size "+size+" unsound "+data.unsound)
 
       data.rows.foreach: (name, unboxed, boxed, stdlib) =>

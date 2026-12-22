@@ -606,14 +606,14 @@ object Mathml:
       val lines = cell.lines.map(_.text.inspect).join(t" ")
       t"Cell(${cell.width}×${cell.height}@${cell.baseline} $lines)"
 
-    val empty: Cell = Cell(Series(Writing.empty), 0, 0)
+    val empty: Cell = Cell(Sequence(Writing.empty), 0, 0)
 
     def line(text: Text): Cell =
       val writing = Writing(text)
-      Cell(Series(writing), summon[Writing is Measurable].width(writing), 0)
+      Cell(Sequence(writing), summon[Writing is Measurable].width(writing), 0)
 
     def blank(width: Int, height: Int, baseline: Int): Cell =
-      Cell(Iterator.fill(max(height, 1))(spaces(width)).to[Series], max(width, 0), baseline)
+      Cell(Iterator.fill(max(height, 1))(spaces(width)).to[Sequence], max(width, 0), baseline)
 
     // Horizontal, baseline-aligned concatenation — the workhorse for `<mrow>`. Each
     // cell is framed with blank rows so every baseline lines up, then rows are joined.
@@ -636,7 +636,7 @@ object Mathml:
           . reduceLeft: (left, right) =>
             left.zip(right).map: (l, r) => t"$l$r"
 
-        Cell(Series.from(rows.map(Writing(_))), cells.map(_.width).total, ascent)
+        Cell(Sequence.from(rows.map(Writing(_))), cells.map(_.width).total, ascent)
 
     def fraction(numerator: Cell, denominator: Cell): Cell =
       val width = max(numerator.width, denominator.width) + 2
@@ -715,7 +715,7 @@ object Mathml:
       val height = base.height + script.height
 
       val lines =
-        Series.from:
+        Sequence.from:
           (0 until height).map: row =>
             Writing(t"${slice(base, row - script.height)}${slice(script, row)}")
 
@@ -725,7 +725,7 @@ object Mathml:
       val height = base.height + script.height
 
       val lines =
-        Series.from:
+        Sequence.from:
           (0 until height).map: row =>
             Writing(t"${slice(base, row)}${slice(script, row - base.height)}")
 
@@ -737,7 +737,7 @@ object Mathml:
       val middle = superscript.height + base.height
 
       val lines =
-        Series.from:
+        Sequence.from:
           (0 until height).map: row =>
             val left = slice(base, row - superscript.height)
 
@@ -800,7 +800,7 @@ object Mathml:
       if inner.height > 1 then tallRadical(inner) else
         val overline = Writing(t"$Corner${repeat(Bar, inner.width).text}")
         val body = Writing(t"$Radical${slice(inner, 0)}")
-        Cell(Series(overline, body), inner.width + 1, 1)
+        Cell(Sequence(overline, body), inner.width + 1, 1)
 
     private def tallRadical(inner: Cell): Cell =
       val overline = Writing(t" $Corner${repeat(Bar, inner.width).text}")
@@ -811,7 +811,7 @@ object Mathml:
         val foot = if ordinal.n0 == inner.height - 1 then Tick else ' '
         Writing(t"$foot$Stem${line.text}")
 
-      Cell(Series(overline) + body, inner.width + 2, inner.baseline + 1)
+      Cell(Sequence(overline) + body, inner.width + 2, inner.baseline + 1)
 
     // An nth root always uses the tall sign so the `index` can sit one line above,
     // to the left of the corner.
@@ -835,7 +835,7 @@ object Mathml:
     def bracket(char: Char, height: Int, baseline: Int, opening: Boolean): Cell =
       if height <= 1 then line(char.show) else
         val glyphs =
-          Series.from:
+          Sequence.from:
             (0 until height).map: row =>
               Writing(bracketGlyph(char, row, height, baseline, opening).show)
 
@@ -875,7 +875,7 @@ object Mathml:
         val (strokes, circle) = integralShape(char)
 
         val lines =
-          Series.from:
+          Sequence.from:
             (0 until height).map: row =>
               val glyphs = (0 until strokes).map: column =>
                 if row == 0 then t"╭"
@@ -913,7 +913,7 @@ object Mathml:
       val width = depth + 3
 
       val lines =
-        Series.from:
+        Sequence.from:
           (0 until height).map: row =>
             if row == 0 then repeat('▁', width)
             else if row == height - 1 then repeat('▔', width) else
@@ -930,7 +930,7 @@ object Mathml:
       val width = 4
 
       val lines =
-        Series.from:
+        Sequence.from:
           (0 until height).map: row =>
             if row == 0 then Writing(t"┬${repeat(Bar, width - 2).text}┬")
             else Writing(t"$Stem${spaces(width - 2).text}$Stem")
@@ -995,7 +995,7 @@ object Mathml:
       case node =>
         node.text.lay(row(node.contents))(line)
 
-  case class Cell(lines: Series[Writing], width: Int, baseline: Int):
+  case class Cell(lines: Sequence[Writing], width: Int, baseline: Int):
     import anticipation.*
     import gossamer.*
     import denominative.*
@@ -1029,8 +1029,8 @@ object Mathml:
       val blank = Cell.spaces(width)
 
       Cell
-        ( Iterator.fill(above)(blank).to[Series] + lines +
-          Iterator.fill(below)(blank).to[Series],
+        ( Iterator.fill(above)(blank).to[Sequence] + lines +
+          Iterator.fill(below)(blank).to[Sequence],
           width,
           ascent )
 

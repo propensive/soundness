@@ -35,7 +35,7 @@ package proscenium
 import scala.collection.mutable as scm
 
 // The buffer a parser keeps and fills again for every row or every array it reads, three ways:
-// a `Sequence`, the standard library's `ArrayBuffer`, and an array with a count beside it,
+// a `Buffer`, the standard library's `ArrayBuffer`, and an array with a count beside it,
 // doubled when it is full, which is the least such a buffer can be. `FlatInts` and `FlatTexts`
 // are that array, written out for each kind of element as a parser would write it.
 
@@ -112,8 +112,8 @@ final class BufferData(val size: Int):
   val words: Array[String]^{} =
     Array.tabulate(size) { index => java.lang.Integer.toString(index*7919 + 13).nn }
 
-  def freshIntsSequence(): Long =
-    val buffer = Sequence[Int]()(using Series.Shape.ints)
+  def freshIntsBuffer(): Long =
+    val buffer = Buffer[Int]()(using Sequence.Shape.ints)
     var index = 0
 
     // Bounded by the size.
@@ -123,8 +123,8 @@ final class BufferData(val size: Int):
 
     buffer.size.toLong + buffer.read(size - 1)
 
-  def refillIntsSequence(): Long =
-    val buffer = Sequence[Int]()(using Series.Shape.ints)
+  def refillIntsBuffer(): Long =
+    val buffer = Buffer[Int]()(using Sequence.Shape.ints)
     var round = 0
 
     // Sixteen rounds.
@@ -141,8 +141,8 @@ final class BufferData(val size: Int):
 
     buffer.size.toLong + buffer.read(size - 1)
 
-  def readIntsSequence(): Long =
-    val buffer = Sequence[Int]()(using Series.Shape.ints)
+  def readIntsBuffer(): Long =
+    val buffer = Buffer[Int]()(using Sequence.Shape.ints)
     var index = 0
 
     // Bounded by the size.
@@ -166,8 +166,8 @@ final class BufferData(val size: Int):
 
     total
 
-  def copyIntsSequence(): Long =
-    val buffer = Sequence[Int]()(using Series.Shape.ints)
+  def copyIntsBuffer(): Long =
+    val buffer = Buffer[Int]()(using Sequence.Shape.ints)
     var index = 0
 
     // Bounded by the size.
@@ -186,7 +186,7 @@ final class BufferData(val size: Int):
 
     total
 
-  def freshIntsBuffer(): Long =
+  def freshIntsArrayBuffer(): Long =
     val buffer = new scm.ArrayBuffer[Int]()
     var index = 0
 
@@ -197,7 +197,7 @@ final class BufferData(val size: Int):
 
     buffer.length.toLong + buffer.apply(size - 1)
 
-  def refillIntsBuffer(): Long =
+  def refillIntsArrayBuffer(): Long =
     val buffer = new scm.ArrayBuffer[Int]()
     var round = 0
 
@@ -215,7 +215,7 @@ final class BufferData(val size: Int):
 
     buffer.length.toLong + buffer.apply(size - 1)
 
-  def readIntsBuffer(): Long =
+  def readIntsArrayBuffer(): Long =
     val buffer = new scm.ArrayBuffer[Int]()
     var index = 0
 
@@ -240,7 +240,7 @@ final class BufferData(val size: Int):
 
     total
 
-  def copyIntsBuffer(): Long =
+  def copyIntsArrayBuffer(): Long =
     val buffer = new scm.ArrayBuffer[Int]()
     var index = 0
 
@@ -334,8 +334,8 @@ final class BufferData(val size: Int):
 
     total
 
-  def freshTextsSequence(): Long =
-    val buffer = Sequence[String]()
+  def freshTextsBuffer(): Long =
+    val buffer = Buffer[String]()
     var index = 0
 
     // Bounded by the size.
@@ -345,8 +345,8 @@ final class BufferData(val size: Int):
 
     buffer.size.toLong + buffer.read(size - 1).length
 
-  def refillTextsSequence(): Long =
-    val buffer = Sequence[String]()
+  def refillTextsBuffer(): Long =
+    val buffer = Buffer[String]()
     var round = 0
 
     // Sixteen rounds.
@@ -363,8 +363,8 @@ final class BufferData(val size: Int):
 
     buffer.size.toLong + buffer.read(size - 1).length
 
-  def readTextsSequence(): Long =
-    val buffer = Sequence[String]()
+  def readTextsBuffer(): Long =
+    val buffer = Buffer[String]()
     var index = 0
 
     // Bounded by the size.
@@ -388,8 +388,8 @@ final class BufferData(val size: Int):
 
     total
 
-  def copyTextsSequence(): Long =
-    val buffer = Sequence[String]()
+  def copyTextsBuffer(): Long =
+    val buffer = Buffer[String]()
     var index = 0
 
     // Bounded by the size.
@@ -408,7 +408,7 @@ final class BufferData(val size: Int):
 
     total
 
-  def freshTextsBuffer(): Long =
+  def freshTextsArrayBuffer(): Long =
     val buffer = new scm.ArrayBuffer[String]()
     var index = 0
 
@@ -419,7 +419,7 @@ final class BufferData(val size: Int):
 
     buffer.length.toLong + buffer.apply(size - 1).length
 
-  def refillTextsBuffer(): Long =
+  def refillTextsArrayBuffer(): Long =
     val buffer = new scm.ArrayBuffer[String]()
     var round = 0
 
@@ -437,7 +437,7 @@ final class BufferData(val size: Int):
 
     buffer.length.toLong + buffer.apply(size - 1).length
 
-  def readTextsBuffer(): Long =
+  def readTextsArrayBuffer(): Long =
     val buffer = new scm.ArrayBuffer[String]()
     var index = 0
 
@@ -462,7 +462,7 @@ final class BufferData(val size: Int):
 
     total
 
-  def copyTextsBuffer(): Long =
+  def copyTextsArrayBuffer(): Long =
     val buffer = new scm.ArrayBuffer[String]()
     var index = 0
 
@@ -558,21 +558,21 @@ final class BufferData(val size: Int):
 
   def rows: scala.List[(String, () -> Long, () -> Long, () -> Long)] =
     scala.List
-      ( ("ints.fresh", () => freshIntsSequence(), () => freshIntsBuffer(), () => freshIntsFlat()),
-      ("ints.refill", () => refillIntsSequence(), () => refillIntsBuffer(), () => refillIntsFlat()),
-      ("ints.read", () => readIntsSequence(), () => readIntsBuffer(), () => readIntsFlat()),
-      ("ints.copy", () => copyIntsSequence(), () => copyIntsBuffer(), () => copyIntsFlat()),
-      ("texts.fresh", () => freshTextsSequence(), () => freshTextsBuffer(), () => freshTextsFlat()),
-      ("texts.refill", () => refillTextsSequence(), () => refillTextsBuffer(), () => refillTextsFlat()),
-      ("texts.read", () => readTextsSequence(), () => readTextsBuffer(), () => readTextsFlat()),
-      ("texts.copy", () => copyTextsSequence(), () => copyTextsBuffer(), () => copyTextsFlat()) )
+      ( ("ints.fresh", () => freshIntsBuffer(), () => freshIntsArrayBuffer(), () => freshIntsFlat()),
+      ("ints.refill", () => refillIntsBuffer(), () => refillIntsArrayBuffer(), () => refillIntsFlat()),
+      ("ints.read", () => readIntsBuffer(), () => readIntsArrayBuffer(), () => readIntsFlat()),
+      ("ints.copy", () => copyIntsBuffer(), () => copyIntsArrayBuffer(), () => copyIntsFlat()),
+      ("texts.fresh", () => freshTextsBuffer(), () => freshTextsArrayBuffer(), () => freshTextsFlat()),
+      ("texts.refill", () => refillTextsBuffer(), () => refillTextsArrayBuffer(), () => refillTextsFlat()),
+      ("texts.read", () => readTextsBuffer(), () => readTextsArrayBuffer(), () => readTextsFlat()),
+      ("texts.copy", () => copyTextsBuffer(), () => copyTextsArrayBuffer(), () => copyTextsFlat()) )
 
   def unsound: scala.List[String] =
     rows.collect:
-      case (name, sequence, buffer, flat) if sequence() != buffer() || flat() != buffer() => name
+      case (name, buffer, standard, flat) if buffer() != standard() || flat() != standard() => name
 
 // A quick look at every row, without the suite: the least time each way takes, of several
-// trials, and how the sequence and the array stand to the standard buffer.
+// trials, and how the buffer and the array stand to the standard library's.
 object BufferTiming:
   def main(arguments: scala.Array[String]): Unit =
     val sizes =
@@ -587,17 +587,17 @@ object BufferTiming:
       java.lang.System.out.nn.println("size "+size+" unsound "+data.unsound)
 
       data.rows.filter { row => only == "" || only.split(",").nn.contains(row(0)) }.foreach:
-        (name, sequence, buffer, flat) =>
+        (name, buffer, standard, flat) =>
 
         // Each warmed, in turn, before any is measured.
-        SeriesTiming.least(sequence, budget/3)
-        SeriesTiming.least(buffer, budget/3)
-        SeriesTiming.least(flat, budget/3)
-        val base = SeriesTiming.least(buffer, budget)
-        val first = SeriesTiming.least(sequence, budget)
-        val second = SeriesTiming.least(flat, budget)
+        SequenceTiming.least(buffer, budget/3)
+        SequenceTiming.least(standard, budget/3)
+        SequenceTiming.least(flat, budget/3)
+        val base = SequenceTiming.least(standard, budget)
+        val first = SequenceTiming.least(buffer, budget)
+        val second = SequenceTiming.least(flat, budget)
 
         java.lang.System.out.nn.println
           ( java.lang.String.format
-              ( "%-13s buffer %10.1f ns  sequence %10.1f (%5.2fx)  array %10.1f (%5.2fx)", name,
+              ( "%-13s standard %10.1f ns  buffer %10.1f (%5.2fx)  array %10.1f (%5.2fx)", name,
                 base, first, first/base, second, second/base ) )

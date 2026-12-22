@@ -1334,17 +1334,17 @@ object Yaml extends Yaml1, Dynamic:
 
       def locate(value: Yaml, path: YamlPath): Optional[Yaml.Ast.Position] =
         value.positionIndex.let: posIndex =>
-          walkIndex(value.root, posIndex.ints, 0, Series.from(path.path.descent), 0, false)
+          walkIndex(value.root, posIndex.ints, 0, Sequence.from(path.path.descent), 0, false)
 
       def locateKey(value: Yaml, path: YamlPath): Optional[Yaml.Ast.Position] =
         value.positionIndex.let: posIndex =>
-          walkIndex(value.root, posIndex.ints, 0, Series.from(path.path.descent), 0, true)
+          walkIndex(value.root, posIndex.ints, 0, Sequence.from(path.path.descent), 0, true)
 
   private def walkIndex
     ( ast:      Yaml.Ast,
       data:     Array[Int]^{},
       offset:   Int,
-      segments: Series[Text],
+      segments: Sequence[Text],
       i:        Int,
       keyMode:  Boolean )
   :   Optional[Yaml.Ast.Position] =
@@ -1591,13 +1591,13 @@ object Yaml extends Yaml1, Dynamic:
     Universal.cast[(set[element] is Decodable in Yaml)^{tactic, caps.any}]:
       iterableOf[Set, element]
 
-  given seriesDecodable: [sequence <: Series, element]
+  given seriesDecodable: [sequence <: Sequence, element]
   =>  ( tactic: Tactic[Yaml.Error],
         foci:   Foci[Yaml.Focus] )
   =>  ( decodable: => (element is Decodable in Yaml)^ )
   =>  ( (sequence[element] is Decodable in Yaml)^{tactic, caps.any} ) =
     Universal.cast[(sequence[element] is Decodable in Yaml)^{tactic, caps.any}]:
-      iterableOf[Series, element]
+      iterableOf[Sequence, element]
 
   given iterable: [collection <: Iterable, element]
   =>  ( factory:   Factory[element, collection[element]],
@@ -1746,14 +1746,14 @@ object Yaml extends Yaml1, Dynamic:
     val outer: (Set[element] is Encodable in Yaml)^{encodable} = set => inner.encoded(set.stdlib)
     Universal.cast[(set[element] is Encodable in Yaml)^](outer)
 
-  given seriesAliasEncodable: [sequence <: Series, element]
+  given seriesAliasEncodable: [sequence <: Sequence, element]
   =>  ( encodable: => (element is Encodable in Yaml)^ )
   =>  ( (sequence[element] is Encodable in Yaml)^ ) =
-    // A `Series` is no standard-library collection, so it is encoded through its view.
+    // A `Sequence` is no standard-library collection, so it is encoded through its view.
     val inner = iterableEncodable[scala.collection.immutable.IndexedSeq, element]
 
-    val outer: (Series[element] is Encodable in Yaml)^{encodable} =
-      series => inner.encoded(series.stdlib)
+    val outer: (Sequence[element] is Encodable in Yaml)^{encodable} =
+      sequence => inner.encoded(sequence.stdlib)
 
     Universal.cast[(sequence[element] is Encodable in Yaml)^](outer)
 
@@ -2493,7 +2493,7 @@ object Yaml extends Yaml1, Dynamic:
           node
 
     update def parseAll()(using Tactic[Parse.Error]): List[Yaml.Ast] = holding:
-      val docs: Sequence[Yaml.Ast]^ = Sequence()
+      val docs: Buffer[Yaml.Ast]^ = Buffer()
       skipBom()
 
       var continue = true
@@ -2570,7 +2570,7 @@ object Yaml extends Yaml1, Dynamic:
             lastDocEndedWithFooter = consumeOptionalDocumentEnd()
             firstDoc = false
 
-      Series.freeze(docs).to[List]
+      Sequence.freeze(docs).to[List]
 
     // Tracked variant of `parseAll`: parses every document like `parseAll`
     // but also captures a per-document `PositionIndex` for the
@@ -2579,7 +2579,7 @@ object Yaml extends Yaml1, Dynamic:
     :   List[(Yaml.Ast, Array[Int]^{})] =
 
       holding:
-        val docs: Sequence[(Yaml.Ast, Array[Int]^{})]^ = Sequence()
+        val docs: Buffer[(Yaml.Ast, Array[Int]^{})]^ = Buffer()
         skipBom()
 
         var continue = true
@@ -2658,7 +2658,7 @@ object Yaml extends Yaml1, Dynamic:
               lastDocEndedWithFooter = consumeOptionalDocumentEnd()
               firstDoc = false
 
-        Series.freeze(docs).to[List]
+        Sequence.freeze(docs).to[List]
 
     // Consume `---` if at the current position. Returns true if consumed.
     // Per spec the marker requires either a following line-boundary
@@ -6320,10 +6320,10 @@ object Yaml extends Yaml1, Dynamic:
       Universal.cast[(set[element] is Yaml.Field)^{field}]:
         iterableOf[Set, element]
 
-    given series: [sequence <: Series, element] => (field: => (element is Yaml.Field)^)
+    given series: [sequence <: Sequence, element] => (field: => (element is Yaml.Field)^)
     =>  ( (sequence[element] is Yaml.Field)^{field} ) =
 
-      Universal.cast[(sequence[element] is Yaml.Field)^{field}](iterableOf[Series, element])
+      Universal.cast[(sequence[element] is Yaml.Field)^{field}](iterableOf[Sequence, element])
 
     // A mapping with text keys, as the tree decoder's `map`: a scalar key is stringified.
     given map: [value] => (field: => (value is Yaml.Field)^)
@@ -6723,16 +6723,16 @@ object Yaml extends Yaml1, Dynamic:
 
       Universal.cast[(set[element] is Yaml.Writable)^{writable}](outer)
 
-    given series: [sequence <: Series, element] => (writable: (element is Yaml.Writable)^)
+    given series: [sequence <: Sequence, element] => (writable: (element is Yaml.Writable)^)
     =>  ( (sequence[element] is Yaml.Writable)^{writable} ) =
 
-      // A `Series` is no standard-library collection, so it is written through its view.
+      // A `Sequence` is no standard-library collection, so it is written through its view.
       val inner = iterable[scala.collection.immutable.IndexedSeq, element]
 
-      val outer: (Series[element] is Yaml.Writable)^{writable} =
+      val outer: (Sequence[element] is Yaml.Writable)^{writable} =
         new Writable:
-          type Self = Series[element]
-          def write(value: Series[element], out: Yaml.Out^): Unit = inner.write(value.stdlib, out)
+          type Self = Sequence[element]
+          def write(value: Sequence[element], out: Yaml.Out^): Unit = inner.write(value.stdlib, out)
 
       Universal.cast[(sequence[element] is Yaml.Writable)^{writable}](outer)
 

@@ -164,7 +164,7 @@ object Vectors:
       ( kind, unsigned, concrete(kind, vector).call("reduceLanes".tt)(operator.untyped) )
 
   private def vector[boxed: Lucid]
-    ( value: Value, lanes: Series[Expr[Vector[boxed]]], constants: Series[Expr[Vector[boxed]]] )
+    ( value: Value, lanes: Sequence[Expr[Vector[boxed]]], constants: Sequence[Expr[Vector[boxed]]] )
     ( using Quotes )
   :   Expr[Vector[boxed]] =
 
@@ -248,8 +248,8 @@ object Vectors:
 
   private def mask[boxed: Lucid]
     ( condition: Condition,
-      lanes:     Series[Expr[Vector[boxed]]],
-      constants: Series[Expr[Vector[boxed]]] )
+      lanes:     Sequence[Expr[Vector[boxed]]],
+      constants: Sequence[Expr[Vector[boxed]]] )
     ( using Quotes )
   :   Expr[VectorMask[boxed]] =
 
@@ -448,15 +448,15 @@ object Vectors:
 
   def loop[element: Lucid]
     ( plan:         Plan,
-      arrays:       Series[Term],
-      targets:      Series[Optional[Term]],
-      offsets:      Series[Expr[Int]],
+      arrays:       Sequence[Term],
+      targets:      Sequence[Optional[Term]],
+      offsets:      Sequence[Expr[Int]],
       length:       Expr[Int],
-      constants:    Series[Expr[element]],
-      accumulators: Series[Accumulator],
+      constants:    Sequence[Expr[element]],
+      accumulators: Sequence[Accumulator],
       index:        Variable[Int],
       base:         Expr[Int],
-      memories:     Series[Optional[Term]] )
+      memories:     Sequence[Optional[Term]] )
     ( using Quotes )
   :   Expr[Unit] =
 
@@ -468,15 +468,15 @@ object Vectors:
 
   private def generate[element: Lucid, boxed: Lucid]
     ( plan:         Plan,
-      arrays:       Series[Term],
-      targets:      Series[Optional[Term]],
-      offsets:      Series[Expr[Int]],
+      arrays:       Sequence[Term],
+      targets:      Sequence[Optional[Term]],
+      offsets:      Sequence[Expr[Int]],
       length:       Expr[Int],
-      constants:    Series[Expr[element]],
-      accumulators: Series[Accumulator],
+      constants:    Sequence[Expr[element]],
+      accumulators: Sequence[Accumulator],
       index:        Variable[Int],
       base:         Expr[Int],
-      memories:     Series[Optional[Term]] )
+      memories:     Sequence[Optional[Term]] )
     ( using Quotes )
   :   Expr[Unit] =
 
@@ -750,10 +750,10 @@ object Vectors:
     def iteration
       ( species:   Expr[VectorSpecies[boxed]],
         step:      Expr[Int],
-        constants: Series[Expr[Vector[boxed]]],
+        constants: Sequence[Expr[Vector[boxed]]],
         vectors:   List[Optional[Variable[Vector[boxed]]]],
         mixing:    Optional[Mixing],
-        tables:    Series[Expr[Vector[boxed]]] )
+        tables:    Sequence[Expr[Vector[boxed]]] )
     :   Expr[Unit] =
 
       val position = index.read
@@ -908,7 +908,7 @@ object Vectors:
       // is looked up in a table by the instruction which chooses the lanes of one vector by
       // the numbers in another: the table is the one, and the low four bits of each element
       // the other.
-      def derived(extra: protointernal.Extra, slot: Int, lanes: Series[Expr[Vector[boxed]]])
+      def derived(extra: protointernal.Extra, slot: Int, lanes: Sequence[Expr[Vector[boxed]]])
       :   Optional[Expr[Vector[boxed]]] =
 
         extra match
@@ -993,13 +993,13 @@ object Vectors:
             Unset
 
       def staged(basic: List[Expr[Vector[boxed]]])
-        ( body: Series[Expr[Vector[boxed]]] => Expr[Unit] )
+        ( body: Sequence[Expr[Vector[boxed]]] => Expr[Unit] )
       :   Expr[Unit] =
 
         def recur
           ( extras: List[protointernal.Extra],
             slot:   Int,
-            lanes:  Series[Expr[Vector[boxed]]],
+            lanes:  Sequence[Expr[Vector[boxed]]],
             made:   List[Statement] )
         :   Expr[Unit] =
 
@@ -1017,7 +1017,7 @@ object Vectors:
 
         val locals: List[Definition.Val] = protointernal.locally[Vector[boxed]](basic, 0)
         val reads: List[Expr[Vector[boxed]]] = locals.map(_.ref.narrow[Vector[boxed]].expr)
-        recur(plan.extras.to[List], 0, reads.to[Series], protointernal.reversed(locals, List()))
+        recur(plan.extras.to[List], 0, reads.to[Sequence], protointernal.reversed(locals, List()))
 
       staged(every): lanes =>
         val values = plan.stores.to[List].map: store => vector(store.value, lanes, constants)
@@ -1661,8 +1661,8 @@ object Vectors:
 
       protointernal.lets[Vector[boxed], Unit](broadcasts): broadcasts =>
         protointernal.lets[Vector[boxed], Unit](loaded): loaded =>
-          val constants: Series[Expr[Vector[boxed]]] = broadcasts.to[Series]
-          val tables: Series[Expr[Vector[boxed]]] = loaded.to[Series]
+          val constants: Sequence[Expr[Vector[boxed]]] = broadcasts.to[Sequence]
+          val tables: Sequence[Expr[Vector[boxed]]] = loaded.to[Sequence]
 
           accumulate(plan.reductions.to[List], species): vectors =>
             ' {

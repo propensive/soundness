@@ -46,7 +46,7 @@ import soundness.*
 // resolve through them. Every library in the repo reaches these types through
 // `-Yimports:…,proscenium` instead and so never meets this; a downstream user importing only
 // `soundness.*` would.
-import proscenium.{List, Set, Map, Series, Sequence, Ledger, Array}
+import proscenium.{List, Set, Map, Sequence, Buffer, Ledger, Array}
 import rudiments.occupied
 
 // Subjects for `Discernible`: declared at the top level, since an instance is derived where its
@@ -122,7 +122,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       . assert(_ == scala.collection.immutable.Map(t"a" -> 1))
 
       test(m"a sequence crosses to the stdlib"):
-        Series(1, 2, 3).stdlib
+        Sequence(1, 2, 3).stdlib
       . assert(_ == scala.collection.immutable.Vector(1, 2, 3))
 
       test(m"a ledger crosses to the stdlib keeping its order"):
@@ -152,14 +152,14 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       . assert(_ == List(2, 1))
 
       // Aspirational: `List`, `Set`, `Map` and `Ledger` each provide a `factory` conversion so
-      // that `.to(…)` builds them, but `Series` does not, so it is the one opaque collection
+      // that `.to(…)` builds them, but `Sequence` does not, so it is the one opaque collection
       // that cannot be built this way. The omission looks accidental rather than intended —
-      // `Series`'s only deliberate omission is documented as the conversion in the *other*
+      // `Sequence`'s only deliberate omission is documented as the conversion in the *other*
       // direction.
       aspirationally:
         test(m"a stdlib collection builds a sequence"):
           demilitarize:
-            val sequence: Series[Int] = scala.collection.immutable.List(1, 2).to[Series]
+            val sequence: Sequence[Int] = scala.collection.immutable.List(1, 2).to[Sequence]
           . map(_.message)
         . assert(_.nil)
 
@@ -222,7 +222,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
 
       test(m"a literal sequence is branded as populated"):
         demilitarize:
-          val sequence: Series[Int] & Populated = Series(1, 2, 3)
+          val sequence: Sequence[Int] & Populated = Sequence(1, 2, 3)
       . assert(_ == Nil)
 
       test(m"head reads the first element of a branded list"):
@@ -516,10 +516,10 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       . assert(_ == (true, false))
 
       test(m"sequences are the same element by element"):
-        val discernible = summon[Series[Weight] is Discernible]
+        val discernible = summon[Sequence[Weight] is Discernible]
 
-        ( discernible.equal(Series(Weight(Double.NaN)), Series(Weight(Double.NaN))),
-          discernible.equal(Series(Weight(0.0)), Series(Weight(-0.0))) )
+        ( discernible.equal(Sequence(Weight(Double.NaN)), Sequence(Weight(Double.NaN))),
+          discernible.equal(Sequence(Weight(0.0)), Sequence(Weight(-0.0))) )
       . assert(_ == (true, false))
 
       test(m"sets are the same whatever order they were made in"):
@@ -942,11 +942,11 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       test(m"a built sequence holds what was added, in order"):
         var seen = 0
 
-        val sequence = Series.build[Int]: sequence =>
-          for number <- 1 to 100 do sequence.add(number*number)
-          seen = sequence.size
+        val sequence = Sequence.build[Int]: buffer =>
+          for number <- 1 to 100 do buffer.add(number*number)
+          seen = buffer.size
 
-        (seen, sequence == Series.from((1 to 100).map { number => number*number }))
+        (seen, sequence == Sequence.from((1 to 100).map { number => number*number }))
       . assert(_ == (100, true))
 
       test(m"a built ledger keeps its keys in the order they were written"):
@@ -1650,9 +1650,9 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
 
       test(m"a sequence and a chain intersect by the instance"):
         val nan = Weight(Double.NaN)
-        val sequence = Series.intersect(Series(nan, Weight(1.0)), Series(Weight(Double.NaN)))
+        val sequence = Sequence.intersect(Sequence(nan, Weight(1.0)), Sequence(Weight(Double.NaN)))
         val chain = Chain.except(Chain(nan, Weight(1.0), nan), Chain(Weight(Double.NaN)))
-        (sequence == Series(nan), chain == Chain(Weight(1.0), nan))
+        (sequence == Sequence(nan), chain == Chain(Weight(1.0), nan))
       . assert(_ == (true, true))
 
       test(m"a frozen builder cannot be written to again"):
@@ -2021,42 +2021,42 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
           register(t"Lear") = 80
       . assert(!_.nil)
 
-      test(m"a frozen sequence cannot be added to again"):
+      test(m"a frozen buffer cannot be added to again"):
         demilitarize:
-          val sequence = Sequence[Text]()
-          val frozen = Series.freeze(sequence)
-          sequence.add(t"Lear")
+          val buffer = Buffer[Text]()
+          val frozen = Sequence.freeze(buffer)
+          buffer.add(t"Lear")
       . assert(!_.nil)
 
-      test(m"a sequence cannot be written through a reference which is not exclusive"):
+      test(m"a buffer cannot be written through a reference which is not exclusive"):
         demilitarize:
-          def crown(sequence: Sequence[Text]): Unit = sequence.add(t"Lear")
+          def crown(buffer: Buffer[Text]): Unit = buffer.add(t"Lear")
       . assert(!_.nil)
 
-      test(m"the sequence lent to a block cannot leave it"):
+      test(m"the buffer lent to a block cannot leave it"):
         demilitarize:
-          var escaped: Sequence[Text]^ = Sequence[Text]()
-          val series = Series.build[Text] { sequence => escaped = sequence }
+          var escaped: Buffer[Text]^ = Buffer[Text]()
+          val sequence = Sequence.build[Text] { buffer => escaped = buffer }
       . assert(!_.nil)
 
-      test(m"a sequence is written in place and frozen without a copy"):
-        val sequence = Sequence[Text]()
-        sequence.add(t"Kent")
-        sequence.add(t"Edgar")
-        sequence.prepend(t"Lear")
-        sequence(1) = t"Cordelia"
-        sequence.insert(2, t"Regan")
-        val size = sequence.size
-        val third = sequence.read(2)
-        val frozen = Series.freeze(sequence)
-        (size, third, frozen == Series(t"Lear", t"Cordelia", t"Regan", t"Edgar"))
+      test(m"a buffer is written in place and frozen without a copy"):
+        val buffer = Buffer[Text]()
+        buffer.add(t"Kent")
+        buffer.add(t"Edgar")
+        buffer.prepend(t"Lear")
+        buffer(1) = t"Cordelia"
+        buffer.insert(2, t"Regan")
+        val size = buffer.size
+        val third = buffer.read(2)
+        val frozen = Sequence.freeze(buffer)
+        (size, third, frozen == Sequence(t"Lear", t"Cordelia", t"Regan", t"Edgar"))
       . assert(_ == (4, t"Regan", true))
 
-      test(m"a sequence of any small size holds what it was given, in order"):
+      test(m"a buffer of any small size holds what it was given, in order"):
         (0 to 70).forall: size =>
-          val words = Sequence[Text]()
-          val numbers = Sequence[Int]()
-          val either = Sequence[Int | Text]()
+          val words = Buffer[Text]()
+          val numbers = Buffer[Int]()
+          val either = Buffer[Int | Text]()
 
           for number <- 0 until size do
             words.add(numeral(number))
@@ -2073,10 +2073,10 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
             && either.read(index) == (if index == size/2 then numeral(index) else index)
       . assert(_ == true)
 
-      test(m"a small sequence which is emptied is filled again, and frozen as it stands"):
+      test(m"a small buffer which is emptied is filled again, and frozen as it stands"):
         (0 to 70).forall: size =>
-          val words = Sequence[Text]()
-          val numbers = Sequence[Int]()
+          val words = Buffer[Text]()
+          val numbers = Buffer[Int]()
 
           for round <- 0 to 2 do
             words.clear()
@@ -2090,55 +2090,55 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
           numbers.add(-1)
           words.add(t"Lear")
           val last = if size + 2 > 0 then words.pull() else t""
-          val frozen = Series.freeze(words)
-          val counted = Series.freeze(numbers)
+          val frozen = Sequence.freeze(words)
+          val counted = Sequence.freeze(numbers)
 
-          last == t"Lear" && Series.size(frozen) == size + 2 && Series.size(early) == size + 2
-          && Series.size(counted) == size + 3 && Series.at(counted, size + 2) == -1
+          last == t"Lear" && Sequence.size(frozen) == size + 2 && Sequence.size(early) == size + 2
+          && Sequence.size(counted) == size + 3 && Sequence.at(counted, size + 2) == -1
           && (0 until size + 2).forall: index =>
-            Series.at(frozen, index) == numeral(index + 2) && Series.at(early, index) == index + 2
-            && Series.at(counted, index) == index + 2
+            Sequence.at(frozen, index) == numeral(index + 2) && Sequence.at(early, index) == index + 2
+            && Sequence.at(counted, index) == index + 2
       . assert(_ == true)
 
-      test(m"a sequence is read past either end as an absence"):
-        val sequence = Sequence[Int]()
-        for number <- 1 to 40 do sequence.add(number)
-        (sequence.probe(-1, t"none"), sequence.probe(0, t"none"), sequence.probe(39, t"none"),
-            sequence.probe(40, t"none"))
+      test(m"a buffer is read past either end as an absence"):
+        val buffer = Buffer[Int]()
+        for number <- 1 to 40 do buffer.add(number)
+        (buffer.probe(-1, t"none"), buffer.probe(0, t"none"), buffer.probe(39, t"none"),
+            buffer.probe(40, t"none"))
       . assert(_ == (t"none", 1, 40, t"none"))
 
-      test(m"a snapshot of a sequence is not reached by later writes"):
-        val sequence = Sequence[Int]()
-        for number <- 1 to 100 do sequence.add(number)
-        val before = sequence.snapshot()
-        sequence(49) = 0
-        sequence.add(101)
-        val after = Series.freeze(sequence)
-        (Series.size(before), Series.at(before, 49), Series.size(after), Series.at(after, 49))
+      test(m"a snapshot of a buffer is not reached by later writes"):
+        val buffer = Buffer[Int]()
+        for number <- 1 to 100 do buffer.add(number)
+        val before = buffer.snapshot()
+        buffer(49) = 0
+        buffer.add(101)
+        val after = Sequence.freeze(buffer)
+        (Sequence.size(before), Sequence.at(before, 49), Sequence.size(after), Sequence.at(after, 49))
       . assert(_ == (100, 50, 101, 0))
 
-      test(m"a thawed series is edited in place, and the original is unchanged"):
-        val court = Series.from(1 to 2000)
-        val sequence = Series.thaw(court)
-        sequence(1000) = 0
-        sequence.add(2001)
-        val removed = sequence.remove(0)
-        val later = Series.freeze(sequence)
+      test(m"a thawed sequence is edited in place, and the original is unchanged"):
+        val court = Sequence.from(1 to 2000)
+        val buffer = Sequence.thaw(court)
+        buffer(1000) = 0
+        buffer.add(2001)
+        val removed = buffer.remove(0)
+        val later = Sequence.freeze(buffer)
 
-        ( Series.size(court), Series.at(court, 1000), Series.at(court, 0), removed,
-          Series.size(later), Series.at(later, 999), Series.at(later, 1999) )
+        ( Sequence.size(court), Sequence.at(court, 1000), Sequence.at(court, 0), removed,
+          Sequence.size(later), Sequence.at(later, 999), Sequence.at(later, 1999) )
       . assert(_ == (2000, 1001, 1, 1, 2000, 0, 2001))
 
-      test(m"a series of integers is kept unboxed, and one of text is not"):
-        val numbers = Series.from(1 to 100)
-        val words = Series(t"Lear", t"Kent")
-        (Series.unboxed(numbers), Series.unboxed(words), Series.unboxed(Series.map(numbers, _.toLong)))
+      test(m"a sequence of integers is kept unboxed, and one of text is not"):
+        val numbers = Sequence.from(1 to 100)
+        val words = Sequence(t"Lear", t"Kent")
+        (Sequence.unboxed(numbers), Sequence.unboxed(words), Sequence.unboxed(Sequence.map(numbers, _.toLong)))
       . assert(_ == (true, false, true))
 
-      test(m"a series of integers widened and given text reads as it should"):
-        val numbers: Series[Int] = Series.from(1 to 40)
-        val mixed: Series[Int | Text] = Series.append[Int | Text](numbers, t"Lear")
-        (Series.size(mixed), Series.at(mixed, 39), Series.at(mixed, 40), Series.unboxed(numbers))
+      test(m"a sequence of integers widened and given text reads as it should"):
+        val numbers: Sequence[Int] = Sequence.from(1 to 40)
+        val mixed: Sequence[Int | Text] = Sequence.append[Int | Text](numbers, t"Lear")
+        (Sequence.size(mixed), Sequence.at(mixed, 39), Sequence.at(mixed, 40), Sequence.unboxed(numbers))
       . assert(_ == (41, 40, t"Lear", true))
 
       test(m"a snapshot is a copy, which later writes do not reach"):

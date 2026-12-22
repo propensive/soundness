@@ -257,7 +257,7 @@ object Tests extends Suite("charts", m"Tasseomancy tests"):
       test(m"bands are the union of categories in first-appearance order"):
         val data = List(Dataset(t"a")((t"x", 1.0), (t"y", 2.0)), Dataset(t"b")((t"y", 3.0), (t"z", 4.0)))
         data.chart(Bars()).fit.bands.categories
-      . assert(_ == Series(t"x", t"y", t"z"))
+      . assert(_ == Sequence(t"x", t"y", t"z"))
 
       test(m"a bar chart's ordinate is anchored at zero"):
         sales.chart(Bars()).fit.ordinate.lower
@@ -272,11 +272,11 @@ object Tests extends Suite("charts", m"Tasseomancy tests"):
       . assert(_ == 5)
 
       test(m"the box summary of five values is the values"):
-        Boxes.Summary.of(Series(5.0, 1.0, 4.0, 2.0, 3.0))
+        Boxes.Summary.of(Sequence(5.0, 1.0, 4.0, 2.0, 3.0))
       . assert(_ == Boxes.Summary(1.0, 2.0, 3.0, 4.0, 5.0))
 
       test(m"quartiles interpolate between order statistics"):
-        Boxes.Summary.of(Series(1.0, 2.0, 3.0, 4.0)).lowerQuartile
+        Boxes.Summary.of(Sequence(1.0, 2.0, 3.0, 4.0)).lowerQuartile
       . assert(_.coincides(1.75))
 
       test(m"a pie's total is the sum of its values"):
@@ -351,7 +351,7 @@ object Tests extends Suite("charts", m"Tasseomancy tests"):
       . assert(_ == 9)
 
       test(m"a sequence of series plots the same as a list"):
-        occurrences(rendered(sales.to[Series].chart(Bars())), t"<rect")
+        occurrences(rendered(sales.to[Sequence].chart(Bars())), t"<rect")
       . assert(_ == 9)
 
       test(m"a box plot draws a box and whiskers per sample set"):

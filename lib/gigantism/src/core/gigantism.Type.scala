@@ -186,7 +186,7 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
       if base.exists then wrapType(base) else Unset
 
     // The type which a type member of a given name is in a value of this type, if it has one:
-    // `specification.Series`, for the type of `specification`.
+    // `specification.Sequence`, for the type of `specification`.
     def typeMember(name: Text)(using Quotes): Optional[Type] =
       given Contexts.Context = context
       val member = Names.typeName(name.s)

@@ -349,8 +349,8 @@ object Xsd:
       val attributes: Register[Text, AttributeDecl]^ = Register()
       val groups: Register[Text, Particle]^ = Register()
       val attributeGroups: Register[Text, List[AttributeUse]]^ = Register()
-      val imports: Sequence[Import]^ = Sequence()
-      val includes: Sequence[Text]^ = Sequence()
+      val imports: Buffer[Import]^ = Buffer()
+      val includes: Buffer[Text]^ = Buffer()
 
       def declare[value](map: Register[Text, value]^, kind: String, key: Text, value: value)
       :   Unit =
@@ -406,8 +406,8 @@ object Xsd:
           frozen(attributes),
           frozen(groups),
           frozen(attributeGroups),
-          Series.freeze(imports).to[List],
-          Series.freeze(includes).to[List],
+          Sequence.freeze(imports).to[List],
+          Sequence.freeze(includes).to[List],
           documentation(document) )
 
     private def frozen[value](map: Register[Text, value]^): Map[Text, value] =
@@ -566,8 +566,8 @@ object Xsd:
           unexpected(derivation, element.localName.s)
 
     private def facets(element: Xml.Element): List[Facet] =
-      val enumeration: Sequence[Text]^ = Sequence()
-      val others: Sequence[Facet]^ = Sequence()
+      val enumeration: Buffer[Text]^ = Buffer()
+      val others: Buffer[Facet]^ = Buffer()
 
       // The children of a restriction which are not facets: its annotation, an inline base type,
       // and — in a simple-content restriction — its attributes
@@ -601,9 +601,9 @@ object Xsd:
             unexpected(child, "restriction")
 
       if enumeration.size > 0
-      then others.prepend(Facet.Enumeration(Series.freeze(enumeration).to[List]))
+      then others.prepend(Facet.Enumeration(Sequence.freeze(enumeration).to[List]))
 
-      Series.freeze(others).to[List]
+      Sequence.freeze(others).to[List]
 
     private def simpleDecl(element: Xml.Element): SimpleDecl =
       val definition = children(element).filter(!isAnnotation(_)).head match

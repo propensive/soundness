@@ -50,7 +50,7 @@ object Arranger:
   // provisionally; in the second it answers from the solved positions, matched to the calls by
   // their order. A pass is made by `arrange` for one run of the body and never shared.
   class Pass private[cartouche]
-    ( val solved: Boolean, answers: Series[(Caption, Caption.Position)] )
+    ( val solved: Boolean, answers: Sequence[(Caption, Caption.Position)] )
   extends caps.Mutable:
 
     private var count: Int = 0
@@ -126,7 +126,7 @@ object Arranger:
   // caption's reach. The enumeration is finite by construction, so the search over it is too.
   private[cartouche] def candidates
     ( caption: Caption, step: Double, rings: Int, leaderThreshold: Double )
-  :   Series[Candidate] =
+  :   Sequence[Candidate] =
 
     val ringCount = if step <= 0.0 then 0 else rings.min((caption.reach/step).toInt)
 
@@ -153,7 +153,7 @@ object Arranger:
         val padded = box.pad(caption.padding)
         Candidate(anchorX, anchorY, attachment, box, padded, leader, displacement) :: acc2
 
-    all.reverse.to[Series]
+    all.reverse.to[Sequence]
 
   // How badly a candidate collides with what is already on the page: the area of its padded
   // footprint under each fixed obstacle, under each label already placed and under their
@@ -182,7 +182,7 @@ object Arranger:
   // The best of a caption's candidates against what is placed: the first that is clear, since
   // they come least displaced first, or else the one that collides least.
   private[cartouche] def choose
-    ( candidates:  Series[Candidate],
+    ( candidates:  Sequence[Candidate],
       obstacles:   List[Obstacle],
       labels:      List[Obstacle.Box],
       leaders:     List[Obstacle.Line],
@@ -217,18 +217,18 @@ object Arranger:
   // Answers are in caption order, each with the collision score the candidate was accepted at.
   private[cartouche] def greedily
     ( captions:    List[Caption],
-      lists:       Series[Series[Candidate]],
+      lists:       Sequence[Sequence[Candidate]],
       obstacles:   List[Obstacle],
       canvas:      Optional[Obstacle.Box],
       leaderWidth: Double )
-  :   Series[(Candidate, Double)] =
+  :   Sequence[(Candidate, Double)] =
 
     val initial = (List[((Candidate, Double), Int)](), List[Obstacle.Box](), List[Obstacle.Line]())
 
     val (chosen, _, _) = prioritized(captions).fold(initial): (state, entry) =>
       val (acc, labels, leaders) = state
       val (caption, ordinal) = entry
-      val candidates = lists.at(ordinal.z).or(Series.empty)
+      val candidates = lists.at(ordinal.z).or(Sequence.empty)
 
       val fallback: (Candidate, Double) =
         val position = Caption.provisional(caption)
@@ -249,7 +249,7 @@ object Arranger:
 
       (((candidate, collision), ordinal) :: acc, labels2, leaders2)
 
-    chosen.order(_(1)).map(_(0)).to[Series]
+    chosen.order(_(1)).map(_(0)).to[Sequence]
 
   // Greedy placement: each caption, in priority order, takes the least displaced position that
   // is clear of everything placed before it, or the least collision if none is. Deterministic,
@@ -265,7 +265,7 @@ object Arranger:
       ( captions: List[Caption], obstacles: List[Obstacle], canvas: Optional[Obstacle.Box] )
     :   List[Caption.Position] =
 
-      val lists = captions.map(candidates(_, step, rings, leaderThreshold)).to[Series]
+      val lists = captions.map(candidates(_, step, rings, leaderThreshold)).to[Sequence]
       val chosen = greedily(captions, lists, obstacles, canvas, leaderWidth)
 
       captions.indexed.map: (caption, ordinal) =>
@@ -299,9 +299,9 @@ object Arranger:
     :   List[Caption.Position] =
 
       val count = countOf(captions)
-      val lists = captions.map(candidates(_, step, rings, leaderThreshold)).to[Series]
+      val lists = captions.map(candidates(_, step, rings, leaderThreshold)).to[Sequence]
 
-      def sizeOf(list: Series[Candidate]): Int = list.fold(0): (n, _) => n + 1
+      def sizeOf(list: Sequence[Candidate]): Int = list.fold(0): (n, _) => n + 1
       val sizes = lists.map(sizeOf)
 
       val start = greedily(captions, lists, obstacles, canvas, leaderWidth).map(_(0))
@@ -315,7 +315,7 @@ object Arranger:
 
       // Everything one caption at one candidate contributes to the total: its own terms and its
       // conflicts with every other caption, counted once, from this caption's side.
-      def energy(ordinal: Int, candidate: Candidate, state: Sequence[Candidate]^): Double =
+      def energy(ordinal: Int, candidate: Candidate, state: Buffer[Candidate]^): Double =
         val pairs = ordinals.fold(0.0): (acc, other) =>
           if other == ordinal then acc
           else state.at(other.z).lay(acc): peer => acc + candidate.conflict(peer, leaderWidth)
@@ -323,7 +323,7 @@ object Arranger:
         pairs + solitary(candidate)
 
       // The total, with each pair counted once.
-      def total(state: Series[Candidate]): Double =
+      def total(state: Sequence[Candidate]): Double =
         ordinals.fold(0.0): (acc, ordinal) =>
           state.at(ordinal.z).lay(acc): candidate =>
             val later = ordinals.fold(0.0): (acc2, other) =>
@@ -338,11 +338,11 @@ object Arranger:
       // The arrangement is written where it is, as a sequence: a move which is accepted
       // replaces one candidate, and copies nothing. The best arrangement seen is kept as a
       // snapshot, which later moves leave as it was.
-      val settled: Series[Candidate] =
+      val settled: Sequence[Candidate] =
         if count == 0 then start else
           seed.stochastic:
             val random = summon[Random]
-            val state: Sequence[Candidate]^ = Series.thaw(start)
+            val state: Buffer[Candidate]^ = Sequence.thaw(start)
             var current = total(start)
             var best = start
             var least = current

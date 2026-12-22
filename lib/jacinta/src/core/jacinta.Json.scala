@@ -229,13 +229,13 @@ trait Json2 extends Json3:
     Universal.cast[set[element] is Json.Field]:
       Json.Field(Json.Parsable.iterable[Set, element](field))
 
-  given fieldSeries: [sequence <: Series, element]
+  given fieldSequence: [sequence <: Sequence, element]
   =>  ( tactic: Tactic[Json.Error],
         foci:   Foci[Json.Focus] )
   =>  ( field: => (element is Json.Field)^ )
   =>  sequence[element] is Json.Field =
     Universal.cast[sequence[element] is Json.Field]:
-      Json.Field(Json.Parsable.iterable[Series, element](field))
+      Json.Field(Json.Parsable.iterable[Sequence, element](field))
 
   given fieldMap: [key: {distillate.Decodable in Text, Discernible}, element]
   =>  Tactic[Json.Error]
@@ -3296,13 +3296,13 @@ object Json extends Json1, Dynamic:
     Universal.cast[set[element] is Json.Parsable]:
       Json.Parsable.iterable[Set, element](parsable)
 
-  given seriesParsable: [sequence <: Series, element]
+  given seriesParsable: [sequence <: Sequence, element]
   =>  ( tactic: Tactic[Json.Error],
         foci:   Foci[Json.Focus] )
   =>  ( parsable: => (element is Json.Parsable)^ )
   =>  sequence[element] is Json.Parsable =
     Universal.cast[sequence[element] is Json.Parsable]:
-      Json.Parsable.iterable[Series, element](parsable)
+      Json.Parsable.iterable[Sequence, element](parsable)
 
   given mapParsable: [key: {distillate.Decodable in Text, Discernible}, element]
   =>  Tactic[Json.Error]
@@ -3388,7 +3388,7 @@ object Json extends Json1, Dynamic:
   =>  set[element] is Json.Encodable =
     arrayEncodable[set[element], element](encodable)
 
-  given seriesEncodable: [sequence <: Series, element]
+  given seriesEncodable: [sequence <: Sequence, element]
   =>  ( encodable: => (element is Json.Encodable) )
   =>  sequence[element] is Json.Encodable =
     arrayEncodable[sequence[element], element](encodable)
@@ -3478,13 +3478,13 @@ object Json extends Json1, Dynamic:
     Universal.cast[set[element] is Json.Decodable]:
       arrayOf[Set, element]
 
-  given seriesDecodable: [sequence <: Series, element]
+  given seriesDecodable: [sequence <: Sequence, element]
   =>  ( tactic: Tactic[Json.Error],
         foci:   Foci[Json.Focus] )
   =>  ( decodable: => (element is Json.Decodable)^ )
   =>  sequence[element] is Json.Decodable =
     Universal.cast[sequence[element] is Json.Decodable]:
-      arrayOf[Series, element]
+      arrayOf[Sequence, element]
 
   given map: [key: {distillate.Decodable in Text, Discernible}, element]
   =>  ( decodable: => (element is Json.Decodable)^ )

@@ -46,106 +46,106 @@ object Tests extends Suite("diff", m"Dissonance tests"):
   def run(): Unit =
     suite(m"Inspection"):
       test(m"A diff of characters can be inspected"):
-        diff(Series('a', 'b'), Series('a', 'c')).inspect
+        diff(Sequence('a', 'b'), Sequence('a', 'c')).inspect
       . assert(_ == t"Diff(edits:“List(Par(0,0,a), Del(1,b), Ins(1,c))”)")
 
       test(m"A diff of lines can be inspected"):
-        diff(Series(t"a", t"b"), Series(t"a", t"c")).rdiff(_ == _).inspect
+        diff(Sequence(t"a", t"b"), Sequence(t"a", t"c")).rdiff(_ == _).inspect
       . assert(_ == t"RDiff(changes:“List(Par(0,0,a), Sub(1,1,b,c))”)")
 
     suite(m"Diff tests"):
       test(m"Empty lists"):
-        diff(Series[Char](), Series[Char]())
+        diff(Sequence[Char](), Sequence[Char]())
       . assert(_ == Diff[Char]())
 
       test(m"One element, equal"):
-        diff(Series('a'), Series('a'))
+        diff(Sequence('a'), Sequence('a'))
       . assert(_ == Diff(Diff.Par(0, 0, 'a')))
 
       test(m"Straight swap"):
-        diff(Series('a'), Series('A'))
+        diff(Sequence('a'), Sequence('A'))
       . assert(_ == Diff(Diff.Del(0, 'a'), Diff.Ins(0, 'A')))
 
       test(m"Two elements, equal"):
-        diff(Series('a', 'b'), Series('a', 'b'))
+        diff(Sequence('a', 'b'), Sequence('a', 'b'))
       . assert(_ == Diff(Diff.Par(0, 0, 'a'), Diff.Par(1, 1, 'b')))
 
       test(m"Insertion to empty list"):
-        diff(Series[Char](), Series('a'))
+        diff(Sequence[Char](), Sequence('a'))
       . assert(_ == Diff(Diff.Ins(0, 'a')))
 
       test(m"Deletion to become empty list"):
-        diff(t"a".chars.to[Series], t"".chars.to[Series])
+        diff(t"a".chars.to[Sequence], t"".chars.to[Sequence])
       . assert(_ == Diff(Diff.Del(0, 'a')))
 
       test(m"Prefix to short list"):
-        diff(t"BC".chars.to[Series], t"ABC".chars.to[Series])
+        diff(t"BC".chars.to[Sequence], t"ABC".chars.to[Sequence])
       . assert(_ == Diff(Diff.Ins(0, 'A'), Diff.Par(0, 1, 'B'), Diff.Par(1, 2, 'C')))
 
       test(m"Suffix to short list"):
-        diff(t"AB".chars.to[Series], t"ABC".chars.to[Series])
+        diff(t"AB".chars.to[Sequence], t"ABC".chars.to[Sequence])
       . assert(_ == Diff(Diff.Par(0, 0, 'A'), Diff.Par(1, 1, 'B'), Diff.Ins(2, 'C')))
 
       test(m"Insertion in middle of short list"):
-        diff(t"AC".chars.to[Series], t"ABC".chars.to[Series])
+        diff(t"AC".chars.to[Sequence], t"ABC".chars.to[Sequence])
       . assert(_ == Diff(Diff.Par(0, 0, 'A'), Diff.Ins(1, 'B'), Diff.Par(1, 2, 'C')))
 
       test(m"Deletion from middle of short list"):
-        diff(t"ABC".chars.to[Series], t"AC".chars.to[Series])
+        diff(t"ABC".chars.to[Sequence], t"AC".chars.to[Sequence])
       . assert(_ == Diff(Diff.Par(0, 0, 'A'), Diff.Del(1, 'B'), Diff.Par(2, 1, 'C')))
 
       test(m"Deletion from start of short list"):
-        List.from(diff(t"ABC".chars.to[Series], t"BC".chars.to[Series]).edits)
+        List.from(diff(t"ABC".chars.to[Sequence], t"BC".chars.to[Sequence]).edits)
       . assert(_ == List(Diff.Del(0, 'A'), Diff.Par(1, 0, 'B'), Diff.Par(2, 1, 'C')))
 
       test(m"Deletion from end of short list"):
-        diff(t"ABC".chars.to[Series], t"AB".chars.to[Series])
+        diff(t"ABC".chars.to[Sequence], t"AB".chars.to[Sequence])
       . assert(_ == Diff(Diff.Par(0, 0, 'A'), Diff.Par(1, 1, 'B'), Diff.Del(2, 'C')))
 
       test(m"Multiple inner keeps"):
-        diff(t"BCD".chars.to[Series], t"ABC".chars.to[Series])
+        diff(t"BCD".chars.to[Sequence], t"ABC".chars.to[Sequence])
       . assert(_ == Diff(Diff.Ins(0, 'A'), Diff.Par(0, 1, 'B'), Diff.Par(1, 2, 'C'), Diff.Del(2, 'D')))
 
       test(m"Example from blog"):
-        List.from(diff(t"ABCABBA".chars.to[Series], t"CBABAC".chars.to[Series]).edits)
+        List.from(diff(t"ABCABBA".chars.to[Sequence], t"CBABAC".chars.to[Sequence]).edits)
       . assert(_ == List(Diff.Del(0, 'A'), Diff.Del(1, 'B'), Diff.Par(2, 0, 'C'), Diff.Ins(1, 'B'), Diff.Par(3, 2, 'A'),
           Diff.Par(4, 3, 'B'), Diff.Del(5, 'B'), Diff.Par(6, 4, 'A'), Diff.Ins(5, 'C')))
 
       test(m"Reversed example from blog"):
-        List.from(diff(t"CBABAC".chars.to[Series], t"ABCABBA".chars.to[Series]).edits)
+        List.from(diff(t"CBABAC".chars.to[Sequence], t"ABCABBA".chars.to[Sequence]).edits)
       . assert(_ == List(Diff.Del(0, 'C'), Diff.Ins(0, 'A'), Diff.Par(1, 1, 'B'), Diff.Ins(2, 'C'), Diff.Par(2, 3, 'A'),
           Diff.Par(3, 4, 'B'), Diff.Ins(5, 'B'), Diff.Par(4, 6, 'A'), Diff.Del(5, 'C')))
 
       test(m"Item swap"):
-        diff(t"AB".chars.to[Series], t"BA".chars.to[Series])
+        diff(t"AB".chars.to[Sequence], t"BA".chars.to[Sequence])
       . assert(_ == Diff(Diff.Del(0, 'A'), Diff.Par(1, 0, 'B'), Diff.Ins(1, 'A')))
 
       test(m"Item change"):
-        diff(t"A".chars.to[Series], t"C".chars.to[Series])
+        diff(t"A".chars.to[Sequence], t"C".chars.to[Sequence])
       . assert(_ == Diff(Diff.Del(0, 'A'), Diff.Ins(0, 'C')))
 
       test(m"Item change between values"):
-        diff(t"NAN".chars.to[Series], t"NCN".chars.to[Series])
+        diff(t"NAN".chars.to[Sequence], t"NCN".chars.to[Sequence])
       . assert(_ == Diff(Diff.Par(0, 0, 'N'), Diff.Del(1, 'A'), Diff.Ins(1, 'C'), Diff.Par(2, 2, 'N')))
 
       test(m"Item swap between values"):
-        diff(t"NABN".chars.to[Series], t"NBAN".chars.to[Series])
+        diff(t"NABN".chars.to[Sequence], t"NBAN".chars.to[Sequence])
       . assert(_ == Diff(Diff.Par(0, 0, 'N'), Diff.Del(1, 'A'), Diff.Par(2, 1, 'B'), Diff.Ins(2, 'A'), Diff.Par(3, 3, 'N')))
 
       test(m"Item swap interspersed with values"):
-        diff(t"AZB".chars.to[Series], t"BZA".chars.to[Series])
+        diff(t"AZB".chars.to[Sequence], t"BZA".chars.to[Sequence])
       . assert(_ == Diff(Diff.Del(0, 'A'), Diff.Del(1, 'Z'), Diff.Par(2, 0, 'B'), Diff.Ins(1, 'Z'), Diff.Ins(2, 'A')))
 
       test(m"real-world example 1"):
-        List.from(diff(Series('a', 'b', 'c'), Series('A', 'b', 'C')).edits)
+        List.from(diff(Sequence('a', 'b', 'c'), Sequence('A', 'b', 'C')).edits)
       . assert(_ == List.from(Diff(Diff.Del(0, 'a'), Diff.Ins(0, 'A'), Diff.Par(1, 1, 'b'), Diff.Del(2, 'c'), Diff.Ins(2, 'C')).edits))
 
       test(m"real-world example 2"):
-        diff(Series(t"A", t"B"), Series(t"B", t"C", t"D"))
+        diff(Sequence(t"A", t"B"), Sequence(t"B", t"C", t"D"))
       . assert(_ == Diff(Diff.Del(0, t"A"), Diff.Par(1, 0, t"B"), Diff.Ins(1, t"C"), Diff.Ins(2, t"D")))
 
-    val start = proscenium.Series(t"Lear", t"Fool", t"Kent")
-    val end = proscenium.Series(t"Lear", t"Edgar", t"Edmund", t"Kent")
+    val start = proscenium.Sequence(t"Lear", t"Fool", t"Kent")
+    val end = proscenium.Sequence(t"Lear", t"Edgar", t"Edmund", t"Kent")
 
     suite(m"Diff parsing tests"):
       val diffStream = proscenium.Chain(t"2c2,3", t"< Fool", t"---", t"> Edgar", t"> Edmund")
@@ -156,7 +156,7 @@ object Tests extends Suite("diff", m"Dissonance tests"):
       . assert(_ == Diff(Diff.Par(0, 0), Diff.Del(1, t"Fool"), Diff.Ins(1, t"Edgar"), Diff.Ins(2, t"Edmund")))
 
       test(m"Apply parsed diff to source to get result"):
-        diffStream.read[Diff[Text]].patch(Series(t"Lear", t"Fool", t"Kent"))
+        diffStream.read[Diff[Text]].patch(Sequence(t"Lear", t"Fool", t"Kent"))
       . assert(_.to[List] == end.to[List])
 
       test(m"Parse reverse diff file"):
@@ -164,39 +164,39 @@ object Tests extends Suite("diff", m"Dissonance tests"):
       . assert(_ == Diff(Diff.Par(0, 0), Diff.Del(1, t"Edgar"), Diff.Del(2, t"Edmund"), Diff.Ins(1, t"Fool")))
 
       test(m"Apply parsed reverse diff to get source"):
-        reverseStream.read[Diff[Text]].patch(Series(t"Lear", t"Edgar", t"Edmund", t"Kent"))
+        reverseStream.read[Diff[Text]].patch(Sequence(t"Lear", t"Edgar", t"Edmund", t"Kent"))
       . assert(_.to[List] == start.to[List])
 
     // A patched sequence is a lazy `Chain`, shown by converting it or by inspecting it once it
     // has been evaluated (#2445).
     suite(m"Showing a patched sequence"):
-      val changes = diff(Series(t"Lear", t"Fool"), Series(t"Lear", t"Kent"))
+      val changes = diff(Sequence(t"Lear", t"Fool"), Sequence(t"Lear", t"Kent"))
 
       test(m"A patched sequence converts to a list"):
-        changes.patch(Series(t"Lear", t"Fool")).to[List]
+        changes.patch(Sequence(t"Lear", t"Fool")).to[List]
       . assert(_ == List(t"Lear", t"Kent"))
 
       // The first element is one the patch already had in hand; nothing after it is evaluated.
       test(m"A patched sequence is not evaluated by inspecting it"):
-        changes.patch(Series(t"Lear", t"Fool")).inspect
+        changes.patch(Sequence(t"Lear", t"Fool")).inspect
       . assert(_ == t"t\"Lear\" ⋰ ∿∿∿")
 
       test(m"An evaluated patched sequence inspects as its elements"):
-        val patched = changes.patch(Series(t"Lear", t"Fool"))
+        val patched = changes.patch(Sequence(t"Lear", t"Fool"))
         patched.each { element => () }
         patched.inspect
       . assert(_ == t"""t"Lear" ⋰ t"Kent" ⋰ ⯁ """)
 
     suite(m"Flipping a diff"):
-      val before = Series(t"Lear", t"Fool", t"Kent")
-      val after = Series(t"Lear", t"Edgar", t"Edmund", t"Kent")
+      val before = Sequence(t"Lear", t"Fool", t"Kent")
+      val after = Sequence(t"Lear", t"Edgar", t"Edmund", t"Kent")
 
       test(m"A flipped diff patches the result back to the original"):
-        diff(before, after).flip.patch(after).to[Series]
+        diff(before, after).flip.patch(after).to[Sequence]
       . assert(_ == before)
 
       test(m"Flipping a diff twice gives the original diff"):
-        diff(before, after).flip.flip.patch(before).to[Series]
+        diff(before, after).flip.flip.patch(before).to[Sequence]
       . assert(_ == after)
 
       test(m"A flipped parsed diff has optional values"):
@@ -210,15 +210,15 @@ object Tests extends Suite("diff", m"Dissonance tests"):
       val reverseChanges = diff(end, start)
 
       test(m"Serialize a trivial diff"):
-        diff(Series(), Series(t"a")).serialize.to[List]
+        diff(Sequence(), Sequence(t"a")).serialize.to[List]
       . assert(_ == List(t"0a1", t"> a"))
 
       test(m"Serialize a trivial deletion diff"):
-        diff(Series(t"a", t"b", t"c", t"d"), Series(t"a", t"d")).serialize.to[List]
+        diff(Sequence(t"a", t"b", t"c", t"d"), Sequence(t"a", t"d")).serialize.to[List]
       . assert(_ == List(t"2,3d1", t"< b", t"< c"))
 
       test(m"Serialize another trivial diff"):
-        diff(Series(t"a"), Series()).serialize.to[List]
+        diff(Sequence(t"a"), Sequence()).serialize.to[List]
       . assert(_ == List(t"1d0", t"< a"))
 
       test(m"Serialize a simple diff"):
@@ -235,19 +235,19 @@ object Tests extends Suite("diff", m"Dissonance tests"):
       . assert(_ == List(t"1d0", t"< a", t"2a2", t"> c", t"3d2", t"< d"))
 
       test(m"Experimental diff"):
-        diff(Series(t"one"), Series(t"two")).serialize.to[List]
+        diff(Sequence(t"one"), Sequence(t"two")).serialize.to[List]
       . assert(_ == List(t"1c1", t"< one", t"---", t"> two"))
 
       test(m"Experimental diff 2"):
-        diff(Series(t"zero", t"one"), Series(t"two")).serialize.to[List]
+        diff(Sequence(t"zero", t"one"), Sequence(t"two")).serialize.to[List]
       . assert(_ == List(t"1,2c1", t"< zero", t"< one", t"---", t"> two"))
 
       test(m"Experimental diff 3"):
-        diff(Series(t"zero", t"one"), Series(t"zero", t"two")).serialize.to[List]
+        diff(Sequence(t"zero", t"one"), Sequence(t"zero", t"two")).serialize.to[List]
       . assert(_ == List(t"2c2", t"< one", t"---", t"> two"))
 
-    val italian = Series(t"zero", t"uno", t"due", t"tre", t"quattro", t"cinque", t"sei", t"sette")
-    val spanish = Series(t"cero", t"uno", t"dos", t"tres", t"cuatro", t"cinco", t"seis", t"siete")
+    val italian = Sequence(t"zero", t"uno", t"due", t"tre", t"quattro", t"cinque", t"sei", t"sette")
+    val spanish = Sequence(t"cero", t"uno", t"dos", t"tres", t"cuatro", t"cinco", t"seis", t"siete")
 
     suite(m"Rdiff tests"):
       val italianToSpanish = test(m"Do a normal diff on Italian/Spanish numbers"):
@@ -309,9 +309,9 @@ object Tests extends Suite("diff", m"Dissonance tests"):
         List(Prim, Sec, Ter).map(evolution(_).map(Universal.toString(_).tt).join.s)
       . assert(_ == List("Romeo and Juliet", "Romeo with Juliet", "Romeo und Juliet"))
 
-    val source = Series(t"line1", t"line2", t"line3")
-    val dup = Series(t"a", t"b", t"a")
-    val list = Series(t"- alpha", t"- beta", t"- gamma")
+    val source = Sequence(t"line1", t"line2", t"line3")
+    val dup = Sequence(t"a", t"b", t"a")
+    val list = Sequence(t"- alpha", t"- beta", t"- gamma")
 
     suite(m"Redraft parsing tests"):
       val roundtrip =
@@ -332,36 +332,36 @@ object Tests extends Suite("diff", m"Dissonance tests"):
 
     suite(m"Redraft application tests"):
       test(m"Apply a simple redraft"):
-        Redraft.parse(Chain(t"- line2", t"+ new line 2a")).patch(source).to[Series]
-      . assert(_ == Series(t"line1", t"new line 2a", t"line3"))
+        Redraft.parse(Chain(t"- line2", t"+ new line 2a")).patch(source).to[Sequence]
+      . assert(_ == Sequence(t"line1", t"new line 2a", t"line3"))
 
       test(m"Omitted unchanged lines are skipped"):
-        Redraft.parse(Chain(t"- line2")).patch(source).to[Series]
-      . assert(_ == Series(t"line1", t"line3"))
+        Redraft.parse(Chain(t"- line2")).patch(source).to[Sequence]
+      . assert(_ == Sequence(t"line1", t"line3"))
 
       test(m"Insert before the first line"):
-        Redraft.parse(Chain(t"+ line0")).patch(source).to[Series]
-      . assert(_ == Series(t"line0", t"line1", t"line2", t"line3"))
+        Redraft.parse(Chain(t"+ line0")).patch(source).to[Sequence]
+      . assert(_ == Sequence(t"line0", t"line1", t"line2", t"line3"))
 
       test(m"Forced insert with the alternate marker"):
-        Redraft.parse(Chain(t"> line0")).patch(source).to[Series]
-      . assert(_ == Series(t"line0", t"line1", t"line2", t"line3"))
+        Redraft.parse(Chain(t"> line0")).patch(source).to[Sequence]
+      . assert(_ == Sequence(t"line0", t"line1", t"line2", t"line3"))
 
       test(m"Deletion anchored by context"):
-        Redraft.parse(Chain(t"b", t"- a")).patch(dup).to[Series]
-      . assert(_ == Series(t"a", t"b"))
+        Redraft.parse(Chain(t"b", t"- a")).patch(dup).to[Sequence]
+      . assert(_ == Sequence(t"a", t"b"))
 
       test(m"A verbatim marker line is kept as context"):
-        Redraft.parse(Chain(t"- alpha", t"< - beta", t"- gamma")).patch(list).to[Series]
-      . assert(_ == Series(t"- alpha", t"- gamma"))
+        Redraft.parse(Chain(t"- alpha", t"< - beta", t"- gamma")).patch(list).to[Sequence]
+      . assert(_ == Sequence(t"- alpha", t"- gamma"))
 
       test(m"Escaped context matches a literal marker line"):
-        Redraft.parse(Chain(t"\\- alpha")).patch(list).to[Series]
-      . assert(_ == Series(t"- alpha", t"- beta", t"- gamma"))
+        Redraft.parse(Chain(t"\\- alpha")).patch(list).to[Sequence]
+      . assert(_ == Sequence(t"- alpha", t"- beta", t"- gamma"))
 
       test(m"Delete a literal marker line with a doubled marker"):
-        Redraft.parse(Chain(t"- alpha", t"- - beta", t"- gamma")).patch(list).to[Series]
-      . assert(_ == Series(t"- alpha", t"- gamma"))
+        Redraft.parse(Chain(t"- alpha", t"- - beta", t"- gamma")).patch(list).to[Sequence]
+      . assert(_ == Sequence(t"- alpha", t"- gamma"))
 
     suite(m"Redraft ambiguity tests"):
       test(m"An under-anchored deletion is rejected"):
@@ -377,18 +377,18 @@ object Tests extends Suite("diff", m"Dissonance tests"):
       . assert(_.reason == Redraft.Error.Reason.NoMatch)
 
     suite(m"Redraft rendering tests"):
-      val target = Series(t"line1", t"new", t"line3")
+      val target = Sequence(t"line1", t"new", t"line3")
 
       test(m"Render a minimal redraft, dropping all context"):
-        diff(source, Series(t"line1", t"new line 2a", t"line3")).redraft().serialize.to[List]
+        diff(source, Sequence(t"line1", t"new line 2a", t"line3")).redraft().serialize.to[List]
       . assert(_ == List(t"- line2", t"+ new line 2a"))
 
       test(m"Render minimal context to anchor an ambiguous deletion"):
-        diff(dup, Series(t"a", t"b")).redraft().serialize.to[List]
+        diff(dup, Sequence(t"a", t"b")).redraft().serialize.to[List]
       . assert(_ == List(t"b", t"- a"))
 
       test(m"A rendered redraft reproduces the target when applied"):
-        diff(source, target).redraft().patch(source).to[Series]
+        diff(source, target).redraft().patch(source).to[Sequence]
       . assert(_ == target)
 
     // suite(m"Casual diff tests"):
@@ -423,10 +423,10 @@ object Tests extends Suite("diff", m"Dissonance tests"):
     //   def allPermutations(n: Int): List[List[Text]] =
     //     if n == 0 then Nil else permutations(n) ++ allPermutations(n - 1)
 
-    //   allPermutations(3).map(_.to[Series]).each: perm1 =>
-    //     allPermutations(3).map(_.to[Series]).each: perm2 =>
+    //   allPermutations(3).map(_.to[Sequence]).each: perm1 =>
+    //     allPermutations(3).map(_.to[Sequence]).each: perm2 =>
     //       import unsafeExceptions.canThrowAny
     //       val d = diff(perm1, perm2).casual
     //       test(m"Check differences"):
-    //         d.patch(perm1).to[Series]
+    //         d.patch(perm1).to[Sequence]
     //       . assert(_ == perm2)

@@ -50,7 +50,7 @@ package proscenium
 // typically the size of the containing structure, or the distance of the subject from the
 // structure's point of access — while the scope itself remains bounded with respect to that
 // measure. Dysasymptoticity is a property of the operation on that *representation*, not of the
-// operation in the abstract — `size` is free on `Series` but dysasymptotic on `List` — which
+// operation in the abstract — `size` is free on `Sequence` but dysasymptotic on `List` — which
 // is why the gates sit on typeclass instances rather than on methods. Cost that merely tracks
 // the semantic scope is never gated, however large the scope grows: `fold` over an infinite
 // `Chain` diverges semantically, not dysasymptotically, whereas `Chain.size` (bounded scope,
@@ -93,7 +93,7 @@ object Dysasymptotic:
   transparent inline given linearSizeSolvable: (LinearSize is Solvable) =
     Solvable
       ( "this counts the elements of a linked list by walking all of them, which is O(n): " +
-        "keep the size, or use a Series, where it is asked for often; or accept the cost with " +
+        "keep the size, or use a Sequence, where it is asked for often; or accept the cost with " +
         "`import dysasymptotics.linearSize`" )
 
   transparent inline given linearEditSolvable: (LinearEdit is Solvable) =
@@ -106,7 +106,7 @@ object Dysasymptotic:
   transparent inline given linearAccessSolvable: (LinearAccess is Solvable) =
     Solvable
       ( "this reaches an element of a linked list by walking to it from the head, which is " +
-        "O(n): use a Series where elements are read by position; or accept the cost with " +
+        "O(n): use a Sequence where elements are read by position; or accept the cost with " +
         "`import dysasymptotics.linearAccess`" )
 
   transparent inline given unboundedSizeSolvable: (UnboundedSize is Solvable) =

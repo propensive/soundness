@@ -693,7 +693,7 @@ private[stratiform] trait TelMutation:
       ( blocks: Array[Tel.Block]^{}, keyword: Text, oldIndex: Int, newIndex: Int )
     :   Array[Tel.Block]^{} raises Mutation.Error =
 
-      val positions: Sequence[(Int, Int)]^ = Sequence()
+      val positions: Buffer[(Int, Int)]^ = Buffer()
       var b = 0
 
       while b < blocks.length do
@@ -718,7 +718,7 @@ private[stratiform] trait TelMutation:
           val (bIdx, cIdx) = positions.read(oldIndex)
           blocks.readUnchecked(bIdx).compounds.readUnchecked(cIdx)
 
-        val newGroup: Sequence[Tel.Compound]^ = Sequence()
+        val newGroup: Buffer[Tel.Compound]^ = Buffer()
         var i = 0
 
         while i < positions.size do

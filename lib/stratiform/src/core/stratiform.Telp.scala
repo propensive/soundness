@@ -116,7 +116,7 @@ object Telp:
     if !delimiters.contains(delimiter) then abort(Telp.Error(Error.Reason.Syntax, 0))
 
     if s.length == 1 then Root else
-      val components: Sequence[Text]^ = Sequence()
+      val components: Buffer[Text]^ = Buffer()
       var start = 1
       var i = 1
 
@@ -133,7 +133,7 @@ object Telp:
 
         i += 1
 
-      Telp(Series.freeze(components).to[List])
+      Telp(Sequence.freeze(components).to[List])
 
   given decodable: (tactic: Tactic[Telp.Error])
   =>  ( (Telp is Decodable in Text)^{tactic} ) = text => parse(text)

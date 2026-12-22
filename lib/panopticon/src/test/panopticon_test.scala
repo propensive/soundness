@@ -274,10 +274,10 @@ object Tests extends Suite("optics", m"Panopticon tests"):
       r.houses.head.lay((t"", 0, t"")) { h => (h.lord.name, h.lord.age, h.lord.kin.name) }
     . assert(_ == ("Renamed", 99, "Paris"))
 
-    case class Bag(items: Series[Int]) derives Discernible
-    test(m"ordinal optic on a Series field"):
-      Bag(Series(1, 2, 3)).lens(_.items(Sec) = 9)
-    . assert(_ == Bag(Series(1, 9, 3)))
+    case class Bag(items: Sequence[Int]) derives Discernible
+    test(m"ordinal optic on a Sequence field"):
+      Bag(Sequence(1, 2, 3)).lens(_.items(Sec) = 9)
+    . assert(_ == Bag(Sequence(1, 9, 3)))
 
     case class Chorus(voices: List[Text]) derives Discernible
     test(m"ordinal optic on a List field"):

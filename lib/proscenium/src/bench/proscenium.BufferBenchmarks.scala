@@ -47,13 +47,13 @@ import symbolism.*
 import temporaryDirectories.systemTemporaryDirectory
 import vacuous.*
 
-// A `Sequence`, the standard library's `ArrayBuffer`, and an array with a count beside it.
+// A `Buffer`, the standard library's `ArrayBuffer`, and an array with a count beside it.
 enum Growable:
-  case Sequence, Buffer, Flat
+  case Buffer, ArrayBuffer, Flat
 
 // What a parser asks of the buffer it keeps, at three sizes: one which never outgrows its
 // first array, one which doubles once, and one of a thousand, which is a tree of one level in
-// a sequence. The standard buffer is the baseline of every row.
+// a buffer. The standard library's is the baseline of every row.
 object BufferBenchmarks extends Suite("buffer-bench", m"Buffer benchmarks"):
   given device: BenchmarkDevice = LocalhostDevice
 
@@ -70,240 +70,240 @@ object BufferBenchmarks extends Suite("buffer-bench", m"Buffer benchmarks"):
 
     bench(m"Make a buffer and fill it with 8 integers")
       ( target = 1*Second,
-        baseline = Growable.Buffer,
+        baseline = Growable.ArrayBuffer,
         comparison = Baseline(compare = Min) )
 
     . over(Growable):
-        case Growable.Sequence => '{ proscenium.BufferBenchmarks.tiny.freshIntsSequence() }
-        case Growable.Buffer   => '{ proscenium.BufferBenchmarks.tiny.freshIntsBuffer() }
+        case Growable.Buffer => '{ proscenium.BufferBenchmarks.tiny.freshIntsBuffer() }
+        case Growable.ArrayBuffer   => '{ proscenium.BufferBenchmarks.tiny.freshIntsArrayBuffer() }
         case Growable.Flat     => '{ proscenium.BufferBenchmarks.tiny.freshIntsFlat() }
 
     bench(m"Empty a buffer and fill it with 8 integers, sixteen times")
       ( target = 1*Second,
-        baseline = Growable.Buffer,
+        baseline = Growable.ArrayBuffer,
         comparison = Baseline(compare = Min) )
 
     . over(Growable):
-        case Growable.Sequence => '{ proscenium.BufferBenchmarks.tiny.refillIntsSequence() }
-        case Growable.Buffer   => '{ proscenium.BufferBenchmarks.tiny.refillIntsBuffer() }
+        case Growable.Buffer => '{ proscenium.BufferBenchmarks.tiny.refillIntsBuffer() }
+        case Growable.ArrayBuffer   => '{ proscenium.BufferBenchmarks.tiny.refillIntsArrayBuffer() }
         case Growable.Flat     => '{ proscenium.BufferBenchmarks.tiny.refillIntsFlat() }
 
     bench(m"Read a buffer of 8 integers by index, sixteen times")
       ( target = 1*Second,
-        baseline = Growable.Buffer,
+        baseline = Growable.ArrayBuffer,
         comparison = Baseline(compare = Min) )
 
     . over(Growable):
-        case Growable.Sequence => '{ proscenium.BufferBenchmarks.tiny.readIntsSequence() }
-        case Growable.Buffer   => '{ proscenium.BufferBenchmarks.tiny.readIntsBuffer() }
+        case Growable.Buffer => '{ proscenium.BufferBenchmarks.tiny.readIntsBuffer() }
+        case Growable.ArrayBuffer   => '{ proscenium.BufferBenchmarks.tiny.readIntsArrayBuffer() }
         case Growable.Flat     => '{ proscenium.BufferBenchmarks.tiny.readIntsFlat() }
 
     bench(m"Copy a buffer of 8 integers out to an array, sixteen times")
       ( target = 1*Second,
-        baseline = Growable.Buffer,
+        baseline = Growable.ArrayBuffer,
         comparison = Baseline(compare = Min) )
 
     . over(Growable):
-        case Growable.Sequence => '{ proscenium.BufferBenchmarks.tiny.copyIntsSequence() }
-        case Growable.Buffer   => '{ proscenium.BufferBenchmarks.tiny.copyIntsBuffer() }
+        case Growable.Buffer => '{ proscenium.BufferBenchmarks.tiny.copyIntsBuffer() }
+        case Growable.ArrayBuffer   => '{ proscenium.BufferBenchmarks.tiny.copyIntsArrayBuffer() }
         case Growable.Flat     => '{ proscenium.BufferBenchmarks.tiny.copyIntsFlat() }
 
     bench(m"Make a buffer and fill it with 8 strings")
       ( target = 1*Second,
-        baseline = Growable.Buffer,
+        baseline = Growable.ArrayBuffer,
         comparison = Baseline(compare = Min) )
 
     . over(Growable):
-        case Growable.Sequence => '{ proscenium.BufferBenchmarks.tiny.freshTextsSequence() }
-        case Growable.Buffer   => '{ proscenium.BufferBenchmarks.tiny.freshTextsBuffer() }
+        case Growable.Buffer => '{ proscenium.BufferBenchmarks.tiny.freshTextsBuffer() }
+        case Growable.ArrayBuffer   => '{ proscenium.BufferBenchmarks.tiny.freshTextsArrayBuffer() }
         case Growable.Flat     => '{ proscenium.BufferBenchmarks.tiny.freshTextsFlat() }
 
     bench(m"Empty a buffer and fill it with 8 strings, sixteen times")
       ( target = 1*Second,
-        baseline = Growable.Buffer,
+        baseline = Growable.ArrayBuffer,
         comparison = Baseline(compare = Min) )
 
     . over(Growable):
-        case Growable.Sequence => '{ proscenium.BufferBenchmarks.tiny.refillTextsSequence() }
-        case Growable.Buffer   => '{ proscenium.BufferBenchmarks.tiny.refillTextsBuffer() }
+        case Growable.Buffer => '{ proscenium.BufferBenchmarks.tiny.refillTextsBuffer() }
+        case Growable.ArrayBuffer   => '{ proscenium.BufferBenchmarks.tiny.refillTextsArrayBuffer() }
         case Growable.Flat     => '{ proscenium.BufferBenchmarks.tiny.refillTextsFlat() }
 
     bench(m"Read a buffer of 8 strings by index, sixteen times")
       ( target = 1*Second,
-        baseline = Growable.Buffer,
+        baseline = Growable.ArrayBuffer,
         comparison = Baseline(compare = Min) )
 
     . over(Growable):
-        case Growable.Sequence => '{ proscenium.BufferBenchmarks.tiny.readTextsSequence() }
-        case Growable.Buffer   => '{ proscenium.BufferBenchmarks.tiny.readTextsBuffer() }
+        case Growable.Buffer => '{ proscenium.BufferBenchmarks.tiny.readTextsBuffer() }
+        case Growable.ArrayBuffer   => '{ proscenium.BufferBenchmarks.tiny.readTextsArrayBuffer() }
         case Growable.Flat     => '{ proscenium.BufferBenchmarks.tiny.readTextsFlat() }
 
     bench(m"Copy a buffer of 8 strings out to an array, sixteen times")
       ( target = 1*Second,
-        baseline = Growable.Buffer,
+        baseline = Growable.ArrayBuffer,
         comparison = Baseline(compare = Min) )
 
     . over(Growable):
-        case Growable.Sequence => '{ proscenium.BufferBenchmarks.tiny.copyTextsSequence() }
-        case Growable.Buffer   => '{ proscenium.BufferBenchmarks.tiny.copyTextsBuffer() }
+        case Growable.Buffer => '{ proscenium.BufferBenchmarks.tiny.copyTextsBuffer() }
+        case Growable.ArrayBuffer   => '{ proscenium.BufferBenchmarks.tiny.copyTextsArrayBuffer() }
         case Growable.Flat     => '{ proscenium.BufferBenchmarks.tiny.copyTextsFlat() }
 
     bench(m"Make a buffer and fill it with 32 integers")
       ( target = 1*Second,
-        baseline = Growable.Buffer,
+        baseline = Growable.ArrayBuffer,
         comparison = Baseline(compare = Min) )
 
     . over(Growable):
-        case Growable.Sequence => '{ proscenium.BufferBenchmarks.small.freshIntsSequence() }
-        case Growable.Buffer   => '{ proscenium.BufferBenchmarks.small.freshIntsBuffer() }
+        case Growable.Buffer => '{ proscenium.BufferBenchmarks.small.freshIntsBuffer() }
+        case Growable.ArrayBuffer   => '{ proscenium.BufferBenchmarks.small.freshIntsArrayBuffer() }
         case Growable.Flat     => '{ proscenium.BufferBenchmarks.small.freshIntsFlat() }
 
     bench(m"Empty a buffer and fill it with 32 integers, sixteen times")
       ( target = 1*Second,
-        baseline = Growable.Buffer,
+        baseline = Growable.ArrayBuffer,
         comparison = Baseline(compare = Min) )
 
     . over(Growable):
-        case Growable.Sequence => '{ proscenium.BufferBenchmarks.small.refillIntsSequence() }
-        case Growable.Buffer   => '{ proscenium.BufferBenchmarks.small.refillIntsBuffer() }
+        case Growable.Buffer => '{ proscenium.BufferBenchmarks.small.refillIntsBuffer() }
+        case Growable.ArrayBuffer   => '{ proscenium.BufferBenchmarks.small.refillIntsArrayBuffer() }
         case Growable.Flat     => '{ proscenium.BufferBenchmarks.small.refillIntsFlat() }
 
     bench(m"Read a buffer of 32 integers by index, sixteen times")
       ( target = 1*Second,
-        baseline = Growable.Buffer,
+        baseline = Growable.ArrayBuffer,
         comparison = Baseline(compare = Min) )
 
     . over(Growable):
-        case Growable.Sequence => '{ proscenium.BufferBenchmarks.small.readIntsSequence() }
-        case Growable.Buffer   => '{ proscenium.BufferBenchmarks.small.readIntsBuffer() }
+        case Growable.Buffer => '{ proscenium.BufferBenchmarks.small.readIntsBuffer() }
+        case Growable.ArrayBuffer   => '{ proscenium.BufferBenchmarks.small.readIntsArrayBuffer() }
         case Growable.Flat     => '{ proscenium.BufferBenchmarks.small.readIntsFlat() }
 
     bench(m"Copy a buffer of 32 integers out to an array, sixteen times")
       ( target = 1*Second,
-        baseline = Growable.Buffer,
+        baseline = Growable.ArrayBuffer,
         comparison = Baseline(compare = Min) )
 
     . over(Growable):
-        case Growable.Sequence => '{ proscenium.BufferBenchmarks.small.copyIntsSequence() }
-        case Growable.Buffer   => '{ proscenium.BufferBenchmarks.small.copyIntsBuffer() }
+        case Growable.Buffer => '{ proscenium.BufferBenchmarks.small.copyIntsBuffer() }
+        case Growable.ArrayBuffer   => '{ proscenium.BufferBenchmarks.small.copyIntsArrayBuffer() }
         case Growable.Flat     => '{ proscenium.BufferBenchmarks.small.copyIntsFlat() }
 
     bench(m"Make a buffer and fill it with 32 strings")
       ( target = 1*Second,
-        baseline = Growable.Buffer,
+        baseline = Growable.ArrayBuffer,
         comparison = Baseline(compare = Min) )
 
     . over(Growable):
-        case Growable.Sequence => '{ proscenium.BufferBenchmarks.small.freshTextsSequence() }
-        case Growable.Buffer   => '{ proscenium.BufferBenchmarks.small.freshTextsBuffer() }
+        case Growable.Buffer => '{ proscenium.BufferBenchmarks.small.freshTextsBuffer() }
+        case Growable.ArrayBuffer   => '{ proscenium.BufferBenchmarks.small.freshTextsArrayBuffer() }
         case Growable.Flat     => '{ proscenium.BufferBenchmarks.small.freshTextsFlat() }
 
     bench(m"Empty a buffer and fill it with 32 strings, sixteen times")
       ( target = 1*Second,
-        baseline = Growable.Buffer,
+        baseline = Growable.ArrayBuffer,
         comparison = Baseline(compare = Min) )
 
     . over(Growable):
-        case Growable.Sequence => '{ proscenium.BufferBenchmarks.small.refillTextsSequence() }
-        case Growable.Buffer   => '{ proscenium.BufferBenchmarks.small.refillTextsBuffer() }
+        case Growable.Buffer => '{ proscenium.BufferBenchmarks.small.refillTextsBuffer() }
+        case Growable.ArrayBuffer   => '{ proscenium.BufferBenchmarks.small.refillTextsArrayBuffer() }
         case Growable.Flat     => '{ proscenium.BufferBenchmarks.small.refillTextsFlat() }
 
     bench(m"Read a buffer of 32 strings by index, sixteen times")
       ( target = 1*Second,
-        baseline = Growable.Buffer,
+        baseline = Growable.ArrayBuffer,
         comparison = Baseline(compare = Min) )
 
     . over(Growable):
-        case Growable.Sequence => '{ proscenium.BufferBenchmarks.small.readTextsSequence() }
-        case Growable.Buffer   => '{ proscenium.BufferBenchmarks.small.readTextsBuffer() }
+        case Growable.Buffer => '{ proscenium.BufferBenchmarks.small.readTextsBuffer() }
+        case Growable.ArrayBuffer   => '{ proscenium.BufferBenchmarks.small.readTextsArrayBuffer() }
         case Growable.Flat     => '{ proscenium.BufferBenchmarks.small.readTextsFlat() }
 
     bench(m"Copy a buffer of 32 strings out to an array, sixteen times")
       ( target = 1*Second,
-        baseline = Growable.Buffer,
+        baseline = Growable.ArrayBuffer,
         comparison = Baseline(compare = Min) )
 
     . over(Growable):
-        case Growable.Sequence => '{ proscenium.BufferBenchmarks.small.copyTextsSequence() }
-        case Growable.Buffer   => '{ proscenium.BufferBenchmarks.small.copyTextsBuffer() }
+        case Growable.Buffer => '{ proscenium.BufferBenchmarks.small.copyTextsBuffer() }
+        case Growable.ArrayBuffer   => '{ proscenium.BufferBenchmarks.small.copyTextsArrayBuffer() }
         case Growable.Flat     => '{ proscenium.BufferBenchmarks.small.copyTextsFlat() }
 
     bench(m"Make a buffer and fill it with 1024 integers")
       ( target = 1*Second,
-        baseline = Growable.Buffer,
+        baseline = Growable.ArrayBuffer,
         comparison = Baseline(compare = Min) )
 
     . over(Growable):
-        case Growable.Sequence => '{ proscenium.BufferBenchmarks.few.freshIntsSequence() }
-        case Growable.Buffer   => '{ proscenium.BufferBenchmarks.few.freshIntsBuffer() }
+        case Growable.Buffer => '{ proscenium.BufferBenchmarks.few.freshIntsBuffer() }
+        case Growable.ArrayBuffer   => '{ proscenium.BufferBenchmarks.few.freshIntsArrayBuffer() }
         case Growable.Flat     => '{ proscenium.BufferBenchmarks.few.freshIntsFlat() }
 
     bench(m"Empty a buffer and fill it with 1024 integers, sixteen times")
       ( target = 1*Second,
-        baseline = Growable.Buffer,
+        baseline = Growable.ArrayBuffer,
         comparison = Baseline(compare = Min) )
 
     . over(Growable):
-        case Growable.Sequence => '{ proscenium.BufferBenchmarks.few.refillIntsSequence() }
-        case Growable.Buffer   => '{ proscenium.BufferBenchmarks.few.refillIntsBuffer() }
+        case Growable.Buffer => '{ proscenium.BufferBenchmarks.few.refillIntsBuffer() }
+        case Growable.ArrayBuffer   => '{ proscenium.BufferBenchmarks.few.refillIntsArrayBuffer() }
         case Growable.Flat     => '{ proscenium.BufferBenchmarks.few.refillIntsFlat() }
 
     bench(m"Read a buffer of 1024 integers by index, sixteen times")
       ( target = 1*Second,
-        baseline = Growable.Buffer,
+        baseline = Growable.ArrayBuffer,
         comparison = Baseline(compare = Min) )
 
     . over(Growable):
-        case Growable.Sequence => '{ proscenium.BufferBenchmarks.few.readIntsSequence() }
-        case Growable.Buffer   => '{ proscenium.BufferBenchmarks.few.readIntsBuffer() }
+        case Growable.Buffer => '{ proscenium.BufferBenchmarks.few.readIntsBuffer() }
+        case Growable.ArrayBuffer   => '{ proscenium.BufferBenchmarks.few.readIntsArrayBuffer() }
         case Growable.Flat     => '{ proscenium.BufferBenchmarks.few.readIntsFlat() }
 
     bench(m"Copy a buffer of 1024 integers out to an array, sixteen times")
       ( target = 1*Second,
-        baseline = Growable.Buffer,
+        baseline = Growable.ArrayBuffer,
         comparison = Baseline(compare = Min) )
 
     . over(Growable):
-        case Growable.Sequence => '{ proscenium.BufferBenchmarks.few.copyIntsSequence() }
-        case Growable.Buffer   => '{ proscenium.BufferBenchmarks.few.copyIntsBuffer() }
+        case Growable.Buffer => '{ proscenium.BufferBenchmarks.few.copyIntsBuffer() }
+        case Growable.ArrayBuffer   => '{ proscenium.BufferBenchmarks.few.copyIntsArrayBuffer() }
         case Growable.Flat     => '{ proscenium.BufferBenchmarks.few.copyIntsFlat() }
 
     bench(m"Make a buffer and fill it with 1024 strings")
       ( target = 1*Second,
-        baseline = Growable.Buffer,
+        baseline = Growable.ArrayBuffer,
         comparison = Baseline(compare = Min) )
 
     . over(Growable):
-        case Growable.Sequence => '{ proscenium.BufferBenchmarks.few.freshTextsSequence() }
-        case Growable.Buffer   => '{ proscenium.BufferBenchmarks.few.freshTextsBuffer() }
+        case Growable.Buffer => '{ proscenium.BufferBenchmarks.few.freshTextsBuffer() }
+        case Growable.ArrayBuffer   => '{ proscenium.BufferBenchmarks.few.freshTextsArrayBuffer() }
         case Growable.Flat     => '{ proscenium.BufferBenchmarks.few.freshTextsFlat() }
 
     bench(m"Empty a buffer and fill it with 1024 strings, sixteen times")
       ( target = 1*Second,
-        baseline = Growable.Buffer,
+        baseline = Growable.ArrayBuffer,
         comparison = Baseline(compare = Min) )
 
     . over(Growable):
-        case Growable.Sequence => '{ proscenium.BufferBenchmarks.few.refillTextsSequence() }
-        case Growable.Buffer   => '{ proscenium.BufferBenchmarks.few.refillTextsBuffer() }
+        case Growable.Buffer => '{ proscenium.BufferBenchmarks.few.refillTextsBuffer() }
+        case Growable.ArrayBuffer   => '{ proscenium.BufferBenchmarks.few.refillTextsArrayBuffer() }
         case Growable.Flat     => '{ proscenium.BufferBenchmarks.few.refillTextsFlat() }
 
     bench(m"Read a buffer of 1024 strings by index, sixteen times")
       ( target = 1*Second,
-        baseline = Growable.Buffer,
+        baseline = Growable.ArrayBuffer,
         comparison = Baseline(compare = Min) )
 
     . over(Growable):
-        case Growable.Sequence => '{ proscenium.BufferBenchmarks.few.readTextsSequence() }
-        case Growable.Buffer   => '{ proscenium.BufferBenchmarks.few.readTextsBuffer() }
+        case Growable.Buffer => '{ proscenium.BufferBenchmarks.few.readTextsBuffer() }
+        case Growable.ArrayBuffer   => '{ proscenium.BufferBenchmarks.few.readTextsArrayBuffer() }
         case Growable.Flat     => '{ proscenium.BufferBenchmarks.few.readTextsFlat() }
 
     bench(m"Copy a buffer of 1024 strings out to an array, sixteen times")
       ( target = 1*Second,
-        baseline = Growable.Buffer,
+        baseline = Growable.ArrayBuffer,
         comparison = Baseline(compare = Min) )
 
     . over(Growable):
-        case Growable.Sequence => '{ proscenium.BufferBenchmarks.few.copyTextsSequence() }
-        case Growable.Buffer   => '{ proscenium.BufferBenchmarks.few.copyTextsBuffer() }
+        case Growable.Buffer => '{ proscenium.BufferBenchmarks.few.copyTextsBuffer() }
+        case Growable.ArrayBuffer   => '{ proscenium.BufferBenchmarks.few.copyTextsArrayBuffer() }
         case Growable.Flat     => '{ proscenium.BufferBenchmarks.few.copyTextsFlat() }

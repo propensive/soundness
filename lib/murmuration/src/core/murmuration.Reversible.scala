@@ -35,7 +35,7 @@ package murmuration
 import prepositional.*
 
 // Order-reversal, unified across shapes so a single `reverse` extension serves both collections
-// (`List`/`Series`) and textual types (gossamer contributes a `Reversible` *instance* for
+// (`List`/`Sequence`) and textual types (gossamer contributes a `Reversible` *instance* for
 // `Textual`, not a competing extension — that is what keeps the name un-clashed at the `soundness`
 // umbrella). Instances are subtype-parametric (`container <: List[element]`) to match `& Populated`
 // receivers and the distinct `soundness.*` re-export aliases; `Result` is bound as an ordinary type
@@ -50,12 +50,12 @@ object Reversible:
       type Result = List[element]
       def reverse(self: container): List[element] = List.invert(self)
 
-  given series: [element, container <: Series[element]]
-  =>  ( container is Reversible { type Result = Series[element] } ) =
+  given sequence: [element, container <: Sequence[element]]
+  =>  ( container is Reversible { type Result = Sequence[element] } ) =
     new Reversible:
       type Self = container
-      type Result = Series[element]
-      def reverse(self: container): Series[element] = Series.invert(self)
+      type Result = Sequence[element]
+      def reverse(self: container): Sequence[element] = Sequence.invert(self)
 
 extension [self, result](value: self)(using reversible: self is Reversible { type Result = result })
   def reverse: result = reversible.reverse(value)

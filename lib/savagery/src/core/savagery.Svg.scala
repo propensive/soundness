@@ -260,8 +260,8 @@ object Svg:
 
       val viewBox = viewBoxAttr(elem)
 
-      val defs: Sequence[Def]^ = Sequence()
-      val figures: Sequence[Figure]^ = Sequence()
+      val defs: Buffer[Def]^ = Buffer()
+      val figures: Buffer[Figure]^ = Buffer()
 
       elem.children.each:
         case child: Xml.Element => child.label match
@@ -278,8 +278,8 @@ object Svg:
       Svg
         ( width,
           height,
-          Series.freeze(defs).to[List],
-          Series.freeze(figures).to[List],
+          Sequence.freeze(defs).to[List],
+          Sequence.freeze(figures).to[List],
           unit    = unit,
           viewBox = viewBox )
 
@@ -306,7 +306,7 @@ object Svg:
     // split at its first colon, and a declaration without one is dropped.
     private def styleAttr(elem: Xml.Element): Optional[Css.Style] =
       elem.attributes(t"style").let: text =>
-        val declarations: Sequence[(Text, Text)]^ = Sequence()
+        val declarations: Buffer[(Text, Text)]^ = Buffer()
 
         text.cut(t";").each: declaration =>
           declaration.offsetOf(t":").let: colon =>
@@ -315,7 +315,7 @@ object Svg:
               if !name.nil then declarations.add((name, declaration.after(colon).trim))
 
         if declarations.size == 0 then Unset
-        else Css.Style.of(Series.freeze(declarations).to[List])
+        else Css.Style.of(Sequence.freeze(declarations).to[List])
 
     private def decodeRectangle(elem: Xml.Element): Rectangle =
       Rectangle
@@ -347,23 +347,23 @@ object Svg:
       Outline(ops.reverse, styleAttr(elem), idAttr(elem), transformsAttr(elem))
 
     private def decodeGroup(elem: Xml.Element)(using Tactic[Svg.Error]): Group =
-      val figures: Sequence[Figure]^ = Sequence()
+      val figures: Buffer[Figure]^ = Buffer()
 
       elem.children.each:
         case child: Xml.Element => decodeFigure(child).let: figure => figures.add(figure)
         case _                  => ()
 
-      Group(Series.freeze(figures).to[List], idAttr(elem), styleAttr(elem), transformsAttr(elem))
+      Group(Sequence.freeze(figures).to[List], idAttr(elem), styleAttr(elem), transformsAttr(elem))
 
     // A `points` attribute is pairs of numbers, separated by whitespace or commas within and
     // between pairs alike; an odd trailing number is dropped.
     private def decodePolyline(elem: Xml.Element, closed: Boolean): Polyline =
-      val numbers: Sequence[Float]^ = Sequence()
+      val numbers: Buffer[Float]^ = Buffer()
 
       elem.attributes(t"points").or(t"").s.split("[\\s,]+").nn.iterator.map(_.nn).foreach: number =>
         Numerals.float(number.tt)(Unset).let(numbers.add(_))
 
-      val points: Sequence[Point]^ = Sequence()
+      val points: Buffer[Point]^ = Buffer()
       var index = 0
 
       while index + 1 < numbers.size do
@@ -371,7 +371,7 @@ object Svg:
         index += 2
 
       Polyline
-        ( Series.freeze(points).to[List],
+        ( Sequence.freeze(points).to[List],
           closed,
           idAttr(elem),
           styleAttr(elem),
@@ -443,7 +443,7 @@ object Svg:
 
       val s = d.s
       var pos = 0
-      val ops: Sequence[Stroke]^ = Sequence()
+      val ops: Buffer[Stroke]^ = Buffer()
 
       def peek: Char = if pos < s.length then s.charAt(pos) else 0.toChar
 
@@ -553,14 +553,14 @@ object Svg:
 
         skipWs()
 
-      Series.freeze(ops).to[List]
+      Sequence.freeze(ops).to[List]
 
     // Transform list parser. Recognises translate/scale/rotate/skewX/skewY/matrix.
     // Unknown function names are silently skipped.
     private def parseTransforms(t: Text): List[Transform] =
       val s = t.s
       var pos = 0
-      val xs: Sequence[Transform]^ = Sequence()
+      val xs: Buffer[Transform]^ = Buffer()
 
       def skipWs(): Unit =
         while pos < s.length && {
@@ -632,7 +632,7 @@ object Svg:
           else
             if pos == nameStart then pos += 1 // avoid infinite loop on stray punctuation
 
-      Series.freeze(xs).to[List]
+      Sequence.freeze(xs).to[List]
 
     // Color parser: handles #rgb, #rrggbb, rgb(r,g,b), and a few named colours.
     private def parseColor(c: Text)(using Tactic[Svg.Error]): Color in Srgb =
@@ -734,7 +734,7 @@ object Svg:
     // inline style — appended in that order, and only when present, so a figure without them
     // serializes exactly as it did before they existed.
     private[savagery] def decorate
-      ( attrs:      Sequence[(Text, Text)]^,
+      ( attrs:      Buffer[(Text, Text)]^,
         id:         Optional[Svg.Id],
         transforms: List[Transform],
         style:      Optional[Css.Style] )
@@ -859,14 +859,14 @@ object Svg:
     import xylophone.*
 
     private[savagery] def markup: Xml =
-      val attrs: Sequence[(Text, Text)]^ = Sequence()
+      val attrs: Buffer[(Text, Text)]^ = Buffer()
       attrs.add(t"x" -> position.x.show)
       attrs.add(t"y" -> position.y.show)
       attrs.add(t"width" -> width.show)
       attrs.add(t"height" -> height.show)
       Figure.decorate(attrs, id, transforms, style)
 
-      Xml.Element(t"rect", Attributes(Series.freeze(attrs)*), Array())
+      Xml.Element(t"rect", Attributes(Sequence.freeze(attrs)*), Array())
 
   case class Outline
     ( ops:        List[Stroke]        = Nil,
@@ -884,11 +884,11 @@ object Svg:
 
     private[savagery] def markup: Xml =
       val d: Text = ops.reverse.map(_.encode).join(t" ")
-      val attrs: Sequence[(Text, Text)]^ = Sequence()
+      val attrs: Buffer[(Text, Text)]^ = Buffer()
       attrs.add(t"d" -> d)
       Figure.decorate(attrs, id, transforms, style)
 
-      Xml.Element(t"path", Attributes(Series.freeze(attrs)*), Array())
+      Xml.Element(t"path", Attributes(Sequence.freeze(attrs)*), Array())
 
     def moveTo(point: Point): Outline = copy(ops = MoveTo(point) :: ops)
     def lineTo(point: Point): Outline = copy(ops = DrawTo(point) :: ops)
@@ -943,7 +943,7 @@ object Svg:
     def circle: Boolean = xRadius.coincides(yRadius)
 
     private[savagery] def markup: Xml =
-      val attrs: Sequence[(Text, Text)]^ = Sequence()
+      val attrs: Buffer[(Text, Text)]^ = Buffer()
       attrs.add(t"cx" -> center.x.show)
       attrs.add(t"cy" -> center.y.show)
 
@@ -955,7 +955,7 @@ object Svg:
       Figure.decorate(attrs, id, transforms, style)
 
       val label = if circle then t"circle" else t"ellipse"
-      Xml.Element(label, Attributes(Series.freeze(attrs)*), Array())
+      Xml.Element(label, Attributes(Sequence.freeze(attrs)*), Array())
 
   // A `<g>` element: figures that move, style and identify together. A chart's axes or one of its
   // series is a group, so that the whole part can be replaced by its identifier when it changes.
@@ -977,10 +977,10 @@ object Svg:
     override def fonts: List[Font in Web] = Figure.fonts(figures)
 
     private[savagery] def markup: Xml =
-      val attrs: Sequence[(Text, Text)]^ = Sequence()
+      val attrs: Buffer[(Text, Text)]^ = Buffer()
       Figure.decorate(attrs, id, transforms, style)
 
-      Xml.Element(t"g", Attributes(Series.freeze(attrs)*), figures.map(_.markup).nodes)
+      Xml.Element(t"g", Attributes(Sequence.freeze(attrs)*), figures.map(_.markup).nodes)
 
   // A `<polyline>` through absolute points, or a `<polygon>` when `closed`: the shape of a plotted
   // line, an area under it, or a bar's outline, without a path operation per vertex.
@@ -998,13 +998,13 @@ object Svg:
     import xylophone.*
 
     private[savagery] def markup: Xml =
-      val attrs: Sequence[(Text, Text)]^ = Sequence()
+      val attrs: Buffer[(Text, Text)]^ = Buffer()
       def pair(point: Point): Text = t"${Text(point.x)},${Text(point.y)}"
       attrs.add(t"points" -> points.map(pair).join(t" "))
       Figure.decorate(attrs, id, transforms, style)
       val label = if closed then t"polygon" else t"polyline"
 
-      Xml.Element(label, Attributes(Series.freeze(attrs)*), Array())
+      Xml.Element(label, Attributes(Sequence.freeze(attrs)*), Array())
 
   object Lettering:
     import anticipation.*
@@ -1058,7 +1058,7 @@ object Svg:
     override def fonts: List[Font in Web] = font.lay(Nil)(List(_))
 
     private[savagery] def markup: Xml =
-      val attrs: Sequence[(Text, Text)]^ = Sequence()
+      val attrs: Buffer[(Text, Text)]^ = Buffer()
       attrs.add(t"x" -> position.x.show)
       attrs.add(t"y" -> position.y.show)
       if anchor != Lettering.Anchor.Start then attrs.add(t"text-anchor" -> anchor.text)
@@ -1069,7 +1069,7 @@ object Svg:
 
       Figure.decorate(attrs, id, transforms, styled)
 
-      Xml.Element(t"text", Attributes(Series.freeze(attrs)*), List[Xml](Xml.Text(text)).nodes)
+      Xml.Element(t"text", Attributes(Sequence.freeze(attrs)*), List[Xml](Xml.Text(text)).nodes)
 
 // `width` and `height` are the viewport's size in `unit`, or in user units when it is unset;
 // `viewBox` is the user-space rectangle the viewport shows, which defaults to the viewport's

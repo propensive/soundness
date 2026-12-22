@@ -603,7 +603,7 @@ object Motif:
     val maxOps: Int = 100000
 
     def compile(node: Node, captures: Int): Program raises Motif.Error =
-      val ops: Sequence[Program.Op] = Sequence()
+      val ops: Buffer[Program.Op] = Buffer()
 
       def emit(op: Program.Op): Int =
         if ops.size >= maxOps then abort(Motif.Error(0, RepetitionTooLarge))
@@ -702,7 +702,7 @@ object Motif:
       emit(Program.Op.Save(1, ops.size + 1))
       emit(Program.Op.Accept)
 
-      Program(Series.freeze(ops).to[Array], 2*(captures + 1), captures)
+      Program(Sequence.freeze(ops).to[Array], 2*(captures + 1), captures)
 
     // One instruction of a compiled program. Only `Symbol` consumes input; every other op is
     // followed at no cost during the Pike VM's ε-closure. `bounds` is the interleaved
@@ -840,7 +840,7 @@ object Motif:
     // `Character.UnicodeScript`, so those are read from `Scripts`, and the suite holds that
     // table to the JDK's for every code point.
     def where(predicate: Int => Boolean): Ranges =
-      val spans: Sequence[Int] = Sequence()
+      val spans: Buffer[Int] = Buffer()
       var symbol = 0
       var start = -1
 
@@ -857,7 +857,7 @@ object Motif:
         spans.add(start)
         spans.add(maxSymbol)
 
-      new Ranges(Series.freeze(spans).to[List])
+      new Ranges(Sequence.freeze(spans).to[List])
 
     // The POSIX classes of RE2's `[[:name:]]` form, all ASCII-only.
     val posix: Map[String, Ranges] =
@@ -924,7 +924,7 @@ object Motif:
       val wanted = scriptIndex(name)
       val unknown = scriptIndex("Zzzz")
       val table = Scripts.table
-      val spans: Sequence[Int] = Sequence()
+      val spans: Buffer[Int] = Buffer()
       var position = 0
 
       def number(): Int =
@@ -955,7 +955,7 @@ object Motif:
 
       if wanted < 0 then Unset else
         recur(-1)
-        val found = new Ranges(Series.freeze(spans).to[List])
+        val found = new Ranges(Sequence.freeze(spans).to[List])
         if wanted == unknown then found.negate() else found
 
     // The two-letter general-category abbreviation for a codepoint, as Unicode names them.

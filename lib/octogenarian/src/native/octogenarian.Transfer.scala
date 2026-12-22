@@ -96,10 +96,10 @@ private[octogenarian] object Transfer:
   :   List[Git.Hash] =
 
     val seen = Pool.Shared[Git.Hash]()
-    val shallow: Sequence[Git.Hash]^ = Sequence()
+    val shallow: Buffer[Git.Hash]^ = Buffer()
 
     // Each pending object with the number of commits followed to reach it.
-    def recur(pending: List[(Git.Hash, Int)], shallow: Sequence[Git.Hash]^): Unit = pending match
+    def recur(pending: List[(Git.Hash, Int)], shallow: Buffer[Git.Hash]^): Unit = pending match
       case (hash, level) :: rest =>
         if seen(_.has(hash)) || has(hash) then recur(rest, shallow)
         else
@@ -123,7 +123,7 @@ private[octogenarian] object Transfer:
       case _ => ()
 
     recur(wants.map((_, 0)), shallow)
-    Series.freeze(shallow).to[List]
+    Sequence.freeze(shallow).to[List]
 
   // The objects to send so that a peer which has everything reachable from `haves` can reach
   // `wants`: commits newest first, each followed by what its tree adds.

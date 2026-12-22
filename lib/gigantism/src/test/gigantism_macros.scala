@@ -679,8 +679,8 @@ object Quoted:
     Term(sonnets)
 
   def nothing: Macro[List[Text]] = Term(List.empty[Text])
-  def acts: Macro[Series[Int]] =
-    val acts: Series[Int] = Series(1, 2, 3, 4, 5)
+  def acts: Macro[Sequence[Int]] =
+    val acts: Sequence[Int] = Sequence(1, 2, 3, 4, 5)
     Term(acts)
 
   def fools: Macro[Set[Text]] = Term(Set(t"Feste", t"Touchstone"))
@@ -829,7 +829,7 @@ inline def sonnets: List[Int] = ${Quoted.sonnets}
 inline def chosen(inline option: Option[Int]): Int = ${Quoted.chosen('option)}
 inline def leading(inline pair: (Int, Text)): Int = ${Quoted.leading('pair)}
 inline def nothing: List[Text] = ${Quoted.nothing}
-inline def acts: Series[Int] = ${Quoted.acts}
+inline def acts: Sequence[Int] = ${Quoted.acts}
 inline def fools: Set[Text] = ${Quoted.fools}
 inline def casts: Map[Text, Int] = ${Quoted.casts}
 inline def procession: Ledger[Text, Int] = ${Quoted.procession}

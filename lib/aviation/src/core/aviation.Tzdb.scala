@@ -446,11 +446,11 @@ object Tzdb:
   // A zone's transitions through some year, held so that what holds at an instant is found
   // by halving.
   //
-  // The transitions are reached by their place, with `Series.at`, as a search by halving
+  // The transitions are reached by their place, with `Sequence.at`, as a search by halving
   // must: each place is between bounds which begin as nought and the count of them.
   private final class Table
-    ( val initial: State, val transitions: Series[Transition], val end: Long ):
-    val count: Int = Series.size(transitions)
+    ( val initial: State, val transitions: Sequence[Transition], val end: Long ):
+    val count: Int = Sequence.size(transitions)
 
     // How many transitions have happened by an instant.
     def passed(instant: Long): Int =
@@ -458,21 +458,21 @@ object Tzdb:
         if low >= high then low else
           val middle: Int = (low + high)/2
 
-          if Series.read(transitions, middle).instant <= instant then recur(middle + 1, high)
+          if Sequence.read(transitions, middle).instant <= instant then recur(middle + 1, high)
           else recur(low, middle)
 
       recur(0, count)
 
     // What holds after so many transitions.
     def state(passed: Int): State =
-      if passed == 0 then initial else Series.read(transitions, passed - 1).state
+      if passed == 0 then initial else Sequence.read(transitions, passed - 1).state
 
     // The instant the state after so many transitions begins at, and the one it ends at.
     def begins(passed: Int): Long =
-      if passed == 0 then Long.MinValue else Series.read(transitions, passed - 1).instant
+      if passed == 0 then Long.MinValue else Sequence.read(transitions, passed - 1).instant
 
     def ends(passed: Int): Long =
-      if passed >= count then Long.MaxValue else Series.read(transitions, passed).instant
+      if passed >= count then Long.MaxValue else Sequence.read(transitions, passed).instant
 
   private def table(eras: List[Era], last: Int): Table =
     val (found, unordered) = expand(eras, last)
@@ -485,7 +485,7 @@ object Tzdb:
 
     Table
       ( initial,
-        settled(ordered, initial).to[Series],
+        settled(ordered, initial).to[Sequence],
         days(last + 1, 1, 1)*86400L )
 
   // ---- a zone, as the database would write it
@@ -666,7 +666,7 @@ object Tzdb:
 
       def recur(index: Int, done: List[Transition]): List[Transition] =
         if index <= low then done
-        else recur(index - 1, Series.read(table.transitions, index - 1) :: done)
+        else recur(index - 1, Sequence.read(table.transitions, index - 1) :: done)
 
       (table.state(low), recur(high, Nil))
 

@@ -385,9 +385,9 @@ object Xml extends Tag.Container
     val scope = element.scope
 
     if scope.nil then Attributes.empty else
-      val buffer: Sequence[(BaseText, BaseText)]^ = Sequence()
+      val buffer: Buffer[(BaseText, BaseText)]^ = Buffer()
 
-      def consider(prefix: Optional[BaseText], buffer: Sequence[(BaseText, BaseText)]^): Unit =
+      def consider(prefix: Optional[BaseText], buffer: Buffer[(BaseText, BaseText)]^): Unit =
         if scope.binds(prefix) then
           val uri = scope.resolve(prefix)
           val key = prefix.or(t"")
@@ -404,7 +404,7 @@ object Xml extends Tag.Container
         if attributePrefix.present && attributePrefix != t"xmlns"
         then consider(attributePrefix, buffer)
 
-      Attributes(Series.freeze(buffer)*)
+      Attributes(Sequence.freeze(buffer)*)
 
   sealed trait Integral
   sealed trait Decimal
@@ -601,11 +601,11 @@ object Xml extends Tag.Container
     Universal.cast[set[element] is Decodable in Xml]:
       collectionDecodableOf[Set, element]
 
-  given seriesDecodable: [sequence <: Series, element]
+  given seriesDecodable: [sequence <: Sequence, element]
   =>  ( element0: => (element is Decodable in Xml)^ )
   =>  sequence[element] is Decodable in Xml =
     Universal.cast[sequence[element] is Decodable in Xml]:
-      collectionDecodableOf[Series, element]
+      collectionDecodableOf[Sequence, element]
 
   // The mirror of `collectionDecodable`: a collection encodes to a `Fragment`
   // holding one node per element, which the product derivation (recognising
@@ -665,17 +665,17 @@ object Xml extends Tag.Container
 
     Universal.cast[set[element] is Encodable in Xml](outer)
 
-  given seriesEncodable: [sequence <: Series, element]
+  given seriesEncodable: [sequence <: Sequence, element]
   =>  ( encodable: => (element is Encodable in Xml)^ )
   =>  sequence[element] is Encodable in Xml =
-    // A `Series` is no standard-library collection, so it is encoded through its view.
+    // A `Sequence` is no standard-library collection, so it is encoded through its view.
     val inner = collectionEncodable[scala.collection.immutable.IndexedSeq, element]
 
-    val outer: Series[element] is Encodable in Xml =
+    val outer: Sequence[element] is Encodable in Xml =
       new anticipation.Encodable with Repeatable:
-        type Self = Series[element]
+        type Self = Sequence[element]
         type Form = Xml
-        def encoded(values: Series[element]): Xml = inner.encoded(values.stdlib)
+        def encoded(values: Sequence[element]): Xml = inner.encoded(values.stdlib)
 
     Universal.cast[sequence[element] is Encodable in Xml](outer)
 
@@ -2164,11 +2164,11 @@ object Xml extends Tag.Container
     Universal.cast[set[element] is Xml.Field]:
       Xml.Field(Xml.Parsable.iterable[Set, element](field))
 
-  given fieldSeries: [sequence <: Series, element]
+  given fieldSequence: [sequence <: Sequence, element]
   =>  ( field: => (element is Xml.Field)^ )
   =>  sequence[element] is Xml.Field =
     Universal.cast[sequence[element] is Xml.Field]:
-      Xml.Field(Xml.Parsable.iterable[Series, element](field))
+      Xml.Field(Xml.Parsable.iterable[Sequence, element](field))
 
   // The direct read of a field type carried by a plain text codec — the
   // direct counterpart of the `decodable` blanket's `Decodable in Text`

@@ -67,7 +67,7 @@ private[octogenarian] object Objects:
     val (headerText, message) =
       if boundary < 0 then (whole, t"") else (whole.keep(boundary), whole.skip(boundary + 2))
 
-    val headers: Sequence[(Text, Text)]^ = Sequence()
+    val headers: Buffer[(Text, Text)]^ = Buffer()
 
     def continue(line: Text): Unit =
       val (key, value) = headers.read(headers.size - 1)
@@ -174,8 +174,8 @@ private[octogenarian] object Objects:
 
     if boundary < 0 then Unset else
       val headerLines = whole.keep(boundary).cut(t"\n")
-      val signature: Sequence[Text]^ = Sequence()
-      val kept: Sequence[Text]^ = Sequence()
+      val signature: Buffer[Text]^ = Buffer()
+      val kept: Buffer[Text]^ = Buffer()
       var inSignature = false
 
       val gpgsig = t"gpgsig "
@@ -195,8 +195,8 @@ private[octogenarian] object Objects:
 
       if signature.size == 0 then Unset
       else
-        val payload = bytes(t"${Series.freeze(kept).join(t"\n")}${whole.skip(boundary)}")
-        (payload, Series.freeze(signature).join(t"\n"))
+        val payload = bytes(t"${Sequence.freeze(kept).join(t"\n")}${whole.skip(boundary)}")
+        (payload, Sequence.freeze(signature).join(t"\n"))
 
   def serializeTag
     ( target: Git.Hash, kind: Git.Object.Kind, name: Git.Tag, tagger: Git.Signature, message: Text )

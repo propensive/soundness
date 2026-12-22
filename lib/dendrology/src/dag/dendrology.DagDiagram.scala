@@ -50,7 +50,7 @@ object DagDiagram:
             discernible: node is Discernible )
   :   DagDiagram[node] =
 
-    val nodes: Series[node] = dag.linearized.to[Series]
+    val nodes: Sequence[node] = dag.linearized.to[Sequence]
     val indexes: Map[node, Int] = nodes.indexed.map { (node, index) => node -> index.n0 }.to[Map]
 
     // A flat exclusive scratch array rather than a nested `Array[Array[Int]]`: writing

@@ -42,7 +42,7 @@ import murmuration.subsumes
 // By name, so that `Map` is Proscenium's and not the stdlib's: through `soundness.*` a stdlib
 // `Map` matches `Mappable.Fallback.iterable`, whose operand is the `(key, value)` pair, and
 // `map` would silently map entries instead of values.
-import proscenium.{List, Set, Map, Series, Ledger}
+import proscenium.{List, Set, Map, Sequence, Ledger}
 
 // A type whose order is expressed only as a stdlib `Ordering`, for checking that the bridge in
 // `Comparable`'s companion still makes it sortable.
@@ -104,7 +104,7 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       . assert(_ == true)
 
       test(m"a sequence contains its element"):
-        Series(1, 2).has(1)
+        Sequence(1, 2).has(1)
       . assert(_ == true)
 
       test(m"text contains its character"):
@@ -240,7 +240,7 @@ object Tests extends Suite("collections", m"Murmuration tests"):
 
     suite(m"starts and ends on lists and sequences"):
       val list = List(1, 2, 3, 4)
-      val sequence = Series(1, 2, 3, 4)
+      val sequence = Sequence(1, 2, 3, 4)
 
       test(m"a list starts with its prefix and with nothing"):
         (list.starts(List(1, 2)), list.starts(List[Int]()), list.starts(list))
@@ -259,11 +259,11 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       . assert(_ == (false, false, false))
 
       test(m"a sequence starts with its prefix"):
-        (sequence.starts(Series(1, 2)), sequence.starts(Series(2)))
+        (sequence.starts(Sequence(1, 2)), sequence.starts(Sequence(2)))
       . assert(_ == (true, false))
 
       test(m"a sequence ends with its suffix"):
-        (sequence.ends(Series(3, 4)), sequence.ends(Series(3)))
+        (sequence.ends(Sequence(3, 4)), sequence.ends(Sequence(3)))
       . assert(_ == (true, false))
 
     suite(m"bind and flatMap"):
@@ -682,8 +682,8 @@ object Tests extends Suite("collections", m"Murmuration tests"):
 
       test(m"a sequence sorts to a sequence"):
         import sortingAlgorithms.insertionSort
-        Series(3, 1, 2).sort
-      . assert(_ == Series(1, 2, 3))
+        Sequence(3, 1, 2).sort
+      . assert(_ == Sequence(1, 2, 3))
 
       test(m"text sorts to text"):
         import sortingAlgorithms.quicksort
@@ -724,9 +724,9 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       test(m"every shape sorts the same way"):
         import sortingAlgorithms.quicksort
         val list = List(3, 1, 2).sort
-        val sequence = Series(3, 1, 2).sort
+        val sequence = Sequence(3, 1, 2).sort
         (list, sequence)
-      . assert(_ == (List(1, 2, 3), Series(1, 2, 3)))
+      . assert(_ == (List(1, 2, 3), Sequence(1, 2, 3)))
 
       // A type whose order is still expressed as a stdlib `Ordering` sorts through the bridge
       // in `Comparable`'s companion.

@@ -78,8 +78,8 @@ def demo(): Unit = cli:
 //   └─────────────────────── status ────────────────────────┘
 // A pipeline part-way through: one step done, one running (which is what the checklist animates),
 // and two still to come.
-private def steps: Series[Step] =
-  Series
+private def steps: Sequence[Step] =
+  Sequence
     ( Step(t"resolve", Standing.Succeeded),
       Step(t"compile", Standing.Running),
       Step(t"test", Standing.Pending),
@@ -108,7 +108,7 @@ private def demoLayout: Pane =
         resolving,
         gauge(Reading(Captioned(Fraction(0.62), t"compiling")), minHeight = 1, maxHeight = 1),
         gauge(Reading(Reckoning(17, 120)), minHeight = 1, maxHeight = 1),
-        gauge(Reading(Series(2.0, 5.0, 3.0, 8.0, 6.0, 9.0, 4.0)), minHeight = 1,
+        gauge(Reading(Sequence(2.0, 5.0, 3.0, 8.0, 6.0, 9.0, 4.0)), minHeight = 1,
             maxHeight = 1),
         gauge(Reading(steps)) )
 

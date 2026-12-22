@@ -95,10 +95,10 @@ object Rrule:
   // The rule is serialised on its own (the `DTSTART`/`start` is separate in iCalendar), e.g.
   // `FREQ=MONTHLY;INTERVAL=2;BYDAY=3MO;COUNT=10`. `parse` reattaches a supplied `start`.
 
-  // A `Series`, not a `List`: `code` reads it positionally, which `Series` does in O(1) and
+  // A `Sequence`, not a `List`: `code` reads it positionally, which `Sequence` does in O(1) and
   // without a dysasymptotic acknowledgement; `weekdayOf` searches the same value for the inverse.
-  private val weekdayCodes: Series[Text] =
-    Series(t"MO", t"TU", t"WE", t"TH", t"FR", t"SA", t"SU")
+  private val weekdayCodes: Sequence[Text] =
+    Sequence(t"MO", t"TU", t"WE", t"TH", t"FR", t"SA", t"SU")
 
   // The fallback is unreachable: `Weekday` has exactly the seven ordinals indexed here.
   private def code(weekday: Weekday): Text = weekdayCodes.at(weekday.ordinal.z).or(t"MO")

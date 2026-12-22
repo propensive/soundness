@@ -90,10 +90,10 @@ extension [countable: Countable](value: countable)
   // sequence from a value's own confined indexes stays inside the proof machinery rather than
   // falling back to `zipWithIndex` (a raw `Int`) or a mutable accumulator.
   inline def tabulate[element](inline lambda: (Ordinal in value.type) => element)
-  :   Series[element] =
+  :   Sequence[element] =
 
-    val shape = scala.compiletime.summonInline[Series.Shape[element]]
-    val builder = Series.gathering[element](using shape).newBuilder
+    val shape = scala.compiletime.summonInline[Sequence.Shape[element]]
+    val builder = Sequence.gathering[element](using shape).newBuilder
     iterate: ordinal => builder += lambda(ordinal)
     builder.result()
 
@@ -255,16 +255,16 @@ extension [form](range: Interval in form)
 // branded one yields a confined ordinal per element, so `range.tabulate { i => xs(i) }` reads
 // bare elements over any sub-interval (`capped`, `beyond`, `thru`) of a branded extent.
 extension (interval: Interval)
-  inline def tabulate[element](inline lambda: Ordinal => element): Series[element] =
-    val shape = scala.compiletime.summonInline[Series.Shape[element]]
-    val builder = Series.gathering[element](using shape).newBuilder
+  inline def tabulate[element](inline lambda: Ordinal => element): Sequence[element] =
+    val shape = scala.compiletime.summonInline[Sequence.Shape[element]]
+    val builder = Sequence.gathering[element](using shape).newBuilder
     interval.each: ordinal => builder += lambda(ordinal)
     builder.result()
 
 extension [form](range: Interval in form)
-  inline def tabulate[element](inline lambda: (Ordinal in form) => element): Series[element] =
-    val shape = scala.compiletime.summonInline[Series.Shape[element]]
-    val builder = Series.gathering[element](using shape).newBuilder
+  inline def tabulate[element](inline lambda: (Ordinal in form) => element): Sequence[element] =
+    val shape = scala.compiletime.summonInline[Sequence.Shape[element]]
+    val builder = Sequence.gathering[element](using shape).newBuilder
     range.each: ordinal => builder += lambda(ordinal)
     builder.result()
 

@@ -810,11 +810,11 @@ object Js:
     dec[List[element], Any]: value =>
       JsArray.elements(value).map: element => decodable.decoded(Js(element))
 
-  given seriesDecodable: [element]
+  given sequenceDecodable: [element]
   =>  ( decodable: element is Decodable in Js )
-  =>  ( Series[element] is Decodable in Js ) =
-    dec[Series[element], Any]: value =>
-      JsArray.elements(value).map { element => decodable.decoded(Js(element)) }.to[Series]
+  =>  ( Sequence[element] is Decodable in Js ) =
+    dec[Sequence[element], Any]: value =>
+      JsArray.elements(value).map { element => decodable.decoded(Js(element)) }.to[Sequence]
 
   given intEncodable: ((Int is Encodable in Js) { type Carrier = Int }) = enc(identity)
   given intDecodable: ((Int is Decodable in Js) { type Carrier = Int }) = dec(identity)

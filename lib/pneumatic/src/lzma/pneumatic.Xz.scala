@@ -93,7 +93,7 @@ private[pneumatic] final class XzCompressorEngine(preset: Int, checkType: Int) e
   private val segment: ByteSink^ =
     ByteSink(if segmentSize < (1 << 20) then segmentSize else 1 << 20)
 
-  private var records: Sequence[(Long, Long)]^ = Sequence()
+  private var records: Buffer[(Long, Long)]^ = Buffer()
   private var headerEmitted = false
   private var finished = false
 

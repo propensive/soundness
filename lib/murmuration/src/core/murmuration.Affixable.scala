@@ -71,20 +71,20 @@ object Affixable:
         advanced(ahead, List.iterator(suffix)) &&
           matches(lagging(ahead, List.iterator(list)), List.iterator(suffix))
 
-  given series: [element, container <: Series[element]]
+  given sequence: [element, container <: Sequence[element]]
   =>  ( discernible: element is Discernible )
-  =>  ( container is Affixable by Series[element] ) =
+  =>  ( container is Affixable by Sequence[element] ) =
     new Affixable:
       type Self = container
-      type Operand = Series[element]
+      type Operand = Sequence[element]
 
-      def starts(sequence: container, prefix: Series[element]): Boolean =
-        matches(Series.iterator(sequence), Series.iterator(prefix))
+      def starts(sequence: container, prefix: Sequence[element]): Boolean =
+        matches(Sequence.iterator(sequence), Sequence.iterator(prefix))
 
-      def ends(sequence: container, suffix: Series[element]): Boolean =
-        val offset = Series.size(sequence) - Series.size(suffix)
+      def ends(sequence: container, suffix: Sequence[element]): Boolean =
+        val offset = Sequence.size(sequence) - Sequence.size(suffix)
 
-        offset >= 0 && matches(Series.iterator(sequence).drop(offset), Series.iterator(suffix))
+        offset >= 0 && matches(Sequence.iterator(sequence).drop(offset), Sequence.iterator(suffix))
 
   // Whether `elements` could be moved on by one element for each of `affix`, and was.
   private def advanced[element]

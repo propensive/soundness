@@ -68,7 +68,7 @@ object Chain extends scala.caps.Pure:
     chain.rest = caps.unsafe.unsafeAssumePure(tail)
     chain
 
-  // Deliberately NOT the branded literal constructor `List` and `Series` have: `Chain` is the
+  // Deliberately NOT the branded literal constructor `List` and `Sequence` have: `Chain` is the
   // streaming collection, and a `Chain` literal is unbranded; prove non-emptiness with
   // `occupied` or a `#::` match where it matters.
   def apply[element](elements: element*): Chain[element] = from(elements)
@@ -134,8 +134,8 @@ object Chain extends scala.caps.Pure:
   object Spliceable:
     given list: [element] => Spliceable[List[element], element] = list => from(List.iterator(list))
 
-    given series: [element] => Spliceable[Series[element], element] =
-      sequence => from(Series.iterator(sequence))
+    given sequence: [element] => Spliceable[Sequence[element], element] =
+      sequence => from(Sequence.iterator(sequence))
 
     given iterable: [element] => Spliceable[sci.Iterable[element], element] = from(_)
 

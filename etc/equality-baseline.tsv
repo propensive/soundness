@@ -86,7 +86,7 @@ lib/probably/src/diagnosis/probably.Dissector.scala	0	0	0	0	0	8	0	0	2
 lib/probably/src/test/probably_test.scala	0	2	0	0	0	0	0	0	0
 lib/proscenium/src/bench/proscenium.Benchmarks.scala	0	0	2	0	0	6	0	0	0
 lib/proscenium/src/bench/proscenium.IntData.scala	0	0	0	0	0	2	0	0	0
-lib/proscenium/src/bench/proscenium.SeriesData.scala	3	3	0	0	0	0	0	0	0
+lib/proscenium/src/bench/proscenium.SequenceData.scala	3	3	0	0	0	0	0	0	0
 lib/proscenium/src/core/proscenium.Aggregate.scala	0	0	0	0	0	0	0	0	4
 lib/proscenium/src/core/proscenium.Array.scala	1	0	0	0	0	0	0	0	0
 lib/proscenium/src/core/proscenium.Chain.scala	1	1	0	0	0	0	0	0	0
@@ -99,14 +99,14 @@ lib/proscenium/src/core/proscenium.Map.scala	0	0	0	0	0	0	0	0	3
 lib/proscenium/src/core/proscenium.MapTable.scala	3	3	0	0	0	4	0	0	4
 lib/proscenium/src/core/proscenium.PerfectHash.scala	0	2	0	0	0	0	0	0	0
 lib/proscenium/src/core/proscenium.PerfectMap.scala	1	2	0	0	0	0	0	0	0
-lib/proscenium/src/core/proscenium.Series.scala	0	0	0	0	0	0	0	0	1
-lib/proscenium/src/core/proscenium.SeriesNode.scala	5	2	0	0	0	0	0	0	4
+lib/proscenium/src/core/proscenium.Sequence.scala	0	0	0	0	0	0	0	0	1
+lib/proscenium/src/core/proscenium.SequenceNode.scala	5	2	0	0	0	0	0	0	4
 lib/proscenium/src/core/proscenium.Set.scala	0	0	0	0	0	0	0	0	1
 lib/proscenium/src/core/proscenium.Unboxed.scala	1	0	0	0	0	0	0	0	0
 lib/proscenium/src/core/proscenium.equality.scala	20	0	0	0	0	0	0	0	0
 lib/proscenium/src/core/proscenium_core.scala	0	0	0	0	0	5	0	0	0
 lib/proscenium/src/core/soundness_proscenium_core.scala	0	0	0	0	0	1	0	0	0
-lib/proscenium/src/test/proscenium.SeriesProbe.scala	10	2	0	0	0	0	0	0	0
+lib/proscenium/src/test/proscenium.SequenceProbe.scala	10	2	0	0	0	0	0	0	0
 lib/proscenium/src/test/proscenium_test.scala	0	0	0	0	0	0	0	0	2
 lib/proscenium/src/test/prosceniumtest.Tests.scala	1	6	1	0	0	2	0	0	3
 lib/proscenium/src/universal/proscenium.Universalized.scala	0	0	0	2	0	0	0	0	0

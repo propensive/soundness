@@ -277,6 +277,6 @@ object Renderer:
     ( using hyphenation: Hyphenation )
   :   List[Teletype] =
 
-    val lines: Series[Teletype] = Flow.wrap(content, width, hyphen = Hyphen)
+    val lines: Sequence[Teletype] = Flow.wrap(content, width, hyphen = Hyphen)
 
     if lines.nil then List(Teletype.empty) else lines.to[List]

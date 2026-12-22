@@ -112,7 +112,7 @@ object Layering:
     given discernible: (node is Discernible) = dag.discernible
     val order: List[node] = dag.linearized
 
-    if order.nil then Layering(proscenium.Series.empty, proscenium.Series.empty) else
+    if order.nil then Layering(proscenium.Sequence.empty, proscenium.Sequence.empty) else
       // Where each node comes in the order, by which a node's successors are taken in turn.
       val places = Registry.Shared[node, Int]()
       order.each: node => places(_(node) = ordinal.n0)
@@ -221,7 +221,7 @@ object Layering:
       // The weighted median of a vertex's neighbours' positions in the fixed adjacent layer,
       // or -1 for a vertex with no neighbours there, which keeps its place.
       def median(neighbours: List[Vertex[node]], fixed: Int): Double =
-        val sorted: Sequence[Int]^ = Sequence()
+        val sorted: Buffer[Int]^ = Buffer()
         neighbours.each: vertex => sorted.add(position(fixed)(vertex))
         sorted.sort()
         val count = sorted.size
@@ -326,24 +326,24 @@ object Layering:
 
       val links: List[List[(Int, Int)]] = (0 until depth - 1).to(List).map(linksBelow(_))
 
-      Layering(bestLayers.map(_.to[Series]).to[Series], links.to[Series])
+      Layering(bestLayers.map(_.to[Sequence]).to[Sequence], links.to[Sequence])
 
 // The result of `Dag#layered`: the nodes arranged in layers, dependencies above dependents,
 // each layer ordered to reduce the crossings between the links joining it to its neighbours.
 // `links(i)` joins layer `i` to layer `i + 1` as pairs of positions within each. The layers,
-// and the positions within one, are read by index, so both are `Series`s; a layer's links
+// and the positions within one, are read by index, so both are `Sequence`s; a layer's links
 // are only traversed.
 case class Layering[node]
-  ( layers: proscenium.Series[proscenium.Series[Layering.Vertex[node]]],
-    links:  proscenium.Series[proscenium.List[(Int, Int)]] )
+  ( layers: proscenium.Sequence[proscenium.Sequence[Layering.Vertex[node]]],
+    links:  proscenium.Sequence[proscenium.List[(Int, Int)]] )
   ( using node is Discernible ):
 
   import Layering.Vertex
 
   // Every real node with the index of its layer and its position within it, in drawn order.
   private def placed: scala.Iterator[(node, Int, Int)] =
-    proscenium.Series.iterator(layers).zipWithIndex.flatMap: (layer, rank) =>
-      proscenium.Series.iterator(layer).zipWithIndex.collect:
+    proscenium.Sequence.iterator(layers).zipWithIndex.flatMap: (layer, rank) =>
+      proscenium.Sequence.iterator(layer).zipWithIndex.collect:
         case (Vertex.Real(node), position) => (node, rank, position)
 
   lazy val rank: Map[node, Int] =

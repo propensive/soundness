@@ -42,12 +42,12 @@ object Dataset:
   // A name is anything showable — a `Text`, an enum case, a number — shown once, at
   // construction.
   def apply[name: Showable, x, y](name: name)(points: (x, y)*): Dataset[x, y] =
-    Dataset(name.show, points.to[Series])
+    Dataset(name.show, points.to[Sequence])
 
 // One named run of points: the unit of data a chart kind is compatible with. A series is
 // immutable; `add` appends in amortized constant time, which is what a chart fed one point at a
 // time needs.
-case class Dataset[x, y](name: Text, points: Series[(x, y)]) derives Discernible:
+case class Dataset[x, y](name: Text, points: Sequence[(x, y)]) derives Discernible:
   def add(point: (x, y)): Dataset[x, y] = Dataset(name, points :+ point)
 
   // The same points with each abscissa value as a category, for a bar chart over what would

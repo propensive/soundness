@@ -51,7 +51,7 @@ object CanonicalCbor:
   private def canonicalise(ast: Cbor.Ast): Cbor.Ast =
     if ast.isMap then
       val n = ast.entries
-      val builder: Sequence[(Data, Cbor.Ast, Cbor.Ast)]^ = Sequence()
+      val builder: Buffer[(Data, Cbor.Ast, Cbor.Ast)]^ = Buffer()
       var index = 0
 
       while index < n do

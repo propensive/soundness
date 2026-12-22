@@ -38,7 +38,7 @@ package concordance
 
 import soundness.*
 
-import proscenium.{List, Series}
+import proscenium.{List, Sequence}
 
 // The grouping combinators are top-level in `package rudiments` and so are not re-exported
 // through the umbrella; they need a by-name import.
@@ -46,7 +46,7 @@ import rudiments.{pairs, triples, quads, adjacent}
 
 // Two separate cost gates, both needed to group a `List`: `linearSize` admits the O(n) size,
 // and `linearAccess` the O(n) indexed read that the combinators do once per element. An indexed
-// receiver such as `Series` needs neither.
+// receiver such as `Sequence` needs neither.
 import proscenium.dysasymptotics.{linearSize, linearAccess}
 
 object Tests extends Suite("concat", m"Concordance tests"):
@@ -123,64 +123,64 @@ object Tests extends Suite("concat", m"Concordance tests"):
         List(t"a", t"b").at(Ter)
       . assert(_ == Unset)
 
-    suite(m"Reading a sequence at an ordinal"):
-      test(m"a sequence is read at an ordinal it has"):
-        val sequence = Sequence[Text]()
-        sequence.add(t"Lear")
-        sequence.add(t"Kent")
-        sequence.at(Sec)
+    suite(m"Reading a buffer at an ordinal"):
+      test(m"a buffer is read at an ordinal it has"):
+        val buffer = Buffer[Text]()
+        buffer.add(t"Lear")
+        buffer.add(t"Kent")
+        buffer.at(Sec)
       . assert(_ == t"Kent")
 
-      test(m"a sequence gives Unset at an ordinal beyond its end"):
-        val sequence = Sequence[Text]()
-        sequence.add(t"Lear")
-        sequence.at(Ter)
+      test(m"a buffer gives Unset at an ordinal beyond its end"):
+        val buffer = Buffer[Text]()
+        buffer.add(t"Lear")
+        buffer.at(Ter)
       . assert(_ == Unset)
 
-    suite(m"Adding to a series, and taking it apart, at either end"):
-      test(m"an element is added to the end of a series"):
-        Series(t"Lear", t"Kent") :+ t"Edgar"
-      . assert(_ == Series(t"Lear", t"Kent", t"Edgar"))
+    suite(m"Adding to a sequence, and taking it apart, at either end"):
+      test(m"an element is added to the end of a sequence"):
+        Sequence(t"Lear", t"Kent") :+ t"Edgar"
+      . assert(_ == Sequence(t"Lear", t"Kent", t"Edgar"))
 
-      test(m"an element is added to the start of a series"):
-        t"Lear" +: Series(t"Kent", t"Edgar")
-      . assert(_ == Series(t"Lear", t"Kent", t"Edgar"))
+      test(m"an element is added to the start of a sequence"):
+        t"Lear" +: Sequence(t"Kent", t"Edgar")
+      . assert(_ == Sequence(t"Lear", t"Kent", t"Edgar"))
 
-      test(m"a series is taken apart as its first element and the rest"):
-        Series(t"Lear", t"Kent", t"Edgar") match
+      test(m"a sequence is taken apart as its first element and the rest"):
+        Sequence(t"Lear", t"Kent", t"Edgar") match
           case first +: rest => (first, rest)
-          case _             => (t"", Series())
-      . assert(_ == (t"Lear", Series(t"Kent", t"Edgar")))
+          case _             => (t"", Sequence())
+      . assert(_ == (t"Lear", Sequence(t"Kent", t"Edgar")))
 
-      test(m"a series is taken apart as its last element and the rest"):
-        Series(t"Lear", t"Kent", t"Edgar") match
+      test(m"a sequence is taken apart as its last element and the rest"):
+        Sequence(t"Lear", t"Kent", t"Edgar") match
           case most :+ last => (most, last)
-          case _            => (Series(), t"")
-      . assert(_ == (Series(t"Lear", t"Kent"), t"Edgar"))
+          case _            => (Sequence(), t"")
+      . assert(_ == (Sequence(t"Lear", t"Kent"), t"Edgar"))
 
-      test(m"an empty series matches neither pattern"):
-        val start = Series[Text]() match
+      test(m"an empty sequence matches neither pattern"):
+        val start = Sequence[Text]() match
           case first +: rest => true
           case _             => false
 
-        val end = Series[Text]() match
+        val end = Sequence[Text]() match
           case most :+ last => true
           case _            => false
 
         (start, end)
       . assert(_ == (false, false))
 
-      test(m"a series of one element is its element and an empty series"):
-        Series(t"Lear") match
+      test(m"a sequence of one element is its element and an empty sequence"):
+        Sequence(t"Lear") match
           case first +: rest => (first, rest)
-          case _             => (t"", Series(t"nobody"))
-      . assert(_ == (t"Lear", Series[Text]()))
+          case _             => (t"", Sequence(t"nobody"))
+      . assert(_ == (t"Lear", Sequence[Text]()))
 
       test(m"the patterns nest from either end"):
-        Series(1, 2, 3, 4) match
+        Sequence(1, 2, 3, 4) match
           case first +: (middle :+ last) => (first, middle, last)
-          case _                         => (0, Series(), 0)
-      . assert(_ == (1, Series(2, 3), 4))
+          case _                         => (0, Sequence(), 0)
+      . assert(_ == (1, Sequence(2, 3), 4))
 
     suite(m"Grouping"):
       test(m"pairs visits whole disjoint pairs"):
@@ -247,27 +247,27 @@ object Tests extends Suite("concat", m"Concordance tests"):
           summon[(List[Int] & Populated) is Applicable by Ordinal]
       . assert(_ == Nil)
 
-      // `Series` is the natural receiver for these combinators — indexing is O(1), so neither
+      // `Sequence` is the natural receiver for these combinators — indexing is O(1), so neither
       // cost gate is needed — and its literal constructors brand their result too.
       test(m"a branded sequence is countable"):
         demilitarize:
-          summon[(Series[Int] & Populated) is Countable]
+          summon[(Sequence[Int] & Populated) is Countable]
       . assert(_ == Nil)
 
       test(m"a branded sequence is applicable by ordinal"):
         demilitarize:
-          summon[(Series[Int] & Populated) is Applicable by Ordinal]
+          summon[(Sequence[Int] & Populated) is Applicable by Ordinal]
       . assert(_ == Nil)
 
       test(m"pairs visits an indexed sequence without a cost gate"):
         val visited = scala.collection.mutable.ListBuffer[(Int, Int)]()
-        Series(1, 2, 3, 4).pairs { (a, b) => visited += ((a, b)) }
+        Sequence(1, 2, 3, 4).pairs { (a, b) => visited += ((a, b)) }
         visited.toList
       . assert(_ == scala.collection.immutable.List((1, 2), (3, 4)))
 
       test(m"adjacent visits an indexed sequence"):
         val visited = scala.collection.mutable.ListBuffer[(Int, Int)]()
-        Series(1, 2, 3).adjacent { (a, b) => visited += ((a, b)) }
+        Sequence(1, 2, 3).adjacent { (a, b) => visited += ((a, b)) }
         visited.toList
       . assert(_ == scala.collection.immutable.List((1, 2), (2, 3)))
 

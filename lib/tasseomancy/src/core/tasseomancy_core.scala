@@ -63,8 +63,8 @@ package calibrations:
 
 package palettes:
   given slateChartPalette: ChartPalette = new ChartPalette:
-    val series: Series[Color in Srgb] =
-      Series
+    val series: Sequence[Color in Srgb] =
+      Sequence
         ( Srgb(0.306, 0.475, 0.655), Srgb(0.949, 0.557, 0.169), Srgb(0.882, 0.341, 0.349),
           Srgb(0.463, 0.718, 0.698), Srgb(0.349, 0.631, 0.310), Srgb(0.929, 0.788, 0.282),
           Srgb(0.690, 0.478, 0.631), Srgb(1.000, 0.616, 0.655) )
@@ -75,14 +75,14 @@ package palettes:
     def grid: Color in Srgb = Srgb(0.87, 0.87, 0.87)
     def text: Color in Srgb = Srgb(0.2, 0.2, 0.2)
 
-  private val solarizedSeries: Series[Color in Srgb] =
-    Series
+  private val solarizedSeries: Sequence[Color in Srgb] =
+    Sequence
       ( Srgb(0.149, 0.545, 0.824), Srgb(0.796, 0.294, 0.086), Srgb(0.522, 0.600, 0.000),
         Srgb(0.827, 0.212, 0.510), Srgb(0.165, 0.631, 0.596), Srgb(0.710, 0.537, 0.000),
         Srgb(0.424, 0.443, 0.769), Srgb(0.863, 0.196, 0.184) )
 
   given solarizedDarkChartPalette: ChartPalette = new ChartPalette:
-    val series: Series[Color in Srgb] = solarizedSeries
+    val series: Sequence[Color in Srgb] = solarizedSeries
     def background: Color in Srgb = Srgb(0.000, 0.169, 0.212)
     def foreground: Color in Srgb = Srgb(0.514, 0.580, 0.588)
     def axis: Color in Srgb = Srgb(0.345, 0.431, 0.459)
@@ -90,7 +90,7 @@ package palettes:
     def text: Color in Srgb = Srgb(0.576, 0.631, 0.631)
 
   given solarizedLightChartPalette: ChartPalette = new ChartPalette:
-    val series: Series[Color in Srgb] = solarizedSeries
+    val series: Sequence[Color in Srgb] = solarizedSeries
     def background: Color in Srgb = Srgb(0.992, 0.965, 0.890)
     def foreground: Color in Srgb = Srgb(0.396, 0.482, 0.514)
     def axis: Color in Srgb = Srgb(0.576, 0.631, 0.631)

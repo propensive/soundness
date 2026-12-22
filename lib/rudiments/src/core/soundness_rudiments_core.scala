@@ -143,7 +143,7 @@ extension [key, value](registry: proscenium.Registry[key, value]^)
 extension [key, value](register: proscenium.Register[key, value]^)
   inline def at(key: key): vacuous.Optional[value] = rudiments.at(register)(key)
 
-extension [element](sequence: proscenium.Sequence[element]^)
+extension [element](sequence: proscenium.Buffer[element]^)
   inline def at(ordinal: denominative.Ordinal): vacuous.Optional[element] =
     rudiments.at(sequence)(ordinal)
 

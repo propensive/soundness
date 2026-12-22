@@ -44,7 +44,7 @@ import vacuous.*
 private[hallucination] final class Vp8BoolEncoder extends caps.Mutable:
   // The bytes written so far, unboxed. A carry may still reach back into them, so they stay
   // writable until `bytes` copies them out.
-  private var buffer: Sequence[Byte]^ = Sequence()
+  private var buffer: Buffer[Byte]^ = Buffer()
 
   private var bottom = 0
   private var range = 255
