@@ -206,6 +206,11 @@ object Degustation:
       case other =>
         throw Unencodable(t"symbol of type ${runtimeClass(other).getSimpleName.nn}")
 
+    // The method a `throw` applies, which the compiler defines in no file.
+    private val throwSymbol: Symbol =
+      val signature = t"(java.lang.Throwable)scala.Nothing"
+      Symbol(t"<special-ops>.throw", t"<special-ops>", false, false, signature, Unset, Unset)
+
     // A definition in one of the module's files, by address.
     private def local(address: Int, scope: Scope): Symbol =
       val tree = scope.definition(address).or(throw Unencodable(t"no definition at $address"))
@@ -238,7 +243,7 @@ object Degustation:
         case _ => (false, false)
 
       val owner = scope.enclosingClass(address).let(classAt(_, scope))
-      val signature = if isType then t"()" else erasure.signature(tree, scope, owner)
+      val signature = if isType then t"()" else signatureText(tree, scope, owner)
       Symbol(fullName, ownerKey, isType, inline, signature, address, scope)
 
     private def classAt(address: Int, scope: Scope): Optional[Universe.ClassInfo] =
@@ -363,7 +368,8 @@ object Degustation:
         val inline = member.flags.contains(Flag.Inline) || member.flags.contains(Flag.Macro)
         val address: Optional[Int] = if member.address < 0 then Unset else member.address
 
-        val signature = erasure.signature(owner, member)
+        val target = targeted(universe.targetOf(owner, member), member.name)
+        val signature = t"$target${erasure.signature(owner, member)}"
         val fullName = t"$ownerName.${member.name}"
         Symbol(fullName, ownerKey, false, inline, signature, address, owner.scope)
 
@@ -384,6 +390,16 @@ object Degustation:
           // A term's type members are its declared type's, refinements and all.
           case Resolution.Term(declared, termScope) =>
             selectType(name, declared, termScope.or(scope))
+
+          // An abstract type's members are its upper bound's, which may be an intersection.
+          case Resolution.Abstract(high, boundScope) =>
+            selectType(name, high, boundScope.or(scope))
+
+          // An opaque type's members are those of the type it stands for, a refinement's in
+          // particular: outside its scope only its bounds are seen, but nothing which compiled
+          // there selects a member the bounds lack.
+          case Resolution.Alias(0, apply, aliasScope, _, true) =>
+            selectType(name, apply(List()), aliasScope.or(scope))
 
           case _ => dealias(prefix, scope) match
             // An alias's members are its expansion's, a refinement's in particular.
@@ -441,7 +457,9 @@ object Degustation:
 
           // `scala.AnyRef` is the compiler's own alias of `java.lang.Object`, in no file; a
           // reference to it names the alias.
-          if fullName == t"scala.AnyRef" || Universe.impureFunction(fullName).present then
+          if fullName == t"scala.AnyRef" || fullName == Universe.fromJavaObject ||
+            Universe.impureFunction(fullName).present
+          then
             Symbol(fullName, path, true, false, t"()", Unset, Unset)
 
           else
@@ -1270,8 +1288,15 @@ object Degustation:
 
     // The erased-signature disambiguator of a term member's key: overloads differ here, and the
     // spelling matches what consumers' TASTy references carry in their SIGNED names.
+    // Overloads may erase alike if their `@targetName`s differ, and it is by its target that a
+    // consumer's reference then tells one from another (a `TARGETSIGNED` name), so a target
+    // which is not the member's own name goes before the signature, in brackets.
     private def signatureText(tree: Tree, scope: Scope, owner: Optional[Universe.ClassInfo]): Text =
-      erasure.signature(tree, scope, owner)
+      val target = targeted(universe.targetName(tree, scope), nameOf(tree))
+      t"$target${erasure.signature(tree, scope, owner)}"
+
+    private def targeted(target: Optional[Text], name: Text): Text =
+      target.lay(t""): target => if target == name then t"" else t"[$target]"
 
     private def keyOf(ownerKey: Text, tree: Tree, scope: Scope, owner: Optional[Universe.ClassInfo])
     :   String =
@@ -1790,6 +1815,57 @@ object Degustation:
             encodeTypeHere(Universe.typeOf(returns))
             rhs.lay(tag(out, '0'))(term(_))
 
+          // A class local to the body — an anonymous class, most often — is copied with it: its
+          // constructor, its parents, its self type and its members, in declaration order. A
+          // local type is not alpha-normalized (types refer to it by its full name, as they do
+          // to any other), so the definition says which type it defines. The compiler keeps the
+          // primary constructor apart from the body, and counts the class's parameters in it.
+          case Tree.TypeDef(address, _, template: Tree.Template, _) =>
+            tag(out, 'c')
+            utf8(out, spelled(local(address, scope).fullName.s))
+
+            def primary(tree: Tree): Boolean = tree match
+              case Tree.DefDef(_, name, _, _, _, _) => name.text == t"<init>"
+              case _                                => false
+
+            val constructor = template.body.seek(primary).or:
+              throw Unencodable(t"a local class without a constructor")
+
+            term(constructor)
+            uvarint(out, template.parents.size.toLong)
+            template.parents.each(term)
+
+            template.self.lay(tag(out, '-')): (_, tpt) =>
+              tag(out, 's')
+              encodeTypeHere(Universe.typeOf(tpt))
+
+            val members: List[Tree] = template.typeParams + template.params + template.body
+
+            val retained = members.filter:
+              case Tree.Import(_, _) => false
+              case Tree.Export(_, _) => false
+              case member            => addressOf(member) != addressOf(constructor)
+
+            uvarint(out, retained.size.toLong)
+            retained.each(term)
+
+          case Tree.TypeDef(address, _, _, _) =>
+            tag(out, 't')
+            utf8(out, spelled(local(address, scope).fullName.s))
+            encodeTypeHere(strip(infoOf(tree), scope))
+
+          case Tree.TypeParam(address, _, _, _) =>
+            tag(out, 't')
+            utf8(out, spelled(local(address, scope).fullName.s))
+            encodeTypeHere(strip(infoOf(tree), scope))
+
+          // A class parameter is a value of the class's body to the compiler.
+          case Tree.Param(address, _, tpt, _) =>
+            tag(out, 'V')
+            uvarint(out, localIndex(address).toLong)
+            encodeTypeHere(Universe.typeOf(tpt))
+            tag(out, '0')
+
           case Tree.QualifiedThis(qualifier) =>
             tag(out, 'z')
             utf8(out, spelled(symbolOf(qualifier, scope).fullName.s))
@@ -1830,6 +1906,15 @@ object Degustation:
             encodeTypeHere(tpe)
             uvarint(out, arguments.size.toLong)
             arguments.each(term)
+
+          // The compiler reads a `throw` as the application of its own `<special-ops>.throw`,
+          // which a static owner's member is referred to by a bare identifier.
+          case Tree.Throw(expression) =>
+            tag(out, 'a')
+            tag(out, 'x')
+            name(throwSymbol)
+            uvarint(out, 1L)
+            term(expression)
 
           case other if other.isTypeTree =>
             tag(out, 'T')

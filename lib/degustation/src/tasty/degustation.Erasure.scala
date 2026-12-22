@@ -267,7 +267,7 @@ class Erasure(universe: Universe):
       val polyFunction = universe.classOf(parent, scope).lay(false): info =>
         info.fullName == t"scala.PolyFunction"
 
-      if polyFunction && name == t"apply" then Erased.Ref(functionClass(arity(info, scope)))
+      if polyFunction && name == t"apply" then refinedApply(info, scope, vc)
       else erase(parent, scope, vc)
 
     case Type.Literal(constant) =>
@@ -501,6 +501,22 @@ class Erasure(universe: Universe):
           Unset
 
       reduced(cases).or(bound)
+
+  // What a polymorphic function type erases to: the function class of its `apply`'s arity, or,
+  // for an `apply` which takes type parameters alone — `[field] => field -> Text` under capture
+  // checking, pickled as `def apply[field]: Function1[field, Text]` — whatever its result does.
+  private def refinedApply(info: Type, scope: Optional[Scope], vc: Boolean): Erased = info match
+    case Type.Poly(_, _, _, Type.Method(_, _, _, _, _)) | Type.Method(_, _, _, _, _) =>
+      Erased.Ref(functionClass(arity(info, scope)))
+
+    case Type.Poly(_, _, _, result) => refinedApply(result, scope, vc)
+    case Type.Foreign(path, inner)  => refinedApply(inner, universe.scope(path), vc)
+
+    case Type.Applied(_, _) | Type.TypeRef(_, _) | Type.TypeRefIn(_, _, _) | Type.TypeRefPkg(_)
+      | Type.TypeRefDirect(_) | Type.TypeRefLocal(_, _) | Type.Annotated(_, _) =>
+      erase(info, scope, vc)
+
+    case _ => Erased.Ref(functionClass(0))
 
   private def isPure(tpe: Type, scope: Optional[Scope]): Boolean =
     universe.classOf(tpe, scope).lay(false)(_.fullName == t"scala.caps.Pure")

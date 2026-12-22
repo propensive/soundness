@@ -240,12 +240,23 @@ object Atomizer:
 
     // The erased-signature disambiguator of a term member's key: overloads differ here, and the
     // spelling matches what consumers' TASTy references carry in their SIGNED names.
+    // Overloads may erase alike if their `@targetName`s differ, and it is by its target that a
+    // consumer's reference then tells one from another (a `TARGETSIGNED` name), so a target
+    // which is not the member's own name goes before the signature, in brackets.
     def signatureText(symbol: Symbol): String =
       try
         val signature = symbol.signature
         val params = signature.paramSigs.map(Universal.toString(_)).mkString(",")
-        s"($params)${signature.resultSig}"
+        s"${targetText(symbol)}($params)${signature.resultSig}"
       catch case _: Exception => ""
+
+    def targetText(symbol: Symbol): String =
+      symbol.annotations
+      . find(_.tpe.typeSymbol.fullName == "scala.annotation.targetName")
+      . collect { case Apply(_, scala.List(Literal(StringConstant(target)))) => target }
+      . filter(_ != symbol.name)
+      . map { target => s"[$target]" }
+      . getOrElse("")
 
     def keyOf(owner: String, symbol: Symbol): String =
       s"$owner.${symbol.name}${signatureText(symbol)}"
@@ -503,6 +514,37 @@ object Atomizer:
             tag(out, '$')
             utf8(out, argName)
             term(argument)
+
+          // A class local to the body — an anonymous class, most often — is copied with it: its
+          // constructor, its parents, its self type and its members, in declaration order. A
+          // local type is not alpha-normalized (types refer to it by its full name, as they do
+          // to any other), so the definition says which type it defines.
+          case classDef: ClassDef =>
+            tag(out, 'c')
+            utf8(out, classDef.symbol.fullName)
+            term(classDef.constructor)
+            uvarint(out, classDef.parents.length.toLong)
+            classDef.parents.foreach(term)
+
+            classDef.self match
+              case scala.Some(self) =>
+                tag(out, 's')
+                encodeType(out, self.tpt.tpe, scala.Nil)
+
+              case scala.None => tag(out, '-')
+
+            val retained = classDef.body.filter:
+              case _: Import => false
+              case _: Export => false
+              case _         => true
+
+            uvarint(out, retained.length.toLong)
+            retained.foreach(term)
+
+          case typeDef: TypeDef =>
+            tag(out, 't')
+            utf8(out, typeDef.symbol.fullName)
+            encodeType(out, typeDef.symbol.info, scala.Nil)
 
           case valDef: ValDef =>
             tag(out, 'V')

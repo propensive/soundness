@@ -145,7 +145,10 @@ object Universe:
       scope:      Optional[Scope],
       java:       Boolean,
       // The address of the class's definition in its scope; -1 for a class without TASTy.
-      address:    Int = -1 ):
+      address:    Int = -1,
+      // Whether the class is local to a term: one which no name finds, and whose name another
+      // local class may share.
+      local:      Boolean = false ):
 
     // The package the class is in, as its scope records it: the owner of a top-level class, or of
     // the top-level class enclosing a nested one.
@@ -200,7 +203,7 @@ object Universe:
 
         if function >= 0 then
           val params = List.fill(function)(t"java.lang.Object").join(t",")
-          val apply = builtin(t"apply", t"($params)java.lang.Object")
+          val apply = builtin(t"apply", t"($params)java.lang.Object", anyType)
           make(List(t"java.lang.Object")).copy(members = List(apply))
 
         else
@@ -229,36 +232,73 @@ object Universe:
       val lambda = Type.Lambda(binder, names, List.fill(count)(bounds), result)
       Resolution.Alias(count, arguments => substitute(result, binder, arguments), Unset, lambda)
 
+  // The compiler's own alias of `java.lang.Object` for an `Object` in a Java signature, where it
+  // is a top type that an `Any` conforms to; like `scala.AnyRef`, it is in no file.
+  val fromJavaObject: Text = t"<special-ops>.<FromJavaObject>"
+
   // The members the compiler gives `Any` and `AnyRef` beyond what `java.lang.Object` declares,
   // with the signatures it assigns them (`getClass` and `synchronized` take a type parameter).
-  private def builtin(name: Text, signature: Text): Member =
-    Member(name, Kind.Def, Type.TypeRef(t"Any", Type.TermRefPkg(t"scala")), Set(), -1, signature)
+  private def builtin(name: Text, signature: Text, tpe: Type): Member =
+    Member(name, Kind.Def, tpe, Set(), -1, signature)
+
+  // The types the compiler gives them: what an application of one yields is what a selection on
+  // the application is resolved against.
+  private val anyType: Type = classRef(t"scala.Any")
+  private val booleanType: Type = classRef(t"scala.Boolean")
+  private val unbounded: Type = Type.Bounds(classRef(t"scala.Nothing"), anyType, List())
+
+  private def nullary(result: Type): Type = Type.Method(-1, List(), List(), result, Clause.Plain)
+
+  private def unary(parameter: Type, result: Type): Type =
+    Type.Method(-1, List(t"x"), List(parameter), result, Clause.Plain)
+
+  private def comparison(name: Text, parameter: Text): Member =
+    builtin(name, t"(java.lang.Object)scala.Boolean", unary(classRef(parameter), booleanType))
+
+  // `isInstanceOf[T]: Boolean`: a polymorphic member whose result is not its type argument's.
+  private def test(name: Text): Member =
+    val tpe = Type.Poly(-8, List(t"T"), List(unbounded), booleanType)
+    builtin(name, t"(1)scala.Boolean", tpe)
+
+  // `getClass[T](): Class[? <: T]`.
+  private val classGetter: Member =
+    val binder = -10
+    val wildcard = Type.Bounds(classRef(t"scala.Nothing"), Type.Param(binder, 0), List())
+    val result = Type.Applied(classRef(t"java.lang.Class"), List(wildcard))
+    val tpe = Type.Poly(binder, List(t"T"), List(unbounded), nullary(result))
+    builtin(t"getClass", t"(1)java.lang.Class", tpe)
 
   val anyMembers: List[Member] = List(
-    builtin(t"==", t"(java.lang.Object)scala.Boolean"),
-    builtin(t"!=", t"(java.lang.Object)scala.Boolean"),
-    builtin(t"equals", t"(java.lang.Object)scala.Boolean"),
-    builtin(t"##", t"()scala.Int"),
-    builtin(t"hashCode", t"()scala.Int"),
-    builtin(t"toString", t"()java.lang.String"),
-    builtin(t"getClass", t"(1)java.lang.Class"),
-    builtin(t"isInstanceOf", t"(1)scala.Boolean"),
+    comparison(t"==", t"scala.Any"),
+    comparison(t"!=", t"scala.Any"),
+    comparison(t"equals", t"scala.Any"),
+    builtin(t"##", t"()scala.Int", Type.ByName(classRef(t"scala.Int"))),
+    builtin(t"hashCode", t"()scala.Int", nullary(classRef(t"scala.Int"))),
+    builtin(t"toString", t"()java.lang.String", nullary(classRef(t"java.lang.String"))),
+    classGetter,
+    test(t"isInstanceOf"),
     cast(t"asInstanceOf"),
-    builtin(t"$$isInstanceOf$$", t"(1)scala.Boolean"),
+    test(t"$$isInstanceOf$$"),
     cast(t"$$asInstanceOf$$"))
 
   // `asInstanceOf[T]: T`: a polymorphic member whose result is its type argument.
   private def cast(name: Text): Member =
     val binder = -9
-    val bounds = Type.Bounds(classRef(t"scala.Nothing"), classRef(t"scala.Any"), List())
-    val tpe = Type.Poly(binder, List(t"T"), List(bounds), Type.Param(binder, 0))
+    val tpe = Type.Poly(binder, List(t"T"), List(unbounded), Type.Param(binder, 0))
     Member(name, Kind.Def, tpe, Set(), -1, t"(1)java.lang.Object")
 
+  // `synchronized[T](x: T): T`.
+  private val synchronization: Member =
+    val binder = -11
+    val param = Type.Param(binder, 0)
+    val tpe = Type.Poly(binder, List(t"T"), List(unbounded), unary(param, param))
+    builtin(t"synchronized", t"(1,java.lang.Object)java.lang.Object", tpe)
+
   val objectMembers: List[Member] = List(
-    builtin(t"eq", t"(java.lang.Object)scala.Boolean"),
-    builtin(t"ne", t"(java.lang.Object)scala.Boolean"),
-    builtin(t"synchronized", t"(1,java.lang.Object)java.lang.Object"),
-    builtin(t"getClass", t"(1)java.lang.Class"))
+    comparison(t"eq", t"java.lang.Object"),
+    comparison(t"ne", t"java.lang.Object"),
+    synchronization,
+    classGetter)
 
   // The arity of a function class the compiler synthesizes — `FunctionN` beyond the implemented
   // 22, `ContextFunctionN`, `ImpureFunctionN`, `ImpureContextFunctionN` — or -1.
@@ -1171,8 +1211,13 @@ class Universe(source: Universe.Source):
     case Type.TypeRef(name, prefix)      => typeMember(prefix, name, scope)
     case Type.TypeRefIn(name, prefix, _) => typeMember(prefix, name, scope)
 
-    case Type.TermRef(name, prefix)      => termMember(prefix, name, scope)
-    case Type.TermRefIn(name, prefix, _) => termMember(prefix, name, scope)
+    case Type.TermRef(name, prefix) => termMember(prefix, name, scope)
+
+    // A `SELECTin` names the class which declares the member, so the member is found there when
+    // the prefix's type is one this layer cannot take the members of.
+    case Type.TermRefIn(name, prefix, owner) => termMember(prefix, name, scope) match
+      case Resolution.Unknown(_) => termMember(owner, name, scope)
+      case found                 => found
 
     case Type.TypeRefDirect(address)   => local(address, scope)
     case Type.TypeRefLocal(address, _) => local(address, scope)
@@ -1206,6 +1251,15 @@ class Universe(source: Universe.Source):
             case Resolution.Unknown(_) => Resolution.Alias(0, _ => expansion, aliasScope)
             case other                 => other
 
+        // A higher-kinded abstract type is bounded by a lambda — `type Matches[S, R] <: Boolean`
+        // by `[S, R] =>> Boolean` — and its application by the lambda's body, with the arguments
+        // in place of the parameters.
+        case Resolution.Abstract(Type.Lambda(address, _, _, result), boundScope) =>
+          Resolution.Abstract(Universe.substitute(result, address, pinned), boundScope)
+
+        case Resolution.Abstract(Type.Abstraction(params, _, _, result), boundScope) =>
+          Resolution.Abstract(Universe.replace(result, params, pinned), boundScope)
+
         case other => other
 
     case Type.Foreign(path, inner)     => resolve(inner, this.scope(path))
@@ -1226,7 +1280,10 @@ class Universe(source: Universe.Source):
     case Type.Poly(_, _, _, result)      => resolve(result, scope)
     case Type.Opaque(alias, _)           => resolve(alias, scope)
     case Type.Bounds(low, high, _)       => resolve(high.or(low), scope)
-    case Type.Match(bound, _, _)         => resolve(bound, scope)
+    // A match type is what it reduces to, where its scrutinee decides that; else its bound.
+    case Type.Match(bound, scrutinee, cases) =>
+      reduce(scrutinee, cases, scope).lay(resolve(bound, scope))(resolve(_, scope))
+
     case Type.Bind(_, _, bounds)         => resolve(Universe.upper(bounds), scope)
     case Type.Lambda(_, _, _, _)         => aliasOrAbstract(tpe, scope)
     case Type.Abstraction(_, _, _, _)    => aliasOrAbstract(tpe, scope)
@@ -1251,6 +1308,159 @@ class Universe(source: Universe.Source):
 
     case other => Resolution.Unknown(t"unresolvable ${runtimeClass(other).getSimpleName.nn}")
 
+  // --- match types ---------------------------------------------------------------------------
+
+  // What a match type's case makes of a scrutinee: it matches, binding the case's parameters; it
+  // cannot match, so the next case is tried; or neither is known, which ends the attempt.
+  private enum Verdict:
+    case Matched(bindings: List[(Int, Type)])
+    case Disjoint
+    case Stuck
+
+  // The reduction of a match type whose scrutinee decides it by structure alone, as the
+  // compiler's does: tuples taken apart by `*:`, integer literals by value and by `S`, and a
+  // class by the same class's arguments. Anything else — whatever would need subtyping to
+  // decide — is left unreduced, for the caller to fall back on the bound. The cases' types are
+  // spelled in `scope`; the scrutinee's parts are pinned to wherever they came from.
+  private def reduce(scrutinee: Type, cases: List[Type], scope: Optional[Scope]): Optional[Type] =
+    val pinned = Universe.pin(List(scrutinee), scope).head.or(scrutinee)
+
+    // A case with binders is a lambda over them; an address is a binder's by its position.
+    def position(params: List[Int], address: Int, index: Int): Optional[Int] = params match
+      case head :: tail => if head == address then index else position(tail, address, index + 1)
+      case Nil          => Unset
+
+    // What each of a case's binders was bound to, by position.
+    def bindingsOf(count: Int, bindings: List[(Int, Type)]): List[Optional[Type]] =
+      (0 until count).map { index => bindings.seek(_(0) == index).let(_(1)) }.to(List)
+
+    def attempt(matchCase: Type): Verdict | Type = matchCase match
+      case Type.Foreign(path, inner) => attempt(inner)
+
+      case Type.Abstraction(params, _, _, Type.MatchCase(pattern, rhs)) =>
+        def binder(tpe: Type): Optional[Int] = tpe match
+          case Type.TypeRefDirect(address)   => position(params, address, 0)
+          case Type.TypeRefLocal(address, _) => position(params, address, 0)
+          case _                             => Unset
+
+        decide(pattern, pinned, binder) match
+          case Verdict.Matched(bindings) =>
+            val bound = bindingsOf(params.size, bindings)
+
+            if bound.exists(_.absent) then Verdict.Stuck
+            else Universe.replace(rhs, params, bound.sweep { case tpe: Type => tpe })
+
+          case other => other
+
+      case Type.Lambda(address, names, _, Type.MatchCase(pattern, rhs)) =>
+        def binder(tpe: Type): Optional[Int] = tpe match
+          case Type.Param(`address`, number) => number
+          case _                             => Unset
+
+        decide(pattern, pinned, binder) match
+          case Verdict.Matched(bindings) =>
+            val bound = bindingsOf(names.size, bindings)
+
+            if bound.exists(_.absent) then Verdict.Stuck
+            else Universe.substitute(rhs, address, bound.sweep { case tpe: Type => tpe })
+
+          case other => other
+
+      case Type.MatchCase(pattern, rhs) =>
+        decide(pattern, pinned, _ => Unset) match
+          case Verdict.Matched(_) => rhs
+          case other              => other
+
+      case _ => Verdict.Stuck
+
+    // The cases are tried in order, and no further than the first which is not disjoint.
+    def first(todo: List[Type]): Optional[Type] = todo match
+      case head :: tail => attempt(head) match
+        case Verdict.Disjoint => first(tail)
+        case reduced: Type    => reduced
+        case _                => Unset
+
+      case Nil => Unset
+
+    def literal(tpe: Type, scope: Optional[Scope], depth: Int): Optional[Constant] =
+      if depth > 8 then Unset else tpe match
+        case Type.Literal(constant)        => constant
+        case Type.Foreign(path, inner)     => literal(inner, this.scope(path), depth)
+        case Type.Annotated(underlying, _) => literal(underlying, scope, depth)
+
+        case Type.TermRef(_, _) | Type.TermRefIn(_, _, _) | Type.TermRefDirect(_)
+          | Type.TermRefLocal(_, _) =>
+          resolve(tpe, scope) match
+            case Resolution.Term(declared, termScope) => literal(declared, termScope, depth + 1)
+            case _                                    => Unset
+
+        case _ => Unset
+
+    def tupleArity(name: Text): Int =
+      val suffix = if name.s.startsWith("scala.Tuple") then name.s.substring(11).nn else ""
+      if suffix.nonEmpty && suffix.forall(_.isDigit) then suffix.toInt else -1
+
+    def emptyTuple: Type = Type.TermRef(Name.Simple(t"EmptyTuple"), Type.TermRefPkg(t"scala"))
+
+    def chain(elements: List[Type]): Type = elements match
+      case head :: tail => Type.Applied(Universe.classRef(t"scala.*:"), List(head, chain(tail)))
+      case Nil          => emptyTuple
+
+    def all(patterns: List[Type], subjects: List[Type], binder: Type => Optional[Int]): Verdict =
+      patterns.zip(subjects).fold(Verdict.Matched(Nil): Verdict): (verdict, pair) =>
+        verdict match
+          case Verdict.Matched(bindings) => decide(pair(0), pair(1), binder) match
+            case Verdict.Matched(more) => Verdict.Matched(bindings + more)
+            case other                 => other
+
+          case other => other
+
+    // `subject` is pinned, or built of pinned parts; `pattern` is spelled in `scope`.
+    def decide(pattern: Type, subject: Type, binder: Type => Optional[Int]): Verdict =
+      binder(pattern).lay(structural(pattern, subject, binder)): index =>
+        Verdict.Matched(List((index, subject)))
+
+    def structural(pattern: Type, subject: Type, binder: Type => Optional[Int]): Verdict =
+      pattern match
+        case Type.Literal(expected) => literal(subject, scope, 0).lay(Verdict.Stuck): actual =>
+          if actual == expected then Verdict.Matched(Nil) else Verdict.Disjoint
+
+        // `S[n]` matches a positive integer literal, and `n` its predecessor.
+        case Type.Applied(head, List(predecessor))
+          if Universe.className(head).lay(false)(_.s.endsWith(".ops.int$.S")) =>
+          literal(subject, scope, 0) match
+            case Constant.IntValue(value) =>
+              if value <= 0 then Verdict.Disjoint
+              else decide(predecessor, Type.Literal(Constant.IntValue(value - 1)), binder)
+
+            case _ => Verdict.Stuck
+
+        case _ =>
+          val patternArguments = pattern match
+            case Type.Applied(_, arguments) => arguments
+            case _                          => Nil
+
+          (owner(pattern, scope), owner(subject, scope)) match
+            case (Resolution.Class(expected, _, _), Resolution.Class(actual, arguments, _)) =>
+              val cons = expected.fullName == t"scala.*:"
+              val empty = expected.fullName == t"scala.EmptyTuple$$"
+              val arity = tupleArity(actual.fullName)
+
+              if cons && arity > 0 then arguments match
+                case head :: tail => all(patternArguments, List(head, chain(tail)), binder)
+                case Nil          => Verdict.Stuck
+
+              else if cons && actual.fullName == t"scala.EmptyTuple$$" then Verdict.Disjoint
+              else if empty && (arity > 0 || actual.fullName == t"scala.*:") then Verdict.Disjoint
+              else
+                val same = expected.fullName == actual.fullName
+                val aligned = patternArguments.size == arguments.size
+                if same && aligned then all(patternArguments, arguments, binder) else Verdict.Stuck
+
+            case _ => Verdict.Stuck
+
+    first(cases)
+
   private def bound(bounds: List[Type], number: Int, scope: Optional[Scope]): Resolution =
     Universe.nth(bounds, number).lay(Resolution.Unknown(t"no bound $number")): bound =>
       Resolution.Abstract(Universe.upper(bound), scope)
@@ -1259,9 +1469,16 @@ class Universe(source: Universe.Source):
   private def local(address: Int, scope: Optional[Scope]): Resolution =
     scope.let: scope =>
       scope.definition(address).let:
-        case Tree.TypeDef(_, name, _: Tree.Template, _) =>
+        // A class local to a term is in no name's reach, so it is read where it stands.
+        case typeDef @ Tree.TypeDef(_, name, template: Tree.Template, _) =>
           val unknown = Resolution.Unknown(t"local class $name")
-          scope.names.at(address).let(classOf(_)).lay(unknown)(Resolution.Class(_, List(), scope))
+
+          val info = scope.names.at(address).let: fullName =>
+            if scope.locals.contains(address)
+            then classInfo(scope, fullName, typeDef, template).copy(local = true)
+            else classOf(fullName)
+
+          info.lay(unknown)(Resolution.Class(_, List(), scope))
 
         case Tree.TypeDef(_, _, rhs, modifiers) =>
           opaqueIf(aliasOrAbstract(Universe.typeOf(rhs), scope), modifiers.has(Flag.Opaque))
@@ -1469,7 +1686,15 @@ class Universe(source: Universe.Source):
 
       case Type.Applied(_, _) | Type.TypeRef(_, _) | Type.TypeRefIn(_, _, _) | Type.TypeRefDirect(_)
         | Type.TypeRefLocal(_, _) =>
-        expansionOf(tpe, scope).let: (expansion, expansionScope) =>
+        // An opaque type's refinements are those of the type it stands for: outside its scope
+        // only its bounds are seen, but nothing which compiled there selects a member they lack.
+        def opaque: Optional[(Type, Optional[Scope])] = resolve(tpe, scope) match
+          case Resolution.Alias(0, apply, aliasScope, _, true) =>
+            (apply(List()), aliasScope.or(scope))
+
+          case _ => Unset
+
+        expansionOf(tpe, scope).or(opaque).let: (expansion, expansionScope) =>
           refinedMember(expansion, name, expansionScope, depth + 1)
 
       case _ => Unset
@@ -1484,13 +1709,34 @@ class Universe(source: Universe.Source):
 
         case found => found
 
+  // The intersection or union a prefix stands for without being one: a term's declared type, an
+  // abstract type's bound or an alias's expansion — `quotes: context`, with `context <: Quotes &
+  // Singleton`. Its members are its parts', which no one class has.
+  private def composite(prefix: Type, scope: Optional[Scope]): Optional[(Type, Optional[Scope])] =
+    def composed(tpe: Type, scope: Optional[Scope]): Optional[(Type, Optional[Scope])] =
+      if parts(tpe, scope).present then (tpe, scope) else composite(tpe, scope)
+
+    prefix match
+      case Type.And(_, _) | Type.Or(_, _) => Unset
+
+      case _ => resolve(prefix, scope) match
+        case Resolution.Term(declared, termScope)         => composed(declared, termScope)
+        case Resolution.Abstract(high, boundScope)        => composed(high, boundScope)
+        case Resolution.Alias(0, apply, aliasScope, _, _) => composed(apply(List()), aliasScope)
+        case _                                            => Unset
+
   private def typeMember1(prefix: Type, name: Text, scope: Optional[Scope]): Resolution =
+    composite(prefix, scope).let { (composed, inner) => typeMember(composed, name, inner) }
+    . or(typeMember2(prefix, name, scope))
+
+  private def typeMember2(prefix: Type, name: Text, scope: Optional[Scope]): Resolution =
     owner(prefix, scope) match
       case Resolution.Package(path) =>
         val fullName = Universe.qualify(path, name)
 
-        // `scala.AnyRef` is the compiler's own alias of `java.lang.Object`, in no file.
-        if fullName == t"scala.AnyRef" then
+        // `scala.AnyRef` and `<FromJavaObject>` are the compiler's own aliases of
+        // `java.lang.Object`, in no file.
+        if fullName == t"scala.AnyRef" || fullName == Universe.fromJavaObject then
           Resolution.Alias(0, _ => Type.TypeRef(t"Object", Type.TermRefPkg(t"java.lang")), Unset)
 
         else
@@ -1517,9 +1763,12 @@ class Universe(source: Universe.Source):
 
       case Resolution.Class(info, _, classScope) =>
         // A Java class's nested classes are not among its classfile's members.
+        // A nested class's own statics belong to its module class, which has no class of its
+        // own: `Thread.Builder`, as a prefix, is `Thread$.Builder$`.
         def javaNested: Optional[Resolution] =
           if info.java then
-            classOf(t"${info.fullName}$$$name").let(Resolution.Class(_, List(), Unset))
+            val simple = if name.s.endsWith("$") then name.s.dropRight(1).nn.tt else name
+            classOf(t"${info.fullName}$$$simple").let(Resolution.Class(_, List(), Unset))
           else
             Unset
 
@@ -1567,6 +1816,15 @@ class Universe(source: Universe.Source):
       case Type.Refined(parent, _, _)    => termMember(parent, name, scope, path)
       case Type.Annotated(underlying, _) => termMember(underlying, name, scope, path)
 
+      // An applied method reference has the members of the method's result, which need not be
+      // nominal: `x.nn` is an `x.type & T`.
+      case Type.Applied(Type.TermRef(_, _) | Type.TermRefIn(_, _, _) | Type.TermRefDirect(_)
+        | Type.TermRefLocal(_, _) | Type.AppliedTerms(_, _), _) | Type.AppliedTerms(_, _) =>
+        val (applied, appliedScope) = applicationType(prefix, scope)
+
+        if applied == prefix then termMember1(prefix, name, scope, path)
+        else termMember(applied, name, appliedScope, path)
+
       // A term's members are its declared type's, refinements and all.
       case Type.TermRef(_, _) | Type.TermRefIn(_, _, _) | Type.TermRefDirect(_)
         | Type.TermRefLocal(_, _) =>
@@ -1612,7 +1870,7 @@ class Universe(source: Universe.Source):
       case Type.Method(_, _, _, _, _) | Type.Poly(_, _, _, _) => false
       case _                                                  => true
 
-    val matching = name.signature.lay(candidates.filter { (_, m) => parameterless(m) } match
+    val signed = name.signature.lay(candidates.filter { (_, m) => parameterless(m) } match
       case Nil   => candidates
       case found => found
 
@@ -1621,7 +1879,54 @@ class Universe(source: Universe.Source):
         case Nil   => candidates
         case found => found
 
+    // Overloads which erase alike are told apart by their `@targetName`s, and a reference to
+    // one carries its target (`TARGETSIGNED`) when that is not its name.
+    val matching = name match
+      case Name.Signed(original, target, _, _) =>
+        val wanted = target.let(_.text).or(original.spelled)
+
+        signed.filter { (owner, member) => targetOf(owner, member).or(member.name) == wanted } match
+          case Nil   => signed
+          case found => found
+
+      case _ => signed
+
     matching.seek { (_, member) => !member.flags.contains(Flag.Abstract) }.or(matching.head)
+
+  // The name a definition's `@targetName` gives it, if it has one.
+  def targetName(tree: Tree, scope: Optional[Scope]): Optional[Text] =
+    val annotations: List[Annotation] = tree match
+      case Tree.DefDef(_, _, _, _, _, modifiers) => modifiers.annotations
+      case Tree.ValDef(_, _, _, _, modifiers)    => modifiers.annotations
+      case _                                     => List()
+
+    def literal(tree: Tree): Optional[Text] = tree match
+      case Tree.Path(Type.Literal(Constant.StringValue(value))) => value
+      case Tree.NamedArg(_, argument)                           => literal(argument)
+      case Tree.Typed(expression, _)                            => literal(expression)
+      case Tree.Inlined(expression, _, _)                       => literal(expression)
+      case _                                                    => Unset
+
+    def argument(tree: Tree): Optional[Text] = tree match
+      case Tree.Apply(_, List(only))      => literal(only)
+      case Tree.Block(_, expression)      => argument(expression)
+      case Tree.Inlined(expression, _, _) => argument(expression)
+      case _                              => Unset
+
+    // The annotation may be named through an alias (`proscenium` re-exports `targetName`).
+    def named(annotation: Annotation): Boolean =
+      val head = Universe.annotationType(annotation.tree) match
+        case Type.Applied(constructor, _) => constructor
+        case other                        => other
+
+      classOf(head, scope).lay(false)(_.fullName == t"scala.annotation.targetName")
+
+    annotations.seek(named).let: annotation => argument(annotation.tree)
+
+  // The target name of a member found by lookup; a Java member has none.
+  def targetOf(owner: Universe.ClassInfo, member: Member): Optional[Text] =
+    if member.address < 0 then Unset
+    else owner.scope.let: scope => scope.definition(member.address).let(targetName(_, scope))
 
   // The type arguments with which `info`, applied to `arguments`, instantiates its base class
   // `owner`: the arguments themselves for the class itself, else those of the parent clause that
@@ -1657,6 +1962,12 @@ class Universe(source: Universe.Source):
   private def termMember0(prefix: Type, name: Name, scope: Optional[Scope], path: Type)
   :   Resolution =
 
+    composite(prefix, scope).let { (composed, inner) => termMember(composed, name, inner, path) }
+    . or(termMember2(prefix, name, scope, path))
+
+  private def termMember2(prefix: Type, name: Name, scope: Optional[Scope], path: Type)
+  :   Resolution =
+
     val text = name.unsigned.spelled
 
     owner(prefix, scope) match
@@ -1677,7 +1988,13 @@ class Universe(source: Universe.Source):
                 Resolution.Term(member.tpe, owner.scope)
 
       case Resolution.Class(info, arguments, _) =>
-        choose(info, name).lay(Resolution.Unknown(t"$text")):
+        // A Java class named as a term holds its statics, a nested class as much as a top-level
+        // one; its classfile lists no such member.
+        def javaNested: Optional[Resolution] =
+          if !info.java then Unset
+          else classOf(t"${info.fullName}$$$text").let(Resolution.Class(_, List(), Unset))
+
+        choose(info, name).lay(javaNested.or(Resolution.Unknown(t"$text"))):
           (owner, member) =>
             // An object member is a term whose type is its module class.
             if member.flags.contains(Flag.Object)
@@ -1693,9 +2010,22 @@ class Universe(source: Universe.Source):
                 else baseArguments(info, arguments, owner).lay(member.tpe): ownerArguments =>
                   Universe.replace(member.tpe, owner.typeParamAddresses, ownerArguments)
 
-              Resolution.Term(seenFrom(seen, path, owner), owner.scope)
+              // A constructor is declared to return `Unit`, but applying one yields an instance
+              // of the type it was selected on.
+              if text == t"<init>" then Resolution.Term(constructing(seen, path), owner.scope)
+              else Resolution.Term(seenFrom(seen, path, owner), owner.scope)
 
       case other => other
+
+  // A constructor's type with the type it constructs as its result.
+  private def constructing(tpe: Type, constructed: Type): Type = tpe match
+    case Type.Poly(address, names, bounds, result) =>
+      Type.Poly(address, names, bounds, constructing(result, constructed))
+
+    case Type.Method(address, names, params, result, clause) =>
+      Type.Method(address, names, params, constructing(result, constructed), clause)
+
+    case _ => constructed
 
   // A member's type as seen from a stable prefix (the compiler's `asSeenFrom`): the declaring
   // class's `this`, and the type members selected on it, come to refer to the prefix, so that a
@@ -1799,14 +2129,18 @@ class Universe(source: Universe.Source):
   // Every term member called `name` along the linearization, declaring class first.
   def termsIn(info: Universe.ClassInfo, name: Text): List[(Universe.ClassInfo, Member)] =
     linearization(info).bind: className =>
-      classOf(className).lay(Nil): owner =>
+      // The class itself is at hand, and is not to be found by name if it is local.
+      val base = if className == info.fullName then info else classOf(className)
+
+      base.lay(Nil): owner =>
         owner.members.filter: m => m.name == name && (m.kind == Kind.Def || m.kind == Kind.Val)
           . map((owner, _))
 
   // The class's linearization by full name: itself, then its parents' linearizations from the
   // last parent to the first, each contributing only the classes not yet seen.
   def linearization(info: Universe.ClassInfo): List[Text] =
-    linearizations(_.at(info.fullName)).or:
+    // A local class's name is not its own alone, so its linearization is not kept by it.
+    if info.local then computeLinearization(info) else linearizations(_.at(info.fullName)).or:
       // A class asked for while its own linearization is being computed — a parent clause
       // that reaches back into it — contributes only itself.
       if linearizing(_.has(info.fullName)) then List(info.fullName)

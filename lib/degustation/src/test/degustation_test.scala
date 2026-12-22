@@ -113,6 +113,121 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
 
           use(List.from(tastyFiles), List.from((Text(out.encode.s) :: libs)))
 
+    // A value whose type is a type parameter bounded by an intersection: its members are those
+    // of the intersection's parts, and a selection on an application of one — `!(a == b)`,
+    // `!x.isInstanceOf[T]` — needs the type the application has.
+    val intersectionFixture: Text =
+      t"""|package verona
+          |
+          |trait Montague:
+          |  type Heir
+          |  def sword: Int = 1
+          |
+          |trait Capulet
+          |
+          |class Feud[house <: Montague & Capulet](val romeo: house):
+          |  inline def drawn: Boolean = !(romeo.sword == 2)
+          |  inline def kin: Boolean = !romeo.isInstanceOf[Capulet]
+          |  inline def twin: Boolean = !(romeo == romeo)
+          |  def heir(juliet: romeo.Heir): romeo.Heir = juliet
+          |""".s.stripMargin.tt
+
+    // `Matches` is abstract and higher-kinded, bounded by `[S, R] =>> Boolean`: its application
+    // is a `Boolean`, which is where `unary_!` is found.
+    val higherKindedFixture: Text =
+      t"""|package navarre
+          |
+          |import scala.compiletime.constValue
+          |import scala.compiletime.ops.string.Matches
+          |
+          |inline def oath[vow <: String]: Boolean = !constValue[Matches[vow, "[a-z]+"]]
+          |""".s.stripMargin.tt
+
+    // A type member which only an opaque type's refinement declares, selected on a value of it.
+    val opaqueFixture: Text =
+      t"""|package elsinore
+          |
+          |opaque type Ghost <: AnyRef & Matchable = AnyRef & Matchable
+          |opaque type Hamlet <: Ghost { type Crown } = Ghost { type Crown }
+          |
+          |def avenge(prince: Hamlet)(crown: prince.Crown): prince.Crown = crown
+          |inline def haunt(prince: Hamlet)(crown: prince.Crown): prince.Crown =
+          |  avenge(prince)(crown)
+          |""".s.stripMargin.tt
+
+    // A Java method's `Object` parameters have the compiler's own `<FromJavaObject>` as their
+    // type, which is in no file.
+    val javaObjectFixture: Text =
+      t"""|package illyria
+          |
+          |inline def herald(viola: Int, orsino: String): String =
+          |  java.lang.String.format("%d %s", viola, orsino)
+          |""".s.stripMargin.tt
+
+    val throwFixture: Text =
+      t"""|package dunsinane
+          |
+          |inline def defy(macbeth: Int): Int =
+          |  if macbeth > 0 then macbeth else throw new IllegalStateException("Birnam")
+          |""".s.stripMargin.tt
+
+    // An anonymous class with a type member, a value and a method, and a named local class with
+    // a type parameter and a constructor parameter.
+    val localClassFixture: Text =
+      t"""|package arden
+          |
+          |trait Forester:
+          |  type Glade
+          |  def hunt(deer: Int): Int
+          |
+          |inline def jaques(stags: Int): Forester = new Forester:
+          |  type Glade = Int
+          |  val herd: Int = stags
+          |  def hunt(deer: Int): Int = deer + herd
+          |
+          |inline def touchstone(wit: Int): Int =
+          |  class Motley[fool](val jest: fool):
+          |    def quip: fool = jest
+          |
+          |  new Motley[Int](wit).quip
+          |""".s.stripMargin.tt
+
+    // `portia(1)` is a `Tuple.Elem[portia.type, 1]`, a match type which reduces to `Int`, and
+    // only there is `unary_-` found.
+    val matchTypeFixture: Text =
+      t"""|package belmont
+          |
+          |inline def casket(portia: (String, Int)): Int = -portia(1)
+          |inline def suitor(bassanio: (String, Int, Long)): Long = -bassanio(2)
+          |""".s.stripMargin.tt
+
+    // `Redirect.Type` is selected on the statics of `Redirect`, itself among `ProcessBuilder`'s.
+    val nestedJavaFixture: Text =
+      t"""|package athens
+          |
+          |def puck(oberon: java.lang.ProcessBuilder.Redirect.Type): Int = 1
+          |inline def titania(oberon: java.lang.ProcessBuilder.Redirect.Type): Int = puck(oberon)
+          |""".s.stripMargin.tt
+
+    // Two overloads which erase alike, as `@targetName` allows, and a reference to each.
+    val targetNameFixture: Text =
+      t"""|package agincourt
+          |
+          |import scala.annotation.targetName
+          |
+          |class Harry:
+          |  def rally(men: List[Int]): Int = men.length
+          |
+          |  @targetName("rallyArchers")
+          |  def rally(men: List[String]): Int = men.length
+          |
+          |  @targetName("breach")
+          |  def breach(walls: Int): Int = walls
+          |
+          |inline def onceMore(harry: Harry): Int = harry.rally(List(1, 2))
+          |inline def untoTheBreach(harry: Harry): Int = harry.rally(List("York"))
+          |""".s.stripMargin.tt
+
     def atomize(source: Text): scala.List[ScalaAtom] =
       compileWith(source, classpath, libraryPaths, false): (tastyFiles, classpath0) =>
         Inspection.atomize(tastyFiles, classpath0).stdlib
@@ -351,7 +466,16 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
           |  show.show(value)
           |
           |def first(values: Array[Int] | Null): Int = 0
-          |""".s.stripMargin.tt)
+          |""".s.stripMargin.tt,
+      "members through an intersection bound" -> intersectionFixture,
+      "an application of a bounded higher-kinded type" -> higherKindedFixture,
+      "a refinement member of an opaque type" -> opaqueFixture,
+      "a Java method taking objects" -> javaObjectFixture,
+      "a throw in an inline body" -> throwFixture,
+      "local classes in an inline body" -> localClassFixture,
+      "a selection on an element of a tuple" -> matchTypeFixture,
+      "a class nested in a nested Java class" -> nestedJavaFixture,
+      "overloads told apart by their target names" -> targetNameFixture)
 
     differentialFixtures.foreach: (name, source) =>
       test(m"the compiler-free atomizer agrees with the compiler oracle: $name"):
@@ -359,6 +483,98 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
         val theirs = oracleListing(source)
         ours.zip(theirs).find(_ != _).map(Universal.toString(_).take(600)).getOrElse(s"${ours.length}/${theirs.length}")
       . assert(_ == s"${oracleListing(source).length}/${oracleListing(source).length}")
+
+    // The atom of the inline body of `name` in a fixture, in hexadecimal, and a name as it
+    // would appear in one.
+    def inlineBody(source: Text, name: String): String =
+      atomize(source)
+      . find { atom => atom.key.s.contains(name) && atom.key.s.endsWith("[inline]") }
+      . map(_.encoding.serialize[Hex].s)
+      . getOrElse("")
+
+    def spelled(name: String): String =
+      java.util.HexFormat.of().nn.formatHex(name.getBytes("UTF-8")).nn
+
+    test(m"a throw is the application of the compiler's own method"):
+      val atoms = atomize(throwFixture)
+
+      atoms.find(_.key.s.endsWith("[inline]")).exists: atom =>
+        atom.references.exists:
+          case ScalaReference.Foreign(key) =>
+            key.s == "<special-ops>.throw(java.lang.Throwable)scala.Nothing"
+
+          case _ => false
+    . assert(identity)
+
+    test(m"a Java method's object parameters name the compiler's alias"):
+      inlineBody(javaObjectFixture, "herald").contains(spelled("<special-ops>.<FromJavaObject>"))
+    . assert(identity)
+
+    test(m"a local class is copied with the inline body it is in"):
+      val body = inlineBody(localClassFixture, "jaques")
+      (body.contains(spelled("arden.Forester")), body.contains(spelled("$anon")))
+    . assert(_ == (true, true))
+
+    test(m"a change inside a local class changes the inline body's atom"):
+      val changed = Text(localClassFixture.s.replace("deer + herd", "deer - herd").nn)
+      val before = listing(localClassFixture).toMap
+      val after = listing(changed).toMap
+      val differing = before.keySet.filter { key => before(key) != after(key) }
+      val bodies = differing.forall(_.s.endsWith("[inline]"))
+      before.keySet == after.keySet && bodies && differing.size == 1
+    . assert(identity)
+
+    test(m"a selection on a tuple's element names the element's member"):
+      inlineBody(matchTypeFixture, "suitor").contains(spelled("scala.Long.unary_-"))
+    . assert(identity)
+
+    test(m"overloads which erase alike are keyed by their target names"):
+      listing(targetNameFixture).map(_(0).s).filter(_.startsWith("agincourt.Harry.")).filter: key =>
+        key.contains("rally") || key.contains("breach")
+    . assert(_ == scala.List(
+        "agincourt.Harry.breach(scala.Int)scala.Int",
+        "agincourt.Harry.rally(scala.collection.immutable.List)scala.Int",
+        "agincourt.Harry.rally[rallyArchers](scala.collection.immutable.List)scala.Int"))
+
+    test(m"a reference to an overload names the one it was resolved to"):
+      val atoms = atomize(targetNameFixture)
+      val plain = "agincourt.Harry.rally(scala.collection.immutable.List)scala.Int"
+      val archers = "agincourt.Harry.rally[rallyArchers](scala.collection.immutable.List)scala.Int"
+
+      def refers(name: String, key: String): Boolean =
+        atoms.find { atom => atom.key.s.startsWith(s"agincourt.$name(") && atom.replaceable }
+        . exists:
+            _.references.exists:
+              case ScalaReference.Own(own) => own.s == key
+              case _                       => false
+
+      (refers("onceMore", plain), refers("onceMore", archers), refers("untoTheBreach", plain),
+       refers("untoTheBreach", archers))
+    . assert(_ == (true, false, false, true))
+
+    test(m"a selection on a value of an opaque refinement has no symbol"):
+      listing(opaqueFixture).exists(_(0).s.startsWith("elsinore.avenge("))
+    . assert(identity)
+
+    // Under capture checking, `[suitor] => suitor -> String` is pickled as a polymorphic function
+    // whose `apply` takes a type parameter alone and returns a `Function1`, which is what the
+    // whole erases to.
+    test(m"a polymorphic function of a pure function erases to the function"):
+      val source: Text =
+        t"""|package padua
+            |
+            |import language.experimental.captureChecking
+            |
+            |def tame(katherina: [suitor] => suitor -> String): Int = 1
+            |def woo(bianca: [suitor] => (lucentio: suitor) => String): Int = 1
+            |""".s.stripMargin.tt
+
+      val keys = listing(source).map(_(0).s)
+      val oracle = oracleListing(source).map(_(0).s)
+
+      (keys.filter(_.contains("padua.tame(")), keys.filter(_.contains("padua.woo(")), keys == oracle)
+    . assert(_ == (scala.List("padua.tame(scala.Function1)scala.Int"),
+        scala.List("padua.woo(scala.Function1)scala.Int"), true))
 
     test(m"adding a sealed child changes the sealed template's atom"):
       val extended = Text(fixture.s.replace("object Beta extends Choice",
