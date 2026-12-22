@@ -164,6 +164,13 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
           |  java.lang.String.format("%d %s", viola, orsino)
           |""".s.stripMargin.tt
 
+    val throwFixture: Text =
+      t"""|package dunsinane
+          |
+          |inline def defy(macbeth: Int): Int =
+          |  if macbeth > 0 then macbeth else throw new IllegalStateException("Birnam")
+          |""".s.stripMargin.tt
+
     def atomize(source: Text): scala.List[ScalaAtom] =
       compileWith(source, classpath, libraryPaths, false): (tastyFiles, classpath0) =>
         Inspection.atomize(tastyFiles, classpath0).stdlib
@@ -406,7 +413,8 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
       "members through an intersection bound" -> intersectionFixture,
       "an application of a bounded higher-kinded type" -> higherKindedFixture,
       "a refinement member of an opaque type" -> opaqueFixture,
-      "a Java method taking objects" -> javaObjectFixture)
+      "a Java method taking objects" -> javaObjectFixture,
+      "a throw in an inline body" -> throwFixture)
 
     differentialFixtures.foreach: (name, source) =>
       test(m"the compiler-free atomizer agrees with the compiler oracle: $name"):
@@ -425,6 +433,14 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
 
     def spelled(name: String): String =
       java.util.HexFormat.of().nn.formatHex(name.getBytes("UTF-8")).nn
+
+    test(m"a throw is the application of the compiler's own method"):
+      val atoms = atomize(throwFixture)
+
+      atoms.find(_.key.s.endsWith("[inline]")).exists: atom =>
+        atom.references.stdlib.contains:
+          ScalaReference.Foreign(t"<special-ops>.throw(java.lang.Throwable)scala.Nothing")
+    . assert(identity)
 
     test(m"a Java method's object parameters name the compiler's alias"):
       inlineBody(javaObjectFixture, "herald").contains(spelled("<special-ops>.<FromJavaObject>"))

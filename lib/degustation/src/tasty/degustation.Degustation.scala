@@ -206,6 +206,11 @@ object Degustation:
       case other =>
         throw Unencodable(t"symbol of type ${runtimeClass(other).getSimpleName.nn}")
 
+    // The method a `throw` applies, which the compiler defines in no file.
+    private val throwSymbol: Symbol =
+      val signature = t"(java.lang.Throwable)scala.Nothing"
+      Symbol(t"<special-ops>.throw", t"<special-ops>", false, false, signature, Unset, Unset)
+
     // A definition in one of the module's files, by address.
     private def local(address: Int, scope: Scope): Symbol =
       val tree = scope.definition(address).or(throw Unencodable(t"no definition at $address"))
@@ -1842,6 +1847,15 @@ object Degustation:
             encodeTypeHere(tpe)
             uvarint(out, arguments.size.toLong)
             arguments.each(term)
+
+          // The compiler reads a `throw` as the application of its own `<special-ops>.throw`,
+          // which a static owner's member is referred to by a bare identifier.
+          case Tree.Throw(expression) =>
+            tag(out, 'a')
+            tag(out, 'x')
+            name(throwSymbol)
+            uvarint(out, 1L)
+            term(expression)
 
           case other if other.isTypeTree =>
             tag(out, 'T')
