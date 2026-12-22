@@ -171,6 +171,27 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
           |  if macbeth > 0 then macbeth else throw new IllegalStateException("Birnam")
           |""".s.stripMargin.tt
 
+    // An anonymous class with a type member, a value and a method, and a named local class with
+    // a type parameter and a constructor parameter.
+    val localClassFixture: Text =
+      t"""|package arden
+          |
+          |trait Forester:
+          |  type Glade
+          |  def hunt(deer: Int): Int
+          |
+          |inline def jaques(stags: Int): Forester = new Forester:
+          |  type Glade = Int
+          |  val herd: Int = stags
+          |  def hunt(deer: Int): Int = deer + herd
+          |
+          |inline def touchstone(wit: Int): Int =
+          |  class Motley[fool](val jest: fool):
+          |    def quip: fool = jest
+          |
+          |  new Motley[Int](wit).quip
+          |""".s.stripMargin.tt
+
     def atomize(source: Text): scala.List[ScalaAtom] =
       compileWith(source, classpath, libraryPaths, false): (tastyFiles, classpath0) =>
         Inspection.atomize(tastyFiles, classpath0).stdlib
@@ -414,7 +435,8 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
       "an application of a bounded higher-kinded type" -> higherKindedFixture,
       "a refinement member of an opaque type" -> opaqueFixture,
       "a Java method taking objects" -> javaObjectFixture,
-      "a throw in an inline body" -> throwFixture)
+      "a throw in an inline body" -> throwFixture,
+      "local classes in an inline body" -> localClassFixture)
 
     differentialFixtures.foreach: (name, source) =>
       test(m"the compiler-free atomizer agrees with the compiler oracle: $name"):
@@ -444,6 +466,20 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
 
     test(m"a Java method's object parameters name the compiler's alias"):
       inlineBody(javaObjectFixture, "herald").contains(spelled("<special-ops>.<FromJavaObject>"))
+    . assert(identity)
+
+    test(m"a local class is copied with the inline body it is in"):
+      val body = inlineBody(localClassFixture, "jaques")
+      (body.contains(spelled("arden.Forester")), body.contains(spelled("$anon")))
+    . assert(_ == (true, true))
+
+    test(m"a change inside a local class changes the inline body's atom"):
+      val changed = Text(localClassFixture.s.replace("deer + herd", "deer - herd").nn)
+      val before = listing(localClassFixture).toMap
+      val after = listing(changed).toMap
+      val differing = before.keySet.filter { key => before(key) != after(key) }
+      val bodies = differing.forall(_.s.endsWith("[inline]"))
+      before.keySet == after.keySet && bodies && differing.size == 1
     . assert(identity)
 
     test(m"a selection on a value of an opaque refinement has no symbol"):

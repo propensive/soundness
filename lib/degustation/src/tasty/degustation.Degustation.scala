@@ -1807,6 +1807,57 @@ object Degustation:
             encodeTypeHere(Universe.typeOf(returns))
             rhs.lay(tag(out, '0'))(term(_))
 
+          // A class local to the body — an anonymous class, most often — is copied with it: its
+          // constructor, its parents, its self type and its members, in declaration order. A
+          // local type is not alpha-normalized (types refer to it by its full name, as they do
+          // to any other), so the definition says which type it defines. The compiler keeps the
+          // primary constructor apart from the body, and counts the class's parameters in it.
+          case Tree.TypeDef(address, _, template: Tree.Template, _) =>
+            tag(out, 'c')
+            utf8(out, spelled(local(address, scope).fullName.s))
+
+            def primary(tree: Tree): Boolean = tree match
+              case Tree.DefDef(_, name, _, _, _, _) => name.text == t"<init>"
+              case _                                => false
+
+            val constructor = template.body.seek(primary).or:
+              throw Unencodable(t"a local class without a constructor")
+
+            term(constructor)
+            uvarint(out, template.parents.size.toLong)
+            template.parents.each(term)
+
+            template.self.lay(tag(out, '-')): (_, tpt) =>
+              tag(out, 's')
+              encodeTypeHere(Universe.typeOf(tpt))
+
+            val members: List[Tree] = template.typeParams + template.params + template.body
+
+            val retained = members.filter:
+              case Tree.Import(_, _) => false
+              case Tree.Export(_, _) => false
+              case member            => addressOf(member) != addressOf(constructor)
+
+            uvarint(out, retained.size.toLong)
+            retained.each(term)
+
+          case Tree.TypeDef(address, _, _, _) =>
+            tag(out, 't')
+            utf8(out, spelled(local(address, scope).fullName.s))
+            encodeTypeHere(strip(infoOf(tree), scope))
+
+          case Tree.TypeParam(address, _, _, _) =>
+            tag(out, 't')
+            utf8(out, spelled(local(address, scope).fullName.s))
+            encodeTypeHere(strip(infoOf(tree), scope))
+
+          // A class parameter is a value of the class's body to the compiler.
+          case Tree.Param(address, _, tpt, _) =>
+            tag(out, 'V')
+            uvarint(out, localIndex(address).toLong)
+            encodeTypeHere(Universe.typeOf(tpt))
+            tag(out, '0')
+
           case Tree.QualifiedThis(qualifier) =>
             tag(out, 'z')
             utf8(out, spelled(symbolOf(qualifier, scope).fullName.s))

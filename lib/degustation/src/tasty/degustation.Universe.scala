@@ -145,7 +145,10 @@ object Universe:
       scope:      Optional[Scope],
       java:       Boolean,
       // The address of the class's definition in its scope; -1 for a class without TASTy.
-      address:    Int = -1 ):
+      address:    Int = -1,
+      // Whether the class is local to a term: one which no name finds, and whose name another
+      // local class may share.
+      local:      Boolean = false ):
 
     // The package the class is in, as its scope records it: the owner of a top-level class, or of
     // the top-level class enclosing a nested one.
@@ -1310,9 +1313,16 @@ class Universe(source: Universe.Source):
   private def local(address: Int, scope: Optional[Scope]): Resolution =
     scope.let: scope =>
       scope.definition(address).let:
-        case Tree.TypeDef(_, name, _: Tree.Template, _) =>
+        // A class local to a term is in no name's reach, so it is read where it stands.
+        case typeDef @ Tree.TypeDef(_, name, template: Tree.Template, _) =>
           val unknown = Resolution.Unknown(t"local class $name")
-          scope.names.at(address).let(classOf(_)).lay(unknown)(Resolution.Class(_, List(), scope))
+
+          val info = scope.names.at(address).let: fullName =>
+            if scope.locals.contains(address)
+            then classInfo(scope, fullName, typeDef, template).copy(local = true)
+            else classOf(fullName)
+
+          info.lay(unknown)(Resolution.Class(_, List(), scope))
 
         case Tree.TypeDef(_, _, rhs, modifiers) =>
           opaqueIf(aliasOrAbstract(Universe.typeOf(rhs), scope), modifiers.has(Flag.Opaque))
@@ -1911,14 +1921,18 @@ class Universe(source: Universe.Source):
   // Every term member called `name` along the linearization, declaring class first.
   def termsIn(info: Universe.ClassInfo, name: Text): List[(Universe.ClassInfo, Member)] =
     linearization(info).bind: className =>
-      classOf(className).lay(Nil): owner =>
+      // The class itself is at hand, and is not to be found by name if it is local.
+      val base = if className == info.fullName then info else classOf(className)
+
+      base.lay(Nil): owner =>
         owner.members.filter: m => m.name == name && (m.kind == Kind.Def || m.kind == Kind.Val)
           . map((owner, _))
 
   // The class's linearization by full name: itself, then its parents' linearizations from the
   // last parent to the first, each contributing only the classes not yet seen.
   def linearization(info: Universe.ClassInfo): List[Text] =
-    linearizations(_.at(info.fullName)).or:
+    // A local class's name is not its own alone, so its linearization is not kept by it.
+    if info.local then computeLinearization(info) else linearizations(_.at(info.fullName)).or:
       // A class asked for while its own linearization is being computed — a parent clause
       // that reaches back into it — contributes only itself.
       if linearizing(_.has(info.fullName)) then List(info.fullName)

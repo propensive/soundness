@@ -504,6 +504,37 @@ object Atomizer:
             utf8(out, argName)
             term(argument)
 
+          // A class local to the body — an anonymous class, most often — is copied with it: its
+          // constructor, its parents, its self type and its members, in declaration order. A
+          // local type is not alpha-normalized (types refer to it by its full name, as they do
+          // to any other), so the definition says which type it defines.
+          case classDef: ClassDef =>
+            tag(out, 'c')
+            utf8(out, classDef.symbol.fullName)
+            term(classDef.constructor)
+            uvarint(out, classDef.parents.length.toLong)
+            classDef.parents.foreach(term)
+
+            classDef.self match
+              case scala.Some(self) =>
+                tag(out, 's')
+                encodeType(out, self.tpt.tpe, scala.Nil)
+
+              case scala.None => tag(out, '-')
+
+            val retained = classDef.body.filter:
+              case _: Import => false
+              case _: Export => false
+              case _         => true
+
+            uvarint(out, retained.length.toLong)
+            retained.foreach(term)
+
+          case typeDef: TypeDef =>
+            tag(out, 't')
+            utf8(out, typeDef.symbol.fullName)
+            encodeType(out, typeDef.symbol.info, scala.Nil)
+
           case valDef: ValDef =>
             tag(out, 'V')
             uvarint(out, locals.getOrElseUpdate(valDef.symbol, locals.size).toLong)
