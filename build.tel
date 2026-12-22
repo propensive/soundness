@@ -1,4 +1,4 @@
-tel 1.0 Ĝ0ӜӫǼñΎțÔ4ΦϗƥӟùӁḠsOǼyẆ3ỷϕЬWĝΊĥ9ỵḢ
+tel 1.0 Њðñӝẃ5ìF3WγӯBẌқ4fſçÇῚÆþÆḀᾱῺκanῘdε
 
 # The build of Soundness, as Fury reads it: what build.mill says, without the code which says
 # it. Derived from build.mill; the project blocks are generated, one per library, in its order.
@@ -4879,11 +4879,18 @@ project querencia
   module pwa
     # JVM only: serves HTTP responses, and compiles quotes to JavaScript
     source lib/querencia/src/pwa/*.scala
+
+    # Each of these is had for Scala.js as well: a quote is compiled against what they are there
     include core
+      cross sjsir
     include telekinesis/core
+      cross sjsir
     include jacinta/core
+      cross sjsir
     include hallucination/png
+      cross sjsir
     include revolution/semver
+      cross sjsir
 
     # Its quotes are compiled to JavaScript as the module is compiled, by the linker
     require external/scalajs-linker
@@ -4896,7 +4903,16 @@ project querencia
     include probably/diagnosis
     include pwa
     include guillotine/core
+
+    # Its own quotes are compiled against what these are for Scala.js, as `pwa`'s are
+    include core
+      cross sjsir
+    include telekinesis/core
+      cross sjsir
+    include jacinta/core
+      cross sjsir
     include eucalyptus/core
+      cross sjsir
 
     # Its quotes are compiled to JavaScript as the module is compiled, by the linker
     require external/scalajs-linker
