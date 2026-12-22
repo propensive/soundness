@@ -972,6 +972,54 @@ object Tests extends Suite("ansi", m"Escapade tests"):
         emit(e"${Hyperlink(t"https://x.test")}[link]").contains(t"]8;;")
       . assert(_ == true)
 
+      // A link which ends a text is closed at that text's end, which every way of setting the
+      // text in another must keep.
+      val link: Teletype = e"${Hyperlink(t"https://x.test")}[link]"
+      val closed: Text = t"link\e]8;;\e\\"
+
+      test(m"a link which ends a text is closed when that is set inside another"):
+        emit(e"see $link now")
+
+      . assert(_.contains(t"${closed} now"))
+
+      test(m"a link which ends a text is closed when that is set inside a style"):
+        emit(e"$Bold(see $link) now").contains(t"\e]8;;\e\\")
+
+      . assert(_ == true)
+
+      test(m"a link which ends a text is closed when that ends the text it is set in"):
+        emit(e"see $link")
+
+      . assert(_.ends(closed))
+
+      test(m"a link which ends a text is closed when a styled text is appended"):
+        emit(link.append(e" now"))
+
+      . assert(_.contains(t"${closed} now"))
+
+      test(m"a link which ends a text is closed once when plain text is appended"):
+        val close: Text = t"\e]8;;\e\\"
+        val shown: Text = emit(link.append(t" now"))
+        (shown.length - shown.sub(close, t"").length)/close.length
+
+      . assert(_ == 1)
+
+      test(m"a link which ends a text is closed when texts are joined"):
+        emit(List(e"see", link, e"now").join(e" "))
+
+      . assert(_.contains(t"${closed} now"))
+
+      test(m"a link which ends the last of the texts joined is closed at the end"):
+        emit(List(e"see", link).join(e" "))
+
+      . assert(_.ends(closed))
+
+      test(m"a link is closed in a ribbon's band"):
+        emit(Ribbon(Bg(Chroma(200, 0, 0)), Bg(Chroma(100, 0, 0))).fill(link, e"next"))
+        . contains(t"\e]8;;\e\\")
+
+      . assert(_ == true)
+
       test(m"basic termcap drops hyperlink escapes"):
         plainRender(e"${Hyperlink(t"https://x.test")}[link]")
       . assert(_ == t"link")

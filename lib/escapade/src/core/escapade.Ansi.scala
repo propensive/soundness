@@ -160,7 +160,11 @@ object Ansi extends Ansi2:
         styles.append(combined)
         i += 1
 
-      if triggerLink then linkArmed = false
+      if triggerLink && text.plain.length > 0 then linkArmed = false
+
+      // A link which ends the text it is in is closed at that text's end, which is no position
+      // of this one's yet: it is closed where what comes next begins.
+      if (text.trailingStyle & StyleWord.HyperlinkChange) != 0 then linkArmed = true
 
       if !text.hyperlinks.nil then text.hyperlinks.each: (k, v) => hyperlinks(_(n + k) = v)
 

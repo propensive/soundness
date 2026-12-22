@@ -265,10 +265,16 @@ object Teletype extends TextualDiscernible:
     @scala.caps.unsafe.untrackedCaptures
     private var offset: Int = 0
 
+    // The close of a link which ended the text last put, owed to whatever is put next, or to
+    // the end. [field-purity] plain var in non-Stateful Builder
+    @scala.caps.unsafe.untrackedCaptures
+    private var closing: Long = 0L
+
     def length: Int = builder.length
 
     protected def wipe(): Unit =
       offset = 0
+      closing = 0L
       builder.clear()
       styles.clear()
       hyperlinks(_.clear())
@@ -279,8 +285,11 @@ object Teletype extends TextualDiscernible:
       var i = 0
 
       while i < text.plain.length do
-        styles.append(text.styleAt(i))
+        styles.append(if i == 0 then text.styleAt(i) | closing else text.styleAt(i))
         i += 1
+
+      if text.plain.length > 0 then closing = 0L
+      closing = closing | (text.trailingStyle & StyleWord.HyperlinkChange)
 
       val shift = offset
       text.hyperlinks.each: (k, v) => hyperlinks(_(k + shift) = v)
@@ -290,11 +299,12 @@ object Teletype extends TextualDiscernible:
 
     protected def putChar(char: Char): Unit =
       builder.append(char)
-      styles.append(0L)
+      styles.append(closing)
+      closing = 0L
       offset += 1
 
     protected def result(): Teletype =
-      styles.append(0L)
+      styles.append(closing)
 
       val plainText = builder()
       val denseStyles = styles.freeze
@@ -397,7 +407,20 @@ case class Teletype
     if text.length == 0 then this else
       val tail = trailingStyle
       val combinedPlain = t"$plain$text"
-      if isDense then
+
+      // A link which ends this text is closed where the appended text begins, and nowhere
+      // after: the styles are written out one for each character, and compressed again.
+      if (tail & StyleWord.HyperlinkChange) != 0 then
+        val plainTail: Long = tail & ~StyleWord.HyperlinkChange
+        val before: Int = plain.length
+
+        val dense = Array.scribe[Long](before + text.length + 1): scribe =>
+          extent => extent.each: i =>
+            scribe(i) = if i.n0 < before then styleAt(i.n0) else if i.n0 == before then tail else plainTail
+
+        val (newStyles, newBoundaries) = Teletype.compressIfBeneficial(combinedPlain, dense)
+        Teletype(combinedPlain, newStyles, hyperlinks, insertions, newBoundaries)
+      else if isDense then
         // Stay dense: extend styles array with the trailing style
         val newLength = plain.length + text.length + 1
 
@@ -448,7 +471,22 @@ case class Teletype
       val shiftedInsertions = if that.insertions.isEmpty then insertions else
         insertions ++ that.insertions.map: (k, v) => (k + aN) -> v
 
-      if isDense && that.isDense then
+      // A link which ends this text is closed where `that` begins: its first character carries
+      // the change, as the end of this text did.
+      val carried: Long = trailingStyle & StyleWord.HyperlinkChange
+
+      if carried != 0L then
+        val bN = that.plain.length
+
+        val dense = Array.scribe[Long](aN + bN + 1): scribe =>
+          extent => extent.each: i =>
+            scribe(i) =
+              if i.n0 < aN then styleAt(i.n0)
+              else if i.n0 == aN then that.styleAt(0) | carried else that.styleAt(i.n0 - aN)
+
+        val (newStyles, newBoundaries) = Teletype.compressIfBeneficial(combinedPlain, dense)
+        Teletype(combinedPlain, newStyles, shiftedLinks, shiftedInsertions, newBoundaries)
+      else if isDense && that.isDense then
         // Both dense — direct array copy
         val newLength = aN + that.plain.length + 1
         val arr = Array.allocate[Long](newLength)

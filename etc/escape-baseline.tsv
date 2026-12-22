@@ -180,7 +180,7 @@ lib/enigmatic/src/cose/enigmatic.Cose.scala	0	0	0	0	4	1	0	0	0	0	0	0	0	0	0	0	0	0
 lib/enigmatic/src/test/enigmatic_test.scala	0	0	0	0	7	9	0	0	0	0	0	0	0	0	0	0	0	0
 lib/enigmatic/src/tls/enigmatic_tls.scala	0	0	0	0	1	2	0	0	0	0	0	0	0	0	0	0	0	0
 lib/escapade/src/core/escapade.Ansi.scala	0	0	5	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
-lib/escapade/src/core/escapade.Teletype.scala	0	0	1	0	0	1	0	0	0	0	0	0	0	0	1	0	0	0
+lib/escapade/src/core/escapade.Teletype.scala	0	0	2	0	0	1	0	0	0	0	0	0	0	0	1	0	0	0
 lib/escapade/src/core/escapade.internal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2	0	0	1
 lib/escapade/src/io/escapade_io.scala	0	0	0	0	0	0	0	0	2	2	0	0	0	0	0	0	0	0
 lib/escapade/src/test/escapade_test.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	1	0	0	0
