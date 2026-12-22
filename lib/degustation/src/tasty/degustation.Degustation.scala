@@ -1153,6 +1153,7 @@ object Degustation:
     // `exported` flag is deliberately absent (`tasty.md` §9): an `export` forwarder atomizes
     // identically to the equivalent hand-written forwarder, so converting between them is a
     // non-event.
+    // `abstract override` is a flag of its own to the compiler, and no `abstract`.
     private def flagBits
       ( modifiers:   Modifiers,
         deferred:    Boolean,
@@ -1163,7 +1164,7 @@ object Degustation:
       val flags = modifiers.flags
 
       val bits: List[Boolean] = List(
-        flags.contains(Flag.Abstract) || flags.contains(Flag.AbsOverride),
+        flags.contains(Flag.Abstract),
         flags.contains(Flag.Case), deferred, flags.contains(Flag.Enum),
         flags.contains(Flag.Erased), flags.contains(Flag.Final) || module || moduleValue,
         flags.contains(Flag.Given), flags.contains(Flag.Implicit), flags.contains(Flag.Infix),
