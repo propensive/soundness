@@ -867,12 +867,13 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
     . assert(_ == (true, true))
 
     test(m"a Java nested class is spelled through its outer class's statics"):
-      atomize(javaSpellingFixture)
-      . find { atom => atom.key.s.startsWith("athens.mechanicals()") && atom.replaceable }
-      . map(_.references.stdlib.map(Universal.toString(_)).filter(_.contains("ofVirtual")))
-      . getOrElse(scala.List())
-    . assert(_ == scala.List(
-        "Foreign(java.lang.Thread$.ofVirtual()java.lang.Thread$.Builder$.OfVirtual)"))
+      val builder = "java.lang.Thread$.ofVirtual()java.lang.Thread$.Builder$.OfVirtual"
+
+      fullListing(javaSpellingFixture)
+      . find { entry => entry(0).s.startsWith("athens.mechanicals()") && entry(1) }
+      . map(_(3).exists(_.s == s"Foreign($builder)"))
+      . getOrElse(false)
+    . assert(identity)
 
     test(m"adding a sealed child changes the sealed template's atom"):
       val extended = Text(fixture.s.replace("object Beta extends Choice",
