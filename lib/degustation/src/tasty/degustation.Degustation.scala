@@ -1379,24 +1379,30 @@ object Degustation:
     // them; the clauses themselves are encoded as nested methodic types, innermost last.
     private def encodeInfo(out: Scribe[Byte], tree: Tree, scope: Scope): Unit = tree match
       case Tree.DefDef(address, name, clauses, returns, _, modifiers) if !clauses.nil =>
-        def encodeClauses(remaining: List[List[Tree]], binders: List[Binder]): Unit =
+        def encodeClauses
+          ( remaining: List[List[Tree]], infos: List[List[Type]], result: Type,
+            binders: List[Binder] )
+        :   Unit =
+
           remaining match
             case trees :: rest =>
               val binder = Binder(address, trees.map(addressOf))
               val inner = binder :: binders
 
+              val types: List[Type] = infos match
+                case first :: _ => first
+                case Nil        => Nil
+
+              val after: List[List[Type]] = infos match
+                case _ :: more => more
+                case Nil       => Nil
+
               trees match
                 case Tree.TypeParam(_, _, _, _) :: _ =>
                   tag(out, 'P')
                   uvarint(out, trees.size.toLong)
-
-                  trees.each:
-                    case Tree.TypeParam(_, _, bounds, _) =>
-                      encodeType(out, Universe.typeOf(bounds), inner, scope)
-
-                    case _ => ()
-
-                  encodeClauses(rest, inner)
+                  types.each(encodeType(out, _, inner, scope))
+                  encodeClauses(rest, after, result, inner)
 
                 case _ =>
                   tag(out, 'M')
@@ -1410,23 +1416,143 @@ object Degustation:
                   if implicitClause then tag(out, 'i')
                   uvarint(out, trees.size.toLong)
 
-                  trees.each:
-                    case param: Tree.Param =>
-                      val info = selections(parameterInfo(param, scope))
-                      val synthetic = modifiers.has(Flag.Synthetic)
-                      val leaked = if synthetic then info else privateLeaks(info, scope)
-                      encodeType(out, leaked, inner, scope)
+                  types.each: info =>
+                    val synthetic = modifiers.has(Flag.Synthetic)
+                    val leaked = if synthetic then info else privateLeaks(info, scope)
+                    encodeType(out, leaked, inner, scope)
 
-                    case _ => ()
-
-                  encodeClauses(rest, inner)
+                  encodeClauses(rest, after, result, inner)
 
             case Nil =>
               val mapped =
-                if modifiers.has(Flag.Synthetic) then selections(resultType)
-                else privateLeaks(selections(resultType), scope)
+                if modifiers.has(Flag.Synthetic) then result else privateLeaks(result, scope)
 
               encodeType(out, mapped, binders, scope)
+
+        // The type of each parameter of each clause (the bounds, of a type parameter), and the
+        // result. `MethodType.resultType` dealiases a method type's false dependencies: types
+        // such as `calendar.Annual` which depend on a parameter only as the prefix of an alias,
+        // when nothing after the clause truly depends on it. A type map reads `resultType`, so
+        // the aliases are gone from any method type which has been mapped: one nested in another
+        // clause, whose integration maps it, or any at all in a member `avoidPrivateLeaks` is
+        // run over.
+        def settle(remaining: List[List[Tree]], enclosed: Boolean): (List[List[Type]], Type) =
+          remaining match
+            case Nil => (Nil, selections(resultType))
+
+            case trees :: rest =>
+              val own: List[Type] = trees.sweep:
+                case Tree.TypeParam(_, _, bounds, _) => Universe.typeOf(bounds)
+                case param: Tree.Param               => selections(parameterInfo(param, scope))
+
+              val (later, result) = settle(rest, enclosed || !trees.nil)
+              val params: List[Int] = trees.sweep { case Tree.Param(address, _, _, _) => address }
+
+              val found = (result :: later.bind(identity(_))).map(dependency(_, params))
+              val falsely = enclosed && found.has(1) && !found.has(2)
+
+              if !falsely then (own :: later, result)
+              else (own :: later.map(_.map(independent(_, params))), independent(result, params))
+
+        def leakChecked: Boolean =
+          val member = scope.owners.at(address).lay(false):
+            case owner: Int =>
+              scope.definition(owner) match
+                case Tree.TypeDef(_, _, _: Tree.Template, _) => true
+                case _                                       => false
+
+            case _ => true
+
+          member && !modifiers.has(Flag.Synthetic) && !modifiers.has(Flag.Private)
+
+        // How `tpe` depends on the parameters at `params`: not at all (0), only through
+        // prefixes of aliases whose expansions do not (1), or truly (2). An address is a
+        // parameter's only in this file, which `home` is until a type pinned to another is entered.
+        def dependency(tpe: Type, params: List[Int], home: Scope = scope): Int = tpe match
+          case Type.TermRefDirect(address) if params.has(address) && home.path == scope.path   => 2
+          case Type.TermRefLocal(address, _) if params.has(address) && home.path == scope.path => 2
+
+          case Type.TypeRef(_, prefix) =>
+            val direct = dependency(prefix, params, home)
+
+            if direct < 2 then direct
+            else memberAlias(tpe, home).lay(2): alias => dependency(alias, params, home).max(1)
+
+          case Type.Annotated(underlying, annotation) =>
+            if mentioned(annotation, params, home) then 2 else dependency(underlying, params, home)
+
+          case Type.Foreign(path, inner) =>
+            universe.scope(path).lay(0)(dependency(inner, params, _))
+
+          case other =>
+            var worst = 0
+
+            Universe.mapChildren(other): child =>
+              worst = worst.max(dependency(child, params, home))
+              child
+
+            worst
+
+        def mentioned(tree: Tree, params: List[Int], home: Scope): Boolean =
+          var found = tree match
+            case Tree.Ident(_, tpe)    => dependency(tpe, params, home) > 0
+            case Tree.IdentTpt(_, tpe) => dependency(tpe, params, home) > 0
+            case Tree.Path(tpe)        => dependency(tpe, params, home) > 0
+            case Tree.Elided(tpe)      => dependency(tpe, params, home) > 0
+            case _                     => false
+
+          Universe.children(tree): child =>
+            if !found then found = mentioned(child, params, home)
+
+          found
+
+        // What a type member selected on a parameter is an alias of, if it is one, as seen from
+        // the parameter: the `this` of the class which declares the alias is the parameter.
+        def memberAlias(tpe: Type, home: Scope): Optional[Type] = tpe match
+          case Type.TypeRef(_, prefix) =>
+            universe.resolve(tpe, home) match
+              case Resolution.Alias(0, apply, aliasScope, _, false) =>
+                val declared = aliasScope.or(home)
+
+                def module(cls: Type): Boolean = cls match
+                  case Type.TypeRefDirect(address)   => moduleAt(address, declared)
+                  case Type.TypeRefLocal(address, _) => moduleAt(address, declared)
+                  case other => Universe.className(other).lay(false)(_.s.endsWith("$"))
+
+                def seen(tpe: Type): Type = tpe match
+                  case Type.This(cls) if !module(cls) => Type.Foreign(home.path, prefix)
+                  case Type.Foreign(_, _)             => tpe
+                  case other                          => Universe.mapChildren(other)(seen)
+
+                // Seen from a class applied to a wildcard, the member is no longer an alias.
+                def bounded(tpe: Type): Boolean = tpe match
+                  case Type.Bounds(_, _, _)  => true
+                  case Type.Foreign(_, tpe)  => bounded(tpe)
+                  case _                     => false
+
+                val alias = seen(apply(List()))
+                if bounded(alias) then Unset else Type.Foreign(declared.path, alias)
+
+              case _ =>
+                Unset
+
+          case _ =>
+            Unset
+
+        def moduleAt(address: Int, declared: Scope): Boolean = declared.definition(address) match
+          case Tree.TypeDef(_, _, _, modifiers) => modifiers.has(Flag.Object)
+          case _                                => false
+
+        def independent(tpe: Type, params: List[Int], home: Scope = scope): Type = tpe match
+          case Type.TypeRef(_, prefix) if dependency(prefix, params, home) == 2 =>
+            memberAlias(tpe, home).lay(tpe)(independent(_, params, home))
+
+          case Type.Foreign(path, inner) =>
+            universe.scope(path).lay(tpe): foreign =>
+              Type.Foreign(path, independent(inner, params, foreign))
+
+          case other =>
+            Universe.mapChildren(other)(independent(_, params, home))
 
         // Integrating the parameters into the method type maps every reference to them, and a
         // type selected on a parameter — `instantiable.Self` — then reduces (`derivedSelect`,
@@ -1491,7 +1617,8 @@ object Degustation:
           tracked.fold(plain): (result, param) =>
             Type.Refined(result, param(0), Type.TermRefDirect(param(1)))
 
-        encodeClauses(normalizedClauses(tree), Nil)
+        val (infos, result) = settle(normalizedClauses(tree), leakChecked)
+        encodeClauses(normalizedClauses(tree), infos, result, Nil)
 
       case Tree.Param(_, _, tpt, _) => encodeType(out, Universe.typeOf(tpt), Nil, scope)
 
