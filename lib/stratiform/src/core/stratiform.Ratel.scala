@@ -46,11 +46,13 @@ import gossamer.*
 import polyvinyl.*
 import prepositional.*
 import rudiments.*
+import symbolism.*
 import vacuous.*
 import zephyrine.*
 
 import RatelLayout.{Component, Entry, Kind, Layout, Payload, Slot}
 import murmuration.to
+import sortingAlgorithms.timsort
 
 object Ratel:
   // An image of a value of the type `topic`, under the schema derived from it.
@@ -379,17 +381,18 @@ object Ratel:
       List(schemaSpan, stringsSpan, variableSpan, tablesSpan, indexesSpan, digestsSpan)
 
     // The ranges of the file which are spoken for, the header first: no two may overlap.
-    val occupied: java.util.ArrayList[Extent] = java.util.ArrayList()
-    occupied.add(Extent(0L, RatelBytes.header))
+    val occupied: Scroll[Extent] = Scroll[Extent]()
+    occupied.append(Extent(0L, RatelBytes.header))
 
-    spans.each: span => if span.capacity > 0 then occupied.add(Extent(span.offset, span.capacity))
+    spans.each: span =>
+      if span.capacity > 0 then occupied.append(Extent(span.offset, span.capacity))
 
     def disjoint(): Unit =
-      occupied.sort(Extent.ordering)
+      occupied.sort()
 
       @scala.annotation.tailrec
-      def recur(number: Int): Unit = if number < occupied.size then
-        if occupied.get(number).offset < occupied.get(number - 1).end
+      def recur(number: Int): Unit = if number < occupied.length then
+        if occupied(number).offset < occupied(number - 1).end
         then fail(Reason.ExtentsOverlap)
 
         recur(number + 1)
@@ -467,7 +470,7 @@ object Ratel:
         if sealing && (capacity != count || freeHead != RatelBytes.none)
         then fail(Reason.InvalidState)
 
-        if capacity > 0 then occupied.add(Extent(offset, capacity*table.rowSize))
+        if capacity > 0 then occupied.append(Extent(offset, capacity*table.rowSize))
 
         if number == 0 then
           val unique = count == 1L && freeHead == RatelBytes.none
@@ -506,7 +509,7 @@ object Ratel:
       if sealing && (capacity != pages || freeHead != RatelBytes.none)
       then fail(Reason.InvalidState)
 
-      if capacity > 0 then occupied.add(Extent(offset, capacity << shift))
+      if capacity > 0 then occupied.append(Extent(offset, capacity << shift))
       Tree(offset, pages, root, freeHead, count, shift, height)
 
     disjoint()
@@ -519,14 +522,14 @@ object Ratel:
       spans.each: span => if span.capacity != (span.length + 7)/8*8 then fail(Reason.InvalidState)
 
       @scala.annotation.tailrec
-      def tiled(number: Int): Unit = if number < occupied.size then
-        if occupied.get(number).offset != occupied.get(number - 1).end
+      def tiled(number: Int): Unit = if number < occupied.length then
+        if occupied(number).offset != occupied(number - 1).end
         then fail(Reason.InvalidState)
 
         tiled(number + 1)
 
       tiled(1)
-      if occupied.get(occupied.size - 1).end != committed then fail(Reason.InvalidState)
+      if occupied(occupied.length - 1).end != committed then fail(Reason.InvalidState)
 
     schema.scalars.each: scalar =>
       scalar.encoding.let: name => if codecs(name).absent then fail(Reason.CodecUnresolved)
@@ -562,9 +565,9 @@ object Ratel:
     case Sealed, Unsealed
 
   private[stratiform] object Extent:
-    val ordering: java.util.Comparator[Extent] = new java.util.Comparator[Extent]:
-      def compare(left: Extent | Null, right: Extent | Null): Int =
-        java.lang.Long.compare(left.nn.offset, right.nn.offset)
+    // Extents are in the order they lie in the file.
+    given comparable: Extent is Comparable =
+      (left, right) => Comparison(java.lang.Long.compare(left.offset, right.offset))
 
   // A range of a file: a section, or a table's rows. For a table, `length` counts its rows;
   // for a region, it is the part of it which holds items.
@@ -837,7 +840,7 @@ object Ratel:
           type Topic = Reader.this.Topic
 
           def index(table: Int, row: Long): Optional[Long] =
-            val found = scratch.u32(bases.get(table).toLong + 4*row)
+            val found = scratch.u32(bases(table) + 4*row)
             if found == 0L then Unset else found - 1
 
         lambda(renumbering)
@@ -874,11 +877,11 @@ object Ratel:
       ( using Tactic[Ratel.Error] )
     :   Array[Tel.Element]^{} =
 
-      val out: java.util.ArrayList[Tel.Element] = java.util.ArrayList()
+      val out: Scroll[Tel.Element] = Scroll[Tel.Element]()
 
       def node(keywordIndex: Int, table: Int, struct: Tels.Struct, row: Long, slot: Slot): Unit =
         val children = record(table, row, walk, depth + 1, host, slot.link)
-        out.add(Tel.Element.Node(keywordIndex, struct, children))
+        out.append(Tel.Element.Node(keywordIndex, struct, children))
 
       def variant(variants: List[RatelLayout.Variant], tag: Long, payload: Long, slot: Slot): Unit =
         val chosen = variants.seek(_.keywordIndex == tag).or(fail(Reason.BadTag))
@@ -889,10 +892,10 @@ object Ratel:
 
           case Payload.Value(scalar, intern) =>
             val value = text(scalar, stored(intern, payload))
-            out.add(Tel.Element.Value(chosen.keywordIndex, scalar, value))
+            out.append(Tel.Element.Value(chosen.keywordIndex, scalar, value))
 
           case Payload.Flag =>
-            out.add(Tel.Element.Node(chosen.keywordIndex, Tels.Flag, Array.empty))
+            out.append(Tel.Element.Node(chosen.keywordIndex, Tels.Flag, Array.empty))
 
       def repeat(count: Long)(lambda: Long => Unit): Unit =
         @scala.annotation.tailrec
@@ -925,11 +928,11 @@ object Ratel:
       entries.each:
         case Entry.Flattened(keywordIndex, _, struct, inner) =>
           val children = members(address, host, inner, walk, depth)
-          out.add(Tel.Element.Node(keywordIndex, struct, children))
+          out.append(Tel.Element.Node(keywordIndex, struct, children))
 
         case Entry.Stored(slot) =>
           val at = address + slot.offset
-          def flag(): Unit = out.add(Tel.Element.Node(slot.keywordIndex, Tels.Flag, Array.empty))
+          def flag(): Unit = out.append(Tel.Element.Node(slot.keywordIndex, Tels.Flag, Array.empty))
 
           // The slot of a member which is absent holds nothing.
           if walk.strict && !present(address, slot) then blank(at, slot.kind.size.toLong)
@@ -941,25 +944,25 @@ object Ratel:
 
             case Kind.Inline(scalar, width) => if present(address, slot) then
               val value = text(scalar, view.read(at, width))
-              out.add(Tel.Element.Value(slot.keywordIndex, scalar, value))
+              out.append(Tel.Element.Value(slot.keywordIndex, scalar, value))
 
             case Kind.Ref(scalar, intern) => if present(address, slot) then
               val value = text(scalar, stored(intern, word(at)))
-              out.add(Tel.Element.Value(slot.keywordIndex, scalar, value))
+              out.append(Tel.Element.Value(slot.keywordIndex, scalar, value))
 
             case Kind.Packed(scalar, width) =>
               val array = elements(at, width)
 
               repeat(array.length): number =>
                 val value = text(scalar, view.read(array.offset + number*width, width))
-                out.add(Tel.Element.Value(slot.keywordIndex, scalar, value))
+                out.append(Tel.Element.Value(slot.keywordIndex, scalar, value))
 
             case Kind.Refs(scalar, intern) =>
               val array = elements(at, 4L)
 
               repeat(array.length): number =>
                 val value = text(scalar, stored(intern, word(array.offset + 4*number)))
-                out.add(Tel.Element.Value(slot.keywordIndex, scalar, value))
+                out.append(Tel.Element.Value(slot.keywordIndex, scalar, value))
 
             case Kind.Record(table, struct) =>
               if present(address, slot) then node(slot.keywordIndex, table, struct, word(at), slot)
@@ -980,7 +983,7 @@ object Ratel:
                 val pair = pairs.offset + 8*number
                 variant(variants, word(pair), word(pair + 4), slot)
 
-      Array.tabulate[Tel.Element](out.size)(out.get(_))
+      Array.tabulate[Tel.Element](out.length)(out(_))
 
     // The indexes at a slot of a table, each with its number in the index directory.
     private[stratiform] def indexesAt(table: Int, slot: Slot): List[(RatelLayout.Index, Int)] =
@@ -1238,7 +1241,7 @@ object Ratel:
       val slot = index.slot
       val hosts = this.count(index.table)
       val reached: java.util.BitSet = java.util.BitSet()
-      val leaves: java.util.ArrayList[Page] = java.util.ArrayList()
+      val leaves: Scroll[Page] = Scroll[Page]()
 
       val widths: List[Optional[Int]] =
         if index.child.absent then List(index.elementWidth) else index.components.map(_.width)
@@ -1304,7 +1307,7 @@ object Ratel:
       // The cells of a page lie within its cell area, each padded to a multiple of four, and
       // no two of them overlap.
       def cells(page: Page): Unit =
-        val areas: java.util.ArrayList[Extent] = java.util.ArrayList()
+        val areas: Scroll[Extent] = Scroll[Extent]()
 
         List.range(0, page.count).each: cell =>
           val start = pointer(page, cell)
@@ -1313,13 +1316,13 @@ object Ratel:
           val size = head + (if length == 0xffff then 8 else 2 + length)
           val padded = (size + 3)/4*4
           if start + padded > page.size then fail(Reason.BadIndex)
-          areas.add(Extent(start, padded))
+          areas.append(Extent(start, padded))
 
-        areas.sort(Extent.ordering)
+        areas.sort()
 
         @scala.annotation.tailrec
-        def recur(cell: Int): Unit = if cell < areas.size then
-          if areas.get(cell).offset < areas.get(cell - 1).end then fail(Reason.BadIndex)
+        def recur(cell: Int): Unit = if cell < areas.length then
+          if areas(cell).offset < areas(cell - 1).end then fail(Reason.BadIndex)
           recur(cell + 1)
 
         recur(1)
@@ -1330,7 +1333,7 @@ object Ratel:
       // A leaf's entries each parse and agree with the rows, and follow the entry before, in
       // this leaf or the one before it; `low` and `high` are the separators which bound them.
       def leaf(page: Page, low: Optional[Data], high: Optional[Data]): Unit =
-        leaves.add(page)
+        leaves.append(page)
 
         List.range(0, page.count).each: cell =>
           val entry = stored(this.entry(page, cell))
@@ -1359,11 +1362,11 @@ object Ratel:
           leaf(page, low, high)
         else
           if page.kind != 2 then fail(Reason.BadTree)
-          val separators: java.util.ArrayList[Data] = java.util.ArrayList()
-          List.range(0, page.count).each: cell => separators.add(stored(entry(page, cell)))
+          val separators: Scroll[Data] = Scroll[Data]()
+          List.range(0, page.count).each: cell => separators.append(stored(entry(page, cell)))
 
           def separator(cell: Int): Optional[Data] =
-            if cell < page.count then separators.get(cell) else high
+            if cell < page.count then separators(cell) else high
 
           List.range(0, page.count).each: cell =>
             val bound = separator(cell).or(Array.empty[Byte])
@@ -1381,11 +1384,11 @@ object Ratel:
       if tree.root != RatelBytes.none then descend(tree.root, 0, Unset, Unset)
 
       // The leaves are chained in the order they were reached, and the last ends the chain.
-      List.range(0, leaves.size).each: position =>
+      List.range(0, leaves.length).each: position =>
         val next =
-          if position + 1 < leaves.size then leaves.get(position + 1).number else RatelBytes.none
+          if position + 1 < leaves.length then leaves(position + 1).number else RatelBytes.none
 
-        if leaves.get(position).link != next then fail(Reason.BadTree)
+        if leaves(position).link != next then fail(Reason.BadTree)
 
       if total != tree.count then fail(Reason.BadTree)
 

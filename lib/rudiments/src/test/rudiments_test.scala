@@ -600,6 +600,20 @@ object Tests extends Suite("core", m"Rudiments Tests"):
         Series.freeze(sequence)
       . assert(_ == Series(4, 5, 9, 15, 26, 31))
 
+      test(m"a scroll is sorted in place, as far as it has been filled"):
+        val scroll = Scroll[Text](64)
+        Series(t"Lear", t"Kent", t"Oswald", t"Edgar").each(scroll.append(_))
+        scroll.sort()
+        (scroll.length, scroll(0), scroll(1), scroll(2), scroll(3))
+      . assert(_ == (4, t"Edgar", t"Kent", t"Lear", t"Oswald"))
+
+      test(m"a scroll of integers is sorted in place"):
+        val scroll = Scroll[Int]()
+        Series(31, 4, 15, 9, 26, 5).each(scroll.append(_))
+        scroll.sort()
+        (scroll.length, scroll(0), scroll(2), scroll(5))
+      . assert(_ == (6, 4, 9, 31))
+
       test(m"ordering by a key keeps elements of one key as they were"):
         val sequence = court()
         sequence.order(_.length)

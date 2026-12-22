@@ -237,11 +237,11 @@ private[stratiform] object RatelLayout:
     var linked: Int = 0
 
     def layout(name: Optional[Text], struct: Tels.Struct, stack: List[Text]): Table =
-      val drafts: java.util.ArrayList[Draft] = java.util.ArrayList()
+      val drafts: Scroll[Draft] = Scroll[Draft]()
 
       def store(draft: Draft): Sketch =
-        drafts.add(draft)
-        Sketch.Stored(drafts.size - 1)
+        drafts.append(draft)
+        Sketch.Stored(drafts.length - 1)
 
       // Members are visited in member order, in which a select is one member with one slot;
       // `base` counts the keyword indices which the members before have taken.
@@ -304,9 +304,9 @@ private[stratiform] object RatelLayout:
             walk(rest, base, stack, depth)
 
       val sketches = walk(struct.members.to[List], 0, stack, 0)
-      val count = drafts.size
+      val count = drafts.length
       val numbers: List[Int] = List.range(0, count)
-      val presences: List[Int] = numbers.filter(drafts.get(_).optional)
+      val presences: List[Int] = numbers.filter(drafts(_).optional)
       val bitmapBytes = (presences.size + 7)/8
       val bits = Registry[Int, Int]()
       presences.zip(List.range(0, presences.size)).each: (number, bit) => bits(number) = bit
@@ -319,7 +319,7 @@ private[stratiform] object RatelLayout:
         val align = next
 
         numbers.fuse(state):
-          val kind = drafts.get(next).kind
+          val kind = drafts(next).kind
 
           if kind.size == 0 || kind.align != align then state else
             val offset = (state + align - 1)/align*align
@@ -327,7 +327,7 @@ private[stratiform] object RatelLayout:
             offset + kind.size
 
       val slots: List[Slot] = numbers.map: number =>
-        val draft = drafts.get(number)
+        val draft = drafts(number)
         val offset = offsets.fetch(number, 0)
 
         val link = if !draft.kind.linking then -1 else
@@ -339,12 +339,12 @@ private[stratiform] object RatelLayout:
             bits.fetch(number, -1), draft.indexes,
             link )
 
-      val indexed: java.util.ArrayList[Slot] = java.util.ArrayList()
-      slots.each(indexed.add(_))
+      val indexed: Scroll[Slot] = Scroll[Slot]()
+      slots.each(indexed.append(_))
 
       def entries(sketches: List[Sketch]): List[Entry] = sketches.map:
         case Sketch.Stored(number) =>
-          Entry.Stored(indexed.get(number))
+          Entry.Stored(indexed(number))
 
         case Sketch.Flattened(keywordIndex, keyword, struct, inner) =>
           Entry.Flattened(keywordIndex, keyword, struct, entries(inner))

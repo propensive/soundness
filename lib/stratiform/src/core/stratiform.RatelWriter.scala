@@ -49,6 +49,7 @@ import zephyrine.*
 
 import RatelLayout.{Component, Entry, Kind, Payload, Slot}
 import murmuration.to
+import sortingAlgorithms.timsort
 import proscenium.dysasymptotics.linearSize
 
 // The writer of RaTEL §10.5, which `seal` and `repack` share: rows are allocated a table at
@@ -71,12 +72,9 @@ private[stratiform] object RatelWriter:
     case Tel.Element.Node(index, _, _)  => index.or(0)
     case Tel.Element.Value(index, _, _) => index
 
-  // An entry of an index, held in a class so that a Java collection may sort it.
-  private final class Sortable(val bytes: Data)
-
-  private val bytewise: java.util.Comparator[Sortable] = new java.util.Comparator[Sortable]:
-    def compare(left: Sortable | Null, right: Sortable | Null): Int =
-      RatelBytes.order(left.nn.bytes, right.nn.bytes)
+  // The order of the entries of an index, which is that of their bytes.
+  private val bytewise: Data is Comparable =
+    (left, right) => Comparison(RatelBytes.order(left, right))
 
   // A row still to be filled, from the children of the node which it stores: `link` is the
   // number of the slot, of the row which reserved it, through which it is reached.
@@ -122,11 +120,11 @@ private[stratiform] object RatelWriter:
 
       . protect(Blake3.hashOf(Bintel.encode(root, schema, codecs), 32))
 
-    val rows: java.util.ArrayList[java.util.ArrayList[Data]] = java.util.ArrayList()
-    layout.tables.each: table => rows.add(java.util.ArrayList())
+    val rows: Scroll[Scroll[Data]] = Scroll[Scroll[Data]]()
+    layout.tables.each: table => rows.append(value = Scroll[Data]())
 
-    val entries: java.util.ArrayList[java.util.ArrayList[Sortable]] = java.util.ArrayList()
-    layout.indexes.each: index => entries.add(java.util.ArrayList())
+    val entries: Scroll[Scroll[Data]] = Scroll[Scroll[Data]]()
+    layout.indexes.each: index => entries.append(value = Scroll[Data]())
 
     // The indexes at each site, by table and slot.
     val sites: Map[Long, List[(RatelLayout.Index, Int)]] =
@@ -135,10 +133,10 @@ private[stratiform] object RatelWriter:
           val site = index.table.toLong << 32 | index.slot.number
           sites(site) = sites.fetch(site, Nil) + List((index, number))
 
-    val strings: java.util.ArrayList[Data] = java.util.ArrayList()
+    val strings: Scroll[Data] = Scroll[Data]()
     // In a cell, since the definitions which write it call one another.
     val interned: Registry.Shared[String, Long] = Registry.Shared()
-    val variable: java.util.ArrayList[Data] = java.util.ArrayList()
+    val variable: Scroll[Data] = Scroll[Data]()
     var stringsSize: Long = 0L
     var variableSize: Long = 0L
 
@@ -160,7 +158,7 @@ private[stratiform] object RatelWriter:
     // Appends an item to the variable region, and answers its ref.
     def append(item: Data): Long =
       val ref = variableSize
-      variable.add(item)
+      variable.append(item)
       variableSize += item.length
       if variableSize > Int.MaxValue then fail(Reason.Oversized)
       ref
@@ -184,7 +182,7 @@ private[stratiform] object RatelWriter:
         interned(_.at(key)).or:
           val ref = stringsSize
           val item = RatelBytes.item(body.length, body)
-          strings.add(item)
+          strings.append(item)
           stringsSize += item.length
           if stringsSize > Int.MaxValue then fail(Reason.Oversized)
           interned(_(key) = ref)
@@ -192,12 +190,12 @@ private[stratiform] object RatelWriter:
 
     // Adds an entry to an index, to be sorted when every entry is known.
     def keyed(number: Int)(lambda: Scribe[Byte] => Unit): Unit =
-      entries.get(number).add(new Sortable(Array.collect[Byte](32)(lambda)))
+      entries(number).append(Array.collect[Byte](32)(lambda))
 
     def allocate(table: Int): Int =
-      val list = rows.get(table)
-      list.add(Array.empty[Byte])
-      list.size - 1
+      val list = rows(table)
+      list.append(Array.empty[Byte])
+      list.length - 1
 
     // The value which an index component names within a child, if the child has it.
     def find(children: Array[Tel.Element]^{}, keywords: List[Int]): Optional[Text] =
@@ -221,7 +219,7 @@ private[stratiform] object RatelWriter:
       if depth > 256 then fail(Reason.NestingLimitExceeded)
       val plan = layout.table(table).or(fail(Reason.Unencodable))
       val buffer = jn.ByteBuffer.allocate(plan.rowSize).order(jn.ByteOrder.LITTLE_ENDIAN)
-      val pending: java.util.ArrayList[Pending] = java.util.ArrayList()
+      val pending: Scroll[Pending] = Scroll[Pending]()
 
       // The row's header (§6.2): the row and the slot which refer to it, and that it is live.
       buffer.putInt(0, parent.toInt)
@@ -242,7 +240,7 @@ private[stratiform] object RatelWriter:
 
       def child(table: Int, element: Tel.Element, slot: Slot): Int =
         val number = allocate(table)
-        pending.add(Pending(table, number, node(element), slot.link))
+        pending.append(Pending(table, number, node(element), slot.link))
         number
 
       // A select's tag and payload: the keyword index of the variant chosen, and what it
@@ -371,10 +369,10 @@ private[stratiform] object RatelWriter:
               buffer.putInt(slot.offset, grow(pairs.size, 8, body).toInt)
 
       fill(plan.entries, children)
-      rows.get(table).set(row, Array.tabulate[Byte](plan.rowSize)(buffer.get(_)))
+      rows(table)(row) = Array.tabulate[Byte](plan.rowSize)(buffer.get(_))
 
-      List.range(0, pending.size).each: number =>
-        val next = pending.get(number)
+      List.range(0, pending.length).each: number =>
+        val next = pending(number)
         emit(next.table, next.row, next.children, depth + 1, row, next.link)
 
     emit(0, allocate(0), node0(root), 0, RatelBytes.none, RatelBytes.unlinked)
@@ -388,13 +386,13 @@ private[stratiform] object RatelWriter:
     // holds besides its entry, and `first` whether the first thing given to a page is its
     // leftmost child, which takes no cell.
     def pack(items: List[(Long, Data)], head: Int, first: Boolean): List[Loading] =
-      val groups: java.util.ArrayList[Loading] = java.util.ArrayList()
+      val groups: Scroll[Loading] = Scroll[Loading]()
 
       @scala.annotation.tailrec
       def recur(items: List[(Long, Data)], current: Optional[Loading], room: Int): Unit =
         items.absolve match
           case Nil =>
-            current.let(groups.add(_))
+            current.let(groups.append(_))
 
           case (child, bytes) :: rest =>
             val size = cell(head, bytes) + 2
@@ -406,12 +404,12 @@ private[stratiform] object RatelWriter:
                 else if size <= room then
                   recur(rest, loading.copy(cells = (child, bytes) :: loading.cells), room - size)
                 else
-                  groups.add(loading)
+                  groups.append(loading)
                   recur(items, Unset, 0)
 
       recur(items, Unset, 0)
 
-      List.range(0, groups.size).map(groups.get(_)).map: loading =>
+      List.range(0, groups.length).map(groups(_)).map: loading =>
         loading.copy(cells = loading.cells.reverse)
 
     // §9.7: an index, loaded from its entries in sorted order. The leaves are filled first,
@@ -419,24 +417,24 @@ private[stratiform] object RatelWriter:
     // child but the leftmost as its separator, until one page remains: the root.
     def load(sorted: List[Data]): Loaded =
       if sorted.nil then Loaded(Nil, RatelBytes.none, 0, 0) else
-        val pages: java.util.ArrayList[Data] = java.util.ArrayList()
+        val pages: Scroll[Data] = Scroll[Data]()
         val leaves = pack(sorted.map((RatelBytes.none, _)), 0, false)
 
         leaves.zip(List.range(0, leaves.size)).each: (leaf, number) =>
           val link = if number + 1 < leaves.size then number + 1L else RatelBytes.none
-          pages.add(page(1, link, leaf.cells))
+          pages.append(page(1, link, leaf.cells))
 
         @scala.annotation.tailrec
         def raise(level: List[(Long, Data)], height: Int): Loaded =
           if level.size == 1 then
             Loaded
-              ( List.range(0, pages.size).map(pages.get(_)), pages.size - 1L, height, sorted.size )
+              ( List.range(0, pages.length).map(pages(_)), pages.length - 1L, height, sorted.size )
           else
             val branches = pack(level, 4, true)
 
             val above = branches.map: branch =>
-              pages.add(page(2, branch.leftmost, branch.cells))
-              (pages.size - 1L, branch.first)
+              pages.append(page(2, branch.leftmost, branch.cells))
+              (pages.length - 1L, branch.first)
 
             raise(above, height + 1)
 
@@ -445,10 +443,10 @@ private[stratiform] object RatelWriter:
             . map { (leaf, number) => (number.toLong, leaf.first) },
             1 )
 
-    val trees: List[Loaded] = List.range(0, entries.size).map: number =>
-      val sorted = entries.get(number)
-      sorted.sort(bytewise)
-      load(List.range(0, sorted.size).map(sorted.get(_).bytes))
+    val trees: List[Loaded] = List.range(0, entries.length).map: number =>
+      val sorted = entries(number)
+      sorted.sort()(using timsort, bytewise)
+      load(List.range(0, sorted.length).map(sorted(_)))
 
     // The extents, each beginning at a multiple of eight, in the order of §10.5: the schema,
     // the strings, the variable region, the table directory and the rows of each table, the
@@ -456,7 +454,7 @@ private[stratiform] object RatelWriter:
     val schemaSection = this.schemaSection(declared)
 
     val tables: List[RatelLayout.Table] = layout.tables.to[List]
-    val counts: List[Int] = List.range(0, tables.size).map(rows.get(_).size)
+    val counts: List[Int] = List.range(0, tables.size).map(rows(_).length)
     val round8: Long => Long = size => (size + 7)/8*8
 
     val schemaAt: Long = RatelBytes.header
@@ -487,9 +485,9 @@ private[stratiform] object RatelWriter:
     if committed > Int.MaxValue then fail(Reason.Oversized)
 
     val body = Array.collect[Byte]((digestsAt - RatelBytes.header).toInt): out =>
-      def region(items: java.util.ArrayList[Data], room: Long): Unit =
+      def region(items: Scroll[Data], room: Long): Unit =
         val before = out.mark
-        List.range(0, items.size).each: number => out.append(items.get(number): Data)
+        List.range(0, items.length).each: number => out.append(items(number): Data)
         RatelBytes.zeros(out, (room - (out.mark - before)).toInt)
 
       out.append(schemaSection)
@@ -507,10 +505,10 @@ private[stratiform] object RatelWriter:
 
       tables.zip(List.range(0, tables.size)).zip(placedTables.reverse).each:
         case ((table, number), (at, room)) =>
-          List.range(0, rows.get(number).size).each: row =>
-            out.append(rows.get(number).get(row): Data)
+          List.range(0, rows(number).length).each: row =>
+            out.append(rows(number)(row): Data)
 
-          RatelBytes.zeros(out, ((room - rows.get(number).size)*table.rowSize).toInt)
+          RatelBytes.zeros(out, ((room - rows(number).length)*table.rowSize).toInt)
 
       trees.zip(placedTrees.reverse).each:
         case (tree, (at, room)) =>
