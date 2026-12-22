@@ -398,6 +398,15 @@ Out.println(annulus.revise(Dag(typechecked -> parse, emit -> typechecked))(1).si
 
 There are three bands, one for each rank. Finishing `typecheck` replaces only `rank-1`.
 
+Laying a graph out is most of what drawing it costs, and grows quickly with the graph. A fit
+records the edges of the graph it was laid out for, in `edges`, and a graph of the same nodes,
+each of the same size, and the same edges is drawn from the fit without being laid out again.
+Two nodes are the same by the node type's `Discernible`. A `Step` above is discerned by its
+progress too, so a step which has progressed is another node, and its graph is laid out again
+to find that the fit still accommodates it. Where the graph is large or is revised often, keep
+the progress out of what discerns a node, and have `Progressive` find it elsewhere: the graph
+is then laid out once, however many times it is drawn.
+
 `Chart.Standard(hole = 0.3)` hollows the center. `sectorGap` and `bandGap` are the widths of the
 grout between sectors and between bands. `Annulus.Style` has `shade` for the color of a sector
 from its position, and `sector` and `remainder` for its two parts. The ranking is the one

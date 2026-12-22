@@ -582,6 +582,30 @@ object Tests extends Suite("charts", m"Tasseomancy tests"):
         diamond.chart(Annulus()).revise(Dag(a -> done, a -> c, done -> d, c -> d))(1).map(describe)
       . assert(_ == List(t"replace rank-1"))
 
+      // Hamlet's two middle steps are the same size, so their sectors may change places and
+      // the fit be as good a layout: one which is drawn so was drawn from the fit.
+      test(m"an annulus is drawn as its fit lays it out, and is not laid out again"):
+        val chart = diamond.chart(Annulus())
+
+        val bands = chart.fit.bands.map: band =>
+          val nodes = band.sectors.map(_.node).reverse
+          band.copy(sectors = band.sectors.zip(nodes).map { (sector, node) => sector.copy(node = node) })
+
+        val exchanged = new Chart(chart.data, chart.form, chart.fit.copy(bands = bands))(using chart.plottable)
+        (chart.fit.edges.present, rendered(exchanged) == rendered(chart))
+      . assert(_ == (true, false))
+
+      test(m"a fit which says nothing of its graph is compared with the graph's own layout"):
+        val chart = diamond.chart(Annulus())
+        val unknown = new Chart(chart.data, chart.form, chart.fit.copy(edges = Unset))(using chart.plottable)
+        (rendered(unknown) == rendered(chart), unknown.revise(chart.data)(1).map(describe))
+      . assert(_ == (true, List[Text]()))
+
+      test(m"a fit is not that of a graph whose nodes are of other sizes"):
+        val wider = c.copy(size = 3.0)
+        diamond.chart(Annulus()).revise(Dag(a -> b, a -> wider, b -> d, wider -> d))(1).map(describe)
+      . assert(_ == List(t"redraw"))
+
       test(m"a graph of another shape redraws the annulus"):
         diamond.chart(Annulus()).revise(Dag(a -> d))(1).map(describe)
       . assert(_ == List(t"redraw"))

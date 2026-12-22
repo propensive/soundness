@@ -60,9 +60,11 @@ object Annulus:
   // hole and the rim at which its edges lie, and its sectors in drawing order.
   case class Band[node](rank: Int, inner: Double, outer: Double, sectors: List[Sector[node]])
 
-  // Everything that holds still across revisions: the bands. Completion is not here; it is
-  // read from the nodes on every draw.
-  case class Fit[node](bands: List[Band[node]])
+  // Everything that holds still across revisions: the bands, and the edges of the graph they
+  // were laid out for, by which a graph is known to be that one again. Completion is not here;
+  // it is read from the nodes on every draw. A fit made by hand may have no edges, and is then
+  // compared with a graph's own layout.
+  case class Fit[node](bands: List[Band[node]], edges: Optional[Set[(node, node)]] = Unset)
 
   private val evenOdd: Css.Style = Css.Style.of(List(t"fill-rule" -> t"evenodd"))
 
@@ -106,7 +108,7 @@ object Annulus:
       def fit(form: Annulus, data: Dag[node]): Annulus.Fit[node] =
         val nodes = data.linearized
 
-        if countOf(nodes) == 0 then Annulus.Fit(Nil) else
+        if countOf(nodes) == 0 then Annulus.Fit(Nil, data.edges) else
           val layering = data.layered
 
           // Every node asked about below comes from the graph the layering was made of.
@@ -171,16 +173,50 @@ object Annulus:
             inner += thickness
             placed :: acc
 
-          Annulus.Fit(stacked.reverse)
+          Annulus.Fit(stacked.reverse, data.edges)
+
+      // The fit with the nodes of `data` in place of its own, if it was laid out for a graph of
+      // the same nodes, each of the same size, and the same edges: the layout is then the
+      // fit's, and the graph is not laid out again, which is most of what drawing it costs. A
+      // node is the same node by its `Discernible`, so one whose progress is no part of what
+      // discerns it keeps its sector however far it has got.
+      private def held(fit: Annulus.Fit[node], data: Dag[node]): Optional[Annulus.Fit[node]] =
+        fit.edges.let: edges =>
+          val present = Registry[node, node]()
+          var count = 0
+
+          data.linearized.each: node =>
+            present(node) = node
+            count += 1
+
+          val sectors = fit.bands.fold(0) { (sum, band) => sum + countOf(band.sectors) }
+          val joins = data.edges
+
+          val same =
+            sectors == count && countOf(joins.to[List]) == countOf(edges.to[List]) &&
+              joins.all(edges.has(_)) &&
+              fit.bands.all: band =>
+                band.sectors.all: sector =>
+                  present.at(sector.node).lay(false) { node => weighted.weight(node).max(0.0).identical(sector.size) }
+
+          if !same then Unset else
+            val bands = fit.bands.map: band =>
+              val sectors = band.sectors.map: sector =>
+                sector.copy(node = present.at(sector.node).or(sector.node))
+
+              band.copy(sectors = sectors)
+
+            Annulus.Fit(bands, edges)
 
       // The layout depends on the graph's shape and the sizes alone, so a fit survives a graph
       // of the same shape whose nodes have only progressed, and then only the bands whose
-      // sectors filled further are replaced.
+      // sectors filled further are replaced. A graph whose nodes are not the fit's is laid out
+      // to see whether its layout is.
       def accommodates(form: Annulus, fit: Annulus.Fit[node], data: Dag[node]): Boolean =
         def geometry(fit: Annulus.Fit[node]) = fit.bands.map: band =>
           (band.rank, band.inner, band.outer, band.sectors.map { s => (s.start, s.end, s.size) })
 
-        geometry(this.fit(form, data)) == geometry(fit)
+        held(fit, data).present || geometry(this.fit(form, data)) == geometry(fit)
 
       def draw(form: Annulus, data: Dag[node], fit: Annulus.Fit[node])
         ( using style:    Annulus.Style,
@@ -196,9 +232,10 @@ object Annulus:
         val usable = radius - hole
         val cx = style.inset + width/2.0
         val cy = style.inset + height/2.0
-        // The data's own layout, whose geometry is the fit's wherever the fit accommodates it,
-        // and whose nodes carry the progress to draw.
-        val current = this.fit(form, data)
+        // The fit's layout with the data's nodes, which carry the progress to draw; or the
+        // data's own layout, whose geometry is the fit's wherever the fit accommodates it,
+        // where the fit was not laid out for these nodes.
+        val current = held(fit, data).or(this.fit(form, data))
         val depth = countOf(current.bands)
 
         def rim(angle: Double, distance: Double): Point =
