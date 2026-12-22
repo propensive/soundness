@@ -165,16 +165,21 @@ class Erasure(universe: Universe):
       owner.scope.let: scope => scope.definition(member.address).let(signature(_, scope, owner))
       . or(t"()")
 
-  // A Java member's signature from its descriptor types, which are already erased.
-  def javaSignature(params: List[Type], result: Type): Text =
+  // A Java member's signature from its descriptor types, which are already erased: a generic
+  // method's begins with how many type parameters it has, as a Scala method's does, and each
+  // class is spelled as `spelling` has its binary name.
+  def javaSignature(typeParams: Int, params: List[Type], result: Type, spelling: Text => Text)
+  :   Text =
+
     def render(tpe: Type): Text = tpe match
       case Type.Applied(_, argument :: Nil) =>
         t"${render(argument)}[]"
 
       case other =>
-        Universe.className(other).or(t"java.lang.Object")
+        Universe.className(other).let(spelling).or(t"java.lang.Object")
 
-    t"(${params.map(render).join(t",")})${render(result)}"
+    val counted: List[Text] = if typeParams > 0 then List(typeParams.tt) else Nil
+    t"(${(counted + params.map(render)).join(t",")})${render(result)}"
 
   def sigName(tpe: Type, scope: Optional[Scope]): Text = render(erase(tpe, scope, vc = true))
 

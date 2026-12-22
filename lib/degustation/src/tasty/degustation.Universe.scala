@@ -1164,16 +1164,40 @@ class Universe(source: Universe.Source):
       val tpe = Classfile.Descriptor.field(field.descriptor)
       Member(field.name, Kind.Val, tpe, flagsOf(field.flags), -1, t"()")
 
+    // A class in a signature is spelled as the compiler names it, which for a nested class is
+    // by the class it is nested in, or that class's module class if it is static there:
+    // `java.lang.Thread$.Builder$.OfVirtual`. The classfile says how each nested class it names
+    // is nested, so none of them has to be loaded to find out.
+    def spelling(binary: Text): Text = classfile.nestings.at(binary).lay(binary): nesting =>
+      val simple = binary.s.substring(nesting.outer.s.length + 1).nn.tt
+      val outer = spelling(nesting.outer)
+      if nesting.static then t"$outer$$.$simple" else t"$outer.$simple"
+
+    // A descriptor's types name a nested class as `classRef` spells it, with a `.` for each `$`.
+    val spellings: Map[Text, Text] =
+      val entries = Registry[Text, Text]()
+
+      classfile.nestings.each: (binary, _) =>
+        Universe.className(Universe.classRef(binary)).let: dotted =>
+          entries(dotted) = spelling(binary)
+
+      Map.freeze(entries)
+
+    def spelled(name: Text): Text = spellings.at(name).or(name)
+
     // Bridges and synthetic methods (mixin forwarders in a Scala 2 trait's classfile, say) are
     // not members the compiler sees.
     val methods = classfile.methods.filter { method => (method.flags & 0x1040) == 0 }.map: method =>
       val params = Classfile.Descriptor.parameters(method.descriptor)
       val result = Classfile.Descriptor.result(method.descriptor)
       val tpe = Type.Method(-1, params.map { _ => t"" }, params, result, Clause.Plain)
-      // A constructor's signature names its class as the result, as a Scala constructor's does.
+      // A constructor's signature names its class as the result, as a Scala constructor's does,
+      // and its type parameters are its class's before its own.
       val constructor = method.name == t"<init>"
       val signatureResult = if constructor then Universe.classRef(classfile.name) else result
-      val signature = erasure.javaSignature(params, signatureResult)
+      val own = method.typeParams
+      val typeParams = if constructor then classfile.typeParams + own else own
+      val signature = erasure.javaSignature(typeParams, params, signatureResult, spelled)
       Member(method.name, Kind.Def, tpe, flagsOf(method.flags), -1, signature)
 
     // The compiler gives `java.lang.String` a `+` of its own (`String_+`).
