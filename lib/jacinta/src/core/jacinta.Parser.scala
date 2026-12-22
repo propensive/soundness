@@ -266,7 +266,6 @@ private[jacinta] object Parser:
 final class Parser
 extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
   import scala.annotation.switch
-  import scala.collection.mutable.ArrayBuffer
   import Json.Ast.AsciiByte.*
   import Json.Ast.{Issue, Position}
 
@@ -299,13 +298,13 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
   // Whether the number which `plainNumber` last read had a point.
   private var plainPoint:            Boolean = false
   protected var arrayBufferId:       Int = -1
-  protected val arrayBuffers:        ArrayBuffer[ArrayBuffer[Any]]  = ArrayBuffer.empty
+  protected val arrayBuffers:        Scroll[Scroll[Any]]       = Scroll()
   protected var bcdLongBufferId:     Int = -1
-  protected val bcdLongBuffers:      ArrayBuffer[Scroll[Long]] = ArrayBuffer.empty
+  protected val bcdLongBuffers:      Scroll[Scroll[Long]] = Scroll()
   protected var bcdIntBufferId:      Int = -1
-  protected val bcdIntBuffers:       ArrayBuffer[Scroll[Int]]  = ArrayBuffer.empty
+  protected val bcdIntBuffers:       Scroll[Scroll[Int]] = Scroll()
   protected var indexBufferId:       Int = -1
-  protected val indexBuffers:        ArrayBuffer[Scroll[Int]]  = ArrayBuffer.empty
+  protected val indexBuffers:        Scroll[Scroll[Int]] = Scroll()
 
   // Finalised root-level position index produced by the previous `parse()`
   // call when `tracking` was on. Reset to `null` at the start of every parse.
@@ -550,12 +549,12 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
 
   protected update def getString(): String = String(chars, 0, stringCursor)
 
-  protected update def getArrayBuffer(): ArrayBuffer[Any] =
+  protected update def getArrayBuffer(): Scroll[Any] =
     arrayBufferId += 1
 
     if arrayBuffers.length <= arrayBufferId then
-      val newBuffer = ArrayBuffer.empty[Any]
-      arrayBuffers += newBuffer
+      val newBuffer = Scroll[Any]()
+      arrayBuffers.append(value = newBuffer)
       newBuffer
     else
       val buffer = arrayBuffers(arrayBufferId)
@@ -569,7 +568,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
 
     if bcdLongBuffers.length <= bcdLongBufferId then
       val newBuffer = Scroll[Long]()
-      bcdLongBuffers += newBuffer
+      bcdLongBuffers.append(value = newBuffer)
       newBuffer
     else
       val buffer = bcdLongBuffers(bcdLongBufferId)
@@ -594,7 +593,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
 
     if bcdIntBuffers.length <= bcdIntBufferId then
       val newBuffer = Scroll[Int]()
-      bcdIntBuffers += newBuffer
+      bcdIntBuffers.append(value = newBuffer)
       newBuffer
     else
       val buffer = bcdIntBuffers(bcdIntBufferId)
@@ -608,7 +607,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
 
     if indexBuffers.length <= indexBufferId then
       val newBuffer = Scroll[Int]()
-      indexBuffers += newBuffer
+      indexBuffers.append(value = newBuffer)
       newBuffer
     else
       val buffer = indexBuffers(indexBufferId)
@@ -1561,7 +1560,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     var mode: Int = ModeUndecided
     var intItems:  Scroll[Int]  | Null = null
     var longItems: Scroll[Long] | Null = null
-    var anyItems:  ArrayBuffer[Any]  | Null = null
+    var anyItems:  Scroll[Any]  | Null = null
     var first    = true
     var continue = true
 
@@ -1588,7 +1587,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
 
       // Each Int *is* a small-BCD `JsonNumber` variant — append directly.
       while i < n do
-        dst += src(i)
+        dst.append(src(i))
         i += 1
 
       relinquishBcdIntBuffer()
@@ -1604,7 +1603,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
 
       // Decode each BCD-Long to its scalar JsonNumber form (see #1576).
       while i < n do
-        dst += decodeBcdLongToScalar(src(i))
+        dst.append(decodeBcdLongToScalar(src(i)))
         i += 1
 
       relinquishBcdLongBuffer()
@@ -1647,9 +1646,9 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
             // a larger BCD-Long must be decoded to a scalar, never
             // stored raw (see #1576).
             if nibbles <= Bcd.MaxBcdIntNibbles then
-              anyItems.nn += Bcd.packBcdIntFromLong(bcdLong)
+              anyItems.nn.append(Bcd.packBcdIntFromLong(bcdLong))
             else
-              anyItems.nn += decodeBcdLongToScalar(bcdLong)
+              anyItems.nn.append(decodeBcdLongToScalar(bcdLong))
 
     while continue do
       skip()
@@ -1700,19 +1699,19 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
                 mode = ModeBoxed
                 val buf = getArrayBuffer()
                 anyItems = buf
-                buf += value
+                buf.append(value)
               else
                 (mode: @switch) match
                   case ModeBcdInt =>
                     migrateIntToBoxed()
-                    anyItems.nn += value
+                    anyItems.nn.append(value)
 
                   case ModeBcdLong =>
                     migrateLongToBoxed()
-                    anyItems.nn += value
+                    anyItems.nn.append(value)
 
                   case _ =>
-                    anyItems.nn += value
+                    anyItems.nn.append(value)
 
           if terminator == CloseBracket then continue = false
 
@@ -1749,11 +1748,11 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
           val out =
             if (n & 1) == 1 then
               val arr = new scala.Array[Any](n)
-              src.copyToArray(arr)
+              src.copy(arr, 0)
               arr
             else
               val arr = new scala.Array[Any](n + 1)
-              src.copyToArray(arr)
+              src.copy(arr, 0)
               arr(n) = Json.Ast.arrayPad
               arr
 
@@ -1774,7 +1773,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     var mode: Int = ModeUndecided
     var intItems:  Scroll[Int]  | Null = null
     var longItems: Scroll[Long] | Null = null
-    var anyItems:  ArrayBuffer[Any]  | Null = null
+    var anyItems:  Scroll[Any]  | Null = null
     var first    = true
     var continue = true
 
@@ -1803,7 +1802,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
       var i = 0
 
       while i < n do
-        dst += src(i)
+        dst.append(src(i))
         i += 1
 
       relinquishBcdIntBuffer()
@@ -1823,7 +1822,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
 
         val ast: Any = Numerals.long(text.tt)(java.lang.Double.parseDouble(text))
 
-        dst += ast
+        dst.append(ast)
         i += 1
 
       relinquishBcdLongBuffer()
@@ -1881,9 +1880,9 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
 
                   case _ =>
                     if nibbles <= Bcd.MaxBcdIntNibbles then
-                      anyItems.nn += Bcd.packBcdIntFromLong(bcdLong)
+                      anyItems.nn.append(Bcd.packBcdIntFromLong(bcdLong))
                     else
-                      anyItems.nn += decodeBcdLongToScalar(bcdLong)
+                      anyItems.nn.append(decodeBcdLongToScalar(bcdLong))
 
             case _ =>
               if first then
@@ -1891,19 +1890,19 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
                 mode = ModeBoxed
                 val buf = getArrayBuffer()
                 anyItems = buf
-                buf += value
+                buf.append(value)
               else
                 (mode: @switch) match
                   case ModeBcdInt =>
                     migrateIntToBoxed()
-                    anyItems.nn += value
+                    anyItems.nn.append(value)
 
                   case ModeBcdLong =>
                     migrateLongToBoxed()
-                    anyItems.nn += value
+                    anyItems.nn.append(value)
 
                   case _ =>
-                    anyItems.nn += value
+                    anyItems.nn.append(value)
 
           if terminator == CloseBracket then continue = false
 
@@ -1935,11 +1934,11 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
             val out =
               if (n & 1) == 1 then
                 val arr = new scala.Array[Any](n)
-                src.copyToArray(arr)
+                src.copy(arr, 0)
                 arr
               else
                 val arr = new scala.Array[Any](n + 1)
-                src.copyToArray(arr)
+                src.copy(arr, 0)
                 arr(n) = Json.Ast.arrayPad
                 arr
 
@@ -1962,11 +1961,11 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
   // beyond. A key takes the first free slot from the one its hash names, so of two keys the
   // same, the earlier is the one a search comes to first. A slot probed is masked to the
   // table's length.
-  private def keyed(items: ArrayBuffer[Any]): scala.Array[Any] =
+  private def keyed(items: Scroll[Any]): scala.Array[Any] =
     val length = items.length
     val count = length >> 1
     val out = new scala.Array[Any](length + 2)
-    items.copyToArray(out)
+    items.copy(out, 0)
     val twice = java.lang.Integer.highestOneBit(count)*2
     val capacity = if 4*count > 3*twice then 2*twice else twice
     val shift = 32 - java.lang.Integer.numberOfTrailingZeros(capacity)
@@ -2002,7 +2001,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
   // buffer always grows in pairs, so its length stays even, which is the
   // object/array parity invariant.
   private update def parseObject()(using Tactic[Parse.Error]): Array[Any]^{} =
-    val items: ArrayBuffer[Any] = getArrayBuffer()
+    val items: Scroll[Any] = getArrayBuffer()
     var continue = true
 
     while continue do
@@ -2024,14 +2023,14 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
               must() match
                 case Comma =>
                   advance()
-                  items += string
-                  items += value
+                  items.append(string)
+                  items.append(value)
                   skip()
 
                 case CloseBrace =>
                   advance()
-                  items += string
-                  items += value
+                  items.append(string)
+                  items.append(value)
                   continue = false
 
                 case ch  => errorAt(Issue.UnexpectedChar(ch.toChar))
@@ -2052,34 +2051,34 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
               must() match
                 case Comma =>
                   advance()
-                  items += "\u0000"
-                  items += value
+                  items.append("\u0000")
+                  items.append(value)
                   skip()
 
                 case CloseBrace =>
                   advance()
-                  items += "\u0000"
-                  items += value
+                  items.append("\u0000")
+                  items.append(value)
                   continue = false
 
                 case ch => errorAt(Issue.UnexpectedChar(ch.toChar))
 
             case Comma =>
               advance()
-              items += "\u0000"
-              items += Unset
+              items.append("\u0000")
+              items.append(Unset)
               skip()
 
             case CloseBrace =>
               advance()
-              items += "\u0000"
-              items += Unset
+              items.append("\u0000")
+              items.append(Unset)
               continue = false
 
             case ch => errorAt(Issue.UnexpectedChar(ch.toChar))
 
         case CloseBrace =>
-          if !items.nil then errorAt(Issue.ExpectedSomeValue('}'))
+          if !items.isEmpty then errorAt(Issue.ExpectedSomeValue('}'))
           advance()
           continue = false
 
@@ -2089,7 +2088,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     val out =
       if items.length > 2*Json.Ast.KeysLinear && !holes then keyed(items) else
         val pairs = new scala.Array[Any](items.length)
-        items.copyToArray(pairs)
+        items.copy(pairs, 0)
         pairs
 
     relinquishArrayBuffer()
@@ -2106,7 +2105,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     ( using Tactic[Parse.Error] )
   :   Array[Any]^{} =
 
-    val items: ArrayBuffer[Any] = getArrayBuffer()
+    val items: Scroll[Any] = getArrayBuffer()
     var continue = true
 
     val indexScratch = getIndexBuffer()
@@ -2146,14 +2145,14 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
               must() match
                 case Comma =>
                   advance()
-                  items += string
-                  items += value
+                  items.append(string)
+                  items.append(value)
                   skip()
 
                 case CloseBrace =>
                   advance()
-                  items += string
-                  items += value
+                  items.append(string)
+                  items.append(value)
                   continue = false
 
                 case ch  => errorAt(Issue.UnexpectedChar(ch.toChar))
@@ -2179,14 +2178,14 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
               must() match
                 case Comma =>
                   advance()
-                  items += "\u0000"
-                  items += value
+                  items.append("\u0000")
+                  items.append(value)
                   skip()
 
                 case CloseBrace =>
                   advance()
-                  items += "\u0000"
-                  items += value
+                  items.append("\u0000")
+                  items.append(value)
                   continue = false
 
                 case ch => errorAt(Issue.UnexpectedChar(ch.toChar))
@@ -2205,8 +2204,8 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
               indexScratch.append(0)
               indexEnds.append(indexScratch.length)
               advance()
-              items += "\u0000"
-              items += Unset
+              items.append("\u0000")
+              items.append(Unset)
               skip()
 
             case CloseBrace =>
@@ -2223,14 +2222,14 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
               indexScratch.append(0)
               indexEnds.append(indexScratch.length)
               advance()
-              items += "\u0000"
-              items += Unset
+              items.append("\u0000")
+              items.append(Unset)
               continue = false
 
             case ch => errorAt(Issue.UnexpectedChar(ch.toChar))
 
         case CloseBrace =>
-          if !items.nil then errorAt(Issue.ExpectedSomeValue('}'))
+          if !items.isEmpty then errorAt(Issue.ExpectedSomeValue('}'))
           advance()
           continue = false
 
@@ -2240,7 +2239,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     val out =
       if items.length > 2*Json.Ast.KeysLinear && !holes then keyed(items) else
         val pairs = new scala.Array[Any](items.length)
-        items.copyToArray(pairs)
+        items.copy(pairs, 0)
         pairs
 
     relinquishArrayBuffer()
