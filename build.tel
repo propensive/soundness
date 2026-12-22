@@ -6825,8 +6825,8 @@ project external
       hash 442db5991a11974d72127353be7d7e7abdf8d943d83b16668cb2e336d7392f54
 
   module r8
-    include https://maven.google.com/com/android/tools/r8/8.13.19/r8-8.13.19.jar
-      hash 7712edbae6a71f35937ffc1bd5f4c202919ef2a5e58d3c3544015a868a3cf457
+    include https://maven.google.com/com/android/tools/r8/9.6.3/r8-9.6.3.jar
+      hash 1b6a1ae2e088c7821256c71e1e5df7b0d0b1e4ed397bede779bfe116754895ac
 
   module re2j
     include https://repo1.maven.org/maven2/com/google/re2j/re2j/1.8/re2j-1.8.jar
