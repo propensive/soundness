@@ -1874,8 +1874,7 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
         ( (leaf, size) => java.util.Arrays.copyOf(Universal.cast[Leaf.Slots](leaf), size).nn )
 
     if leaf != null then
-      // [ownership] the tail of a sequence is its own
-      Universal.cast[Leaf.Slots^](leaf)(tailLength) = Universal.cast[AnyRef | Null](element)
+      Leaf.write(leaf, Leaf.References, tailLength, element)
       tailLength += 1
       count += 1
     else grow(element)
@@ -1918,24 +1917,22 @@ final class Sequence[element] private[proscenium] (initial: Int) extends scala.c
   private update def grow(element: element): Unit =
     if tailLength == Leaf.Width then flush()
     val held = tail
-    var leaf: AnyRef = Universal.cast[AnyRef](held)
 
-    if held == null || tailLength == 0 && !Leaf.fits(Leaf.actual(held, kind), element) then
-      if !Leaf.fits(kind, element) then widen()
-      val own = if kind == Leaf.Mixed then Leaf.References else kind
+    val leaf: AnyRef =
+      if held == null || tailLength == 0 && !Leaf.fits(Leaf.actual(held, kind), element) then
+        if !Leaf.fits(kind, element) then widen()
+        val own = if kind == Leaf.Mixed then Leaf.References else kind
+        if treeSize == 0 && spares == 0 then Leaf.allocate(own, Sequence.Starter) else blank(own)
+      else
+        val own = Leaf.actual(held, kind)
+        val fit = Leaf.fits(own, element)
+        val room = Leaf.length(held, own)
 
-      leaf =
-        if treeSize == 0 && headLength == 0 && spares == 0 then Leaf.allocate(own, Sequence.Starter)
-        else blank(own)
-    else
-      val own = Leaf.actual(held, kind)
-      val fit = Leaf.fits(own, element)
-      val room = Leaf.length(held, own)
-
-      if !fit || tailLength == room then
-        val wider = if fit && (room << 1) < Leaf.Width then room << 1 else Leaf.Width
-        leaf = Leaf.spaced(held, kind, 0, tailLength, 0, wider - tailLength, !fit)
-        if !fit then widen()
+        if fit && tailLength < room then held else
+          val wider = if fit && (room << 1) < Leaf.Width then room << 1 else Leaf.Width
+          val copy = Leaf.spaced(held, kind, 0, tailLength, 0, wider - tailLength, !fit)
+          if !fit then widen()
+          copy
 
     tail = leaf
     Leaf.write(leaf, kind, tailLength, element)
