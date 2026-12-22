@@ -121,10 +121,10 @@ object Countable:
     def size(self: IndexedSeq[element]): Int = self.length
     override def nil(self: IndexedSeq[element]): Boolean = self.isEmpty
 
-  // Opaque `Series` is no longer an `IndexedSeq` subtype, so it needs its own instance.
-  given series: [element, sequence <: Series[element]] => sequence is Countable:
-    def size(self: sequence): Int = Series.size(self)
-    override def nil(self: sequence): Boolean = Series.nil(self)
+  // Opaque `Sequence` is no longer an `IndexedSeq` subtype, so it needs its own instance.
+  given sequence: [element, sequence <: Sequence[element]] => sequence is Countable:
+    def size(self: sequence): Int = Sequence.size(self)
+    override def nil(self: sequence): Boolean = Sequence.nil(self)
 
   given text: Text is Countable:
     def size(self: Text): Int = self.s.length

@@ -312,7 +312,7 @@ extends Git.Backend:
 
     try throwErrors[Exec.Error]:
       val job = executable.fork[Exit]()
-      val messages: Sequence[Text]^ = Sequence()
+      val messages: Buffer[Text]^ = Buffer()
 
       def consider(line: Text): Unit =
         Commandline.progress(activity, line)
@@ -322,7 +322,7 @@ extends Git.Backend:
       val stdout = job.text()
       val exit = job.exitStatus()
       activity.finish()
-      Outcome(exit, stdout, Series.freeze(messages).join(t"\n"))
+      Outcome(exit, stdout, Sequence.freeze(messages).join(t"\n"))
 
     catch case error: Exec.Error =>
       abort(Git.Error(Reason.CannotExecuteGit, Objects.text(error.stderr)))

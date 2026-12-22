@@ -139,7 +139,7 @@ object Lines:
           var index = 0
 
           val seriesParts = all.map: trace =>
-            val sorted: Series[Datum] = trace.data.order(_.x)
+            val sorted: Sequence[Datum] = trace.data.order(_.x)
             val color = palette.color(index)
 
             val points: List[Point] =

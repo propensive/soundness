@@ -67,8 +67,8 @@ object Normalization:
       . or(remoteUnicodeData("UnicodeData.txt".tt))
       . or(panic(m"could not find hieroglyph/UnicodeData.txt on the classpath"))
 
-    val cccPairs: Sequence[(Int, Int)]^ = Sequence()
-    val rawDecompositions = Registry[Int, Series[Int]]()
+    val cccPairs: Buffer[(Int, Int)]^ = Buffer()
+    val rawDecompositions = Registry[Int, Sequence[Int]]()
 
     scala.io.Source.fromInputStream(in).getLines().foreach: line =>
       val fields = line.split(";", -1).nn
@@ -81,19 +81,19 @@ object Normalization:
         val mapping = fields(5).nn
 
         if !mapping.isEmpty && !mapping.startsWith("<") then
-          val decomposition: Series[Int] =
-            Series.from(mapping.split(" ").nn.iterator.map { part => Integer.parseInt(part.nn, 16) })
+          val decomposition: Sequence[Int] =
+            Sequence.from(mapping.split(" ").nn.iterator.map { part => Integer.parseInt(part.nn, 16) })
 
           rawDecompositions(codepoint) = decomposition
 
     // Close the mappings recursively (canonical decompositions are acyclic and shallow) so that
     // runtime decomposition is a single table hit.
-    val closures = Registry[Int, Series[Int]]()
-    val raw: Map[Int, Series[Int]] = rawDecompositions.snapshot()
+    val closures = Registry[Int, Sequence[Int]]()
+    val raw: Map[Int, Sequence[Int]] = rawDecompositions.snapshot()
 
-    def close(codepoint: Int, closed: Registry[Int, Series[Int]]^): Series[Int] =
+    def close(codepoint: Int, closed: Registry[Int, Sequence[Int]]^): Sequence[Int] =
       closed.at(codepoint).or:
-        val made = raw.at(codepoint).lay(Series(codepoint)): decomposition =>
+        val made = raw.at(codepoint).lay(Sequence(codepoint)): decomposition =>
           decomposition.flatMap(close(_, closed))
 
         closed(codepoint) = made
@@ -110,7 +110,7 @@ object Normalization:
       cccValues(index) = cccPairs.read(index)(1).toByte
       index += 1
 
-    val sortedDecompositions: List[(Int, Series[Int])] =
+    val sortedDecompositions: List[(Int, Sequence[Int])] =
       rawDecompositions.keys.to[List].sort.map: codepoint => (codepoint, close(codepoint, closures))
 
     val decompCodepoints = Array.allocate[Int](rawDecompositions.size)

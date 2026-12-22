@@ -35,7 +35,7 @@ package proscenium
 import scala.collection.immutable as sci
 
 // The workhorse collection: an immutable singly-linked list of Proscenium's own cells, behind
-// an opaque alias. Same design as `Series`/`Set`/`Map`: members invisible, API via
+// an opaque alias. Same design as `Sequence`/`Set`/`Map`: members invisible, API via
 // typeclasses, construction and the greppable `stdlib` bridge in the companion, and NO
 // `Conversion` to a stdlib supertype. A list is not a standard-library collection: `stdlib`
 // copies it into one, and `from` copies one into it.

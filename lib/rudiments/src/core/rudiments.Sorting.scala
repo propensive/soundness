@@ -150,19 +150,19 @@ extension [element](scroll: Scroll[element])
     scroll.rearrange: scratch =>
       algorithm.sort(scratch, sortingInternal.comparator(comparable))
 
-// Sorting a sequence in place, as an array is: its elements are rearranged, and nothing is
-// returned. They are sorted as an array of them and written back to the leaves the sequence
+// Sorting a buffer in place, as an array is: its elements are rearranged, and nothing is
+// returned. They are sorted as an array of them and written back to the leaves the buffer
 // already has. `order` sorts by a projection, which is applied once to each element.
-extension [element](sequence: Sequence[element]^)
+extension [element](buffer: Buffer[element]^)
   def sort()(using algorithm: SortAlgorithm, comparable: element is Comparable): Unit =
-    sequence.rearrange: scratch =>
+    buffer.rearrange: scratch =>
       algorithm.sort(scratch, sortingInternal.comparator(comparable))
 
   def order[key](lambda: element => key)
     ( using algorithm: SortAlgorithm, comparable: key is Comparable )
   :   Unit =
 
-    sequence.rearrange: scratch =>
+    buffer.rearrange: scratch =>
       val size = scratch.length
       var index = 0
 
@@ -309,7 +309,7 @@ object sortingInternal:
 
   // The slow drain: into a growing buffer, when the count is unknown or was wrong.
   private def gather(elements: Iterator[AnyRef]^): scala.Array[AnyRef]^ =
-    val buffer: Sequence[AnyRef]^ = Sequence()
+    val buffer: Buffer[AnyRef]^ = Buffer()
     elements.each(buffer.add(_))
     buffer.array()(using ClassTag.AnyRef)
 
@@ -373,7 +373,7 @@ object Sorting:
     val sorted: Iterator[element]^ =
       sortingInternal.ordered(algorithm, traversable.traverse(elements), lambda, comparable, -1)
 
-    new Sorting(sorted.to[Series], lambda, comparable)
+    new Sorting(sorted.to[Sequence], lambda, comparable)
 
   // The elements of `elements` in their own order: each is its own key.
   def apply[self, element](elements: self)
@@ -385,7 +385,7 @@ object Sorting:
     val sorted: Iterator[element]^ =
       sortingInternal.sorted(algorithm, traversable.traverse(elements), comparable, -1)
 
-    new Sorting(sorted.to[Series], identity(_), comparable)
+    new Sorting(sorted.to[Sequence], identity(_), comparable)
 
   given traversable: [element, key] => Sorting[element, key] is Traversable by element =
     sorting => sorting.elements.iterator
@@ -394,7 +394,7 @@ object Sorting:
     sorting => sorting.elements.size
 
 final class Sorting[element, key] private
-  ( val elements:   Series[element],
+  ( val elements:   Sequence[element],
     project:        element -> key,
     comparable:     key is Comparable ):
 
@@ -411,13 +411,13 @@ final class Sorting[element, key] private
   def locate(key: key): Optional[Ordinal] =
     val index: Int = bound(key, false, 0, elements.size)
 
-    if index < elements.size && comparable.compare(project(Series.read(elements, index)), key).same
+    if index < elements.size && comparable.compare(project(Sequence.read(elements, index)), key).same
     then index.z
     else Unset
 
   // The first element whose key is `key`, or `Unset` if there is none.
   def find(key: key): Optional[element] = locate(key).let: ordinal =>
-    Series.read(elements, ordinal.n0)
+    Sequence.read(elements, ordinal.n0)
 
   // Whether an element has the key `key`.
   def defines(key: key): Boolean = locate(key).present
@@ -428,7 +428,7 @@ final class Sorting[element, key] private
   private def bound(key: key, after: Boolean, low: Int, high: Int): Int =
     if low >= high then low else
       val middle: Int = (low + high) >>> 1
-      val comparison: Comparison = comparable.compare(project(Series.read(elements, middle)), key)
+      val comparison: Comparison = comparable.compare(project(Sequence.read(elements, middle)), key)
 
       if comparison.less || (after && comparison.same) then bound(key, after, middle + 1, high)
       else bound(key, after, low, middle)

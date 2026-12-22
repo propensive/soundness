@@ -29,7 +29,7 @@ column  Operation
 column  Returns
 column  For
 row  `hyphenate`  the `Text` with a hyphen character at each permissible break  text to be set in lines
-row  `syllables`  a `Series[Text]` of syllables and runs of non-letters  analysis of a word's parts
+row  `syllables`  a `Sequence[Text]` of syllables and runs of non-letters  analysis of a word's parts
 row  `breakPoints`  an `Array[Int]` of break positions  code that places the breaks itself
 ```
 

@@ -159,7 +159,7 @@ object Tests extends Suite("hyphenation", m"Polysyllabic tests"):
       test(m"syllables breaks letter runs and keeps non-letters as segments"):
         t"the algorithm".syllables
 
-      . assert(_ == Series(t"the", t" ", t"al", t"go", t"rithm"))
+      . assert(_ == Sequence(t"the", t" ", t"al", t"go", t"rithm"))
 
     suite(m"Extending an existing Hyphenation"):
       test(m"user-supplied pattern overrides English with higher odd score"):

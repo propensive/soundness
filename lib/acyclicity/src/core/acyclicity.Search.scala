@@ -140,7 +140,7 @@ private[acyclicity] object Search:
 
     val register = Ledger.thaw(adjacency)
     val absent = Set.vacant(discernible)
-    val origins: Sequence[node]^ = Sequence()
+    val origins: Buffer[node]^ = Buffer()
 
     nodes.each: node =>
       if register.defines(node) then
@@ -174,8 +174,8 @@ private[acyclicity] object Search:
     val entered = Pool[node]()
     val finished = Pool[node]()
     var order: sci.List[node] = sci.Nil              // the postorder, last first
-    val path: Sequence[node]^ = Sequence()           // the grey chain
-    val pending: Sequence[sc.Iterator[node]]^ = Sequence()  // each grey node's unvisited successors
+    val path: Buffer[node]^ = Buffer()           // the grey chain
+    val pending: Buffer[sc.Iterator[node]]^ = Buffer()  // each grey node's unvisited successors
 
     boundary:
       nodes.each: start =>
@@ -218,7 +218,7 @@ private[acyclicity] object Search:
 
     val seen = Pool[node]()
     seen.add(start)
-    val stack: Sequence[node]^ = Sequence()
+    val stack: Buffer[node]^ = Buffer()
     stack.add(start)
 
     // Terminated by state: every node is pushed at most once, when first seen.
@@ -236,7 +236,7 @@ private[acyclicity] object Search:
 
     val seen = Pool[node]()
     seen.add(start)
-    val stack: Sequence[node]^ = Sequence()
+    val stack: Buffer[node]^ = Buffer()
     stack.add(start)
 
     // Terminated by state, as above.

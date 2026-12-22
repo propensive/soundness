@@ -114,21 +114,21 @@ trait Protobuf2:
     Universal.cast[(set[element] is Decodable in Protobuf)^]:
       listDecodableOf[Set, element]
 
-  given aliasSeriesEncodable: [sequence <: Series, element]
+  given aliasSequenceEncodable: [sequence <: Sequence, element]
   =>  ( encodable: => (element is Encodable in Protobuf)^ )
   =>  ( (sequence[element] is Encodable in Protobuf)^ ) =
-    // A `Series` is no standard-library collection, so it is encoded through its view.
+    // A `Sequence` is no standard-library collection, so it is encoded through its view.
     val inner = listEncodable[scala.collection.immutable.IndexedSeq, element]
-    val outer: (Series[element] is Encodable in Protobuf)^{encodable} =
-      series => inner.encoded(series.stdlib)
+    val outer: (Sequence[element] is Encodable in Protobuf)^{encodable} =
+      sequence => inner.encoded(sequence.stdlib)
 
     Universal.cast[(sequence[element] is Encodable in Protobuf)^](outer)
 
-  given aliasSeriesDecodable: [sequence <: Series, element]
+  given aliasSequenceDecodable: [sequence <: Sequence, element]
   =>  ( decodable: => (element is Decodable in Protobuf)^ )
   =>  ( (sequence[element] is Decodable in Protobuf)^ ) =
     Universal.cast[(sequence[element] is Decodable in Protobuf)^]:
-      listDecodableOf[Series, element]
+      listDecodableOf[Sequence, element]
 
   // A frozen array of any other element — messages, text, bytes — is an unpacked repeated
   // field, as a `List` of them is; the packable scalars' arrays pack, in `object Protobuf`.
@@ -895,21 +895,21 @@ object Protobuf extends Protobuf1:
     Universal.cast[(set[element] is Decodable in Protobuf)^{tactic}]:
       packedDecodableOf[Set, element]
 
-  given packedSeriesEncodable: [sequence <: Series, element]
+  given packedSequenceEncodable: [sequence <: Sequence, element]
   =>  ( encodable: => (element is Encodable in Protobuf)^, packable: element is Packable )
   =>  ( (sequence[element] is Encodable in Protobuf)^ ) =
     val inner = packedEncodable[scala.collection.immutable.IndexedSeq, element]
-    val outer: (Series[element] is Encodable in Protobuf)^{encodable} =
-      series => inner.encoded(series.stdlib)
+    val outer: (Sequence[element] is Encodable in Protobuf)^{encodable} =
+      sequence => inner.encoded(sequence.stdlib)
 
     Universal.cast[(sequence[element] is Encodable in Protobuf)^](outer)
 
-  given packedSeriesDecodable: [sequence <: Series, element]
+  given packedSequenceDecodable: [sequence <: Sequence, element]
   =>  ( decodable: => (element is Decodable in Protobuf)^, packable: element is Packable )
   =>  ( tactic: Tactic[Protobuf.Error] )
   =>  ( (sequence[element] is Decodable in Protobuf)^{tactic} ) =
     Universal.cast[(sequence[element] is Decodable in Protobuf)^{tactic}]:
-      packedDecodableOf[Series, element]
+      packedDecodableOf[Sequence, element]
 
   // A frozen array of packable scalars — `Array[Long]^{}`, `Array[Double]^{}` — is a packed
   // `repeated` field too, in the unboxed representation: a generated parser fills it without

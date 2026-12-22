@@ -590,7 +590,7 @@ object Tels extends Tels2:
     :   List[Tels.Layer] raises Tel.Error raises Resolution.Error =
 
       val declared = schema.layers
-      val chosen: Sequence[Tels.Layer]^ = Sequence()
+      val chosen: Buffer[Tels.Layer]^ = Buffer()
       var cursor = 0
 
       selection.each: name =>
@@ -608,7 +608,7 @@ object Tels extends Tels2:
 
           if !found then abort(Tel.Error(Reason.LayerOrderMismatch))
 
-      Series.freeze(chosen).to[List]
+      Sequence.freeze(chosen).to[List]
 
     // Top-level entry: applies every layer in `schema.layers` to the
     // schema's base, returning a composed Schema with empty `layers`.
@@ -929,7 +929,7 @@ object Tels extends Tels2:
     private[stratiform] def contained(replacing: Array[Text]^{}, inherited: Array[Text]^{})
     :   Boolean =
 
-      val motifs: Sequence[Motif]^ = Sequence()
+      val motifs: Buffer[Motif]^ = Buffer()
       var compiled = true
 
       replacing.each: pattern =>
@@ -938,7 +938,7 @@ object Tels extends Tels2:
           case _            => compiled = false
 
       if !compiled then false else
-        val candidates = Series.freeze(motifs).to[List]
+        val candidates = Sequence.freeze(motifs).to[List]
         var holds = true
 
         inherited.each: pattern =>
@@ -1372,10 +1372,10 @@ object Tels extends Tels2:
       var name: Optional[Text] = Unset
       var sigil: Optional[Char] = Unset
       var documentStruct: Optional[Struct] = Unset
-      val records: Sequence[RecordDefinition]^ = Sequence()
-      val scalars: Sequence[ScalarDefinition]^ = Sequence()
-      val selects: Sequence[SelectDefinition]^ = Sequence()
-      val layers: Sequence[Layer]^ = Sequence()
+      val records: Buffer[RecordDefinition]^ = Buffer()
+      val scalars: Buffer[ScalarDefinition]^ = Buffer()
+      val selects: Buffer[SelectDefinition]^ = Buffer()
+      val layers: Buffer[Layer]^ = Buffer()
 
       compounds.extent.each: i =>
         val c = compounds(i)
@@ -1404,11 +1404,11 @@ object Tels extends Tels2:
       Tels
         ( name     = name.or(abort(Tel.Error(Reason.RequiredMemberAbsent))),
           document = documentStruct.or(abort(Tel.Error(Reason.RequiredMemberAbsent))),
-          layers   = Series.freeze(layers).to[Array],
+          layers   = Sequence.freeze(layers).to[Array],
           sigil    = sigil,
-          records  = Series.freeze(records).to[Array],
-          scalars  = builtinScalars + Series.freeze(scalars).to[Array],
-          selects  = Series.freeze(selects).to[Array] )
+          records  = Sequence.freeze(records).to[Array],
+          scalars  = builtinScalars + Sequence.freeze(scalars).to[Array],
+          selects  = Sequence.freeze(selects).to[Array] )
 
     private def firstAtomText(c: Tel.Compound): Optional[Text] =
       val texts = c.atoms.sweep { case Tel.Atom.Inline(t, _) => t }
@@ -1492,9 +1492,9 @@ object Tels extends Tels2:
     private def parseSelect(c: Tel.Compound): SelectDefinition raises Tel.Error =
       val seName = nameOf(c).or(abort(Tel.Error(Reason.RequiredMemberAbsent)))
       val children   = childCompounds(c)
-      val variants: Sequence[Variant]^ = Sequence()
-      val validators: Sequence[Text]^ = Sequence()
-      val excludes: Sequence[Text]^ = Sequence()
+      val variants: Buffer[Variant]^ = Buffer()
+      val validators: Buffer[Text]^ = Buffer()
+      val excludes: Buffer[Text]^ = Buffer()
 
       children.each: cc =>
         cc.keyword.s match
@@ -1516,10 +1516,10 @@ object Tels extends Tels2:
 
       SelectDefinition
         ( seName,
-          Series.freeze(variants).to[Array],
-          Series.freeze(validators).to[Array],
+          Sequence.freeze(variants).to[Array],
+          Sequence.freeze(validators).to[Array],
           descriptionOf(children),
-          Series.freeze(excludes).to[Array] )
+          Sequence.freeze(excludes).to[Array] )
 
     private def parseBody(c: Tel.Compound): Optional[Struct] raises Tel.Error =
       val (members, validators) = parseMembersAndValidators(childCompounds(c))
@@ -1529,9 +1529,9 @@ object Tels extends Tels2:
       // §20.5: the name is carried either as the first inline atom
       // (`layer auth`) or as an explicit `name <value>` child compound.
       var name: Optional[Text] = firstAtomText(c)
-      val recs: Sequence[RecordDefinition]^ = Sequence()
-      val scs: Sequence[ScalarDefinition]^ = Sequence()
-      val sels: Sequence[SelectDefinition]^ = Sequence()
+      val recs: Buffer[RecordDefinition]^ = Buffer()
+      val scs: Buffer[ScalarDefinition]^ = Buffer()
+      val sels: Buffer[SelectDefinition]^ = Buffer()
       var overlay: Optional[Struct] = Struct(Array.empty, Array.empty)
 
       childCompounds(c).each: cc =>
@@ -1548,15 +1548,15 @@ object Tels extends Tels2:
       Layer
         ( name    = lyName,
           overlay = overlay.or(Struct(Array.empty, Array.empty)),
-          records = Series.freeze(recs).to[Array],
-          scalars = Series.freeze(scs).to[Array],
-          selects = Series.freeze(sels).to[Array] )
+          records = Sequence.freeze(recs).to[Array],
+          scalars = Sequence.freeze(scs).to[Array],
+          selects = Sequence.freeze(sels).to[Array] )
 
     private def parseMembersAndValidators(compounds: Array[Tel.Compound]^{})
     :   (Array[Member]^{}, Array[Text]^{}) raises Tel.Error =
 
-      val members: Sequence[Member]^ = Sequence()
-      val validators: Sequence[Text]^ = Sequence()
+      val members: Buffer[Member]^ = Buffer()
+      val validators: Buffer[Text]^ = Buffer()
 
       compounds.each: cc =>
         cc.keyword.s match
@@ -1573,7 +1573,7 @@ object Tels extends Tels2:
           case "description" => ()
           case _             => abort(Tel.Error(Reason.UnknownKeyword))
 
-      (Series.freeze(members).to[Array], Series.freeze(validators).to[Array])
+      (Sequence.freeze(members).to[Array], Sequence.freeze(validators).to[Array])
 
     private def parseField(c: Tel.Compound): Field raises Tel.Error =
       val ats = atomTexts(c)
@@ -1767,8 +1767,8 @@ object Tels extends Tels2:
       ( children: Array[Tel.Element]^{}, fieldIdx: Int, selectIdx: Int, validateIdx: Int )
     :   (Array[Member]^{}, Array[Text]^{}) =
 
-      val members: Sequence[Member]^ = Sequence()
-      val validators: Sequence[Text]^ = Sequence()
+      val members: Buffer[Member]^ = Buffer()
+      val validators: Buffer[Text]^ = Buffer()
 
       children.extent.each: i =>
         val e = children(i)
@@ -1783,7 +1783,7 @@ object Tels extends Tels2:
 
           case _ => ()
 
-      (Series.freeze(members).to[Array], Series.freeze(validators).to[Array])
+      (Sequence.freeze(members).to[Array], Sequence.freeze(validators).to[Array])
 
     // Record meta: name=0, Member{field=1, select=2, validate=3}, description=4.
     private def recordFromElement(element: Tel.Element): RecordDefinition =
@@ -1808,9 +1808,9 @@ object Tels extends Tels2:
     // Select meta: name=0, SelectChild{variant=1, exclude=2, validate=3}, description=4.
     private def selectFromElement(element: Tel.Element): SelectDefinition =
       val ch = childrenOf(element)
-      val variants: Sequence[Variant]^ = Sequence()
-      val validators: Sequence[Text]^ = Sequence()
-      val excludes: Sequence[Text]^ = Sequence()
+      val variants: Buffer[Variant]^ = Buffer()
+      val validators: Buffer[Text]^ = Buffer()
+      val excludes: Buffer[Text]^ = Buffer()
 
       ch.extent.each: i =>
         val e = ch(i)
@@ -1830,10 +1830,10 @@ object Tels extends Tels2:
 
       SelectDefinition
         ( textAt(ch, 0).or(t""),
-          Series.freeze(variants).to[Array],
-          Series.freeze(validators).to[Array],
+          Sequence.freeze(variants).to[Array],
+          Sequence.freeze(validators).to[Array],
           textAt(ch, 4),
-          Series.freeze(excludes).to[Array] )
+          Sequence.freeze(excludes).to[Array] )
 
     // Body meta: Member{field=0, select=1, validate=2}.
     private def bodyFromElement(element: Tel.Element): Struct =
@@ -2222,7 +2222,7 @@ object Tels extends Tels2:
         selects: Array[SelectDefinition]^{}, body: Struct )
     :   List[Atom] =
 
-      val buffer: Sequence[Atom]^ = Sequence()
+      val buffer: Buffer[Atom]^ = Buffer()
 
       // `record N`: description first, then each member and each validator; an empty record is
       // itself one atom, so that a fresh, empty definition is not lost.
@@ -2308,7 +2308,7 @@ object Tels extends Tels2:
       body.validators.each: validator =>
         buffer.add(part(Path.Body, overlay = Struct(Array.empty, Array(validator))))
 
-      Series.freeze(buffer).to[List]
+      Sequence.freeze(buffer).to[List]
 
   // The subtype relation of §24.3, which §8.2 makes normative for compatibility: a document
   // composed under `sub` can be read by a consumer expecting `sup` when `sub <: sup`. Records

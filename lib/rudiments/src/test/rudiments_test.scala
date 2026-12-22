@@ -65,8 +65,8 @@ object Tests extends Suite("core", m"Rudiments Tests"):
         List(1, 2, 3).has(4)
       . assert(_ == false)
 
-      test(m"Series[Int] has is membership, not index validity"):
-        Series(10, 20, 30).has(2)
+      test(m"Sequence[Int] has is membership, not index validity"):
+        Sequence(10, 20, 30).has(2)
       . assert(_ == false)
 
       test(m"Range has is membership, not index validity"):
@@ -337,14 +337,14 @@ object Tests extends Suite("core", m"Rudiments Tests"):
 
     suite(m"last and lead tests"):
       test(m"last of a sequence"):
-        val xs: Series[Int] = Series(1, 2, 3)
+        val xs: Sequence[Int] = Sequence(1, 2, 3)
         xs.last
       . assert(_ == 3)
 
       test(m"lead is everything but the last"):
-        val xs: Series[Int] = Series(1, 2, 3)
-        xs.occupied.lay(Series[Int]())(_.lead)
-      . assert(_ == Series(1, 2))
+        val xs: Sequence[Int] = Sequence(1, 2, 3)
+        xs.occupied.lay(Sequence[Int]())(_.lead)
+      . assert(_ == Sequence(1, 2))
 
       test(m"last of a list demands the linear acknowledgement"):
         val xs: List[Int] = List(1, 2, 3)
@@ -362,18 +362,18 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       . assert(_ == List(1, 2, 3))
 
       test(m"last adapts: an unproven receiver yields an Optional"):
-        val xs: Series[Int] = Series(1, 2, 3)
+        val xs: Sequence[Int] = Sequence(1, 2, 3)
         val result: Optional[Int] = xs.last
         result
       . assert(_ == 3)
 
       test(m"last of an empty unproven receiver is Unset"):
-        val xs: Series[Int] = Series()
+        val xs: Sequence[Int] = Sequence()
         xs.last
       . assert(_ == Unset)
 
       test(m"last adapts: a Populated receiver yields the element itself"):
-        val xs: Series[Int] = Series(1, 2, 3)
+        val xs: Sequence[Int] = Sequence(1, 2, 3)
         // Typed as `Int`, not `Optional[Int]`: the ascription is the assertion.
         xs.occupied.lay(0): xs =>
           val total: Int = xs.last
@@ -386,7 +386,7 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       . assert(_ == 3)
 
       test(m"the ordinal-prefix operation is now `prefix`"):
-        val xs: Series[Int] = Series(10, 20, 30)
+        val xs: Sequence[Int] = Sequence(10, 20, 30)
         val interval: Interval = xs.prefix(_ => true)
         interval.limit.n0
       . assert(_ == 3)
@@ -460,10 +460,10 @@ object Tests extends Suite("core", m"Rudiments Tests"):
         queue.take()
         queue.take()
         Interval.zerary(6, 10).each: ordinal => queue.add(ordinal.n0)
-        val seen = Sequence[Int]()
+        val seen = Buffer[Int]()
         queue.each(seen.add(_))
-        Series.freeze(seen)
-      . assert(_ == Series(2, 3, 4, 5, 6, 7, 8, 9))
+        Sequence.freeze(seen)
+      . assert(_ == Sequence(2, 3, 4, 5, 6, 7, 8, 9))
 
       test(m"a queue of integers agrees with a deque through random use"):
         val queue = Queue[Int]()
@@ -553,14 +553,14 @@ object Tests extends Suite("core", m"Rudiments Tests"):
         (queue.size, queue.take())
       . assert(_ == (1, t"Hamlet"))
 
-    suite(m"A sequence used as a buffer"):
-      def court(): Sequence[Text]^ =
-        val sequence = Sequence[Text]()
-        sequence.add(t"Lear")
-        sequence.add(t"Kent")
-        sequence.add(t"Edgar")
-        sequence.add(t"Oswald")
-        sequence
+    suite(m"A buffer"):
+      def court(): Buffer[Text]^ =
+        val buffer = Buffer[Text]()
+        buffer.add(t"Lear")
+        buffer.add(t"Kent")
+        buffer.add(t"Edgar")
+        buffer.add(t"Oswald")
+        buffer
 
       test(m"the place of the first element a predicate holds for"):
         court().where(_.length == 5)
@@ -574,94 +574,94 @@ object Tests extends Suite("core", m"Rudiments Tests"):
         court().seek(_.length == 6)
       . assert(_ == t"Oswald")
 
-      test(m"the last element of a sequence is read"):
+      test(m"the last element of a buffer is read"):
         court().last
       . assert(_ == t"Oswald")
 
-      test(m"an empty sequence has no last element"):
-        Sequence[Text]().last
+      test(m"an empty buffer has no last element"):
+        Buffer[Text]().last
       . assert(_ == Unset)
 
-      test(m"a sequence has an element it was given"):
-        val sequence = court()
-        (sequence.has(t"Kent"), sequence.has(t"Goneril"))
+      test(m"a buffer has an element it was given"):
+        val buffer = court()
+        (buffer.has(t"Kent"), buffer.has(t"Goneril"))
       . assert(_ == (true, false))
 
-      test(m"a sequence is sorted in place"):
-        val sequence = court()
-        sequence.sort()
-        Series.freeze(sequence)
-      . assert(_ == Series(t"Edgar", t"Kent", t"Lear", t"Oswald"))
+      test(m"a buffer is sorted in place"):
+        val buffer = court()
+        buffer.sort()
+        Sequence.freeze(buffer)
+      . assert(_ == Sequence(t"Edgar", t"Kent", t"Lear", t"Oswald"))
 
-      test(m"a sequence of integers is sorted in place and stays unboxed"):
-        val sequence = Sequence[Int]()
-        Series(31, 4, 15, 9, 26, 5).each(sequence.add(_))
-        sequence.sort()
-        Series.freeze(sequence)
-      . assert(_ == Series(4, 5, 9, 15, 26, 31))
+      test(m"a buffer of integers is sorted in place and stays unboxed"):
+        val buffer = Buffer[Int]()
+        Sequence(31, 4, 15, 9, 26, 5).each(buffer.add(_))
+        buffer.sort()
+        Sequence.freeze(buffer)
+      . assert(_ == Sequence(4, 5, 9, 15, 26, 31))
 
       test(m"a scroll is sorted in place, as far as it has been filled"):
         val scroll = Scroll[Text](64)
-        Series(t"Lear", t"Kent", t"Oswald", t"Edgar").each(scroll.append(_))
+        Sequence(t"Lear", t"Kent", t"Oswald", t"Edgar").each(scroll.append(_))
         scroll.sort()
         (scroll.length, scroll(0), scroll(1), scroll(2), scroll(3))
       . assert(_ == (4, t"Edgar", t"Kent", t"Lear", t"Oswald"))
 
       test(m"a scroll of integers is sorted in place"):
         val scroll = Scroll[Int]()
-        Series(31, 4, 15, 9, 26, 5).each(scroll.append(_))
+        Sequence(31, 4, 15, 9, 26, 5).each(scroll.append(_))
         scroll.sort()
         (scroll.length, scroll(0), scroll(2), scroll(5))
       . assert(_ == (6, 4, 9, 31))
 
       test(m"ordering by a key keeps elements of one key as they were"):
-        val sequence = court()
-        sequence.order(_.length)
-        Series.freeze(sequence)
-      . assert(_ == Series(t"Lear", t"Kent", t"Edgar", t"Oswald"))
+        val buffer = court()
+        buffer.order(_.length)
+        Sequence.freeze(buffer)
+      . assert(_ == Sequence(t"Lear", t"Kent", t"Edgar", t"Oswald"))
 
-      test(m"a long sequence is sorted across its leaves"):
-        val sequence = Sequence[Int]()
+      test(m"a long buffer is sorted across its leaves"):
+        val buffer = Buffer[Int]()
         var index = 0
 
         while index < 5000 do
-          sequence.add((index*7919)%5000)
+          buffer.add((index*7919)%5000)
           index += 1
 
-        sequence.sort()
-        (sequence.size, sequence.read(0), sequence.read(2500), sequence.read(4999))
+        buffer.sort()
+        (buffer.size, buffer.read(0), buffer.read(2500), buffer.read(4999))
       . assert(_ == (5000, 0, 2500, 4999))
 
-      test(m"a series is added to the end of a sequence"):
-        val sequence = court()
-        sequence.extend(Series(t"Regan", t"Goneril"))
-        Series.freeze(sequence)
-      . assert(_ == Series(t"Lear", t"Kent", t"Edgar", t"Oswald", t"Regan", t"Goneril"))
+      test(m"a sequence is added to the end of a buffer"):
+        val buffer = court()
+        buffer.extend(Sequence(t"Regan", t"Goneril"))
+        Sequence.freeze(buffer)
+      . assert(_ == Sequence(t"Lear", t"Kent", t"Edgar", t"Oswald", t"Regan", t"Goneril"))
 
-      test(m"a sequence emptied and filled again holds only the new elements"):
-        val sequence = court()
-        sequence.clear()
-        sequence.add(t"Cordelia")
-        Series.freeze(sequence)
-      . assert(_ == Series(t"Cordelia"))
+      test(m"a buffer emptied and filled again holds only the new elements"):
+        val buffer = court()
+        buffer.clear()
+        buffer.add(t"Cordelia")
+        Sequence.freeze(buffer)
+      . assert(_ == Sequence(t"Cordelia"))
 
-      test(m"elements taken from the end of a long sequence come in reverse"):
-        val sequence = Sequence[Int]()
+      test(m"elements taken from the end of a long buffer come in reverse"):
+        val buffer = Buffer[Int]()
         var index = 0
 
         while index < 200 do
-          sequence.add(index)
+          buffer.add(index)
           index += 1
 
         var total = 0
         var ordered = true
 
-        while sequence.size > 50 do
-          val taken = sequence.pull()
-          ordered = ordered && taken == sequence.size
+        while buffer.size > 50 do
+          val taken = buffer.pull()
+          ordered = ordered && taken == buffer.size
           total += taken
 
-        (ordered, total, sequence.last)
+        (ordered, total, buffer.last)
       . assert(_ == (true, 18675, 49))
 
     suite(m"reap and omit tests"):
@@ -733,17 +733,17 @@ object Tests extends Suite("core", m"Rudiments Tests"):
         left.intersect(right)
       . assert(_ == List(2, 2))
 
-      test(m"except on a Series is a multiset difference"):
-        val left: Series[Int] = Series(1, 1, 2)
-        val right: Series[Int] = Series(1)
+      test(m"except on a Sequence is a multiset difference"):
+        val left: Sequence[Int] = Sequence(1, 1, 2)
+        val right: Sequence[Int] = Sequence(1)
         left.except(right)
-      . assert(_ == Series(1, 2))
+      . assert(_ == Sequence(1, 2))
 
-      test(m"intersect on a Series is a multiset intersection"):
-        val left: Series[Int] = Series(1, 1, 2)
-        val right: Series[Int] = Series(1, 1, 1)
+      test(m"intersect on a Sequence is a multiset intersection"):
+        val left: Sequence[Int] = Sequence(1, 1, 2)
+        val right: Sequence[Int] = Sequence(1, 1, 1)
         left.intersect(right)
-      . assert(_ == Series(1, 1))
+      . assert(_ == Sequence(1, 1))
 
       test(m"except on a Chain is a multiset difference"):
         val left: Chain[Int] = Chain(1, 1, 2)
@@ -989,8 +989,8 @@ object Tests extends Suite("core", m"Rudiments Tests"):
         sole
       . assert(_ == 42)
 
-      test(m"a non-empty Series literal proves itself"):
-        val first: Int = proscenium.Series(5, 6).head
+      test(m"a non-empty Sequence literal proves itself"):
+        val first: Int = proscenium.Sequence(5, 6).head
         first
       . assert(_ == 5)
 
@@ -1045,7 +1045,7 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       . assert(_ == 30)
 
       test(m"the block form scopes the attestation"):
-        val xs: Series[Int] = Series(1, 2, 4)
+        val xs: Sequence[Int] = Sequence(1, 2, 4)
 
         unsafely:
           // In bounds by construction: the literal above has three elements.
@@ -1064,7 +1064,7 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       . assert(_ == 2)
 
       test(m"an unsafeAttested interval drives iterate"):
-        val xs: Series[Int] = Series(1, 2, 3, 4)
+        val xs: Sequence[Int] = Sequence(1, 2, 3, 4)
         var total = 0
 
         unsafely:
@@ -1077,14 +1077,14 @@ object Tests extends Suite("core", m"Rudiments Tests"):
 
     suite(m"Definable tests"):
       test(m"define replaces a sequence element positionally"):
-        val xs: Series[Int] = Series(1, 2, 3)
+        val xs: Sequence[Int] = Sequence(1, 2, 3)
         xs.define(Sec, 20)
-      . assert(_ == Series(1, 20, 3))
+      . assert(_ == Sequence(1, 20, 3))
 
       test(m"define outside the sequence returns it unchanged"):
-        val xs: Series[Int] = Series(1, 2, 3)
+        val xs: Sequence[Int] = Sequence(1, 2, 3)
         xs.define(Quat, 40)
-      . assert(_ == Series(1, 2, 3))
+      . assert(_ == Sequence(1, 2, 3))
 
       test(m"define replaces a map value by key"):
         val m: Map[Text, Int] = Map(t"a" -> 1, t"b" -> 2)
@@ -1921,9 +1921,9 @@ object Tests extends Suite("core", m"Rudiments Tests"):
         "aba".tt.to[Set]
       . assert(_ == Set('a', 'b'))
 
-      test(m"Text to Series of chars"):
-        "abc".tt.to[Series]
-      . assert(_ == Series('a', 'b', 'c'))
+      test(m"Text to Sequence of chars"):
+        "abc".tt.to[Sequence]
+      . assert(_ == Sequence('a', 'b', 'c'))
 
       test(m"Text to Text is the identity"):
         "abc".tt.to[Text]
@@ -1966,12 +1966,12 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       . assert(_ == Unset)
 
       test(m"pick reads a sequence bare at a checked ordinal"):
-        val sequence = Series(10, 20, 30)
+        val sequence = Sequence(10, 20, 30)
         sequence.pick(2.z) { ordinal => sequence(ordinal) + ordinal.n0 }
       . assert(_ == 32)
 
       test(m"pick is absent beyond a sequence's extent"):
-        val sequence = Series(10, 20, 30)
+        val sequence = Sequence(10, 20, 30)
         sequence.pick(3.z)(sequence(_))
       . assert(_ == Unset)
 

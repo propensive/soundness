@@ -127,13 +127,13 @@ object internal:
       Symbol.Class.named(t"scala.Array").lay(false): array =>
         constructor.symbol.lay(false)(_ == array)
 
-    // The opaque prelude `List`/`Series` don't conform to `Seq`, so match their
+    // The opaque prelude `List`/`Sequence` don't conform to `Seq`, so match their
     // type constructors by symbol as well.
     tpe.dealias match
       case Type.Applied(constructor, element)
       if tpe <:< Type[Seq[Any]] || array(constructor) ||
         alike(constructor, Type[proscenium.List[Any]]) ||
-        alike(constructor, Type[proscenium.Series[Any]]) =>
+        alike(constructor, Type[proscenium.Sequence[Any]]) =>
         element
 
       case _ =>
@@ -250,8 +250,8 @@ object internal:
     // The (start, end) source offsets of each part.
     val partOrigins: List[(Int, Int)] = Interpolation.decodeOrigins[origins]
 
-    val insertions: Series[Term of Any] = insertions0.absolve match
-      case Term.Variadic(insertions) => Series.from(List.iterator(insertions))
+    val insertions: Sequence[Term of Any] = insertions0.absolve match
+      case Term.Variadic(insertions) => Sequence.from(List.iterator(insertions))
 
     val (parts2, spreads) = preprocess(parts)
     // The parts are `String`s, so `join` (which is `Text`-only) does not apply.
@@ -393,7 +393,7 @@ object internal:
       def aliasCollection(constructor: Type): Boolean =
         alike(constructor, Type[proscenium.List[Any]]) ||
           alike(constructor, Type[proscenium.Set[Any]]) ||
-          alike(constructor, Type[proscenium.Series[Any]])
+          alike(constructor, Type[proscenium.Sequence[Any]])
 
       def encodeArraySpread(expr: Term of Any): Term of Iterable[Json.Ast] = expr.absolve match
         case '{$value: tpe} =>

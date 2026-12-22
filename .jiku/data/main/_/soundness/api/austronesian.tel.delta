@@ -1,8 +1,5 @@
 jiku 2 release
 
-@ 0 1 0 176dc72f501f04421a7357463dcb6c0d
-+     - A collection (any `Iterable`, or a `List`, `Set` or `Series`) is an `Array[Object]`
-
 @ 0 1 0 11ec28da85ef19a909c348776ea91c03
 +     entry .apply   wraps a string, a boxed primitive, a byte array or an object array as a `Pojo`
 
@@ -10,12 +7,6 @@ jiku 2 release
 +     entry .dataEncodable       encodes `Data` as a `byte[]`, which is a leaf
 +     entry .optionalEncodable   encodes an `Optional` as an array of its one value, or of none
 +         `Unset` is the empty array: no leaf of a `Pojo` can stand for absence.
-
-@ 0 1 0 00c3a019edfff65c185c087245f54859
-+     entry .seriesEncodable   encodes a Soundness `Series` of encodable elements as an object array
-
-@ 0 1 0 1fc16c70587d33a4028541ab67618b2e
-+     entry .seriesDecodable   decodes a Soundness `Series` from an object array, raising `Pojo.Error` otherwise
 
 @ 1 0 0 08777a3eaa06041c1ebb1ec1e8cb42ae
 +     entry .dataDecodable       decodes `Data` from a `byte[]`, raising `Pojo.Error` otherwise

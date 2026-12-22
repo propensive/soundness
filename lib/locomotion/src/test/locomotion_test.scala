@@ -75,7 +75,7 @@ case class Tree(@field(1) value: Text, @field(2) children: List[Tree]) derives D
 // The other prelude collections a repeated field may gather into, and a repeated nested
 // message for the no-materialization probe.
 case class Names(@field(1) names: Set[Text]) derives Discernible
-case class Longs(@field(1) values: Series[Long]) derives Discernible
+case class Longs(@field(1) values: Sequence[Long]) derives Discernible
 case class Item(@field(1) id: Int, @field(2) name: Text) derives Discernible
 case class Batch(@field(1) items: List[Item]) derives Discernible
 
@@ -227,7 +227,7 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests"):
 
       test(m"a derived codec over a frozen array encodes the packed form"):
         LongArray(Array[Long](1L, 300L, -1L)).in[Protobuf].encode.to[List]
-      . assert(_ == Longs(Series(1L, 300L, -1L)).in[Protobuf].encode.to[List])
+      . assert(_ == Longs(Sequence(1L, 300L, -1L)).in[Protobuf].encode.to[List])
 
       test(m"a derived codec over a frozen array of longs round-trips"):
         LongArray(Array[Long](1L, 300L, -1L)).in[Protobuf].encode.read[LongArray in Protobuf]
@@ -588,10 +588,10 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests"):
         encoded(Names(Set(t"x", t"y", t"z"))).read[Names in Protobuf]
       . assert(_ == Names(Set(t"x", t"y", t"z")))
 
-      test(m"a packed Series of longs reads its run in place"):
+      test(m"a packed Sequence of longs reads its run in place"):
         // Field 1, Len 4: varints 1, 300, 3.
         Array[Byte](0x0a, 0x04, 0x01, 0xac.toByte, 0x02, 0x03).read[Longs in Protobuf]
-      . assert(_ == Longs(Series(1L, 300L, 3L)))
+      . assert(_ == Longs(Sequence(1L, 300L, 3L)))
 
       // One value per encoded width, one to ten bytes, packed and round-tripped.
       val widths = List(1L, 1L << 7, 1L << 14, 1L << 21, 1L << 28, 1L << 35, 1L << 42,
@@ -604,10 +604,10 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests"):
 
       test(m"a frozen array of longs prints as the packed List form"):
         Protobuf.Printable.print(LongArray(Array[Long](1L, 300L, -1L))).to[List]
-      . assert(_ == Longs(Series(1L, 300L, -1L)).in[Protobuf].encode.to[List])
+      . assert(_ == Longs(Sequence(1L, 300L, -1L)).in[Protobuf].encode.to[List])
 
       test(m"a frozen array of longs parses from the packed form"):
-        Longs(Series(1L, 300L, 3L)).in[Protobuf].encode.read[LongArray in Protobuf].values.to[List]
+        Longs(Sequence(1L, 300L, 3L)).in[Protobuf].encode.read[LongArray in Protobuf].values.to[List]
       . assert(_ == List(1L, 300L, 3L))
 
       test(m"a frozen array of longs parses from the unpacked form"):
@@ -697,12 +697,12 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests"):
 
       test(m"varints of every width read directly"):
         given (Longs is Protobuf.Printable) = Inlinable.printable[Longs]
-        Protobuf.Printable.print(Longs(widths.to[Series])).read[Longs in Protobuf]
-      . assert(_ == Longs(widths.to[Series]))
+        Protobuf.Printable.print(Longs(widths.to[Sequence])).read[Longs in Protobuf]
+      . assert(_ == Longs(widths.to[Sequence]))
 
-      test(m"unpacked occurrences gather into a Series"):
+      test(m"unpacked occurrences gather into a Sequence"):
         Array[Byte](0x08, 0x01, 0x08, 0xac.toByte, 0x02).read[Longs in Protobuf]
-      . assert(_ == Longs(Series(1L, 300L)))
+      . assert(_ == Longs(Sequence(1L, 300L)))
 
     suite(m"Direct printing (Inlinable)"):
       given (Sample is Protobuf.Printable) = Inlinable.printable[Sample]
@@ -819,7 +819,7 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests"):
       same(m"a recursive message", Tree(t"root", List(Tree(t"a", Nil), Tree(t"b", List(Tree(t"c", Nil))))))
       same(m"a field with a declared default is still written", Defaulted(1))
       same(m"a prelude Set of strings", Names(Set(t"x", t"y")))
-      same(m"a packed Series of longs", Longs(Series(1L, 300L, 3L)))
+      same(m"a packed Sequence of longs", Longs(Sequence(1L, 300L, 3L)))
       same(m"repeated nested messages", Batch(List(Item(1, t"a"), Item(2, t"b"))))
       same(m"field number 16 takes a two-byte tag", HighField(1))
       same(m"a nested payload over 127 bytes", Envelope(Person("x".repeat(200).nn.tt, 1)))

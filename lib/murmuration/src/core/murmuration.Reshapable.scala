@@ -83,15 +83,15 @@ object Reshapable extends Reshapable.Fallback:
   // `Text` rebuilds from its own characters, so the generic operations (`keep`, `skip`, `filter`,
   // …) serve text as well as collections, with no competing text-only extension at the umbrella.
   // Rebuilding from anything else is deliberately absent: it would have no natural result shape.
-  given series: [element, element2, sequence <: Series[element]]
-  =>  sequence is Reshapable.Stable by element2 to Series[element2] =
-    elements => Series.build[element2]: sequence => elements.each(sequence.add(_))
+  given sequence: [element, element2, sequence <: Sequence[element]]
+  =>  sequence is Reshapable.Stable by element2 to Sequence[element2] =
+    elements => Sequence.build[element2]: buffer => elements.each(buffer.add(_))
 
-  // The one instance whose shape is the standard library's own, which a `Series` already is
+  // The one instance whose shape is the standard library's own, which a `Sequence` already is
   // behind its alias: it is built as one, and crosses the bridge.
   given indexedSeq: [element, element2]
   =>  IndexedSeq[element] is Reshapable.Stable by element2 to IndexedSeq[element2] =
-    elements => Series.build[element2] { sequence => elements.each(sequence.add(_)) }.stdlib
+    elements => Sequence.build[element2] { buffer => elements.each(buffer.add(_)) }.stdlib
 
   // A `Chain` is not `Reshapable`: a chain rebuilt lazily retains the iterator it is rebuilt
   // from, and whatever lambda that holds, which a fixed `Result` cannot say. The transforming

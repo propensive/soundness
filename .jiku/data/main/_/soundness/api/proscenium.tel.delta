@@ -1,12 +1,5 @@
 jiku 2 release
 
-@ 0 2 0 0e0b250a3b407e721e12f3bfe133d301
-+     **The collections.** `List`, `Series`, `Set`, `Map`, `Ledger` and `Array`
-+     are *opaque* types which expose none of the stdlib's members. A `Series` is the
-
-@ 0 1 0 08ce98464f08b75c0a79b18555c870f6
-+   refer proscenium.Series
-
 @ 1 0 0 136e9c138c0b101f171a7c368307bf1b
 +   entry .view   the list as a `scala.collection.immutable.LinearSeq`, with no copy
 +       A read-only view made in constant time, for code which only walks a sequence: a codec
@@ -26,41 +19,6 @@ jiku 2 release
 
 @ 0 5 0 118d7ea68c63cc2b0193af43615433d4
 
-@ 0 1 0 1329cf30a8d6d0051a73e11955cdfdfe
-+ entry .Series   an immutable indexed sequence, as an opaque alias of the stdlib's `Vector`
-
-@ 0 1 0 05816fa3112895e71caadfe60cec03b2
-+       A `Series[element]` is cheap to read at any position and to append to, so
-
-@ 0 1 0 1f8b8b9e42e73a361c93cb374d59a53a
-+       val letters = Series(t"a", t"b", t"c")   // Series[Text] & Populated
-
-@ 0 1 0 10f7416a50c3ced31f0663f88dce35f2
-+         case Series(a, b, c) => a
-
-@ 0 2 0 11a87c6d8ee37ab706c3fb63f44ec204
-+       A `Series` has no `factory` conversion, so a stdlib collection is converted with
-+       `Series.from(elements)` rather than `.to(Series)`.
-
-@ 0 2 0 1596bea43fa967b01224beaf61381fc3
-+   entry .apply   `Series(a, b, c)`: a sequence of its arguments, branded `Populated` up to twelve
-+   entry .empty   the empty sequence, typed: `Series.empty[Int]`
-
-@ 0 3 0 19039bc69838d4610c85f370174f48a3
-+       The way back from the stdlib, and the only one: `Series` has no `factory`
-+       conversion for `.to(Series)`.
-+   entry .unapplySeq   `case Series(a, b)`: pattern support
-
-@ 0 2 0 177f9be8561403450725c5cac77d5363
-+   entry .seriesIsSpreadable   lets a sequence be spliced into varargs: `f(sequence*)`
-+       Subtype-parametric, so a branded `Series[a] & Populated` splices too.
-
-@ 0 1 0 0fa56417c850981a158724a4bdf48e1f
-+       Unlike `List` and `Series`, a `Set` literal is not branded `Populated`; `occupied`
-
-@ 0 1 0 162357d195bfad7d1c201fa404c1cd10
-+       Instances are given for `List`, `Series`, a frozen `Array` and a standard-library
-
 @ 1 0 0 1adfd35f05eabb33145dfe25020816f3
 +   entry #map   each element transformed, lazily: the result retains the chain and the lambda
 +   entry #filter   the elements which satisfy a predicate, lazily
@@ -75,9 +33,6 @@ jiku 2 release
 +   entry #computed   whether the first cell has been evaluated, without evaluating it
 
 @ 0 11 0 19b9e6e68a0ca756090bb834517f9659
-
-@ 0 1 0 0d14ece3a1736e0a158d93e661e4c78c
-+     ways: the fixed-arity literal constructors (`List(1, 2, 3)`, `Series(t"a")`) brand
 
 @ 2 0 0 14a409425144dda11459ced703d8d9b9
 + entry .nan   whether a `Double` or a `Float` is a NaN
@@ -94,7 +49,7 @@ jiku 2 release
 +       whole list), `at(n)` on a `List` (one element, a walk of `n`), `size` on a `Chain` (one
 +       number, a stream forced to its end) are dysasymptotic; `fold` over a `List` is not, since
 +       its cost tracks its subject, however large. It is a property of the operation on a
-+       *representation*: `size` is free on a `Series`.
++       *representation*: `size` is free on a `Sequence`.
 +
 +       So such an operation's typeclass instance takes one of these marker types as a `using`
 +       parameter, and a program opts in by importing the matching given from the

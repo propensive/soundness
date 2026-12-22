@@ -64,16 +64,16 @@ object Mappable extends Mappable.Fallback:
   // which this typeclass has no place for. `set.map` is an extension of its own, beside the
   // generic one, which takes the instance.
 
-  given series: [element, container <: Series[element]]
+  given sequence: [element, container <: Sequence[element]]
   =>  ( container is Mappable
-          { type Operand = element; type Result[element2] = Series[element2] } ) =
+          { type Operand = element; type Result[element2] = Sequence[element2] } ) =
     new Mappable:
       type Self = container
       type Operand = element
-      type Result[element2] = Series[element2]
+      type Result[element2] = Sequence[element2]
 
-      def map[element2](self: container, lambda: element => element2): Series[element2] =
-        Series.map(self, lambda)
+      def map[element2](self: container, lambda: element => element2): Sequence[element2] =
+        Sequence.map(self, lambda)
 
   // A `Chain` is not `Mappable` either: mapping one is lazy, so the result retains the lambda,
   // which a `Result[element2]` has no place to say. `chain.map` is a member of `Chain`.

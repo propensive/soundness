@@ -58,8 +58,8 @@ object CollationTable:
 
       . or(panic(m"could not find hieroglyph/allkeys.txt on the classpath"))
 
-    val entries: Registry[Series[Int], Series[Long]]^ = Registry()
-    val directives: Sequence[(Int, Int, Int)]^ = Sequence()
+    val entries: Registry[Sequence[Int], Sequence[Long]]^ = Registry()
+    val directives: Buffer[(Int, Int, Int)]^ = Buffer()
 
     scala.io.Source.fromInputStream(in).getLines().foreach: line =>
       val hash = line.indexOf('#')
@@ -77,12 +77,12 @@ object CollationTable:
         val semicolon = data.indexOf(';')
         val keyPart = data.substring(0, semicolon).nn.trim.nn
 
-        val key: Series[Int] =
-          Series.from:
+        val key: Sequence[Int] =
+          Sequence.from:
             keyPart.split(" ").nn.iterator.filterNot(_.nn.isEmpty).map: part =>
               Integer.parseInt(part.nn, 16)
 
-        val elements: Sequence[Long]^ = Sequence()
+        val elements: Buffer[Long]^ = Buffer()
         var open = data.indexOf('[', semicolon)
 
         while open >= 0 do
@@ -96,7 +96,7 @@ object CollationTable:
           elements.add(pack(primary << 8, secondary << 8, tertiary << 8, variable))
           open = data.indexOf('[', close)
 
-        if key.size > 0 then entries(key) = Series.freeze(elements)
+        if key.size > 0 then entries(key) = Sequence.freeze(elements)
 
     // Each directive's subtrahend is the range start of the *first* directive sharing its
     // base primary: the Tangut Supplement shares Tangut's base and subtrahend (UTS #10
@@ -139,7 +139,7 @@ object CollationTable:
   private def secondaryOf(element: Long): Int = ((element >>> 20) & 0xfffff).toInt
   private def tertiaryOf(element: Long): Int = (element & 0x7ffff).toInt
 
-  private def packKey(codepoints: Series[Int]): Long =
+  private def packKey(codepoints: Sequence[Int]): Long =
     var key = 0L
     var shift = 42
 
@@ -151,15 +151,15 @@ object CollationTable:
     key
 
   private def build
-    ( entries:              Map[Series[Int], Series[Long]],
+    ( entries:              Map[Sequence[Int], Sequence[Long]],
       implicitStarts:       Array[Int]^{},
       implicitEnds:         Array[Int]^{},
       implicitBases:        Array[Int]^{},
       implicitSubtrahends:  Array[Int]^{} )
   :   CollationTable =
 
-    val singles: Sequence[(Int, Series[Long])]^ = Sequence()
-    val contractions: Sequence[(Long, Series[Long])]^ = Sequence()
+    val singles: Buffer[(Int, Sequence[Long])]^ = Buffer()
+    val contractions: Buffer[(Long, Sequence[Long])]^ = Buffer()
     var singleLength = 0
     var contractionLength = 0
     var maxExpansion = 2
@@ -219,7 +219,7 @@ object CollationTable:
 
     // The first codepoints of the contractions, each once: they are met in ascending order,
     // since a packed key is never negative and has its first codepoint in its highest bits.
-    val starts: Sequence[Int]^ = Sequence()
+    val starts: Buffer[Int]^ = Buffer()
 
     contractions.each: (key, _) =>
       val start = (key >>> 42).toInt
@@ -509,7 +509,7 @@ class CollationTable private[hieroglyph]
     if result == 0 then leftView.length.compare(rightView.length) else result
 
   def tailor(rules: List[CollationRule]): CollationTable =
-    val entries: Registry[Series[Int], Series[Long]]^ = Registry()
+    val entries: Registry[Sequence[Int], Sequence[Long]]^ = Registry()
     val singleCodepointsView = singleCodepoints
     val singleOffsetsView = singleOffsets
     val singleElementsView = singleElements
@@ -520,12 +520,12 @@ class CollationTable private[hieroglyph]
     var index = 0
 
     while index < singleCodepointsView.length do
-      val elements: Series[Long] =
-        Series.from:
+      val elements: Sequence[Long] =
+        Sequence.from:
           (singleOffsetsView.readUnchecked(index) until singleOffsetsView.readUnchecked(index + 1))
           . iterator.map(singleElementsView.readUnchecked(_))
 
-      entries(Series(singleCodepointsView.readUnchecked(index))) = elements
+      entries(Sequence(singleCodepointsView.readUnchecked(index))) = elements
       index += 1
 
     index = 0
@@ -536,11 +536,11 @@ class CollationTable private[hieroglyph]
       val second = ((packed >>> 21) & 0x1fffff).toInt
       val third = (packed & 0x1fffff).toInt
 
-      val key: Series[Int] =
-        if third != 0 then Series(first, second, third) else Series(first, second)
+      val key: Sequence[Int] =
+        if third != 0 then Sequence(first, second, third) else Sequence(first, second)
 
-      val elements: Series[Long] =
-        Series.from:
+      val elements: Sequence[Long] =
+        Sequence.from:
           ( contractionOffsetsView.readUnchecked(index) until
               contractionOffsetsView.readUnchecked(index + 1) )
 
@@ -549,13 +549,13 @@ class CollationTable private[hieroglyph]
       entries(key) = elements
       index += 1
 
-    val counters: Registry[(Series[Int], Int), Int]^ = Registry()
+    val counters: Registry[(Sequence[Int], Int), Int]^ = Registry()
 
     rules.each: rule =>
-      val baseKey: Series[Int] = Normalization.decompose(rule.base).to[Series]
-      val targetKey: Series[Int] = Normalization.decompose(rule.target).to[Series]
+      val baseKey: Sequence[Int] = Normalization.decompose(rule.base).to[Sequence]
+      val targetKey: Sequence[Int] = Normalization.decompose(rule.target).to[Sequence]
 
-      val baseElements: Series[Long] =
+      val baseElements: Sequence[Long] =
         entries.at(baseKey).or(panic(m"the tailoring base has no collation mapping"))
 
       val count = counters.at((baseKey, rule.level.ordinal)).or(0) + 1

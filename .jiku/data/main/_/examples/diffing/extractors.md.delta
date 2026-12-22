@@ -1,7 +1,0 @@
-jiku 2 release
-
-@ 4 1 0 03f32bed4e6b9b3217849c50e9ffcaae
-+       val cast = diff(Series(t"Lear", t"Kent"), Series(t"Lear", t"Fool", t"Kent"))
-
-@ 4 1 0 112669b087bf32bb17b1c33cf83c08d7
-+       val cast = diff(Series(t"Lear", t"Kent"), Series(t"Lear", t"Fool", t"Kent"))

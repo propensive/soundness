@@ -260,7 +260,7 @@ object inlining:
     // (`Json.Parsable.dictionary` through the `Field` chain).
     val isMap = tpe <:< Type[scala.collection.Map[?, ?]]
 
-    // The opaque prelude `List`/`Set`/`Series` don't conform to `Iterable`, so recognize
+    // The opaque prelude `List`/`Set`/`Sequence` don't conform to `Iterable`, so recognize
     // them by their type constructors; each is an array exactly like a stdlib collection (the
     // element becomes the recursion point, so `List[Tree]` inside `Tree` degrades `Tree`, not
     // the whole list).
@@ -282,7 +282,7 @@ object inlining:
     else if productSupported(tpe) then Some(Inlinable.ProductInlinable[field]())
     else None
 
-  // The opaque prelude `List`/`Set`/`Series` map to their underlying stdlib collection, at
+  // The opaque prelude `List`/`Set`/`Sequence` map to their underlying stdlib collection, at
   // which a `Factory` is summoned (their companions expose only a `Conversion`); the result is
   // cast back, a no-op at erasure.
   private def aliasCollectionUnderlying(tpe: Type)(using Quotes): Option[Type] =
@@ -294,8 +294,8 @@ object inlining:
         // A `Set` is a table of its own, with a `Factory` of its own: it stands for itself.
         else if alike(constructor, Type[proscenium.Set[Any]])
         then Some(Type.Applied(constructor, element))
-        // A `Series` is a tree of its own, with a `Factory` of its own, as the other two are.
-        else if alike(constructor, Type[proscenium.Series[Any]])
+        // A `Sequence` is a tree of its own, with a `Factory` of its own, as the other two are.
+        else if alike(constructor, Type[proscenium.Sequence[Any]])
         then Some(Type.Applied(constructor, element))
         else None
 

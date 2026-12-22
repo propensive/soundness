@@ -44,7 +44,7 @@ import murmuration.to
 // order. The body therefore has to be repeatable: the same calls in the same order both times,
 // with no effects beyond them. Its second result is `arrange`'s.
 def arrange[result](body: (Arranger.Pass^) ?=> result)(using arranger: Arranger): result =
-  val first = Arranger.Pass(false, Series.empty)
+  val first = Arranger.Pass(false, Sequence.empty)
   body(using first)
   val (captions, obstacles, canvas) = first.recorded
   val positions = arranger.arrange(captions, obstacles, canvas)
@@ -63,7 +63,7 @@ def arrange[result](body: (Arranger.Pass^) ?=> result)(using arranger: Arranger)
 
       case _ => acc.reverse
 
-  body(using Arranger.Pass(true, pair(captions, positions, Nil).to[Series]))
+  body(using Arranger.Pass(true, pair(captions, positions, Nil).to[Sequence]))
 
 // Asks for a place for a label. In the first pass of `arrange` the answer is provisional; in the
 // second it is the solved position.

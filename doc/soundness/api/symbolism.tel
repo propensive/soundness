@@ -563,7 +563,7 @@ entry .Concatenable   a typeclass for joining two values, which also gives them 
   entry .list   joins two `List`s, branded non-empty or not, to a plain `List`
       Both operands may be any subtype of `List[element]`, so a branded non-empty list matches
       on either side; the result is a plain `List[element]`, so no brand leaks into it.
-  entry .series   joins two `Series`s to a plain `Series`
+  entry .sequence   joins two `Sequence`s to a plain `Sequence`
   entry .chain   joins two `Chain`s lazily, forcing neither
   entry .set   the union of two `Set`s
   entry .map   joins two `Map`s, the right operand's values winning for a shared key

@@ -72,14 +72,14 @@ object Decomposable extends Decomposable2:
     caps.unsafe.unsafeAssumePure: list =>
       Decomposition.Sequence(t"List", list.map(decomposable.decomposition(_)), list)
 
-  given series: [element, collection <: Series[element]]
+  given sequence: [element, collection <: Sequence[element]]
   =>  ( decomposable: => element is Decomposable )
   =>  collection is Decomposable =
 
     // [field-purity]
     caps.unsafe.unsafeAssumePure: sequence =>
-      val values: Series[Decomposition] = sequence.map(decomposable.decomposition(_))
-      Decomposition.Sequence(t"Series", values.to[List], sequence)
+      val values: Sequence[Decomposition] = sequence.map(decomposable.decomposition(_))
+      Decomposition.Sequence(t"Sequence", values.to[List], sequence)
 
   given frozenArray: [element]
   =>  ( decomposable: => element is Decomposable )

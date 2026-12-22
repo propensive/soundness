@@ -85,16 +85,16 @@ object Applicable:
 
     def access(sequence: IndexedSeq[element], index: Ordinal): Result = sequence(index.n0)
 
-  // Opaque `Series` is no longer an `IndexedSeq` subtype, so it needs its own instance.
-  given series: [element, sequence <: Series[element]] => sequence is Applicable:
+  // Opaque `Sequence` is no longer an `IndexedSeq` subtype, so it needs its own instance.
+  given sequence: [element, sequence <: Sequence[element]] => sequence is Applicable:
     type Self = sequence
     type Operand = Ordinal
     type Result = element
 
     def contains(sequence: Self, index: Ordinal): Boolean =
-      index.n0 >= 0 && index.n0 < Series.size(sequence)
+      index.n0 >= 0 && index.n0 < Sequence.size(sequence)
 
-    def access(sequence: Self, index: Ordinal): Result = Series.read(sequence, index.n0)
+    def access(sequence: Self, index: Ordinal): Result = Sequence.read(sequence, index.n0)
 
   // Opaque `List`: positional access is O(n), so the instance is gated behind
   // `Dysasymptotic.LinearAccess`.

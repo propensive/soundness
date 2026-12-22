@@ -661,11 +661,11 @@ object Tests extends Suite("dag", m"Acyclicity Tests"):
         dag.layered.layers
       . assert: layers =>
           import Layering.Vertex.Real
-          layers == Series(Series(Real(t"a")), Series(Real(t"b")), Series(Real(t"c")))
+          layers == Sequence(Sequence(Real(t"a")), Sequence(Real(t"b")), Sequence(Real(t"c")))
 
       test(m"the diamond's middle layer holds both siblings"):
         diamond.layered.layers.map(_.size)
-      . assert(_ == Series(1, 2, 1))
+      . assert(_ == Sequence(1, 2, 1))
 
       test(m"ranks are the longest path from a source"):
         diamond.layered.rank
@@ -687,7 +687,7 @@ object Tests extends Suite("dag", m"Acyclicity Tests"):
       test(m"links join every adjacent pair of layers"):
         val dag = Dag(t"a" -> Set(), t"b" -> Set(t"a"), t"c" -> Set(t"a", t"b"))
         dag.layered.links.map(_.size)
-      . assert(_ == Series(2, 2))
+      . assert(_ == Sequence(2, 2))
 
       // `b` feeds only `d`, two layers down: `Balanced` sinks it to the layer above `d`.
       test(m"balanced ranking pulls a source toward its dependent"):
@@ -707,7 +707,7 @@ object Tests extends Suite("dag", m"Acyclicity Tests"):
 
       test(m"an empty graph has no layers"):
         Dag[Text]().layered.layers
-      . assert(_ == Series())
+      . assert(_ == Sequence())
 
       test(m"a node which is not in the graph has no rank"):
         diamond.layered.rank.at(t"z")

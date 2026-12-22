@@ -58,7 +58,7 @@ extension [node](start: node)
   :   Digraph[node] =
 
     val register = Register[node, Set[node]]()
-    val todo: Sequence[node]^ = Sequence()
+    val todo: Buffer[node]^ = Buffer()
     todo.add(start)
 
     // Terminated by state: each node is entered into the register once, when first expanded.

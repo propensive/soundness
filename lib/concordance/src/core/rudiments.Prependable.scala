@@ -39,19 +39,19 @@ import prepositional.*
 object Prependable:
   // What `+:` is in a pattern. It is a name-based extractor, as `::` is.
   object Extractor:
-    final class View[element](series: Series[element]):
-      def isEmpty: Boolean = Series.nil(series)
+    final class View[element](sequence: Sequence[element]):
+      def isEmpty: Boolean = Sequence.nil(sequence)
       def get: this.type = this
-      def _1: element = Series.head(series)
-      def _2: Series[element] = Series.tail(series)
+      def _1: element = Sequence.head(sequence)
+      def _2: Sequence[element] = Sequence.tail(sequence)
 
-    def unapply[element](series: Series[element]): View[element] = View(series)
+    def unapply[element](sequence: Sequence[element]): View[element] = View(sequence)
 
   given list: [element, list <: List[element]] => list is Prependable by element =
     (list, element) => Universal.cast[list](List.prepend(list, element))
 
-  given series: [element, sequence <: Series[element]] => sequence is Prependable by element =
-    (sequence, element) => Universal.cast[sequence](Series.prepend(sequence, element))
+  given sequence: [element, sequence <: Sequence[element]] => sequence is Prependable by element =
+    (sequence, element) => Universal.cast[sequence](Sequence.prepend(sequence, element))
 
   given chain: [element] => Chain[element] is Prependable by element =
     (chain, element) => Chain.prepend(chain, element)
@@ -73,7 +73,7 @@ extension [operand](element: operand)
   infix def +: [self](value: self)(using prependable: self is Prependable by operand): self =
     prependable.prepend(value, element)
 
-// `+:` in a pattern: `case first +: rest =>` matches a `Series` with an element, as its
+// `+:` in a pattern: `case first +: rest =>` matches a `Sequence` with an element, as its
 // first and all but its first. It is a method beside the operator, since two methods may
 // share a name where an object and a method may not, and a pattern asks only that what it
 // names has an `unapply`.

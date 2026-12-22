@@ -10,12 +10,12 @@ frame
   label Indexes which may not be a permutation
   errors show
   code
-      val shuffle = Permutation(Series(3, 1, 1))
+      val shuffle = Permutation(Sequence(3, 1, 1))
 frame
   label The failure, handled
   highlight safely  Unset, since 1 is given twice
   code
-      val shuffle = safely(Permutation(Series(3, 1, 1)))
+      val shuffle = safely(Permutation(Sequence(3, 1, 1)))
 ##
 ```
 

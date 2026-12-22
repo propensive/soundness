@@ -1,60 +1,6 @@
 jiku 2 language
 
-!         The opaque type `Pojo <: Object`, and the companion holding its construction, its
-!         `Encodable` and `Decodable` instances for primitives and collections, the `as`
-!         decoding extension and `Pojo.Error`. The derived instances for products and sums, and
-!         the `Checkable` instance, are inherited from `Pojo2`.
-!     entry .apply   wraps a string, a boxed primitive, a byte array or an object array as a `Pojo`
-!         Takes a value of one of the JDK types `Pojo` permits, and returns it unchanged as a
-!         `Pojo`. It does not check an array's elements, which should themselves be `Pojo`s.
-!     entry .text      encodes `Text` as its `String`
-!     entry .string    encodes a `String` as itself
-!     entry .int       encodes an `Int` as a `java.lang.Integer`
-!     entry .long      encodes a `Long` as a `java.lang.Long`
-!     entry .float     encodes a `Float` as a `java.lang.Float`
-!     entry .double    encodes a `Double` as a `java.lang.Double`
-!     entry .char      encodes a `Char` as a `java.lang.Character`
-!     entry .boolean   encodes a `Boolean` as a `java.lang.Boolean`
-!     entry .byte      encodes a `Byte` as a `java.lang.Byte`
-!     entry .dataEncodable       encodes `Data` as a `byte[]`, which is a leaf
-!     entry .optionalEncodable   encodes an `Optional` as an array of its one value, or of none
-!         `Unset` is the empty array: no leaf of a `Pojo` can stand for absence.
-!     entry .list   encodes any `Iterable` collection of encodable elements as an object array
-!         For any `collection[element]` whose `collection` is a subtype of the standard
-!         library's `Iterable` and whose elements are `Encodable in Pojo`.
-!     entry .listEncodable     encodes a Soundness `List` of encodable elements as an object array
-!     entry .setEncodable      encodes a Soundness `Set` of encodable elements as an object array
-!     entry .seriesEncodable   encodes a Soundness `Sequence` of encodable elements as an object array
-!         Soundness's own collections are opaque and do not conform to `Iterable`, so each has
-!         its own instance, sharing `.list`'s implementation.
-!     entry .text2      decodes `Text` from a `Pojo` holding a `String`
-!     entry .string2    decodes a `String` from a `Pojo`
-!     entry .int2       decodes an `Int` from a `Pojo` holding a `java.lang.Integer`
-!     entry .long2      decodes a `Long` from a `Pojo` holding a `java.lang.Long`
-!     entry .float2     decodes a `Float` from a `Pojo` holding a `java.lang.Float`
-!     entry .double2    decodes a `Double` from a `Pojo` holding a `java.lang.Double`
-!     entry .char2      decodes a `Char` from a `Pojo` holding a `java.lang.Character`
-!     entry .boolean2   decodes a `Boolean` from a `Pojo` holding a `java.lang.Boolean`
-!         This decoder, like the other primitive decoders, casts without checking, so a `Pojo` of another type
-!         fails with a `ClassCastException` rather than a `Pojo.Error`; only the shape of arrays
-!         is checked.
-!     entry .collection   decodes an `Iterable` collection from an object array, element by element
-!         For any standard `collection[element]` with a `Factory`, needing a `Tactic[Pojo.Error]`
-!         when the instance is resolved; a `Pojo` which is not an array raises `Pojo.Error`. The
-!         element's decoder is taken by name, so a type recursive through a collection, such as
-!         `case class Tree(value: Text, children: List[Tree])`, derives.
-!     entry .listDecodable     decodes a Soundness `List` from an object array, raising `Pojo.Error` otherwise
-!     entry .setDecodable      decodes a Soundness `Set` from an object array, raising `Pojo.Error` otherwise
-!     entry .seriesDecodable   decodes a Soundness `Sequence` from an object array, raising `Pojo.Error` otherwise
-!         Needs a `Tactic[Pojo.Error]` in scope when it is resolved, and takes the element's
-!         decoder by name, as `.collection` does, so a recursive type derives.
-!     entry .dataDecodable       decodes `Data` from a `byte[]`, raising `Pojo.Error` otherwise
-!     entry .optionalDecodable   decodes an `Optional` from an array of one value or of none, raising `Pojo.Error` otherwise
-!     entry .as   decodes a `Pojo` as a type of the caller's choosing
-!         An inline extension on `Pojo`, for any type which is `Decodable in Pojo`. A product or
-!         sum decoder raises `Pojo.Error` on a mismatched shape, and an unknown variant label
-!         raises distillate's `Variant.Error`; a `Tactic[Pojo.Error]` is needed in scope.
-@ 0 54 0 1e269fc99a1b17d20174b80f435dd4be
+@ 0 54 0 1baa3357183c5aed04d737888bad7142
 +         不透明类型 `Pojo <: Object`，以及持有其构造方法、针对原始类型和集合的 `Encodable` 和 `Decodable` 实例、解码扩展方法 `as` 和 `Pojo.Error` 的伴生对象。
 +         针对积类型和和类型的派生实例以及 `Checkable` 实例继承自 `Pojo2`。
 +     entry .apply   把字符串、装箱的原始值、字节数组或对象数组包装为 `Pojo`

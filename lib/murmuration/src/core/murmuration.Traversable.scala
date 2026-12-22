@@ -115,17 +115,17 @@ object Traversable extends Traversable2:
       // [fresh-in-lambda] as for `chain`, above
       scala.caps.unsafe.unsafeAssumePure(Iterator.over(source))
 
-  // Opaque `Series` likewise; subtype-parametric for `Series[e] & Populated` receivers.
-  given series: [element, sequence <: Series[element]] => sequence is Traversable by element =
+  // Opaque `Sequence` likewise; subtype-parametric for `Sequence[e] & Populated` receivers.
+  given sequence: [element, sequence <: Sequence[element]] => sequence is Traversable by element =
     new Traversable:
       type Self = sequence
       type Operand = element
 
       def traverse(sequence: Self): Iterator[element]^ =
-        Iterator.from(Series.iterator(sequence))
+        Iterator.from(Sequence.iterator(sequence))
 
       override def each(sequence: Self)(lambda: element => Unit): Unit =
-        Series.visit(sequence)(lambda)
+        Sequence.visit(sequence)(lambda)
 
   // Opaque `Set` likewise. A set, a map and a ledger are walked by their own tables where the
   // whole of one is visited, with no iterator made: `traverse` is for the operations which

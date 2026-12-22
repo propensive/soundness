@@ -56,13 +56,13 @@ object Segmentable:
       System.arraycopy(Array.unsafeJvm(array), start, copy.raw, 0, end - start)
       Array.freeze(copy)
 
-  // Opaque `Series` is no longer an `IndexedSeq` subtype, so it needs its own instance.
+  // Opaque `Sequence` is no longer an `IndexedSeq` subtype, so it needs its own instance.
   // `Self` is subtype-parametric (branded receivers match) but `Segment` is the PLAIN type:
   // a segment of a non-empty value may be empty, so the proof must not survive — the same
   // soundness rule as `Truncable`'s `Result`.
-  given series: [element, sequence <: Series[element]]
-  =>  ( sequence is Segmentable { type Segment = Series[element] } ) =
-    (sequence, interval) => Series.slice(sequence, interval.start.n0, interval.limit.n0)
+  given sequence: [element, sequence <: Sequence[element]]
+  =>  ( sequence is Segmentable { type Segment = Sequence[element] } ) =
+    (sequence, interval) => Sequence.slice(sequence, interval.start.n0, interval.limit.n0)
 
   given list: [element, list <: List[element]]
   =>  ( list is Segmentable { type Segment = List[element] } ) =

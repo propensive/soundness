@@ -1,4 +1,0 @@
-jiku 2 release
-
-@ 0 1 0 1c2daaab4d05a7c301018da83929f934
-+ row  `syllables`  a `Series[Text]` of syllables and runs of non-letters  analysis of a word's parts

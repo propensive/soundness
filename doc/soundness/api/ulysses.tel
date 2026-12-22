@@ -167,7 +167,7 @@ entry .BloomFilter   a probabilistic set: a `false` from `hits` is definitive, a
       An `update` method, callable only through an exclusive (`^`) reference: on a frozen filter
       it does not compile. It allocates nothing beyond the element's digest.
   entry #addAll   adds every element of a collection in place, on an exclusive filter
-      Takes any collection which is `Traversable by element` — a `List`, `Series`, `Set`,
+      Takes any collection which is `Traversable by element` — a `List`, `Sequence`, `Set`,
       `Chain`, frozen `Array` or a `scala.Iterable` — and calls `#add` for each. Like `#add`, it
       is an `update` method, and does not compile on a frozen filter.
   entry #+   a new frozen filter holding one more element, at one copy of the bits
@@ -259,7 +259,7 @@ entry .Bibliography   the library of known hashes a palimpsest is decoded agains
       given cadence: Cadence = Cadence(initial = 4, regular = 2, hashSize = 32)
       given bibliography: Bibliography = Bibliography(letters)
 
-      Palimpsest(letters.to[Series]).resolve   // the four hashes, in order
+      Palimpsest(letters.to[Sequence]).resolve   // the four hashes, in order
       ```
 
       The index sorts the hashes in unsigned lexicographic byte order on its first lookup, so
@@ -313,7 +313,7 @@ entry .Palimpsest   an ordered sequence of hashes from a shared library, layered
             val library = List(t"alpha", t"beta", t"gamma", t"delta").map(_.digest[Blake3].data)
             given cadence: Cadence = Cadence(initial = 4, regular = 2, hashSize = 32)
 
-            val palimpsest = Palimpsest(library.to[Series])
+            val palimpsest = Palimpsest(library.to[Sequence])
             palimpsest.data.length   // 41
       frame
         label Resolved against the receiver's bibliography
@@ -324,7 +324,7 @@ entry .Palimpsest   an ordered sequence of hashes from a shared library, layered
             val library = List(t"alpha", t"beta", t"gamma", t"delta").map(_.digest[Blake3].data)
             given cadence: Cadence = Cadence(initial = 4, regular = 2, hashSize = 32)
 
-            val palimpsest = Palimpsest(library.to[Series])
+            val palimpsest = Palimpsest(library.to[Sequence])
             given bibliography: Bibliography = Bibliography(library)
             palimpsest.resolve   // the four hashes, in their original order
       ##
@@ -338,7 +338,7 @@ entry .Palimpsest   an ordered sequence of hashes from a shared library, layered
       backtracking search, so `#resolve` gives up with `Unset` after this many trials. The
       bound counts trials rather than time, so it is deterministic.
   entry .apply   encodes a non-empty sequence of hashes as a palimpsest, under the `Cadence` in scope
-      `Palimpsest(hashes)` takes a `Series[Data]` and a contextual `Cadence` (`Cadence.default`
+      `Palimpsest(hashes)` takes a `Sequence[Data]` and a contextual `Cadence` (`Cadence.default`
       when no other is given). Every hash must be exactly `cadence.hashSize` bytes long, and
       there must be at least one: either violation is a panic, not a raised error, since it is
       a mistake in the caller's code. A sequence of BLAKE3 digests under the default 12-byte

@@ -53,7 +53,7 @@ private[hallucination] object Quantization:
     else
       // Frozen-array elements: box contents are only read, and the frozen element type avoids
       // the fresh read capability a mutable-array element type carries.
-      val boxes: Sequence[Array[Int]^{}]^ = Sequence()
+      val boxes: Buffer[Array[Int]^{}]^ = Buffer()
       boxes.add(colors)
 
       def channel(color: Int, shift: Int): Int = (color >> shift)&0xff

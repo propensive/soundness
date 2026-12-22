@@ -128,7 +128,7 @@ jiku 2 language
 !   entry .urlEncodable   an address crosses as its text
 !   entry .urlDecodable   an address read from the text of a JavaScript value, such as a `URL`
 !   entry #value   the wrapped carrier value, untyped
-@ 0 35 0 0c796ef8fec253d216b78c7a1ad59a10
+@ 0 35 0 18d5116640ac9b2d0a54761950cffd53
 +   entry .apply   opakowuje wartość nośnika jako `Js`
 +   entry .as   opakowana wartość w typie jej nośnika: `js.as[String]`
 +       Rozszerzenie dla `Js`; niesprawdzane rzutowanie, więc nośnik musi być tym, który wskazuje kodek.

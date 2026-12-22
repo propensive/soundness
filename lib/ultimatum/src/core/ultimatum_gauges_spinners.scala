@@ -146,41 +146,41 @@ package spinners:
 
   // Multi-cell designs. Each falls back to a single cell, so a narrow column still animates.
   given pointsSpinner: Gauging => Fraction is Gaugeable =
-    Spinner(Series(t"∙∙∙", t"●∙∙", t"∙●∙", t"∙∙●"), 125, 3, Unicode, line).gaugeable
+    Spinner(Sequence(t"∙∙∙", t"●∙∙", t"∙●∙", t"∙∙●"), 125, 3, Unicode, line).gaugeable
 
   given dotsScrollSpinner: Gauging => Fraction is Gaugeable =
-    Spinner(Series(t"   ", t".  ", t".. ", t"..."), 200, 3, Ascii, line).gaugeable
+    Spinner(Sequence(t"   ", t".  ", t".. ", t"..."), 200, 3, Ascii, line).gaugeable
 
   given binarySpinner: Gauging => Fraction is Gaugeable =
     val frames =
-      Series(t"010010", t"001100", t"100101", t"111010", t"111101", t"010111", t"101011",
+      Sequence(t"010010", t"001100", t"100101", t"111010", t"111101", t"010111", t"101011",
           t"111000", t"110011", t"110101")
 
     Spinner(frames, 80, 6, Ascii, line).gaugeable
 
   given bouncingBarSpinner: Gauging => Fraction is Gaugeable =
     val frames =
-      Series(t"[    ]", t"[=   ]", t"[==  ]", t"[=== ]", t"[ ===]", t"[  ==]", t"[   =]",
+      Sequence(t"[    ]", t"[=   ]", t"[==  ]", t"[=== ]", t"[ ===]", t"[  ==]", t"[   =]",
           t"[    ]", t"[   =]", t"[  ==]", t"[ ===]", t"[====]", t"[=== ]", t"[==  ]", t"[=   ]")
 
     Spinner(frames, 80, 6, Ascii, line).gaugeable
 
   given bouncingBallSpinner: Gauging => Fraction is Gaugeable =
     val frames =
-      Series(t"( ●    )", t"(  ●   )", t"(   ●  )", t"(    ● )", t"(     ●)", t"(    ● )",
+      Sequence(t"( ●    )", t"(  ●   )", t"(   ●  )", t"(    ● )", t"(     ●)", t"(    ● )",
           t"(   ●  )", t"(  ●   )", t"( ●    )", t"(●     )")
 
     Spinner(frames, 80, 8, Unicode, line).gaugeable
 
   given aestheticSpinner: Gauging => Fraction is Gaugeable =
     val frames =
-      Series(t"▰▱▱▱▱▱▱", t"▰▰▱▱▱▱▱", t"▰▰▰▱▱▱▱", t"▰▰▰▰▱▱▱", t"▰▰▰▰▰▱▱", t"▰▰▰▰▰▰▱",
+      Sequence(t"▰▱▱▱▱▱▱", t"▰▰▱▱▱▱▱", t"▰▰▰▱▱▱▱", t"▰▰▰▰▱▱▱", t"▰▰▰▰▰▱▱", t"▰▰▰▰▰▰▱",
           t"▰▰▰▰▰▰▰", t"▱▱▱▱▱▱▱")
 
     Spinner(frames, 120, 7, Unicode, line).gaugeable
 
   given shuttleSpinner: Gauging => Fraction is Gaugeable =
-    val frames = Series(t"▸▹▹▹▹", t"▹▸▹▹▹", t"▹▹▸▹▹", t"▹▹▹▸▹", t"▹▹▹▹▸")
+    val frames = Sequence(t"▸▹▹▹▹", t"▹▸▹▹▹", t"▹▹▸▹▹", t"▹▹▹▸▹", t"▹▹▹▹▸")
 
     Spinner(frames, 120, 5, Unicode, line).gaugeable
 
@@ -188,19 +188,19 @@ package spinners:
   // back to the BMP design that means the same thing, which is also the ASCII path.
   given clockSpinner: Gauging => Fraction is Gaugeable =
     val frames =
-      Series(t"🕛", t"🕐", t"🕑", t"🕒", t"🕓", t"🕔", t"🕕", t"🕖", t"🕗", t"🕘", t"🕙", t"🕚")
+      Sequence(t"🕛", t"🕐", t"🕑", t"🕒", t"🕓", t"🕔", t"🕕", t"🕖", t"🕗", t"🕘", t"🕙", t"🕚")
 
     Spinner(frames, 100, 2, Emoji, quadrant).gaugeable
 
   given moonPhaseSpinner: Gauging => Fraction is Gaugeable =
-    val frames = Series(t"🌑", t"🌒", t"🌓", t"🌔", t"🌕", t"🌖", t"🌗", t"🌘")
+    val frames = Sequence(t"🌑", t"🌒", t"🌓", t"🌔", t"🌕", t"🌖", t"🌗", t"🌘")
 
     Spinner(frames, 80, 2, Emoji, circles).gaugeable
 
   given earthSpinner: Gauging => Fraction is Gaugeable =
-    Spinner(Series(t"🌍", t"🌎", t"🌏"), 180, 2, Emoji, halves).gaugeable
+    Spinner(Sequence(t"🌍", t"🌎", t"🌏"), 180, 2, Emoji, halves).gaugeable
 
   given hourglassSpinner: Gauging => Fraction is Gaugeable =
-    val frames = Series(t"⏳", t"⌛")
+    val frames = Sequence(t"⏳", t"⌛")
 
     Spinner(frames, 500, 2, Emoji, hourglass).gaugeable

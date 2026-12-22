@@ -108,9 +108,9 @@ object Layout:
     // dropped column saves.
     val solved =
       Flex.solve
-        // `Series.from`, not `.to[Series]`: the Factory search here trips the compiler's
+        // `Sequence.from`, not `.to[Sequence]`: the Factory search here trips the compiler's
         // `wildApprox` assertion (uninstantiated type variable in an implicit-scope walk).
-        ( Series.from(visible.map(flexes(_))),
+        ( Sequence.from(visible.map(flexes(_))),
           width - style.columnCost - 1,
           style.columnCost )
 

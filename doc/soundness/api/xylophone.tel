@@ -977,16 +977,16 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
       document root. Repeatable.
   entry .listDecodable   reads a `List[T]`, as `.collectionDecodable` does
       The opaque Soundness collections do not conform to `Iterable`, so `List`, `Set` and
-      `Series` each have a given of their own.
+      `Sequence` each have a given of their own.
   entry .setDecodable   reads a `Set[T]`, as `.collectionDecodable` does
-  entry .seriesDecodable   reads a `Series[T]`, as `.collectionDecodable` does
+  entry .seriesDecodable   reads a `Sequence[T]`, as `.collectionDecodable` does
   entry .collectionEncodable   writes an `Iterable` as a `Fragment` of one node per item, for the product encoder to relabel
       Repeatable: the product encoder flattens the fragment into repeated same-named
       children. A nested collection, which has no per-item element shape, nests under an
       unnamed element which the enclosing product relabels.
   entry .listEncodable   writes a `List[T]`, as `.collectionEncodable` does
   entry .setEncodable   writes a `Set[T]`, as `.collectionEncodable` does
-  entry .seriesEncodable   writes a `Series[T]`, as `.collectionEncodable` does
+  entry .seriesEncodable   writes a `Sequence[T]`, as `.collectionEncodable` does
   entry .optionalDecodable   reads an `Optional[T]` field: `Unset` when the element or attribute is absent
       A missing child element (or, for an `@attribute` field, a missing attribute) decodes
       to `Unset`, or raises `Xml.Error` with `Missing` under
@@ -1214,7 +1214,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
       field parser.
   entry .fieldList   the `Xml.Field` for a `List[T]`, as `.fieldCollection`
   entry .fieldSet   the `Xml.Field` for a `Set[T]`, as `.fieldCollection`
-  entry .fieldSeries   the `Xml.Field` for a `Series[T]`, as `.fieldCollection`
+  entry .fieldSeries   the `Xml.Field` for a `Sequence[T]`, as `.fieldCollection`
   entry .ParsableDerivation   the Wisteria derivation of `Xml.Field` for case classes and sealed types
     detail
         A product derives the direct engine (`Xml.Parsable.product`) over its fields' wire

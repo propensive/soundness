@@ -184,7 +184,7 @@ object SchemaSignature:
     if !hashes.all(_.length == cadence.hashSize)
     then abort(Bintel.Error(Bintel.Error.Reason.BadSignatureLength))
 
-    Palimpsest(hashes.to[Series]).data
+    Palimpsest(hashes.to[Sequence]).data
 
   // The number of component hashes a palimpsest signature encodes,
   // recovered from its trailing cadence byte (§5.2 of the palimpsest

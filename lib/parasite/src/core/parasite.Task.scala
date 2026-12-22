@@ -130,13 +130,13 @@ object Task:
       contest(tasks)
 
   extension [result, scope^ <: {caps.any.only[anticipation.Durable]}]
-    ( tasks: Series[Task[result]^{scope}] )
+    ( tasks: Sequence[Task[result]^{scope}] )
 
     @targetName("raceSequence")
     def race()(using monitor: Monitor^, probate: Probate.Shared)
     :   (Tactic[Async.Error]^) ?->{scope, monitor, probate} result =
 
-      contest(List.from(Series.iterator(tasks)))
+      contest(List.from(Sequence.iterator(tasks)))
 
   extension [result, scope^ <: {caps.any.only[anticipation.Durable]}]
     ( tasks: Chain[Task[result]^{scope}] )

@@ -101,10 +101,10 @@ package columnar:
     def fit[textual: Textual { type Result = Char }]
       ( lines: Array[textual]^{}, width: Int, textAlign: TextAlignment )
       ( using Text is Measurable, Hyphenation )
-    :   Series[textual] =
+    :   Sequence[textual] =
 
       // The wrapped lines of each line are put after those of the last, in one sequence.
-      Series.build[textual]: fitted =>
+      Sequence.build[textual]: fitted =>
         lines.each: line =>
           fitted.extend(Flow.wrap(line, width))
 
@@ -123,11 +123,11 @@ package columnar:
     def fit[textual: Textual { type Result = Char }]
       ( lines: Array[textual]^{}, width: Int, textAlign: TextAlignment )
       ( using Text is Measurable, Hyphenation )
-    :   Series[textual] =
+    :   Sequence[textual] =
 
       if Columnar.metrics(lines).min < width then Paragraph.fit(lines, width, textAlign)
       else
-        Series.build[textual]: fitted =>
+        Sequence.build[textual]: fitted =>
           lines.each: line =>
             fitted.extend(Flow.chop(line, width))
 
@@ -140,9 +140,9 @@ package columnar:
     def fit[text: Textual { type Result = Char }]
       ( lines: Array[text]^{}, width: Int, textAlign: TextAlignment )
       ( using Text is Measurable, Hyphenation )
-    :   Series[text] =
+    :   Sequence[text] =
 
-      lines.to[Series].map(Flow.shorten(_, width, ellipsis))
+      lines.to[Sequence].map(Flow.shorten(_, width, ellipsis))
 
   case class Shortened(fixedWidth: Int, ellipsis: Text = t"…") extends Columnar:
     // Elastic between one cell and its natural width, truncating whatever exceeds the
@@ -156,9 +156,9 @@ package columnar:
     def fit[text: Textual { type Result = Char }]
       ( lines: Array[text]^{}, width: Int, textAlign: TextAlignment )
       ( using Text is Measurable, Hyphenation )
-    :   Series[text] =
+    :   Sequence[text] =
 
-      lines.to[Series].map(Flow.shorten(_, width, ellipsis))
+      lines.to[Sequence].map(Flow.shorten(_, width, ellipsis))
 
   case class Collapsible(threshold: Double) extends Columnar:
     // Rigid at its natural width, but drops from the table entirely when space runs out;
@@ -170,6 +170,6 @@ package columnar:
     def fit[text: Textual { type Result = Char }]
       ( lines: Array[text]^{}, width: Int, textAlign: TextAlignment )
       ( using Text is Measurable, Hyphenation )
-    :   Series[text] =
+    :   Sequence[text] =
 
-      lines.to[Series]
+      lines.to[Sequence]

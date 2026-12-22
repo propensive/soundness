@@ -419,11 +419,11 @@ object Tui:
     // only ever constructed whole (and the `Form` re-assigns its single `layout` var
     // atomically), so an index confined to `entries` (an `Ordinal in entries.type`) is
     // proof of bounds for exactly the values it will access.
-    private[ultimatum] case class Layout(entries: Series[Entry]):
+    private[ultimatum] case class Layout(entries: Sequence[Entry]):
       // The indices of the focusable entries, in leaf order, each already confined to
       // `entries` — minted once at construction, sound because `entries` is immutable.
-      val focusables: Series[Ordinal in entries.type] =
-        val builder = Series.gathering[Ordinal in entries.type].newBuilder
+      val focusables: Sequence[Ordinal in entries.type] =
+        val builder = Sequence.gathering[Ordinal in entries.type].newBuilder
         entries.iterate: index => if entries(index).focus.present then builder += index
         builder.result()
 
@@ -450,7 +450,7 @@ object Tui:
   // companion's `apply`, which mints the fresh `Form^`.
   extends scala.caps.ExclusiveCapability, scala.caps.Stateful:
     // The one immutable snapshot of the derived layout, re-assigned atomically by `refresh`.
-    private var layout: Form.Layout = Form.Layout(Series())
+    private var layout: Form.Layout = Form.Layout(Sequence())
     private var focused: Optional[Focus] = Unset
 
     // Whether `layout`'s geometry no longer describes the terminal (set by a resize): the
@@ -491,9 +491,9 @@ object Tui:
 
     // Snapshot the live tree's leaves; keep focus on the same widget if it still
     // exists, else fall back to the first focusable.
-    private update def rederive(): Series[Pane] =
+    private update def rederive(): Sequence[Pane] =
       bind(pane)
-      val panes = pane.leaves.to[Series]
+      val panes = pane.leaves.to[Sequence]
 
       val stays = focused.lay(false): widget =>
         panes.exists:
@@ -551,7 +551,7 @@ object Tui:
     // solved rectangle (and its focus, for widgets) in one immutable `Layout`. The
     // `zip` makes the pairing total by construction: there are no separate sequences
     // whose lengths must silently agree.
-    private def solve(panes: Series[Pane], previous: Form.Layout, stale: Boolean)
+    private def solve(panes: Sequence[Pane], previous: Form.Layout, stale: Boolean)
     :   Form.Layout =
 
       val frame = liveFrame(previous, stale)
@@ -621,7 +621,7 @@ object Tui:
           updated.entries.iterate(paint(updated)(_))
 
         case Occupancy.Fullscreen =>
-          val previousRegions = if stale then Series() else previous.entries.map(_.region)
+          val previousRegions = if stale then Sequence() else previous.entries.map(_.region)
 
           // An animated fixture is dirty by definition: its appearance depends on the clock, not on
           // its rectangle or its state, so nothing else in `dirtyCells` would notice it changing.
@@ -901,7 +901,7 @@ object Tui:
 
     // Each grid column's limits, folded over the children occupying it (row-major order): a
     // column must hold its widest child minimum and may not exceed any child's cap.
-    private def gridColumns(childWidths: Series[Limits], columns: Int): Series[Limits] =
+    private def gridColumns(childWidths: Sequence[Limits], columns: Int): Sequence[Limits] =
       val cols = columns.max(1).min(childWidths.size.max(1))
 
       Interval.initial(cols).tabulate: column =>
@@ -918,7 +918,7 @@ object Tui:
 
     // Each grid row's height: content-sized, at the tallest minimum among the row's children.
     // The last row may have fewer children than there are columns.
-    private def gridRows(childHeights: Series[Limits], columns: Int): Series[Int] =
+    private def gridRows(childHeights: Sequence[Limits], columns: Int): Sequence[Int] =
       val cols = columns.max(1).min(childHeights.size.max(1))
 
       Interval.initial((childHeights.size + cols - 1)/cols).tabulate: row =>
@@ -933,7 +933,7 @@ object Tui:
     // A grid's width limits: its columns laid side by side with gaps, like a strip of the
     // per-column folds.
     private def gridWidthLimits
-      ( own: Limits, childWidths: Series[Limits], columns: Int, gap: Int )
+      ( own: Limits, childWidths: Sequence[Limits], columns: Int, gap: Int )
     :   Limits =
 
       val cols = gridColumns(childWidths, columns)
@@ -947,7 +947,7 @@ object Tui:
 
     // A grid's height limits: its rows are content-sized, so the grid is rigid at their total.
     private def gridHeightLimits
-      ( own: Limits, childHeights: Series[Limits], columns: Int, gap: Int )
+      ( own: Limits, childHeights: Sequence[Limits], columns: Int, gap: Int )
     :   Limits =
 
       val rows = gridRows(childHeights, columns)
@@ -978,7 +978,7 @@ object Tui:
           own
 
         case Split(_, Arrangement.Grid(columns, gap), children) =>
-          val childLimits = children.map(_.measure(arrangement)).to[Series]
+          val childLimits = children.map(_.measure(arrangement)).to[Sequence]
 
           arrangement match
             case Arrangement.Strip => Frame.gridWidthLimits(own, childLimits, columns, gap)
@@ -999,11 +999,11 @@ object Tui:
         // Column widths are negotiated across every row with the shared solver (each column's
         // fold of its members' limits, weighted by its members' largest fraction); rows are
         // content-sized and stacked, clamped to the grid's rectangle.
-        val frames: Series[Frame] = children.to[Series]
+        val frames: Sequence[Frame] = children.to[Sequence]
         val cols = columns.max(1).min(frames.size.max(1))
         val columnLimits = Frame.gridColumns(frames.map(_.measure(Arrangement.Strip)), cols)
 
-        val tracks: Series[Flex] = columnLimits.tabulate: column =>
+        val tracks: Sequence[Flex] = columnLimits.tabulate: column =>
           val limits = columnLimits(column)
           var weight: Optional[Double] = Unset
 
@@ -1015,7 +1015,7 @@ object Tui:
           Flex(Metrics(limits.min), weight.or(1.0), limits.max)
 
         // Each column's left edge and width, and each row's top edge and height.
-        val columnSpans: Series[(Int, Int)] = Series.build[(Int, Int)]: spans =>
+        val columnSpans: Sequence[(Int, Int)] = Sequence.build[(Int, Int)]: spans =>
           var left = region.left
 
           Flex.solve(tracks, region.width, gap).each: solved =>
@@ -1023,7 +1023,7 @@ object Tui:
             spans.add((left, width))
             left += width + gap
 
-        val rowSpans: Series[(Int, Int)] = Series.build[(Int, Int)]: spans =>
+        val rowSpans: Sequence[(Int, Int)] = Sequence.build[(Int, Int)]: spans =>
           var top = region.top
 
           Frame.gridRows(frames.map(_.measure(Arrangement.Stack)), cols).each: height =>
@@ -1057,7 +1057,7 @@ object Tui:
             Flex(Metrics(limits.min), child.sizing.fraction, limits.max)
 
         // The stdlib view of the solved sizes, as above, is scanned and zipped as a `Vector`.
-        val sizes = Flex.solve(tracks.to[Series], available).stdlib.map(_.or(0))
+        val sizes = Flex.solve(tracks.to[Sequence], available).stdlib.map(_.or(0))
 
         val start = arrangement match
           case Arrangement.Strip => region.left
@@ -1131,7 +1131,7 @@ object Tui:
       case Branch(sizing, arrangement, panes) =>
         Branch(sizing.copy(fraction = fraction), arrangement, panes)
 
-  // A mutable, ordered container of child panes, backed by a `Series` for random
+  // A mutable, ordered container of child panes, backed by a `Sequence` for random
   // access. Holding a reference to it lets the layout change while a `form` is
   // running: appending a pane, or inserting one before or after an existing pane,
   // re-tiles the running form. Mutations are picked up the next time the form
@@ -1143,7 +1143,7 @@ object Tui:
   class Panes(initial: Pane*):
     // Internally a raw `Vector`: this is imperative container state, and the mutation operations
     // (`patch`, `indexWhere`, `:+`) belong to the stdlib surface. The public API exposes
-    // `Series`. The container is mutated from background tasks, so the vector lives in an atomic
+    // `Sequence`. The container is mutated from background tasks, so the vector lives in an atomic
     // cell and each mutation is one compare-and-set transition: concurrent mutations cannot lose a
     // pane.
     private val vector: Atomic.Ref[Vector[Pane]] = Atomic.Ref(initial.to(Vector))
@@ -1165,7 +1165,7 @@ object Tui:
       // [field-purity] form wake callback escapes into long-lived container
       onChange() = caps.unsafe.unsafeAssumePure(wake)
 
-    def contents: Series[Pane] = Series.from(vector())
+    def contents: Sequence[Pane] = Sequence.from(vector())
     def size: Int = vector().length
     def apply(index: Int): Pane = vector()(index)
 
@@ -2120,25 +2120,25 @@ object Tui:
   enum Checklist:
     case Rows, Breadcrumb, Beads, Numbered, Ribbon
 
-    def gaugeable(using gauging: Gauging): Series[Step] is Gaugeable = new Gaugeable:
-      type Self = Series[Step]
+    def gaugeable(using gauging: Gauging): Sequence[Step] is Gaugeable = new Gaugeable:
+      type Self = Sequence[Step]
 
       // Only a design that shows a working step needs the clock.
       override def period: Optional[Int] = Checklist.this match
         case Rows | Beads => 80
         case _            => Unset
 
-      override def minWidth(status: Series[Step]): Int = 3
+      override def minWidth(status: Sequence[Step]): Int = 3
 
-      override def height(status: Series[Step], width: Int): Int = Checklist.this match
+      override def height(status: Sequence[Step], width: Int): Int = Checklist.this match
         case Rows => status.size.max(1)
         case _    => 1
 
-      def rows(status: Series[Step], tick: Tick, width: Int): List[Teletype] =
+      def rows(status: Sequence[Step], tick: Tick, width: Int): List[Teletype] =
         Checklist.this.draw(status, tick, width, gauging)
 
-    def draw(steps: Series[Step], tick: Tick, width: Int, gauging: Gauging): List[Teletype] =
-      // Derived here rather than carried by a wrapper type: a run of steps is just a `Series`.
+    def draw(steps: Sequence[Step], tick: Tick, width: Int, gauging: Gauging): List[Teletype] =
+      // Derived here rather than carried by a wrapper type: a run of steps is just a `Sequence`.
       val current: Optional[Step] = steps.seek(_.standing == Standing.Running)
       val started = steps.count(_.standing != Standing.Pending)
       val count = steps.size
@@ -2426,7 +2426,7 @@ object Tui:
   case class Facet(shed: Int, minWidth: Int, flexible: Boolean, render: Int -> Teletype)
 
   object Gradient:
-    def apply(stops: (Color in Srgb)*): Gradient = Gradient(Series(stops*))
+    def apply(stops: (Color in Srgb)*): Gradient = Gradient(Sequence(stops*))
 
   // An N-stop colour ramp over sRGB. `iridescence` supplies only a pairwise interpolation
   // (`Palette.mix`), so this builds the ramp piecewise from it: the stops are evenly spaced, and a
@@ -2434,7 +2434,7 @@ object Tui:
   // one colour across the whole lower half before it starts to climb.
   // This is a general facility, and a candidate to move into `iridescence` alongside `Spectrum`; it
   // is local for now so that adding it does not touch a module everything else depends on.
-  case class Gradient(stops: Series[Color in Srgb]):
+  case class Gradient(stops: Sequence[Color in Srgb]):
     def apply(position: Double): Color in Srgb =
       val count = stops.size
 
@@ -2727,12 +2727,12 @@ object Tui:
     // Reduce `samples` to exactly `width` values by taking the maximum of each group. A sparkline
     // narrower than its series must drop information; taking the maximum keeps the peaks, whereas
     // truncating would silently show only the oldest samples and misrepresent the shape.
-    def decimate(samples: Series[Fraction], width: Int): Series[Fraction] =
+    def decimate(samples: Sequence[Fraction], width: Int): Sequence[Fraction] =
       val count = samples.size
 
       if count <= width || width <= 0 then samples else
 
-        Series.build[Fraction]: cells =>
+        Sequence.build[Fraction]: cells =>
           Interval.zerary(0, width).each: ordinal =>
             val cell = ordinal.n0
             val from = cell*count/width
@@ -2748,26 +2748,26 @@ object Tui:
       case Tall => 2
       case _    => 1
 
-    // Keyed on a plain `Series[Double]`, and scaled to the samples it is given.
-    def gaugeable(using gauging: Gauging): Series[Double] is Gaugeable = scaled(Unset, Unset)
+    // Keyed on a plain `Sequence[Double]`, and scaled to the samples it is given.
+    def gaugeable(using gauging: Gauging): Sequence[Double] is Gaugeable = scaled(Unset, Unset)
 
     // The same, with the scale fixed. A fixed scale is a presentation decision, not part of the
     // data: a sparkline that rescales itself every frame makes a steady signal look erratic, and
     // only the caller knows which reading is wanted.
     def scaled(floor: Optional[Double], ceiling: Optional[Double])(using gauging: Gauging)
-    :   Series[Double] is Gaugeable =
+    :   Sequence[Double] is Gaugeable =
 
       new Gaugeable:
-        type Self = Series[Double]
-        override def minWidth(status: Series[Double]): Int = 1
-        override def columns(status: Series[Double]): Int = status.size.max(1)
-        override def height(status: Series[Double], width: Int): Int = rowCount
+        type Self = Sequence[Double]
+        override def minWidth(status: Sequence[Double]): Int = 1
+        override def columns(status: Sequence[Double]): Int = status.size.max(1)
+        override def height(status: Sequence[Double], width: Int): Int = rowCount
 
-        def rows(status: Series[Double], tick: Tick, width: Int): List[Teletype] =
+        def rows(status: Sequence[Double], tick: Tick, width: Int): List[Teletype] =
           Sparkline.this.draw(status, floor, ceiling, width, gauging)
 
     def draw
-      ( samples: Series[Double],
+      ( samples: Sequence[Double],
         floor:   Optional[Double],
         ceiling: Optional[Double],
         width:   Int,
@@ -2828,9 +2828,9 @@ object Tui:
 
     // Split by code point rather than by `Char`, so that an astral frame (an emoji clock face) is
     // one frame and not two halves of a surrogate pair. Frames that are themselves multi-codepoint
-    // clusters have to be given explicitly, as a `Series`.
-    private def codepoints(text: Text): Series[Text] =
-      val builder = Series.gathering[Text].newBuilder
+    // clusters have to be given explicitly, as a `Sequence`.
+    private def codepoints(text: Text): Sequence[Text] =
+      val builder = Sequence.gathering[Text].newBuilder
       val string = text.s
       var index = 0
 
@@ -2848,7 +2848,7 @@ object Tui:
   // is not permitted — the chain that lets an emoji design degrade to a BMP one and a wide marquee
   // to a single spinning cell.
   case class Spinner
-    ( frames:     Series[Text],
+    ( frames:     Sequence[Text],
       interval:   Int               = 80,
       columns:    Int               = 1,
       repertoire: Gaugeable.Glyphs  = Gaugeable.Glyphs.Unicode,

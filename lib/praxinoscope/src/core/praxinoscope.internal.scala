@@ -186,9 +186,9 @@ object internal:
       // A state is its interior Symbol pcs plus its acceptance: two subsets with identical
       // transitions but different acceptance must not merge.
       val ids = Registry[(scala.List[Int], Boolean, Boolean), Int]()
-      val work = Sequence[(scala.List[Int], Boolean)]()
-      val transitions = Sequence[scala.Array[Int]]()
-      val accepting = Sequence[Boolean]()
+      val work = Buffer[(scala.List[Int], Boolean)]()
+      val transitions = Buffer[scala.Array[Int]]()
+      val accepting = Buffer[Boolean]()
       var overflow = false
 
       def stateId(pcs: scala.List[Int], first: Boolean): Int =

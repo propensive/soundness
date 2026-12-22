@@ -43,9 +43,9 @@ import prepositional.*
 // array. Both are gated exactly like `Countable`, and for the same reason: an operation whose
 // name sounds like a peek should announce it when it is not.
 object Terminable:
-  // O(1): the last leaf of a series is held outside its tree.
-  given series: [element, seq <: Series[element]] => seq is Terminable by element =
-    Series.last(_)
+  // O(1): the last leaf of a sequence is held outside its tree.
+  given sequence: [element, seq <: Sequence[element]] => seq is Terminable by element =
+    Sequence.last(_)
 
   // O(1): the last slot is read directly.
   given frozenArray: [element] => (Array[element]^{}) is Terminable by element =
@@ -78,9 +78,9 @@ trait Terminable extends Typeclass.Pure, Operable:
 // is `Resultant` rather than `Self` because dropping the last element can empty the container,
 // so a `Populated` receiver must not carry its proof through.
 object Truncable:
-  // O(1) amortised: a series is cut at either end without a copy.
-  given series: [element, seq <: Series[element]] => seq is Truncable to Series[element] =
-    Series.lead(_)
+  // O(1) amortised: a sequence is cut at either end without a copy.
+  given sequence: [element, seq <: Sequence[element]] => seq is Truncable to Sequence[element] =
+    Sequence.lead(_)
 
   given text: [text <: Text] => text is Truncable to Text =
     text => text.s.substring(0, text.s.length - 1).nn.tt

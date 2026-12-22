@@ -41,21 +41,21 @@ import prepositional.*
 object Appendable:
   // What `:+` is in a pattern. It is a name-based extractor, as `::` is.
   object Extractor:
-    final class View[element](series: Series[element]):
-      def isEmpty: Boolean = Series.nil(series)
+    final class View[element](sequence: Sequence[element]):
+      def isEmpty: Boolean = Sequence.nil(sequence)
       def get: this.type = this
-      def _1: Series[element] = Series.lead(series)
-      def _2: element = Series.last(series)
+      def _1: Sequence[element] = Sequence.lead(sequence)
+      def _2: element = Sequence.last(sequence)
 
-    def unapply[element](series: Series[element]): View[element] = View(series)
+    def unapply[element](sequence: Sequence[element]): View[element] = View(sequence)
 
   // Appending to a `List` copies all of it: O(n), so the instance demands the marker.
   given list: [element, list <: List[element]] => (complexity: Dysasymptotic.LinearEdit)
   =>  list is Appendable by element =
     (list, element) => Universal.cast[list](List.append(list, element))
 
-  given series: [element, sequence <: Series[element]] => sequence is Appendable by element =
-    (sequence, element) => Universal.cast[sequence](Series.append(sequence, element))
+  given sequence: [element, sequence <: Sequence[element]] => sequence is Appendable by element =
+    (sequence, element) => Universal.cast[sequence](Sequence.append(sequence, element))
 
   // Lazily: nothing is forced by the append itself.
   given chain: [element] => Chain[element] is Appendable by element =
@@ -84,7 +84,7 @@ trait Appendable extends Typeclass.Pure, Operable:
 extension [self, operand](value: self)(using appendable: self is Appendable by operand)
   infix def :+ (element: operand): self = appendable.append(value, element)
 
-// `:+` in a pattern: `case most :+ last =>` matches a `Series` with an element, as all
+// `:+` in a pattern: `case most :+ last =>` matches a `Sequence` with an element, as all
 // but its last and its last. It is a method beside the operator, since two methods may share
 // a name where an object and a method may not, and a pattern asks only that what it names
 // has an `unapply`.

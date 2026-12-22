@@ -1,8 +1,6 @@
 jiku 2 language
 
-!   entry .sequenceIsSpreadable   lets a sequence be spliced into varargs: `f(sequence*)`
-!       Subtype-parametric, so a branded `Sequence[a] & Populated` splices too.
-@ 0 2 0 1155db73aaee23460b0ac59331e719e1
+@ 0 2 0 177f9be8561403450725c5cac77d5363
 +   entry .sequenceIsSpreadable
 +     info
 +         permet de passer une séquence en varargs par splice : `f(sequence*)`

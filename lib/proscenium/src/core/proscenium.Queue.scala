@@ -45,7 +45,7 @@ import scala.caps
 // one taken only `start`, so a queue which is added to and taken from in turn does not wait,
 // at each, for what the other wrote.
 //
-// The array is of the elements' own kind (see `Series.Shape`), so a queue of integers holds
+// The array is of the elements' own kind (see `Sequence.Shape`), so a queue of integers holds
 // them unboxed, and an `Int` or a `Long` which is known to be one where it is written is
 // neither boxed nor unboxed at either end.
 //
@@ -249,5 +249,5 @@ object Queue:
   private[proscenium] inline val Least = 16
 
   // A new, empty queue, to hold and to write.
-  def apply[element]()(using shape: Series.Shape[element]): Queue[element]^ =
+  def apply[element]()(using shape: Sequence.Shape[element]): Queue[element]^ =
     new Queue[element](shape.kind)

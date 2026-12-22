@@ -47,7 +47,7 @@ import murmuration.to
 import savagery.Svg.{Figure, Group}
 
 object Histogram:
-  case class Fit(edges: Series[Double], abscissa: Scale, ordinate: Scale)
+  case class Fit(edges: Sequence[Double], abscissa: Scale, ordinate: Scale)
 
   // A histogram draws the same components as a bar chart.
   trait Style extends Bars.Style
@@ -64,7 +64,7 @@ object Histogram:
       traversable.traverse(collection).map(positions(_)).to[List]
 
   private[tasseomancy] def positions[y: Continuous as continuous](samples: Samples[y])
-  :   (Text, Series[Double]) =
+  :   (Text, Sequence[Double]) =
 
     (samples.name, samples.values.map(continuous.position(_)))
 
@@ -78,22 +78,22 @@ object Histogram:
   // array's. The tallying is a method of its own because an array is read through `at` as a
   // parameter, and not as the local value which made it: the instance for a local value's
   // array is inferred over the capability the value hides.
-  private def counts(fit: Histogram.Fit, values: Series[Double]): Array[Int]^{} =
+  private def counts(fit: Histogram.Fit, values: Sequence[Double]): Array[Int]^{} =
     val tally: Array[Int]^ = Array.allocate[Int](fit.edges.size - 1)
     count(tally, fit, values)
     Array.freeze(tally)
 
-  private def count(tally: Array[Int]^, fit: Histogram.Fit, values: Series[Double]): Unit =
+  private def count(tally: Array[Int]^, fit: Histogram.Fit, values: Sequence[Double]): Unit =
     values.foreach: value =>
       val slot = bin(fit, value)
       val counted: Int = tally.at(slot.z).or(0)
       tally(slot) = counted + 1
 
-  private def mostCounted(fit: Histogram.Fit, all: List[(Text, Series[Double])]): Int =
+  private def mostCounted(fit: Histogram.Fit, all: List[(Text, Sequence[Double])]): Int =
     all.fold(0): (acc, entry) => counts(fit, entry(1)).fold(acc)(_.max(_))
 
   private def plottable[data, y: {Continuous as continuous, Calibration as calibration}]
-    ( extract: data -> List[(Text, Series[Double])] )
+    ( extract: data -> List[(Text, Sequence[Double])] )
   :   data is Plottable in Histogram to Histogram.Fit by Histogram.Style =
 
     new Plottable:
@@ -130,7 +130,7 @@ object Histogram:
           count += 1
 
         val abscissa = Scale(first, edge, Scale.Transform.Linear, continuous.notation)
-        val provisional = Histogram.Fit(edges.reverse.to[Series], abscissa, abscissa)
+        val provisional = Histogram.Fit(edges.reverse.to[Sequence], abscissa, abscissa)
         val most = mostCounted(provisional, all)
         val counting = Scale.Notation(name = t"count")
 

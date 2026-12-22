@@ -56,7 +56,7 @@ def evolve[element: {ClassTag, Discernible}]
 
       case left :: right :: more =>
         val changes: List[Diff.Change[element]] =
-          val diff0 = diff(left.to[Series], right.to[Series])
+          val diff0 = diff(left.to[Sequence], right.to[Sequence])
           similar.lay(diff0.edits)(diff0.rdiff(_).changes).to(List)
 
 
@@ -73,7 +73,7 @@ def evolve[element: {ClassTag, Discernible}]
             val right = inserts.to[Array]
 
             val updates: List[Atom[element]] =
-              diff(left.to[Series], right.to[Series], _.value == _.value)
+              diff(left.to[Sequence], right.to[Sequence], _.value == _.value)
               . edits.to(List).map:
                   case Diff.Ins(_, value)    => value
                   case Diff.Del(index, _)    => left.readUnchecked(index)
@@ -130,22 +130,22 @@ def evolve[element: {ClassTag, Discernible}]
 
 // The elements compared by their type's equality.
 def diff[element: Discernible as discernible]
-  ( leftSeries: Series[element], rightSeries: Series[element] )
+  ( leftSequence: Sequence[element], rightSequence: Sequence[element] )
 :   Diff[element] & Retained =
 
-  diff(leftSeries, rightSeries, discernible.equal(_, _))
+  diff(leftSequence, rightSequence, discernible.equal(_, _))
 
 def diff[element]
-  ( leftSeries:  Series[element],
-    rightSeries: Series[element],
+  ( leftSequence:  Sequence[element],
+    rightSequence: Sequence[element],
     compare:     (element, element) => Boolean )
 :   Diff[element] & Retained =
 
   // The Myers walk reads both sequences positionally, thousands of times, at indices its own
   // invariants already keep in range; a single stdlib view of each is bound here rather than
   // threading a bounds proof through every read.
-  val left = leftSeries.stdlib
-  val right = rightSeries.stdlib
+  val left = leftSequence.stdlib
+  val right = rightSequence.stdlib
 
   // Every edit the backtrack constructs carries its element (`left(position)` or
   // `right(rightPosition)`), so each is minted `Retained` at construction and the assembled

@@ -104,9 +104,9 @@ private[octogenarian] object Merging:
     ( base: List[Text], ours: List[Text], theirs: List[Text], oursLabel: Text, theirsLabel: Text )
   :   (List[Text], Boolean) =
 
-    val baseList: Sequence[Text]^ = Sequence()
-    val oursList: Sequence[Text]^ = Sequence()
-    val theirsList: Sequence[Text]^ = Sequence()
+    val baseList: Buffer[Text]^ = Buffer()
+    val oursList: Buffer[Text]^ = Buffer()
+    val theirsList: Buffer[Text]^ = Buffer()
     base.each(baseList.add(_))
     ours.each(oursList.add(_))
     theirs.each(theirsList.add(_))
@@ -131,10 +131,10 @@ private[octogenarian] object Merging:
       clear(0)
       record(edits)
 
-    fill(oursMatch, diff(Series(base*), Series(ours*)).edits.to(List))
-    fill(theirsMatch, diff(Series(base*), Series(theirs*)).edits.to(List))
+    fill(oursMatch, diff(Sequence(base*), Sequence(ours*)).edits.to(List))
+    fill(theirsMatch, diff(Sequence(base*), Sequence(theirs*)).edits.to(List))
 
-    def slice(list: Sequence[Text]^, from: Int, until: Int): List[Text] =
+    def slice(list: Buffer[Text]^, from: Int, until: Int): List[Text] =
       def recur(index: Int, acc: List[Text]): List[Text] =
         if index < from then acc else recur(index - 1, list.read(index) :: acc)
 

@@ -50,7 +50,7 @@ import murmuration.to
 import savagery.Svg.{Figure, Group, Outline}
 
 object Pie:
-  case class Fit(labels: Series[Text], total: Double)
+  case class Fit(labels: Sequence[Text], total: Double)
 
   // The components of a pie: its wedges, given as the path operations of their outlines, and the
   // percentage set on any wedge at least `labelThreshold` of the whole. `hole` hollows the

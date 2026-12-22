@@ -399,19 +399,19 @@ extension [self](value: self)
       case _ =>
         if traversable.traverse(value).exists(_ => true) then terminable.last(value) else Unset
 
-// A sequence is searched, and its last element read, as a collection's is, though it is not
+// A buffer is searched, and its last element read, as a collection's is, though it is not
 // `Traversable`: a typeclass's subject cannot be a type which holds a capability. These are
 // beside the operations they overload, since an extension found in one scope hides those of
 // the same name in the scopes outside it.
-extension [element](sequence: Sequence[element]^)
+extension [element](buffer: Buffer[element]^)
   def where(predicate: element => Boolean): Optional[Ordinal] =
-    val index = sequence.position(predicate)
+    val index = buffer.position(predicate)
     if index < 0 then Unset else index.z
 
   def seek(predicate: element => Boolean): Optional[element] =
-    sequence.probe(sequence.position(predicate), Unset)
+    buffer.probe(buffer.position(predicate), Unset)
 
-  def last: Optional[element] = sequence.probe(sequence.size - 1, Unset)
+  def last: Optional[element] = buffer.probe(buffer.size - 1, Unset)
 
 // The two ends of a queue, read without being taken: the front is the oldest element, which
 // `take` would give, and the back the newest. Each is `Unset` for a queue which is empty.

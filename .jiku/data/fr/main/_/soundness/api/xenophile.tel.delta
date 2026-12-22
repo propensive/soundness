@@ -67,7 +67,7 @@ jiku 2 language
 !   entry .sequenceDecodable   a `Sequence` read from a JavaScript array, element by element
 !   entry .urlEncodable   an address crosses as its text
 !   entry .urlDecodable   an address read from the text of a JavaScript value, such as a `URL`
-@ 0 11 0 0e2e1ac3f99c0935066cb5525dcb77bb
+@ 0 11 0 1328d17e00eab92400d41c425c1255db
 +   entry .unitDecodable   un `Unit` lu depuis n'importe quoi : le résultat d'un appel effectué pour son effet
 +   entry .foreignEncodable   un `Foreign` franchit la frontière sous forme de la valeur JavaScript qu'il retient
 +   entry .foreignDecodable   un `Foreign` lu comme la valeur JavaScript elle-même

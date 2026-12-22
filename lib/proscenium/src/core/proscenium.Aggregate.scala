@@ -52,7 +52,7 @@ object Aggregate:
   private inline def erased(instance: Discernible): Discernible.Derived[Any] =
     scala.Universal.cast[Discernible.Derived[Any]](instance)
 
-  // A `List`, a `Series` or a `Ledger`: each is one of the standard library's collections
+  // A `List`, a `Sequence` or a `Ledger`: each is one of the standard library's collections
   // beneath, read here in the order it yields its elements. `agrees` says whether that is
   // also how the collection's own `equals` compares it, which a ledger's is not: the map
   // beneath it is equal to one with the same entries in another order.
@@ -62,7 +62,7 @@ object Aggregate:
 
     private val each = erased(part)
 
-    // A `Ledger` is a table of its own, a `Chain` a cell of its own and a `Series` a tree of
+    // A `Ledger` is a table of its own, a `Chain` a cell of its own and a `Sequence` a tree of
     // its own; anything else is one of the standard library's.
     private def elements(value: self): Iterator[Any] =
       if value.isInstanceOf[MapTable[?, ?]]
@@ -71,8 +71,8 @@ object Aggregate:
       then ListCell.iterator(scala.Universal.cast[ListCell[Any]](value))
       else if value.isInstanceOf[Chain[?]]
       then scala.Universal.cast[Chain[Any]](value).iterator
-      else if value.isInstanceOf[SeriesTree[?]]
-      then Series.iterator(Series.of(scala.Universal.cast[SeriesTree[Any]](value)))
+      else if value.isInstanceOf[SequenceTree[?]]
+      then Sequence.iterator(Sequence.of(scala.Universal.cast[SequenceTree[Any]](value)))
       else scala.Universal.cast[sci.Iterable[Any]](value).iterator
 
     def digest(value: self): Long =

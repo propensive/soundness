@@ -143,42 +143,7 @@ jiku 2 language
 +         Bereich des Eintrags verbraucht ist.
 +   entry .Field   die Typklasse, die die Produkt-Ableitung pro Feld auflöst: wie ein Feld aus einem `Tel.Reader` liest
 
-!   entry .aggregableParsed   `source.read[T in Tel]` for a type with a `Tel.Parsable`: direct parsing, no tree
-!       In implicit scope, and chosen over `Tel.aggregableIn` whenever the type has a
-!       `Tel.Parsable`. The value is parsed straight from the bytes through a `Tel.Reader`.
-!       Without a position index to resolve against, `parsing.trackPositions` instead makes
-!       each focus and error take its span from the parser as it goes.
-!   entry .readableParsed   `data.read[T in Tel]` of bytes already in hand, through a `Tel.Parsable`
-!       Concrete in `Data`, so it beats the composed stream pipeline when the whole content is
-!       present: the bytes are parsed in place rather than wrapped in a one-element stream.
-!   entry .textParsable   direct parsing of a `Text` scalar: the entry's atom
-!       A missing atom raises `Absent` (401); the field's value is the atom text.
-!   entry .stringParsable   direct parsing of a `String` scalar
-!   entry .intParsable   direct parsing of an `Int`, read from the atom's bytes without building its text
-!       A missing atom raises `Absent` and an unparseable one `NotScalar(text, t"Int")` (402),
-!       so the direct and tree paths report the same errors.
-!   entry .longParsable   direct parsing of a `Long`, read from the atom's bytes
-!   entry .doubleParsable   direct parsing of a `Double`, through the atom's text
-!   entry .booleanParsable   direct parsing of a `Boolean` from an explicit `true` or `false` atom
-!   entry .telParsable   `Tel` read directly, through the tree bridge over `Tel.telDecodable`
-!   entry .iterableParsable   a collection of directly-parsable elements, for any `Iterable` with a `Factory`
-!       Nominal: the element type must itself have a `Tel.Parsable`, so the read trigger stays
-!       opt-in. Every same-keyword occurrence is gathered.
-!   entry .listParsable   a `List` of directly-parsable elements
-!   entry .setParsable   a `Set` of directly-parsable elements
-!   entry .seriesParsable   a `Sequence` of directly-parsable elements
-!   entry .listAggregable   `source.read[List[Tel]]`: every document of a multi-document source, parsed eagerly
-!       TEL §6.1: documents are separated by `##` lines. The whole source is parsed before the
-!       list is returned; `read[Chain[Tel]]` and the `documents` extension parse lazily.
-!   entry .streamAggregable   `source.read[Chain[Tel]]`: the documents of a multi-document source, parsed on demand
-!       More specific than turbulence's generic `Chain` aggregable, which would otherwise wrap
-!       the whole source as a single element.
-!   entry .loadable   `text.load[Tel]`: a document with its `Tel.Metadata`, parsed from text as it arrives
-!       The text is transcoded to UTF-8, the parser's own input, and parsed as it arrives; the
-!       result is a `Document[Tel]` pairing the value with its interpreter directive, pragma,
-!       line endings and continuation. Under `parsing.trackPositions` the loaded document keeps
-!       its position index.
-@ 0 35 0 0c18a69e4441af3314ce0012f2592c4c
+@ 0 35 0 0fff8edc0a1f7c560a5f9e2039d021bb
 +   entry .aggregableParsed   `source.read[T in Tel]` für einen Typ mit einem `Tel.Parsable`: direktes Parsen, kein Baum
 +       Im impliziten Geltungsbereich und gegenüber `Tel.aggregableIn` gewählt, wann immer der Typ ein
 +       `Tel.Parsable` hat. Der Wert wird über einen `Tel.Reader` direkt aus den Bytes geparst. Ohne
@@ -430,53 +395,7 @@ jiku 2 language
 +     entry .conjunction   leitet das `Tels.Schematic` eines Produkttyps ab
 +     entry .disjunction   leitet das `Tels.Schematic` eines Summentyps ab
 
-!       Mixed into the `Tels` companion so that its givens are in the implicit scope of
-!       `Tels.Type`; not for direct use. `Tels` inherits its members, which are reached as
-!       `Tels.tels` and so on: the givens `encoded`, `text`, `string`, `int`, `long`,
-!       `double`, `boolean`, `optional`, `list`, `set`, `sequence`, `map` and `schematic`, and
-!       the method `tels`.
-!   entry #encoded   derives the schema of a type with a declared BinTEL encoding
-!       A type marked `Tel.Encoded[name]` derives as a scalar whose `encoding` is `name`, so the
-!       AST and the staged BinTEL paths agree on its wire form by construction. In implicit
-!       scope through the `Tels` companion.
-!   entry #text   `Text` derives as an unconstrained scalar
-!   entry #string   `String` derives as an unconstrained scalar
-!   entry #int   `Int` derives as an unconstrained scalar
-!   entry #long   `Long` derives as an unconstrained scalar
-!   entry #double   `Double` derives as an unconstrained scalar
-!   entry #boolean   `Boolean` derives as an unconstrained scalar holding `true` or `false`
-!       A `Boolean` field is a scalar, not a `Flag`: the document writes `active true`, and a
-!       bare keyword is not a value.
-!   entry #optional   an `Optional[T]` field derives as `T`'s schema with `Loose` required polarity
-!       The field is written `optional`; its definitions, layers and identities are `T`'s.
-!   entry #list   a `List[T]` field derives as a repeatable, optional field of `T`'s schema
-!       TEL repeats a field rather than wrapping it in a collection: `item 1`, `item 2`, `item 3`
-!       are three occurrences of one `item` member, declared `optional repeatable`.
-!   entry #set   a `Set[T]` field derives as a repeatable, optional field of `T`'s schema
-!   entry #sequence   a `Sequence[T]` field derives as a repeatable, optional field of `T`'s schema
-!   entry #map   a `Map[K, V]` field derives as repeatable `entries` of `key` and `value`
-!       The `entries` struct is inline — it has no record of its own to reference — so a schema
-!       with a `Map` field types documents but cannot be rendered by `Tels.Renderer`
-!       (`InlineStruct`), hashed or signed.
-!   entry #schematic   derives the schema of any product or sum type, through `Tels.Derivation`
-!       A case class derives as a record of its fields, each keyword the field's name in
-!       kebab-case (or its `@name`), `Optional` and collection fields loosened as `#optional`
-!       and `#list` say, and `@assign(layer)` fields grouped into layers. An enum or sealed
-!       trait derives as a select of its cases, with `@retract(layer)` cases excluded by the
-!       named layer; at a member position a sum is reached through a record named
-!       `<Sum>Value` holding one `select` of it, since a field cannot reference a select
-!       directly (E217).
-!   entry #tels   assembles the schema of a type: `Tels.tels[T](name)`
-!       Collects the identities of every definition the type and the types it references
-!       contribute, names them — a type keeps its simple name unless another type reached from
-!       the root shares it, in which case each is qualified by its enclosing types (`Phrase.Code`
-!       and `Element.Code` become `PhraseCode` and `ElementCode`), deepening until they differ —
-!       registers each record and select once, forms the `@assign` and `@retract` layers, and
-!       runs the base checks of `Tels.Validation`. It raises `Tel.Error`: `DuplicateDefinition`
-!       (E210) when two types cannot be told apart by qualification, and whatever the base
-!       checks find. The root type's own record is registered only when some member references
-!       it, which is the recursive case.
-@ 0 46 0 1e79290882f2b8941500f2d75b39aa13
+@ 0 46 0 0c3a3303e5ed8f5412d85c5965d0b7bd
 +       In das Begleitobjekt `Tels` eingemischt, damit seine Givens im impliziten Geltungsbereich
 +       von `Tels.Type` liegen; nicht zur direkten Verwendung. `Tels` erbt seine Member, die als
 +       `Tels.tels` und so weiter erreicht werden: die Givens `encoded`, `text`, `string`, `int`,

@@ -63,9 +63,9 @@ object Columnation:
     ( using Text is Measurable )
   :   List[text] =
 
-    val cells: Series[text] = items.to[Series]
+    val cells: Sequence[text] = items.to[Sequence]
     val count: Int = cells.size
-    val widths: Series[Int] = cells.map(Flow.metrics(_).natural)
+    val widths: Sequence[Int] = cells.map(Flow.metrics(_).natural)
     val widest: Int = if count == 0 then 0 else widths.fuse(Int.MinValue)(state.max(next))
 
     // The position in `cells` of the item at `row` of `column`, in a layout of `columns`
@@ -77,7 +77,7 @@ object Columnation:
 
     // Each column's natural width: that of its widest item — or, for a uniform layout, of
     // the widest item anywhere.
-    def naturals(columns: Int, rows: Int): Series[Int] =
+    def naturals(columns: Int, rows: Int): Sequence[Int] =
       Interval.initial(columns).tabulate: column =>
         if uniform then widest else
           var natural: Optional[Int] = Unset
@@ -106,14 +106,14 @@ object Columnation:
       // No column can be narrower than one cell, which bounds the count to try first.
       val columns: Int = choose(count.min((width + gap)/(1 + gap)).max(1))
       val rows: Int = rowsOf(columns)
-      val natural: Series[Int] = naturals(columns, rows)
+      val natural: Sequence[Int] = naturals(columns, rows)
 
       // Spare width is dealt out towards equal columns, one cell at a time to whichever
       // column is narrowest (the leftmost of several), until none is narrower than the widest
       // item or nothing is spare.
-      val fitted: Series[Int] =
+      val fitted: Sequence[Int] =
         @tailrec
-        def widen(sizes: Series[Int], spare: Int): Series[Int] =
+        def widen(sizes: Sequence[Int], spare: Int): Sequence[Int] =
           var least: Int = widest
           var narrowest: Optional[Ordinal in sizes.type] = Unset
 
@@ -122,7 +122,7 @@ object Columnation:
               least = sizes(column)
               narrowest = column
 
-          val wider: Optional[Series[Int]] = narrowest.let(sizes.define(_, least + 1))
+          val wider: Optional[Sequence[Int]] = narrowest.let(sizes.define(_, least + 1))
           if wider.absent then sizes else widen(wider.or(sizes), spare - 1)
 
         if uniform then natural

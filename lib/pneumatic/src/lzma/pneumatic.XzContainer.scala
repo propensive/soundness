@@ -177,7 +177,7 @@ private[pneumatic] object XzContainer:
 
   // The index and stream footer that close a stream, given each block's (unpadded, uncompressed)
   // sizes in order.
-  def indexAndFooter(records: Sequence[(Long, Long)]^, checkType: Int): scala.Array[Byte] =
+  def indexAndFooter(records: Buffer[(Long, Long)]^, checkType: Int): scala.Array[Byte] =
     val out: ByteSink^ = ByteSink(64)
 
     val index: ByteSink^ = ByteSink(64)

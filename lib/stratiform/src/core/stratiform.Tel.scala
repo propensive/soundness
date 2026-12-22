@@ -3288,11 +3288,11 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
       def locate(value: Tel, path: Telp): Optional[Tel.Error.Position] =
         value.positionIndex.let: index =>
-          walkIndex(value.subtree, index.ints, 0, path.components.to[Series], 0, false)
+          walkIndex(value.subtree, index.ints, 0, path.components.to[Sequence], 0, false)
 
       def locateKey(value: Tel, path: Telp): Optional[Tel.Error.Position] =
         value.positionIndex.let: index =>
-          walkIndex(value.subtree, index.ints, 0, path.components.to[Series], 0, true)
+          walkIndex(value.subtree, index.ints, 0, path.components.to[Sequence], 0, true)
 
   // Walk the packed `PositionIndex` alongside the AST, following `segments`
   // (a root-first keyword path) from the descriptor at `offset`.
@@ -3316,7 +3316,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     ( node:     Tel.Subtree,
       data:     Array[Int]^{},
       offset:   Int,
-      segments: Series[Text],
+      segments: Sequence[Text],
       i:        Int,
       keyMode:  Boolean )
   :   Optional[Tel.Error.Position] =
@@ -3716,12 +3716,12 @@ object Tel extends Tel2, TelMutation, TelRevision:
     Universal.cast[set[element] is Tel.Parsable]:
       Tel.Parsable.iterable[Set, element](parsable)
 
-  given seriesParsable: [sequence <: Series, element]
+  given seriesParsable: [sequence <: Sequence, element]
   =>  ( tactic: Tactic[Tel.Error] )
   =>  ( parsable: => (element is Tel.Parsable)^ )
   =>  sequence[element] is Tel.Parsable =
     Universal.cast[sequence[element] is Tel.Parsable]:
-      Tel.Parsable.iterable[Series, element](parsable)
+      Tel.Parsable.iterable[Sequence, element](parsable)
 
   // The direct read of a field type carried by a plain text codec — the
   // direct counterpart of `Tel2.decodable`'s `Decodable in Text` branch,
@@ -5257,7 +5257,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     update def parseAllDocuments(): (Tactic[Tel.Error]^) ?->{this} List[Tel.Document] =
       syncFrom()
       checkBom()
-      val buffer: Sequence[Tel.Document]^ = Sequence()
+      val buffer: Buffer[Tel.Document]^ = Buffer()
       var first = true
       var continue = true
 
@@ -5274,7 +5274,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         if terminatedBySeparator || !documentIsEmpty(doc) then buffer.add(doc)
         if !terminatedBySeparator then continue = false
 
-      Series.freeze(buffer).to[List]
+      Sequence.freeze(buffer).to[List]
 
     // Lazy streaming parse: documents are parsed on demand as the returned
     // `Chain` is forced. Mirrors turbulence's deferred `Streamable` readers,
@@ -5733,7 +5733,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       // no form is E121; an order or multiplicity violation is E122;
       // either drops only the offending phrase and parsing continues.
       var reference: Optional[Tel.Pragma.Reference] = Unset
-      val layerBuffer: Sequence[Text]^ = Sequence()
+      val layerBuffer: Buffer[Text]^ = Buffer()
       var signatureText: Optional[Text] = Unset
       var pragmaSigil: Optional[Char] = Unset
       var firstLayerColumn = 0
@@ -5847,7 +5847,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
           pragmaLayerSpans.clear()
 
       Tel.Pragma
-        ( version, reference, Series.freeze(layerBuffer).to[List], signatureText, pragmaSigil )
+        ( version, reference, Sequence.freeze(layerBuffer).to[List], signatureText, pragmaSigil )
 
     // `column` is the 1-indexed column of the version phrase within the pragma
     // line, so a malformed version is spanned at the phrase itself.
@@ -5883,8 +5883,8 @@ object Tel extends Tel2, TelMutation, TelRevision:
     private update def splitPragmaPhrases(content: String, line: Int, indent: Int)
     :   (Tactic[Tel.Error]^) ?->{this} (List[String], List[Int]) =
 
-      val parts: Sequence[String]^ = Sequence()
-      val offsets: Sequence[Int]^ = Sequence()
+      val parts: Buffer[String]^ = Buffer()
+      val offsets: Buffer[Int]^ = Buffer()
       val text = content.replaceAll(" +$", "")
       val trailing = content.length - text.length
 
@@ -5907,7 +5907,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
         offset += piece.length + 1
 
-      (Series.freeze(parts).to[List], Series.freeze(offsets).to[List])
+      (Sequence.freeze(parts).to[List], Sequence.freeze(offsets).to[List])
 
     // ── Margin determination ─────────────────────────────────────────────────
 

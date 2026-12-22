@@ -15,8 +15,8 @@ detail
 
     The package has three kinds of content.
 
-    **The collections.** `List`, `Series`, `Set`, `Map`, `Ledger` and `Array`
-    are *opaque* types which expose none of the stdlib's members. A `Series` is the
+    **The collections.** `List`, `Sequence`, `Set`, `Map`, `Ledger` and `Array`
+    are *opaque* types which expose none of the stdlib's members. A `Sequence` is the
     standard library's `Vector` underneath and an `Array` a JVM array, which cost nothing to
     wrap; a `List` is a linked list of Proscenium's own cells, and a `Set`, a `Map` and a
     `Ledger` are tables of its own. `Chain` is a lazy
@@ -316,7 +316,7 @@ entry .List   an immutable linked list, made of cells of Proscenium's own
       extension vocabulary is what to use.
   refer proscenium.Nil
   refer proscenium.Populated
-  refer proscenium.Series
+  refer proscenium.Sequence
   refer proscenium.Chain
   entry .apply   `List(a, b, c)`: a list of its arguments, branded `Populated` up to twelve
       One fixed-arity overload per arity from one to twelve returns `List[element] &
@@ -421,9 +421,9 @@ entry .::   the extractor for `case head :: tail =>` on the opaque `List`
     entry #_2   the tail, as a `List`
   entry .unapply   `case head :: tail`: the view over a list
 
-entry .Series   an immutable indexed sequence, as an opaque alias of the stdlib's `Vector`
+entry .Sequence   an immutable indexed sequence, as an opaque alias of the stdlib's `Vector`
   detail
-      A `Series[element]` is cheap to read at any position and to append to, so
+      A `Sequence[element]` is cheap to read at any position and to append to, so
       indexing (`at`, `sec`, `ter`) and `size` need no cost acknowledgment, unlike a
       `List`. It is an opaque alias of `scala.collection.immutable.Vector` with the same
       design as `List`: members invisible, the vocabulary from the typeclass extensions
@@ -433,29 +433,29 @@ entry .Series   an immutable indexed sequence, as an opaque alias of the stdlib'
       ```scala
       import soundness.*
 
-      val letters = Series(t"a", t"b", t"c")   // Series[Text] & Populated
+      val letters = Sequence(t"a", t"b", t"c")   // Sequence[Text] & Populated
       letters(Sec)                                // t"b"
       letters.head                                // t"a"
 
       letters match
-        case Series(a, b, c) => a
+        case Sequence(a, b, c) => a
         case _                 => t""
       ```
 
       A literal of one to twelve elements is branded `& Populated`, as a `List` literal is.
-      A `Series` has no `factory` conversion, so a stdlib collection is converted with
-      `Series.from(elements)` rather than `.to(Series)`.
+      A `Sequence` has no `factory` conversion, so a stdlib collection is converted with
+      `Sequence.from(elements)` rather than `.to(Sequence)`.
   refer proscenium.List
-  entry .apply   `Series(a, b, c)`: a sequence of its arguments, branded `Populated` up to twelve
-  entry .empty   the empty sequence, typed: `Series.empty[Int]`
+  entry .apply   `Sequence(a, b, c)`: a sequence of its arguments, branded `Populated` up to twelve
+  entry .empty   the empty sequence, typed: `Sequence.empty[Int]`
   entry .from   a sequence copied from any `IterableOnce`
-      The way back from the stdlib, and the only one: `Series` has no `factory`
-      conversion for `.to(Series)`.
-  entry .unapplySeq   `case Series(a, b)`: pattern support
+      The way back from the stdlib, and the only one: `Sequence` has no `factory`
+      conversion for `.to(Sequence)`.
+  entry .unapplySeq   `case Sequence(a, b)`: pattern support
   entry .stdlib   the underlying `scala.collection.immutable.Vector`, with no copy
       The greppable bridge to a stdlib or Java API.
-  entry .seriesIsSpreadable   lets a sequence be spliced into varargs: `f(sequence*)`
-      Subtype-parametric, so a branded `Series[a] & Populated` splices too.
+  entry .sequenceIsSpreadable   lets a sequence be spliced into varargs: `f(sequence*)`
+      Subtype-parametric, so a branded `Sequence[a] & Populated` splices too.
   entry .size   the length, constant time: a primitive for `Countable`
       The companion's primitive operations are plain methods for the typeclass instances
       above; call-site code uses the extension vocabulary.
@@ -496,7 +496,7 @@ entry .Set   an immutable set, as an opaque alias of the stdlib's `Set`
       primes.stdlib                  // scala.collection.immutable.Set(2, 3, 5, 7)
       ```
 
-      Unlike `List` and `Series`, a `Set` literal is not branded `Populated`; `occupied`
+      Unlike `List` and `Sequence`, a `Set` literal is not branded `Populated`; `occupied`
       proves it where needed.
   refer proscenium.Map
   entry .apply   `Set(a, b, c)`: a set of its arguments, duplicates discarded
@@ -676,7 +676,7 @@ entry .Chain   a lazy, possibly infinite sequence, whose type says what it has y
   entry .unapplySeq   `case Chain(a, b)`: pattern support, evaluating as many cells as it names
   entry .Elements   what the `Chain(a, b)` pattern reads a chain through
   entry .Spliceable   a strict collection whose elements `bind` and `flat` can run into a chain
-      Instances are given for `List`, `Series`, a frozen `Array` and a standard-library
+      Instances are given for `List`, `Sequence`, a frozen `Array` and a standard-library
       `Iterable`. A lambda which returns a chain is taken by the `bind` which takes one.
   entry .stdlib   a `scala.collection.immutable.LazyList` of the chain's elements, made lazily
       A `LazyList` is declared pure, so this is where what a chain retains stops being
@@ -802,7 +802,7 @@ entry .Comparison   the result of a three-way comparison: `Less`, `Same` or `Mor
 entry .Populated   a proof of non-emptiness in a value's type: `List[Int] & Populated`
     A phantom structural refinement, `Any { type Occupied = true }`, intersected with a
     collection type to record that it has at least one element. The proof is minted two
-    ways: the fixed-arity literal constructors (`List(1, 2, 3)`, `Series(t"a")`) brand
+    ways: the fixed-arity literal constructors (`List(1, 2, 3)`, `Sequence(t"a")`) brand
     their result by construction, and rudiments' `occupied` checks a value once and yields
     `Optional[self & Populated]`. The operations which are only total on a non-empty
     receiver — `head`, `last`, `tail`, `reduce` — then demand a `Populated` receiver, or
@@ -850,7 +850,7 @@ entry .Dysasymptotic   the marker types which gate an operation whose cost grows
       whole list), `at(n)` on a `List` (one element, a walk of `n`), `size` on a `Chain` (one
       number, a stream forced to its end) are dysasymptotic; `fold` over a `List` is not, since
       its cost tracks its subject, however large. It is a property of the operation on a
-      *representation*: `size` is free on a `Series`.
+      *representation*: `size` is free on a `Sequence`.
 
       So such an operation's typeclass instance takes one of these marker types as a `using`
       parameter, and a program opts in by importing the matching given from the

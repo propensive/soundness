@@ -72,8 +72,8 @@ object Keyboard:
   // Enter/Tab/Escape/Backspace; the modifier field is `1 + bitmask`.
   def csiu(params: List[Char]): clavichord.Keypress =
     val text:   Text           = params.map(_.show).join
-    // A `Series` rather than a `List`: the fields are only ever read by position.
-    val fields: Series[Text] = text.cut(t";").to[Series]
+    // A `Sequence` rather than a `List`: the fields are only ever read by position.
+    val fields: Sequence[Text] = text.cut(t";").to[Sequence]
 
     def number(index: Int, default: Int): Int =
       val field: Optional[Text] = fields.at(index.z).let(_.cut(t":")).let(_.head)

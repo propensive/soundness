@@ -226,7 +226,7 @@ object Contrastable:
     if left == right then Juxtaposition.Same(leftDebug) else
       val comparison =
         Array.from:
-          dissonance.diff(left.to[Series], right.to[Series])
+          dissonance.diff(left.to[Sequence], right.to[Sequence])
           . rdiff(_ == _, 10)
           . changes
           . map:

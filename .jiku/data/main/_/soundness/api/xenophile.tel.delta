@@ -145,7 +145,7 @@ jiku 2 release
 +   entry .listDecodable   a `List` read from a JavaScript array, element by element
 +       For any element type which is `Decodable in Js` itself, so a foreign array can be the
 +       type argument of `call`: `window.navigator.languages.call[List[Text]]()`.
-+   entry .seriesDecodable   a `Series` read from a JavaScript array, element by element
++   entry .seriesDecodable   a `Sequence` read from a JavaScript array, element by element
 +   entry .urlEncodable   an address crosses as its text
 +   entry .urlDecodable   an address read from the text of a JavaScript value, such as a `URL`
 

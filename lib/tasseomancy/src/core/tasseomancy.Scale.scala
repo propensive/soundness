@@ -82,8 +82,8 @@ object Scale:
 
   // The steps of clock time that gradations may take, in seconds, from a millisecond up to a
   // day; beyond a day, days are counted decimally.
-  private val sexagesimal: Series[Double] =
-    Series
+  private val sexagesimal: Sequence[Double] =
+    Sequence
       ( 0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 5.0, 10.0, 15.0, 30.0,
         60.0, 120.0, 300.0, 600.0, 900.0, 1800.0, 3600.0, 7200.0, 10800.0, 21600.0, 43200.0,
         86400.0 )
@@ -215,16 +215,16 @@ extends Ruler:
 
   // An exponential axis is graduated as a linear one: at regular intervals of value, each
   // positioned by the transform.
-  def gradations(budget: Int): Series[Gradation] = transform match
+  def gradations(budget: Int): Sequence[Gradation] = transform match
     case Transform.Linear                     => linear(budget.max(1))
     case Transform.Exponential(_)             => linear(budget.max(1))
     case Transform.Logarithmic if lower > 0.0 => logarithmic(budget.max(1))
     case Transform.Logarithmic                => linear(budget.max(1))
 
-  private def linear(budget: Int): Series[Gradation] =
+  private def linear(budget: Int): Sequence[Gradation] =
     val span = upper - lower
 
-    if span <= 0.0 then Series(Gradation(0.5, label(lower, 1.0))) else
+    if span <= 0.0 then Sequence(Gradation(0.5, label(lower, 1.0))) else
       val raw = span/budget
 
       val step = spacing match
@@ -240,9 +240,9 @@ extends Ruler:
         marks = Gradation(unit(value), label(value, step)) :: marks
         index += 1
 
-      marks.reverse.to[Series]
+      marks.reverse.to[Sequence]
 
-  private def logarithmic(budget: Int): Series[Gradation] =
+  private def logarithmic(budget: Int): Sequence[Gradation] =
     val low = log10(lower).double.floor.toInt
     val high = log10(upper).double.ceiling.toInt
     val decades = high - low + 1
@@ -266,4 +266,4 @@ extends Ruler:
 
       decade += stride
 
-    marks.reverse.to[Series]
+    marks.reverse.to[Sequence]

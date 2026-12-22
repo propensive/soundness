@@ -41,7 +41,7 @@ object Main:
     out.println(Foreign["Play", Typescript].ping().call[Text]().s)
 
     // A foreign array (#2846): its length, an element by an index which is not a constant and
-    // by an ordinal, and the whole of it as a `List` and as a `Series`. The index is written
+    // by an ordinal, and the whole of it as a `List` and as a `Sequence`. The index is written
     // as `apply`, since `tags(position)` on the selection itself would be a call of `tags`.
     val position: Int = args.length + 1
     check("a length", Foreign["Play", Typescript].tags.length.call[Int]() == 2)
@@ -54,7 +54,7 @@ object Main:
 
     check
       ( "a sequence",
-        Foreign["Play", Typescript].counts.call[Series[Int]]().to[List] == List(5, 20) )
+        Foreign["Play", Typescript].counts.call[Sequence[Int]]().to[List] == List(5, 20) )
 
     // gossamer (Text) + kaleidoscope (regex, via interpolation/text ops)
     out.println(t"hello, ${args.length} args".s)

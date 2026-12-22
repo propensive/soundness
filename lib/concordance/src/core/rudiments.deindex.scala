@@ -137,12 +137,12 @@ extension [self](value: self)(using applicable: Applicable { type Self = self })
 
     summonFrom:
       case _: (`index` <:< (applicable.Operand in value.type)) =>
-        // A series whose element type is known here is read by `Series.at`, which reads a
+        // A sequence whose element type is known here is read by `Sequence.at`, which reads a
         // primitive from its array with nothing boxed; anything else through its instance.
         summonFrom:
-          case _: (`self` <:< Series[applicable.Result]) =>
-            Series.at[applicable.Result]
-              ( Universal.cast[Series[applicable.Result]](value),
+          case _: (`self` <:< Sequence[applicable.Result]) =>
+            Sequence.at[applicable.Result]
+              ( Universal.cast[Sequence[applicable.Result]](value),
                 Universal.cast[Ordinal](ordinal).n0 )
 
           case _ =>
@@ -160,12 +160,12 @@ extension [self](value: self)(using applicable: Applicable { type Self = self })
             Map.swift[applicable.Operand, applicable.Result, Unset.type]
               ( Universal.cast[Map[applicable.Operand, applicable.Result]](value), key, Unset )
 
-          case _: (`self` <:< Series[applicable.Result]) =>
-            val series = Universal.cast[Series[applicable.Result]](value)
+          case _: (`self` <:< Sequence[applicable.Result]) =>
+            val sequence = Universal.cast[Sequence[applicable.Result]](value)
             val position = Universal.cast[Ordinal](key).n0
 
-            val present = position >= 0 && position < Series.size(series)
-            optimizable[Optional[applicable.Result]](present)(Series.at(series, position))
+            val present = position >= 0 && position < Sequence.size(sequence)
+            optimizable[Optional[applicable.Result]](present)(Sequence.at(sequence, position))
 
           case _: (applicable.type <:< Applicable.Probing) =>
             applicable.probe(value, key)
@@ -179,12 +179,12 @@ extension [self](value: self)(using applicable: Applicable { type Self = self })
 
     summonFrom:
       case _: (`index` <:< (applicable.Operand in value.type)) =>
-        // A series whose element type is known here is read by `Series.at`, which reads a
+        // A sequence whose element type is known here is read by `Sequence.at`, which reads a
         // primitive from its array with nothing boxed; anything else through its instance.
         summonFrom:
-          case _: (`self` <:< Series[applicable.Result]) =>
-            Series.at[applicable.Result]
-              ( Universal.cast[Series[applicable.Result]](value),
+          case _: (`self` <:< Sequence[applicable.Result]) =>
+            Sequence.at[applicable.Result]
+              ( Universal.cast[Sequence[applicable.Result]](value),
                 Universal.cast[Ordinal](ordinal).n0 )
 
           case _ =>
@@ -202,12 +202,12 @@ extension [self](value: self)(using applicable: Applicable { type Self = self })
             Map.swift[applicable.Operand, applicable.Result, Unset.type]
               ( Universal.cast[Map[applicable.Operand, applicable.Result]](value), key, Unset )
 
-          case _: (`self` <:< Series[applicable.Result]) =>
-            val series = Universal.cast[Series[applicable.Result]](value)
+          case _: (`self` <:< Sequence[applicable.Result]) =>
+            val sequence = Universal.cast[Sequence[applicable.Result]](value)
             val position = Universal.cast[Ordinal](key).n0
 
-            val present = position >= 0 && position < Series.size(series)
-            optimizable[Optional[applicable.Result]](present)(Series.at(series, position))
+            val present = position >= 0 && position < Sequence.size(sequence)
+            optimizable[Optional[applicable.Result]](present)(Sequence.at(sequence, position))
 
           case _: (applicable.type <:< Applicable.Probing) =>
             applicable.probe(value, key)
@@ -245,5 +245,5 @@ extension [key, value](registry: Registry[key, value]^)
 extension [key, value](register: Register[key, value]^)
   inline def at(key: key): Optional[value] = register.probe(key, Unset)
 
-extension [element](sequence: Sequence[element]^)
-  inline def at(ordinal: Ordinal): Optional[element] = sequence.probe(ordinal.n0, Unset)
+extension [element](buffer: Buffer[element]^)
+  inline def at(ordinal: Ordinal): Optional[element] = buffer.probe(ordinal.n0, Unset)

@@ -475,10 +475,10 @@ object Typescript:
 
     def lex(source: Text): List[Token] raises Typescript.Error =
       val text = source.s
-      val tokens: Sequence[Token]^ = Sequence()
+      val tokens: Buffer[Token]^ = Buffer()
       var index = 0
 
-      def word(start: Int, tokens: Sequence[Token]^): Int =
+      def word(start: Int, tokens: Buffer[Token]^): Int =
         var end = start
         while end < text.length && (text.charAt(end).isLetterOrDigit || text.charAt(end) == '_' ||
           text.charAt(end) == '$')
@@ -487,7 +487,7 @@ object Typescript:
         tokens.add(Token.Word(text.substring(start, end).nn.tt))
         end
 
-      def number(start: Int, tokens: Sequence[Token]^): Int =
+      def number(start: Int, tokens: Buffer[Token]^): Int =
         var end = start
         while end < text.length && (text.charAt(end).isDigit || text.charAt(end) == '.' ||
           text.charAt(end) == 'x' || text.charAt(end) == 'e' ||
@@ -501,7 +501,7 @@ object Typescript:
       // A string literal's *value* is the token, so `"a"` and `'a'` — the same literal type written
       // two ways — lex identically and cannot differ in any encoding computed from these tokens.
       // A plain using-parameter, not `raises`: a context-function result would hide `tokens`.
-      def string(start: Int, quote: Char, tokens: Sequence[Token]^)
+      def string(start: Int, quote: Char, tokens: Buffer[Token]^)
         ( using Tactic[Typescript.Error] )
       :   Int =
 
@@ -562,7 +562,7 @@ object Typescript:
                 val unexpected = char.tt
                 abort(Typescript.Error(Reason.Syntax(t"unexpected character", unexpected)))
 
-      Series.freeze(tokens).to[List]
+      Sequence.freeze(tokens).to[List]
 
     def parse(source: Text): List[Typescript.Declaration] raises Typescript.Error =
       Cursor(lex(source)).declarations()
@@ -571,8 +571,8 @@ object Typescript:
     // single-token-lookahead, and threading an index through forty mutually recursive functions
     // obscures the grammar without making it any more correct.
     private class Cursor(tokens: List[Token]) extends scala.caps.Mutable:
-      // A `Series`, which is read at the cursor's position in effectively constant time.
-      private val items: Series[Token] = tokens.to[Series]
+      // A `Sequence`, which is read at the cursor's position in effectively constant time.
+      private val items: Sequence[Token] = tokens.to[Sequence]
 
       // The cursor is a plain `Int` into an immutable vector. Mutable: parsing advances it,
       // which only the parser's exclusive owner may do.

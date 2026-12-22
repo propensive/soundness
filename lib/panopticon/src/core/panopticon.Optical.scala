@@ -44,7 +44,7 @@ object Optical extends Optical2:
       Optic: (origin, lambda) =>
         origin.at(ordinal).lay(origin): element => origin.define(ordinal, lambda(element))
 
-  given ordinalSeries: [element] => Ordinal is Optical from Series[element] onto element =
+  given ordinalSequence: [element] => Ordinal is Optical from Sequence[element] onto element =
     ordinal =>
       Optic: (origin, lambda) =>
         origin.at(ordinal).lay(origin): element => origin.define(ordinal, lambda(element))

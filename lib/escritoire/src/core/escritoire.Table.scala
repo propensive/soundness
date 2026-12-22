@@ -51,7 +51,7 @@ object Table:
   case class Cell[text]
     ( width:         Int,
       span:          Int,
-      lines:         Series[text],
+      lines:         Sequence[text],
       minHeight:     Int,
       textAlign:     TextAlignment,
       verticalAlign: VerticalAlignment = VerticalAlignment.Top,

@@ -75,7 +75,7 @@ object CborParser:
 
   // Joins the chunks of an indefinite-length string: one `System.arraycopy`
   // per chunk through `Scribe`'s bulk `append`.
-  private def join(chunks: Series[Array[Byte]^{}]): Array[Byte]^{} =
+  private def join(chunks: Sequence[Array[Byte]^{}]): Array[Byte]^{} =
     Array.collect[Byte](): buffer =>
       chunks.each: chunk => buffer.append(chunk, 0, chunk.length)
 
@@ -388,9 +388,9 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
   // afterwards (`CborParser.join`): the join's builder lambda must not close
   // over this parser, whose cursor it would then hold read-only.
   private update def readChunks(major: Int)(using Tactic[Cbor.Error])
-  :   Series[Array[Byte]^{}] =
+  :   Sequence[Array[Byte]^{}] =
 
-    val chunks: Sequence[Array[Byte]^{}]^ = Sequence()
+    val chunks: Buffer[Array[Byte]^{}]^ = Buffer()
     var done = false
 
     while !done do
@@ -408,7 +408,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
         val length = boundedLength(readLength(info, chunkOffset), chunkOffset)
         chunks.add(readBytes(length))
 
-    Series.freeze(chunks)
+    Sequence.freeze(chunks)
 
   private update def readIndefiniteByteString()(using Tactic[Cbor.Error]): Array[Byte]^{} =
     CborParser.join(readChunks(2))
@@ -535,7 +535,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
           // Build directly into an `Array[Any]`; flip to parity-padded shape
           // once the Break is seen rather than copying through `Array.from`
           // and then re-allocating in `Ast.array`.
-          val items: Sequence[Any]^ = Sequence()
+          val items: Buffer[Any]^ = Buffer()
           var done = false
 
           while !done do
@@ -581,7 +581,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
         if info == 31 then
           // Build directly into one interleaved `Array[Any]`: one buffer and
           // one copy loop.
-          val items: Sequence[Any]^ = Sequence()
+          val items: Buffer[Any]^ = Buffer()
           var done = false
 
           while !done do

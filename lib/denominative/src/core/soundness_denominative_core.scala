@@ -65,20 +65,20 @@ extension [form](ordinal: prepositional.`in`[denominative.Ordinal, form])
 extension [countable: denominative.Countable](value: countable)
   inline def tabulate[element]
     ( inline lambda: prepositional.`in`[denominative.Ordinal, value.type] => element )
-  :   Series[element] =
+  :   Sequence[element] =
 
     denominative.tabulate(value)(lambda)
 
 extension (interval: denominative.Interval)
   inline def tabulate[element](inline lambda: denominative.Ordinal => element)
-  :   Series[element] =
+  :   Sequence[element] =
 
     denominative.tabulate(interval)(lambda)
 
 extension [form](range: prepositional.`in`[denominative.Interval, form])
   inline def tabulate[element]
     ( inline lambda: prepositional.`in`[denominative.Ordinal, form] => element )
-  :   Series[element] =
+  :   Sequence[element] =
 
     denominative.tabulate(range)(lambda)
 

@@ -59,7 +59,7 @@ private[hyperbole] object stacksInternal:
   import TastyFormat.NameTags.*
 
   // The name table: every name a file's sections refer to, by index, already rendered.
-  class Names(entries: Series[Text]):
+  class Names(entries: Sequence[Text]):
     def apply(ref: TastyBuffer.NameRef): Text =
       entries.at(Ordinal.zerary(ref.index)).or(throw UnpickleException("unknown name"))
 
@@ -87,7 +87,7 @@ private[hyperbole] object stacksInternal:
     // which the walk here never needs to tell apart.
     private def readNames(reader: TastyReader): Names =
       import reader.*
-      val entries: Sequence[Text]^ = Sequence()
+      val entries: Buffer[Text]^ = Buffer()
 
       def name(): Text =
         entries.probe(readNameRef().index, Unset).or(throw UnpickleException("unknown name"))
@@ -149,7 +149,7 @@ private[hyperbole] object stacksInternal:
         result
 
       until(readEnd())(entries.add(entry()))
-      Names(Series.freeze(entries))
+      Names(Sequence.freeze(entries))
 
     // After the name table, the rest of the file is sections: a name, a length and a payload. Each
     // gets a reader confined to its payload, addressed from the payload's start as the format's

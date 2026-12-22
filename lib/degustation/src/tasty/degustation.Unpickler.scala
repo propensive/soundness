@@ -74,7 +74,7 @@ object Unpickler:
       Trees(section, names).readFile()
 
   // The name table, decoded into structured names; entries may refer back to earlier entries.
-  private def readNames(reader: TastyReader): Series[Name] = Series.build[Name]: entries =>
+  private def readNames(reader: TastyReader): Sequence[Name] = Sequence.build[Name]: entries =>
     import reader.*
     import TastyFormat.NameTags.*
 
@@ -137,10 +137,10 @@ object Unpickler:
 
   // The name a reference in the file stands for. A reference beyond the table is a malformed
   // file, as a name of the wrong length is.
-  private def named(names: Series[Name], index: Int): Name =
+  private def named(names: Sequence[Name], index: Int): Name =
     names.at(index.z).or(throw UnpickleException(s"name $index is not in the name table"))
 
-  private def readSections(reader: TastyReader, names: Series[Name]): Map[Text, TastyReader] =
+  private def readSections(reader: TastyReader, names: Sequence[Name]): Map[Text, TastyReader] =
     import reader.*
 
     collectWhile(!isAtEnd):
@@ -154,7 +154,7 @@ object Unpickler:
 
   // The ASTs section reader. Addresses are the section-relative addresses the format uses for
   // every `ASTRef`, so a reader positioned anywhere in the section can follow one with `goto`.
-  private class Trees(reader: TastyReader, names: Series[Name]):
+  private class Trees(reader: TastyReader, names: Sequence[Name]):
     import reader.*
     import TastyFormat.*
 

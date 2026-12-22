@@ -237,7 +237,7 @@ object Subsumption:
     then false
     else
       val visited = Pool[(scala.List[Int], List[Int])]()
-      val queue = Sequence[(scala.List[Int], List[Int])]()
+      val queue = Buffer[(scala.List[Int], List[Int])]()
       var head = 0
       var result = true
 
@@ -297,7 +297,7 @@ object Subsumption:
 
     if left.accepts(0 :: Nil, true) && right.accepts(0 :: Nil, true) then true else
       val visited = Pool[(Int, Int)]()
-      val queue = Sequence[(Int, Int)]()
+      val queue = Buffer[(Int, Int)]()
       var head = 0
       var result = false
 

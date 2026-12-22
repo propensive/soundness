@@ -159,14 +159,14 @@ object Teletype extends TextualDiscernible:
   // empty parts, so this is the left fold's result exactly; prepending `empty` keeps that
   // true when every part is empty.
   given joinable: Teletype is Joinable = parts =>
-    // A half of a series shares its tree, so the halving itself copies no part.
-    def recur(parts: Series[Teletype]): Teletype =
+    // A half of a sequence shares its tree, so the halving itself copies no part.
+    def recur(parts: Sequence[Teletype]): Teletype =
       if parts.size <= 1 then parts.at(Prim).or(empty) else
         val (left, right) = parts.snip(parts.size >>> 1)
         recur(left).append(recur(right))
 
-    val series: Series[Teletype] = Series.from(parts)
-    if series.nil then empty else empty.append(recur(series))
+    val sequence: Sequence[Teletype] = Sequence.from(parts)
+    if sequence.nil then empty else empty.append(recur(sequence))
 
   given printable: Teletype is Printable = _.render(_)
 

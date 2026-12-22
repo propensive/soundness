@@ -42,7 +42,7 @@ object Tests extends Suite("layout", m"Tessellate tests"):
   def run(): Unit =
     suite(m"Flex.solve"):
       def widths(tracks: Flex*)(available: Int, gap: Int = 0): List[Optional[Int]] =
-        Flex.solve(tracks.to[Series], available, gap).to[List]
+        Flex.solve(tracks.to[Sequence], available, gap).to[List]
 
       test(m"equal weights split space equally"):
         widths(Flex(Metrics(0)), Flex(Metrics(0)), Flex(Metrics(0)))(9)

@@ -450,9 +450,9 @@ object Inspectable extends Inspectable2:
         ( ledger.remap { (key, value) => inspKey().text(key).s+" → "+inspValue().text(value).s },
           "⟦", ", ", "⟧" )
 
-  // `Self` is subtype-parametric so branded literals (`Series(1, 2, 3)`, typed
-  // `Series[Int] & Populated`) match; rendering produces no collection, so no proof leaks.
-  given series: [element, sequence <: Series[element]]
+  // `Self` is subtype-parametric so branded literals (`Sequence(1, 2, 3)`, typed
+  // `Sequence[Int] & Populated`) match; rendering produces no collection, so no proof leaks.
+  given sequence: [element, sequence <: Sequence[element]]
   =>  ( inspectable: => element is Inspectable )
   =>  sequence is Inspectable =
 

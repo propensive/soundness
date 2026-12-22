@@ -61,7 +61,7 @@ showable value, such as text, an enumeration case or a number, rendered once whe
 
 A series is [immutable], and `add` appends a point in constant amortized time, which is what a
 chart fed one measurement at a time needs. Several series are any collection of them, such as a
-`List`, a `Series` or a `Set`, since compatibility is stated for anything traversable by
+`List`, a `Sequence` or a `Set`, since compatibility is stated for anything traversable by
 series.
 
 ### Chart kinds

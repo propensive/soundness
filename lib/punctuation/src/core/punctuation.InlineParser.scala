@@ -89,7 +89,7 @@ private[punctuation] object InlineParser:
 
     val list = InlineList()
     val pending = TextBuilder()
-    val brackets: Sequence[BracketEntry]^ = Sequence()
+    val brackets: Buffer[BracketEntry]^ = Buffer()
     var hasDelim = false
 
     def flushPending(): Unit =
@@ -243,7 +243,7 @@ private[punctuation] object InlineParser:
   // source index to continue from.
   private def handleCloseBracket
     ( list:     InlineList,
-      brackets: Sequence[BracketEntry]^,
+      brackets: Buffer[BracketEntry]^,
       s:        String,
       closePos: Int,
       end:      Int,

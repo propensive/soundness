@@ -1,4 +1,0 @@
-jiku 2 release
-
-@ 0 1 0 1b03121fcc65e8320e2a41099d1847cf
-+ row  a collection: `List`, `Set`, `Series` or other `Iterable`  an `Array[Object]` of its elements

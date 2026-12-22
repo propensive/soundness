@@ -1376,7 +1376,7 @@ extends caps.ExclusiveCapability:
   // back to a page by reference.
   private[facsimile] def pageEntries
   (using Tactic[Pdf.Error])
-  :   Series[(Optional[Int], Map[Text, Cos], Pdf.Page.Inherited)] =
+  :   Sequence[(Optional[Int], Map[Text, Cos], Pdf.Page.Inherited)] =
 
     // Each page is put after the last in one sequence, which the whole walk writes: nothing
     // is joined on the way back up the tree.
@@ -1385,7 +1385,7 @@ extends caps.ExclusiveCapability:
         number:    Optional[Int],
         inherited: Pdf.Page.Inherited,
         visited:   Pool[Int]^,
-        pages:     Sequence[(Optional[Int], Map[Text, Cos], Pdf.Page.Inherited)]^ )
+        pages:     Buffer[(Optional[Int], Map[Text, Cos], Pdf.Page.Inherited)]^ )
     :   Unit =
 
       node match
@@ -1407,7 +1407,7 @@ extends caps.ExclusiveCapability:
         case _ =>
           ()
 
-    Series.build[(Optional[Int], Map[Text, Cos], Pdf.Page.Inherited)]: pages =>
+    Sequence.build[(Optional[Int], Map[Text, Cos], Pdf.Page.Inherited)]: pages =>
       recur(catalog(t"Pages").or(Cos.Nil), Unset, Pdf.Page.Inherited(), Pool[Int](), pages)
 
   // Pages are exposed by position rather than as a collection: a `Pdf.Page` captures its
@@ -1426,7 +1426,7 @@ extends caps.ExclusiveCapability:
   // destinations that refer to pages by reference.
   private[facsimile] def pageNumbers(using Tactic[Pdf.Error]): Map[Int, Ordinal] =
     pageEntries.indexed.flatMap: (entry, index) =>
-      entry(0).lay(Series()): number => Series(number -> index)
+      entry(0).lay(Sequence()): number => Sequence(number -> index)
 
     . to[Map]
 

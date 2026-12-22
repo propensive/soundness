@@ -128,7 +128,7 @@ jiku 2 language
 !   entry .urlEncodable   an address crosses as its text
 !   entry .urlDecodable   an address read from the text of a JavaScript value, such as a `URL`
 !   entry #value   the wrapped carrier value, untyped
-@ 0 35 0 0c796ef8fec253d216b78c7a1ad59a10
+@ 0 35 0 18d5116640ac9b2d0a54761950cffd53
 +   entry .apply   将载体值包装为 `Js`
 +   entry .as   以其载体类型取出被包装的值：`js.as[String]`
 +       `Js` 上的扩展；它是未经检查的类型转换，因此载体必须是编解码器指明的那一个。

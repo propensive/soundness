@@ -97,7 +97,7 @@ object LaneDagDiagram extends LaneDagStyles:
             discernible: node is Discernible )
   :   LaneDagDiagram[node] =
 
-    val nodes: Series[node] = dag.linearized.to[Series]
+    val nodes: Sequence[node] = dag.linearized.to[Sequence]
 
     if nodes.nil then LaneDagDiagram(Nil) else
       val rowOf: Map[node, Int] = nodes.indexed.map { (node, index) => node -> index.n0 }.to[Map]
@@ -108,7 +108,7 @@ object LaneDagDiagram extends LaneDagStyles:
       var lanes: Map[Int, Lane[node]] = Map()
       var width: Int = 1
 
-      val placed: Series[Placed[node]] = Series.build[Placed[node]]: placed =>
+      val placed: Sequence[Placed[node]] = Sequence.build[Placed[node]]: placed =>
         nodes.iterate: row =>
           val current = nodes(row)
           val reaching = lanes
@@ -116,9 +116,9 @@ object LaneDagDiagram extends LaneDagStyles:
 
           // The node takes the middle one of the lanes which end at it, or else the first
           // column which no lane is passing through.
-          val terminating: Series[Int] =
+          val terminating: Sequence[Int] =
             reaching.to[List].filter { (_, lane) => lane.target == current }.map(_(0)).sort
-            . to[Series]
+            . to[Sequence]
 
           // The columns in use below this row: at first those of the lanes passing through.
           val taken: Registry[Int, Lane[node]]^ = Map.thaw(continuing)

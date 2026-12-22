@@ -945,7 +945,7 @@ entry .Task   the handle on a spawned computation, awaited for its result
         List(async(1), async(2), async(3)).sequence.await()   // List(1, 2, 3)
       ```
   entry .race   the first result of a collection of tasks, canceling the others
-      An extension on a `List`, `Series`, `Chain` or `Set` of tasks, and on an
+      An extension on a `List`, `Sequence`, `Chain` or `Set` of tasks, and on an
       `Iterable[Task[result]]`: `tasks.race()` awaits a promise each task offers
       its result to, returns the first offered, and cancels every task in a `finally`, since
       the other results were not wanted. A task already complete wins at once. Needs a

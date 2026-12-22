@@ -298,7 +298,7 @@ object internal:
         // The parts are gathered and measured first, so that the result is allocated once, at
         // its final size, and each part is copied into it as a block.
         override def join(parts: Iterator[Ascii]^, separator: Ascii): Ascii =
-          val pieces: Sequence[Ascii]^ = Sequence()
+          val pieces: Buffer[Ascii]^ = Buffer()
 
           // A loop of its own, as in `Text`'s `join`
           @tailrec

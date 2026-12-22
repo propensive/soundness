@@ -121,11 +121,11 @@ extends Question[Text]:
     case _                            => false
 
   // The logical lines, their start offsets, and the index of the cursor's line. Both are
-  // `Series`s rather than `List`s because every use of them is a positional read.
-  private def layout: (Series[Text], Series[Int], Int) =
-    val lines:   Series[Text] = value.cut(t"\n").to[Series]
-    val offsets: Series[Int]  = lines.trace(0)(_ + _.length + 1)
-    val starts:  Series[Int]  = offsets.occupied.lay(offsets)(_.lead)
+  // `Sequence`s rather than `List`s because every use of them is a positional read.
+  private def layout: (Sequence[Text], Sequence[Int], Int) =
+    val lines:   Sequence[Text] = value.cut(t"\n").to[Sequence]
+    val offsets: Sequence[Int]  = lines.trace(0)(_ + _.length + 1)
+    val starts:  Sequence[Int]  = offsets.occupied.lay(offsets)(_.lead)
 
     // `starts` ascends strictly, so the index of the last start at or before `position` is
     // the number of starts at or before it, less one.

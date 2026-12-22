@@ -221,7 +221,7 @@ entry .Decomposable   how a value is taken apart into a `Decomposition` for disp
     entry .decomposition   a `Decomposition` as itself
     entry #decomposition   the decomposition of a value
   entry .list   any `List` of a decomposable element, as a `Sequence` named `List`
-  entry .series   any `Series` of a decomposable element, as a `Sequence` named `Series`
+  entry .sequence   any `Sequence` of a decomposable element, as a `Sequence` named `Sequence`
   entry .frozenArray   a frozen `Array[element]^{}` of a decomposable element, as a `Sequence` named `Array`
   entry #decomposition   the decomposition of a value
 

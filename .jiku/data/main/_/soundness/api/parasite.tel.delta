@@ -34,6 +34,3 @@ jiku 2 release
 +       larger still, and a task which blocks holds a platform thread until it continues. Named
 +       `pooled`.
 +
-
-@ 0 1 0 08bf3e4a411be9541862ef98831821f9
-+       An extension on a `List`, `Series`, `Chain` or `Set` of tasks, and on an

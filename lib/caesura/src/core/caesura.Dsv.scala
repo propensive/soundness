@@ -318,9 +318,9 @@ object Dsv extends Dsv1:
         val reader =
           Sheet.directReader(adopted(stream))
 
-        val buffer: Sequence[value]^ = Sequence()
+        val buffer: Buffer[value]^ = Buffer()
         while reader.nextRow() do buffer.add(parsable.parse(reader, 0))
-        Universal.cast[List[value] in Dsv](Series.freeze(buffer).to[List])
+        Universal.cast[List[value] in Dsv](Sequence.freeze(buffer).to[List])
 
   // ---- Direct (AST-free) parsing --------------------------------------------
   //

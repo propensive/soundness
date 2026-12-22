@@ -237,10 +237,10 @@ trait Tels2:
 
         Tels.Schematic.definitionsOf(schematic, seen, naming)
 
-  given series: [value: Schematic over Tels.Type as schematic]
-  =>  Series[value] is Tels.Schematic over Tels.Type =
+  given sequence: [value: Schematic over Tels.Type as schematic]
+  =>  Sequence[value] is Tels.Schematic over Tels.Type =
     new Tels.Schematic:
-      type Self = Series[value]
+      type Self = Sequence[value]
       def schema(): Tels.Type = schematic.schema()
       override def polarity: Tels.Polarity = Polarity.Loose
       override def repeatable: Tels.Polarity = Polarity.Loose

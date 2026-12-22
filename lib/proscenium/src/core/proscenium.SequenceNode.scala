@@ -34,14 +34,14 @@ package proscenium
 
 import scala.caps
 
-// The leaves of a `Series`: each is an array of no more than thirty-two elements, and is an
-// array of references or of one of the eight primitive types, so that a series of `Int`s
+// The leaves of a `Sequence`: each is an array of no more than thirty-two elements, and is an
+// array of references or of one of the eight primitive types, so that a sequence of `Int`s
 // holds no boxes. A leaf is known here only as an `AnyRef`, and every operation on one says
 // which kind of array it is: the kind a tree records for all its leaves, or, for a tree whose
 // leaves differ (`Mixed`), the kind each leaf's own class says.
 //
 // A leaf is written only by `write` and by the copies made here, and only while it is new, or
-// belongs to the one exclusive `Sequence` that is filling it: that is what the two kinds of
+// belongs to the one exclusive `Buffer` that is filling it: that is what the two kinds of
 // cast below assert, and nothing outside this object writes an element.
 private[proscenium] object Leaf:
   inline val References = 0
@@ -144,7 +144,7 @@ private[proscenium] object Leaf:
 
   // Writes `value`, which fits, at `index` of a leaf which is new or owned.
   def write(leaf: AnyRef, kind: Int, index: Int, value: Any): Unit =
-    // [ownership] the leaf is new, or belongs to the exclusive sequence which is writing it
+    // [ownership] the leaf is new, or belongs to the exclusive buffer which is writing it
     if kind == References then
       Universal.cast[Slots^](leaf)(index) = Universal.cast[AnyRef | Null](value)
     else if kind == Ints then
@@ -153,7 +153,7 @@ private[proscenium] object Leaf:
 
   private def put(leaf: AnyRef, kind: Int, index: Int, value: Any): Unit =
     (actual(leaf, kind): @scala.annotation.switch) match
-      // [ownership] the leaf is new, or belongs to the exclusive sequence which is writing it
+      // [ownership] the leaf is new, or belongs to the exclusive buffer which is writing it
       case Ints =>
         Universal.cast[scala.Array[Int]^](leaf)(index) = Universal.cast[Int](value)
 
@@ -650,7 +650,7 @@ private[proscenium] object Leaf:
 
     found
 
-// The branches of a `Series`, and the operations on the tree they make. A branch is an array
+// The branches of a `Sequence`, and the operations on the tree they make. A branch is an array
 // of thirty-four places: thirty-two for its children; one for its *sizes*, if it has them;
 // and one which says whose it is.
 //
@@ -663,18 +663,18 @@ private[proscenium] object Leaf:
 // one, adding to the front, or joining two makes relaxed branches where they are needed.
 //
 // A tree none of whose branches has sizes is strict throughout, and every leaf of one is full.
-// Such a tree may begin part of the way along its first branches, at a position its series
+// Such a tree may begin part of the way along its first branches, at a position its sequence
 // records (its *offset*), with nothing in the places before: that is how elements are added
 // before the first of one, and taken from there, with every branch left strict. The operations
 // here which are given the size of a strict branch are given where it ends, as if the places
 // before its first element were filled. A tree which is not strict begins at its beginning.
 //
-// A branch is immutable once it is part of a `Series`. A `Sequence` writes the branches it
-// made itself: each carries the sequence's *token* in its last place, and a branch above
-// leaves carries with it the set of its leaves which are also the sequence's. Every operation
+// A branch is immutable once it is part of a `Sequence`. A `Buffer` writes the branches it
+// made itself: each carries the buffer's *token* in its last place, and a branch above
+// leaves carries with it the set of its leaves which are also the buffer's. Every operation
 // here takes a token: with one, it writes the branches and leaves which carry it and copies
 // the rest; with `null`, it copies whatever it changes, and what it makes carries none.
-private[proscenium] object SeriesNode:
+private[proscenium] object SequenceNode:
   inline val Width = 32
   inline val Sizes = 32
   inline val Owner = 33
@@ -688,7 +688,7 @@ private[proscenium] object SeriesNode:
 
   // Whose a branch is, and which of its leaves are that owner's too.
   final class Mark(val token: AnyRef):
-    // [aliased-graph] written only by the one exclusive sequence whose token this is
+    // [aliased-graph] written only by the one exclusive buffer whose token this is
     @caps.unsafe.untrackedCaptures var leaves: Int = 0
 
   // [transfer] freeze: the branch was made, or is owned, by the operation which has finished
@@ -702,7 +702,7 @@ private[proscenium] object SeriesNode:
   def child(node: AnyRef, slot: Int): AnyRef = Universal.cast[AnyRef](branch(node)(slot))
   def sizes(node: AnyRef): Table | Null = Universal.cast[Table | Null](branch(node)(Sizes))
 
-  // The same two, written where they are used: the reads of a series are compiled into the
+  // The same two, written where they are used: the reads of a sequence are compiled into the
   // loops which call them, and a method called on a path which is seldom taken is left as a
   // call there, which costs the path beside it more than it costs its own.
   inline def below(inline node: AnyRef, inline slot: Int): AnyRef =
@@ -781,7 +781,7 @@ private[proscenium] object SeriesNode:
   // The branch, to be written: itself if it is the token's, and a copy which is, if not. A
   // copy made for a token has sizes of its own, if it has any, and none of its leaves.
   def edit(node: AnyRef, token: AnyRef | Null): Branch^ =
-    // [ownership] a branch which carries the token of an exclusive sequence is written by it
+    // [ownership] a branch which carries the token of an exclusive buffer is written by it
     if owned(node, token) then Universal.cast[Branch^](node) else
       val result: Branch^ = java.util.Arrays.copyOf(branch(node), Places).nn
 
@@ -1171,7 +1171,7 @@ private[proscenium] object SeriesNode:
       cleared += 1
 
     if end != keep then
-      result(at) = SeriesNode.keep(child(node, at), level - 5, end - start, keep - start, token)
+      result(at) = SequenceNode.keep(child(node, at), level - 5, end - start, keep - start, token)
 
     if result(Sizes) != null then
       val table = tabulate(result, token)
@@ -1197,7 +1197,7 @@ private[proscenium] object SeriesNode:
 
     if start != drop then
       val span = through(node, level, size, at) - start
-      result(0) = SeriesNode.drop(child(node, at), level - 5, span, drop - start, token)
+      result(0) = SequenceNode.drop(child(node, at), level - 5, span, drop - start, token)
 
     var slot = 0
 
