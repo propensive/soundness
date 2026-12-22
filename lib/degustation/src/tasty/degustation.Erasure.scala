@@ -416,47 +416,48 @@ class Erasure(universe: Universe):
       else if Universe.primitives.contains(info.fullName) then info.fullName
       else Object
 
-    def abstractElement(tpe: Type, scope: Optional[Scope]): Boolean =
-      andOr(tpe, scope).lay(abstractElement0(tpe, scope))(abstractElement0(_, scope))
+    def fits(tpe: Type, scope: Optional[Scope]): Boolean = arrayUpperBound(tpe, scope).present
 
-    def abstractElement0(tpe: Type, scope: Optional[Scope]): Boolean = tpe match
-      case Type.Foreign(path, inner)     => abstractElement(inner, universe.scope(path))
-      case Type.Annotated(underlying, _) => abstractElement(underlying, scope)
-      case Type.Flexible(underlying)     => abstractElement(underlying, scope)
+    // The compiler's `isGenericArrayElement`: an abstract type is generic unless one JVM array
+    // can hold whatever it stands for; an intersection, if both its parts are; and a union, if
+    // either is — each part judged by its own bound, not the whole type's.
+    def generic(tpe: Type, scope: Optional[Scope]): Boolean =
+      andOr(tpe, scope).lay(generic0(tpe, scope))(generic0(_, scope))
 
-      case Type.And(left, right) =>
-        abstractElement(left, scope) || abstractElement(right, scope)
-
-      case Type.Or(left, right) =>
-        abstractElement(left, scope) || abstractElement(right, scope)
-
-      case Type.Bounds(_, _, _) => true
-      case Type.Param(_, _)     => true
+    def generic0(tpe: Type, scope: Optional[Scope]): Boolean = tpe match
+      case Type.Foreign(path, inner)     => generic(inner, universe.scope(path))
+      case Type.Annotated(underlying, _) => generic(underlying, scope)
+      case Type.Flexible(underlying)     => generic(underlying, scope)
+      case Type.And(left, right)         => generic(left, scope) && generic(right, scope)
+      case Type.Or(left, right)          => generic(left, scope) || generic(right, scope)
+      case Type.Bounds(_, _, _)          => !fits(tpe, scope)
+      case Type.Param(_, _)              => !fits(tpe, scope)
 
       // An applied opaque type constructor is a higher-kinded abstraction to the compiler
       // (`isLambdaSub`), generic unless its expansion fits a JVM array; an applied transparent
       // alias is judged by its expansion, and an applied abstract constructor is abstract.
       case Type.Applied(constructor, arguments) => universe.resolve(constructor, scope) match
-        case Resolution.Alias(arity, _, _, _, true) if arity == arguments.size => true
+        case Resolution.Alias(arity, _, _, _, true) if arity == arguments.size => !fits(tpe, scope)
 
         case Resolution.Alias(arity, apply, aliasScope, _, _) if arity == arguments.size =>
-          abstractElement(apply(Universe.pin(arguments, scope)), aliasScope)
+          generic(apply(Universe.pin(arguments, scope)), aliasScope)
 
-        case Resolution.Abstract(_, _) => true
+        case Resolution.Abstract(_, _) => !fits(tpe, scope)
         case _                         => false
 
+      // An alias by itself is what it stands for, opaque or not.
       case other => universe.resolve(other, scope) match
         case Resolution.Class(_, _, _) => false
 
         case Resolution.Alias(arity, apply, aliasScope, _, _) =>
           val arguments = List.fill(arity)(Type.TypeRef(t"Any", Type.TermRefPkg(t"scala")))
-          abstractElement(apply(arguments), aliasScope)
+          generic(apply(arguments), aliasScope)
 
-        case Resolution.Abstract(_, _)              => true
-        case Resolution.Term(underlying, termScope) => abstractElement(underlying, termScope)
+        case Resolution.Abstract(_, _)              => !fits(tpe, scope)
+        case Resolution.Term(underlying, termScope) => generic(underlying, termScope)
         case _                                      => false
 
-    abstractElement(element, scope) && arrayUpperBound(element, scope).absent
+    generic(element, scope)
 
   // `*:` chains ending in `EmptyTuple` erase to the tuple class of their arity; other chains to
   // `Product`.
