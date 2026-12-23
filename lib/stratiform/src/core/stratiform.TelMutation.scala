@@ -942,7 +942,7 @@ private[stratiform] trait TelMutation:
       block.compounds.foreach: compound => fold(existingRowWidths(compound, n))
       plannedRows.foreach: compound => fold(incomingRowWidths(compound, n))
 
-      val newOffsets = new scala.Array[Int](n)
+      val newOffsets: Array[Int]^ = Array.allocate[Int](n)
       newOffsets(0) = 2*indent
       var i = 1
 
@@ -950,7 +950,7 @@ private[stratiform] trait TelMutation:
         newOffsets(i) = newOffsets(i - 1) + widths(i - 1) + 2
         i += 1
 
-      val offsets = Universal.cast[Array[Int]^{}](newOffsets)
+      val offsets = Array.freeze(newOffsets)
       val compounds = block.compounds.remap(repadExisting(_, offsets, indent))
 
       blocks.define

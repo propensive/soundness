@@ -505,16 +505,12 @@ object Websocket:
       // cursor is created only when the first message is forced, so a server
       // can send its `101` response (and a client its first frame) first.
       Chain.defer:
-        // A neutral reference with an inline accessor: the parsing defs below
-        // close over the cursor, which a capability-typed binding would hide
-        // from them under the statement rule.
         // The body cut short is the connection's abnormal closure.
         given Tactic[Truncation.Error] = summon[Tactic[Websocket.Error]].contramap: error =>
           given Diagnostics = error.diagnostics
           Websocket.Error(Websocket.Error.Reason.Truncated)
 
-        val cursorRef: AnyRef = Universal.cast[AnyRef](Cursor[Data](body()))
-        inline def cursor: Cursor[Data, {}]^ = Universal.cast[Cursor[Data, {}]^](cursorRef)
+        val cursor: Cursor[Data, {}]^ = Cursor[Data](body())
 
         // Validate `data` as UTF-8. `whole` marks a complete message, where a
         // trailing partial multi-byte sequence is an error; for a fragment prefix it

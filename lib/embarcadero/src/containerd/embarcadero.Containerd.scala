@@ -420,10 +420,7 @@ case class Containerd(channel: Grpc.Channel^):
   ( using Tactic[Containerd.Error] )
   :   VersionResponse =
 
-    // The RPC and its codecs share only the resolution-scoped tactics; no aliased writer.
-    // [by-name-receiver] rPC and its codecs share resolution-scoped tactics
-    scala.caps.unsafe.unsafeAssumeSeparate:
-      channel.unary[Empty, VersionResponse](Containerd.versionMethod, Empty())
+    channel.unary[Empty, VersionResponse](Containerd.versionMethod, Empty())
 
   // The containers in the bound namespace (`containerd.services.containers.v1`),
   // optionally narrowed by containerd `filters`.
@@ -434,11 +431,8 @@ case class Containerd(channel: Grpc.Channel^):
 
     val request = ListContainersRequest(filters)
 
-    // The RPC and its codecs share only the resolution-scoped tactics; no aliased writer.
-    // [by-name-receiver] rPC and its codecs share resolution-scoped tactics
-    scala.caps.unsafe.unsafeAssumeSeparate:
-      channel.unary[ListContainersRequest, ListContainersResponse]
-        (Containerd.listContainersMethod, request).containers
+    channel.unary[ListContainersRequest, ListContainersResponse]
+      (Containerd.listContainersMethod, request).containers
 
   // Register a container, returning it as stored (`Containers.Create`). The container's
   // `spec` carries the OCI runtime spec as an `AnyMessage`.
@@ -450,11 +444,8 @@ case class Containerd(channel: Grpc.Channel^):
     val request = CreateContainerRequest(container)
 
     val created =
-      // The RPC and its codecs share only the resolution-scoped tactics; no aliased writer.
-      // [by-name-receiver] rPC and its codecs share resolution-scoped tactics
-      scala.caps.unsafe.unsafeAssumeSeparate:
-        channel.unary[CreateContainerRequest, CreateContainerResponse]
-          (Containerd.createContainerMethod, request).container
+      channel.unary[CreateContainerRequest, CreateContainerResponse]
+        (Containerd.createContainerMethod, request).container
 
     Log.info(Containerd.Event.ContainerCreated(created.id))
     created
@@ -467,11 +458,8 @@ case class Containerd(channel: Grpc.Channel^):
 
     val request = GetContainerRequest(id)
 
-    // The RPC and its codecs share only the resolution-scoped tactics; no aliased writer.
-    // [by-name-receiver] rPC and its codecs share resolution-scoped tactics
-    scala.caps.unsafe.unsafeAssumeSeparate:
-      channel.unary[GetContainerRequest, GetContainerResponse]
-        (Containerd.getContainerMethod, request).container
+    channel.unary[GetContainerRequest, GetContainerResponse]
+      (Containerd.getContainerMethod, request).container
 
   // Remove a container by id (`Containers.Delete`).
   def deleteContainer(id: Text)
@@ -480,8 +468,7 @@ case class Containerd(channel: Grpc.Channel^):
   :   Unit =
 
     val request = DeleteContainerRequest(id)
-    // [by-name-receiver] rPC and its codecs share resolution-scoped tactics
-    val _ = scala.caps.unsafe.unsafeAssumeSeparate:
+    val _ =
       channel.unary[DeleteContainerRequest, Empty](Containerd.deleteContainerMethod, request)
 
     Log.info(Containerd.Event.ContainerDeleted(id))
@@ -494,11 +481,8 @@ case class Containerd(channel: Grpc.Channel^):
 
     val request = ListNamespacesRequest(filter)
 
-    // The RPC and its codecs share only the resolution-scoped tactics; no aliased writer.
-    // [by-name-receiver] rPC and its codecs share resolution-scoped tactics
-    scala.caps.unsafe.unsafeAssumeSeparate:
-      channel.unary[ListNamespacesRequest, ListNamespacesResponse]
-        (Containerd.listNamespacesMethod, request).namespaces
+    channel.unary[ListNamespacesRequest, ListNamespacesResponse]
+      (Containerd.listNamespacesMethod, request).namespaces
 
   // Create a namespace, returning it as stored (`Namespaces.Create`).
   def createNamespace(namespace: Namespace)
@@ -508,11 +492,8 @@ case class Containerd(channel: Grpc.Channel^):
 
     val request = CreateNamespaceRequest(namespace)
 
-    // The RPC and its codecs share only the resolution-scoped tactics; no aliased writer.
-    // [by-name-receiver] rPC and its codecs share resolution-scoped tactics
-    scala.caps.unsafe.unsafeAssumeSeparate:
-      channel.unary[CreateNamespaceRequest, CreateNamespaceResponse]
-        (Containerd.createNamespaceMethod, request).namespace
+    channel.unary[CreateNamespaceRequest, CreateNamespaceResponse]
+      (Containerd.createNamespaceMethod, request).namespace
 
   // Remove a namespace by name (`Namespaces.Delete`).
   def deleteNamespace(name: Text)
@@ -521,8 +502,7 @@ case class Containerd(channel: Grpc.Channel^):
   :   Unit =
 
     val request = DeleteNamespaceRequest(name)
-    // [by-name-receiver] rPC and its codecs share resolution-scoped tactics
-    val _ = scala.caps.unsafe.unsafeAssumeSeparate:
+    val _ =
       channel.unary[DeleteNamespaceRequest, Empty](Containerd.deleteNamespaceMethod, request)
 
   // The images in the bound namespace (`Images.List`), optionally filtered.
@@ -533,11 +513,8 @@ case class Containerd(channel: Grpc.Channel^):
 
     val request = ListImagesRequest(filters)
 
-    // The RPC and its codecs share only the resolution-scoped tactics; no aliased writer.
-    // [by-name-receiver] rPC and its codecs share resolution-scoped tactics
-    scala.caps.unsafe.unsafeAssumeSeparate:
-      channel.unary[ListImagesRequest, ListImagesResponse]
-        (Containerd.listImagesMethod, request).images
+    channel.unary[ListImagesRequest, ListImagesResponse]
+      (Containerd.listImagesMethod, request).images
 
   // A single image by reference (`Images.Get`).
   def image(name: Text)
@@ -547,11 +524,8 @@ case class Containerd(channel: Grpc.Channel^):
 
     val request = GetImageRequest(name)
 
-    // The RPC and its codecs share only the resolution-scoped tactics; no aliased writer.
-    // [by-name-receiver] rPC and its codecs share resolution-scoped tactics
-    scala.caps.unsafe.unsafeAssumeSeparate:
-      channel.unary[GetImageRequest, GetImageResponse]
-        (Containerd.getImageMethod, request).image
+    channel.unary[GetImageRequest, GetImageResponse]
+      (Containerd.getImageMethod, request).image
 
   // Remove an image by reference (`Images.Delete`).
   def deleteImage(name: Text, sync: Boolean = false)
@@ -560,8 +534,7 @@ case class Containerd(channel: Grpc.Channel^):
   :   Unit =
 
     val request = DeleteImageRequest(name, sync)
-    // [by-name-receiver] rPC and its codecs share resolution-scoped tactics
-    val _ = scala.caps.unsafe.unsafeAssumeSeparate:
+    val _ =
       channel.unary[DeleteImageRequest, Empty](Containerd.deleteImageMethod, request)
 
     Log.info(Containerd.Event.ImageDeleted(name))
@@ -576,10 +549,7 @@ case class Containerd(channel: Grpc.Channel^):
 
     val request = CreateTaskRequest(containerId, rootfs, options = options)
     Log.info(Containerd.Event.TaskCreated(containerId))
-    // The RPC and its codecs share only the resolution-scoped tactics; no aliased writer.
-    // [by-name-receiver] rPC and its codecs share resolution-scoped tactics
-    scala.caps.unsafe.unsafeAssumeSeparate:
-      channel.unary[CreateTaskRequest, CreateTaskResponse](Containerd.createTaskMethod, request)
+    channel.unary[CreateTaskRequest, CreateTaskResponse](Containerd.createTaskMethod, request)
 
   // Start a created task (`Tasks.Start`), returning its host pid.
   def startTask(containerId: Text, execId: Text = t"")
@@ -588,8 +558,7 @@ case class Containerd(channel: Grpc.Channel^):
   :   Int =
 
     val request = StartRequest(containerId, execId)
-    // [by-name-receiver] rPC and its codecs share resolution-scoped tactics
-    val pid = scala.caps.unsafe.unsafeAssumeSeparate:
+    val pid =
       channel.unary[StartRequest, StartResponse](Containerd.startTaskMethod, request).pid
 
     Log.info(Containerd.Event.TaskStarted(containerId, pid))
@@ -602,8 +571,7 @@ case class Containerd(channel: Grpc.Channel^):
   :   Unit =
 
     val request = KillRequest(containerId, execId, signal, all)
-    // [by-name-receiver] rPC and its codecs share resolution-scoped tactics
-    val _ = scala.caps.unsafe.unsafeAssumeSeparate:
+    val _ =
       channel.unary[KillRequest, Empty](Containerd.killTaskMethod, request)
 
     Log.info(Containerd.Event.TaskKilled(containerId, signal))
@@ -615,10 +583,7 @@ case class Containerd(channel: Grpc.Channel^):
   :   WaitResponse =
 
     val request = WaitRequest(containerId, execId)
-    // The RPC and its codecs share only the resolution-scoped tactics; no aliased writer.
-    // [by-name-receiver] rPC and its codecs share resolution-scoped tactics
-    scala.caps.unsafe.unsafeAssumeSeparate:
-      channel.unary[WaitRequest, WaitResponse](Containerd.waitTaskMethod, request)
+    channel.unary[WaitRequest, WaitResponse](Containerd.waitTaskMethod, request)
 
   // Delete a task (`Tasks.Delete`), returning its final exit status.
   def deleteTask(containerId: Text, execId: Text = t"")
@@ -628,10 +593,7 @@ case class Containerd(channel: Grpc.Channel^):
 
     val request = DeleteTaskRequest(containerId, execId)
     Log.info(Containerd.Event.TaskDeleted(containerId))
-    // The RPC and its codecs share only the resolution-scoped tactics; no aliased writer.
-    // [by-name-receiver] rPC and its codecs share resolution-scoped tactics
-    scala.caps.unsafe.unsafeAssumeSeparate:
-      channel.unary[DeleteTaskRequest, DeleteTaskResponse](Containerd.deleteTaskMethod, request)
+    channel.unary[DeleteTaskRequest, DeleteTaskResponse](Containerd.deleteTaskMethod, request)
 
   // The state of a single task (`Tasks.Get`).
   def task(containerId: Text, execId: Text = t"")
@@ -640,10 +602,7 @@ case class Containerd(channel: Grpc.Channel^):
   :   Workload =
 
     val request = GetTaskRequest(containerId, execId)
-    // The RPC and its codecs share only the resolution-scoped tactics; no aliased writer.
-    // [by-name-receiver] rPC and its codecs share resolution-scoped tactics
-    scala.caps.unsafe.unsafeAssumeSeparate:
-      channel.unary[GetTaskRequest, GetTaskResponse](Containerd.getTaskMethod, request).process
+    channel.unary[GetTaskRequest, GetTaskResponse](Containerd.getTaskMethod, request).process
 
   // Every task known to the daemon (`Tasks.List`), optionally filtered.
   def tasks(filter: Text = t"")
@@ -652,7 +611,4 @@ case class Containerd(channel: Grpc.Channel^):
   :   List[Workload] =
 
     val request = ListTasksRequest(filter)
-    // The RPC and its codecs share only the resolution-scoped tactics; no aliased writer.
-    // [by-name-receiver] rPC and its codecs share resolution-scoped tactics
-    scala.caps.unsafe.unsafeAssumeSeparate:
-      channel.unary[ListTasksRequest, ListTasksResponse](Containerd.listTasksMethod, request).tasks
+    channel.unary[ListTasksRequest, ListTasksResponse](Containerd.listTasksMethod, request).tasks

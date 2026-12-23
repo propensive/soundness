@@ -237,7 +237,7 @@ object Html extends Tag.Container
         val root = Tag.root(content.reify.map(_.tt).to[Set])
         HtmlParser.fromChain(input, permissive = false).parseHtml(root).of[content]
 
-      override def accept(stream: (Stream[BaseText] over Credit)^): Html of content =
+      override def accept(consume stream: (Stream[BaseText] over Credit)^): Html of content =
         val root = Tag.root(content.reify.map(_.tt).to[Set])
         HtmlParser.fromStream(stream, permissive = false).parseHtml(root).of[content]
 
@@ -252,7 +252,7 @@ object Html extends Tag.Container
         HtmlParser.fromChain(input, permissive = false)
         . parseHtml(dom.generic, doctypes = false)
 
-      override def accept(stream: (Stream[BaseText] over Credit)^): Html =
+      override def accept(consume stream: (Stream[BaseText] over Credit)^): Html =
         HtmlParser.fromStream(stream, permissive = false)
         . parseHtml(dom.generic, doctypes = false)
 
@@ -323,7 +323,7 @@ object Html extends Tag.Container
         lenient(Fragment().of[content]):
           HtmlParser.fromChain(input, permissive = true).parseHtml(root).of[content]
 
-      override def accept(stream: (Stream[BaseText] over Credit)^): Html of content =
+      override def accept(consume stream: (Stream[BaseText] over Credit)^): Html of content =
         given Tactic[Parse.Error] = lenientTactic
         val root = Tag.root(content.reify.map(_.tt).to[Set])
 
@@ -344,7 +344,7 @@ object Html extends Tag.Container
           HtmlParser.fromChain(input, permissive = true)
           . parseHtml(dom.generic, doctypes = false)
 
-      override def accept(stream: (Stream[BaseText] over Credit)^): Html =
+      override def accept(consume stream: (Stream[BaseText] over Credit)^): Html =
         given Tactic[Parse.Error] = lenientTactic
 
         lenient(Fragment()):
@@ -939,9 +939,9 @@ object Html extends Tag.Container
     def attrPositionsSnapshot(n: Int): Array[Int]^{} =
       if n == 0 then Array.empty[Int]
       else
-        val result = new scala.Array[Int](3*n)
-        jl.System.arraycopy(attrPositions, 0, result, 0, 3*n)
-        Array.unsafeFrozen(result)
+        val result: Array[Int]^ = Array.allocate[Int](3*n)
+        jl.System.arraycopy(attrPositions, 0, result.raw, 0, 3*n)
+        Array.freeze(result)
 
     // Record `element` as spanning `offset` to `end`, starting at `line`/`column`, with the
     // attribute positions `attrs` (empty for none).
@@ -955,14 +955,14 @@ object Html extends Tag.Container
     :   Unit =
 
       val attrCount = attrs.length/3
-      val entry = new scala.Array[Int](5 + 3*attrCount)
+      val entry: Array[Int]^ = Array.allocate[Int](5 + 3*attrCount)
       entry(0) = line
       entry(1) = column
       entry(2) = offset
       entry(3) = end - offset
       entry(4) = attrCount
-      if attrCount > 0 then jl.System.arraycopy(Array.unsafeJvm(attrs), 0, entry, 5, 3*attrCount)
-      records(element) = Array.unsafeFrozen(entry)
+      if attrCount > 0 then entry.place(attrs, 0, 5, 3*attrCount)
+      records(element) = Array.freeze(entry)
 
     // Record `element`, the innermost open element, as closed at `end`; its attribute
     // positions are recorded only when it was built from the attributes the parser read.
@@ -1021,9 +1021,9 @@ object Html extends Tag.Container
       ints(base) = intsSize - base
 
     def indexSnapshot(): Array[Int]^{} =
-      val result = new scala.Array[Int](intsSize)
-      jl.System.arraycopy(ints, 0, result, 0, intsSize)
-      Array.unsafeFrozen(result)
+      val result: Array[Int]^ = Array.allocate[Int](intsSize)
+      jl.System.arraycopy(ints, 0, result.raw, 0, intsSize)
+      Array.freeze(result)
 
     def findAncestorIndex(label: BaseText): Int =
       var i = 0

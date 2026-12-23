@@ -67,15 +67,16 @@ object inlining:
   // through its `Decodable in Cbor`, materializing just that field's
   // subtree. An inline method because `summonFrom` may only live in one; it
   // expands where the generated parser is spliced.
-  // The reader travels as a neutral carrier and is reasserted here, at the audited point.
-  inline def fieldSeam[fieldType](reader: AnyRef): fieldType =
+  // The reader is an inline parameter, so that it is the exclusive reader itself where the
+  // seam expands, and no read-only proxy of it.
+  inline def fieldSeam[fieldType](inline reader: Cbor.Reader^): fieldType =
     scala.compiletime.summonFrom:
-      case parsable: (`fieldType` is Cbor.Parsable) => parsable.parse(Cbor.Reader.of(reader))
+      case parsable: (`fieldType` is Cbor.Parsable) => parsable.parse(reader)
 
       case _ =>
         Cbor.Parsable
         . fromDecodable(scala.compiletime.summonInline[fieldType is Decodable in Cbor])
-        . parse(Cbor.Reader.of(reader))
+        . parse(reader)
 
   // The seam's absent counterpart, preserving the AST path's semantics for
   // a missing key: `decoded(Cbor(Ast(Unset)))` through the bridge.
@@ -199,10 +200,11 @@ object inlining:
 
     override def prints: Boolean = true
 
-    override def write(value: Term of value, out: Term of AnyRef)(using Quotes, Lucid[value])
+    override def write(value: Term of value, out: Term of (? <: zephyrine.Producer.Bytes))
+      ( using Quotes, Lucid[value] )
     :   Term of Unit =
 
-      '{Cbor.Printable.writeField[value](Universal.cast[AnyRef]($printable), $value, $out)}
+      '{${printable.narrow[value is Cbor.Printable]}.write($value, $out)}
 
   private final class EncodedPrinter[value](val encodable: Term) extends Inlinable:
     type Self = value
@@ -212,7 +214,8 @@ object inlining:
 
     override def prints: Boolean = true
 
-    override def write(value: Term of value, out: Term of AnyRef)(using Quotes, Lucid[value])
+    override def write(value: Term of value, out: Term of (? <: zephyrine.Producer.Bytes))
+      ( using Quotes, Lucid[value] )
     :   Term of Unit =
 
       ' {
@@ -224,15 +227,12 @@ object inlining:
     type Self = value
 
     def parse(reader: Term of (? <: Cbor.Reader))(using Quotes, Lucid[value]): Term of value =
-      ' {
-          Cbor.Parsable.parseField[value]
-            ( Universal.cast[AnyRef]($parsable), Universal.cast[AnyRef]($reader) )
-        }
+      '{${parsable.narrow[value is Cbor.Parsable]}.parse($reader)}
 
     override def absent(tactic: Term of (? <: Tactic[Cbor.Error]))(using Quotes, Lucid[value])
     :   Term of value =
 
-      '{Cbor.Parsable.absentField[value](Universal.cast[AnyRef]($parsable))(using $tactic)}
+      '{${parsable.narrow[value is Cbor.Parsable]}.absent()(using $tactic)}
 
   private final class DecodedInlinable[value](decodable: Term) extends Inlinable:
     type Self = value
@@ -436,11 +436,11 @@ object inlining:
                   val factory = infer[scala.collection.Factory[element, stdlib]]
                   val builder = factory.newBuilder
                   val tactic = infer[Tactic[Cbor.Error]]
-                  var remaining = CborParser.of($reader.rawParser).directOpenArray()(using tactic)
+                  var remaining = $reader.parser.directOpenArray()(using tactic)
                   var run = remaining != 0
 
                   while run do
-                    if remaining < 0 && CborParser.of($reader.rawParser).directBreak()(using tactic)
+                    if remaining < 0 && $reader.parser.directBreak()(using tactic)
                     then run = false
                     else
                       builder += parseElement()
@@ -597,7 +597,7 @@ object inlining:
                           reader )
 
                     case None =>
-                      '{inlining.fieldSeam[fieldType](Universal.cast[AnyRef]($reader))}
+                      '{inlining.fieldSeam[fieldType]($reader)}
 
             Definition.Method(("readField"+index).tt, Nil.to(proscenium.List), fieldTypes(index)):
               _ => rhs
@@ -729,12 +729,11 @@ object inlining:
       Term.Block((slots ::: seens ::: loop ::: absents).to(proscenium.List), construct)
       . narrow[product]
 
-    // The parser is not bound to a local: every rim call reaches it through the reader's
-    // carrier and an inline cast, the one form that is exclusive in every checking mode
-    // (see `CborParser.of`).
+    // The parser is not bound to a local: every rim call reaches it through the reader, as
+    // exclusive as the reader is.
     ' {
         val tactic = infer[Tactic[Cbor.Error]]
-        ${body('tactic, '{CborParser.of($reader.rawParser)})}
+        ${body('tactic, '{$reader.parser})}
       }
 
   // ── The sum generator ──────────────────────────────────────────────────
@@ -793,7 +792,7 @@ object inlining:
 
     ' {
         val tactic = infer[Tactic[Cbor.Error]]
-        val tag = CborParser.of($reader.rawParser).directDiscriminant(${Term(key)})(using tactic)
+        val tag = $reader.parser.directDiscriminant(${Term(key)})(using tactic)
 
         if tag == null then abort(Cbor.Error(Cbor.Error.Reason.Absent))(using tactic)
         else
@@ -825,7 +824,7 @@ object inlining:
 
   // Writes one value through its printing instance.
   private def printed[fieldType: Lucid]
-    ( printing: Printing, value: Term of fieldType, out: Term of AnyRef )
+    ( printing: Printing, value: Term of fieldType, out: Term of (? <: zephyrine.Producer.Bytes) )
   :   Macro[Unit] =
 
     printing match
@@ -840,7 +839,7 @@ object inlining:
           }
 
   private[breviloquence] def productWrite[product: Lucid]
-    ( value: Term of product, out: Term of AnyRef )
+    ( value: Term of product, out: Term of (? <: zephyrine.Producer.Bytes) )
     ( using Quotes )
   :   Term of Unit =
 
@@ -849,7 +848,7 @@ object inlining:
   // `discriminant`: a sum variant's key and tag, written as the map's last entry.
   private def productWrite[product: Lucid]
     ( value:        Term of product,
-      out:          Term of AnyRef,
+      out:          Term of (? <: zephyrine.Producer.Bytes),
       discriminant: Option[(String, String)],
       cache:        Cache )
     ( using Quotes )
@@ -929,7 +928,7 @@ object inlining:
     finally cache.active -= name
 
   private[breviloquence] def iterableWrite[collection: Lucid]
-    ( value: Term of collection, out: Term of AnyRef, element0: Inlinable )
+    ( value: Term of collection, out: Term of (? <: zephyrine.Producer.Bytes), element0: Inlinable )
     ( using Quotes )
   :   Term of Unit =
 
@@ -951,7 +950,7 @@ object inlining:
         halt(m"an inlinable collection requires an applied collection type")
 
   private[breviloquence] def sumWrite[sum: Lucid]
-    ( value: Term of sum, out: Term of AnyRef, key: String )
+    ( value: Term of sum, out: Term of (? <: zephyrine.Producer.Bytes), key: String )
     ( using Quotes )
   :   Term of Unit =
 
@@ -1018,9 +1017,11 @@ object inlining:
     val name = Type[value].dealias.show.s
 
     ' {
-        lazy val self: Cbor.Printable.Direct[value] =
-          new Cbor.Printable.Direct[value]:
-            protected def writeCarrier(value0: value, out0: AnyRef): Unit =
+        lazy val self: value is Cbor.Printable =
+          new Cbor.Printable:
+            type Self = value
+
+            def write(value0: value, out0: zephyrine.Producer.Bytes^): Unit =
               $ {
                   cache.roots(name) = 'self.untyped
                   within(cache)(instance.write('value0, 'out0))
@@ -1063,14 +1064,14 @@ object inlining:
     val name = Type[value].dealias.show.s
 
     ' {
-        lazy val self: Cbor.Parsable.Direct[value] =
-          new Cbor.Parsable.Direct[value]:
-            protected def parseCarrier(reader0: AnyRef): value =
-              // A capability class cannot be quoted into a pure hole, so
-              // every use casts from the neutral carrier afresh.
+        lazy val self: value is Cbor.Parsable =
+          new Cbor.Parsable:
+            type Self = value
+
+            def parse(reader0: Cbor.Reader^): value =
               $ {
                   cache.roots(name) = 'self.untyped
-                  within(cache)(instance.parse('{Universal.cast[Cbor.Reader](reader0)}))
+                  within(cache)(instance.parse('reader0))
                 }
 
         // Sealed per the codec-thunk pattern: the generated body resolves its

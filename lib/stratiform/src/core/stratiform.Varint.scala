@@ -69,9 +69,9 @@ object Varint:
       i += 1
 
     buf(i) = n.toByte
-    val out = new scala.Array[Byte](i + 1)
-    System.arraycopy(buf, 0, out, 0, i + 1)
-    Universal.cast[Array[Byte]^{}](out)
+    val out: Array[Byte]^ = Array.allocate[Byte](i + 1)
+    System.arraycopy(buf, 0, out.raw, 0, i + 1)
+    Array.freeze(out)
 
   // Decode a varint from `data` starting at `offset`. Returns the decoded
   // value and the next read position. The failure kinds are the three

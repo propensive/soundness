@@ -163,7 +163,7 @@ object Reactor:
 
     def release(): Unit = if permits != null then permits.release()
 
-  private val noData: Data = Array.unsafeFrozen(new scala.Array[Byte](0))
+  private val noData: Data = Array.empty[Byte]
 
   // How many tasks with bytes a handler may have outstanding, and how many bytes may wait to
   // be read by the handler of an escalated connection before the lane stops reading for it.

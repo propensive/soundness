@@ -124,13 +124,12 @@ class Agent(path: Text)(using backend: Socket.Backend, diagnostics: Diagnostics)
       val input: ji.InputStream = caps.unsafe.unsafeAssumePure(duplex.source.inputStream)
 
       def readFully(count: Int): Data =
-        val output = Array.scratch[Byte](count)
+        val output: Array[Byte]^ = Array.allocate[Byte](count)
 
-        try ji.DataInputStream(input).readFully(output)
+        try ji.DataInputStream(input).readFully(output.raw)
         catch case _: ji.EOFException => abort(Ssh.Error(Reason.Agent(t"closed the connection")))
 
-        // [java-boundary] a scratch array filled by the JDK, retained by nobody else
-        Array.unsafeFrozen(output)
+        Array.freeze(output)
 
       given wire: Tactic[Wire.Error] = malformed
       val length = Wire.Reader(readFully(4)).uint32()

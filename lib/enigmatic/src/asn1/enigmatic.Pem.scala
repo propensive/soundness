@@ -66,7 +66,7 @@ trait Pem2:
         // `Cursor` is built from a stdlib `Iterator`, which the opaque `Chain` cannot yield.
         decode(Pem.parse(Cursor(stream)))
 
-      override def accept(stream: (Stream[Text] over Credit)^): value in Pem =
+      override def accept(consume stream: (Stream[Text] over Credit)^): value in Pem =
         // See `Pem.aggregable`.
         val neutral: AnyRef = Universal.cast[AnyRef](stream)
         decode(Pem.parse(Cursor(Universal.cast[(Stream[Text] over Credit)^](neutral))))
@@ -101,7 +101,7 @@ object Pem extends Pem2:
         // `Cursor` is built from a stdlib `Iterator`, which the opaque `Chain` cannot yield.
         decode(parse(Cursor(stream)))
 
-      override def accept(stream: (Stream[Text] over Credit)^): value in Pem =
+      override def accept(consume stream: (Stream[Text] over Credit)^): value in Pem =
         // See `aggregable` below.
         val neutral: AnyRef = Universal.cast[AnyRef](stream)
         decode(parse(Cursor(Universal.cast[(Stream[Text] over Credit)^](neutral))))
@@ -206,7 +206,7 @@ object Pem extends Pem2:
       // `Cursor` is built from a stdlib `Iterator`, which the opaque `Chain` cannot yield.
       def aggregate(stream: Chain[Text]): Pem = parse(Cursor(stream))
 
-      override def accept(stream: (Stream[Text] over Credit)^): Pem =
+      override def accept(consume stream: (Stream[Text] over Credit)^): Pem =
         // The non-consume `accept` crosses to the consuming factory as a
         // neutral reference; each accept delivers a single-use stream.
         parse(Cursor(Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream))))
@@ -224,7 +224,7 @@ object Pem extends Pem2:
       // retains nothing: it could not raise through the tactic later.
       def aggregate(stream: Chain[Text]): Chain[Pem] = parseAll(Cursor(stream)).strict
 
-      override def accept(stream: (Stream[Text] over Credit)^): Chain[Pem] =
+      override def accept(consume stream: (Stream[Text] over Credit)^): Chain[Pem] =
         // See `aggregable` above.
         val owned = Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream))
         parseAll(Cursor(owned)).strict

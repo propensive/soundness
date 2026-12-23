@@ -77,10 +77,10 @@ trait Xml2 extends Xml3:
         Universal.cast[value in Xml]:
           Xml.XmlParser.fromDataChain(input).parseXml(keepHeader = false).as[value]
 
-      override def accept(stream: (Stream[Data] over Credit)^): value in Xml =
+      override def accept(consume stream: (Stream[Data] over Credit)^): value in Xml =
         Universal.cast[value in Xml]:
           // Parsed as it arrives, not gathered first as the trait's default `accept` would.
-          Xml.XmlParser.fromStream(Xml.adopted(stream)).parseXml(keepHeader = false).as[value]
+          Xml.XmlParser.fromStream(stream).parseXml(keepHeader = false).as[value]
 
   given aggregableInText: [value: Decodable in Xml]
   =>  ( schema: XmlSchema, scope: Xml.Scope, namespacing: Xml.Namespacing )
@@ -95,7 +95,7 @@ trait Xml2 extends Xml3:
         Universal.cast[value in Xml]:
           Xml.XmlParser.fromChain(input).parseXml(keepHeader = false).as[value]
 
-      override def accept(stream: (Stream[Text] over Credit)^): value in Xml =
+      override def accept(consume stream: (Stream[Text] over Credit)^): value in Xml =
         Universal.cast[value in Xml]:
           // Parsed as it arrives, not gathered first as the trait's default `accept` would.
-          Xml.XmlParser.fromTextStream(Xml.adopted(stream)).parseXml(keepHeader = false).as[value]
+          Xml.XmlParser.fromTextStream(stream).parseXml(keepHeader = false).as[value]

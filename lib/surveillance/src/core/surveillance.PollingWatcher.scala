@@ -112,29 +112,27 @@ extends Watcher uses parasite.unsupervised:
 
     // The poll task lives as long as the registration, not as long as any block, so — like
     // `JavaBaseWatcher`'s — it is started under the orphan monitor, and the registration's
-    // `cancel` ends it. Its handle is sealed per the pure-façade convention (D6).
+    // `cancel` ends it. The registration retains its handle.
     import unsupervised.orphanMonitor
 
-    val async: Task[Unit] & Cancellable =
-      // [registry-lifetime] poll task handle held for registration lifetime
-      caps.unsafe.unsafeAssumePure:
-        task(n"surveillance-poll"):
-          try
-            while true do
-              snooze(interval)
+    val async =
+      task(n"surveillance-poll"):
+        try
+          while true do
+            snooze(interval)
 
-              directories.each: (directory, filter) =>
-                val current = scan(directory, filter)
-                diff(directory, snapshots(_.at(directory)).or(Map()), current, spool)
-                snapshots(_(directory) = current)
+            directories.each: (directory, filter) =>
+              val current = scan(directory, filter)
+              diff(directory, snapshots(_.at(directory)).or(Map()), current, spool)
+              snapshots(_(directory) = current)
 
-          catch case _: InterruptedException => ()
+        catch case _: InterruptedException => ()
 
-          relent()
+        relent()
 
     Registration(async)
 
-  private class Registration(async: Optional[Task[Unit] & Cancellable])
+  private class Registration(async: (Task[Unit] & Cancellable)^)
   extends Watcher.Registration:
 
-    def cancel(): Unit = async.let(_.cancel())
+    def cancel(): Unit = async.cancel()

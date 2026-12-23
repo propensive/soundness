@@ -241,17 +241,13 @@ extends RequestServable:
   // (`Cursor[Data, {}]^`: a concrete cap argument, never `?`, which collapses inline
   // receiver proxies to read-only).
   private def requestBody(cursor: Cursor[Data, {}]^, facts: HeadFacts^)
-  :   (Stream[Data] over Credit)^{cursor} =
+  :   (Stream[Data] over Credit)^{cursor, scala.caps.any} =
 
-    // The stream's own fresh capability is laundered into the declared result, which
-    // tracks the single-owner cursor.
-    // [construction-fresh] stream's fresh capability laundered into declared result
-    scala.caps.unsafe.unsafeAssumePure:
-      if facts.chunked then Http.Request.chunkedBody(cursor)
-      else facts.contentLength.absolve match
-        // Each branch makes a stream of its own, which cannot be the one result of a `lay`.
-        case Unset       => Http.emptyBody()
-        case length: Int => Http.Request.fixedBody(cursor, length)
+    if facts.chunked then Http.Request.chunkedBody(cursor)
+    else facts.contentLength.absolve match
+      // Each branch makes a stream of its own, which cannot be the one result of a `lay`.
+      case Unset       => Http.emptyBody()
+      case length: Int => Http.Request.fixedBody(cursor, length)
 
   private def streaming(response: Http.Response^): Boolean = response.body match
     case Http.Body.Flowing(_) => true
@@ -306,11 +302,9 @@ extends RequestServable:
           // reads and the drain consumes the rest. A second `body()` call
           // RESUMES rather than replaying — explicit `memoize` replaces the
           // former Chain view's implicit caching.
-          val bodyStream: (Stream[Data] over Credit)^{cursor} =
-            // Both branches produce a stream over the same single-owner cursor.
-            // [construction-fresh] body stream's fresh capability laundered
-            scala.caps.unsafe.unsafeAssumePure:
-              if upgrade then streamOf(cursor) else requestBody(cursor, facts)
+          // Both branches produce a stream over the same single-owner cursor.
+          val bodyStream: (Stream[Data] over Credit)^{cursor, scala.caps.any} =
+            if upgrade then streamOf(cursor) else requestBody(cursor, facts)
 
           // Neutral carrier: the spring re-lends the same single-owner stream.
           val bodyRef: AnyRef = Universal.cast[AnyRef](bodyStream)
@@ -330,8 +324,7 @@ extends RequestServable:
           var keep = keepAlive(head, facts)
 
           // The responder retains only per-request locals; no aliased writer.
-          // [closure-capture] anonymous responder closes over per-request locals
-          val respond: Http.Connection.Respond^ = scala.caps.unsafe.unsafeAssumeSeparate:
+          val respond =
             new Http.Connection.Respond:
               def apply(response: Http.Response^)(using Tactic[Truncation.Error]): Unit =
                 if response.status == Http.SwitchingProtocols then

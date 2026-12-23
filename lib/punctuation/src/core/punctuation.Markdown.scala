@@ -79,14 +79,10 @@ object Markdown:
 
       def aggregate(stream: Chain[Text]): Markdown of Layout = Parser.parse(stream)
 
-      override def accept(stream: (zephyrine.Stream[Text] over zephyrine.Credit)^)
+      override def accept(consume stream: (zephyrine.Stream[Text] over zephyrine.Credit)^)
       :   Markdown of Layout =
 
-        // The non-consume `accept` crosses to the consuming factory as a
-        // neutral reference; each accept delivers a single-use stream.
-        Parser.parse:
-          Universal.cast[(zephyrine.Stream[Text] over zephyrine.Credit)^]
-            ( Universal.cast[AnyRef](stream) )
+        Parser.parse(stream)
 
   // FIXME: This implementation needs to be cleaned up
   private def url(text: Text): Text =

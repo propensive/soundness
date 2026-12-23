@@ -700,10 +700,10 @@ object internal:
               if diagnostic.nn.level == interfaces.Diagnostic.ERROR
               then diagnostics.add(diagnostic.nn)
 
-            // [construction-fresh] the compiler is not capture-checked, so wants an array which
-            // is pure; this one is fresh, and is not written to again
+            // The compiler is not capture-checked, so wants an array which is pure: this one is
+            // made here and frozen.
             val frozen: scala.Array[String]^{} =
-              Universal.cast[scala.Array[String]^{}](Array(arguments*))
+              scala.caps.freeze(scala.Array[String](arguments*))
 
             Driver().process(frozen, reporter, null)
 

@@ -412,13 +412,12 @@ class Transport(duplex: Duplex, host: Host, port: Tcp.Port)
     summon[Tactic[Ssh.Error]].contramap: error => Ssh.Error(Reason.Malformed(error.message.text))
 
   private def readFully(count: Int)(using Tactic[Ssh.Error], Diagnostics): Data =
-    val output = Array.scratch[Byte](count)
+    val output: Array[Byte]^ = Array.allocate[Byte](count)
 
-    try ji.DataInputStream(input).readFully(output)
+    try ji.DataInputStream(input).readFully(output.raw)
     catch case _: ji.EOFException => abort(Ssh.Error(Reason.ClosedConnection))
 
-    // [java-boundary] a scratch array filled by the JDK, retained by nobody else
-    Array.unsafeFrozen(output)
+    Array.freeze(output)
 
   // The server's identification line (RFC 4253 §4.2): lines before the `SSH-` line are allowed
   // and ignored, and the line's terminator is excluded.

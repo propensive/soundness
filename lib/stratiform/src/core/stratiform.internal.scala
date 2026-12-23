@@ -60,6 +60,34 @@ import vacuous.*
 // this commit (and tracked in doc/spec-notes.md).
 
 object internal:
+  // The instances the staged modules generate. Those modules are not capture checked, so a
+  // quote of theirs cannot write the type of the exclusive reader a `parse` method takes; the
+  // instance is quoted here, around the bodies they give for it.
+  def parsable[value: Lucid]
+    ( entry: (Term of (? <: Tel.Reader), Term of Int) => Macro[value],
+      whole: (Term of (? <: Tel.Reader)) => Macro[value] )
+    ( using Quotes )
+  :   Term of (value is Tel.Parsable) =
+
+    ' {
+        new Tel.Parsable:
+          type Self = value
+
+          def shape(): Morphology = Morphology.Any
+          def parse(reader0: Tel.Reader^, indent: Int): value = ${entry('reader0, 'indent)}
+          override def parse(reader0: Tel.Reader^): value = ${whole('reader0)}
+      }
+
+  def bintelParsable[value: Lucid](body: (Term of (? <: BintelReader)) => Macro[value])
+    ( using Quotes )
+  :   Term of (value is Bintel.Parsable) =
+
+    ' {
+        new Bintel.Parsable:
+          type Self = value
+          def parse(reader0: BintelReader^): value = ${body('reader0)}
+      }
+
   // A native list, from Gigantism, as the stdlib list this file's macros work with.
   private def listed[element](elements: proscenium.List[element]): List[element] =
     proscenium.List.iterator(elements).toList

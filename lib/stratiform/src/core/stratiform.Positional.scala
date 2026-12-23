@@ -115,7 +115,7 @@ private[stratiform] object Positional:
     ( using Tactic[Tel.Error] )
   :   Array[List[Tel.Atom]]^{} =
 
-    val assigned = new scala.Array[List[Tel.Atom]](profiles.length)
+    val assigned: Array[List[Tel.Atom]]^ = Array.allocate[List[Tel.Atom]](profiles.length)
     var slot = 0
 
     while slot < profiles.length do
@@ -160,7 +160,7 @@ private[stratiform] object Positional:
 
           case Tel.Nature.Flag =>
             if value == profile.keyword then
-              assigned(position) = atoms.readUnchecked(index) :: assigned(position)
+              assigned(position) = atoms.readUnchecked(index) :: assigned.readUnchecked(position)
               if !profile.repeatable then position += 1
             else
               // Step 3d: a required Flag member's atom must match its
@@ -168,7 +168,7 @@ private[stratiform] object Positional:
               raise(Tel.Error(Tel.Error.Reason.AtomFlagKeywordMismatch))
 
           case Tel.Nature.Scalar =>
-            assigned(position) = atoms.readUnchecked(index) :: assigned(position)
+            assigned(position) = atoms.readUnchecked(index) :: assigned.readUnchecked(position)
             // Step 3e: a repeatable member holds its position and consumes
             // every remaining atom.
             if !profile.repeatable then position += 1
@@ -176,4 +176,4 @@ private[stratiform] object Positional:
         index += 1
 
     // Each member's atoms were prepended as they were met, so they are put back in order here.
-    Universal.cast[Array[List[Tel.Atom]]^{}](assigned).map(_.reverse)
+    Array.freeze(assigned).map(_.reverse)

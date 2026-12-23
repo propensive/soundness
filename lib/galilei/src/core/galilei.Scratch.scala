@@ -143,7 +143,7 @@ object Scratch:
                 def source()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                   handle.source()
 
-                def intake()(using Emit[Truncation.Error]): Intake[Data] over Credit =
+                def intake()(using Emit[Truncation.Error]): (Intake[Data] over Credit)^ =
                   handle.intake()
 
             block(using located)

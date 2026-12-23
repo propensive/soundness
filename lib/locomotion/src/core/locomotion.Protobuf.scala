@@ -146,7 +146,7 @@ trait Protobuf2:
     // An honest capability, as `listEncodable` below.
     protobuf =>
       val values = listDecodable[scala.collection.immutable.List, element].decoded(protobuf)
-      Array.unsafeFrozen(values.toArray)
+      Array.from(values)
 
   given aggregableIn: [value: Decodable in Protobuf] => (tactic: Tactic[Protobuf.Error])
   =>  ( ((value in Protobuf) is Aggregable by Data)^{tactic} ) =
@@ -165,7 +165,7 @@ trait Protobuf2:
 
       // Gathered once into a single block, rather than materialised as a chain of cells
       // and then copied, as the trait's default would.
-      override def accept(stream: (Stream[Data] over Credit)^): value in Protobuf =
+      override def accept(consume stream: (Stream[Data] over Credit)^): value in Protobuf =
         Universal.cast[value in Protobuf]:
           Protobuf.message(Aggregable.bytesData.accept(stream)).as[value]
 
@@ -247,7 +247,7 @@ trait Protobuf1 extends Protobuf2:
   // drives a `Protobuf.Parsable` instance over the input through a
   // `ProtobufReader`, its window set to the whole message.
   private def parseDirect[value]
-    ( parser: ProtobufParser^, parsable: (value is Protobuf.Parsable)^ )
+    ( consume parser: ProtobufParser^, parsable: (value is Protobuf.Parsable)^ )
     ( using tactic: Tactic[Protobuf.Error] )
   :   value =
 
@@ -282,7 +282,7 @@ trait Protobuf1 extends Protobuf2:
       // non-consuming by overrides in modules outside separation checking, so the stream
       // crosses to the consuming parser as a neutral reference — each accept call delivers
       // a stream that is used exactly once, by construction.
-      override def accept(stream: (Stream[Data] over Credit)^): value in Protobuf =
+      override def accept(consume stream: (Stream[Data] over Credit)^): value in Protobuf =
         val moved: AnyRef = Universal.cast[AnyRef](stream)
 
         Universal.cast[value in Protobuf]:
@@ -395,34 +395,12 @@ object Protobuf extends Protobuf1:
     encodableOver[value](using encodablePrinted[value])
 
   object Parsable extends Parsable2:
-    // The base of generated parsers: generated code is capture-erased, so
-    // the body receives the reader as a neutral carrier, and the capability
-    // is asserted here at the rim — the audited point — like the reader's
-    // own accessors. (A generated override of `parse` itself would narrow
-    // the trait's `Reader^` parameter to a pure type, which capture
-    // checking rejects at the instantiation site.)
-    abstract class Direct[value] extends Protobuf.Parsable:
-      type Self = value
-
-      protected def parseCarrier(reader: AnyRef): value
-
-      def parse(reader: ProtobufReader^): value = parseCarrier(Universal.cast[AnyRef](reader))
-
     def apply[value](parser: (reader: ProtobufReader^) => value)
     :   ((value is Protobuf.Parsable)^{parser}) =
 
       new Protobuf.Parsable:
         type Self = value
         def parse(reader: ProtobufReader^): value = parser(reader)
-
-    // The call point for a nominal `Parsable` in a field position of a
-    // *generated* parser (a recursive message's own instance, or a
-    // hand-written one). Both travel as neutral carriers — generated code
-    // is capture-erased — and the capability is reasserted here, at the
-    // audited point, exactly as the reader's own rim accessors do.
-    def parseField[value](parsable: AnyRef, reader: AnyRef): value =
-      Universal.cast[value is Protobuf.Parsable](parsable)
-      . parse(Universal.cast[ProtobufReader^](reader))
 
     // The universal bridge from the AST world: materialize the window as a
     // message and decode it. Types with only a `Decodable in Protobuf` keep
@@ -440,21 +418,6 @@ object Protobuf extends Protobuf1:
       direct.parsable
 
   object Printable extends Printable2:
-    // The base of generated printers, as `Parsable.Direct` is of generated parsers: generated
-    // code is capture-erased, so the bodies receive the printer and the size table as neutral
-    // carriers, and the capabilities are asserted here at the rim.
-    abstract class Direct[value] extends Protobuf.Printable:
-      type Self = value
-
-      protected def measureCarrier(value: value, sizes: AnyRef): Int
-      protected def writeCarrier(value: value, printer: AnyRef, sizes: AnyRef): Unit
-
-      def measure(value: value, sizes: ProtobufSizes^): Int =
-        measureCarrier(value, Universal.cast[AnyRef](sizes))
-
-      def write(value: value, printer: ProtobufPrinter^, sizes: ProtobufSizes^): Unit =
-        writeCarrier(value, Universal.cast[AnyRef](printer), Universal.cast[AnyRef](sizes))
-
     def apply[value]
       ( measure0: (value, ProtobufSizes^) => Int,
         write0:   (value, ProtobufPrinter^, ProtobufSizes^) => Unit )
@@ -466,20 +429,6 @@ object Protobuf extends Protobuf1:
 
         def write(value: value, printer: ProtobufPrinter^, sizes: ProtobufSizes^): Unit =
           write0(value, printer, sizes)
-
-    // The call points for a nominal `Printable` in a field position of a *generated* printer
-    // (a recursive message's own instance, or a hand-written one), as `Parsable.parseField`:
-    // the carriers are reasserted here, at the audited point.
-    def measureField[value](printable: AnyRef, value: value, sizes: AnyRef): Int =
-      Universal.cast[value is Protobuf.Printable](printable)
-      . measure(value, Universal.cast[ProtobufSizes^](sizes))
-
-    def writeField[value](printable: AnyRef, value: value, printer: AnyRef, sizes: AnyRef)
-    :   Unit =
-
-      Universal.cast[value is Protobuf.Printable](printable)
-      . write
-        ( value, Universal.cast[ProtobufPrinter^](printer), Universal.cast[ProtobufSizes^](sizes) )
 
     // The bridge from the AST world: the value's message, encoded once in the measuring pass
     // and written in the second.
@@ -932,7 +881,7 @@ object Protobuf extends Protobuf1:
       packedDecodable[scala.collection.immutable.List, element](using infer, decodable, infer)
       . decoded(protobuf)
 
-    Array.unsafeFrozen(values.toArray)
+    Array.from(values)
 
   given intArrayEncodable: (Array[Int]^{}) is Encodable in Protobuf =
     packedArray(intEncodable, _)
